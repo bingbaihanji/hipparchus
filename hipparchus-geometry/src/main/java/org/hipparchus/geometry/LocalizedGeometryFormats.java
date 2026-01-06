@@ -1,24 +1,3 @@
-/*
- * Licensed to the Apache Software Foundation (ASF) under one or more
- * contributor license agreements.  See the NOTICE file distributed with
- * this work for additional information regarding copyright ownership.
- * The ASF licenses this file to You under the Apache License, Version 2.0
- * (the "License"); you may not use this file except in compliance with
- * the License.  You may obtain a copy of the License at
- *
- *      https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-/*
- * This is not the original file distributed by the Apache Software Foundation
- * It has been modified by the Hipparchus project
- */
 package org.hipparchus.geometry;
 
 import org.hipparchus.exception.Localizable;
@@ -26,138 +5,132 @@ import org.hipparchus.exception.Localizable;
 import java.util.Locale;
 
 /**
- * Enumeration for localized messages formats used in exceptions messages.
+ * 几何模块异常消息中使用的本地化消息格式枚举。
  * <p>
- * The constants in this enumeration represent the available
- * formats as localized strings. These formats are intended to be
- * localized using simple properties files, using the constant
- * name as the key and the property value as the message format.
- * The source English format is provided in the constants themselves
- * to serve both as a reminder for developers to understand the parameters
- * needed by each format, as a basis for translators to create
- * localized properties files, and as a default format if some
- * translation is missing.
+ * 此枚举中的常量表示可用的本地化字符串格式。这些格式旨在通过简单的属性文件实现本地化，
+ * 以常量名称作为键，属性值作为消息格式。常量本身提供了英文源格式，既可以提醒开发人员
+ * 了解每种格式所需的参数，也可作为翻译人员创建本地化属性文件的基础，同时还能在部分翻译
+ * 缺失时作为默认格式使用。
  * </p>
  */
 public enum LocalizedGeometryFormats implements Localizable {
 
     /**
-     * CANNOT_NORMALIZE_A_ZERO_NORM_VECTOR.
+     * 无法归一化零范数向量。
      */
-    CANNOT_NORMALIZE_A_ZERO_NORM_VECTOR("cannot normalize a zero norm vector"),
+    CANNOT_NORMALIZE_A_ZERO_NORM_VECTOR("无法归一化零范数向量"),
 
     /**
-     * CLOSE_VERTICES.
+     * 顶点过近。
      */
-    CLOSE_VERTICES("too close vertices near point ({0}, {1}, {2})"),
+    CLOSE_VERTICES("点 ({0}, {1}, {2}) 附近的顶点过近"),
 
     /**
-     * CLOSEST_ORTHOGONAL_MATRIX_HAS_NEGATIVE_DETERMINANT.
+     * 最近的正交矩阵行列式为负。
      */
-    CLOSEST_ORTHOGONAL_MATRIX_HAS_NEGATIVE_DETERMINANT("the closest orthogonal matrix has a negative determinant {0}"),
+    CLOSEST_ORTHOGONAL_MATRIX_HAS_NEGATIVE_DETERMINANT("最近的正交矩阵的行列式为负数 {0}"),
 
     /**
-     * CROSSING_BOUNDARY_LOOPS.
+     * 边界环相交。
      */
-    CROSSING_BOUNDARY_LOOPS("some outline boundary loops cross each other"),
+    CROSSING_BOUNDARY_LOOPS("部分轮廓边界环相互交叉"),
 
     /**
-     * EDGE_CONNECTED_TO_ONE_FACET.
+     * 边仅连接到单个面。
      */
-    EDGE_CONNECTED_TO_ONE_FACET("edge joining points ({0}, {1}, {2}) and ({3}, {4}, {5}) is connected to one facet only"),
+    EDGE_CONNECTED_TO_ONE_FACET("连接点 ({0}, {1}, {2}) 和 ({3}, {4}, {5}) 的边仅连接到单个面"),
 
     /**
-     * FACET_ORIENTATION_MISMATCH.
+     * 面方向不匹配。
      */
-    FACET_ORIENTATION_MISMATCH("facets orientation mismatch around edge joining points ({0}, {1}, {2}) and ({3}, {4}, {5})"),
+    FACET_ORIENTATION_MISMATCH("连接点 ({0}, {1}, {2}) 和 ({3}, {4}, {5}) 的边周围的面方向不匹配"),
 
     /**
-     * INCONSISTENT_STATE_AT_2_PI_WRAPPING.
+     * 2π环绕时状态不一致。
      */
-    INCONSISTENT_STATE_AT_2_PI_WRAPPING("inconsistent state at 2π wrapping"),
+    INCONSISTENT_STATE_AT_2_PI_WRAPPING("2π 环绕处的状态不一致"),
 
     /**
-     * NON_INVERTIBLE_TRANSFORM.
+     * 非可逆变换。
      */
-    NON_INVERTIBLE_TRANSFORM("non-invertible affine transform collapses some lines into single points"),
+    NON_INVERTIBLE_TRANSFORM("非可逆仿射变换将部分直线收缩为单个点"),
 
     /**
-     * NOT_CONVEX.
+     * 非凸（顶点未形成凸包）。
      */
-    NOT_CONVEX("vertices do not form a convex hull in CCW winding"),
+    NOT_CONVEX("顶点按逆时针（CCW）环绕未形成凸包"),
 
     /**
-     * NOT_CONVEX_HYPERPLANES.
+     * 超平面未定义凸区域。
      */
-    NOT_CONVEX_HYPERPLANES("hyperplanes do not define a convex region"),
+    NOT_CONVEX_HYPERPLANES("超平面未定义凸区域"),
 
     /**
-     * NOT_SUPPORTED_IN_DIMENSION_N.
+     * 不支持指定维度。
      */
-    NOT_SUPPORTED_IN_DIMENSION_N("method not supported in dimension {0}"),
+    NOT_SUPPORTED_IN_DIMENSION_N("该方法不支持 {0} 维空间"),
 
     /**
-     * OUTLINE_BOUNDARY_LOOP_OPEN.
+     * 轮廓边界环未闭合。
      */
-    OUTLINE_BOUNDARY_LOOP_OPEN("an outline boundary loop is open"),
+    OUTLINE_BOUNDARY_LOOP_OPEN("某个轮廓边界环未闭合"),
 
     /**
-     * FACET_WITH_SEVERAL_BOUNDARY_LOOPS.
+     * 面包含多个边界环。
      */
-    FACET_WITH_SEVERAL_BOUNDARY_LOOPS("a facet has several boundary loops"),
+    FACET_WITH_SEVERAL_BOUNDARY_LOOPS("某个面包含多个边界环"),
 
     /**
-     * OUT_OF_PLANE.
+     * 点不在平面内。
      */
-    OUT_OF_PLANE("point ({0}, {1}, {2}) is out of plane"),
+    OUT_OF_PLANE("点 ({0}, {1}, {2}) 不在平面内"),
 
     /**
-     * ROTATION_MATRIX_DIMENSIONS.
+     * 旋转矩阵维度无效。
      */
-    ROTATION_MATRIX_DIMENSIONS("a {0}x{1} matrix cannot be a rotation matrix"),
+    ROTATION_MATRIX_DIMENSIONS("{0}x{1} 矩阵无法作为旋转矩阵"),
 
     /**
-     * UNABLE_TO_ORTHOGONOLIZE_MATRIX.
+     * 无法正交化矩阵。
      */
-    UNABLE_TO_ORTHOGONOLIZE_MATRIX("unable to orthogonalize matrix in {0} iterations"),
+    UNABLE_TO_ORTHOGONOLIZE_MATRIX("经过 {0} 次迭代仍无法将矩阵正交化"),
 
     /**
-     * ZERO_NORM_FOR_ROTATION_AXIS.
+     * 旋转轴范数为零。
      */
-    ZERO_NORM_FOR_ROTATION_AXIS("zero norm for rotation axis"),
+    ZERO_NORM_FOR_ROTATION_AXIS("旋转轴的范数为零"),
 
     /**
-     * ZERO_NORM_FOR_ROTATION_DEFINING_VECTOR.
+     * 旋转定义向量范数为零。
      */
-    ZERO_NORM_FOR_ROTATION_DEFINING_VECTOR("zero norm for rotation defining vector"),
+    ZERO_NORM_FOR_ROTATION_DEFINING_VECTOR("旋转定义向量的范数为零"),
 
     /**
-     * TOO_SMALL_TOLERANCE.
+     * 容差过小。
      */
-    TOO_SMALL_TOLERANCE("tolerance {0,number,0.00000E00} is not computationally feasible, it is smaller than {1} ({2,number,0.00000E00})"),
+    TOO_SMALL_TOLERANCE("容差 {0,number,0.00000E00} 在计算上不可行，其值小于 {1}（{2,number,0.00000E00}）"),
 
     /**
-     * INVALID_ROTATION_ORDER_NAME.
+     * 旋转顺序名称无效。
      */
-    INVALID_ROTATION_ORDER_NAME("the value {0} does not correspond to a rotation order"),
+    INVALID_ROTATION_ORDER_NAME("值 {0} 不对应任何有效的旋转顺序"),
 
     /**
-     * CANNOT_FIND_INSIDE_POINT.
+     * 无法找到内部点。
      *
      * @since 4.0
      */
-    CANNOT_FIND_INSIDE_POINT("cannot find an inside point after {0} iterations");
+    CANNOT_FIND_INSIDE_POINT("经过 {0} 次迭代仍无法找到内部点");
 
     /**
-     * Source English format.
+     * 英文源格式。
      */
     private final String sourceFormat;
 
     /**
-     * Simple constructor.
+     * 简易构造方法。
      *
-     * @param sourceFormat source English format to use when no
-     *                     localized version is available
+     * @param sourceFormat 当无可用的本地化版本时使用的英文源格式
      */
     LocalizedGeometryFormats(final String sourceFormat) {
         this.sourceFormat = sourceFormat;

@@ -1,24 +1,3 @@
-/*
- * Licensed to the Apache Software Foundation (ASF) under one or more
- * contributor license agreements.  See the NOTICE file distributed with
- * this work for additional information regarding copyright ownership.
- * The ASF licenses this file to You under the Apache License, Version 2.0
- * (the "License"); you may not use this file except in compliance with
- * the License.  You may obtain a copy of the License at
- *
- *      https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-/*
- * This is not the original file distributed by the Apache Software Foundation
- * It has been modified by the Hipparchus project
- */
 package org.hipparchus.geometry.enclosing;
 
 import org.hipparchus.geometry.Point;
@@ -27,42 +6,42 @@ import org.hipparchus.geometry.Space;
 import java.io.Serializable;
 
 /**
- * This class represents a ball enclosing some points.
+ * 表示包围若干点的几何包围球类。
  *
- * @param <S> Space type.
- * @param <P> Point type.
- * @see Space
- * @see Point
- * @see Encloser
+ * @param <S> 空间类型。
+ * @param <P> 点类型。
+ * @see Space 空间
+ * @see Point 点
+ * @see Encloser 包围球计算算法
  */
 public class EnclosingBall<S extends Space, P extends Point<S, P>> implements Serializable {
 
     /**
-     * Serializable UID.
+     * 序列化唯一标识（UID）。
      */
     private static final long serialVersionUID = 20140126L;
 
     /**
-     * Center of the ball.
+     * 球心。
      */
     private final P center;
 
     /**
-     * Radius of the ball.
+     * 球的半径。
      */
     private final double radius;
 
     /**
-     * Support points used to define the ball.
+     * 用于定义该包围球的支撑点。
      */
     private final P[] support;
 
     /**
-     * Simple constructor.
+     * 简易构造方法。
      *
-     * @param center  center of the ball
-     * @param radius  radius of the ball
-     * @param support support points used to define the ball
+     * @param center  包围球的球心
+     * @param radius  包围球的半径
+     * @param support 用于定义该包围球的支撑点（可变参数）
      */
     @SafeVarargs
     public EnclosingBall(final P center, final double radius, final P... support) {
@@ -72,58 +51,58 @@ public class EnclosingBall<S extends Space, P extends Point<S, P>> implements Se
     }
 
     /**
-     * Get the center of the ball.
+     * 获取包围球的球心。
      *
-     * @return center of the ball
+     * @return 包围球的球心
      */
     public P getCenter() {
         return center;
     }
 
     /**
-     * Get the radius of the ball.
+     * 获取包围球的半径。
      *
-     * @return radius of the ball (can be negative if the ball is empty)
+     * @return 包围球的半径（空球时半径可为负数）
      */
     public double getRadius() {
         return radius;
     }
 
     /**
-     * Get the support points used to define the ball.
+     * 获取用于定义该包围球的支撑点。
+     * <p>返回支撑点数组的克隆副本，避免外部修改内部数据。</p>
      *
-     * @return support points used to define the ball
+     * @return 用于定义该包围球的支撑点数组
      */
     public P[] getSupport() {
         return support.clone();
     }
 
     /**
-     * Get the number of support points used to define the ball.
+     * 获取用于定义该包围球的支撑点数量。
      *
-     * @return number of support points used to define the ball
+     * @return 支撑点的数量
      */
     public int getSupportSize() {
         return support.length;
     }
 
     /**
-     * Check if a point is within the ball or at boundary.
+     * 判断指定点是否在包围球内或边界上。
      *
-     * @param point point to test
-     * @return true if the point is within the ball or at boundary
+     * @param point 待检测的点
+     * @return 若点在球内或边界上返回 true，否则返回 false
      */
     public boolean contains(final P point) {
         return point.distance(center) <= radius;
     }
 
     /**
-     * Check if a point is within an enlarged ball or at boundary.
+     * 判断指定点是否在扩大指定余量后的包围球内或边界上。
      *
-     * @param point  point to test
-     * @param margin margin to consider
-     * @return true if the point is within the ball enlarged
-     * by the margin or at boundary
+     * @param point  待检测的点
+     * @param margin 扩大的余量值
+     * @return 若点在扩大余量后的球内或边界上返回 true，否则返回 false
      */
     public boolean contains(final P point, final double margin) {
         return point.distance(center) <= radius + margin;

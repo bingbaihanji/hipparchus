@@ -1,24 +1,3 @@
-/*
- * Licensed to the Apache Software Foundation (ASF) under one or more
- * contributor license agreements.  See the NOTICE file distributed with
- * this work for additional information regarding copyright ownership.
- * The ASF licenses this file to You under the Apache License, Version 2.0
- * (the "License"); you may not use this file except in compliance with
- * the License.  You may obtain a copy of the License at
- *
- *      https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-/*
- * This is not the original file distributed by the Apache Software Foundation
- * It has been modified by the Hipparchus project
- */
 package org.hipparchus.geometry;
 
 import org.hipparchus.exception.MathRuntimeException;
@@ -26,26 +5,25 @@ import org.hipparchus.exception.MathRuntimeException;
 import java.io.Serializable;
 
 /**
- * This interface represents a generic space, with affine and vectorial counterparts.
+ * 该接口表示一个通用的空间，包含仿射空间和向量空间的对应特性。
  *
- * @see Vector
+ * @see Vector 向量
  */
 public interface Space extends Serializable {
 
     /**
-     * Get the dimension of the space.
+     * 获取空间的维度。
      *
-     * @return dimension of the space
+     * @return 空间的维度
      */
     int getDimension();
 
     /**
-     * Get the n-1 dimension subspace of this space.
+     * 获取当前空间的 n-1 维子空间。
      *
-     * @return n-1 dimension sub-space of this space
-     * @throws MathRuntimeException for dimension-1 spaces
-     *                              which do not have sub-spaces
-     * @see #getDimension()
+     * @return 当前空间的 n-1 维子空间
+     * @throws MathRuntimeException 当空间维度为 1 时抛出此异常（1 维空间没有子空间）
+     * @see #getDimension() 获取空间维度
      */
     Space getSubSpace() throws MathRuntimeException;
 

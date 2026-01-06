@@ -1,968 +1,957 @@
-
-/*
- * This is not the original file distributed by the Apache Software Foundation
- * It has been modified by the Hipparchus project
- */
 package org.hipparchus.exception;
 
 import java.util.Locale;
 
 /**
- * Enumeration for localized messages formats used in exceptions messages.
+ * 用于异常消息中本地化消息格式的枚举。
  * <p>
- * The constants in this enumeration represent the available
- * formats as localized strings. These formats are intended to be
- * localized using simple properties files, using the constant
- * name as the key and the property value as the message format.
- * The source English format is provided in the constants themselves
- * to serve both as a reminder for developers to understand the parameters
- * needed by each format, as a basis for translators to create
- * localized properties files, and as a default format if some
- * translation is missing.
+ * 此枚举中的常量表示可用的本地化字符串格式。这些格式旨在通过简单的属性文件进行本地化，
+ * 使用常量名称作为键，属性值作为消息格式。
+ * 常量自身中提供的英文源格式有三个作用：提醒开发人员了解每种格式所需的参数，
+ * 作为翻译人员创建本地化属性文件的基础，以及在某些翻译缺失时作为默认格式。
  * </p>
  */
 public enum LocalizedCoreFormats implements Localizable {
 
     /**
-     * ARRAY_SIZE_EXCEEDS_MAX_VARIABLES.
+     * 数组大小超过最大变量数。
      */
-    ARRAY_SIZE_EXCEEDS_MAX_VARIABLES("array size cannot be greater than {0}"),
+    ARRAY_SIZE_EXCEEDS_MAX_VARIABLES("数组大小不能大于 {0}"),
 
     /**
-     * ARRAY_SIZES_SHOULD_HAVE_DIFFERENCE_1.
+     * 数组大小的差值应为1。
      */
-    ARRAY_SIZES_SHOULD_HAVE_DIFFERENCE_1("array sizes should have difference 1 ({0} != {1} + 1)"),
+    ARRAY_SIZES_SHOULD_HAVE_DIFFERENCE_1("数组大小的差值应为 1（{0} != {1} + 1）"),
 
     /**
-     * ARRAY_SUMS_TO_ZERO.
+     * 数组求和结果为零。
      */
-    ARRAY_SUMS_TO_ZERO("array sums to zero"),
+    ARRAY_SUMS_TO_ZERO("数组求和结果为零"),
 
     /**
-     * AT_LEAST_ONE_COLUMN.
+     * 至少需要一列。
      */
-    AT_LEAST_ONE_COLUMN("matrix must have at least one column"),
+    AT_LEAST_ONE_COLUMN("矩阵必须至少有一列"),
 
     /**
-     * AT_LEAST_ONE_ROW.
+     * 至少需要一行。
      */
-    AT_LEAST_ONE_ROW("matrix must have at least one row"),
+    AT_LEAST_ONE_ROW("矩阵必须至少有一行"),
 
     /**
-     * BANDWIDTH.
+     * 频宽
      */
-    BANDWIDTH("bandwidth ({0})"),
+    BANDWIDTH("频宽（{0}）"),
 
     /**
-     * BESSEL_FUNCTION_BAD_ARGUMENT.
+     * 贝塞尔函数参数错误。
      */
-    BESSEL_FUNCTION_BAD_ARGUMENT("Bessel function of order {0} cannot be computed for x = {1}"),
+    BESSEL_FUNCTION_BAD_ARGUMENT("无法为 x = {1} 计算 {0} 阶贝塞尔函数"),
 
     /**
-     * BESSEL_FUNCTION_FAILED_CONVERGENCE.
+     * 贝塞尔函数收敛失败。
      */
-    BESSEL_FUNCTION_FAILED_CONVERGENCE("Bessel function of order {0} failed to converge for x = {1}"),
+    BESSEL_FUNCTION_FAILED_CONVERGENCE("{0} 阶贝塞尔函数在 x = {1} 处计算时收敛失败"),
 
     /**
-     * BINOMIAL_INVALID_PARAMETERS_ORDER.
+     * 二项式系数参数顺序无效。
      */
-    BINOMIAL_INVALID_PARAMETERS_ORDER("must have n >= k for binomial coefficient (n, k), got k = {0}, n = {1}"),
+    BINOMIAL_INVALID_PARAMETERS_ORDER("计算二项式系数 (n, k) 时必须满足 n >= k，实际传入 k = {0}, n = {1}"),
 
     /**
-     * BINOMIAL_NEGATIVE_PARAMETER.
+     * 二项式系数参数为负数。
      */
-    BINOMIAL_NEGATIVE_PARAMETER("must have n >= 0 for binomial coefficient (n, k), got n = {0}"),
+    BINOMIAL_NEGATIVE_PARAMETER("计算二项式系数 (n, k) 时必须满足 n >= 0，实际传入 n = {0}"),
 
     /**
-     * CANNOT_COMPUTE_0TH_ROOT_OF_UNITY.
+     * 无法计算0次单位根。
      */
-    CANNOT_COMPUTE_0TH_ROOT_OF_UNITY("cannot compute 0-th root of unity, indefinite result"),
+    CANNOT_COMPUTE_0TH_ROOT_OF_UNITY("无法计算 0 次单位根，结果不确定"),
 
     /**
-     * CANNOT_COMPUTE_BETA_DENSITY_AT_0_FOR_SOME_ALPHA.
+     * 当alpha为特定值时无法计算0处的贝塔密度。
      */
-    CANNOT_COMPUTE_BETA_DENSITY_AT_0_FOR_SOME_ALPHA("cannot compute beta density at 0 when alpha = {0,number}"),
+    CANNOT_COMPUTE_BETA_DENSITY_AT_0_FOR_SOME_ALPHA("当 alpha = {0,number} 时，无法计算 0 处的贝塔密度"),
 
     /**
-     * CANNOT_COMPUTE_BETA_DENSITY_AT_1_FOR_SOME_BETA.
+     * 当beta为特定值时无法计算1处的贝塔密度。
      */
-    CANNOT_COMPUTE_BETA_DENSITY_AT_1_FOR_SOME_BETA("cannot compute beta density at 1 when beta = %.3g"),
+    CANNOT_COMPUTE_BETA_DENSITY_AT_1_FOR_SOME_BETA("当 beta = %.3g 时，无法计算 1 处的贝塔密度"),
 
     /**
-     * CANNOT_COMPUTE_NTH_ROOT_FOR_NEGATIVE_N.
+     * 无法为负数n计算n次方根。
      */
-    CANNOT_COMPUTE_NTH_ROOT_FOR_NEGATIVE_N("cannot compute nth root for null or negative n: {0}"),
+    CANNOT_COMPUTE_NTH_ROOT_FOR_NEGATIVE_N("无法为 null 或负数 n 计算 n 次方根：{0}"),
 
     /**
-     * CANNOT_DISCARD_NEGATIVE_NUMBER_OF_ELEMENTS.
+     * 无法丢弃负数个元素。
      */
-    CANNOT_DISCARD_NEGATIVE_NUMBER_OF_ELEMENTS("cannot discard a negative number of elements ({0})"),
+    CANNOT_DISCARD_NEGATIVE_NUMBER_OF_ELEMENTS("无法丢弃负数个元素（{0}）"),
 
     /**
-     * CANNOT_FORMAT_INSTANCE_AS_COMPLEX.
+     * 无法将实例格式化为复数。
      */
-    CANNOT_FORMAT_INSTANCE_AS_COMPLEX("cannot format a {0} instance as a complex number"),
+    CANNOT_FORMAT_INSTANCE_AS_COMPLEX("无法将 {0} 类型的实例格式化为复数"),
 
     /**
-     * CANNOT_FORMAT_OBJECT_TO_FRACTION.
+     * 无法将对象格式化为分数。
      */
-    CANNOT_FORMAT_OBJECT_TO_FRACTION("cannot format given object as a fraction number"),
+    CANNOT_FORMAT_OBJECT_TO_FRACTION("无法将给定对象格式化为分数形式的数字"),
 
     /**
-     * CANNOT_SUBSTITUTE_ELEMENT_FROM_EMPTY_ARRAY.
+     * 无法从空数组中替换元素。
      */
-    CANNOT_SUBSTITUTE_ELEMENT_FROM_EMPTY_ARRAY("cannot substitute an element from an empty array"),
+    CANNOT_SUBSTITUTE_ELEMENT_FROM_EMPTY_ARRAY("无法从空数组中替换元素"),
 
     /**
-     * COLUMN_INDEX.
+     * 列索引。
      */
-    COLUMN_INDEX("column index ({0})"), /* keep */
+    COLUMN_INDEX("列索引（{0}）"), /* 保留 */
 
     /**
-     * COMPLEX_CANNOT_BE_CONSIDERED_A_REAL_NUMBER.
+     * 复数不能被视为实数。
      */
-    COMPLEX_CANNOT_BE_CONSIDERED_A_REAL_NUMBER("complex number ({0},{1}) cannot be considered to be a real number"),
+    COMPLEX_CANNOT_BE_CONSIDERED_A_REAL_NUMBER("复数（{0},{1}）不能被视为实数"),
 
     /**
-     * CONSTRAINT.
+     * 约束条件。
      */
-    CONSTRAINT("constraint"), /* keep */
+    CONSTRAINT("约束条件"), /* 保留 */
 
     /**
-     * CONTINUED_FRACTION_INFINITY_DIVERGENCE.
+     * 连分数收敛到无穷大（发散）。
      */
-    CONTINUED_FRACTION_INFINITY_DIVERGENCE("Continued fraction convergents diverged to +/- infinity for value {0}"),
+    CONTINUED_FRACTION_INFINITY_DIVERGENCE("连分数收敛值在 {0} 处发散到正/负无穷大"),
 
     /**
-     * CONTINUED_FRACTION_NAN_DIVERGENCE.
+     * 连分数收敛到NaN（发散）。
      */
-    CONTINUED_FRACTION_NAN_DIVERGENCE("Continued fraction diverged to NaN for value {0}"),
+    CONTINUED_FRACTION_NAN_DIVERGENCE("连分数在 {0} 处发散到 NaN"),
 
     /**
-     * CONTRACTION_CRITERIA_SMALLER_THAN_EXPANSION_FACTOR.
+     * 收缩条件小于扩展因子。
      */
-    CONTRACTION_CRITERIA_SMALLER_THAN_EXPANSION_FACTOR("contraction criteria ({0}) smaller than the expansion factor ({1}).  This would lead to a never ending loop of expansion and contraction as a newly expanded internal storage array would immediately satisfy the criteria for contraction."),
+    CONTRACTION_CRITERIA_SMALLER_THAN_EXPANSION_FACTOR("收缩条件（{0}）小于扩展因子（{1}）。这将导致扩展和收缩的无限循环，因为新扩展的内部存储数组会立即满足收缩条件。"),
 
     /**
-     * CONTRACTION_CRITERIA_SMALLER_THAN_ONE.
+     * 收缩条件小于1。
      */
-    CONTRACTION_CRITERIA_SMALLER_THAN_ONE("contraction criteria smaller than one ({0}).  This would lead to a never ending loop of expansion and contraction as an internal storage array length equal to the number of elements would satisfy the contraction criteria."),
+    CONTRACTION_CRITERIA_SMALLER_THAN_ONE("收缩条件小于 1（{0}）。这将导致扩展和收缩的无限循环，因为长度等于元素数量的内部存储数组会满足收缩条件。"),
 
     /**
-     * CONVERGENCE_FAILED.
+     * 收敛失败。
      */
-    CONVERGENCE_FAILED("convergence failed"), /* keep */
+    CONVERGENCE_FAILED("收敛失败"), /* 保留 */
 
     /**
-     * CUMULATIVE_PROBABILITY_RETURNED_NAN.
+     * 累积概率返回NaN。
      */
-    CUMULATIVE_PROBABILITY_RETURNED_NAN("Cumulative probability function returned NaN for argument {0} p = {1}"),
+    CUMULATIVE_PROBABILITY_RETURNED_NAN("累积概率函数在参数 {0} 处返回 NaN，p = {1}"),
 
     /**
-     * DERIVATION_ORDER_NOT_ALLOWED.
+     * 求导阶数不被允许。
      */
-    DERIVATION_ORDER_NOT_ALLOWED("derivation order {0} is not allowed here"),
+    DERIVATION_ORDER_NOT_ALLOWED("此处不允许使用 {0} 阶求导"),
 
     /**
-     * DIFFERENT_ROWS_LENGTHS.
+     * 行长度不一致。
      */
-    DIFFERENT_ROWS_LENGTHS("some rows have length {0} while others have length {1}"),
+    DIFFERENT_ROWS_LENGTHS("部分行的长度为 {0}，而其他行的长度为 {1}"),
 
     /**
-     * DIGEST_NOT_INITIALIZED.
+     * 摘要未初始化。
      */
-    DIGEST_NOT_INITIALIZED("digest not initialized"),
+    DIGEST_NOT_INITIALIZED("摘要未初始化"),
 
     /**
-     * DIMENSIONS_MISMATCH_2x2.
+     * 维度不匹配（2x2）。
      */
-    DIMENSIONS_MISMATCH_2x2("got {0}x{1} but expected {2}x{3}"), /* keep */
+    DIMENSIONS_MISMATCH_2x2("预期维度为 {2}x{3}，但实际得到 {0}x{1}"), /* 保留 */
 
     /**
-     * DIMENSIONS_MISMATCH.
+     * 维度不匹配。
      */
-    DIMENSIONS_MISMATCH("inconsistent dimensions: {0} != {1}"), /* keep */
+    DIMENSIONS_MISMATCH("维度不一致：{0} != {1}"), /* 保留 */
 
     /**
-     * DISCRETE_CUMULATIVE_PROBABILITY_RETURNED_NAN.
+     * 离散累积概率返回NaN。
      */
-    DISCRETE_CUMULATIVE_PROBABILITY_RETURNED_NAN("Discrete cumulative probability function returned NaN for argument {0}"),
+    DISCRETE_CUMULATIVE_PROBABILITY_RETURNED_NAN("离散累积概率函数在参数 {0} 处返回 NaN"),
 
     /**
-     * DISTRIBUTION_NOT_LOADED.
+     * 分布未加载。
      */
-    DISTRIBUTION_NOT_LOADED("distribution not loaded"),
+    DISTRIBUTION_NOT_LOADED("分布未加载"),
 
     /**
-     * DUPLICATED_ABSCISSA_DIVISION_BY_ZERO.
+     * 重复的横坐标导致除以零。
      */
-    DUPLICATED_ABSCISSA_DIVISION_BY_ZERO("duplicated abscissa {0} causes division by zero"),
+    DUPLICATED_ABSCISSA_DIVISION_BY_ZERO("重复的横坐标 {0} 导致除以零"),
 
     /**
-     * EMPTY_INTERPOLATION_SAMPLE.
+     * 插值样本为空。
      */
-    EMPTY_INTERPOLATION_SAMPLE("sample for interpolation is empty"),
+    EMPTY_INTERPOLATION_SAMPLE("插值用的样本为空"),
 
     /**
-     * EMPTY_POLYNOMIALS_COEFFICIENTS_ARRAY.
+     * 多项式系数数组为空。
      */
-    EMPTY_POLYNOMIALS_COEFFICIENTS_ARRAY("empty polynomials coefficients array"), /* keep */
+    EMPTY_POLYNOMIALS_COEFFICIENTS_ARRAY("多项式系数数组为空"), /* 保留 */
 
     /**
-     * EMPTY_SELECTED_COLUMN_INDEX_ARRAY.
+     * 选中的列索引数组为空。
      */
-    EMPTY_SELECTED_COLUMN_INDEX_ARRAY("empty selected column index array"),
+    EMPTY_SELECTED_COLUMN_INDEX_ARRAY("选中的列索引数组为空"),
 
     /**
-     * EMPTY_SELECTED_ROW_INDEX_ARRAY.
+     * 选中的行索引数组为空。
      */
-    EMPTY_SELECTED_ROW_INDEX_ARRAY("empty selected row index array"),
+    EMPTY_SELECTED_ROW_INDEX_ARRAY("选中的行索引数组为空"),
 
     /**
-     * ENDPOINTS_NOT_AN_INTERVAL.
+     * 端点未指定有效区间。
      */
-    ENDPOINTS_NOT_AN_INTERVAL("endpoints do not specify an interval: [{0}, {1}]"),
+    ENDPOINTS_NOT_AN_INTERVAL("端点未指定有效区间：[{0}, {1}]"),
 
     /**
-     * EVALUATION.
+     * 求值。
      */
-    EVALUATION("evaluation"), /* keep */
+    EVALUATION("求值"), /* 保留 */
 
     /**
-     * EXPANSION_FACTOR_SMALLER_THAN_ONE.
+     * 扩展因子小于1。
      */
-    EXPANSION_FACTOR_SMALLER_THAN_ONE("expansion factor smaller than one ({0})"),
+    EXPANSION_FACTOR_SMALLER_THAN_ONE("扩展因子小于 1（{0}）"),
 
     /**
-     * FACTORIAL_NEGATIVE_PARAMETER.
+     * 阶乘参数为负数。
      */
-    FACTORIAL_NEGATIVE_PARAMETER("must have n >= 0 for n!, got n = {0}"),
+    FACTORIAL_NEGATIVE_PARAMETER("计算 n! 时必须满足 n >= 0，实际传入 n = {0}"),
 
     /**
-     * FAILED_BRACKETING.
+     * 区间二分失败。
      */
-    FAILED_BRACKETING("number of iterations={4}, maximum iterations={5}, initial={6}, lower bound={7}, upper bound={8}, final a value={0}, final b value={1}, f(a)={2}, f(b)={3}"),
+    FAILED_BRACKETING("迭代次数={4}，最大迭代次数={5}，初始值={6}，下界={7}，上界={8}，最终 a 值={0}，最终 b 值={1}，f(a)={2}，f(b)={3}"),
 
     /**
-     * FAILED_DECOMPOSITION.
+     * 矩阵分解失败。
      */
-    FAILED_DECOMPOSITION("failed decomposition of a {0}x{1} matrix"),
+    FAILED_DECOMPOSITION("{0}x{1} 矩阵分解失败"),
 
     /**
-     * FAILED_FRACTION_CONVERSION.
+     * 分数转换失败。
      */
-    FAILED_FRACTION_CONVERSION("Unable to convert {0} to fraction after {1} iterations"),
+    FAILED_FRACTION_CONVERSION("经过 {1} 次迭代后，仍无法将 {0} 转换为分数"),
 
     /**
-     * FIRST_COLUMNS_NOT_INITIALIZED_YET.
+     * 前{0}列尚未初始化。
      */
-    FIRST_COLUMNS_NOT_INITIALIZED_YET("first {0} columns are not initialized yet"),
+    FIRST_COLUMNS_NOT_INITIALIZED_YET("前 {0} 列尚未初始化"),
 
     /**
-     * FIRST_ROWS_NOT_INITIALIZED_YET.
+     * 前{0}行尚未初始化。
      */
-    FIRST_ROWS_NOT_INITIALIZED_YET("first {0} rows are not initialized yet"),
+    FIRST_ROWS_NOT_INITIALIZED_YET("前 {0} 行尚未初始化"),
 
     /**
-     * FRACTION_CONVERSION_OVERFLOW.
+     * 分数转换溢出。
      */
-    FRACTION_CONVERSION_OVERFLOW("Overflow trying to convert {0} to fraction ({1}/{2})"),
+    FRACTION_CONVERSION_OVERFLOW("将 {0} 转换为分数时发生溢出（{1}/{2}）"),
 
     /**
-     * GCD_OVERFLOW_32_BITS.
+     * 最大公约数（GCD）溢出32位。
      */
-    GCD_OVERFLOW_32_BITS("overflow: gcd({0}, {1}) is 2^31"),
+    GCD_OVERFLOW_32_BITS("溢出：gcd({0}, {1}) 结果为 2^31"),
 
     /**
-     * GCD_OVERFLOW_64_BITS.
+     * 最大公约数（GCD）溢出64位。
      */
-    GCD_OVERFLOW_64_BITS("overflow: gcd({0}, {1}) is 2^63"),
+    GCD_OVERFLOW_64_BITS("溢出：gcd({0}, {1}) 结果为 2^63"),
 
     /**
-     * ILL_CONDITIONED_OPERATOR.
+     * 算子条件数过大（病态算子）。
      */
-    ILL_CONDITIONED_OPERATOR("condition number {1} is too high "),
+    ILL_CONDITIONED_OPERATOR("条件数 {1} 过大 "),
 
     /**
-     * INDEX_LARGER_THAN_MAX.
+     * 索引大于最大值。
      */
-    INDEX_LARGER_THAN_MAX("the index specified: {0} is larger than the current maximal index {1}"),
+    INDEX_LARGER_THAN_MAX("指定的索引：{0} 大于当前最大索引 {1}"),
 
     /**
-     * INDEX_NOT_POSITIVE.
+     * 索引非正数。
      */
-    INDEX_NOT_POSITIVE("index ({0}) is not positive"),
+    INDEX_NOT_POSITIVE("索引（{0}）非正数"),
 
     /**
-     * INDEX.
+     * 索引。
      */
-    INDEX("index ({0})"), /* keep */
+    INDEX("索引（{0}）"), /* 保留 */
 
     /**
-     * NOT_FINITE_NUMBER.
+     * 非有限数值。
      */
-    NOT_FINITE_NUMBER("{0} is not a finite number"), /* keep */
+    NOT_FINITE_NUMBER("{0} 不是有限数值"), /* 保留 */
 
     /**
-     * INFINITE_BOUND.
+     * 无限区间边界。
      */
-    INFINITE_BOUND("interval bounds must be finite"),
+    INFINITE_BOUND("区间边界必须为有限值"),
 
     /**
-     * ARRAY_ELEMENT.
+     * 数组元素。
      */
-    ARRAY_ELEMENT("value {0} at index {1}"), /* keep */
+    ARRAY_ELEMENT("索引 {1} 处的值为 {0}"), /* 保留 */
 
     /**
-     * INFINITE_ARRAY_ELEMENT.
+     * 数组包含无限元素。
      */
-    INFINITE_ARRAY_ELEMENT("Array contains an infinite element, {0} at index {1}"),
+    INFINITE_ARRAY_ELEMENT("数组包含无限元素，索引 {1} 处的值为 {0}"),
 
     /**
-     * INFINITE_VALUE_CONVERSION.
+     * 无限值转换失败。
      */
-    INFINITE_VALUE_CONVERSION("cannot convert infinite value"),
+    INFINITE_VALUE_CONVERSION("无法转换无限值"),
 
     /**
-     * INITIAL_CAPACITY_NOT_POSITIVE.
+     * 初始容量非正数。
      */
-    INITIAL_CAPACITY_NOT_POSITIVE("initial capacity ({0}) is not positive"),
+    INITIAL_CAPACITY_NOT_POSITIVE("初始容量（{0}）非正数"),
 
     /**
-     * INITIAL_COLUMN_AFTER_FINAL_COLUMN.
+     * 初始列号晚于最终列号。
      */
-    INITIAL_COLUMN_AFTER_FINAL_COLUMN("initial column {1} after final column {0}"),
+    INITIAL_COLUMN_AFTER_FINAL_COLUMN("初始列号 {1} 晚于最终列号 {0}"),
 
     /**
-     * INITIAL_ROW_AFTER_FINAL_ROW.
+     * 初始行号晚于最终行号。
      */
-    INITIAL_ROW_AFTER_FINAL_ROW("initial row {1} after final row {0}"),
+    INITIAL_ROW_AFTER_FINAL_ROW("初始行号 {1} 晚于最终行号 {0}"),
 
     /**
-     * INSUFFICIENT_DATA.
+     * 数据不足。
      */
-    INSUFFICIENT_DATA("insufficient data"),
+    INSUFFICIENT_DATA("数据不足"),
 
     /**
-     * INSUFFICIENT_DIMENSION.
+     * 维度不足。
      */
-    INSUFFICIENT_DIMENSION("insufficient dimension {0}, must be at least {1}"),
+    INSUFFICIENT_DIMENSION("维度不足 {0}，至少需要 {1} 维"),
 
     /**
-     * DIMENSION.
+     * 维度。
      */
-    DIMENSION("dimension ({0})"), /* keep */
+    DIMENSION("维度（{0}）"), /* 保留 */
 
     /**
-     * INSUFFICIENT_OBSERVED_POINTS_IN_SAMPLE.
+     * 样本中观测点数量不足。
      */
-    INSUFFICIENT_OBSERVED_POINTS_IN_SAMPLE("sample contains {0} observed points, at least {1} are required"),
+    INSUFFICIENT_OBSERVED_POINTS_IN_SAMPLE("样本中包含 {0} 个观测点，至少需要 {1} 个"),
 
     /**
-     * INSUFFICIENT_ROWS_AND_COLUMNS.
+     * 行和列数量不足。
      */
-    INSUFFICIENT_ROWS_AND_COLUMNS("insufficient data: only {0} rows and {1} columns."),
+    INSUFFICIENT_ROWS_AND_COLUMNS("数据不足：仅包含 {0} 行和 {1} 列。"),
 
     /**
-     * INTERNAL_ERROR.
+     * 内部错误。
      */
-    INTERNAL_ERROR("internal error, please fill a bug report at {0}"),
+    INTERNAL_ERROR("内部错误，请前往 {0} 提交 bug 报告"),
 
     /**
-     * INVALID_MAX_ITERATIONS.
+     * 无效的最大迭代次数。
      */
-    INVALID_MAX_ITERATIONS("bad value for maximum iterations number: {0}"),
+    INVALID_MAX_ITERATIONS("最大迭代次数取值错误：{0}"),
 
     /**
-     * ITERATIONS.
+     * 迭代次数。
      */
-    ITERATIONS("iterations"), /* keep */
+    ITERATIONS("迭代次数"), /* 保留 */
 
     /**
-     * LCM_OVERFLOW_32_BITS.
+     * 最小公倍数（LCM）溢出32位。
      */
-    LCM_OVERFLOW_32_BITS("overflow: lcm({0}, {1}) is 2^31"),
+    LCM_OVERFLOW_32_BITS("溢出：lcm({0}, {1}) 结果为 2^31"),
 
     /**
-     * LCM_OVERFLOW_64_BITS.
+     * 最小公倍数（LCM）溢出64位。
      */
-    LCM_OVERFLOW_64_BITS("overflow: lcm({0}, {1}) is 2^63"),
+    LCM_OVERFLOW_64_BITS("溢出：lcm({0}, {1}) 结果为 2^63"),
 
     /**
-     * LOWER_BOUND_NOT_BELOW_UPPER_BOUND.
+     * 下界不小于上界。
      */
-    LOWER_BOUND_NOT_BELOW_UPPER_BOUND("lower bound ({0}) must be strictly less than upper bound ({1})"), /* keep */
+    LOWER_BOUND_NOT_BELOW_UPPER_BOUND("下界（{0}）必须严格小于上界（{1}）"), /* 保留 */
 
     /**
-     * LOWER_ENDPOINT_ABOVE_UPPER_ENDPOINT.
+     * 下端点高于上端点。
      */
-    LOWER_ENDPOINT_ABOVE_UPPER_ENDPOINT("lower endpoint ({0}) must be less than or equal to upper endpoint ({1})"),
+    LOWER_ENDPOINT_ABOVE_UPPER_ENDPOINT("下端点（{0}）必须小于或等于上端点（{1}）"),
 
     /**
-     * EVALUATIONS.
+     * 求值次数。
      */
-    EVALUATIONS("evaluations"), /* keep */
+    EVALUATIONS("求值次数"), /* 保留 */
 
     /**
-     * MAX_COUNT_EXCEEDED.
+     * 超出最大计数。
      */
-    MAX_COUNT_EXCEEDED("maximal count ({0}) exceeded"), /* keep */
+    MAX_COUNT_EXCEEDED("超出最大计数（{0}）"), /* 保留 */
 
     /**
-     * NAN_ELEMENT_AT_INDEX.
+     * 索引处元素为NaN。
      */
-    NAN_ELEMENT_AT_INDEX("element {0} is NaN"),
+    NAN_ELEMENT_AT_INDEX("索引 {0} 处的元素为 NaN"),
 
     /**
-     * NAN_VALUE_CONVERSION.
+     * NaN值转换失败。
      */
-    NAN_VALUE_CONVERSION("cannot convert NaN value"),
+    NAN_VALUE_CONVERSION("无法转换 NaN 值"),
 
     /**
-     * NEGATIVE_DEFINITE_MATRIX.
+     * 负定矩阵。
      */
-    NEGATIVE_DEFINITE_MATRIX("negative definite matrix"),
+    NEGATIVE_DEFINITE_MATRIX("负定矩阵"),
 
     /**
-     * NEGATIVE_COMPLEX_MODULE.
+     * 复数模为负数。
      */
-    NEGATIVE_COMPLEX_MODULE("negative complex module {0}"),
+    NEGATIVE_COMPLEX_MODULE("复数模为负数 {0}"),
 
     /**
-     * NEGATIVE_ELEMENT_AT_INDEX.
+     * 索引处元素为负数。
      */
-    NEGATIVE_ELEMENT_AT_INDEX("element {0} is negative: {1}"),
+    NEGATIVE_ELEMENT_AT_INDEX("索引 {0} 处的元素为负数：{1}"),
 
     /**
-     * NUMBER_OF_SUCCESSES.
+     * 成功次数。
      */
-    NUMBER_OF_SUCCESSES("number of successes ({0})"), /* keep */
+    NUMBER_OF_SUCCESSES("成功次数（{0}）"), /* 保留 */
 
     /**
-     * NUMBER_OF_INTERPOLATION_POINTS.
+     * 插值点数量。
      */
-    NUMBER_OF_INTERPOLATION_POINTS("number of interpolation points ({0})"), /* keep */
+    NUMBER_OF_INTERPOLATION_POINTS("插值点数量（{0}）"), /* 保留 */
 
     /**
-     * NUMBER_OF_TRIALS.
+     * 试验次数。
      */
-    NUMBER_OF_TRIALS("number of trials ({0})"),
+    NUMBER_OF_TRIALS("试验次数（{0}）"),
 
     /**
-     * ROBUSTNESS_ITERATIONS.
+     * 鲁棒性迭代次数。
      */
-    ROBUSTNESS_ITERATIONS("number of robustness iterations ({0})"),
+    ROBUSTNESS_ITERATIONS("鲁棒性迭代次数（{0}）"),
 
     /**
-     * START_POSITION.
+     * 起始位置。
      */
-    START_POSITION("start position ({0})"), /* keep */
+    START_POSITION("起始位置（{0}）"), /* 保留 */
 
     /**
-     * NON_CONVERGENT_CONTINUED_FRACTION.
+     * 连分数不收敛。
      */
-    NON_CONVERGENT_CONTINUED_FRACTION("Continued fraction convergents failed to converge (in less than {0} iterations) for value {1}"),
+    NON_CONVERGENT_CONTINUED_FRACTION("连分数收敛值在 {1} 处未收敛（迭代次数少于 {0} 次）"),
 
     /**
-     * NON_SQUARE_MATRIX.
+     * 非方阵。
      */
-    NON_SQUARE_MATRIX("non square ({0}x{1}) matrix"),
+    NON_SQUARE_MATRIX("非方阵（{0}x{1}）"),
 
     /**
-     * NORM.
+     * 范数。
      */
-    NORM("Norm ({0})"), /* keep */
+    NORM("范数（{0}）"), /* 保留 */
 
     /**
-     * NORMALIZE_INFINITE.
+     * 归一化到无限值。
      */
-    NORMALIZE_INFINITE("Cannot normalize to an infinite value"),
+    NORMALIZE_INFINITE("无法归一化到无限值"),
 
     /**
-     * NORMALIZE_NAN.
+     * 归一化到NaN。
      */
-    NORMALIZE_NAN("Cannot normalize to NaN"),
+    NORMALIZE_NAN("无法归一化到 NaN"),
 
     /**
-     * NOT_DECREASING_SEQUENCE.
+     * 非递减序列。
      */
-    NOT_DECREASING_SEQUENCE("points {3} and {2} are not decreasing ({1} < {0})"), /* keep */
+    NOT_DECREASING_SEQUENCE("点 {3} 和 {2} 不满足递减条件（{1} < {0}）"), /* 保留 */
 
     /**
-     * NOT_ENOUGH_POINTS_IN_SPLINE_PARTITION.
+     * 样条分区中点数量不足。
      */
-    NOT_ENOUGH_POINTS_IN_SPLINE_PARTITION("spline partition must have at least {0} points, got {1}"),
+    NOT_ENOUGH_POINTS_IN_SPLINE_PARTITION("样条分区至少需要 {0} 个点，实际只有 {1} 个"),
 
     /**
-     * NOT_INCREASING_SEQUENCE.
+     * 非递增序列。
      */
-    NOT_INCREASING_SEQUENCE("points {3} and {2} are not increasing ({1} > {0})"), /* keep */
+    NOT_INCREASING_SEQUENCE("点 {3} 和 {2} 不满足递增条件（{1} > {0}）"), /* 保留 */
 
     /**
-     * NOT_POSITIVE_DEFINITE_MATRIX.
+     * 非正定矩阵。
      */
-    NOT_POSITIVE_DEFINITE_MATRIX("not positive definite matrix"), /* keep */
+    NOT_POSITIVE_DEFINITE_MATRIX("非正定矩阵"), /* 保留 */
 
     /**
-     * NON_POSITIVE_DEFINITE_OPERATOR.
+     * 非正定线性算子。
      */
-    NON_POSITIVE_DEFINITE_OPERATOR("non positive definite linear operator"), /* keep */
+    NON_POSITIVE_DEFINITE_OPERATOR("非正定线性算子"), /* 保留 */
 
     /**
-     * NON_SELF_ADJOINT_OPERATOR.
+     * 非自伴线性算子。
      */
-    NON_SELF_ADJOINT_OPERATOR("non self-adjoint linear operator"), /* keep */
+    NON_SELF_ADJOINT_OPERATOR("非自伴线性算子"), /* 保留 */
 
     /**
-     * NON_SQUARE_OPERATOR.
+     * 非方阵线性算子。
      */
-    NON_SQUARE_OPERATOR("non square ({0}x{1}) linear operator"), /* keep */
+    NON_SQUARE_OPERATOR("非方阵线性算子（{0}x{1}）"), /* 保留 */
 
     /**
-     * DEGREES_OF_FREEDOM.
+     * 自由度。
      */
-    DEGREES_OF_FREEDOM("degrees of freedom ({0})"), /* keep */
+    DEGREES_OF_FREEDOM("自由度（{0}）"), /* 保留 */
 
     /**
-     * NOT_POSITIVE_EXPONENT.
+     * 指数非正数。
      */
-    NOT_POSITIVE_EXPONENT("invalid exponent {0} (must be positive)"),
+    NOT_POSITIVE_EXPONENT("无效的指数 {0}（必须为正数）"),
 
     /**
-     * NUMBER_OF_ELEMENTS_SHOULD_BE_POSITIVE.
+     * 元素数量应为正数。
      */
-    NUMBER_OF_ELEMENTS_SHOULD_BE_POSITIVE("number of elements should be positive ({0})"),
+    NUMBER_OF_ELEMENTS_SHOULD_BE_POSITIVE("元素数量应为正数（{0}）"),
 
     /**
-     * BASE.
+     * 基数。
      */
-    BASE("base ({0})"), /* keep */
+    BASE("基数（{0}）"), /* 保留 */
 
     /**
-     * EXPONENT.
+     * 指数。
      */
-    EXPONENT("exponent ({0})"), /* keep */
+    EXPONENT("指数（{0}）"), /* 保留 */
 
     /**
-     * LENGTH.
+     * 长度。
      */
-    LENGTH("length ({0})"), /* keep */
+    LENGTH("长度（{0}）"), /* 保留 */
 
     /**
-     * MEAN.
+     * 均值。
      */
-    MEAN("mean ({0})"), /* keep */
+    MEAN("均值（{0}）"), /* 保留 */
 
     /**
-     * NOT_POSITIVE_NUMBER_OF_SAMPLES.
+     * 样本数量非正数。
      */
-    NOT_POSITIVE_NUMBER_OF_SAMPLES("number of sample is not positive: {0}"),
+    NOT_POSITIVE_NUMBER_OF_SAMPLES("样本数量非正数：{0}"),
 
     /**
-     * NUMBER_OF_SAMPLES.
+     * 样本数量。
      */
-    NUMBER_OF_SAMPLES("number of samples ({0})"), /* keep */
+    NUMBER_OF_SAMPLES("样本数量（{0}）"), /* 保留 */
 
     /**
-     * PERMUTATION_SIZE.
+     * 置换大小。
      */
-    PERMUTATION_SIZE("permutation size ({0}"), /* keep */
+    PERMUTATION_SIZE("置换大小（{0}）"), /* 保留 */
 
     /**
-     * POPULATION_SIZE.
+     * 总体大小。
      */
-    POPULATION_SIZE("population size ({0})"), /* keep */
+    POPULATION_SIZE("总体大小（{0}）"), /* 保留 */
 
     /**
-     * NOT_POSITIVE_SCALE.
+     * 缩放因子非正数。
      */
-    NOT_POSITIVE_SCALE("scale must be positive ({0})"),
+    NOT_POSITIVE_SCALE("缩放因子必须为正数（{0}）"),
 
     /**
-     * SCALE.
+     * 缩放因子。
      */
-    SCALE("scale ({0})"), /* keep */
+    SCALE("缩放因子（{0}）"), /* 保留 */
 
     /**
-     * SHAPE.
+     * 形状参数。
      */
-    SHAPE("shape ({0})"), /* keep */
+    SHAPE("形状参数（{0}）"), /* 保留 */
 
     /**
-     * STANDARD_DEVIATION.
+     * 标准差。
      */
-    STANDARD_DEVIATION("standard deviation ({0})"), /* keep */
+    STANDARD_DEVIATION("标准差（{0}）"), /* 保留 */
 
     /**
-     * NOT_POSITIVE_WINDOW_SIZE.
+     * 窗口大小非正数。
      */
-    NOT_POSITIVE_WINDOW_SIZE("window size must be positive ({0})"),
+    NOT_POSITIVE_WINDOW_SIZE("窗口大小必须为正数（{0}）"),
 
     /**
-     * NOT_STRICTLY_DECREASING_SEQUENCE.
+     * 非严格递减序列。
      */
-    NOT_STRICTLY_DECREASING_SEQUENCE("points {3} and {2} are not strictly decreasing ({1} <= {0})"), /* keep */
+    NOT_STRICTLY_DECREASING_SEQUENCE("点 {3} 和 {2} 不满足严格递减条件（{1} <= {0}）"), /* 保留 */
 
     /**
-     * NOT_STRICTLY_INCREASING_SEQUENCE.
+     * 非严格递增序列。
      */
-    NOT_STRICTLY_INCREASING_SEQUENCE("points {3} and {2} are not strictly increasing ({1} >= {0})"), /* keep */
+    NOT_STRICTLY_INCREASING_SEQUENCE("点 {3} 和 {2} 不满足严格递增条件（{1} >= {0}）"), /* 保留 */
 
     /**
-     * NON_SYMMETRIC_MATRIX.
+     * 非对称矩阵。
      */
-    NON_SYMMETRIC_MATRIX("non symmetric matrix: the difference between entries at ({0},{1}) and ({1},{0}) is larger than {2}"), /* keep */
+    NON_SYMMETRIC_MATRIX("非对称矩阵：({0},{1}) 和 ({1},{0}) 位置的元素差值大于 {2}"), /* 保留 */
 
     /**
-     * NO_CONVERGENCE_WITH_ANY_START_POINT.
+     * 所有起始点均未收敛。
      */
-    NO_CONVERGENCE_WITH_ANY_START_POINT("none of the {0} start points lead to convergence"), /* keep */
+    NO_CONVERGENCE_WITH_ANY_START_POINT("{0} 个起始点均未收敛"), /* 保留 */
 
     /**
-     * NO_DATA.
+     * 无数据。
      */
-    NO_DATA("no data"), /* keep */
+    NO_DATA("无数据"), /* 保留 */
 
     /**
-     * NO_OPTIMUM_COMPUTED_YET.
+     * 尚未计算出最优解。
      */
-    NO_OPTIMUM_COMPUTED_YET("no optimum computed yet"), /* keep */
+    NO_OPTIMUM_COMPUTED_YET("尚未计算出最优解"), /* 保留 */
 
     /**
-     * NAN_NOT_ALLOWED.
+     * 不允许NaN值。
      */
-    NAN_NOT_ALLOWED("NaN is not allowed"),
+    NAN_NOT_ALLOWED("不允许使用 NaN 值"),
 
     /**
-     * NULL_NOT_ALLOWED.
+     * 不允许null值。
      */
-    NULL_NOT_ALLOWED("null is not allowed"), /* keep */
+    NULL_NOT_ALLOWED("不允许使用 null 值"), /* 保留 */
 
     /**
-     * ARRAY_ZERO_LENGTH_OR_NULL_NOT_ALLOWED.
+     * 不允许空数组或长度为0的数组。
      */
-    ARRAY_ZERO_LENGTH_OR_NULL_NOT_ALLOWED("a null or zero length array not allowed"),
+    ARRAY_ZERO_LENGTH_OR_NULL_NOT_ALLOWED("不允许使用 null 或长度为 0 的数组"),
 
     /**
-     * DENOMINATOR.
+     * 分母。
      */
-    DENOMINATOR("denominator"), /* keep */
+    DENOMINATOR("分母"), /* 保留 */
 
     /**
-     * DENOMINATOR_FORMAT.
+     * 分母格式。
      */
-    DENOMINATOR_FORMAT("denominator format"), /* keep */
+    DENOMINATOR_FORMAT("分母格式"), /* 保留 */
 
     /**
-     * FRACTION.
+     * 分数。
      */
-    FRACTION("fraction"), /* keep */
+    FRACTION("分数"), /* 保留 */
 
     /**
-     * FUNCTION.
+     * 函数。
      */
-    FUNCTION("function"), /* keep */
+    FUNCTION("函数"), /* 保留 */
 
     /**
-     * IMAGINARY_FORMAT.
+     * 虚数格式。
      */
-    IMAGINARY_FORMAT("imaginary format"), /* keep */
+    IMAGINARY_FORMAT("虚数格式"), /* 保留 */
 
     /**
-     * INPUT_ARRAY.
+     * 输入数组。
      */
-    INPUT_ARRAY("input array"), /* keep */
+    INPUT_ARRAY("输入数组"), /* 保留 */
 
     /**
-     * NUMERATOR.
+     * 分子。
      */
-    NUMERATOR("numerator"), /* keep */
+    NUMERATOR("分子"), /* 保留 */
 
     /**
-     * NUMERATOR_FORMAT.
+     * 分子格式。
      */
-    NUMERATOR_FORMAT("numerator format"), /* keep */
+    NUMERATOR_FORMAT("分子格式"), /* 保留 */
 
     /**
-     * REAL_FORMAT.
+     * 实数格式。
      */
-    REAL_FORMAT("real format"), /* keep */
+    REAL_FORMAT("实数格式"), /* 保留 */
 
     /**
-     * WHOLE_FORMAT.
+     * 整体格式。
      */
-    WHOLE_FORMAT("whole format"), /* keep */
+    WHOLE_FORMAT("整体格式"), /* 保留 */
 
     /**
-     * NUMBER_TOO_LARGE.
+     * 数值过大。
      */
-    NUMBER_TOO_LARGE("{0} is larger than the maximum ({1})"), /* keep */
+    NUMBER_TOO_LARGE("{0} 大于最大值（{1}）"), /* 保留 */
 
     /**
-     * NUMBER_TOO_SMALL.
+     * 数值过小。
      */
-    NUMBER_TOO_SMALL("{0} is smaller than the minimum ({1})"), /* keep */
+    NUMBER_TOO_SMALL("{0} 小于最小值（{1}）"), /* 保留 */
 
     /**
-     * NUMBER_TOO_LARGE_BOUND_EXCLUDED.
+     * 数值过大（边界不包含）。
      */
-    NUMBER_TOO_LARGE_BOUND_EXCLUDED("{0} is larger than, or equal to, the maximum ({1})"), /* keep */
+    NUMBER_TOO_LARGE_BOUND_EXCLUDED("{0} 大于或等于最大值（{1}）"), /* 保留 */
 
     /**
-     * NUMBER_TOO_SMALL_BOUND_EXCLUDED.
+     * 数值过小（边界不包含）。
      */
-    NUMBER_TOO_SMALL_BOUND_EXCLUDED("{0} is smaller than, or equal to, the minimum ({1})"), /* keep */
+    NUMBER_TOO_SMALL_BOUND_EXCLUDED("{0} 小于或等于最小值（{1}）"), /* 保留 */
 
     /**
-     * NUMBER_OF_SUCCESS_LARGER_THAN_POPULATION_SIZE.
+     * 成功次数大于总体大小。
      */
-    NUMBER_OF_SUCCESS_LARGER_THAN_POPULATION_SIZE("number of successes ({0}) must be less than or equal to population size ({1})"),
+    NUMBER_OF_SUCCESS_LARGER_THAN_POPULATION_SIZE("成功次数（{0}）必须小于或等于总体大小（{1}）"),
 
     /**
-     * NUMERATOR_OVERFLOW_AFTER_MULTIPLY.
+     * 分子相乘后溢出。
      */
-    NUMERATOR_OVERFLOW_AFTER_MULTIPLY("overflow, numerator too large after multiply: {0}"),
+    NUMERATOR_OVERFLOW_AFTER_MULTIPLY("溢出，分子相乘后过大：{0}"),
 
     /**
-     * OBSERVED_COUNTS_BOTTH_ZERO_FOR_ENTRY.
+     * 条目处的观测计数均为零。
      */
-    OBSERVED_COUNTS_BOTTH_ZERO_FOR_ENTRY("observed counts are both zero for entry {0}"),
+    OBSERVED_COUNTS_BOTTH_ZERO_FOR_ENTRY("条目 {0} 处的观测计数均为零"),
 
     /**
-     * OUT_OF_RANGE_ROOT_OF_UNITY_INDEX.
+     * 单位根索引超出范围。
      */
-    OUT_OF_RANGE_ROOT_OF_UNITY_INDEX("out of range root of unity index {0} (must be in [{1};{2}])"),
+    OUT_OF_RANGE_ROOT_OF_UNITY_INDEX("单位根索引 {0} 超出范围（必须在 [{1};{2}] 内）"),
 
     /**
-     * OUT_OF_RANGE.
+     * 超出范围。
      */
-    OUT_OF_RANGE("out of range"), /* keep */
+    OUT_OF_RANGE("超出范围"), /* 保留 */
 
     /**
-     * OUT_OF_RANGE_SIMPLE.
+     * 超出范围（简易版）。
      */
-    OUT_OF_RANGE_SIMPLE("{0} out of [{1}, {2}] range"), /* keep */
+    OUT_OF_RANGE_SIMPLE("{0} 超出 [{1}, {2}] 范围"), /* 保留 */
 
     /**
-     * OUT_OF_RANGE_LEFT.
+     * 左侧超出范围。
      */
-    OUT_OF_RANGE_LEFT("{0} out of ({1}, {2}] range"),
+    OUT_OF_RANGE_LEFT("{0} 超出 ({1}, {2}] 范围"),
 
     /**
-     * OVERFLOW.
+     * 溢出。
      */
-    OVERFLOW("overflow"), /* keep */
+    OVERFLOW("溢出"), /* 保留 */
 
     /**
-     * OVERFLOW_IN_FRACTION.
+     * 分数溢出。
      */
-    OVERFLOW_IN_FRACTION("overflow in fraction {0}/{1}, cannot negate"),
+    OVERFLOW_IN_FRACTION("分数 {0}/{1} 溢出，无法取反"),
 
     /**
-     * OVERFLOW_IN_ADDITION.
+     * 加法溢出。
      */
-    OVERFLOW_IN_ADDITION("overflow in addition: {0} + {1}"),
+    OVERFLOW_IN_ADDITION("加法溢出：{0} + {1}"),
 
     /**
-     * OVERFLOW_IN_SUBTRACTION.
+     * 减法溢出。
      */
-    OVERFLOW_IN_SUBTRACTION("overflow in subtraction: {0} - {1}"),
+    OVERFLOW_IN_SUBTRACTION("减法溢出：{0} - {1}"),
 
     /**
-     * OVERFLOW_IN_MULTIPLICATION.
+     * 乘法溢出。
      */
-    OVERFLOW_IN_MULTIPLICATION("overflow in multiplication: {0} * {1}"),
+    OVERFLOW_IN_MULTIPLICATION("乘法溢出：{0} * {1}"),
 
     /**
-     * PERMUTATION_EXCEEDS_N.
+     * 置换大小超过n。
      */
-    PERMUTATION_EXCEEDS_N("permutation size ({0}) exceeds permuation domain ({1})"), /* keep */
+    PERMUTATION_EXCEEDS_N("置换大小（{0}）超出置换域（{1}）"), /* 保留 */
 
     /**
-     * POLYNOMIAL.
+     * 多项式。
      */
-    POLYNOMIAL("polynomial"), /* keep */
+    POLYNOMIAL("多项式"), /* 保留 */
 
     /**
-     * ROOTS_OF_UNITY_NOT_COMPUTED_YET.
+     * 单位根尚未计算。
      */
-    ROOTS_OF_UNITY_NOT_COMPUTED_YET("roots of unity have not been computed yet"),
+    ROOTS_OF_UNITY_NOT_COMPUTED_YET("单位根尚未计算"),
 
     /**
-     * ROW_INDEX.
+     * 行索引。
      */
-    ROW_INDEX("row index ({0})"), /* keep */
+    ROW_INDEX("行索引（{0}）"), /* 保留 */
 
     /**
-     * NOT_BRACKETING_INTERVAL.
+     * 非包围根的区间。
      */
-    NOT_BRACKETING_INTERVAL("interval does not bracket a root: f({0,number,##0.################E0}) = {2,number,##0.################E0}, f({1,number,##0.################E0}) = {3,number,##0.################E0}"),
+    NOT_BRACKETING_INTERVAL("区间未包围根：f({0,number,##0.################E0}) = {2,number,##0.################E0}, f({1,number,##0.################E0}) = {3,number,##0.################E0}"),
 
     /**
-     * START_POINT_NOT_IN_INTERVAL.
+     * 起始点不在区间内。
      */
-    START_POINT_NOT_IN_INTERVAL("The start point {0} is not in the interval [{1}, {2}]"),
+    START_POINT_NOT_IN_INTERVAL("起始点 {0} 不在区间 [{1}, {2}] 内"),
 
     /**
-     * SAMPLE_SIZE_EXCEEDS_COLLECTION_SIZE.
+     * 样本大小超过集合大小。
      */
-    SAMPLE_SIZE_EXCEEDS_COLLECTION_SIZE("sample size ({0}) exceeds collection size ({1})"), /* keep */
+    SAMPLE_SIZE_EXCEEDS_COLLECTION_SIZE("样本大小（{0}）超过集合大小（{1}）"), /* 保留 */
 
     /**
-     * SAMPLE_SIZE_LARGER_THAN_POPULATION_SIZE.
+     * 样本大小大于总体大小。
      */
-    SAMPLE_SIZE_LARGER_THAN_POPULATION_SIZE("sample size ({0}) must be less than or equal to population size ({1})"),
+    SAMPLE_SIZE_LARGER_THAN_POPULATION_SIZE("样本大小（{0}）必须小于或等于总体大小（{1}）"),
 
     /**
-     * SIMPLE_MESSAGE.
+     * 简易消息。
      */
     SIMPLE_MESSAGE("{0}"),
 
     /**
-     * SINGULAR_MATRIX.
+     * 奇异矩阵。
      */
-    SINGULAR_MATRIX("matrix is singular"), /* keep */
+    SINGULAR_MATRIX("矩阵奇异"), /* 保留 */
 
     /**
-     * SINGULAR_OPERATOR.
+     * 奇异算子。
      */
-    SINGULAR_OPERATOR("operator is singular"),
+    SINGULAR_OPERATOR("算子奇异"),
 
     /**
-     * SUBARRAY_ENDS_AFTER_ARRAY_END.
+     * 子数组结束位置超出数组末尾。
      */
-    SUBARRAY_ENDS_AFTER_ARRAY_END("subarray ends after array end"),
+    SUBARRAY_ENDS_AFTER_ARRAY_END("子数组结束位置超出数组末尾"),
 
     /**
-     * TOO_LARGE_CUTOFF_SINGULAR_VALUE.
+     * 截断奇异值过大。
      */
-    TOO_LARGE_CUTOFF_SINGULAR_VALUE("cutoff singular value is {0}, should be at most {1}"),
+    TOO_LARGE_CUTOFF_SINGULAR_VALUE("截断奇异值为 {0}，最大不应超过 {1}"),
 
     /**
-     * TOO_MANY_ELEMENTS_TO_DISCARD_FROM_ARRAY.
+     * 要丢弃的元素数量超过数组长度。
      */
-    TOO_MANY_ELEMENTS_TO_DISCARD_FROM_ARRAY("cannot discard {0} elements from a {1} elements array"),
+    TOO_MANY_ELEMENTS_TO_DISCARD_FROM_ARRAY("无法从包含 {1} 个元素的数组中丢弃 {0} 个元素"),
 
     /**
-     * UNKNOWN_MODE.
+     * 未知模式。
      */
-    UNKNOWN_MODE("unknown mode {0}, known modes: {1} ({2}), {3} ({4}), {5} ({6}), {7} ({8}), {9} ({10}) and {11} ({12})"),
+    UNKNOWN_MODE("未知模式 {0}，已知模式：{1}（{2}）、{3}（{4}）、{5}（{6}）、{7}（{8}）、{9}（{10}）和 {11}（{12}）"),
 
     /**
-     * CANNOT_PARSE_AS_TYPE.
+     * 无法解析为指定类型。
      */
-    CANNOT_PARSE_AS_TYPE("string \"{0}\" unparseable (from position {1}) as an object of type {2}"), /* keep */
+    CANNOT_PARSE_AS_TYPE("字符串 \"{0}\" 无法从位置 {1} 解析为 {2} 类型的对象"), /* 保留 */
 
     /**
-     * CANNOT_PARSE.
+     * 无法解析。
      */
-    CANNOT_PARSE("string \"{0}\" unparseable (from position {1})"), /* keep */
+    CANNOT_PARSE("字符串 \"{0}\" 无法从位置 {1} 解析"), /* 保留 */
 
     /**
-     * UNSUPPORTED_OPERATION.
+     * 不支持的操作。
      */
-    UNSUPPORTED_OPERATION("unsupported operation"), /* keep */
+    UNSUPPORTED_OPERATION("不支持的操作"), /* 保留 */
 
     /**
-     * ARITHMETIC_EXCEPTION.
+     * 算术异常。
      */
-    ARITHMETIC_EXCEPTION("arithmetic exception"), /* keep */
+    ARITHMETIC_EXCEPTION("算术异常"), /* 保留 */
 
     /**
-     * ILLEGAL_STATE.
+     * 非法状态。
      */
-    ILLEGAL_STATE("illegal state"), /* keep */
+    ILLEGAL_STATE("非法状态"), /* 保留 */
 
     /**
-     * USER_EXCEPTION.
+     * 用户异常。
      */
-    USER_EXCEPTION("exception generated in user code"), /* keep */
+    USER_EXCEPTION("用户代码中产生的异常"), /* 保留 */
 
     /**
-     * URL_CONTAINS_NO_DATA.
+     * URL 不包含任何数据。
      */
-    URL_CONTAINS_NO_DATA("URL {0} contains no data"),
+    URL_CONTAINS_NO_DATA("URL {0} 不包含任何数据"),
 
     /**
-     * VECTOR_MUST_HAVE_AT_LEAST_ONE_ELEMENT.
+     * 向量必须至少有一个元素。
      */
-    VECTOR_MUST_HAVE_AT_LEAST_ONE_ELEMENT("vector must have at least one element"),
+    VECTOR_MUST_HAVE_AT_LEAST_ONE_ELEMENT("向量必须至少有一个元素"),
 
     /**
-     * WEIGHT_AT_LEAST_ONE_NON_ZERO.
+     * 权重数组至少有一个非零值。
      */
-    WEIGHT_AT_LEAST_ONE_NON_ZERO("weight array must contain at least one non-zero value"),
+    WEIGHT_AT_LEAST_ONE_NON_ZERO("权重数组必须至少包含一个非零值"),
 
     /**
-     * WRONG_NUMBER_OF_POINTS.
+     * 点数量错误。
      */
-    WRONG_NUMBER_OF_POINTS("{0} points are required, got only {1}"),
+    WRONG_NUMBER_OF_POINTS("需要 {0} 个点，但实际只有 {1} 个"),
 
     /**
-     * NUMBER_OF_POINTS.
+     * 点数量。
      */
-    NUMBER_OF_POINTS("number of points ({0})"), /* keep */
+    NUMBER_OF_POINTS("点数量（{0}）"), /* 保留 */
 
     /**
-     * ZERO_DENOMINATOR.
+     * 分母为零。
      */
-    ZERO_DENOMINATOR("denominator must be different from 0"), /* keep */
+    ZERO_DENOMINATOR("分母必须不为 0"), /* 保留 */
 
     /**
-     * ZERO_DENOMINATOR_IN_FRACTION.
+     * 分数中的分母为零。
      */
-    ZERO_DENOMINATOR_IN_FRACTION("zero denominator in fraction {0}/{1}"),
+    ZERO_DENOMINATOR_IN_FRACTION("分数 {0}/{1} 中的分母为零"),
 
     /**
-     * ZERO_FRACTION_TO_DIVIDE_BY.
+     * 除数分数为零。
      */
-    ZERO_FRACTION_TO_DIVIDE_BY("the fraction to divide by must not be zero: {0}/{1}"),
+    ZERO_FRACTION_TO_DIVIDE_BY("除数分数不能为零：{0}/{1}"),
 
     /**
-     * ZERO_NORM.
+     * 零范数。
      */
-    ZERO_NORM("zero norm"),
+    ZERO_NORM("零范数"),
 
     /**
-     * ZERO_NOT_ALLOWED.
+     * 此处不允许使用零。
      */
-    ZERO_NOT_ALLOWED("zero not allowed here"),
+    ZERO_NOT_ALLOWED("此处不允许使用零"),
 
     /**
-     * ZERO_STATE_SIZE.
+     * 状态维度为零。
      */
-    ZERO_STATE_SIZE("state dimension must be different from 0"),
+    ZERO_STATE_SIZE("状态维度必须不为 0"),
 
     /**
-     * RIGHT_EDGE_GREATER_THAN_LEFT_EDGE.
+     * 右边界大于左边界。
      */
-    RIGHT_EDGE_GREATER_THAN_LEFT_EDGE("left edge {0} should be smaller than right edge {1}"),
+    RIGHT_EDGE_GREATER_THAN_LEFT_EDGE("左边界 {0} 应小于右边界 {1}"),
 
     /**
-     * INPUT_EXPECTED_BETWEEN_ZERO_AND_ONE_INCLUDED.
+     * 输入值应在0到1之间（包含边界）。
      */
-    INPUT_EXPECTED_BETWEEN_ZERO_AND_ONE_INCLUDED("input {0} is expected to be between [0:1]"),
+    INPUT_EXPECTED_BETWEEN_ZERO_AND_ONE_INCLUDED("输入值 {0} 应在 [0:1] 范围内"),
 
     /**
-     * IRREGULAR_GRID.
+     * 不规则网格。
      */
-    IRREGULAR_GRID("grid should have {0} elements at index {1}, it has {2} elements"),
+    IRREGULAR_GRID("网格在索引 {1} 处应包含 {0} 个元素，实际包含 {2} 个元素"),
 
     /**
-     * MISALIGNED_GRID_POINT.
+     * 网格点未对齐。
      */
-    MISALIGNED_GRID_POINT("grid point at index {0} should have coordinate {1}, but is {2} away from it");
+    MISALIGNED_GRID_POINT("索引 {0} 处的网格点坐标应为 {1}，但偏离了 {2}");
 
     /**
-     * Source English format.
+     * 英文源格式。
      */
     private final String sourceFormat;
 
     /**
-     * Simple constructor.
+     * 简易构造方法。
      *
-     * @param sourceFormat source English format to use when no
-     *                     localized version is available
+     * @param sourceFormat 当没有可用的本地化版本时，使用的英文源格式
      */
     LocalizedCoreFormats(final String sourceFormat) {
         this.sourceFormat = sourceFormat;

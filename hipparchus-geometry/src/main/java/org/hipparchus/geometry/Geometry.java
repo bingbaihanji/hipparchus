@@ -1,19 +1,4 @@
-/*
- * Licensed to the Hipparchus project under one or more
- * contributor license agreements.  See the NOTICE file distributed with
- * this work for additional information regarding copyright ownership.
- * The Hipparchus project licenses this file to You under the Apache License, Version 2.0
- * (the "License"); you may not use this file except in compliance with
- * the License.  You may obtain a copy of the License at
- *
- *      https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+
 package org.hipparchus.geometry;
 
 import org.hipparchus.exception.LocalizedCoreFormats;
@@ -22,35 +7,35 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import java.util.List;
 
 /**
- * Utilities for geometry.
+ * 几何运算通用工具类。
  *
  * @since 4.0
  */
 public class Geometry {
 
     /**
-     * Private constructor for a utility class.
+     * 工具类的私有构造方法（防止实例化）。
      */
     private Geometry() {
-        // nothing to do
+        // 无需实现
     }
 
     /**
-     * Compute the barycenter of n points.
+     * 计算 n 个点的几何重心。
      *
-     * @param <S>    Type of the space.
-     * @param <P>    Type of the points in space.
-     * @param points points generating the barycenter
-     * @return barycenter of the points
+     * @param <S>    空间的类型。
+     * @param <P>    空间中点的类型。
+     * @param points 用于计算重心的点集合
+     * @return 这些点的几何重心
      */
     public static <S extends Space, P extends Point<S, P>> P barycenter(final List<P> points) {
 
-        // safety check
+        // 安全性校验
         if (points.isEmpty()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_ELEMENTS_SHOULD_BE_POSITIVE, 0);
         }
 
-        // compute barycenter by moving from point to point
+        // 逐点迭代计算重心
         P current = points.get(0);
         for (int i = 1; i < points.size(); i++) {
             current = points.get(i).moveTowards(current, ((double) i) / (i + 1));

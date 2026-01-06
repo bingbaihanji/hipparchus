@@ -1,24 +1,3 @@
-/*
- * Licensed to the Apache Software Foundation (ASF) under one or more
- * contributor license agreements.  See the NOTICE file distributed with
- * this work for additional information regarding copyright ownership.
- * The ASF licenses this file to You under the Apache License, Version 2.0
- * (the "License"); you may not use this file except in compliance with
- * the License.  You may obtain a copy of the License at
- *
- *      https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-/*
- * This is not the original file distributed by the Apache Software Foundation
- * It has been modified by the Hipparchus project
- */
 package org.hipparchus.geometry;
 
 import org.hipparchus.analysis.polynomials.SmoothStepFactory;
@@ -29,33 +8,33 @@ import org.hipparchus.util.Blendable;
 import java.text.NumberFormat;
 
 /**
- * This interface represents a generic vector in a vectorial space or a point in an affine space.
+ * 该接口表示向量空间中的通用向量，或仿射空间中的点。
  *
- * @param <S> Type of the space.
- * @param <V> Type of vector implementing this interface.
- * @see Space
- * @see Point
+ * @param <S> 空间的类型。
+ * @param <V> 实现此接口的向量类型。
+ * @see Space 空间
+ * @see Point 点
  */
 public interface Vector<S extends Space, V extends Vector<S, V>> extends Point<S, V>, Blendable<V> {
 
     /**
-     * Get the null vector of the vectorial space or origin point of the affine space.
+     * 获取向量空间的零向量，或仿射空间的原点。
      *
-     * @return null vector of the vectorial space or origin point of the affine space
+     * @return 向量空间的零向量，或仿射空间的原点
      */
     V getZero();
 
     /**
-     * Get the L<sub>1</sub> norm for the vector.
+     * 获取该向量的 L<sub>1</sub> 范数（曼哈顿范数）。
      *
-     * @return L<sub>1</sub> norm for the vector
+     * @return 该向量的 L<sub>1</sub> 范数
      */
     double getNorm1();
 
     /**
-     * Get the L<sub>2</sub> norm for the vector.
+     * 获取该向量的 L<sub>2</sub> 范数（欧几里得范数）。
      *
-     * @return Euclidean norm for the vector
+     * @return 该向量的欧几里得范数
      * @since 4.1
      */
     default double getNorm2() {
@@ -63,9 +42,9 @@ public interface Vector<S extends Space, V extends Vector<S, V>> extends Point<S
     }
 
     /**
-     * Get the square of the 2-norm for the vector.
+     * 获取该向量 2-范数的平方。
      *
-     * @return square of the Euclidean norm for the vector
+     * @return 该向量欧几里得范数的平方
      * @since 4.1
      */
     default double getNorm2Sq() {
@@ -73,74 +52,74 @@ public interface Vector<S extends Space, V extends Vector<S, V>> extends Point<S
     }
 
     /**
-     * Get the most common norm for the vector. By default, it is the Euclidean one.
+     * 获取该向量最常用的范数（默认是欧几里得范数）。
      *
-     * @return norm for the vector
+     * @return 该向量的范数
      */
     double getNorm();
 
     /**
-     * Get the square of the norm for the vector.
+     * 获取该向量范数的平方。
      *
-     * @return square of the Euclidean norm for the vector
-     * @deprecated since 4.1, use getNorm2Sq
+     * @return 该向量欧几里得范数的平方
+     * @deprecated 从 4.1 版本开始弃用，请使用 getNorm2Sq 方法
      */
     @Deprecated
     double getNormSq();
 
     /**
-     * Get the L<sub>&infin;</sub> norm for the vector.
+     * 获取该向量的 L<sub>&infin;</sub> 范数（无穷范数/切比雪夫范数）。
      *
-     * @return L<sub>&infin;</sub> norm for the vector
+     * @return 该向量的 L<sub>&infin;</sub> 范数
      */
     double getNormInf();
 
     /**
-     * Add a vector to the instance.
+     * 将另一个向量与当前向量相加。
      *
-     * @param v vector to add
-     * @return a new vector
+     * @param v 要相加的向量
+     * @return 相加后的新向量
      */
     V add(V v);
 
     /**
-     * Add a scaled vector to the instance.
+     * 将一个缩放后的向量与当前向量相加。
      *
-     * @param factor scale factor to apply to v before adding it
-     * @param v      vector to add
-     * @return a new vector
+     * @param factor 相加前应用到向量 v 上的缩放因子
+     * @param v      要相加的向量
+     * @return 相加后的新向量
      */
     V add(double factor, V v);
 
     /**
-     * Subtract a vector from the instance.
+     * 从当前向量中减去另一个向量。
      *
-     * @param v vector to subtract
-     * @return a new vector
+     * @param v 要减去的向量
+     * @return 相减后的新向量
      */
     V subtract(V v);
 
     /**
-     * Subtract a scaled vector from the instance.
+     * 从当前向量中减去一个缩放后的向量。
      *
-     * @param factor scale factor to apply to v before subtracting it
-     * @param v      vector to subtract
-     * @return a new vector
+     * @param factor 相减前应用到向量 v 上的缩放因子
+     * @param v      要减去的向量
+     * @return 相减后的新向量
      */
     V subtract(double factor, V v);
 
     /**
-     * Get the opposite of the instance.
+     * 获取当前向量的相反向量。
      *
-     * @return a new vector which is opposite to the instance
+     * @return 与当前向量方向相反的新向量
      */
     V negate();
 
     /**
-     * Get a normalized vector aligned with the instance.
+     * 获取与当前向量同向的归一化向量（单位向量）。
      *
-     * @return a new normalized vector
-     * @throws MathRuntimeException if the norm is zero
+     * @return 归一化后的新向量
+     * @throws MathRuntimeException 当向量范数为 0 时抛出此异常（零向量无法归一化）
      */
     default V normalize() throws MathRuntimeException {
         double s = getNorm();
@@ -151,68 +130,63 @@ public interface Vector<S extends Space, V extends Vector<S, V>> extends Point<S
     }
 
     /**
-     * Multiply the instance by a scalar.
+     * 将当前向量与标量相乘。
      *
-     * @param a scalar
-     * @return a new vector
+     * @param a 标量值
+     * @return 标量乘法后的新向量
      */
     V scalarMultiply(double a);
 
     /**
-     * Returns true if any coordinate of this vector is infinite and none are NaN;
-     * false otherwise
+     * 判断该向量是否存在任意坐标为无穷大，且无坐标为 NaN（非数字）；否则返回 false。
      *
-     * @return true if any coordinate of this vector is infinite and none are NaN;
-     * false otherwise
+     * @return 若任意坐标为无穷大且无 NaN 返回 true；否则返回 false
      */
     boolean isInfinite();
 
     /**
-     * Compute the distance between the instance and another vector according to the L<sub>1</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>q.subtract(p).getNorm1()</code> except that no intermediate
-     * vector is built</p>
+     * 根据 L<sub>1</sub> 范数计算当前向量与另一个向量之间的距离。
+     * <p>调用此方法等价于执行：
+     * <code>q.subtract(p).getNorm1()</code>，区别是不会创建中间向量</p>
      *
-     * @param v second vector
-     * @return the distance between the instance and p according to the L<sub>1</sub> norm
+     * @param v 第二个向量
+     * @return 当前向量与向量 v 之间的 L<sub>1</sub> 范数距离
      */
     double distance1(V v);
 
     /**
-     * Compute the distance between the instance and another vector according to the L<sub>&infin;</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>q.subtract(p).getNormInf()</code> except that no intermediate
-     * vector is built</p>
+     * 根据 L<sub>&infin;</sub> 范数计算当前向量与另一个向量之间的距离。
+     * <p>调用此方法等价于执行：
+     * <code>q.subtract(p).getNormInf()</code>，区别是不会创建中间向量</p>
      *
-     * @param v second vector
-     * @return the distance between the instance and p according to the L<sub>&infin;</sub> norm
+     * @param v 第二个向量
+     * @return 当前向量与向量 v 之间的 L<sub>&infin;</sub> 范数距离
      */
     double distanceInf(V v);
 
     /**
-     * Compute the square of the distance between the instance and another vector.
-     * <p>Calling this method is equivalent to calling:
-     * <code>q.subtract(p).getNorm2Sq()</code> except that no intermediate
-     * vector is built</p>
+     * 计算当前向量与另一个向量之间距离的平方。
+     * <p>调用此方法等价于执行：
+     * <code>q.subtract(p).getNorm2Sq()</code>，区别是不会创建中间向量</p>
      *
-     * @param v second vector
-     * @return the square of the distance between the instance and p
+     * @param v 第二个向量
+     * @return 当前向量与向量 v 之间距离的平方
      */
     double distanceSq(V v);
 
     /**
-     * Compute the dot-product of the instance and another vector.
+     * 计算当前向量与另一个向量的点积（内积）。
      *
-     * @param v second vector
-     * @return the dot product this.v
+     * @param v 第二个向量
+     * @return 当前向量与向量 v 的点积
      */
     double dotProduct(V v);
 
     /**
-     * Get a string representation of this vector.
+     * 获取该向量的字符串表示形式。
      *
-     * @param format the custom format for components
-     * @return a string representation of this vector
+     * @param format 用于格式化向量分量的自定义数字格式
+     * @return 该向量的字符串表示
      */
     String toString(NumberFormat format);
 

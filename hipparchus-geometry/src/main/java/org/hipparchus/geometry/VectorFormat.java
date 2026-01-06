@@ -1,25 +1,3 @@
-/*
- * Licensed to the Apache Software Foundation (ASF) under one or more
- * contributor license agreements.  See the NOTICE file distributed with
- * this work for additional information regarding copyright ownership.
- * The ASF licenses this file to You under the Apache License, Version 2.0
- * (the "License"); you may not use this file except in compliance with
- * the License.  You may obtain a copy of the License at
- *
- *      https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-/*
- * This is not the original file distributed by the Apache Software Foundation
- * It has been modified by the Hipparchus project
- */
-
 package org.hipparchus.geometry;
 
 import org.hipparchus.exception.MathIllegalStateException;
@@ -31,78 +9,72 @@ import java.text.ParsePosition;
 import java.util.Locale;
 
 /**
- * Formats a vector in components list format "{x; y; ...}".
- * <p>The prefix and suffix "{" and "}" and the separator "; " can be replaced by
- * any user-defined strings. The number format for components can be configured.</p>
- * <p>White space is ignored at parse time, even if it is in the prefix, suffix
- * or separator specifications. So even if the default separator does include a space
- * character that is used at format time, both input string "{1;1;1}" and
- * " { 1 ; 1 ; 1 } " will be parsed without error and the same vector will be
- * returned. In the second case, however, the parse position after parsing will be
- * just after the closing curly brace, i.e. just before the trailing space.</p>
- * <p><b>Note:</b> using "," as a separator may interfere with the grouping separator
- * of the default {@link NumberFormat} for the current locale. Thus it is advised
- * to use a {@link NumberFormat} instance with disabled grouping in such a case.</p>
+ * 以分量列表格式 "{x; y; ...}" 格式化向量。
+ * <p>前缀 "{"、后缀 "}" 和分隔符 "; " 可替换为任意用户自定义字符串。向量分量的数字格式支持配置。</p>
+ * <p>解析时会忽略空白字符，即便该空白字符出现在前缀、后缀或分隔符的定义中。因此，即便格式化时使用的默认分隔符包含空格，
+ * 输入字符串 "{1;1;1}" 和 " { 1 ; 1 ; 1 } " 都能无错误解析，且返回相同的向量。但在第二种情况下，
+ * 解析后的解析位置会停在右大括号之后（即尾随空格之前）。</p>
+ * <p><b>注意：</b>使用 "," 作为分隔符可能会与当前区域设置下默认 {@link NumberFormat} 的分组分隔符冲突。
+ * 因此，这种情况下建议使用禁用分组功能的 {@link NumberFormat} 实例。</p>
  *
- * @param <S> Type of the space.
- * @param <V> Type of vector implementing Vector interface.
+ * @param <S> 空间的类型。
+ * @param <V> 实现 Vector 接口的向量类型。
  */
 public abstract class VectorFormat<S extends Space, V extends Vector<S, V>> {
 
     /**
-     * The default prefix: "{".
+     * 默认前缀："{"。
      */
     public static final String DEFAULT_PREFIX = "{";
 
     /**
-     * The default suffix: "}".
+     * 默认后缀："}"。
      */
     public static final String DEFAULT_SUFFIX = "}";
 
     /**
-     * The default separator: ", ".
+     * 默认分隔符："; "。
      */
     public static final String DEFAULT_SEPARATOR = "; ";
 
     /**
-     * Prefix.
+     * 前缀。
      */
     private final String prefix;
 
     /**
-     * Suffix.
+     * 后缀。
      */
     private final String suffix;
 
     /**
-     * Separator.
+     * 分隔符。
      */
     private final String separator;
 
     /**
-     * Trimmed prefix.
+     * 去除空白后的前缀。
      */
     private final String trimmedPrefix;
 
     /**
-     * Trimmed suffix.
+     * 去除空白后的后缀。
      */
     private final String trimmedSuffix;
 
     /**
-     * Trimmed separator.
+     * 去除空白后的分隔符。
      */
     private final String trimmedSeparator;
 
     /**
-     * The format used for components.
+     * 用于分量格式化的数字格式器。
      */
     private final NumberFormat format;
 
     /**
-     * Create an instance with default settings.
-     * <p>The instance uses the default prefix, suffix and separator:
-     * "{", "}", and "; " and the default number format for components.</p>
+     * 使用默认配置创建实例。
+     * <p>该实例使用默认的前缀（"{"）、后缀（"}"）、分隔符（"; "），以及默认的分量数字格式器。</p>
      */
     protected VectorFormat() {
         this(DEFAULT_PREFIX, DEFAULT_SUFFIX, DEFAULT_SEPARATOR,
@@ -110,20 +82,20 @@ public abstract class VectorFormat<S extends Space, V extends Vector<S, V>> {
     }
 
     /**
-     * Create an instance with a custom number format for components.
+     * 使用自定义的分量数字格式器创建实例。
      *
-     * @param format the custom format for components.
+     * @param format 用于分量格式化的自定义数字格式器。
      */
     protected VectorFormat(final NumberFormat format) {
         this(DEFAULT_PREFIX, DEFAULT_SUFFIX, DEFAULT_SEPARATOR, format);
     }
 
     /**
-     * Create an instance with custom prefix, suffix and separator.
+     * 使用自定义的前缀、后缀和分隔符创建实例。
      *
-     * @param prefix    prefix to use instead of the default "{"
-     * @param suffix    suffix to use instead of the default "}"
-     * @param separator separator to use instead of the default "; "
+     * @param prefix    替换默认 "{" 的自定义前缀
+     * @param suffix    替换默认 "}" 的自定义后缀
+     * @param separator 替换默认 "; " 的自定义分隔符
      */
     protected VectorFormat(final String prefix, final String suffix,
                            final String separator) {
@@ -131,13 +103,12 @@ public abstract class VectorFormat<S extends Space, V extends Vector<S, V>> {
     }
 
     /**
-     * Create an instance with custom prefix, suffix, separator and format
-     * for components.
+     * 使用自定义的前缀、后缀、分隔符和分量数字格式器创建实例。
      *
-     * @param prefix    prefix to use instead of the default "{"
-     * @param suffix    suffix to use instead of the default "}"
-     * @param separator separator to use instead of the default "; "
-     * @param format    the custom format for components.
+     * @param prefix    替换默认 "{" 的自定义前缀
+     * @param suffix    替换默认 "}" 的自定义后缀
+     * @param separator 替换默认 "; " 的自定义分隔符
+     * @param format    用于分量格式化的自定义数字格式器。
      */
     protected VectorFormat(final String prefix, final String suffix,
                            final String separator, final NumberFormat format) {
@@ -151,81 +122,79 @@ public abstract class VectorFormat<S extends Space, V extends Vector<S, V>> {
     }
 
     /**
-     * Get the set of locales for which point/vector formats are available.
-     * <p>This is the same set as the {@link NumberFormat} set.</p>
+     * 获取支持点/向量格式化的区域设置集合。
+     * <p>该集合与 {@link NumberFormat} 支持的区域设置集合一致。</p>
      *
-     * @return available point/vector format locales.
+     * @return 支持点/向量格式化的区域设置数组。
      */
     public static Locale[] getAvailableLocales() {
         return NumberFormat.getAvailableLocales();
     }
 
     /**
-     * Get the format prefix.
+     * 获取格式化器的前缀。
      *
-     * @return format prefix.
+     * @return 格式化器前缀。
      */
     public String getPrefix() {
         return prefix;
     }
 
     /**
-     * Get the format suffix.
+     * 获取格式化器的后缀。
      *
-     * @return format suffix.
+     * @return 格式化器后缀。
      */
     public String getSuffix() {
         return suffix;
     }
 
     /**
-     * Get the format separator between components.
+     * 获取分量之间的格式化分隔符。
      *
-     * @return format separator.
+     * @return 分量格式化分隔符。
      */
     public String getSeparator() {
         return separator;
     }
 
     /**
-     * Get the components format.
+     * 获取分量数字格式器。
      *
-     * @return components format.
+     * @return 分量数字格式器。
      */
     public NumberFormat getFormat() {
         return format;
     }
 
     /**
-     * Formats a {@link Vector} object to produce a string.
+     * 格式化 {@link Vector} 对象生成字符串。
      *
-     * @param vector the object to format.
-     * @return a formatted string.
+     * @param vector 要格式化的向量对象。
+     * @return 格式化后的字符串。
      */
     public String format(Vector<S, V> vector) {
         return format(vector, new StringBuffer(), new FieldPosition(0)).toString();
     }
 
     /**
-     * Formats a {@link Vector} object to produce a string.
+     * 格式化 {@link Vector} 对象并将结果追加到指定字符串缓冲区。
      *
-     * @param vector     the object to format.
-     * @param toAppendTo where the text is to be appended
-     * @param pos        On input: an alignment field, if desired. On output: the
-     *                   offsets of the alignment field
-     * @return the value passed in as toAppendTo.
+     * @param vector     要格式化的向量对象。
+     * @param toAppendTo 用于追加格式化文本的字符串缓冲区
+     * @param pos        输入时：若需要，指定对齐字段；输出时：返回对齐字段的偏移量
+     * @return 传入的字符串缓冲区 toAppendTo（已追加格式化结果）。
      */
     public abstract StringBuffer format(Vector<S, V> vector,
                                         StringBuffer toAppendTo, FieldPosition pos);
 
     /**
-     * Formats the coordinates of a {@link Vector} to produce a string.
+     * 格式化 {@link Vector} 的坐标并将结果追加到指定字符串缓冲区。
      *
-     * @param toAppendTo  where the text is to be appended
-     * @param pos         On input: an alignment field, if desired. On output: the
-     *                    offsets of the alignment field
-     * @param coordinates coordinates of the object to format.
-     * @return the value passed in as toAppendTo.
+     * @param toAppendTo  用于追加格式化文本的字符串缓冲区
+     * @param pos         输入时：若需要，指定对齐字段；输出时：返回对齐字段的偏移量
+     * @param coordinates 要格式化的向量坐标数组。
+     * @return 传入的字符串缓冲区 toAppendTo（已追加格式化结果）。
      */
     protected StringBuffer format(StringBuffer toAppendTo, FieldPosition pos,
                                   double... coordinates) {
@@ -233,10 +202,10 @@ public abstract class VectorFormat<S extends Space, V extends Vector<S, V>> {
         pos.setBeginIndex(0);
         pos.setEndIndex(0);
 
-        // format prefix
+        // 格式化前缀
         toAppendTo.append(prefix);
 
-        // format components
+        // 格式化分量
         for (int i = 0; i < coordinates.length; ++i) {
             if (i > 0) {
                 toAppendTo.append(separator);
@@ -244,7 +213,7 @@ public abstract class VectorFormat<S extends Space, V extends Vector<S, V>> {
             CompositeFormat.formatDouble(coordinates[i], format, toAppendTo, pos);
         }
 
-        // format suffix
+        // 格式化后缀
         toAppendTo.append(suffix);
 
         return toAppendTo;
@@ -252,38 +221,37 @@ public abstract class VectorFormat<S extends Space, V extends Vector<S, V>> {
     }
 
     /**
-     * Parses a string to produce a {@link Vector} object.
+     * 解析字符串生成 {@link Vector} 对象。
      *
-     * @param source the string to parse
-     * @return the parsed {@link Vector} object.
-     * @throws MathIllegalStateException if the beginning of the specified string
-     *                                   cannot be parsed.
+     * @param source 要解析的字符串
+     * @return 解析后的 {@link Vector} 对象。
+     * @throws MathIllegalStateException 若指定字符串的起始部分无法解析时抛出此异常。
      */
     public abstract Vector<S, V> parse(String source) throws MathIllegalStateException;
 
     /**
-     * Parses a string to produce a {@link Vector} object.
+     * 解析字符串生成 {@link Vector} 对象（带解析位置控制）。
      *
-     * @param source the string to parse
-     * @param pos    input/output parsing parameter.
-     * @return the parsed {@link Vector} object.
+     * @param source 要解析的字符串
+     * @param pos    输入/输出型解析参数（输入：起始解析位置；输出：解析结束位置/错误位置）。
+     * @return 解析后的 {@link Vector} 对象。
      */
     public abstract Vector<S, V> parse(String source, ParsePosition pos);
 
     /**
-     * Parses a string to produce an array of coordinates.
+     * 解析字符串生成坐标数组。
      *
-     * @param dimension dimension of the space
-     * @param source    the string to parse
-     * @param pos       input/output parsing parameter.
-     * @return coordinates array.
+     * @param dimension 空间维度
+     * @param source    要解析的字符串
+     * @param pos       输入/输出型解析参数（输入：起始解析位置；输出：解析结束位置/错误位置）。
+     * @return 解析后的坐标数组。
      */
     protected double[] parseCoordinates(int dimension, String source, ParsePosition pos) {
 
         int initialIndex = pos.getIndex();
         double[] coordinates = new double[dimension];
 
-        // parse prefix
+        // 解析前缀（忽略空白）
         CompositeFormat.parseAndIgnoreWhitespace(source, pos);
         if (!CompositeFormat.parseFixedstring(source, trimmedPrefix, pos)) {
             return null; // NOPMD
@@ -291,32 +259,31 @@ public abstract class VectorFormat<S extends Space, V extends Vector<S, V>> {
 
         for (int i = 0; i < dimension; ++i) {
 
-            // skip whitespace
+            // 跳过空白字符
             CompositeFormat.parseAndIgnoreWhitespace(source, pos);
 
-            // parse separator
+            // 解析分隔符（非第一个分量时）
             if (i > 0 && !CompositeFormat.parseFixedstring(source, trimmedSeparator, pos)) {
                 return null; // NOPMD
             }
 
-            // skip whitespace
+            // 跳过空白字符
             CompositeFormat.parseAndIgnoreWhitespace(source, pos);
 
-            // parse coordinate
+            // 解析坐标值
             Number c = CompositeFormat.parseNumber(source, format, pos);
             if (c == null) {
-                // invalid coordinate
-                // set index back to initial, error index should already be set
+                // 无效坐标值：重置解析位置到初始值（错误位置已自动设置）
                 pos.setIndex(initialIndex);
                 return null; // NOPMD
             }
 
-            // store coordinate
+            // 存储坐标值
             coordinates[i] = c.doubleValue();
 
         }
 
-        // parse suffix
+        // 解析后缀（忽略空白）
         CompositeFormat.parseAndIgnoreWhitespace(source, pos);
         if (!CompositeFormat.parseFixedstring(source, trimmedSuffix, pos)) {
             return null; // NOPMD

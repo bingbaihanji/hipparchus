@@ -1,71 +1,50 @@
-/*
- * Licensed to the Apache Software Foundation (ASF) under one or more
- * contributor license agreements.  See the NOTICE file distributed with
- * this work for additional information regarding copyright ownership.
- * The ASF licenses this file to You under the Apache License, Version 2.0
- * (the "License"); you may not use this file except in compliance with
- * the License.  You may obtain a copy of the License at
- *
- *      https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 
-/*
- * This is not the original file distributed by the Apache Software Foundation
- * It has been modified by the Hipparchus project
- */
 package org.hipparchus.geometry;
 
 import java.io.Serializable;
 
 /**
- * This interface represents a generic geometrical point.
+ * 该接口表示一个通用的几何点。
  *
- * @param <S> Type of the space.
- * @param <P> Type of the points in space.
- * @see Space
- * @see Vector
+ * @param <S> 空间的类型。
+ * @param <P> 空间中点的类型。
+ * @see Space 空间
+ * @see Vector 向量
  */
 public interface Point<S extends Space, P extends Point<S, P>> extends Serializable {
 
     /**
-     * Get the space to which the point belongs.
+     * 获取该点所属的空间。
      *
-     * @return containing space
+     * @return 包含当前点的空间
      */
     Space getSpace();
 
     /**
-     * Returns true if any coordinate of this point is NaN; false otherwise
+     * 判断该点的任意坐标是否为 NaN（非数字）；若都不是则返回 false。
      *
-     * @return true if any coordinate of this point is NaN; false otherwise
+     * @return 若该点的任意坐标为 NaN 返回 true；否则返回 false
      */
     boolean isNaN();
 
     /**
-     * Compute the distance between the instance and another point.
+     * 计算当前点实例与另一个点之间的距离。
      *
-     * @param p second point
-     * @return the distance between the instance and p
+     * @param p 第二个点
+     * @return 当前点实例与点 p 之间的距离
      */
     double distance(P p);
 
     /**
-     * Move towards another point.
+     * 朝另一个点移动。
      * <p>
-     * Motion is linear (along space curvature) and based on a ratio
-     * where 0.0 stands for not moving at all, 0.5 stands for moving halfway
-     * towards other point, and 1.0 stands for moving fully to the other point.
+     * 移动路径是线性的（沿空间曲率），移动距离由比例值控制：
+     * 0.0 表示完全不移动，0.5 表示移动到目标点的一半位置，1.0 表示完全移动到目标点。
      * </p>
      *
-     * @param other other point
-     * @param ratio motion ratio,
-     * @return moved point
+     * @param other 目标点
+     * @param ratio 移动比例
+     * @return 移动后的新点
      * @since 4.0
      */
     P moveTowards(P other, double ratio);
