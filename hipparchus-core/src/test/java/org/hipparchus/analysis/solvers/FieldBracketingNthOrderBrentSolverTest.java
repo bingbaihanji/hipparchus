@@ -34,9 +34,7 @@ import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for {@link FieldBracketingNthOrderBrentSolver bracketing n<sup>th</sup> order Brent} solver.
@@ -44,19 +42,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 final class FieldBracketingNthOrderBrentSolverTest {
 
+    private DfpField field;
+    private Dfp absoluteAccuracy;
+    private Dfp relativeAccuracy;
+    private Dfp functionValueAccuracy;
+
     @Test
     void testInsufficientOrder3() {
         assertThrows(MathIllegalArgumentException.class, () -> new FieldBracketingNthOrderBrentSolver<Dfp>(relativeAccuracy,
-                                                    absoluteAccuracy,
-                                                    functionValueAccuracy,
-                                                    1));
+                absoluteAccuracy,
+                functionValueAccuracy,
+                1));
     }
 
     @Test
     void testConstructorOK() {
         FieldBracketingNthOrderBrentSolver<Dfp> solver =
                 new FieldBracketingNthOrderBrentSolver<Dfp>(relativeAccuracy, absoluteAccuracy,
-                                                            functionValueAccuracy, 2);
+                        functionValueAccuracy, 2);
         assertEquals(2, solver.getMaximalOrder());
     }
 
@@ -64,26 +67,26 @@ final class FieldBracketingNthOrderBrentSolverTest {
     void testConvergenceOnFunctionAccuracy() {
         FieldBracketingNthOrderBrentSolver<Dfp> solver =
                 new FieldBracketingNthOrderBrentSolver<Dfp>(relativeAccuracy, absoluteAccuracy,
-                                                            field.newDfp(1.0e-20), 20);
+                        field.newDfp(1.0e-20), 20);
         FieldUnivariateFunction f = new FieldUnivariateFunction() {
             public <T extends CalculusFieldElement<T>> T value(T x) {
-                T one     = x.getField().getOne();
+                T one = x.getField().getOne();
                 T oneHalf = one.half();
-                T xMo     = x.subtract(one);
-                T xMh     = x.subtract(oneHalf);
-                T xPh     = x.add(oneHalf);
-                T xPo     = x.add(one);
+                T xMo = x.subtract(one);
+                T xMh = x.subtract(oneHalf);
+                T xPh = x.add(oneHalf);
+                T xPo = x.add(one);
                 return xMo.multiply(xMh).multiply(x).multiply(xPh).multiply(xPo);
             }
         };
 
         Dfp result = solver.solve(20, f.toCalculusFieldUnivariateFunction(field), field.newDfp(0.2), field.newDfp(0.9),
-                                  field.newDfp(0.4), AllowedSolution.BELOW_SIDE);
+                field.newDfp(0.4), AllowedSolution.BELOW_SIDE);
         assertTrue(f.value(result).abs().lessThan(solver.getFunctionValueAccuracy()));
         assertTrue(f.value(result).negativeOrNull());
         assertTrue(result.subtract(field.newDfp(0.5)).subtract(solver.getAbsoluteAccuracy()).positiveOrNull());
         result = solver.solve(20, f.toCalculusFieldUnivariateFunction(field), field.newDfp(-0.9), field.newDfp(-0.2),
-                              field.newDfp(-0.4), AllowedSolution.ABOVE_SIDE);
+                field.newDfp(-0.4), AllowedSolution.ABOVE_SIDE);
         assertTrue(f.value(result).abs().lessThan(solver.getFunctionValueAccuracy()));
         assertTrue(f.value(result).positiveOrNull());
         assertTrue(result.add(field.newDfp(0.5)).subtract(solver.getAbsoluteAccuracy()).negativeOrNull());
@@ -94,7 +97,7 @@ final class FieldBracketingNthOrderBrentSolverTest {
         // function that is never zero
         Dfp zero = field.getZero();
         Dfp one = field.getOne();
-        CalculusFieldUnivariateFunction<Dfp> f = (x) -> x.getReal() <= 2.1 ? one.negate(): one;
+        CalculusFieldUnivariateFunction<Dfp> f = (x) -> x.getReal() <= 2.1 ? one.negate() : one;
         // tolerance less than 1 ulp(x)
         FieldBracketingNthOrderBrentSolver<Dfp> solver =
                 new FieldBracketingNthOrderBrentSolver<>(zero, field.newDfp(1e-55), zero, 5);
@@ -102,7 +105,7 @@ final class FieldBracketingNthOrderBrentSolverTest {
         // make sure it doesn't throw a maxIterations exception
         Dfp result = solver.solve(200, f, zero, zero.add(5.0), AllowedSolution.LEFT_SIDE);
         double difference = field.newDfp(2.1).subtract(result).abs().getReal();
-        assertTrue( difference < FastMath.ulp(2.1), "difference: " + difference);
+        assertTrue(difference < FastMath.ulp(2.1), "difference: " + difference);
     }
 
     @Test
@@ -132,47 +135,42 @@ final class FieldBracketingNthOrderBrentSolverTest {
                        AllowedSolution allowedSolution) {
         FieldBracketingNthOrderBrentSolver<Dfp> solver =
                 new FieldBracketingNthOrderBrentSolver<Dfp>(relativeAccuracy, absoluteAccuracy,
-                                                     functionValueAccuracy, 20);
+                        functionValueAccuracy, 20);
         Dfp xResult = solver.solve(maxEval, f, field.newDfp(min), field.newDfp(max),
-                                   allowedSolution);
+                allowedSolution);
         Dfp yResult = f.value(xResult);
         switch (allowedSolution) {
-        case ANY_SIDE :
-            assertTrue(yResult.abs().lessThan(functionValueAccuracy.twice()));
-            break;
-        case LEFT_SIDE : {
-            boolean increasing = f.value(xResult).add(absoluteAccuracy).greaterThan(yResult);
-            assertTrue(increasing ? yResult.negativeOrNull() : yResult.positiveOrNull());
-            break;
-        }
-        case RIGHT_SIDE : {
-            boolean increasing = f.value(xResult).add(absoluteAccuracy).greaterThan(yResult);
-            assertTrue(increasing ? yResult.positiveOrNull() : yResult.negativeOrNull());
-            break;
-        }
-        case BELOW_SIDE :
-            assertTrue(yResult.negativeOrNull());
-            break;
-        case ABOVE_SIDE :
-            assertTrue(yResult.positiveOrNull());
-            break;
-        default :
-            // this should never happen
-            throw new MathRuntimeException(null);
+            case ANY_SIDE:
+                assertTrue(yResult.abs().lessThan(functionValueAccuracy.twice()));
+                break;
+            case LEFT_SIDE: {
+                boolean increasing = f.value(xResult).add(absoluteAccuracy).greaterThan(yResult);
+                assertTrue(increasing ? yResult.negativeOrNull() : yResult.positiveOrNull());
+                break;
+            }
+            case RIGHT_SIDE: {
+                boolean increasing = f.value(xResult).add(absoluteAccuracy).greaterThan(yResult);
+                assertTrue(increasing ? yResult.positiveOrNull() : yResult.negativeOrNull());
+                break;
+            }
+            case BELOW_SIDE:
+                assertTrue(yResult.negativeOrNull());
+                break;
+            case ABOVE_SIDE:
+                assertTrue(yResult.positiveOrNull());
+                break;
+            default:
+                // this should never happen
+                throw new MathRuntimeException(null);
         }
     }
 
     @BeforeEach
     void setUp() {
-        field                 = new DfpField(50);
-        absoluteAccuracy      = field.newDfp(1.0e-45);
-        relativeAccuracy      = field.newDfp(1.0e-45);
+        field = new DfpField(50);
+        absoluteAccuracy = field.newDfp(1.0e-45);
+        relativeAccuracy = field.newDfp(1.0e-45);
         functionValueAccuracy = field.newDfp(1.0e-45);
     }
-
-    private DfpField field;
-    private Dfp      absoluteAccuracy;
-    private Dfp      relativeAccuracy;
-    private Dfp      functionValueAccuracy;
 
 }

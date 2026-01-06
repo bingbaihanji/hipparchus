@@ -17,6 +17,7 @@
 
 /**
  * Unscented Kalman filter implementation.
+ *
  * @since 2.2
  */
 package org.hipparchus.filtering.kalman.unscented;

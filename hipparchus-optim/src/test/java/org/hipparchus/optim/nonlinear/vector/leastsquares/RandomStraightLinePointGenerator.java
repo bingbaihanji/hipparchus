@@ -22,25 +22,37 @@
 
 package org.hipparchus.optim.nonlinear.vector.leastsquares;
 
-import java.awt.geom.Point2D;
-
 import org.hipparchus.random.RandomDataGenerator;
+
+import java.awt.geom.Point2D;
 
 /**
  * Factory for generating a cloud of points that approximate a straight line.
  */
 public class RandomStraightLinePointGenerator {
-    /** Slope. */
+    /**
+     * Slope.
+     */
     private final double slope;
-    /** Intercept. */
+    /**
+     * Intercept.
+     */
     private final double intercept;
-    /** Lowest value of the x-coordinate. */
+    /**
+     * Lowest value of the x-coordinate.
+     */
     private final double lo;
-    /** Highest value of the x-coordinate. */
+    /**
+     * Highest value of the x-coordinate.
+     */
     private final double hi;
-    /** Standard deviation on the y-coordinate of the point. */
+    /**
+     * Standard deviation on the y-coordinate of the point.
+     */
     private final double sigma;
-    /** Source of random data */
+    /**
+     * Source of random data
+     */
     private final RandomDataGenerator randomDataGenerator;
 
     /**
@@ -53,12 +65,12 @@ public class RandomStraightLinePointGenerator {
      * where {@code N(mean, sigma)} is a Gaussian distribution with the
      * given mean and standard deviation.
      *
-     * @param a Slope.
-     * @param b Intercept.
+     * @param a     Slope.
+     * @param b     Intercept.
      * @param sigma Standard deviation on the y-coordinate of the point.
-     * @param lo Lowest value of the x-coordinate.
-     * @param hi Highest value of the x-coordinate.
-     * @param seed RNG seed.
+     * @param lo    Lowest value of the x-coordinate.
+     * @param hi    Highest value of the x-coordinate.
+     * @param seed  RNG seed.
      */
     public RandomStraightLinePointGenerator(double a,
                                             double b,

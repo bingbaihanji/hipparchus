@@ -24,14 +24,12 @@ package org.hipparchus.stat.descriptive.moment;
 import org.hipparchus.stat.descriptive.StorelessUnivariateStatisticAbstractTest;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link GeometricMean} class.
  */
-public class GeometricMeanTest extends StorelessUnivariateStatisticAbstractTest{
+public class GeometricMeanTest extends StorelessUnivariateStatisticAbstractTest {
 
     @Override
     public GeometricMean getUnivariateStatistic() {

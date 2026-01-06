@@ -23,25 +23,39 @@ import org.hipparchus.util.Precision;
  */
 public class SQPLogger {
 
-    /** LS column fixed to 2 digits + 1 space for safety. */
+    /**
+     * LS column fixed to 2 digits + 1 space for safety.
+     */
     private static final int LS_WIDTH = 3;
 
-    /** Field start. */
+    /**
+     * Field start.
+     */
     private static final String FIELD_START = " %";
 
-    /** Field continuation. */
+    /**
+     * Field continuation.
+     */
     private static final String FIELD_CONTINUATION = "s |";
 
-    /** Fields width. */
+    /**
+     * Fields width.
+     */
     private int width;
 
-    /** Format of header line. */
+    /**
+     * Format of header line.
+     */
     private String headerFormat;
 
-    /** Format of row lines. */
+    /**
+     * Format of row lines.
+     */
     private String rowFormat;
 
-    /** Debug printer. */
+    /**
+     * Debug printer.
+     */
     private DebugPrinter printer;
 
     /**
@@ -51,6 +65,15 @@ public class SQPLogger {
      */
     public SQPLogger(double epsilon) {
         setEps(epsilon);
+    }
+
+    /**
+     * Get default logger.
+     *
+     * @return default logger
+     */
+    public static SQPLogger defaultLogger() {
+        return new SQPLogger(Precision.EPSILON);
     }
 
     /**
@@ -66,55 +89,62 @@ public class SQPLogger {
         String col = String.format(f, width);
         String lsCol = String.format(f, LS_WIDTH);
         this.headerFormat = String.format(
-            "[SQP] ITER %%2s | %s | %s | %s | %s | %s | %s | %s | %s | %s |",
-            col, lsCol, col, col, col, col, col, col, col
+                "[SQP] ITER %%2s | %s | %s | %s | %s | %s | %s | %s | %s | %s |",
+                col, lsCol, col, col, col, col, col, col, col
         );
 
         final String percent = "%%";
         String fld = String.format(percent + width + "." + precision + "f");
         String intf = String.format(percent + LS_WIDTH + "d");
         this.rowFormat = String.format(
-            "[SQP] ITER %%2d | %s | %s | %s | %s | %s | %s | %s | %s | %s |",
-            fld, intf, fld, fld, fld, fld, fld, fld, fld
+                "[SQP] ITER %%2d | %s | %s | %s | %s | %s | %s | %s | %s | %s |",
+                fld, intf, fld, fld, fld, fld, fld, fld, fld
         );
     }
 
-    /** Set debug printer.
+    /**
+     * Set debug printer.
+     *
      * @param debugPrinter debug printer
      */
     public void setDebugPrinter(DebugPrinter debugPrinter) {
         this.printer = debugPrinter;
     }
 
-    /** Get header line.
+    /**
+     * Get header line.
+     *
      * @return header line
      */
     public String header() {
         return String.format(headerFormat,
-            "", "alpha", "LS", "dxNorm", "dx'Hdx", "KKT", "viol", "sigma", "penalty", "f(x)");
+                "", "alpha", "LS", "dxNorm", "dx'Hdx", "KKT", "viol", "sigma", "penalty", "f(x)");
     }
 
-    /** Format one row.
-     * @param iter     iteration number
-     * @param alpha    step length
-     * @param lsCount  line search iteration
-     * @param dxNorm   || dX ||
-     * @param dxHdx    dX H dX
-     * @param kkt      Lagrangian norm
-     * @param viol     constraints violations
-     * @param sigma    solution of the additional variable in QP subproblem
-     * @param penalty  penalty
-     * @param fx       objective function evaluation
+    /**
+     * Format one row.
+     *
+     * @param iter    iteration number
+     * @param alpha   step length
+     * @param lsCount line search iteration
+     * @param dxNorm  || dX ||
+     * @param dxHdx   dX H dX
+     * @param kkt     Lagrangian norm
+     * @param viol    constraints violations
+     * @param sigma   solution of the additional variable in QP subproblem
+     * @param penalty penalty
+     * @param fx      objective function evaluation
      * @return formatted row
      */
     public String formatRow(final int iter, final double alpha, final int lsCount,
                             final double dxNorm, final double dxHdx, final double kkt,
                             final double viol, final double sigma, final double penalty, final double fx) {
         return String.format(rowFormat,
-                             iter, alpha, lsCount, dxNorm, dxHdx, kkt, viol, sigma, penalty, fx);
+                iter, alpha, lsCount, dxNorm, dxHdx, kkt, viol, sigma, penalty, fx);
     }
 
-    /** Log header.
+    /**
+     * Log header.
      */
     public void logHeader() {
         if (printer != null) {
@@ -124,6 +154,7 @@ public class SQPLogger {
 
     /**
      * Log one row.
+     *
      * @param crit2 norm criterion
      * @param crit1 gradient criterion?
      * @param crit0 Lagrangian norm criterion
@@ -135,29 +166,31 @@ public class SQPLogger {
         }
         StringBuilder sb = new StringBuilder();
         sb.append(String.format("[SQP] ITER %2d |", -1)).
-           append(String.format(FIELD_START + width + FIELD_CONTINUATION, "")).
-           append(String.format(FIELD_START + LS_WIDTH + FIELD_CONTINUATION, "")).
-           append(String.format(FIELD_START + width + FIELD_CONTINUATION, crit2)).
-           append(String.format(FIELD_START + width + FIELD_CONTINUATION, crit1)).
-           append(String.format(FIELD_START + width + FIELD_CONTINUATION, crit0)).
-           append(String.format(FIELD_START + width + FIELD_CONTINUATION, crit3)).
-           append(String.format(FIELD_START + width + FIELD_CONTINUATION, "")).
-           append(String.format(FIELD_START + width + FIELD_CONTINUATION, "")).
-           append(String.format(FIELD_START + width + FIELD_CONTINUATION, ""));
+                append(String.format(FIELD_START + width + FIELD_CONTINUATION, "")).
+                append(String.format(FIELD_START + LS_WIDTH + FIELD_CONTINUATION, "")).
+                append(String.format(FIELD_START + width + FIELD_CONTINUATION, crit2)).
+                append(String.format(FIELD_START + width + FIELD_CONTINUATION, crit1)).
+                append(String.format(FIELD_START + width + FIELD_CONTINUATION, crit0)).
+                append(String.format(FIELD_START + width + FIELD_CONTINUATION, crit3)).
+                append(String.format(FIELD_START + width + FIELD_CONTINUATION, "")).
+                append(String.format(FIELD_START + width + FIELD_CONTINUATION, "")).
+                append(String.format(FIELD_START + width + FIELD_CONTINUATION, ""));
         printer.print(sb.toString());
     }
 
-    /** Log one row.
-     * @param iter     iteration number
-     * @param alpha    step length
-     * @param lsCount  line search iteration
-     * @param dxNorm   || dX ||
-     * @param dxHdx    dX H dX
-     * @param kkt      Lagrangian norm
-     * @param viol     constraints violations
-     * @param sigma    solution of the additional variable in QP subproblem
-     * @param penalty  penalty
-     * @param fx       objective function evaluation
+    /**
+     * Log one row.
+     *
+     * @param iter    iteration number
+     * @param alpha   step length
+     * @param lsCount line search iteration
+     * @param dxNorm  || dX ||
+     * @param dxHdx   dX H dX
+     * @param kkt     Lagrangian norm
+     * @param viol    constraints violations
+     * @param sigma   solution of the additional variable in QP subproblem
+     * @param penalty penalty
+     * @param fx      objective function evaluation
      */
     public void logRow(int iter, double alpha, int lsCount,
                        double dxNorm, double dxHdx, double kkt,
@@ -165,13 +198,6 @@ public class SQPLogger {
         if (printer != null) {
             printer.print(formatRow(iter, alpha, lsCount, dxNorm, dxHdx, kkt, viol, sigma, penalty, fx));
         }
-    }
-
-    /** Get default logger.
-     * @return default logger
-     */
-    public static SQPLogger defaultLogger() {
-        return new SQPLogger(Precision.EPSILON);
     }
 
 }

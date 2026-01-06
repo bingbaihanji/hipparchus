@@ -28,17 +28,16 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class QuaternionTest {
-    /** Epsilon for double comparison. */
+    /**
+     * Epsilon for double comparison.
+     */
     private static final double EPS = Math.ulp(1d);
-    /** Epsilon for double comparison. */
+    /**
+     * Epsilon for double comparison.
+     */
     private static final double COMPARISON_EPS = 1e-14;
 
     @Test
@@ -78,7 +77,7 @@ class QuaternionTest {
         final double q1 = 5.4;
         final double q2 = 17;
         final double q3 = 0.0005;
-        final Quaternion q = new Quaternion(q0, new double[] { q1, q2, q3 });
+        final Quaternion q = new Quaternion(q0, new double[]{q1, q2, q3});
 
         final double sP = q.getScalarPart();
         final double[] vP = q.getVectorPart();
@@ -257,7 +256,7 @@ class QuaternionTest {
         assertEquals(x, qb.getQ1(), EPS);
         assertEquals(y, qb.getQ2(), EPS);
         assertEquals(z, qb.getQ3(), EPS);
-}
+    }
 
     @Test
     final void testNorm() {

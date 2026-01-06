@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  */
 public class GaussNewtonOptimizerWithSVDTest
-    extends AbstractLeastSquaresOptimizerAbstractTest {
+        extends AbstractLeastSquaresOptimizerAbstractTest {
 
     @Override
     public int getMaxIterations() {
@@ -59,24 +59,24 @@ public class GaussNewtonOptimizerWithSVDTest
 
     @Test
     void testMaxEvaluations() throws Exception {
-        try{
-        CircleVectorial circle = new CircleVectorial();
-        circle.addPoint( 30.0,  68.0);
-        circle.addPoint( 50.0,  -6.0);
-        circle.addPoint(110.0, -20.0);
-        circle.addPoint( 35.0,  15.0);
-        circle.addPoint( 45.0,  97.0);
+        try {
+            CircleVectorial circle = new CircleVectorial();
+            circle.addPoint(30.0, 68.0);
+            circle.addPoint(50.0, -6.0);
+            circle.addPoint(110.0, -20.0);
+            circle.addPoint(35.0, 15.0);
+            circle.addPoint(45.0, 97.0);
 
-        LeastSquaresProblem lsp = builder(circle)
-                .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
-                .maxIterations(Integer.MAX_VALUE)
-                .start(new double[]{98.680, 47.345})
-                .build();
+            LeastSquaresProblem lsp = builder(circle)
+                    .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
+                    .maxIterations(Integer.MAX_VALUE)
+                    .start(new double[]{98.680, 47.345})
+                    .build();
 
-        optimizer.optimize(lsp);
+            optimizer.optimize(lsp);
 
             customFail(optimizer);
-        }catch (MathIllegalStateException e){
+        } catch (MathIllegalStateException e) {
             //expected
         }
     }
@@ -122,7 +122,7 @@ public class GaussNewtonOptimizerWithSVDTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedCoreFormats.MAX_COUNT_EXCEEDED,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 

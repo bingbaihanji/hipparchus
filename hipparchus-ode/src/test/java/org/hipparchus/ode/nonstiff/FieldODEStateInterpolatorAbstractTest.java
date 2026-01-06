@@ -19,11 +19,7 @@ package org.hipparchus.ode.nonstiff;
 
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
-import org.hipparchus.ode.EquationsMapper;
-import org.hipparchus.ode.FieldEquationsMapper;
-import org.hipparchus.ode.FieldODEStateAndDerivative;
-import org.hipparchus.ode.FieldOrdinaryDifferentialEquation;
-import org.hipparchus.ode.ODEStateAndDerivative;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.sampling.AbstractFieldODEStateInterpolator;
 import org.hipparchus.ode.sampling.FieldODEStateInterpolator;
 import org.hipparchus.ode.sampling.ODEStateInterpolator;
@@ -34,11 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.InvocationTargetException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class FieldODEStateInterpolatorAbstractTest {
 
@@ -48,20 +40,20 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
     protected <T extends CalculusFieldElement<T>> void doInterpolationAtBounds(final Field<T> field, double epsilon) {
 
         FieldODEStateInterpolator<T> interpolator = setUpInterpolator(field,
-                                                                      new SinCos<T>(field),
-                                                                      0.0, new double[] { 0.0, 1.0 }, 0.125);
+                new SinCos<T>(field),
+                0.0, new double[]{0.0, 1.0}, 0.125);
 
         assertEquals(0.0, interpolator.getPreviousState().getTime().getReal(), 1.0e-15);
         for (int i = 0; i < 2; ++i) {
             assertEquals(interpolator.getPreviousState().getPrimaryState()[i].getReal(),
-                                interpolator.getInterpolatedState(interpolator.getPreviousState().getTime()).getPrimaryState()[i].getReal(),
-                                epsilon);
+                    interpolator.getInterpolatedState(interpolator.getPreviousState().getTime()).getPrimaryState()[i].getReal(),
+                    epsilon);
         }
         assertEquals(0.125, interpolator.getCurrentState().getTime().getReal(), 1.0e-15);
         for (int i = 0; i < 2; ++i) {
             assertEquals(interpolator.getCurrentState().getPrimaryState()[i].getReal(),
-                                interpolator.getInterpolatedState(interpolator.getCurrentState().getTime()).getPrimaryState()[i].getReal(),
-                                epsilon);
+                    interpolator.getInterpolatedState(interpolator.getCurrentState().getTime()).getPrimaryState()[i].getReal(),
+                    epsilon);
         }
 
         assertFalse(interpolator.isPreviousStateInterpolated());
@@ -72,19 +64,19 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
     public abstract void interpolationInside();
 
     protected <T extends CalculusFieldElement<T>> void doInterpolationInside(final Field<T> field,
-                                                                         double epsilonSin, double epsilonCos) {
+                                                                             double epsilonSin, double epsilonCos) {
 
-        ReferenceFieldODE<T> sinCos =  new SinCos<T>(field);
+        ReferenceFieldODE<T> sinCos = new SinCos<T>(field);
         FieldODEStateInterpolator<T> interpolator = setUpInterpolator(field, sinCos,
-                                                                      0.0, new double[] { 0.0, 1.0 }, 0.0125);
+                0.0, new double[]{0.0, 1.0}, 0.0125);
 
         int n = 100;
         double maxErrorSin = 0;
         double maxErrorCos = 0;
         for (int i = 0; i <= n; ++i) {
-            T t =     interpolator.getPreviousState().getTime().multiply(n - i).
-                  add(interpolator.getCurrentState().getTime().multiply(i)).
-                  divide(n);
+            T t = interpolator.getPreviousState().getTime().multiply(n - i).
+                    add(interpolator.getCurrentState().getTime().multiply(i)).
+                    divide(n);
             FieldODEStateAndDerivative<T> state = interpolator.getInterpolatedState(t);
             T[] ref = sinCos.theoreticalState(t);
             maxErrorSin = FastMath.max(maxErrorSin, state.getPrimaryState()[0].subtract(ref[0]).norm());
@@ -117,12 +109,12 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
                 original.getInterpolatedState(field.getZero().add(1.0 / 32)),
                 original.getCurrentState());
 
-        assertSame(original.getPreviousState(),       original.getGlobalPreviousState());
-        assertSame(original.getCurrentState(),        original.getGlobalCurrentState());
+        assertSame(original.getPreviousState(), original.getGlobalPreviousState());
+        assertSame(original.getCurrentState(), original.getGlobalCurrentState());
         assertSame(original.getGlobalPreviousState(), restricted.getGlobalPreviousState());
-        assertSame(original.getGlobalCurrentState(),  restricted.getGlobalCurrentState());
-        assertNotSame(restricted.getPreviousState(),  restricted.getGlobalPreviousState());
-        assertSame(restricted.getCurrentState(),      restricted.getGlobalCurrentState());
+        assertSame(original.getGlobalCurrentState(), restricted.getGlobalCurrentState());
+        assertNotSame(restricted.getPreviousState(), restricted.getGlobalPreviousState());
+        assertSame(restricted.getCurrentState(), restricted.getGlobalCurrentState());
         assertEquals(1.0 / 32, restricted.getPreviousState().getTime().getReal(), 1.0e-15);
         assertTrue(restricted.isPreviousStateInterpolated());
         assertFalse(restricted.isCurrentStateInterpolated());
@@ -137,8 +129,8 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
     }
 
     protected <T extends CalculusFieldElement<T>> void doRestrictCurrent(Field<T> field,
-                                                                     double epsilon,
-                                                                     double epsilonDot) {
+                                                                         double epsilon,
+                                                                         double epsilonDot) {
 
         AbstractFieldODEStateInterpolator<T> original = setUpInterpolator(
                 field, new SinCos<>(field), 0.0, new double[]{0.0, 1.0}, 0.125);
@@ -150,12 +142,12 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
                 original.getPreviousState(),
                 original.getInterpolatedState(field.getZero().add(3.0 / 32)));
 
-        assertSame(original.getPreviousState(),       original.getGlobalPreviousState());
-        assertSame(original.getCurrentState(),        original.getGlobalCurrentState());
+        assertSame(original.getPreviousState(), original.getGlobalPreviousState());
+        assertSame(original.getCurrentState(), original.getGlobalCurrentState());
         assertSame(original.getGlobalPreviousState(), restricted.getGlobalPreviousState());
-        assertSame(original.getGlobalCurrentState(),  restricted.getGlobalCurrentState());
-        assertSame(restricted.getPreviousState(),     restricted.getGlobalPreviousState());
-        assertNotSame(restricted.getCurrentState(),   restricted.getGlobalCurrentState());
+        assertSame(original.getGlobalCurrentState(), restricted.getGlobalCurrentState());
+        assertSame(restricted.getPreviousState(), restricted.getGlobalPreviousState());
+        assertNotSame(restricted.getCurrentState(), restricted.getGlobalCurrentState());
         assertEquals(3.0 / 32, restricted.getCurrentState().getTime().getReal(), 1.0e-15);
         assertFalse(restricted.isPreviousStateInterpolated());
         assertTrue(restricted.isCurrentStateInterpolated());
@@ -170,8 +162,8 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
     }
 
     protected <T extends CalculusFieldElement<T>> void doRestrictBothEnds(Field<T> field,
-                                                                      double epsilon,
-                                                                      double epsilonDot) {
+                                                                          double epsilon,
+                                                                          double epsilonDot) {
 
         AbstractFieldODEStateInterpolator<T> original = setUpInterpolator(
                 field, new SinCos<>(field), 0.0, new double[]{0.0, 1.0}, 0.125);
@@ -183,12 +175,12 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
                 original.getInterpolatedState(field.getZero().add(1.0 / 32)),
                 original.getInterpolatedState(field.getZero().add(3.0 / 32)));
 
-        assertSame(original.getPreviousState(),       original.getGlobalPreviousState());
-        assertSame(original.getCurrentState(),        original.getGlobalCurrentState());
+        assertSame(original.getPreviousState(), original.getGlobalPreviousState());
+        assertSame(original.getCurrentState(), original.getGlobalCurrentState());
         assertSame(original.getGlobalPreviousState(), restricted.getGlobalPreviousState());
-        assertSame(original.getGlobalCurrentState(),  restricted.getGlobalCurrentState());
-        assertNotSame(restricted.getPreviousState(),  restricted.getGlobalPreviousState());
-        assertNotSame(restricted.getCurrentState(),   restricted.getGlobalCurrentState());
+        assertSame(original.getGlobalCurrentState(), restricted.getGlobalCurrentState());
+        assertNotSame(restricted.getPreviousState(), restricted.getGlobalPreviousState());
+        assertNotSame(restricted.getCurrentState(), restricted.getGlobalCurrentState());
         assertEquals(1.0 / 32, restricted.getPreviousState().getTime().getReal(), 1.0e-15);
         assertEquals(3.0 / 32, restricted.getCurrentState().getTime().getReal(), 1.0e-15);
         assertTrue(restricted.isPreviousStateInterpolated());
@@ -205,7 +197,7 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
 
     protected <T extends CalculusFieldElement<T>> void doDegenerateInterpolation(Field<T> field) {
         AbstractFieldODEStateInterpolator<T> interpolator = setUpInterpolator(
-                field, new SinCos<>(field), 0.0, new double[] { 0.0, 1.0 }, 0.0);
+                field, new SinCos<>(field), 0.0, new double[]{0.0, 1.0}, 0.0);
         FieldODEStateAndDerivative<T> interpolatedState = interpolator.getInterpolatedState(field.getZero());
         assertEquals(0.0, interpolatedState.getTime().getReal(), 0.0);
         assertEquals(0.0, interpolatedState.getPrimaryState()[0].getReal(), 0.0);
@@ -223,22 +215,22 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
         for (T t = restricted.getPreviousState().getTime();
              t.getReal() <= restricted.getCurrentState().getTime().getReal();
              t = t.add(1.0 / 256)) {
-            FieldODEStateAndDerivative<T> originalInterpolated   = original.getInterpolatedState(t);
+            FieldODEStateAndDerivative<T> originalInterpolated = original.getInterpolatedState(t);
             FieldODEStateAndDerivative<T> restrictedInterpolated = restricted.getInterpolatedState(t);
             assertEquals(t.getReal(), originalInterpolated.getTime().getReal(), 1.0e-15);
             assertEquals(t.getReal(), restrictedInterpolated.getTime().getReal(), 1.0e-15);
             assertEquals(originalInterpolated.getPrimaryState()[0].getReal(),
-                                restrictedInterpolated.getPrimaryState()[0].getReal(),
-                                epsilon);
+                    restrictedInterpolated.getPrimaryState()[0].getReal(),
+                    epsilon);
             assertEquals(originalInterpolated.getPrimaryState()[1].getReal(),
-                                restrictedInterpolated.getPrimaryState()[1].getReal(),
-                                epsilon);
+                    restrictedInterpolated.getPrimaryState()[1].getReal(),
+                    epsilon);
             assertEquals(originalInterpolated.getPrimaryDerivative()[0].getReal(),
-                                restrictedInterpolated.getPrimaryDerivative()[0].getReal(),
-                                epsilonDot);
+                    restrictedInterpolated.getPrimaryDerivative()[0].getReal(),
+                    epsilonDot);
             assertEquals(originalInterpolated.getPrimaryDerivative()[1].getReal(),
-                                restrictedInterpolated.getPrimaryDerivative()[1].getReal(),
-                                epsilonDot);
+                    restrictedInterpolated.getPrimaryDerivative()[1].getReal(),
+                    epsilonDot);
         }
 
     }
@@ -247,48 +239,44 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
     public abstract void nonFieldInterpolatorConsistency();
 
     protected <T extends CalculusFieldElement<T>> void doNonFieldInterpolatorConsistency(final Field<T> field,
-                                                                                     double epsilonSin, double epsilonCos,
-                                                                                     double epsilonSinDot, double epsilonCosDot) {
+                                                                                         double epsilonSin, double epsilonCos,
+                                                                                         double epsilonSinDot, double epsilonCosDot) {
 
         ReferenceFieldODE<T> eqn = new SinCos<T>(field);
         FieldODEStateInterpolator<T> fieldInterpolator =
-                        setUpInterpolator(field, eqn, 0.0, new double[] { 0.0, 1.0 }, 0.125);
+                setUpInterpolator(field, eqn, 0.0, new double[]{0.0, 1.0}, 0.125);
         ODEStateInterpolator regularInterpolator = convertInterpolator(fieldInterpolator, eqn);
 
         int n = 100;
-        double maxErrorSin    = 0;
-        double maxErrorCos    = 0;
+        double maxErrorSin = 0;
+        double maxErrorCos = 0;
         double maxErrorSinDot = 0;
         double maxErrorCosDot = 0;
         for (int i = 0; i <= n; ++i) {
 
-            T t =     fieldInterpolator.getPreviousState().getTime().multiply(n - i).
-                  add(fieldInterpolator.getCurrentState().getTime().multiply(i)).
-                  divide(n);
+            T t = fieldInterpolator.getPreviousState().getTime().multiply(n - i).
+                    add(fieldInterpolator.getCurrentState().getTime().multiply(i)).
+                    divide(n);
 
             FieldODEStateAndDerivative<T> state = fieldInterpolator.getInterpolatedState(t);
-            T[] fieldY    = state.getPrimaryState();
+            T[] fieldY = state.getPrimaryState();
             T[] fieldYDot = state.getPrimaryDerivative();
 
             ODEStateAndDerivative regularState = regularInterpolator.getInterpolatedState(t.getReal());
-            double[] regularY     = regularState.getPrimaryState();
-            double[] regularYDot  = regularState.getPrimaryDerivative();
+            double[] regularY = regularState.getPrimaryState();
+            double[] regularYDot = regularState.getPrimaryDerivative();
 
-            maxErrorSin    = FastMath.max(maxErrorSin,    fieldY[0].subtract(regularY[0]).norm());
-            maxErrorCos    = FastMath.max(maxErrorCos,    fieldY[1].subtract(regularY[1]).norm());
+            maxErrorSin = FastMath.max(maxErrorSin, fieldY[0].subtract(regularY[0]).norm());
+            maxErrorCos = FastMath.max(maxErrorCos, fieldY[1].subtract(regularY[1]).norm());
             maxErrorSinDot = FastMath.max(maxErrorSinDot, fieldYDot[0].subtract(regularYDot[0]).norm());
             maxErrorCosDot = FastMath.max(maxErrorCosDot, fieldYDot[1].subtract(regularYDot[1]).norm());
 
         }
-        assertEquals(0.0, maxErrorSin,    epsilonSin);
-        assertEquals(0.0, maxErrorCos,    epsilonCos);
+        assertEquals(0.0, maxErrorSin, epsilonSin);
+        assertEquals(0.0, maxErrorCos, epsilonCos);
         assertEquals(0.0, maxErrorSinDot, epsilonSinDot);
         assertEquals(0.0, maxErrorCosDot, epsilonCosDot);
 
-    }
-
-    public interface ReferenceFieldODE<T extends CalculusFieldElement<T>> extends FieldOrdinaryDifferentialEquation<T> {
-        T[] theoreticalState(T t);
     }
 
     protected abstract <T extends CalculusFieldElement<T>>
@@ -307,21 +295,21 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
         final double[][] secondaryStates;
         final double[][] secondaryDerivatives;
         if (s.getNumberOfSecondaryStates() == 0) {
-            secondaryStates      = null;
+            secondaryStates = null;
             secondaryDerivatives = null;
         } else {
-            secondaryStates      = new double[s.getNumberOfSecondaryStates()][];
+            secondaryStates = new double[s.getNumberOfSecondaryStates()][];
             secondaryDerivatives = new double[s.getNumberOfSecondaryStates()][];
             for (int i = 0; i < secondaryStates.length; ++i) {
-                secondaryStates[i]      = convertArray(s.getSecondaryState(i));
+                secondaryStates[i] = convertArray(s.getSecondaryState(i));
                 secondaryDerivatives[i] = convertArray(s.getSecondaryDerivative(i));
             }
         }
         return new ODEStateAndDerivative(s.getTime().getReal(),
-                                         convertArray(s.getPrimaryState()),
-                                         convertArray(s.getPrimaryDerivative()),
-                                         secondaryStates,
-                                         secondaryDerivatives);
+                convertArray(s.getPrimaryState()),
+                convertArray(s.getPrimaryDerivative()),
+                secondaryStates,
+                secondaryDerivatives);
     }
 
     protected <T extends CalculusFieldElement<T>> double[][] convertArray(final T[][] fieldArray) {
@@ -348,30 +336,36 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
 
     protected <T extends CalculusFieldElement<T>>
     EquationsMapper convertMapper(final FieldEquationsMapper<T> fieldmapper)
-        throws NoSuchMethodException, SecurityException, NoSuchFieldException,
-               IllegalArgumentException, IllegalAccessException,
-               InstantiationException, InvocationTargetException {
+            throws NoSuchMethodException, SecurityException, NoSuchFieldException,
+            IllegalArgumentException, IllegalAccessException,
+            InstantiationException, InvocationTargetException {
         java.lang.reflect.Field fStart = FieldEquationsMapper.class.getDeclaredField("start");
         fStart.setAccessible(true);
         int[] start = (int[]) fStart.get(fieldmapper);
 
         java.lang.reflect.Constructor<EquationsMapper> regularMapperConstructor =
-                        EquationsMapper.class.getDeclaredConstructor(EquationsMapper.class,
-                                                                     Integer.TYPE);
+                EquationsMapper.class.getDeclaredConstructor(EquationsMapper.class,
+                        Integer.TYPE);
         regularMapperConstructor.setAccessible(true);
         EquationsMapper regularMapper = regularMapperConstructor.newInstance(null, start[1]);
         for (int k = 1; k < fieldmapper.getNumberOfEquations(); ++k) {
             regularMapper = regularMapperConstructor.newInstance(regularMapper,
-                                                                 start[k + 1] - start[k]);
+                    start[k + 1] - start[k]);
         }
         return regularMapper;
     }
 
+    public interface ReferenceFieldODE<T extends CalculusFieldElement<T>> extends FieldOrdinaryDifferentialEquation<T> {
+        T[] theoreticalState(T t);
+    }
+
     private static class SinCos<T extends CalculusFieldElement<T>> implements ReferenceFieldODE<T> {
         private final Field<T> field;
+
         protected SinCos(final Field<T> field) {
             this.field = field;
         }
+
         public int getDimension() {
             return 2;
         }
@@ -382,6 +376,7 @@ public abstract class FieldODEStateInterpolatorAbstractTest {
             yDot[1] = y[0].negate();
             return yDot;
         }
+
         public T[] theoreticalState(final T t) {
             T[] state = MathArrays.buildArray(field, 2);
             state[0] = t.sin();

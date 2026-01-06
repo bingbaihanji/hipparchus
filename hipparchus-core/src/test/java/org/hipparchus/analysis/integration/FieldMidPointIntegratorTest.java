@@ -28,9 +28,7 @@ import org.hipparchus.util.Binary64Field;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for midpoint integrator.
@@ -47,11 +45,11 @@ final class FieldMidPointIntegratorTest {
     @Test
     void testLowAccuracy() {
         CalculusFieldUnivariateFunction<Binary64> f =
-                        t -> t.subtract(1).multiply(t.subtract(0.5)).multiply(t).multiply(t.add(0.5)).multiply(t.add(1));
+                t -> t.subtract(1).multiply(t.subtract(0.5)).multiply(t).multiply(t.add(0.5)).multiply(t.add(1));
         FieldUnivariateIntegrator<Binary64> integrator = new FieldMidPointIntegrator<>(Binary64Field.getInstance(), 0.01, 1.0e-10, 2, 4);
 
         Binary64 min = new Binary64(-10);
-        Binary64 max =  new Binary64(-9);
+        Binary64 max = new Binary64(-9);
         double expected = -3697001.0 / 48.0;
         double tolerance = FastMath.abs(expected * integrator.getRelativeAccuracy());
         double result = integrator.integrate(Integer.MAX_VALUE, f, min, max).getReal();
@@ -77,7 +75,7 @@ final class FieldMidPointIntegratorTest {
         assertTrue(integrator.getIterations() < MidPointIntegrator.MIDPOINT_MAX_ITERATIONS_COUNT / 2);
         assertEquals(expected, result, tolerance);
 
-        min = new Binary64(-FastMath.PI/3);
+        min = new Binary64(-FastMath.PI / 3);
         max = new Binary64(0);
         expected = -0.5;
         tolerance = FastMath.abs(expected * integrator.getRelativeAccuracy());
@@ -94,7 +92,7 @@ final class FieldMidPointIntegratorTest {
     @Test
     void testQuinticFunction() {
         CalculusFieldUnivariateFunction<Binary64> f =
-                        t -> t.subtract(1).multiply(t.subtract(0.5)).multiply(t).multiply(t.add(0.5)).multiply(t.add(1));
+                t -> t.subtract(1).multiply(t.subtract(0.5)).multiply(t).multiply(t.add(0.5)).multiply(t.add(1));
         FieldUnivariateIntegrator<Binary64> integrator = new FieldMidPointIntegrator<>(Binary64Field.getInstance());
 
         Binary64 min = new Binary64(0);
@@ -135,7 +133,7 @@ final class FieldMidPointIntegratorTest {
         try {
             // bad interval
             new FieldMidPointIntegrator<>(Binary64Field.getInstance()).integrate(1000, Binary64::sin,
-                                                                                  new Binary64(1), new Binary64(-1));
+                    new Binary64(1), new Binary64(-1));
             fail("Expecting MathIllegalArgumentException - bad interval");
         } catch (MathIllegalArgumentException ex) {
             // expected

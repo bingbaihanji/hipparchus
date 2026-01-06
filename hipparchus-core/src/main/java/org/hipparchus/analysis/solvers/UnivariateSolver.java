@@ -30,4 +30,5 @@ import org.hipparchus.analysis.UnivariateFunction;
  *
  */
 public interface UnivariateSolver
-    extends BaseUnivariateSolver<UnivariateFunction> {}
+        extends BaseUnivariateSolver<UnivariateFunction> {
+}

@@ -21,12 +21,12 @@
  */
 package org.hipparchus.optim.nonlinear.vector.leastsquares;
 
-import java.util.ArrayList;
-
 import org.hipparchus.analysis.MultivariateMatrixFunction;
 import org.hipparchus.analysis.MultivariateVectorFunction;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathUtils;
+
+import java.util.ArrayList;
 
 /**
  * Class that models a circle.
@@ -43,21 +43,29 @@ import org.hipparchus.util.MathUtils;
  * </ul>
  */
 class CircleProblem {
-    /** Cloud of points assumed to be fitted by a circle. */
+    /**
+     * Cloud of points assumed to be fitted by a circle.
+     */
     private final ArrayList<double[]> points;
-    /** Error on the x-coordinate of the points. */
+    /**
+     * Error on the x-coordinate of the points.
+     */
     private final double xSigma;
-    /** Error on the y-coordinate of the points. */
+    /**
+     * Error on the y-coordinate of the points.
+     */
     private final double ySigma;
-    /** Number of points on the circumference (when searching which
-        model point is closest to a given "observation". */
+    /**
+     * Number of points on the circumference (when searching which
+     * model point is closest to a given "observation".
+     */
     private final int resolution;
 
     /**
-     * @param xError Assumed error for the x-coordinate of the circle points.
-     * @param yError Assumed error for the y-coordinate of the circle points.
+     * @param xError           Assumed error for the x-coordinate of the circle points.
+     * @param yError           Assumed error for the y-coordinate of the circle points.
      * @param searchResolution Number of points to try when searching the one
-     * that is closest to a given "observed" point.
+     *                         that is closest to a given "observed" point.
      */
     public CircleProblem(double xError,
                          double yError,
@@ -78,7 +86,7 @@ class CircleProblem {
     }
 
     public void addPoint(double px, double py) {
-        points.add(new double[] { px, py });
+        points.add(new double[]{px, py});
     }
 
     public double[] target() {

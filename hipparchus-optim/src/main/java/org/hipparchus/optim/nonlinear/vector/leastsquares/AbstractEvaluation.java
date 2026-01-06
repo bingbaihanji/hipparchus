@@ -21,11 +21,7 @@
  */
 package org.hipparchus.optim.nonlinear.vector.leastsquares;
 
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.DecompositionSolver;
-import org.hipparchus.linear.QRDecomposition;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresProblem.Evaluation;
 import org.hipparchus.util.FastMath;
 
@@ -35,20 +31,24 @@ import org.hipparchus.util.FastMath;
  */
 public abstract class AbstractEvaluation implements Evaluation {
 
-    /** number of observations */
+    /**
+     * number of observations
+     */
     private final int observationSize;
 
     /**
      * Constructor.
      *
      * @param observationSize the number of observations.
-     * Needed for {@link #getRMS()} and {@link #getReducedChiSquare(int)}.
+     *                        Needed for {@link #getRMS()} and {@link #getReducedChiSquare(int)}.
      */
     protected AbstractEvaluation(final int observationSize) {
         this.observationSize = observationSize;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealMatrix getCovariances(double threshold) {
         // Set up the Jacobian.
@@ -63,38 +63,48 @@ public abstract class AbstractEvaluation implements Evaluation {
         return solver.getInverse();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealVector getSigma(double covarianceSingularityThreshold) {
         final RealMatrix cov = this.getCovariances(covarianceSingularityThreshold);
         final int nC = cov.getColumnDimension();
         final RealVector sig = new ArrayRealVector(nC);
         for (int i = 0; i < nC; ++i) {
-            sig.setEntry(i, FastMath.sqrt(cov.getEntry(i,i)));
+            sig.setEntry(i, FastMath.sqrt(cov.getEntry(i, i)));
         }
         return sig;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getRMS() {
         return FastMath.sqrt(getReducedChiSquare(1));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getCost() {
         return FastMath.sqrt(getChiSquare());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getChiSquare() {
         final ArrayRealVector r = new ArrayRealVector(getResiduals());
         return r.dotProduct(r);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getReducedChiSquare(int numberOfFittedParameters) {
         return getChiSquare() / (observationSize - numberOfFittedParameters + 1);

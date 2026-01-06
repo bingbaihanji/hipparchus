@@ -29,24 +29,21 @@ import java.text.NumberFormat;
 import java.text.ParsePosition;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class ComplexFormatAbstractTest {
 
     ComplexFormat complexFormat = null;
     ComplexFormat complexFormatJ = null;
 
-    protected abstract Locale getLocale();
-
-    protected abstract char getDecimalCharacter();
-
     protected ComplexFormatAbstractTest() {
         complexFormat = ComplexFormat.getComplexFormat(getLocale());
         complexFormatJ = ComplexFormat.getComplexFormat("j", getLocale());
     }
+
+    protected abstract Locale getLocale();
+
+    protected abstract char getDecimalCharacter();
 
     @Test
     public void testSimpleNoDecimals() {

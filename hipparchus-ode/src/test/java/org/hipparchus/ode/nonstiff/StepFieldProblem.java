@@ -28,31 +28,27 @@ import org.hipparchus.analysis.solvers.BracketedRealFieldUnivariateSolver;
 import org.hipparchus.analysis.solvers.FieldBracketingNthOrderBrentSolver;
 import org.hipparchus.ode.FieldODEStateAndDerivative;
 import org.hipparchus.ode.FieldOrdinaryDifferentialEquation;
-import org.hipparchus.ode.events.AbstractFieldODEDetector;
-import org.hipparchus.ode.events.Action;
-import org.hipparchus.ode.events.FieldAdaptableInterval;
-import org.hipparchus.ode.events.FieldODEEventDetector;
-import org.hipparchus.ode.events.FieldODEEventHandler;
+import org.hipparchus.ode.events.*;
 import org.hipparchus.util.MathArrays;
 
 
 public class StepFieldProblem<T extends CalculusFieldElement<T>>
-    extends AbstractFieldODEDetector<StepFieldProblem<T>, T>
-    implements FieldOrdinaryDifferentialEquation<T> {
+        extends AbstractFieldODEDetector<StepFieldProblem<T>, T>
+        implements FieldOrdinaryDifferentialEquation<T> {
 
     private Field<T> field;
-    private T        rateBefore;
-    private T        rateAfter;
-    private T        rate;
-    private T        switchTime;
+    private T rateBefore;
+    private T rateAfter;
+    private T rate;
+    private T switchTime;
 
     public StepFieldProblem(Field<T> field,
                             final FieldAdaptableInterval<T> maxCheck, final T threshold, final int maxIter,
                             T rateBefore, T rateAfter, T switchTime) {
         this(field, maxCheck, maxIter,
-             new FieldBracketingNthOrderBrentSolver<>(field.getZero(), threshold, field.getZero(), 5),
-             new LocalHandler<>(),
-             rateBefore, rateAfter, switchTime);
+                new FieldBracketingNthOrderBrentSolver<>(field.getZero(), threshold, field.getZero(), 5),
+                new LocalHandler<>(),
+                rateBefore, rateAfter, switchTime);
     }
 
     private StepFieldProblem(Field<T> field,
@@ -62,9 +58,9 @@ public class StepFieldProblem<T extends CalculusFieldElement<T>>
                              final T rateBefore, final T rateAfter,
                              final T switchTime) {
         super(maxCheck, maxIter, solver, handler);
-        this.field      = field;
+        this.field = field;
         this.rateBefore = rateBefore;
-        this.rateAfter  = rateAfter;
+        this.rateAfter = rateAfter;
         this.switchTime = switchTime;
         setRate(rateBefore);
     }
@@ -73,7 +69,7 @@ public class StepFieldProblem<T extends CalculusFieldElement<T>>
                                          BracketedRealFieldUnivariateSolver<T> newSolver,
                                          FieldODEEventHandler<T> newHandler) {
         return new StepFieldProblem<>(field, newMaxCheck, newMaxIter, newSolver, newHandler,
-                                      rateBefore, rateAfter, switchTime);
+                rateBefore, rateAfter, switchTime);
     }
 
     public T[] computeDerivatives(T t, T[] y) {
@@ -93,6 +89,10 @@ public class StepFieldProblem<T extends CalculusFieldElement<T>>
     public void init(FieldODEStateAndDerivative<T> state0, T t) {
     }
 
+    public T g(FieldODEStateAndDerivative<T> state) {
+        return state.getTime().subtract(switchTime);
+    }
+
     private static class LocalHandler<T extends CalculusFieldElement<T>> implements FieldODEEventHandler<T> {
         public Action eventOccurred(FieldODEStateAndDerivative<T> state, FieldODEEventDetector<T> detector, boolean increasing) {
             final StepFieldProblem<T> sp = (StepFieldProblem<T>) detector;
@@ -100,10 +100,6 @@ public class StepFieldProblem<T extends CalculusFieldElement<T>>
             return Action.RESET_DERIVATIVES;
         }
 
-    }
-
-    public T g(FieldODEStateAndDerivative<T> state) {
-        return state.getTime().subtract(switchTime);
     }
 
 }

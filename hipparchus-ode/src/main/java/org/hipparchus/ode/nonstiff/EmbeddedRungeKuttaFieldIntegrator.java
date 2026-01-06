@@ -71,56 +71,77 @@ import org.hipparchus.util.MathUtils;
  */
 
 public abstract class EmbeddedRungeKuttaFieldIntegrator<T extends CalculusFieldElement<T>>
-    extends AdaptiveStepsizeFieldIntegrator<T>
-    implements FieldExplicitRungeKuttaIntegrator<T> {
+        extends AdaptiveStepsizeFieldIntegrator<T>
+        implements FieldExplicitRungeKuttaIntegrator<T> {
 
-    /** Index of the pre-computed derivative for <i>fsal</i> methods. */
+    /**
+     * Index of the pre-computed derivative for <i>fsal</i> methods.
+     */
     private final int fsal;
 
-    /** Time steps from Butcher array (without the first zero). */
+    /**
+     * Time steps from Butcher array (without the first zero).
+     */
     private final T[] c;
 
-    /** Internal weights from Butcher array (without the first empty row). */
+    /**
+     * Internal weights from Butcher array (without the first empty row).
+     */
     private final T[][] a;
 
-    /** External weights for the high order method from Butcher array. */
+    /**
+     * External weights for the high order method from Butcher array.
+     */
     private final T[] b;
-
-    /** Time steps from Butcher array (without the first zero). */
-    private double[] realC = new double[0];
-
-    /** Internal weights from Butcher array (without the first empty row). Real version, optional. */
-    private double[][] realA = new double[0][];
-
-    /** External weights for the high order method from Butcher array. Real version, optional. */
-    private double[] realB = new double[0];
-
-    /** Stepsize control exponent. */
+    /**
+     * Stepsize control exponent.
+     */
     private final double exp;
-
-    /** Safety factor for stepsize control. */
+    /**
+     * Time steps from Butcher array (without the first zero).
+     */
+    private double[] realC = new double[0];
+    /**
+     * Internal weights from Butcher array (without the first empty row). Real version, optional.
+     */
+    private double[][] realA = new double[0][];
+    /**
+     * External weights for the high order method from Butcher array. Real version, optional.
+     */
+    private double[] realB = new double[0];
+    /**
+     * Safety factor for stepsize control.
+     */
     private T safety;
 
-    /** Minimal reduction factor for stepsize control. */
+    /**
+     * Minimal reduction factor for stepsize control.
+     */
     private T minReduction;
 
-    /** Maximal growth factor for stepsize control. */
+    /**
+     * Maximal growth factor for stepsize control.
+     */
     private T maxGrowth;
 
-    /** Flag setting whether coefficients in Butcher array are interpreted as Field or real numbers. */
+    /**
+     * Flag setting whether coefficients in Butcher array are interpreted as Field or real numbers.
+     */
     private boolean usingFieldCoefficients;
 
-    /** Build a Runge-Kutta integrator with the given Butcher array.
-     * @param field field to which the time and state vector elements belong
-     * @param name name of the method
-     * @param fsal index of the pre-computed derivative for <i>fsal</i> methods
-     * or -1 if method is not <i>fsal</i>
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+    /**
+     * Build a Runge-Kutta integrator with the given Butcher array.
+     *
+     * @param field                 field to which the time and state vector elements belong
+     * @param name                  name of the method
+     * @param fsal                  index of the pre-computed derivative for <i>fsal</i> methods
+     *                              or -1 if method is not <i>fsal</i>
+     * @param minStep               minimal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
+     * @param maxStep               maximal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
      * @param scalAbsoluteTolerance allowed absolute error
      * @param scalRelativeTolerance allowed relative error
      */
@@ -132,9 +153,9 @@ public abstract class EmbeddedRungeKuttaFieldIntegrator<T extends CalculusFieldE
         super(field, name, minStep, maxStep, scalAbsoluteTolerance, scalRelativeTolerance);
 
         this.fsal = fsal;
-        this.c    = getC();
-        this.a    = getA();
-        this.b    = getB();
+        this.c = getC();
+        this.a = getA();
+        this.b = getB();
 
         exp = -1.0 / getOrder();
 
@@ -145,20 +166,22 @@ public abstract class EmbeddedRungeKuttaFieldIntegrator<T extends CalculusFieldE
 
     }
 
-    /** Build a Runge-Kutta integrator with the given Butcher array.
-     * @param field field to which the time and state vector elements belong
-     * @param name name of the method
-     * @param fsal index of the pre-computed derivative for <i>fsal</i> methods
-     * or -1 if method is not <i>fsal</i>
-     * @param minStep minimal step (must be positive even for backward
-     * integration), the last step can be smaller than this
-     * @param maxStep maximal step (must be positive even for backward
-     * integration)
+    /**
+     * Build a Runge-Kutta integrator with the given Butcher array.
+     *
+     * @param field                field to which the time and state vector elements belong
+     * @param name                 name of the method
+     * @param fsal                 index of the pre-computed derivative for <i>fsal</i> methods
+     *                             or -1 if method is not <i>fsal</i>
+     * @param minStep              minimal step (must be positive even for backward
+     *                             integration), the last step can be smaller than this
+     * @param maxStep              maximal step (must be positive even for backward
+     *                             integration)
      * @param vecAbsoluteTolerance allowed absolute error
      * @param vecRelativeTolerance allowed relative error
      */
     protected EmbeddedRungeKuttaFieldIntegrator(final Field<T> field, final String name, final int fsal,
-                                                final double   minStep, final double maxStep,
+                                                final double minStep, final double maxStep,
                                                 final double[] vecAbsoluteTolerance,
                                                 final double[] vecRelativeTolerance) {
 
@@ -166,9 +189,9 @@ public abstract class EmbeddedRungeKuttaFieldIntegrator<T extends CalculusFieldE
         this.usingFieldCoefficients = false;
 
         this.fsal = fsal;
-        this.c    = getC();
-        this.a    = getA();
-        this.b    = getB();
+        this.c = getC();
+        this.a = getA();
+        this.b = getB();
 
         exp = -1.0 / getOrder();
 
@@ -179,12 +202,14 @@ public abstract class EmbeddedRungeKuttaFieldIntegrator<T extends CalculusFieldE
 
     }
 
-    /** Create an interpolator.
-     * @param forward integration direction indicator
-     * @param yDotK slopes at the intermediate points
+    /**
+     * Create an interpolator.
+     *
+     * @param forward             integration direction indicator
+     * @param yDotK               slopes at the intermediate points
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param mapper equations mapper for the all equations
+     * @param globalCurrentState  end of the global step
+     * @param mapper              equations mapper for the all equations
      * @return external weights for the high order method from Butcher array
      */
     protected abstract RungeKuttaFieldStateInterpolator<T> createInterpolator(boolean forward, T[][] yDotK,
@@ -192,23 +217,37 @@ public abstract class EmbeddedRungeKuttaFieldIntegrator<T extends CalculusFieldE
                                                                               FieldODEStateAndDerivative<T> globalCurrentState,
                                                                               FieldEquationsMapper<T> mapper);
 
-    /** Get the order of the method.
+    /**
+     * Get the order of the method.
+     *
      * @return order of the method
      */
     public abstract int getOrder();
 
-    /** Get the safety factor for stepsize control.
+    /**
+     * Get the safety factor for stepsize control.
+     *
      * @return safety factor
      */
     public T getSafety() {
         return safety;
     }
 
-    /** Set the safety factor for stepsize control.
+    /**
+     * Set the safety factor for stepsize control.
+     *
      * @param safety safety factor
      */
     public void setSafety(final T safety) {
         this.safety = safety;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isUsingFieldCoefficients() {
+        return usingFieldCoefficients;
     }
 
     /**
@@ -220,19 +259,17 @@ public abstract class EmbeddedRungeKuttaFieldIntegrator<T extends CalculusFieldE
         this.usingFieldCoefficients = usingFieldCoefficients;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    public boolean isUsingFieldCoefficients() {
-        return usingFieldCoefficients;
-    }
-
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getNumberOfStages() {
         return b.length;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected FieldODEStateAndDerivative<T> initIntegration(FieldExpandableODE<T> eqn, FieldODEState<T> s0, T t) {
         if (!isUsingFieldCoefficients()) {
@@ -243,23 +280,25 @@ public abstract class EmbeddedRungeKuttaFieldIntegrator<T extends CalculusFieldE
         return super.initIntegration(eqn, s0, t);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldODEStateAndDerivative<T> integrate(final FieldExpandableODE<T> equations,
                                                    final FieldODEState<T> initialState, final T finalTime)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         sanityChecks(initialState, finalTime);
         setStepStart(initIntegration(equations, initialState, finalTime));
         final boolean forward = finalTime.subtract(initialState.getTime()).getReal() > 0;
 
         // create some internal working arrays
-        final int   stages = getNumberOfStages();
-        final T[][] yDotK  = MathArrays.buildArray(getField(), stages, -1);
-        T[]   yTmp   = MathArrays.buildArray(getField(), equations.getMapper().getTotalDimension());
+        final int stages = getNumberOfStages();
+        final T[][] yDotK = MathArrays.buildArray(getField(), stages, -1);
+        T[] yTmp = MathArrays.buildArray(getField(), equations.getMapper().getTotalDimension());
 
         // set up integration control objects
-        T  hNew           = getField().getZero();
+        T hNew = getField().getZero();
         boolean firstTime = true;
 
         // main integration loop
@@ -313,35 +352,35 @@ public abstract class EmbeddedRungeKuttaFieldIntegrator<T extends CalculusFieldE
                 if (error >= 1.0) {
                     // reject the step and attempt to reduce error by stepsize control
                     final T factor = MathUtils.min(maxGrowth,
-                                                   MathUtils.max(minReduction, safety.multiply(FastMath.pow(error, exp))));
+                            MathUtils.max(minReduction, safety.multiply(FastMath.pow(error, exp))));
                     hNew = getStepSizeHelper().filterStep(getStepSize().multiply(factor), forward, false);
                 }
 
             }
-            final T   stepEnd = getStepStart().getTime().add(getStepSize());
+            final T stepEnd = getStepStart().getTime().add(getStepSize());
             final T[] yDotTmp = (fsal >= 0) ? yDotK[fsal] : computeDerivatives(stepEnd, yTmp);
             final FieldODEStateAndDerivative<T> stateTmp = equations.getMapper().mapStateAndDerivative(stepEnd, yTmp, yDotTmp);
 
             // local error is small enough: accept the step, trigger events and step handlers
             setStepStart(acceptStep(createInterpolator(forward, yDotK, getStepStart(), stateTmp, equations.getMapper()),
-                                    finalTime));
+                    finalTime));
 
             if (!isLastStep()) {
 
                 // stepsize control for next step
                 final T factor = MathUtils.min(maxGrowth,
-                                               MathUtils.max(minReduction, safety.multiply(FastMath.pow(error, exp))));
-                final T  scaledH    = getStepSize().multiply(factor);
-                final T  nextT      = getStepStart().getTime().add(scaledH);
+                        MathUtils.max(minReduction, safety.multiply(FastMath.pow(error, exp))));
+                final T scaledH = getStepSize().multiply(factor);
+                final T nextT = getStepStart().getTime().add(scaledH);
                 final boolean nextIsLast = forward ?
-                                           nextT.subtract(finalTime).getReal() >= 0 :
-                                           nextT.subtract(finalTime).getReal() <= 0;
+                        nextT.subtract(finalTime).getReal() >= 0 :
+                        nextT.subtract(finalTime).getReal() <= 0;
                 hNew = getStepSizeHelper().filterStep(scaledH, forward, nextIsLast);
 
-                final T  filteredNextT      = getStepStart().getTime().add(hNew);
+                final T filteredNextT = getStepStart().getTime().add(hNew);
                 final boolean filteredNextIsLast = forward ?
-                                                   filteredNextT.subtract(finalTime).getReal() >= 0 :
-                                                   filteredNextT.subtract(finalTime).getReal() <= 0;
+                        filteredNextT.subtract(finalTime).getReal() >= 0 :
+                        filteredNextT.subtract(finalTime).getReal() <= 0;
                 if (filteredNextIsLast) {
                     hNew = finalTime.subtract(getStepStart().getTime());
                 }
@@ -356,39 +395,49 @@ public abstract class EmbeddedRungeKuttaFieldIntegrator<T extends CalculusFieldE
 
     }
 
-    /** Get the minimal reduction factor for stepsize control.
+    /**
+     * Get the minimal reduction factor for stepsize control.
+     *
      * @return minimal reduction factor
      */
     public T getMinReduction() {
         return minReduction;
     }
 
-    /** Set the minimal reduction factor for stepsize control.
+    /**
+     * Set the minimal reduction factor for stepsize control.
+     *
      * @param minReduction minimal reduction factor
      */
     public void setMinReduction(final T minReduction) {
         this.minReduction = minReduction;
     }
 
-    /** Get the maximal growth factor for stepsize control.
+    /**
+     * Get the maximal growth factor for stepsize control.
+     *
      * @return maximal growth factor
      */
     public T getMaxGrowth() {
         return maxGrowth;
     }
 
-    /** Set the maximal growth factor for stepsize control.
+    /**
+     * Set the maximal growth factor for stepsize control.
+     *
      * @param maxGrowth maximal growth factor
      */
     public void setMaxGrowth(final T maxGrowth) {
         this.maxGrowth = maxGrowth;
     }
 
-    /** Compute the error ratio.
+    /**
+     * Compute the error ratio.
+     *
      * @param yDotK derivatives computed during the first stages
-     * @param y0 estimate of the step at the start of the step
-     * @param y1 estimate of the step at the end of the step
-     * @param h  current step
+     * @param y0    estimate of the step at the start of the step
+     * @param y1    estimate of the step at the end of the step
+     * @param h     current step
      * @return error ratio, greater than 1 if step should be rejected
      */
     protected abstract double estimateError(T[][] yDotK, T[] y0, T[] y1, T h);

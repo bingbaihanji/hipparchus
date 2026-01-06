@@ -21,9 +21,6 @@
  */
 package org.hipparchus.analysis.interpolation;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hipparchus.FieldElement;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
@@ -32,7 +29,11 @@ import org.hipparchus.exception.NullArgumentException;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
 
-/** Polynomial interpolator using both sample values and sample derivatives.
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Polynomial interpolator using both sample values and sample derivatives.
  * <p>
  * The interpolation polynomials match all sample points, including both values
  * and provided derivatives. There is one polynomial for each component of
@@ -51,24 +52,32 @@ import org.hipparchus.util.MathUtils;
  */
 public class FieldHermiteInterpolator<T extends FieldElement<T>> {
 
-    /** Sample abscissae. */
+    /**
+     * Sample abscissae.
+     */
     private final List<T> abscissae;
 
-    /** Top diagonal of the divided differences array. */
+    /**
+     * Top diagonal of the divided differences array.
+     */
     private final List<T[]> topDiagonal;
 
-    /** Bottom diagonal of the divided differences array. */
+    /**
+     * Bottom diagonal of the divided differences array.
+     */
     private final List<T[]> bottomDiagonal;
 
-    /** Create an empty interpolator.
+    /**
+     * Create an empty interpolator.
      */
     public FieldHermiteInterpolator() {
-        this.abscissae      = new ArrayList<>();
-        this.topDiagonal    = new ArrayList<>();
+        this.abscissae = new ArrayList<>();
+        this.topDiagonal = new ArrayList<>();
         this.bottomDiagonal = new ArrayList<>();
     }
 
-    /** Add a sample point.
+    /**
+     * Add a sample point.
      * <p>
      * This method must be called once for each sample point. It is allowed to
      * mix some calls with values only with calls with values and first
@@ -77,22 +86,23 @@ public class FieldHermiteInterpolator<T extends FieldElement<T>> {
      * <p>
      * The point abscissae for all calls <em>must</em> be different.
      * </p>
-     * @param x abscissa of the sample point
+     *
+     * @param x     abscissa of the sample point
      * @param value value and derivatives of the sample point
-     * (if only one row is passed, it is the value, if two rows are
-     * passed the first one is the value and the second the derivative
-     * and so on)
-     * @exception MathIllegalArgumentException if the abscissa difference between added point
-     * and a previous point is zero (i.e. the two points are at same abscissa)
-     * @exception MathRuntimeException if the number of derivatives is larger
-     * than 20, which prevents computation of a factorial
+     *              (if only one row is passed, it is the value, if two rows are
+     *              passed the first one is the value and the second the derivative
+     *              and so on)
+     * @throws MathIllegalArgumentException if the abscissa difference between added point
+     *                                      and a previous point is zero (i.e. the two points are at same abscissa)
+     * @throws MathRuntimeException         if the number of derivatives is larger
+     *                                      than 20, which prevents computation of a factorial
      * @throws MathIllegalArgumentException if derivative structures are inconsistent
-     * @throws NullArgumentException if x is null
+     * @throws NullArgumentException        if x is null
      */
     @SafeVarargs
-    public final void addSamplePoint(final T x, final T[] ... value)
-        throws MathRuntimeException,
-               NullArgumentException {
+    public final void addSamplePoint(final T x, final T[]... value)
+            throws MathRuntimeException,
+            NullArgumentException {
 
         MathUtils.checkNotNull(x);
         T factorial = x.getField().getOne();
@@ -133,11 +143,13 @@ public class FieldHermiteInterpolator<T extends FieldElement<T>> {
 
     }
 
-    /** Interpolate value at a specified abscissa.
+    /**
+     * Interpolate value at a specified abscissa.
+     *
      * @param x interpolation abscissa
      * @return interpolated value
-     * @exception MathIllegalArgumentException if sample is empty
-     * @throws NullArgumentException if x is null
+     * @throws MathIllegalArgumentException if sample is empty
+     * @throws NullArgumentException        if x is null
      */
     public T[] value(T x) throws MathIllegalArgumentException, NullArgumentException {
 
@@ -162,13 +174,15 @@ public class FieldHermiteInterpolator<T extends FieldElement<T>> {
 
     }
 
-    /** Interpolate value and first derivatives at a specified abscissa.
-     * @param x interpolation abscissa
+    /**
+     * Interpolate value and first derivatives at a specified abscissa.
+     *
+     * @param x     interpolation abscissa
      * @param order maximum derivation order
      * @return interpolated value and derivatives (value in row 0,
      * 1<sup>st</sup> derivative in row 1, ... n<sup>th</sup> derivative in row n)
-     * @exception MathIllegalArgumentException if sample is empty
-     * @throws NullArgumentException if x is null
+     * @throws MathIllegalArgumentException if sample is empty
+     * @throws NullArgumentException        if x is null
      */
     public T[][] derivatives(T x, int order) throws MathIllegalArgumentException, NullArgumentException {
 
@@ -179,7 +193,7 @@ public class FieldHermiteInterpolator<T extends FieldElement<T>> {
         }
 
         final T zero = x.getField().getZero();
-        final T one  = x.getField().getOne();
+        final T one = x.getField().getOne();
         final T[] tj = MathArrays.buildArray(x.getField(), order + 1);
         tj[0] = zero;
         for (int i = 0; i < order; ++i) {

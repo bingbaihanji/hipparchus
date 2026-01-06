@@ -14,6 +14,7 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Least squares
 
 ## Overview
@@ -41,21 +42,25 @@ such as [1](#ref1).
 Two engines devoted to least-squares problems are available. The first one is
 based on the [Gauss-Newton](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/GaussNewtonOptimizer.html)
 method. The second one is the
-[Levenberg-Marquardt](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/LevenbergMarquardtOptimizer.html) method.
-
+[Levenberg-Marquardt](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/LevenbergMarquardtOptimizer.html)
+method.
 
 ## LeastSquaresBuilder and LeastSquaresFactory
 
 In order to solve a least-squares fitting problem, the user must provide the following elements:
 
-* an implementation of the measurement model \\( f(p) \\) and its Jacobian, \\( \\frac{\\partial f}{\\partial p} \\). This is best done by implementing [MultivariateJacobianFunction](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/MultivariateJacobianFunction.html).
+* an implementation of the measurement model \\( f(p) \\) and its Jacobian, \\( \\frac{\\partial f}{\\partial p} \\).
+  This is best done by
+  implementing [MultivariateJacobianFunction](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/MultivariateJacobianFunction.html).
 * the observed (or target) values: \\( o \\).
 * the start values for all parameters: \\( s \\).
-* optionally a validator for the parameters \\( p \\). This is an implementation of [ParameterValidator](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/ParameterValidator.html).
+* optionally a validator for the parameters \\( p \\). This is an implementation
+  of [ParameterValidator](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/ParameterValidator.html).
 * optionally weights for sample point: \\( w \\), this defaults to 1.0 if not provided.
 * a maximum number of iterations.
 * a maximum number of model evaluations, which may be different than iterations for Levenberg-Marquardt.
-* a convergence criterion, which is an implementation of [ConvergenceChecker&lt;Evaluation&gt;](../apidocs/org/hipparchus/optim/ConvergenceChecker.html)
+* a convergence criterion, which is an implementation
+  of [ConvergenceChecker&lt;Evaluation&gt;](../apidocs/org/hipparchus/optim/ConvergenceChecker.html)
 
 The elements of the list above can be provided as an implementation of the
 [LeastSquaresProblem](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/LeastSquaresProblem.html)
@@ -75,7 +80,6 @@ The factory utility is better suited when the various elements of the least squa
 problem are all known at one place and the problem can be built in just one sweep, calling
 to one of the static `LeastSquaresFactory.create` method.
 
-
 ## Model Function
 
 The model function is used by the least squares engine to evaluate the model
@@ -93,14 +97,18 @@ As the least squares engine uses the Jacobians matrices of the model function, b
 its value and its derivatives <em>with respect to the parameters, \\( p \\)</em>,
 must be available. There are two ways to provide this:
 
-* an implementation of the measurement model \\( f(p) \\) and its Jacobian, \\( \\frac{\\partial f}{\\partial p} \\). This is best done by implementing [MultivariateJacobianFunction](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/MultivariateJacobianFunction.html).
+* an implementation of the measurement model \\( f(p) \\) and its Jacobian, \\( \\frac{\\partial f}{\\partial p} \\).
+  This is best done by
+  implementing [MultivariateJacobianFunction](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/MultivariateJacobianFunction.html).
 * the observed (or target) values: \\( o \\).
 * the start values for all parameters: \\( s \\).
-* optionally a validator for the parameters \\( p \\). This is an implementation of [ParameterValidator](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/ParameterValidator.html).
+* optionally a validator for the parameters \\( p \\). This is an implementation
+  of [ParameterValidator](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/ParameterValidator.html).
 * optionally weights for sample point: \\( w \\), this defaults to 1.0 if not provided.
 * a maximum number of iterations.
 * a maximum number of model evaluations, which may be different than iterations for Levenberg-Marquardt.
-* a convergence criterion, which is an implementation of [ConvergenceChecker&lt;Evaluation&gt;](../apidocs/org/hipparchus/optim/ConvergenceChecker.html)
+* a convergence criterion, which is an implementation
+  of [ConvergenceChecker&lt;Evaluation&gt;](../apidocs/org/hipparchus/optim/ConvergenceChecker.html)
 
 The first alternative is best suited for models which are not computationally intensive
 as it allows more modularized code with one method for each type of computation. The second
@@ -132,7 +140,6 @@ or factory and setting up the model function as one
 [MultivariateJacobianFunction](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/MultivariateJacobianFunction.html)
 instance at the same time will trigger an illegal state exception telling that the model function
 misses required functionality.
-
 
 ## Parameters Validation
 
@@ -168,7 +175,6 @@ negative masses, ...) but they will not be met when the domain boundaries are mo
 limits (a maximum weight that can be handled by a device, a minimum temperature that can be
 sustained by an instrument, ...).
 
-
 ## Tuning
 
 Among the elements to be provided to the least squares problem builder or factory
@@ -203,18 +209,21 @@ and the current evaluations of the least squares problem are provided, so the ch
 compare them and decide whether convergence has been reached or not. The predefined convergence
 checker implementations that can be useful for least squares fitting are:
 
-* an implementation of the measurement model \\( f(p) \\) and its Jacobian, \\( \\frac{\\partial f}{\\partial p} \\). This is best done by implementing [MultivariateJacobianFunction](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/MultivariateJacobianFunction.html).
+* an implementation of the measurement model \\( f(p) \\) and its Jacobian, \\( \\frac{\\partial f}{\\partial p} \\).
+  This is best done by
+  implementing [MultivariateJacobianFunction](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/MultivariateJacobianFunction.html).
 * the observed (or target) values: \\( o \\).
 * the start values for all parameters: \\( s \\).
-* optionally a validator for the parameters \\( p \\). This is an implementation of [ParameterValidator](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/ParameterValidator.html).
+* optionally a validator for the parameters \\( p \\). This is an implementation
+  of [ParameterValidator](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/ParameterValidator.html).
 * optionally weights for sample point: \\( w \\), this defaults to 1.0 if not provided.
 * a maximum number of iterations.
 * a maximum number of model evaluations, which may be different than iterations for Levenberg-Marquardt.
-* a convergence criterion, which is an implementation of [ConvergenceChecker&lt;Evaluation&gt;](../apidocs/org/hipparchus/optim/ConvergenceChecker.html)
+* a convergence criterion, which is an implementation
+  of [ConvergenceChecker&lt;Evaluation&gt;](../apidocs/org/hipparchus/optim/ConvergenceChecker.html)
 
 Of course, users can also provide their own implementation of the
 [ConvergenceChecker](../apidocs/org/hipparchus/optim/ConvergenceChecker.html) interface.
-
 
 ## Optimization Engine
 
@@ -222,7 +231,8 @@ Once the least squares problem has been created, using either the builder or the
 it is passed to an optimization engine for solving. Two engines devoted to least-squares
 problems are available. The first one is
 based on the [Gauss-Newton](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/GaussNewtonOptimizer.html)
-method. The second one is the [Levenberg-Marquardt](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/LevenbergMarquardtOptimizer.html)
+method. The second one is
+the [Levenberg-Marquardt](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/LevenbergMarquardtOptimizer.html)
 method. For both increased readability and in order to leverage
 possible future changes in the configuration, it is recommended to use the fluent-style API to
 build and configure the optimizers. This means creating a first temporary version of the optimizer
@@ -242,7 +252,6 @@ default is QR decomposition) would be done as follows:
       LeastSquaresOptimizer optimizer = new GaussNewtonOptimizer().
                                         withDecomposition(GaussNewtonOptimizer.Decomposition.SVD);
 
-
 ## Solving
 
 Solving the least squares problem is done by calling the `optimize` method of the
@@ -258,7 +267,6 @@ with additional methods te retrieve the number of evaluations and number of iter
 The most important methods are inherited from the
 [Evaluation](../apidocs/org/hipparchus/optim/nonlinear/vector/leastsquares/LeastSquaresProblem.Evaluation.html)
 class and correspond to the point (i.e. the parameters), cost, Jacobian, RMS, covariance ...
-
 
 ## Example
 
@@ -324,7 +332,6 @@ the circle (as given by the current value of the parameters).
       System.out.println("RMS: "           + optimum.getRMS());
       System.out.println("evaluations: "   + optimum.getEvaluations());
       System.out.println("iterations: "    + optimum.getIterations());
-
 
 ## References
 

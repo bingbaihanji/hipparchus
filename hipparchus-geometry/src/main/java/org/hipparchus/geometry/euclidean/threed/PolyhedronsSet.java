@@ -21,11 +21,6 @@
  */
 package org.hipparchus.geometry.euclidean.threed;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathRuntimeException;
@@ -39,31 +34,32 @@ import org.hipparchus.geometry.euclidean.twod.Euclidean2D;
 import org.hipparchus.geometry.euclidean.twod.PolygonsSet;
 import org.hipparchus.geometry.euclidean.twod.SubLine;
 import org.hipparchus.geometry.euclidean.twod.Vector2D;
-import org.hipparchus.geometry.partitioning.AbstractRegion;
-import org.hipparchus.geometry.partitioning.BSPTree;
-import org.hipparchus.geometry.partitioning.BSPTreeVisitor;
-import org.hipparchus.geometry.partitioning.BoundaryAttribute;
-import org.hipparchus.geometry.partitioning.InteriorPointFinder;
-import org.hipparchus.geometry.partitioning.Region;
-import org.hipparchus.geometry.partitioning.RegionFactory;
-import org.hipparchus.geometry.partitioning.SubHyperplane;
-import org.hipparchus.geometry.partitioning.Transform;
+import org.hipparchus.geometry.partitioning.*;
 import org.hipparchus.util.FastMath;
 
-/** This class represents a 3D region: a set of polyhedrons.
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * This class represents a 3D region: a set of polyhedrons.
  */
 public class PolyhedronsSet
-    extends AbstractRegion<Euclidean3D, Vector3D, Plane, SubPlane,
-                           Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> {
+        extends AbstractRegion<Euclidean3D, Vector3D, Plane, SubPlane,
+        Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> {
 
-    /** Build a polyhedrons set representing the whole real line.
+    /**
+     * Build a polyhedrons set representing the whole real line.
+     *
      * @param tolerance tolerance below which points are considered identical
      */
     public PolyhedronsSet(final double tolerance) {
         super(tolerance);
     }
 
-    /** Build a polyhedrons set from a BSP tree.
+    /**
+     * Build a polyhedrons set from a BSP tree.
      * <p>The leaf nodes of the BSP tree <em>must</em> have a
      * {@code Boolean} attribute representing the inside status of
      * the corresponding cell (true for inside cells, false for outside
@@ -80,14 +76,16 @@ public class PolyhedronsSet
      * This limitation is known and explains why this constructor is for expert
      * use only. The caller does have the responsibility to provided correct arguments.
      * </p>
-     * @param tree inside/outside BSP tree representing the region
+     *
+     * @param tree      inside/outside BSP tree representing the region
      * @param tolerance tolerance below which points are considered identical
      */
     public PolyhedronsSet(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> tree, final double tolerance) {
         super(tree, tolerance);
     }
 
-    /** Build a polyhedrons set from a Boundary REPresentation (B-rep) specified by sub-hyperplanes.
+    /**
+     * Build a polyhedrons set from a Boundary REPresentation (B-rep) specified by sub-hyperplanes.
      * <p>The boundary is provided as a collection of {@link
      * SubHyperplane sub-hyperplanes}. Each sub-hyperplane has the
      * interior part of the region on its minus side and the exterior on
@@ -103,8 +101,9 @@ public class PolyhedronsSet
      * not be meaningful anymore.</p>
      * <p>If the boundary is empty, the region will represent the whole
      * space.</p>
-     * @param boundary collection of boundary elements, as a
-     * collection of {@link SubHyperplane SubHyperplane} objects
+     *
+     * @param boundary  collection of boundary elements, as a
+     *                  collection of {@link SubHyperplane SubHyperplane} objects
      * @param tolerance tolerance below which points are considered identical
      */
     public PolyhedronsSet(final Collection<SubPlane> boundary,
@@ -112,7 +111,8 @@ public class PolyhedronsSet
         super(boundary, tolerance);
     }
 
-    /** Build a polyhedrons set from a Boundary REPresentation (B-rep) specified by connected vertices.
+    /**
+     * Build a polyhedrons set from a Boundary REPresentation (B-rep) specified by connected vertices.
      * <p>
      * The boundary is provided as a list of vertices and a list of facets.
      * Each facet is specified as an integer array containing the arrays vertices
@@ -124,38 +124,43 @@ public class PolyhedronsSet
      * assessed, so it remains under caller responsibility to ensure the vertices
      * and facets are consistent and properly define a polyhedrons set.
      * </p>
-     * @param vertices list of polyhedrons set vertices
-     * @param facets list of facets, as vertices indices in the vertices list
+     *
+     * @param vertices  list of polyhedrons set vertices
+     * @param facets    list of facets, as vertices indices in the vertices list
      * @param tolerance tolerance below which points are considered identical
-     * @exception MathIllegalArgumentException if some basic sanity checks fail
+     * @throws MathIllegalArgumentException if some basic sanity checks fail
      */
     public PolyhedronsSet(final List<Vector3D> vertices, final List<int[]> facets,
                           final double tolerance) {
         super(buildBoundary(vertices, facets, tolerance), tolerance);
     }
 
-    /** Build a polyhedrons set from a Boundary REPresentation (B-rep) specified by connected vertices.
+    /**
+     * Build a polyhedrons set from a Boundary REPresentation (B-rep) specified by connected vertices.
      * <p>
      * Some basic sanity checks are performed but not everything is thoroughly
      * assessed, so it remains under caller responsibility to ensure the vertices
      * and facets are consistent and properly define a polyhedrons set.
      * </p>
-     * @param brep Boundary REPresentation of the polyhedron to build
+     *
+     * @param brep      Boundary REPresentation of the polyhedron to build
      * @param tolerance tolerance below which points are considered identical
-     * @exception MathIllegalArgumentException if some basic sanity checks fail
+     * @throws MathIllegalArgumentException if some basic sanity checks fail
      * @since 1.2
      */
     public PolyhedronsSet(final BRep brep, final double tolerance) {
         super(buildBoundary(brep.getVertices(), brep.getFacets(), tolerance), tolerance);
     }
 
-    /** Build a parallellepipedic box.
-     * @param xMin low bound along the x direction
-     * @param xMax high bound along the x direction
-     * @param yMin low bound along the y direction
-     * @param yMax high bound along the y direction
-     * @param zMin low bound along the z direction
-     * @param zMax high bound along the z direction
+    /**
+     * Build a parallellepipedic box.
+     *
+     * @param xMin      low bound along the x direction
+     * @param xMax      high bound along the x direction
+     * @param yMin      low bound along the y direction
+     * @param yMax      high bound along the y direction
+     * @param zMin      low bound along the z direction
+     * @param zMax      high bound along the z direction
      * @param tolerance tolerance below which points are considered identical
      */
     public PolyhedronsSet(final double xMin, final double xMax,
@@ -165,41 +170,45 @@ public class PolyhedronsSet
         super(buildBoundary(xMin, xMax, yMin, yMax, zMin, zMax, tolerance), tolerance);
     }
 
-    /** Build a parallellepipedic box boundary.
-     * @param xMin low bound along the x direction
-     * @param xMax high bound along the x direction
-     * @param yMin low bound along the y direction
-     * @param yMax high bound along the y direction
-     * @param zMin low bound along the z direction
-     * @param zMax high bound along the z direction
+    /**
+     * Build a parallellepipedic box boundary.
+     *
+     * @param xMin      low bound along the x direction
+     * @param xMax      high bound along the x direction
+     * @param yMin      low bound along the y direction
+     * @param yMax      high bound along the y direction
+     * @param zMin      low bound along the z direction
+     * @param zMax      high bound along the z direction
      * @param tolerance tolerance below which points are considered identical
      * @return boundary tree
      */
     private static BSPTree<Euclidean3D, Vector3D, Plane, SubPlane>
-        buildBoundary(final double xMin, final double xMax,
-                      final double yMin, final double yMax,
-                      final double zMin, final double zMax,
-                      final double tolerance) {
+    buildBoundary(final double xMin, final double xMax,
+                  final double yMin, final double yMax,
+                  final double zMin, final double zMax,
+                  final double tolerance) {
         if ((xMin >= xMax - tolerance) || (yMin >= yMax - tolerance) || (zMin >= zMax - tolerance)) {
             // too thin box, build an empty polygons set
             return new BSPTree<>(Boolean.FALSE);
         }
-        final Plane pxMin = new Plane(new Vector3D(xMin, 0,    0),   Vector3D.MINUS_I, tolerance);
-        final Plane pxMax = new Plane(new Vector3D(xMax, 0,    0),   Vector3D.PLUS_I,  tolerance);
-        final Plane pyMin = new Plane(new Vector3D(0,    yMin, 0),   Vector3D.MINUS_J, tolerance);
-        final Plane pyMax = new Plane(new Vector3D(0,    yMax, 0),   Vector3D.PLUS_J,  tolerance);
-        final Plane pzMin = new Plane(new Vector3D(0,    0,   zMin), Vector3D.MINUS_K, tolerance);
-        final Plane pzMax = new Plane(new Vector3D(0,    0,   zMax), Vector3D.PLUS_K,  tolerance);
+        final Plane pxMin = new Plane(new Vector3D(xMin, 0, 0), Vector3D.MINUS_I, tolerance);
+        final Plane pxMax = new Plane(new Vector3D(xMax, 0, 0), Vector3D.PLUS_I, tolerance);
+        final Plane pyMin = new Plane(new Vector3D(0, yMin, 0), Vector3D.MINUS_J, tolerance);
+        final Plane pyMax = new Plane(new Vector3D(0, yMax, 0), Vector3D.PLUS_J, tolerance);
+        final Plane pzMin = new Plane(new Vector3D(0, 0, zMin), Vector3D.MINUS_K, tolerance);
+        final Plane pzMax = new Plane(new Vector3D(0, 0, zMax), Vector3D.PLUS_K, tolerance);
         final RegionFactory<Euclidean3D, Vector3D, Plane, SubPlane> factory = new RegionFactory<>();
         return factory.buildConvex(pxMin, pxMax, pyMin, pyMax, pzMin, pzMax).getTree(false);
     }
 
-    /** Build boundary from vertices and facets.
-     * @param vertices list of polyhedrons set vertices
-     * @param facets list of facets, as vertices indices in the vertices list
+    /**
+     * Build boundary from vertices and facets.
+     *
+     * @param vertices  list of polyhedrons set vertices
+     * @param facets    list of facets, as vertices indices in the vertices list
      * @param tolerance tolerance below which points are considered identical
      * @return boundary as a list of sub-hyperplanes
-     * @exception MathIllegalArgumentException if some basic sanity checks fail
+     * @throws MathIllegalArgumentException if some basic sanity checks fail
      */
     private static List<SubPlane> buildBoundary(final List<Vector3D> vertices, final List<int[]> facets, final double tolerance) {
 
@@ -209,7 +218,7 @@ public class PolyhedronsSet
             for (int j = i + 1; j < vertices.size(); ++j) {
                 if (Vector3D.distance(vi, vertices.get(j)) <= tolerance) {
                     throw new MathIllegalArgumentException(LocalizedGeometryFormats.CLOSE_VERTICES,
-                                                           vi.getX(), vi.getY(), vi.getZ());
+                            vi.getX(), vi.getY(), vi.getZ());
                 }
             }
         }
@@ -233,10 +242,10 @@ public class PolyhedronsSet
                     }
                     if (!found) {
                         final Vector3D start = vertices.get(vA);
-                        final Vector3D end   = vertices.get(vB);
+                        final Vector3D end = vertices.get(vB);
                         throw new MathIllegalArgumentException(LocalizedGeometryFormats.EDGE_CONNECTED_TO_ONE_FACET,
-                                                               start.getX(), start.getY(), start.getZ(),
-                                                               end.getX(),   end.getY(),   end.getZ());
+                                start.getX(), start.getY(), start.getZ(),
+                                end.getX(), end.getY(), end.getZ());
                     }
                 }
             }
@@ -248,15 +257,15 @@ public class PolyhedronsSet
 
             // define facet plane from the first 3 points
             Plane plane = new Plane(vertices.get(facet[0]), vertices.get(facet[1]), vertices.get(facet[2]),
-                                    tolerance);
+                    tolerance);
 
             // check all points are in the plane
             final Vector2D[] two2Points = new Vector2D[facet.length];
-            for (int i = 0 ; i < facet.length; ++i) {
+            for (int i = 0; i < facet.length; ++i) {
                 final Vector3D v = vertices.get(facet[i]);
                 if (!plane.contains(v)) {
                     throw new MathIllegalArgumentException(LocalizedGeometryFormats.OUT_OF_PLANE,
-                                                           v.getX(), v.getY(), v.getZ());
+                            v.getX(), v.getY(), v.getZ());
                 }
                 two2Points[i] = plane.toSubSpace(v);
             }
@@ -270,21 +279,23 @@ public class PolyhedronsSet
 
     }
 
-    /** Find the facets that reference each edges.
+    /**
+     * Find the facets that reference each edges.
+     *
      * @param vertices list of polyhedrons set vertices
-     * @param facets list of facets, as vertices indices in the vertices list
+     * @param facets   list of facets, as vertices indices in the vertices list
      * @return references array such that r[v][k] = f for some k if facet f contains vertex v
-     * @exception MathIllegalArgumentException if some facets have fewer than 3 vertices
+     * @throws MathIllegalArgumentException if some facets have fewer than 3 vertices
      */
     private static int[][] findReferences(final List<Vector3D> vertices, final List<int[]> facets) {
 
         // find the maximum number of facets a vertex belongs to
         final int[] nbFacets = new int[vertices.size()];
-        int maxFacets  = 0;
+        int maxFacets = 0;
         for (final int[] facet : facets) {
             if (facet.length < 3) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.WRONG_NUMBER_OF_POINTS,
-                                                    3, facet.length, true);
+                        3, facet.length, true);
             }
             for (final int index : facet) {
                 maxFacets = FastMath.max(maxFacets, ++nbFacets[index]);
@@ -311,14 +322,16 @@ public class PolyhedronsSet
 
     }
 
-    /** Find the successors of all vertices among all facets they belong to.
-     * @param vertices list of polyhedrons set vertices
-     * @param facets list of facets, as vertices indices in the vertices list
+    /**
+     * Find the successors of all vertices among all facets they belong to.
+     *
+     * @param vertices   list of polyhedrons set vertices
+     * @param facets     list of facets, as vertices indices in the vertices list
      * @param references facets references array
      * @return indices of vertices that follow vertex v in some facet (the array
      * may contain extra entries at the end, set to negative indices)
-     * @exception MathIllegalArgumentException if the same vertex appears more than
-     * once in the successors list (which means one facet orientation is wrong)
+     * @throws MathIllegalArgumentException if the same vertex appears more than
+     *                                      once in the successors list (which means one facet orientation is wrong)
      */
     private static int[][] successors(final List<Vector3D> vertices, final List<int[]> facets,
                                       final int[][] references) {
@@ -344,10 +357,10 @@ public class PolyhedronsSet
                 for (int l = 0; l < k; ++l) {
                     if (successors[v][l] == successors[v][k]) {
                         final Vector3D start = vertices.get(v);
-                        final Vector3D end   = vertices.get(successors[v][k]);
+                        final Vector3D end = vertices.get(successors[v][k]);
                         throw new MathIllegalArgumentException(LocalizedGeometryFormats.FACET_ORIENTATION_MISMATCH,
-                                                               start.getX(), start.getY(), start.getZ(),
-                                                               end.getX(),   end.getY(),   end.getZ());
+                                start.getX(), start.getY(), start.getZ(),
+                                end.getX(), end.getY(), end.getZ());
                     }
                 }
 
@@ -358,13 +371,17 @@ public class PolyhedronsSet
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public PolyhedronsSet buildNew(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> tree) {
         return new PolyhedronsSet(tree, getTolerance());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Vector3D getInteriorPoint() {
         final InteriorPointFinder<Euclidean3D, Vector3D, Plane, SubPlane> finder =
@@ -374,7 +391,8 @@ public class PolyhedronsSet
         return interior == null ? null : interior.getPoint();
     }
 
-    /** Get the boundary representation of the instance.
+    /**
+     * Get the boundary representation of the instance.
      * <p>
      * The boundary representation can be extracted <em>only</em> from
      * bounded polyhedrons sets. If the polyhedrons set is unbounded,
@@ -392,8 +410,9 @@ public class PolyhedronsSet
      * holes), an exception is triggered when attempting to extract
      * B-Rep from such complex polyhedrons sets.
      * </p>
+     *
      * @return boundary representation of the instance
-     * @exception MathRuntimeException if polyhedrons is unbounded
+     * @throws MathRuntimeException if polyhedrons is unbounded
      * @since 1.2
      */
     public BRep getBRep() throws MathRuntimeException {
@@ -402,110 +421,9 @@ public class PolyhedronsSet
         return extractor.getBRep();
     }
 
-    /** Visitor extracting BRep. */
-    private static class BRepExtractor implements BSPTreeVisitor<Euclidean3D, Vector3D, Plane, SubPlane> {
-
-        /** Tolerance for vertices identification. */
-        private final double tolerance;
-
-        /** Extracted vertices. */
-        private final List<Vector3D> vertices;
-
-        /** Extracted facets. */
-        private final List<int[]> facets;
-
-        /** Simple constructor.
-         * @param tolerance tolerance for vertices identification
-         */
-        BRepExtractor(final double tolerance) {
-            this.tolerance = tolerance;
-            this.vertices  = new ArrayList<>();
-            this.facets    = new ArrayList<>();
-        }
-
-        /** Get the BRep.
-         * @return extracted BRep
-         */
-        public BRep getBRep() {
-            return new BRep(vertices, facets);
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public Order visitOrder(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
-            return Order.MINUS_SUB_PLUS;
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public void visitInternalNode(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
-            @SuppressWarnings("unchecked")
-            final BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane> attribute =
-                (BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane>) node.getAttribute();
-            if (attribute.getPlusOutside() != null) {
-                addContribution(attribute.getPlusOutside(), false);
-            }
-            if (attribute.getPlusInside() != null) {
-                addContribution(attribute.getPlusInside(), true);
-            }
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public void visitLeafNode(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
-        }
-
-        /** Add the contribution of a boundary facet.
-         * @param facet boundary facet
-         * @param reversed if true, the facet has the inside on its plus side
-         * @exception MathRuntimeException if facet is unbounded
-         */
-        private void addContribution(final SubPlane facet, final boolean reversed)
-            throws MathRuntimeException {
-
-            final PolygonsSet polygon = (PolygonsSet) facet.getRemainingRegion();
-            final Vector2D[][] loops2D = polygon.getVertices();
-            if (loops2D.length == 0) {
-                throw new MathRuntimeException(LocalizedGeometryFormats.OUTLINE_BOUNDARY_LOOP_OPEN);
-            } else if (loops2D.length > 1) {
-                throw new MathRuntimeException(LocalizedGeometryFormats.FACET_WITH_SEVERAL_BOUNDARY_LOOPS);
-            } else {
-                for (final Vector2D[] loop2D : polygon.getVertices()) {
-                    final int[] loop3D = new int[loop2D.length];
-                    for (int i = 0; i < loop2D.length ; ++i) {
-                        if (loop2D[i] == null) {
-                            throw new MathRuntimeException(LocalizedGeometryFormats.OUTLINE_BOUNDARY_LOOP_OPEN);
-                        }
-                        loop3D[reversed ? loop2D.length - 1 - i : i] = getVertexIndex(facet.getHyperplane().toSpace(loop2D[i]));
-                    }
-                    facets.add(loop3D);
-                }
-            }
-
-        }
-
-        /** Get the index of a vertex.
-         * @param vertex vertex as a 3D point
-         * @return index of the vertex
-         */
-        private int getVertexIndex(final Vector3D vertex) {
-
-            for (int i = 0; i < vertices.size(); ++i) {
-                if (Vector3D.distance(vertex, vertices.get(i)) <= tolerance) {
-                    // the vertex is already known
-                    return i;
-                }
-            }
-
-            // the vertex is a new one, add it
-            vertices.add(vertex);
-            return vertices.size() - 1;
-
-        }
-
-    }
-
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected void computeGeometricalProperties() {
 
@@ -525,74 +443,11 @@ public class PolyhedronsSet
 
     }
 
-    /** Visitor computing geometrical properties. */
-    private class FacetsContributionVisitor implements BSPTreeVisitor<Euclidean3D, Vector3D, Plane, SubPlane> {
-
-        /** Simple constructor. */
-        FacetsContributionVisitor() {
-            setSize(0);
-            setBarycenter(new Vector3D(0, 0, 0));
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public Order visitOrder(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
-            return Order.MINUS_SUB_PLUS;
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public void visitInternalNode(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
-            @SuppressWarnings("unchecked")
-            final BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane> attribute =
-                (BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane>) node.getAttribute();
-            if (attribute.getPlusOutside() != null) {
-                addContribution(attribute.getPlusOutside(), false);
-            }
-            if (attribute.getPlusInside() != null) {
-                addContribution(attribute.getPlusInside(), true);
-            }
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public void visitLeafNode(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
-        }
-
-        /** Add he contribution of a boundary facet.
-         * @param facet boundary facet
-         * @param reversed if true, the facet has the inside on its plus side
-         */
-        private void addContribution(final SubPlane facet, final boolean reversed) {
-
-            final Region<Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> polygon =
-                    facet.getRemainingRegion();
-            final double area = polygon.getSize();
-
-            if (Double.isInfinite(area)) {
-                setSize(Double.POSITIVE_INFINITY);
-                setBarycenter(Vector3D.NaN);
-            } else {
-
-                final Plane    plane  = facet.getHyperplane();
-                final Vector3D facetB = plane.toSpace(polygon.getBarycenter());
-                double   scaled = area * facetB.dotProduct(plane.getNormal());
-                if (reversed) {
-                    scaled = -scaled;
-                }
-
-                setSize(getSize() + scaled);
-                setBarycenter(new Vector3D(1.0, getBarycenter(), scaled, facetB));
-
-            }
-
-        }
-
-    }
-
-    /** Get the first sub-hyperplane crossed by a semi-infinite line.
+    /**
+     * Get the first sub-hyperplane crossed by a semi-infinite line.
+     *
      * @param point start point of the part of the line considered
-     * @param line line to consider (contains point)
+     * @param line  line to consider (contains point)
      * @return the first sub-hyperplane crossed by the line after the
      * given point, or null if the line does not intersect any
      * sub-hyperplane
@@ -601,10 +456,12 @@ public class PolyhedronsSet
         return recurseFirstIntersection(getTree(true), point, line);
     }
 
-    /** Get the first sub-hyperplane crossed by a semi-infinite line.
-     * @param node current node
+    /**
+     * Get the first sub-hyperplane crossed by a semi-infinite line.
+     *
+     * @param node  current node
      * @param point start point of the part of the line considered
-     * @param line line to consider (contains point)
+     * @param line  line to consider (contains point)
      * @return the first sub-hyperplane crossed by the line after the
      * given point, or null if the line does not intersect any
      * sub-hyperplane
@@ -617,19 +474,19 @@ public class PolyhedronsSet
             return null;
         }
         final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> minus = node.getMinus();
-        final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> plus  = node.getPlus();
+        final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> plus = node.getPlus();
 
         // establish search order
         final double offset = cut.getHyperplane().getOffset(point);
-        final boolean in    = FastMath.abs(offset) < getTolerance();
+        final boolean in = FastMath.abs(offset) < getTolerance();
         final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> near;
         final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> far;
         if (offset < 0) {
             near = minus;
-            far  = plus;
+            far = plus;
         } else {
             near = plus;
-            far  = minus;
+            far = minus;
         }
 
         if (in) {
@@ -662,31 +519,34 @@ public class PolyhedronsSet
 
     }
 
-    /** Check if a point belongs to the boundary part of a node.
+    /**
+     * Check if a point belongs to the boundary part of a node.
+     *
      * @param point point to check
-     * @param node node containing the boundary facet to check
+     * @param node  node containing the boundary facet to check
      * @return the boundary facet this points belongs to (or null if it
      * does not belong to any boundary facet)
      */
     private SubPlane boundaryFacet(final Vector3D point, final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
         final Vector2D point2D = node.getCut().getHyperplane().toSubSpace(point);
-        @SuppressWarnings("unchecked")
-        final BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane> attribute =
-            (BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane>) node.getAttribute();
+        @SuppressWarnings("unchecked") final BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane> attribute =
+                (BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane>) node.getAttribute();
         if ((attribute.getPlusOutside() != null) &&
-            (attribute.getPlusOutside().getRemainingRegion().checkPoint(point2D) != Location.OUTSIDE)) {
+                (attribute.getPlusOutside().getRemainingRegion().checkPoint(point2D) != Location.OUTSIDE)) {
             return attribute.getPlusOutside();
         }
         if ((attribute.getPlusInside() != null) &&
-            (attribute.getPlusInside().getRemainingRegion().checkPoint(point2D) != Location.OUTSIDE)) {
+                (attribute.getPlusInside().getRemainingRegion().checkPoint(point2D) != Location.OUTSIDE)) {
             return attribute.getPlusInside();
         }
         return null;
     }
 
-    /** Rotate the region around the specified point.
+    /**
+     * Rotate the region around the specified point.
      * <p>The instance is not modified, a new instance is created.</p>
-     * @param center rotation center
+     *
+     * @param center   rotation center
      * @param rotation vectorial rotation operator
      * @return a new instance representing the rotated region
      */
@@ -694,75 +554,10 @@ public class PolyhedronsSet
         return (PolyhedronsSet) applyTransform(new RotationTransform(center, rotation));
     }
 
-    /** 3D rotation as a Transform. */
-    private static class RotationTransform
-        implements Transform<Euclidean3D, Vector3D, Plane, SubPlane,
-                             Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> {
-
-        /** Center point of the rotation. */
-        private final Vector3D   center;
-
-        /** Vectorial rotation. */
-        private final Rotation   rotation;
-
-        /** Cached original hyperplane. */
-        private Plane cachedOriginal;
-
-        /** Cached 2D transform valid inside the cached original hyperplane. */
-        private Transform<Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine,
-                          Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> cachedTransform;
-
-        /** Build a rotation transform.
-         * @param center center point of the rotation
-         * @param rotation vectorial rotation
-         */
-        RotationTransform(final Vector3D center, final Rotation rotation) {
-            this.center   = center;
-            this.rotation = rotation;
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public Vector3D apply(final Vector3D point) {
-            final Vector3D delta = point.subtract(center);
-            return new Vector3D(1.0, center, 1.0, rotation.applyTo(delta));
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public Plane apply(final Plane hyperplane) {
-            return hyperplane.rotate(center, rotation);
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public SubLine apply(final SubLine sub, final Plane original, final Plane transformed) {
-            if (original != cachedOriginal) {
-                // we have changed hyperplane, reset the in-hyperplane transform
-
-                final Vector3D p00    = original.getOrigin();
-                final Vector3D p10    = original.toSpace(new Vector2D(1.0, 0.0));
-                final Vector3D p01    = original.toSpace(new Vector2D(0.0, 1.0));
-                final Vector2D tP00   = transformed.toSubSpace(apply(p00));
-                final Vector2D tP10   = transformed.toSubSpace(apply(p10));
-                final Vector2D tP01   = transformed.toSubSpace(apply(p01));
-
-                cachedOriginal  = original;
-                cachedTransform = org.hipparchus.geometry.euclidean.twod.Line.getTransform(tP10.getX() - tP00.getX(),
-                                                                                           tP10.getY() - tP00.getY(),
-                                                                                           tP01.getX() - tP00.getX(),
-                                                                                           tP01.getY() - tP00.getY(),
-                                                                                           tP00.getX(),
-                                                                                           tP00.getY());
-
-            }
-            return sub.applyTransform(cachedTransform);
-        }
-
-    }
-
-    /** Translate the region by the specified amount.
+    /**
+     * Translate the region by the specified amount.
      * <p>The instance is not modified, a new instance is created.</p>
+     *
      * @param translation translation to apply
      * @return a new instance representing the translated region
      */
@@ -770,52 +565,277 @@ public class PolyhedronsSet
         return (PolyhedronsSet) applyTransform(new TranslationTransform(translation));
     }
 
-    /** 3D translation as a transform. */
-    private static class TranslationTransform
-        implements Transform<Euclidean3D, Vector3D, Plane, SubPlane,
-                             Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> {
+    /**
+     * Visitor extracting BRep.
+     */
+    private static class BRepExtractor implements BSPTreeVisitor<Euclidean3D, Vector3D, Plane, SubPlane> {
 
-        /** Translation vector. */
-        private final Vector3D   translation;
+        /**
+         * Tolerance for vertices identification.
+         */
+        private final double tolerance;
 
-        /** Cached original hyperplane. */
+        /**
+         * Extracted vertices.
+         */
+        private final List<Vector3D> vertices;
+
+        /**
+         * Extracted facets.
+         */
+        private final List<int[]> facets;
+
+        /**
+         * Simple constructor.
+         *
+         * @param tolerance tolerance for vertices identification
+         */
+        BRepExtractor(final double tolerance) {
+            this.tolerance = tolerance;
+            this.vertices = new ArrayList<>();
+            this.facets = new ArrayList<>();
+        }
+
+        /**
+         * Get the BRep.
+         *
+         * @return extracted BRep
+         */
+        public BRep getBRep() {
+            return new BRep(vertices, facets);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Order visitOrder(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
+            return Order.MINUS_SUB_PLUS;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public void visitInternalNode(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
+            @SuppressWarnings("unchecked") final BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane> attribute =
+                    (BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane>) node.getAttribute();
+            if (attribute.getPlusOutside() != null) {
+                addContribution(attribute.getPlusOutside(), false);
+            }
+            if (attribute.getPlusInside() != null) {
+                addContribution(attribute.getPlusInside(), true);
+            }
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public void visitLeafNode(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
+        }
+
+        /**
+         * Add the contribution of a boundary facet.
+         *
+         * @param facet    boundary facet
+         * @param reversed if true, the facet has the inside on its plus side
+         * @throws MathRuntimeException if facet is unbounded
+         */
+        private void addContribution(final SubPlane facet, final boolean reversed)
+                throws MathRuntimeException {
+
+            final PolygonsSet polygon = (PolygonsSet) facet.getRemainingRegion();
+            final Vector2D[][] loops2D = polygon.getVertices();
+            if (loops2D.length == 0) {
+                throw new MathRuntimeException(LocalizedGeometryFormats.OUTLINE_BOUNDARY_LOOP_OPEN);
+            } else if (loops2D.length > 1) {
+                throw new MathRuntimeException(LocalizedGeometryFormats.FACET_WITH_SEVERAL_BOUNDARY_LOOPS);
+            } else {
+                for (final Vector2D[] loop2D : polygon.getVertices()) {
+                    final int[] loop3D = new int[loop2D.length];
+                    for (int i = 0; i < loop2D.length; ++i) {
+                        if (loop2D[i] == null) {
+                            throw new MathRuntimeException(LocalizedGeometryFormats.OUTLINE_BOUNDARY_LOOP_OPEN);
+                        }
+                        loop3D[reversed ? loop2D.length - 1 - i : i] = getVertexIndex(facet.getHyperplane().toSpace(loop2D[i]));
+                    }
+                    facets.add(loop3D);
+                }
+            }
+
+        }
+
+        /**
+         * Get the index of a vertex.
+         *
+         * @param vertex vertex as a 3D point
+         * @return index of the vertex
+         */
+        private int getVertexIndex(final Vector3D vertex) {
+
+            for (int i = 0; i < vertices.size(); ++i) {
+                if (Vector3D.distance(vertex, vertices.get(i)) <= tolerance) {
+                    // the vertex is already known
+                    return i;
+                }
+            }
+
+            // the vertex is a new one, add it
+            vertices.add(vertex);
+            return vertices.size() - 1;
+
+        }
+
+    }
+
+    /**
+     * 3D rotation as a Transform.
+     */
+    private static class RotationTransform
+            implements Transform<Euclidean3D, Vector3D, Plane, SubPlane,
+            Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> {
+
+        /**
+         * Center point of the rotation.
+         */
+        private final Vector3D center;
+
+        /**
+         * Vectorial rotation.
+         */
+        private final Rotation rotation;
+
+        /**
+         * Cached original hyperplane.
+         */
         private Plane cachedOriginal;
 
-        /** Cached 2D transform valid inside the cached original hyperplane. */
+        /**
+         * Cached 2D transform valid inside the cached original hyperplane.
+         */
         private Transform<Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine,
-                          Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> cachedTransform;
+                Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> cachedTransform;
 
-        /** Build a translation transform.
+        /**
+         * Build a rotation transform.
+         *
+         * @param center   center point of the rotation
+         * @param rotation vectorial rotation
+         */
+        RotationTransform(final Vector3D center, final Rotation rotation) {
+            this.center = center;
+            this.rotation = rotation;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Vector3D apply(final Vector3D point) {
+            final Vector3D delta = point.subtract(center);
+            return new Vector3D(1.0, center, 1.0, rotation.applyTo(delta));
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Plane apply(final Plane hyperplane) {
+            return hyperplane.rotate(center, rotation);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public SubLine apply(final SubLine sub, final Plane original, final Plane transformed) {
+            if (original != cachedOriginal) {
+                // we have changed hyperplane, reset the in-hyperplane transform
+
+                final Vector3D p00 = original.getOrigin();
+                final Vector3D p10 = original.toSpace(new Vector2D(1.0, 0.0));
+                final Vector3D p01 = original.toSpace(new Vector2D(0.0, 1.0));
+                final Vector2D tP00 = transformed.toSubSpace(apply(p00));
+                final Vector2D tP10 = transformed.toSubSpace(apply(p10));
+                final Vector2D tP01 = transformed.toSubSpace(apply(p01));
+
+                cachedOriginal = original;
+                cachedTransform = org.hipparchus.geometry.euclidean.twod.Line.getTransform(tP10.getX() - tP00.getX(),
+                        tP10.getY() - tP00.getY(),
+                        tP01.getX() - tP00.getX(),
+                        tP01.getY() - tP00.getY(),
+                        tP00.getX(),
+                        tP00.getY());
+
+            }
+            return sub.applyTransform(cachedTransform);
+        }
+
+    }
+
+    /**
+     * 3D translation as a transform.
+     */
+    private static class TranslationTransform
+            implements Transform<Euclidean3D, Vector3D, Plane, SubPlane,
+            Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> {
+
+        /**
+         * Translation vector.
+         */
+        private final Vector3D translation;
+
+        /**
+         * Cached original hyperplane.
+         */
+        private Plane cachedOriginal;
+
+        /**
+         * Cached 2D transform valid inside the cached original hyperplane.
+         */
+        private Transform<Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine,
+                Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> cachedTransform;
+
+        /**
+         * Build a translation transform.
+         *
          * @param translation translation vector
          */
         TranslationTransform(final Vector3D translation) {
             this.translation = translation;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Vector3D apply(final Vector3D point) {
             return new Vector3D(1.0, point, 1.0, translation);
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Plane apply(final Plane hyperplane) {
             return hyperplane.translate(translation);
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public SubLine apply(final SubLine sub, final Plane original, final Plane transformed) {
             if (original != cachedOriginal) {
                 // we have changed hyperplane, reset the in-hyperplane transform
 
-                final Vector2D shift  = transformed.toSubSpace(apply(original.getOrigin()));
+                final Vector2D shift = transformed.toSubSpace(apply(original.getOrigin()));
 
-                cachedOriginal  = original;
+                cachedOriginal = original;
                 cachedTransform = org.hipparchus.geometry.euclidean.twod.Line.getTransform(1, 0, 0, 1,
-                                                                                           shift.getX(),
-                                                                                           shift.getY());
+                        shift.getX(),
+                        shift.getY());
 
             }
 
@@ -825,46 +845,134 @@ public class PolyhedronsSet
 
     }
 
-    /** Container for Boundary REPresentation (B-Rep).
+    /**
+     * Container for Boundary REPresentation (B-Rep).
      * <p>
      * The boundary is provided as a list of vertices and a list of facets.
      * Each facet is specified as an integer array containing the arrays vertices
      * indices in the vertices list. Each facet normal is oriented by right hand
      * rule to the facet vertices list.
      * </p>
+     *
      * @see PolyhedronsSet#PolyhedronsSet(BSPTree, double)
      * @see PolyhedronsSet#getBRep()
      * @since 1.2
      */
     public static class BRep {
 
-        /** List of polyhedrons set vertices. */
+        /**
+         * List of polyhedrons set vertices.
+         */
         private final List<Vector3D> vertices;
 
-        /** List of facets, as vertices indices in the vertices list. */
+        /**
+         * List of facets, as vertices indices in the vertices list.
+         */
         private final List<int[]> facets;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param vertices list of polyhedrons set vertices
-         * @param facets list of facets, as vertices indices in the vertices list
+         * @param facets   list of facets, as vertices indices in the vertices list
          */
         public BRep(final List<Vector3D> vertices, final List<int[]> facets) {
             this.vertices = vertices;
-            this.facets   = facets;
+            this.facets = facets;
         }
 
-        /** Get the extracted vertices.
+        /**
+         * Get the extracted vertices.
+         *
          * @return extracted vertices
          */
         public List<Vector3D> getVertices() {
             return vertices;
         }
 
-        /** Get the extracted facets.
+        /**
+         * Get the extracted facets.
+         *
          * @return extracted facets
          */
         public List<int[]> getFacets() {
             return facets;
+        }
+
+    }
+
+    /**
+     * Visitor computing geometrical properties.
+     */
+    private class FacetsContributionVisitor implements BSPTreeVisitor<Euclidean3D, Vector3D, Plane, SubPlane> {
+
+        /**
+         * Simple constructor.
+         */
+        FacetsContributionVisitor() {
+            setSize(0);
+            setBarycenter(new Vector3D(0, 0, 0));
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Order visitOrder(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
+            return Order.MINUS_SUB_PLUS;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public void visitInternalNode(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
+            @SuppressWarnings("unchecked") final BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane> attribute =
+                    (BoundaryAttribute<Euclidean3D, Vector3D, Plane, SubPlane>) node.getAttribute();
+            if (attribute.getPlusOutside() != null) {
+                addContribution(attribute.getPlusOutside(), false);
+            }
+            if (attribute.getPlusInside() != null) {
+                addContribution(attribute.getPlusInside(), true);
+            }
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public void visitLeafNode(final BSPTree<Euclidean3D, Vector3D, Plane, SubPlane> node) {
+        }
+
+        /**
+         * Add he contribution of a boundary facet.
+         *
+         * @param facet    boundary facet
+         * @param reversed if true, the facet has the inside on its plus side
+         */
+        private void addContribution(final SubPlane facet, final boolean reversed) {
+
+            final Region<Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> polygon =
+                    facet.getRemainingRegion();
+            final double area = polygon.getSize();
+
+            if (Double.isInfinite(area)) {
+                setSize(Double.POSITIVE_INFINITY);
+                setBarycenter(Vector3D.NaN);
+            } else {
+
+                final Plane plane = facet.getHyperplane();
+                final Vector3D facetB = plane.toSpace(polygon.getBarycenter());
+                double scaled = area * facetB.dotProduct(plane.getNormal());
+                if (reversed) {
+                    scaled = -scaled;
+                }
+
+                setSize(getSize() + scaled);
+                setBarycenter(new Vector3D(1.0, getBarycenter(), scaled, facetB));
+
+            }
+
         }
 
     }

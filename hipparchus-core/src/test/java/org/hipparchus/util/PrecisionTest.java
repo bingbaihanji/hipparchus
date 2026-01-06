@@ -19,11 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.RoundingMode;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link Precision} class.
@@ -59,11 +55,11 @@ class PrecisionTest {
     @Test
     void testEqualsIncludingNaN() {
         double[] testArray = {
-            Double.NaN,
-            Double.POSITIVE_INFINITY,
-            Double.NEGATIVE_INFINITY,
-            1d,
-            0d };
+                Double.NaN,
+                Double.POSITIVE_INFINITY,
+                Double.NEGATIVE_INFINITY,
+                1d,
+                0d};
         for (int i = 0; i < testArray.length; i++) {
             for (int j = 0; j < testArray.length; j++) {
                 if (i == j) {
@@ -125,12 +121,12 @@ class PrecisionTest {
     // Tests for floating point equality
     @Test
     void testFloatEqualsWithAllowedUlps() {
-        assertTrue(Precision.equals(0.0f, -0.0f),"+0.0f == -0.0f");
-        assertTrue(Precision.equals(0.0f, -0.0f, 1),"+0.0f == -0.0f (1 ulp)");
+        assertTrue(Precision.equals(0.0f, -0.0f), "+0.0f == -0.0f");
+        assertTrue(Precision.equals(0.0f, -0.0f, 1), "+0.0f == -0.0f (1 ulp)");
         float oneFloat = 1.0f;
-        assertTrue(Precision.equals(oneFloat, Float.intBitsToFloat(1 + Float.floatToIntBits(oneFloat))),"1.0f == 1.0f + 1 ulp");
-        assertTrue(Precision.equals(oneFloat, Float.intBitsToFloat(1 + Float.floatToIntBits(oneFloat)), 1),"1.0f == 1.0f + 1 ulp (1 ulp)");
-        assertFalse(Precision.equals(oneFloat, Float.intBitsToFloat(2 + Float.floatToIntBits(oneFloat)), 1),"1.0f != 1.0f + 2 ulp (1 ulp)");
+        assertTrue(Precision.equals(oneFloat, Float.intBitsToFloat(1 + Float.floatToIntBits(oneFloat))), "1.0f == 1.0f + 1 ulp");
+        assertTrue(Precision.equals(oneFloat, Float.intBitsToFloat(1 + Float.floatToIntBits(oneFloat)), 1), "1.0f == 1.0f + 1 ulp (1 ulp)");
+        assertFalse(Precision.equals(oneFloat, Float.intBitsToFloat(2 + Float.floatToIntBits(oneFloat)), 1), "1.0f != 1.0f + 2 ulp (1 ulp)");
 
         assertTrue(Precision.equals(153.0f, 153.0f, 1));
 
@@ -253,35 +249,35 @@ class PrecisionTest {
 
     @Test
     void testCompareToMaxUlps() {
-        double a     = 152.32;
+        double a = 152.32;
         double delta = FastMath.ulp(a);
         for (int i = 0; i <= 10; ++i) {
             if (i <= 5) {
-                assertEquals( 0, Precision.compareTo(a, a + i * delta, 5));
-                assertEquals( 0, Precision.compareTo(a, a - i * delta, 5));
+                assertEquals(0, Precision.compareTo(a, a + i * delta, 5));
+                assertEquals(0, Precision.compareTo(a, a - i * delta, 5));
             } else {
                 assertEquals(-1, Precision.compareTo(a, a + i * delta, 5));
                 assertEquals(+1, Precision.compareTo(a, a - i * delta, 5));
             }
         }
 
-        assertEquals( 0, Precision.compareTo(-0.0, 0.0, 0));
+        assertEquals(0, Precision.compareTo(-0.0, 0.0, 0));
 
         assertEquals(-1, Precision.compareTo(-Double.MIN_VALUE, -0.0, 0));
-        assertEquals( 0, Precision.compareTo(-Double.MIN_VALUE, -0.0, 1));
+        assertEquals(0, Precision.compareTo(-Double.MIN_VALUE, -0.0, 1));
         assertEquals(-1, Precision.compareTo(-Double.MIN_VALUE, +0.0, 0));
-        assertEquals( 0, Precision.compareTo(-Double.MIN_VALUE, +0.0, 1));
+        assertEquals(0, Precision.compareTo(-Double.MIN_VALUE, +0.0, 1));
 
-        assertEquals(+1, Precision.compareTo( Double.MIN_VALUE, -0.0, 0));
-        assertEquals( 0, Precision.compareTo( Double.MIN_VALUE, -0.0, 1));
-        assertEquals(+1, Precision.compareTo( Double.MIN_VALUE, +0.0, 0));
-        assertEquals( 0, Precision.compareTo( Double.MIN_VALUE, +0.0, 1));
+        assertEquals(+1, Precision.compareTo(Double.MIN_VALUE, -0.0, 0));
+        assertEquals(0, Precision.compareTo(Double.MIN_VALUE, -0.0, 1));
+        assertEquals(+1, Precision.compareTo(Double.MIN_VALUE, +0.0, 0));
+        assertEquals(0, Precision.compareTo(Double.MIN_VALUE, +0.0, 1));
 
         assertEquals(-1, Precision.compareTo(-Double.MIN_VALUE, Double.MIN_VALUE, 0));
         assertEquals(-1, Precision.compareTo(-Double.MIN_VALUE, Double.MIN_VALUE, 1));
-        assertEquals( 0, Precision.compareTo(-Double.MIN_VALUE, Double.MIN_VALUE, 2));
+        assertEquals(0, Precision.compareTo(-Double.MIN_VALUE, Double.MIN_VALUE, 2));
 
-        assertEquals( 0, Precision.compareTo(Double.MAX_VALUE, Double.POSITIVE_INFINITY, 1));
+        assertEquals(0, Precision.compareTo(Double.MAX_VALUE, Double.POSITIVE_INFINITY, 1));
         assertEquals(-1, Precision.compareTo(Double.MAX_VALUE, Double.POSITIVE_INFINITY, 0));
 
         assertEquals(+1, Precision.compareTo(Double.MAX_VALUE, Double.NaN, Integer.MAX_VALUE));
@@ -496,7 +492,7 @@ class PrecisionTest {
 
     @Test
     void testIssue721() {
-        assertEquals(-53,   FastMath.getExponent(Precision.EPSILON));
+        assertEquals(-53, FastMath.getExponent(Precision.EPSILON));
         assertEquals(-1022, FastMath.getExponent(Precision.SAFE_MIN));
     }
 
@@ -520,7 +516,7 @@ class PrecisionTest {
     @Test
     void testMath843() {
         final double afterEpsilon = FastMath.nextAfter(Precision.EPSILON,
-                                                       Double.POSITIVE_INFINITY);
+                Double.POSITIVE_INFINITY);
 
         // a) 1 + EPSILON is equal to 1.
         assertEquals(1, 1 + Precision.EPSILON);

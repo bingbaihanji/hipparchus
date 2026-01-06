@@ -40,8 +40,9 @@ public interface Preconditioner {
      * means the current point is far from the optimum and preconditioning will
      * not be efficient anyway in this case.
      * </p>
+     *
      * @param point current point at which the search direction was computed
-     * @param r raw search direction (i.e. opposite of the gradient)
+     * @param r     raw search direction (i.e. opposite of the gradient)
      * @return approximation of H<sup>-1</sup>r where H is the objective function hessian
      */
     double[] precondition(double[] point, double[] r);

@@ -16,23 +16,26 @@
  */
 package org.hipparchus.linear;
 
-import java.util.List;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 
-/** Enumerate to specify how dependent vectors should be handled in
+import java.util.List;
+
+/**
+ * Enumerate to specify how dependent vectors should be handled in
  * {@link MatrixUtils#orthonormalize(List, double, DependentVectorsHandler)} and
  * {@link MatrixUtils#orthonormalize(Field, List, CalculusFieldElement, DependentVectorsHandler)}.
+ *
  * @since 2.1
  */
 public enum DependentVectorsHandler {
 
-    /** Generate a {@link MathIllegalArgumentException} if dependent vectors are found. */
+    /**
+     * Generate a {@link MathIllegalArgumentException} if dependent vectors are found.
+     */
     GENERATE_EXCEPTION {
-
         /** {@inheritDoc} */
         @Override
         public int manageDependent(final int index, final List<RealVector> basis) {
@@ -52,7 +55,8 @@ public enum DependentVectorsHandler {
 
     },
 
-    /** Replace dependent vectors by vectors with norm 0.
+    /**
+     * Replace dependent vectors by vectors with norm 0.
      * <p>
      * This behavior matches the Wolfram language API. It keeps the
      * number of output vectors equal to the number of input vectors.
@@ -60,7 +64,6 @@ public enum DependentVectorsHandler {
      * </p>
      */
     ADD_ZERO_VECTOR {
-
         /** {@inheritDoc} */
         @Override
         public int manageDependent(final int index, final List<RealVector> basis) {
@@ -82,7 +85,8 @@ public enum DependentVectorsHandler {
 
     },
 
-    /** Ignore dependent vectors.
+    /**
+     * Ignore dependent vectors.
      * <p>
      * This behavior ensures the output vectors form an orthonormal
      * basis, i.e. all vectors are independent and they all have norm 1.
@@ -92,7 +96,6 @@ public enum DependentVectorsHandler {
      * </p>
      */
     REDUCE_BASE_TO_SPAN {
-
         /** {@inheritDoc} */
         @Override
         public int manageDependent(final int index, final List<RealVector> basis) {
@@ -114,15 +117,19 @@ public enum DependentVectorsHandler {
 
     };
 
-    /** Manage a dependent vector.
+    /**
+     * Manage a dependent vector.
+     *
      * @param index of the vector in the basis
      * @param basis placeholder for basis vectors
      * @return next index to manage
      */
     public abstract int manageDependent(int index, List<RealVector> basis);
 
-    /** Manage a dependent vector.
-     * @param <T> type of the vectors components
+    /**
+     * Manage a dependent vector.
+     *
+     * @param <T>   type of the vectors components
      * @param field field to which the vectors belong
      * @param index of the vector in the basis
      * @param basis placeholder for basis vectors

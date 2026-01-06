@@ -25,13 +25,13 @@ class GaussMarkovGeneratorTest {
 
     @Test
     void testExpectation() {
-        final double          tau             = 3600.0;
-        final double          stationarySigma = 0.2;
-        final RandomGenerator random          = new Well1024a(0xb8005f29892534a8L);
-        GaussMarkovGenerator  gm              = new GaussMarkovGenerator(tau,
-                                                                         stationarySigma,
-                                                                         random);
-        assertEquals(tau,             gm.getTau(),             1.0e-15);
+        final double tau = 3600.0;
+        final double stationarySigma = 0.2;
+        final RandomGenerator random = new Well1024a(0xb8005f29892534a8L);
+        GaussMarkovGenerator gm = new GaussMarkovGenerator(tau,
+                stationarySigma,
+                random);
+        assertEquals(tau, gm.getTau(), 1.0e-15);
         assertEquals(stationarySigma, gm.getStationarySigma(), 1.0e-15);
 
         double sum = 0;
@@ -47,12 +47,12 @@ class GaussMarkovGeneratorTest {
 
     @Test
     void testVariance() {
-        final double          tau             = 3600.0;
-        final double          stationarySigma = 0.2;
-        final RandomGenerator random          = new Well1024a(0x09efbd4e87e7791eL);
+        final double tau = 3600.0;
+        final double stationarySigma = 0.2;
+        final RandomGenerator random = new Well1024a(0x09efbd4e87e7791eL);
         GaussMarkovGenerator gm = new GaussMarkovGenerator(tau,
-                                                           stationarySigma,
-                                                           random);
+                stationarySigma,
+                random);
 
         // here, we already assume expectation is 0
         double sum2 = 0;

@@ -25,9 +25,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.NullArgumentException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the WilcoxonSignedRangTest class.
@@ -46,10 +44,10 @@ class WilcoxonSignedRankTestTest {
          * y <- c(0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29)
          */
         final double[] x = {
-            1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30
+                1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30
         };
         final double[] y = {
-            0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29
+                0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29
         };
 
         /*
@@ -61,8 +59,8 @@ class WilcoxonSignedRankTestTest {
          */
         assertEquals(40, testStatistic.wilcoxonSignedRank(x, y), 1e-10);
         assertEquals(0.03906,
-                            testStatistic.wilcoxonSignedRankTest(x, y, true),
-                            1e-5);
+                testStatistic.wilcoxonSignedRankTest(x, y, true),
+                1e-5);
 
         /*
          * ASYMPTOTIC:
@@ -72,8 +70,8 @@ class WilcoxonSignedRankTestTest {
          */
         assertEquals(40, testStatistic.wilcoxonSignedRank(x, y), 1e-10);
         assertEquals(0.044010984013,
-                            testStatistic.wilcoxonSignedRankTest(x, y, false),
-                            1e-10);
+                testStatistic.wilcoxonSignedRankTest(x, y, false),
+                1e-10);
     }
 
     @Test
@@ -85,15 +83,15 @@ class WilcoxonSignedRankTestTest {
          */
         final double[] x = {0.80, 0.83, 1.89, 1.04, 1.45, 1.38, 1.91};
         final double[] y = {1.15, 0.88, 0.90, 0.74, 1.21, 2.0, 1.72};
-        assertEquals(16,  testStatistic.wilcoxonSignedRank(x, y), 0);
+        assertEquals(16, testStatistic.wilcoxonSignedRank(x, y), 0);
         // Exact
         assertEquals(0.8125,
-                            testStatistic.wilcoxonSignedRankTest(x, y, true),
-                            1e-10);
+                testStatistic.wilcoxonSignedRankTest(x, y, true),
+                1e-10);
         // Asymptotic
         assertEquals(0.79984610566,
-                            testStatistic.wilcoxonSignedRankTest(x, y, false),
-                            1e-10);
+                testStatistic.wilcoxonSignedRankTest(x, y, false),
+                1e-10);
     }
 
 
@@ -103,26 +101,26 @@ class WilcoxonSignedRankTestTest {
          * Verify that tied pairs are discarded.
          */
         final double[] x = {
-            1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30
+                1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30
         };
         final double[] y = {
-            1.83, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29
+                1.83, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29
         };
         final double[] xp = {
-            0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30
+                0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30
         };
         final double[] yp = {
-            0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29
+                0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29
         };
         assertEquals(testStatistic.wilcoxonSignedRank(xp, yp),
-                            testStatistic.wilcoxonSignedRank(x, y),
-                            0);
+                testStatistic.wilcoxonSignedRank(x, y),
+                0);
         assertEquals(testStatistic.wilcoxonSignedRankTest(xp, yp, true),
-                            testStatistic.wilcoxonSignedRankTest(x, y, true),
-                            0);
+                testStatistic.wilcoxonSignedRankTest(x, y, true),
+                0);
         assertEquals(testStatistic.wilcoxonSignedRankTest(xp, yp, false),
-                            testStatistic.wilcoxonSignedRankTest(x, y, false),
-                            0);
+                testStatistic.wilcoxonSignedRankTest(x, y, false),
+                0);
     }
 
     @Test
@@ -152,8 +150,8 @@ class WilcoxonSignedRankTestTest {
          * Samples must be present, i.e. length > 0
          */
         try {
-            testStatistic.wilcoxonSignedRankTest(new double[] {}, new double[] {
-                1.0
+            testStatistic.wilcoxonSignedRankTest(new double[]{}, new double[]{
+                    1.0
             }, true);
             fail("x does not contain samples (exact), MathIllegalArgumentException expected");
         } catch (MathIllegalArgumentException ex) {
@@ -161,8 +159,8 @@ class WilcoxonSignedRankTestTest {
         }
 
         try {
-            testStatistic.wilcoxonSignedRankTest(new double[] {}, new double[] {
-                1.0
+            testStatistic.wilcoxonSignedRankTest(new double[]{}, new double[]{
+                    1.0
             }, false);
             fail("x does not contain samples (asymptotic), MathIllegalArgumentException expected");
         } catch (MathIllegalArgumentException ex) {
@@ -170,18 +168,18 @@ class WilcoxonSignedRankTestTest {
         }
 
         try {
-            testStatistic.wilcoxonSignedRankTest(new double[] {
-                1.0
-            }, new double[] {}, true);
+            testStatistic.wilcoxonSignedRankTest(new double[]{
+                    1.0
+            }, new double[]{}, true);
             fail("y does not contain samples (exact), MathIllegalArgumentException expected");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
 
         try {
-            testStatistic.wilcoxonSignedRankTest(new double[] {
-                1.0
-            }, new double[] {}, false);
+            testStatistic.wilcoxonSignedRankTest(new double[]{
+                    1.0
+            }, new double[]{}, false);
             fail("y does not contain samples (asymptotic), MathIllegalArgumentException expected");
         } catch (MathIllegalArgumentException ex) {
             // expected
@@ -191,10 +189,10 @@ class WilcoxonSignedRankTestTest {
          * Samples not same size, i.e. cannot be paired
          */
         try {
-            testStatistic.wilcoxonSignedRankTest(new double[] {
-                1.0, 2.0
-            }, new double[] {
-                3.0
+            testStatistic.wilcoxonSignedRankTest(new double[]{
+                    1.0, 2.0
+            }, new double[]{
+                    3.0
             }, true);
             fail("x and y not same size (exact), MathIllegalArgumentException expected");
         } catch (MathIllegalArgumentException ex) {
@@ -202,10 +200,10 @@ class WilcoxonSignedRankTestTest {
         }
 
         try {
-            testStatistic.wilcoxonSignedRankTest(new double[] {
-                1.0, 2.0
-            }, new double[] {
-                3.0
+            testStatistic.wilcoxonSignedRankTest(new double[]{
+                    1.0, 2.0
+            }, new double[]{
+                    3.0
             }, false);
             fail("x and y not same size (asymptotic), MathIllegalArgumentException expected");
         } catch (MathIllegalArgumentException ex) {
@@ -233,8 +231,8 @@ class WilcoxonSignedRankTestTest {
          * x or y is null
          */
         try {
-            testStatistic.wilcoxonSignedRankTest(null, new double[] {
-                1.0
+            testStatistic.wilcoxonSignedRankTest(null, new double[]{
+                    1.0
             }, true);
             fail("x is null (exact), NullArgumentException expected");
         } catch (NullArgumentException ex) {
@@ -242,8 +240,8 @@ class WilcoxonSignedRankTestTest {
         }
 
         try {
-            testStatistic.wilcoxonSignedRankTest(null, new double[] {
-                1.0
+            testStatistic.wilcoxonSignedRankTest(null, new double[]{
+                    1.0
             }, false);
             fail("x is null (asymptotic), NullArgumentException expected");
         } catch (NullArgumentException ex) {
@@ -251,8 +249,8 @@ class WilcoxonSignedRankTestTest {
         }
 
         try {
-            testStatistic.wilcoxonSignedRankTest(new double[] {
-                1.0
+            testStatistic.wilcoxonSignedRankTest(new double[]{
+                    1.0
             }, null, true);
             fail("y is null (exact), NullArgumentException expected");
         } catch (NullArgumentException ex) {
@@ -260,8 +258,8 @@ class WilcoxonSignedRankTestTest {
         }
 
         try {
-            testStatistic.wilcoxonSignedRankTest(new double[] {
-                1.0
+            testStatistic.wilcoxonSignedRankTest(new double[]{
+                    1.0
             }, null, false);
             fail("y is null (asymptotic), NullArgumentException expected");
         } catch (NullArgumentException ex) {
@@ -272,9 +270,9 @@ class WilcoxonSignedRankTestTest {
     @Test
     void testBadInputAllTies() {
         assertThrows(MathIllegalArgumentException.class, () -> testStatistic.wilcoxonSignedRankTest(new double[]{
-            1.0, 2.0, 3.0
+                1.0, 2.0, 3.0
         }, new double[]{
-            1.0, 2.0, 3.0
+                1.0, 2.0, 3.0
         }, true));
     }
 
@@ -282,8 +280,8 @@ class WilcoxonSignedRankTestTest {
     void testDegenerateOnePair() {
         final double[] x = {1};
         final double[] y = {2};
-        assertEquals(1.0, testStatistic.wilcoxonSignedRank(x,y), 0);
-        assertEquals(1.0, testStatistic.wilcoxonSignedRankTest(x,y, true), 0);
+        assertEquals(1.0, testStatistic.wilcoxonSignedRank(x, y), 0);
+        assertEquals(1.0, testStatistic.wilcoxonSignedRankTest(x, y, true), 0);
     }
 
 }

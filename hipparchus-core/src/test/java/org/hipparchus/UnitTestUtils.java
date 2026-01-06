@@ -35,24 +35,14 @@ import org.hipparchus.util.Binary64;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.*;
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
+ *
  */
 public class UnitTestUtils {
     /**
@@ -76,9 +66,9 @@ public class UnitTestUtils {
      */
     public static void customAssertEquals(String msg, double expected, double actual, double delta) {
         // check for NaN
-        if(Double.isNaN(expected)){
+        if (Double.isNaN(expected)) {
             assertTrue(Double.isNaN(actual),
-                "" + actual + " is not NaN.");
+                    "" + actual + " is not NaN.");
         } else {
             assertEquals(expected, actual, delta, msg);
         }
@@ -89,7 +79,7 @@ public class UnitTestUtils {
      * both NaN or infinities of same sign, or identical floating point values.
      */
     public static void customAssertSame(double expected, double actual) {
-     assertEquals(expected, actual, 0);
+        assertEquals(expected, actual, 0);
     }
 
     /**
@@ -139,8 +129,8 @@ public class UnitTestUtils {
      * Serializes an object to a bytes array and then recovers the object from the bytes array.
      * Returns the deserialized object.
      *
-     * @param o  object to serialize and recover
-     * @return  the recovered, deserialized object
+     * @param o object to serialize and recover
+     * @return the recovered, deserialized object
      */
     public static Object serializeAndRecover(Object o) {
         try {
@@ -162,7 +152,7 @@ public class UnitTestUtils {
      * Verifies that serialization preserves equals and hashCode.
      * Serializes the object, then recovers it and checks equals and hash code.
      *
-     * @param object  the object to serialize and recover
+     * @param object the object to serialize and recover
      */
     public static void checkSerializedEquality(Object object) {
         Object object2 = serializeAndRecover(object);
@@ -175,9 +165,9 @@ public class UnitTestUtils {
      * equal to relativeError.  If expected is infinite or NaN, actual must be
      * the same (NaN or infinity of the same sign).
      *
-     * @param expected expected value
-     * @param actual  observed value
-     * @param relativeError  maximum allowable relative error
+     * @param expected      expected value
+     * @param actual        observed value
+     * @param relativeError maximum allowable relative error
      */
     public static void customAssertRelativelyEquals(double expected, double actual,
                                                     double relativeError) {
@@ -189,10 +179,10 @@ public class UnitTestUtils {
      * equal to relativeError.  If expected is infinite or NaN, actual must be
      * the same (NaN or infinity of the same sign).
      *
-     * @param msg  message to return with failure
-     * @param expected expected value
-     * @param actual  observed value
-     * @param relativeError  maximum allowable relative error
+     * @param msg           message to return with failure
+     * @param expected      expected value
+     * @param actual        observed value
+     * @param relativeError maximum allowable relative error
      */
     public static void customAssertRelativelyEquals(String msg, double expected,
                                                     double actual, double relativeError) {
@@ -213,16 +203,16 @@ public class UnitTestUtils {
     /**
      * Fails iff values does not contain a number within epsilon of z.
      *
-     * @param msg  message to return with failure
-     * @param values complex array to search
-     * @param z  value sought
-     * @param epsilon  tolerance
+     * @param msg     message to return with failure
+     * @param values  complex array to search
+     * @param z       value sought
+     * @param epsilon tolerance
      */
     public static void customAssertContains(String msg, Complex[] values,
                                             Complex z, double epsilon) {
         for (Complex value : values) {
             if (Precision.equals(value.getReal(), z.getReal(), epsilon) &&
-                Precision.equals(value.getImaginary(), z.getImaginary(), epsilon)) {
+                    Precision.equals(value.getImaginary(), z.getImaginary(), epsilon)) {
                 return;
             }
         }
@@ -232,9 +222,9 @@ public class UnitTestUtils {
     /**
      * Fails iff values does not contain a number within epsilon of z.
      *
-     * @param values complex array to search
-     * @param z  value sought
-     * @param epsilon  tolerance
+     * @param values  complex array to search
+     * @param z       value sought
+     * @param epsilon tolerance
      */
     public static void customAssertContains(Complex[] values,
                                             Complex z, double epsilon) {
@@ -244,10 +234,10 @@ public class UnitTestUtils {
     /**
      * Fails iff values does not contain a number within epsilon of x.
      *
-     * @param msg  message to return with failure
-     * @param values double array to search
-     * @param x value sought
-     * @param epsilon  tolerance
+     * @param msg     message to return with failure
+     * @param values  double array to search
+     * @param x       value sought
+     * @param epsilon tolerance
      */
     public static void customAssertContains(String msg, double[] values,
                                             double x, double epsilon) {
@@ -262,35 +252,35 @@ public class UnitTestUtils {
     /**
      * Fails iff values does not contain a number within epsilon of x.
      *
-     * @param values double array to search
-     * @param x value sought
-     * @param epsilon  tolerance
+     * @param values  double array to search
+     * @param x       value sought
+     * @param epsilon tolerance
      */
     public static void customAssertContains(double[] values, double x,
                                             double epsilon) {
-       customAssertContains(null, values, x, epsilon);
+        customAssertContains(null, values, x, epsilon);
     }
 
     /**
      * Asserts that all entries of the specified vectors are equal to within a
      * positive {@code delta}.
      *
-     * @param message the identifying message for the assertion error (can be
-     * {@code null})
+     * @param message  the identifying message for the assertion error (can be
+     *                 {@code null})
      * @param expected expected value
-     * @param actual actual value
-     * @param delta the maximum difference between the entries of the expected
-     * and actual vectors for which both entries are still considered equal
+     * @param actual   actual value
+     * @param delta    the maximum difference between the entries of the expected
+     *                 and actual vectors for which both entries are still considered equal
      */
     public static void customAssertEquals(final String message,
                                           final double[] expected, final RealVector actual, final double delta) {
         final String msgAndSep = message.equals("") ? "" : message + ", ";
         assertEquals(expected.length,
-            actual.getDimension(),
-            msgAndSep + "dimension");
+                actual.getDimension(),
+                msgAndSep + "dimension");
         for (int i = 0; i < expected.length; i++) {
             assertEquals(expected[i],
-                actual.getEntry(i), delta, msgAndSep + "entry #" + i);
+                    actual.getEntry(i), delta, msgAndSep + "entry #" + i);
         }
     }
 
@@ -298,29 +288,31 @@ public class UnitTestUtils {
      * Asserts that all entries of the specified vectors are equal to within a
      * positive {@code delta}.
      *
-     * @param message the identifying message for the assertion error (can be
-     * {@code null})
+     * @param message  the identifying message for the assertion error (can be
+     *                 {@code null})
      * @param expected expected value
-     * @param actual actual value
-     * @param delta the maximum difference between the entries of the expected
-     * and actual vectors for which both entries are still considered equal
+     * @param actual   actual value
+     * @param delta    the maximum difference between the entries of the expected
+     *                 and actual vectors for which both entries are still considered equal
      */
     public static void customAssertEquals(final String message,
                                           final RealVector expected, final RealVector actual, final double delta) {
         final String msgAndSep = message.equals("") ? "" : message + ", ";
         assertEquals(expected.getDimension(),
-            actual.getDimension(),
-            msgAndSep + "dimension");
+                actual.getDimension(),
+                msgAndSep + "dimension");
         final int dim = expected.getDimension();
         for (int i = 0; i < dim; i++) {
             assertEquals(expected.getEntry(i), actual.getEntry(i), delta, msgAndSep + "entry #" + i);
         }
     }
 
-    /** verifies that two matrices are close (1-norm) */
+    /**
+     * verifies that two matrices are close (1-norm)
+     */
     public static void customAssertEquals(String msg, RealMatrix expected, RealMatrix observed, double tolerance) {
 
-        assertNotNull(observed,msg + "\nObserved should not be null");
+        assertNotNull(observed, msg + "\nObserved should not be null");
 
         if (expected.getColumnDimension() != observed.getColumnDimension() ||
                 expected.getRowDimension() != observed.getRowDimension()) {
@@ -343,11 +335,13 @@ public class UnitTestUtils {
         }
     }
 
-    /** verifies that two matrices are equal */
+    /**
+     * verifies that two matrices are equal
+     */
     public static void customAssertEquals(FieldMatrix<? extends FieldElement<?>> expected,
                                           FieldMatrix<? extends FieldElement<?>> observed) {
 
-        assertNotNull(observed,"Observed should not be null");
+        assertNotNull(observed, "Observed should not be null");
 
         if (expected.getColumnDimension() != observed.getColumnDimension() ||
                 expected.getRowDimension() != observed.getRowDimension()) {
@@ -369,7 +363,9 @@ public class UnitTestUtils {
         }
     }
 
-    /** verifies that two arrays are close (sup norm) */
+    /**
+     * verifies that two arrays are close (sup norm)
+     */
     public static void customAssertEquals(String msg, double[] expected, double[] observed, double tolerance) {
         StringBuilder out = new StringBuilder(msg);
         if (expected.length != observed.length) {
@@ -381,7 +377,7 @@ public class UnitTestUtils {
             fail(out.toString());
         }
         boolean failure = false;
-        for (int i=0; i < expected.length; i++) {
+        for (int i = 0; i < expected.length; i++) {
             if (!Precision.equalsIncludingNaN(expected[i], observed[i], tolerance)) {
                 failure = true;
                 out.append("\n Elements at index ");
@@ -398,7 +394,9 @@ public class UnitTestUtils {
         }
     }
 
-    /** verifies that two int arrays are equal */
+    /**
+     * verifies that two int arrays are equal
+     */
     public static void customAssertEquals(int[] expected, int[] observed) {
         StringBuilder out = new StringBuilder();
         if (expected.length != observed.length) {
@@ -410,7 +408,7 @@ public class UnitTestUtils {
             fail(out.toString());
         }
         boolean failure = false;
-        for (int i=0; i < expected.length; i++) {
+        for (int i = 0; i < expected.length; i++) {
             if (expected[i] != observed[i]) {
                 failure = true;
                 out.append("\n Elements at index ");
@@ -466,8 +464,9 @@ public class UnitTestUtils {
     }
 
 
-
-    /** verifies that two int arrays are equal */
+    /**
+     * verifies that two int arrays are equal
+     */
     public static void customAssertEquals(long[] expected, long[] observed) {
         StringBuilder out = new StringBuilder();
         if (expected.length != observed.length) {
@@ -479,7 +478,7 @@ public class UnitTestUtils {
             fail(out.toString());
         }
         boolean failure = false;
-        for (int i=0; i < expected.length; i++) {
+        for (int i = 0; i < expected.length; i++) {
             if (expected[i] != observed[i]) {
                 failure = true;
                 out.append("\n Elements at index ");
@@ -496,21 +495,23 @@ public class UnitTestUtils {
         }
     }
 
-    /** verifies that two arrays are equal */
+    /**
+     * verifies that two arrays are equal
+     */
     public static <T extends FieldElement<T>> void customAssertEquals(T[] m, T[] n) {
         if (m.length != n.length) {
             fail("vectors not same length");
         }
         for (int i = 0; i < m.length; i++) {
-            assertEquals(m[i],n[i]);
+            assertEquals(m[i], n[i]);
         }
     }
 
     /**
      * Computes the sum of squared deviations of <values> from <target>
+     *
      * @param values array of deviates
      * @param target value to compute deviations from
-     *
      * @return sum of squared deviations
      */
     public static double sumSquareDev(double[] values, double target) {
@@ -527,9 +528,9 @@ public class UnitTestUtils {
      * statistics if the null hypothesis can be rejected with confidence 100 * (1 - alpha)%
      *
      * @param valueLabels labels for the values of the discrete distribution under test
-     * @param expected expected counts
-     * @param observed observed counts
-     * @param alpha significance level of the test
+     * @param expected    expected counts
+     * @param observed    observed counts
+     * @param alpha       significance level of the test
      */
     public static void customAssertChiSquareAccept(String[] valueLabels, double[] expected, long[] observed, double alpha) {
 
@@ -563,10 +564,10 @@ public class UnitTestUtils {
      * Asserts the null hypothesis for a ChiSquare test.  Fails and dumps arguments and test
      * statistics if the null hypothesis can be rejected with confidence 100 * (1 - alpha)%
      *
-     * @param values integer values whose observed and expected counts are being compared
+     * @param values   integer values whose observed and expected counts are being compared
      * @param expected expected counts
      * @param observed observed counts
-     * @param alpha significance level of the test
+     * @param alpha    significance level of the test
      */
     public static void customAssertChiSquareAccept(int[] values, double[] expected, long[] observed, double alpha) {
         String[] labels = new String[values.length];
@@ -582,7 +583,7 @@ public class UnitTestUtils {
      *
      * @param expected expected counts
      * @param observed observed counts
-     * @param alpha significance level of the test
+     * @param alpha    significance level of the test
      */
     public static void customAssertChiSquareAccept(double[] expected, long[] observed, double alpha) {
         String[] labels = new String[expected.length];
@@ -596,8 +597,8 @@ public class UnitTestUtils {
      * Asserts the null hypothesis that the sample follows the given distribution, using a G-test
      *
      * @param expectedDistribution distribution values are supposed to follow
-     * @param values sample data
-     * @param alpha significance level of the test
+     * @param values               sample data
+     * @param alpha                significance level of the test
      */
     public static void customAssertGTest(final RealDistribution expectedDistribution, final double[] values, double alpha) {
         final int numBins = values.length / 30;
@@ -628,10 +629,10 @@ public class UnitTestUtils {
      *
      * @param expected expected counts
      * @param observed observed counts
-     * @param alpha significance level of the test
+     * @param alpha    significance level of the test
      */
     public static void customAssertGTest(final double[] expected, long[] observed, double alpha) {
-        if (gTest(expected, observed) <  alpha) {
+        if (gTest(expected, observed) < alpha) {
             StringBuilder msgBuffer = new StringBuilder();
             DecimalFormat df = new DecimalFormat("#.##");
             msgBuffer.append("G test failed");
@@ -704,8 +705,8 @@ public class UnitTestUtils {
                     j++;
                 }
             }
-            System.arraycopy(newPoints,0,densityPoints,0,positiveMassCount);
-            System.arraycopy(newValues,0,densityValues,0,positiveMassCount);
+            System.arraycopy(newPoints, 0, densityPoints, 0, positiveMassCount);
+            System.arraycopy(newValues, 0, densityValues, 0, positiveMassCount);
         }
         return positiveMassCount;
     }
@@ -728,9 +729,9 @@ public class UnitTestUtils {
      * @return p-value of Chi-square test
      */
     public static double chiSquareTest(final double[] expected, final long[] observed) {
-            final org.hipparchus.distribution.continuous.ChiSquaredDistribution distribution =
+        final org.hipparchus.distribution.continuous.ChiSquaredDistribution distribution =
                 new ChiSquaredDistribution(expected.length - 1.0);
-            return 1.0 - distribution.cumulativeProbability(chiSquare(expected, observed));
+        return 1.0 - distribution.cumulativeProbability(chiSquare(expected, observed));
     }
 
     /**
@@ -742,34 +743,35 @@ public class UnitTestUtils {
      * @return chi-square statistic
      */
     public static double chiSquare(final double[] expected, final long[] observed) {
-            double sumExpected = 0d;
-            double sumObserved = 0d;
-            for (int i = 0; i < observed.length; i++) {
-                sumExpected += expected[i];
-                sumObserved += observed[i];
-            }
-            double ratio = 1.0d;
-            boolean rescale = false;
-            if (FastMath.abs(sumExpected - sumObserved) > 10E-6) {
-                ratio = sumObserved / sumExpected;
-                rescale = true;
-            }
-            double sumSq = 0.0d;
-            for (int i = 0; i < observed.length; i++) {
-                if (rescale) {
-                    final double dev = observed[i] - ratio * expected[i];
-                    sumSq += dev * dev / (ratio * expected[i]);
-                } else {
-                    final double dev = observed[i] - expected[i];
-                    sumSq += dev * dev / expected[i];
-                }
-            }
-            return sumSq;
-
+        double sumExpected = 0d;
+        double sumObserved = 0d;
+        for (int i = 0; i < observed.length; i++) {
+            sumExpected += expected[i];
+            sumObserved += observed[i];
         }
+        double ratio = 1.0d;
+        boolean rescale = false;
+        if (FastMath.abs(sumExpected - sumObserved) > 10E-6) {
+            ratio = sumObserved / sumExpected;
+            rescale = true;
+        }
+        double sumSq = 0.0d;
+        for (int i = 0; i < observed.length; i++) {
+            if (rescale) {
+                final double dev = observed[i] - ratio * expected[i];
+                sumSq += dev * dev / (ratio * expected[i]);
+            } else {
+                final double dev = observed[i] - expected[i];
+                sumSq += dev * dev / expected[i];
+            }
+        }
+        return sumSq;
+
+    }
 
     /**
      * Computes G-test statistic for expected, observed counts.
+     *
      * @param expected expected counts
      * @param observed observed counts
      * @return G statistic
@@ -791,7 +793,7 @@ public class UnitTestUtils {
         for (int i = 0; i < observed.length; i++) {
             final double dev = rescale ?
                     FastMath.log(observed[i] / (ratio * expected[i])) :
-                        FastMath.log(observed[i] / expected[i]);
+                    FastMath.log(observed[i] / expected[i]);
             sum += (observed[i]) * dev;
         }
         return 2d * sum;
@@ -872,9 +874,9 @@ public class UnitTestUtils {
         final double[] sortedValues = Arrays.copyOf(values, len);
         Arrays.sort(sortedValues);
         if (len % 2 == 0) {
-            return ((double)sortedValues[len/2] + (double)sortedValues[len/2 - 1])/2;
+            return ((double) sortedValues[len / 2] + (double) sortedValues[len / 2 - 1]) / 2;
         } else {
-            return (double) sortedValues[len/2];
+            return (double) sortedValues[len / 2];
         }
     }
 
@@ -895,7 +897,7 @@ public class UnitTestUtils {
             final double yDev = yArray[i] - yMean;
             result += (xDev * yDev - result) / (i + 1);
         }
-        return result * ((double) length / (double)(length - 1));
+        return result * ((double) length / (double) (length - 1));
     }
 
     /**
@@ -953,7 +955,7 @@ public class UnitTestUtils {
     private static double[] unpack(List<Double> values) {
         int n = values.size();
         if (values == null || n == 0) {
-            return new double[] {};
+            return new double[]{};
         }
         double[] out = new double[n];
         for (int i = 0; i < n; i++) {
@@ -970,15 +972,17 @@ public class UnitTestUtils {
      */
     public static class Frequency<T> {
         private Map<T, Integer> counts = new HashMap<>();
+
         public void addValue(T value) {
-           Integer old = counts.put(value, 0);
-           if (old != null) {
-               counts.put(value, old++);
-           }
+            Integer old = counts.put(value, 0);
+            if (old != null) {
+                counts.put(value, old++);
+            }
         }
+
         public int getCount(T value) {
-           Integer ret = counts.get(value);
-           return ret == null ? 0 : ret;
+            Integer ret = counts.get(value);
+            return ret == null ? 0 : ret;
         }
     }
 
@@ -988,27 +992,35 @@ public class UnitTestUtils {
      */
     public static class SimpleStatistics {
         private final List<Double> values = new ArrayList<>();
+
         public void addValue(double value) {
             values.add(value);
         }
+
         public double getMean() {
             return mean(unpack(values));
         }
+
         public double getStandardDeviation() {
             return standardDeviation(unpack(values));
         }
+
         public double getMin() {
             return min(unpack(values));
         }
+
         public double getMax() {
             return max(unpack(values));
         }
+
         public double getMedian() {
             return median(unpack(values));
         }
+
         public double getVariance() {
             return variance(unpack(values));
         }
+
         public long getN() {
             return values.size();
         }

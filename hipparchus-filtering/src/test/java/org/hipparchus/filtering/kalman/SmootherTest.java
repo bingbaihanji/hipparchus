@@ -69,6 +69,23 @@ public class SmootherTest {
         decomposer = new CholeskyDecomposer(1e-15, 1e-15);
     }
 
+    // Common process model quantities
+    private static RealMatrix getStateTransitionMatrix(final double dt) {
+        return MatrixUtils.createRealMatrix(new double[][]{{1.0, dt}, {0.0, 1.0}});
+    }
+
+    private static RealMatrix getProcessNoise(final double dt, final double processNoiseScale) {
+        final double dt2 = dt * dt;
+        final double dt3 = dt2 * dt;
+
+        return MatrixUtils.createRealMatrix(new double[][]{{dt3 / 3.0, dt2 / 2.0}, {dt2 / 2.0, dt}})
+                .scalarMultiply(processNoiseScale);
+    }
+
+    private static RealMatrix getMeasurementJacobian() {
+        return MatrixUtils.createRealMatrix(new double[][]{{1.0, 0.0}});
+    }
+
     // Test linear Kalman filter/smoother
     // Simple linear 1D constant velocity
     @Test
@@ -98,7 +115,6 @@ public class SmootherTest {
         }
     }
 
-
     // Test extended Kalman filter/smoother
     // Simple linear 1D constant velocity
     @Test
@@ -127,7 +143,6 @@ public class SmootherTest {
             referenceData.get(i).checkCovariance(smoothedStates.get(i).getCovariance(), 1e-14);
         }
     }
-
 
     // Test unscented Kalman filter/smoother
     // Simple linear 1D constant velocity
@@ -164,7 +179,6 @@ public class SmootherTest {
         }
     }
 
-
     @Test
     void testProcessMeasurements() {
         // Initialise filter process
@@ -187,12 +201,11 @@ public class SmootherTest {
         Assertions.assertDoesNotThrow(smoother::backwardsSmooth);
     }
 
-
     // Process model for the linear Kalman filter
     private static class LinearConstantVelocity<T extends Measurement> implements LinearProcess<T> {
 
-        private double currentTime;
         private final double processNoiseScale;
+        private double currentTime;
 
         public LinearConstantVelocity(final double initialTime, final double processNoiseScale) {
             currentTime = initialTime;
@@ -217,8 +230,8 @@ public class SmootherTest {
     // Process model for the extended Kalman filter
     private static class ExtendedConstantVelocity<T extends Measurement> implements NonLinearProcess<T> {
 
-        private double currentTime;
         private final double processNoiseScale;
+        private double currentTime;
 
         public ExtendedConstantVelocity(final double initialTime, final double processNoiseScale) {
             currentTime = initialTime;
@@ -253,8 +266,8 @@ public class SmootherTest {
     // Process model for the unscented Kalman filter
     private static class UnscentedConstantVelocity<T extends Measurement> implements UnscentedProcess<T> {
 
-        private double currentTime;
         private final double processNoiseScale;
+        private double currentTime;
 
         public UnscentedConstantVelocity(final double initialTime, final double processNoiseScale) {
             currentTime = initialTime;
@@ -300,23 +313,5 @@ public class SmootherTest {
                                         final RealMatrix innovationCovarianceMatrix) {
             return measurement.getValue().subtract(predictedMeasurement);
         }
-    }
-
-
-    // Common process model quantities
-    private static RealMatrix getStateTransitionMatrix(final double dt) {
-        return MatrixUtils.createRealMatrix(new double[][]{{1.0, dt}, {0.0, 1.0}});
-    }
-
-    private static RealMatrix getProcessNoise(final double dt, final double processNoiseScale) {
-        final double dt2 = dt * dt;
-        final double dt3 = dt2 * dt;
-
-        return MatrixUtils.createRealMatrix(new double[][]{{dt3 / 3.0, dt2 / 2.0}, {dt2 / 2.0, dt}})
-                .scalarMultiply(processNoiseScale);
-    }
-
-    private static RealMatrix getMeasurementJacobian() {
-        return MatrixUtils.createRealMatrix(new double[][]{{1.0, 0.0}});
     }
 }

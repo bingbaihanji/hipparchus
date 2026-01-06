@@ -26,12 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -48,16 +43,16 @@ class RuleFactoryTest {
      */
     @Test
     void testConcurrentCreation() throws InterruptedException,
-        ExecutionException {
+            ExecutionException {
         // Number of times the same rule will be called.
         final int numTasks = 20;
 
         final ThreadPoolExecutor exec
-            = new ThreadPoolExecutor(3, numTasks, 1, TimeUnit.SECONDS,
-                                     new ArrayBlockingQueue<Runnable>(2));
+                = new ThreadPoolExecutor(3, numTasks, 1, TimeUnit.SECONDS,
+                new ArrayBlockingQueue<Runnable>(2));
 
         final List<Future<Pair<double[], double[]>>> results
-            = new ArrayList<Future<Pair<double[], double[]>>>();
+                = new ArrayList<Future<Pair<double[], double[]>>>();
         for (int i = 0; i < numTasks; i++) {
             results.add(exec.submit(new RuleBuilder()));
         }
@@ -75,18 +70,20 @@ class RuleFactoryTest {
     private static class RuleBuilder implements Callable<Pair<double[], double[]>> {
         private static final DummyRuleFactory factory = new DummyRuleFactory();
 
+        public static int getNumberOfCalls() {
+            return factory.getNumberOfCalls();
+        }
+
         public Pair<double[], double[]> call() {
             final int dummy = 2; // Always request the same rule.
             return factory.getRule(dummy);
         }
-
-        public static int getNumberOfCalls() {
-            return factory.getNumberOfCalls();
-        }
     }
 
     private static class DummyRuleFactory extends AbstractRuleFactory {
-        /** Rule computations counter. */
+        /**
+         * Rule computations counter.
+         */
         private static AtomicInteger nCalls = new AtomicInteger();
 
         @Override

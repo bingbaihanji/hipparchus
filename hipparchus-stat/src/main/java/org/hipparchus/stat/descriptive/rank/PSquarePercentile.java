@@ -21,16 +21,6 @@
  */
 package org.hipparchus.stat.descriptive.rank;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.Serializable;
-import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-
 import org.hipparchus.analysis.UnivariateFunction;
 import org.hipparchus.analysis.interpolation.LinearInterpolator;
 import org.hipparchus.analysis.interpolation.NevilleInterpolator;
@@ -42,6 +32,12 @@ import org.hipparchus.stat.descriptive.StorelessUnivariateStatistic;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
 import org.hipparchus.util.Precision;
+
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
+import java.text.DecimalFormat;
+import java.util.*;
 
 /**
  * A {@link StorelessUnivariateStatistic} estimating percentiles using the
@@ -57,9 +53,11 @@ import org.hipparchus.util.Precision;
  * {@link Percentile} should be used.
  */
 public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
-    implements StorelessUnivariateStatistic, Serializable {
+        implements StorelessUnivariateStatistic, Serializable {
 
-    /** The maximum array size used for psquare algorithm */
+    /**
+     * The maximum array size used for psquare algorithm
+     */
     private static final int PSQUARE_CONSTANT = 5;
 
     /**
@@ -68,10 +66,14 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
      */
     private static final double DEFAULT_QUANTILE_DESIRED = 50d;
 
-    /** Serial ID */
+    /**
+     * Serial ID
+     */
     private static final long serialVersionUID = 20150412L;
 
-    /** A decimal formatter for print convenience */
+    /**
+     * A decimal formatter for print convenience
+     */
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("00.00");
 
     /**
@@ -111,14 +113,15 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
 
     /**
      * Constructs a PSquarePercentile with the specific percentile value.
+     *
      * @param p the percentile
-     * @throws MathIllegalArgumentException  if p is not greater than 0 and less
-     * than or equal to 100
+     * @throws MathIllegalArgumentException if p is not greater than 0 and less
+     *                                      than or equal to 100
      */
     public PSquarePercentile(final double p) {
         if (p > 100 || p < 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.OUT_OF_RANGE,
-                                                   p, 0, 100);
+                    p, 0, 100);
         }
         this.quantile = p / 100d;// always set it within (0,1]
     }
@@ -151,7 +154,20 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
         this.initialFive.addAll(original.initialFive);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * A creation method to build Markers
+     *
+     * @param initialFive list of initial five elements
+     * @param p           the quantile desired
+     * @return an instance of PSquareMarkers
+     */
+    public static PSquareMarkers newMarkers(final List<Double> initialFive, final double p) {
+        return new Markers(initialFive, p);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         double result = getResult();
@@ -228,23 +244,27 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
             synchronized (DECIMAL_FORMAT) {
                 if (markers == null) {
                     return String.format("obs=%s pValue=%s",
-                                         DECIMAL_FORMAT.format(lastObservation),
-                                         DECIMAL_FORMAT.format(pValue));
+                            DECIMAL_FORMAT.format(lastObservation),
+                            DECIMAL_FORMAT.format(pValue));
                 } else {
                     return String.format("obs=%s markers=%s",
-                                         DECIMAL_FORMAT.format(lastObservation), markers.toString());
+                            DECIMAL_FORMAT.format(lastObservation), markers.toString());
                 }
             }
         }
-   }
+    }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public long getN() {
         return countOfObservations;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public PSquarePercentile copy() {
         return new PSquarePercentile(this);
@@ -284,14 +304,18 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
         return pValue;
     }
 
-    /** Get quantile estimated by this statistic.
+    /**
+     * Get quantile estimated by this statistic.
+     *
      * @return the quantile estimated by this statistic
      */
     public double getQuantile() {
         return quantile;
     }
 
-    /** Get maximum in the data set added to this statistic.
+    /**
+     * Get maximum in the data set added to this statistic.
+     *
      * @return maximum in the data set added to this statistic
      */
     private double maximum() {
@@ -304,7 +328,9 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
         return val;
     }
 
-    /** Get minimum in the data set added to this statistic.
+    /**
+     * Get minimum in the data set added to this statistic.
+     *
      * @return minimum in the data set added to this statistic
      */
     private double minimum() {
@@ -318,6 +344,53 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
     }
 
     /**
+     * An interface that encapsulates abstractions of the
+     * P-square algorithm markers as is explained in the original works. This
+     * interface is exposed with protected access to help in testability.
+     */
+    protected interface PSquareMarkers {
+        /**
+         * Returns Percentile value computed thus far.
+         *
+         * @return percentile
+         */
+        double getPercentileValue();
+
+        /**
+         * A deep copy function to clone the current instance.
+         *
+         * @return deep copy of this instance
+         */
+        PSquareMarkers copySelf();
+
+        /**
+         * Returns the marker height (or percentile) of a given marker index.
+         *
+         * @param markerIndex is the index of marker in the marker array
+         * @return percentile value of the marker index passed
+         * @throws MathIllegalArgumentException in case the index is not within [1-5]
+         */
+        double height(int markerIndex);
+
+        /**
+         * Process a data point by moving the marker heights based on estimator.
+         *
+         * @param inputDataPoint is the data point passed
+         * @return computed percentile
+         */
+        double processDataPoint(double inputDataPoint);
+
+        /**
+         * An Estimate of the percentile value of a given Marker
+         *
+         * @param index the marker's index in the array of markers
+         * @return percentile estimate
+         * @throws MathIllegalArgumentException in case if index is not within [1-5]
+         */
+        double estimate(int index);
+    }
+
+    /**
      * Markers is an encapsulation of the five markers/buckets as indicated in
      * the original works.
      */
@@ -327,10 +400,14 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
          */
         private static final long serialVersionUID = 1L;
 
-        /** Low marker index */
+        /**
+         * Low marker index
+         */
         private static final int LOW = 2;
 
-        /** High marker index */
+        /**
+         * High marker index
+         */
         private static final int HIGH = 4;
 
         /**
@@ -353,18 +430,18 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
                         .next(markerArray[i + 1]).index(i);
             }
             markerArray[0].previous(markerArray[0])
-                          .next(markerArray[1])
-                          .index(0);
+                    .next(markerArray[1])
+                    .index(0);
             markerArray[5].previous(markerArray[4])
-                          .next(markerArray[5])
-                          .index(5);
+                    .next(markerArray[5])
+                    .index(5);
         }
 
         /**
          * Constructor
          *
          * @param initialFive elements required to build Marker
-         * @param p quantile required to be computed
+         * @param p           quantile required to be computed
          */
         private Markers(final List<Double> initialFive, final double p) {
             this(createMarkerArray(initialFive, p));
@@ -374,7 +451,7 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
          * Creates a marker array using initial five elements and a quantile
          *
          * @param initialFive list of initial five elements
-         * @param p the pth quantile
+         * @param p           the pth quantile
          * @return Marker array
          */
         private static Marker[] createMarkerArray(
@@ -387,13 +464,13 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
                         countObserved, PSQUARE_CONSTANT);
             }
             Collections.sort(initialFive);
-            return new Marker[] {
+            return new Marker[]{
                     new Marker(),// Null Marker
                     new Marker(initialFive.get(0), 1, 0, 1),
                     new Marker(initialFive.get(1), 1 + 2 * p, p / 2, 2),
                     new Marker(initialFive.get(2), 1 + 4 * p, p, 3),
                     new Marker(initialFive.get(3), 3 + 2 * p, (1 + p) / 2, 4),
-                    new Marker(initialFive.get(4), 5, 1, 5) };
+                    new Marker(initialFive.get(4), 5, 1, 5)};
         }
 
         /**
@@ -463,7 +540,7 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
          *
          * @param observation the input value to be checked for
          * @return kth cell (of the markers ranging from 1-5) where observed
-         *         sample fits
+         * sample fits
          */
         private int findCellAndUpdateMinMax(final double observation) {
             if (observation < height(1)) {
@@ -505,12 +582,12 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
          * Increment positions by d. Refer to algorithm paper for the
          * definition of d.
          *
-         * @param d The increment value for the position
+         * @param d          The increment value for the position
          * @param startIndex start index of the marker array
-         * @param endIndex end index of the marker array
+         * @param endIndex   end index of the marker array
          */
         private void incrementPositions(final int d, final int startIndex,
-                final int endIndex) {
+                                        final int endIndex) {
             for (int i = startIndex; i <= endIndex; i++) {
                 markerArray[i].incrementPosition(d);
             }
@@ -531,7 +608,7 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
          *
          * @param anInputStream the input stream to be deserialized
          * @throws ClassNotFoundException thrown when a desired class not found
-         * @throws IOException thrown due to any io errors
+         * @throws IOException            thrown due to any io errors
          */
         private void readObject(ObjectInputStream anInputStream)
                 throws ClassNotFoundException, IOException {
@@ -557,16 +634,18 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
             return markerArray[markerIndex].markerHeight;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Markers copySelf() {
-            return new Markers(new Marker[] {
-                new Marker(),
-                markerArray[1].copySelf(),
-                markerArray[2].copySelf(),
-                markerArray[3].copySelf(),
-                markerArray[4].copySelf(),
-                markerArray[5].copySelf()
+            return new Markers(new Marker[]{
+                    new Marker(),
+                    markerArray[1].copySelf(),
+                    markerArray[2].copySelf(),
+                    markerArray[3].copySelf(),
+                    markerArray[4].copySelf(),
+                    markerArray[5].copySelf()
             });
 
         }
@@ -595,53 +674,44 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
          * Serial Version ID
          */
         private static final long serialVersionUID = -3575879478288538431L;
-
+        /**
+         * Nonlinear interpolator
+         */
+        private final UnivariateInterpolator nonLinear = new NevilleInterpolator();
         /**
          * The marker index which is just a serial number for the marker in the
          * marker array of 5+1.
          */
         private int index;
-
         /**
          * The integral marker position. Refer to the variable n in the original
          * works.
          */
         private double intMarkerPosition;
-
         /**
          * Desired marker position. Refer to the variable n' in the original
          * works.
          */
         private double desiredMarkerPosition;
-
         /**
          * Marker height or the quantile. Refer to the variable q in the
          * original works.
          */
         private double markerHeight;
-
         /**
          * Desired marker increment. Refer to the variable dn' in the original
          * works.
          */
         private double desiredMarkerIncrement;
-
         /**
          * Next and previous markers for easy linked navigation in loops. this
          * is not serialized as they can be rebuilt during deserialization.
          */
         private transient Marker next;
-
         /**
          * The previous marker links
          */
         private transient Marker previous;
-
-        /**
-         * Nonlinear interpolator
-         */
-        private final UnivariateInterpolator nonLinear = new NevilleInterpolator();
-
         /**
          * Linear interpolator which is not serializable
          */
@@ -657,13 +727,13 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
         /**
          * Constructor of the marker with parameters
          *
-         * @param heightOfMarker represent the quantile value
-         * @param makerPositionDesired represent the desired marker position
+         * @param heightOfMarker          represent the quantile value
+         * @param makerPositionDesired    represent the desired marker position
          * @param markerPositionIncrement represent increments for position
-         * @param markerPositionNumber represent the position number of marker
+         * @param markerPositionNumber    represent the position number of marker
          */
         private Marker(double heightOfMarker, double makerPositionDesired,
-                double markerPositionIncrement, double markerPositionNumber) {
+                       double markerPositionIncrement, double markerPositionNumber) {
             this();
             this.markerHeight = heightOfMarker;
             this.desiredMarkerPosition = makerPositionDesired;
@@ -675,7 +745,7 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
          * Sets the previous marker.
          *
          * @param previousMarker the previous marker to the current marker in
-         *            the array of markers
+         *                       the array of markers
          * @return this instance
          */
         private Marker previous(final Marker previousMarker) {
@@ -688,7 +758,7 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
          * Sets the next marker.
          *
          * @param nextMarker the next marker to the current marker in the array
-         *            of markers
+         *                   of markers
          * @return this instance
          */
         private Marker next(final Marker nextMarker) {
@@ -747,8 +817,8 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
 
             if (di >= 1 && isNextHigher || di <= -1 && isPreviousLower) {
                 final int d = di >= 0 ? 1 : -1;
-                final double[] xval = { previous.intMarkerPosition, intMarkerPosition, next.intMarkerPosition };
-                final double[] yval = { previous.markerHeight, markerHeight, next.markerHeight };
+                final double[] xval = {previous.intMarkerPosition, intMarkerPosition, next.intMarkerPosition};
+                final double[] yval = {previous.markerHeight, markerHeight, next.markerHeight};
                 final double xD = intMarkerPosition + d;
 
                 UnivariateFunction univariateFunction =
@@ -758,8 +828,8 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
                 // If parabolic estimate is bad then turn linear
                 if (isEstimateBad(yval, markerHeight)) {
                     int delta = xD - xval[1] > 0 ? 1 : -1;
-                    final double[] xBad = { xval[1], xval[1 + delta] };
-                    final double[] yBad = { yval[1], yval[1 + delta] };
+                    final double[] xBad = {xval[1], xval[1 + delta]};
+                    final double[] yBad = {yval[1], yval[1 + delta]};
                     MathArrays.sortInPlace(xBad, yBad);// since d can be +/- 1
                     univariateFunction = linear.interpolate(xBad, yBad);
                     markerHeight = univariateFunction.value(xD);
@@ -773,7 +843,7 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
          * Check if parabolic/nonlinear estimate is bad by checking if the
          * ordinate found is beyond the y[0] and y[2].
          *
-         * @param y the array to get the bounds
+         * @param y  the array to get the bounds
          * @param yD the estimate
          * @return true if yD is a bad estimate
          */
@@ -817,28 +887,32 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
             return result;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int hashCode() {
-            return Arrays.hashCode(new double[] {markerHeight, intMarkerPosition,
-                desiredMarkerIncrement, desiredMarkerPosition, previous.index, next.index});
+            return Arrays.hashCode(new double[]{markerHeight, intMarkerPosition,
+                    desiredMarkerIncrement, desiredMarkerPosition, previous.index, next.index});
         }
 
         /**
          * Read Object to deserialize.
          *
          * @param anInstream Stream Object data
-         * @throws IOException thrown for IO Errors
+         * @throws IOException            thrown for IO Errors
          * @throws ClassNotFoundException thrown for class not being found
          */
         private void readObject(ObjectInputStream anInstream)
                 throws ClassNotFoundException, IOException {
             anInstream.defaultReadObject();
-            previous=next=this;
+            previous = next = this;
             linear = new LinearInterpolator();
         }
 
-        /** Copy this instance.
+        /**
+         * Copy this instance.
+         *
          * @return copy of the instance
          */
         public Marker copySelf() {
@@ -917,75 +991,21 @@ public class PSquarePercentile extends AbstractStorelessUnivariateStatistic
             return isCollectionLess && super.addAll(collection);
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean equals(final Object other) {
             return super.equals(other) && capacity == ((FixedCapacityList<?>) other).capacity;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int hashCode() {
             return super.hashCode() + capacity;
         }
 
-    }
-
-    /**
-     * A creation method to build Markers
-     *
-     * @param initialFive list of initial five elements
-     * @param p the quantile desired
-     * @return an instance of PSquareMarkers
-     */
-    public static PSquareMarkers newMarkers(final List<Double> initialFive, final double p) {
-        return new Markers(initialFive, p);
-    }
-
-    /**
-     * An interface that encapsulates abstractions of the
-     * P-square algorithm markers as is explained in the original works. This
-     * interface is exposed with protected access to help in testability.
-     */
-    protected interface PSquareMarkers {
-        /**
-         * Returns Percentile value computed thus far.
-         *
-         * @return percentile
-         */
-        double getPercentileValue();
-
-        /**
-         * A deep copy function to clone the current instance.
-         *
-         * @return deep copy of this instance
-         */
-        PSquareMarkers copySelf();
-
-        /**
-         * Returns the marker height (or percentile) of a given marker index.
-         *
-         * @param markerIndex is the index of marker in the marker array
-         * @return percentile value of the marker index passed
-         * @throws MathIllegalArgumentException in case the index is not within [1-5]
-         */
-        double height(int markerIndex);
-
-        /**
-         * Process a data point by moving the marker heights based on estimator.
-         *
-         * @param inputDataPoint is the data point passed
-         * @return computed percentile
-         */
-        double processDataPoint(double inputDataPoint);
-
-        /**
-         * An Estimate of the percentile value of a given Marker
-         *
-         * @param index the marker's index in the array of markers
-         * @return percentile estimate
-         * @throws MathIllegalArgumentException in case if index is not within [1-5]
-         */
-        double estimate(int index);
     }
 }

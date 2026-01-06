@@ -31,9 +31,7 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Base class for root-finding algorithms tests derived from
@@ -41,14 +39,18 @@ import static org.junit.jupiter.api.Assertions.fail;
  *
  */
 public abstract class BaseSecantSolverAbstractTest {
-    /** Returns the solver to use to perform the tests.
+    /**
+     * Returns the solver to use to perform the tests.
+     *
      * @return the solver to use to perform the tests
      */
     protected abstract UnivariateSolver getSolver();
 
-    /** Returns the expected number of evaluations for the
+    /**
+     * Returns the expected number of evaluations for the
      * {@link #testQuinticZero} unit test. A value of {@code -1} indicates that
      * the test should be skipped for that solver.
+     *
      * @return the expected number of evaluations for the
      * {@link #testQuinticZero} unit test
      */
@@ -92,21 +94,21 @@ public abstract class BaseSecantSolverAbstractTest {
         int[] counts = getQuinticEvalCounts();
 
         // Tests data: initial bounds, and expected solution, per test case.
-        double[][] testsData = {{-0.2,  0.2,  0.0},
-                                {-0.1,  0.3,  0.0},
-                                {-0.3,  0.45, 0.0},
-                                { 0.3,  0.7,  0.5},
-                                { 0.2,  0.6,  0.5},
-                                { 0.05, 0.95, 0.5},
-                                { 0.85, 1.25, 1.0},
-                                { 0.8,  1.2,  1.0},
-                                { 0.85, 1.75, 1.0},
-                                { 0.55, 1.45, 1.0},
-                                { 0.85, 5.0,  1.0},
-                               };
+        double[][] testsData = {{-0.2, 0.2, 0.0},
+                {-0.1, 0.3, 0.0},
+                {-0.3, 0.45, 0.0},
+                {0.3, 0.7, 0.5},
+                {0.2, 0.6, 0.5},
+                {0.05, 0.95, 0.5},
+                {0.85, 1.25, 1.0},
+                {0.8, 1.2, 1.0},
+                {0.85, 1.75, 1.0},
+                {0.55, 1.45, 1.0},
+                {0.85, 5.0, 1.0},
+        };
         int maxIter = 500;
 
-        for(int i = 0; i < testsData.length; i++) {
+        for (int i = 0; i < testsData.length; i++) {
             // Skip test, if needed.
             if (counts[i] == -1) continue;
 
@@ -185,7 +187,7 @@ public abstract class BaseSecantSolverAbstractTest {
         UnivariateSolver solver = getSolver();
         double left = -1.5;
         double right = 0.05;
-        for(int i = 0; i < 10; i++) {
+        for (int i = 0; i < 10; i++) {
             // Test whether the allowed solutions are taken into account.
             double solution = getSolution(solver, 100, f, left, right, AllowedSolution.LEFT_SIDE);
             if (!Double.isNaN(solution)) {
@@ -204,7 +206,7 @@ public abstract class BaseSecantSolverAbstractTest {
         UnivariateSolver solver = getSolver();
         double left = -1.5;
         double right = 0.05;
-        for(int i = 0; i < 10; i++) {
+        for (int i = 0; i < 10; i++) {
             // Test whether the allowed solutions are taken into account.
             double solution = getSolution(solver, 100, f, left, right, AllowedSolution.RIGHT_SIDE);
             if (!Double.isNaN(solution)) {
@@ -216,13 +218,14 @@ public abstract class BaseSecantSolverAbstractTest {
             right += 0.3;
         }
     }
+
     @Test
     public void testSolutionBelowSide() {
         UnivariateFunction f = new Sin();
         UnivariateSolver solver = getSolver();
         double left = -1.5;
         double right = 0.05;
-        for(int i = 0; i < 10; i++) {
+        for (int i = 0; i < 10; i++) {
             // Test whether the allowed solutions are taken into account.
             double solution = getSolution(solver, 100, f, left, right, AllowedSolution.BELOW_SIDE);
             if (!Double.isNaN(solution)) {
@@ -241,7 +244,7 @@ public abstract class BaseSecantSolverAbstractTest {
         UnivariateSolver solver = getSolver();
         double left = -1.5;
         double right = 0.05;
-        for(int i = 0; i < 10; i++) {
+        for (int i = 0; i < 10; i++) {
             // Test whether the allowed solutions are taken into account.
             double solution = getSolution(solver, 100, f, left, right, AllowedSolution.ABOVE_SIDE);
             if (!Double.isNaN(solution)) {
@@ -259,7 +262,7 @@ public abstract class BaseSecantSolverAbstractTest {
         try {
             @SuppressWarnings("unchecked")
             BracketedUnivariateSolver<UnivariateFunction> bracketing =
-            (BracketedUnivariateSolver<UnivariateFunction>) solver;
+                    (BracketedUnivariateSolver<UnivariateFunction>) solver;
             return bracketing.solve(100, f, left, right, allowedSolution);
         } catch (ClassCastException cce) {
             double baseRoot = solver.solve(maxEval, f, left, right);
@@ -269,10 +272,10 @@ public abstract class BaseSecantSolverAbstractTest {
             }
             PegasusSolver bracketing =
                     new PegasusSolver(solver.getRelativeAccuracy(), solver.getAbsoluteAccuracy(),
-                                      solver.getFunctionValueAccuracy());
+                            solver.getFunctionValueAccuracy());
             return UnivariateSolverUtils.forceSide(maxEval - solver.getEvaluations(),
-                                                       f, bracketing, baseRoot, left, right,
-                                                       allowedSolution);
+                    f, bracketing, baseRoot, left, right,
+                    allowedSolution);
         }
     }
 

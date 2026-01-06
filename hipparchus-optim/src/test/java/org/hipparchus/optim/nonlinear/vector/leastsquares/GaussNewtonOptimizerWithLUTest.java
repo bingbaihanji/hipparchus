@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  */
 public class GaussNewtonOptimizerWithLUTest
-    extends AbstractLeastSquaresOptimizerAbstractTest {
+        extends AbstractLeastSquaresOptimizerAbstractTest {
 
     @Override
     public int getMaxIterations() {
@@ -65,7 +65,7 @@ public class GaussNewtonOptimizerWithLUTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 
@@ -80,7 +80,7 @@ public class GaussNewtonOptimizerWithLUTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 
@@ -88,17 +88,17 @@ public class GaussNewtonOptimizerWithLUTest
     void testMaxEvaluations() throws Exception {
         try {
             CircleVectorial circle = new CircleVectorial();
-            circle.addPoint( 30.0,  68.0);
-            circle.addPoint( 50.0,  -6.0);
+            circle.addPoint(30.0, 68.0);
+            circle.addPoint(50.0, -6.0);
             circle.addPoint(110.0, -20.0);
-            circle.addPoint( 35.0,  15.0);
-            circle.addPoint( 45.0,  97.0);
+            circle.addPoint(35.0, 15.0);
+            circle.addPoint(45.0, 97.0);
 
             LeastSquaresProblem lsp = builder(circle)
-                            .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
-                            .maxIterations(Integer.MAX_VALUE)
-                            .start(new double[]{98.680, 47.345})
-                            .build();
+                    .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
+                    .maxIterations(Integer.MAX_VALUE)
+                    .start(new double[]{98.680, 47.345})
+                    .build();
 
             optimizer.optimize(lsp);
 
@@ -119,7 +119,7 @@ public class GaussNewtonOptimizerWithLUTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 
@@ -135,7 +135,7 @@ public class GaussNewtonOptimizerWithLUTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 

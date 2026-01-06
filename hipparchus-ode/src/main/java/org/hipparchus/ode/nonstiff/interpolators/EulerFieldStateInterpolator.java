@@ -46,22 +46,24 @@ import org.hipparchus.ode.nonstiff.EulerFieldIntegrator;
  * <p>where &theta; belongs to [0 ; 1] and where y' is the evaluation of
  * the derivatives already computed during the step.</p>
  *
- * @see EulerFieldIntegrator
  * @param <T> the type of the field elements
+ * @see EulerFieldIntegrator
  */
 
 public class EulerFieldStateInterpolator<T extends CalculusFieldElement<T>>
-    extends RungeKuttaFieldStateInterpolator<T> {
+        extends RungeKuttaFieldStateInterpolator<T> {
 
-    /** Simple constructor.
-     * @param field field to which the time and state vector elements belong
-     * @param forward integration direction indicator
-     * @param yDotK slopes at the intermediate points
+    /**
+     * Simple constructor.
+     *
+     * @param field               field to which the time and state vector elements belong
+     * @param forward             integration direction indicator
+     * @param yDotK               slopes at the intermediate points
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param softPreviousState start of the restricted step
-     * @param softCurrentState end of the restricted step
-     * @param mapper equations mapper for the all equations
+     * @param globalCurrentState  end of the global step
+     * @param softPreviousState   start of the restricted step
+     * @param softCurrentState    end of the restricted step
+     * @param mapper              equations mapper for the all equations
      */
     public EulerFieldStateInterpolator(final Field<T> field, final boolean forward,
                                        final T[][] yDotK,
@@ -71,10 +73,12 @@ public class EulerFieldStateInterpolator<T extends CalculusFieldElement<T>>
                                        final FieldODEStateAndDerivative<T> softCurrentState,
                                        final FieldEquationsMapper<T> mapper) {
         super(field, forward, yDotK, globalPreviousState, globalCurrentState, softPreviousState, softCurrentState,
-              mapper);
+                mapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected EulerFieldStateInterpolator<T> create(final Field<T> newField, final boolean newForward, final T[][] newYDotK,
                                                     final FieldODEStateAndDerivative<T> newGlobalPreviousState,
@@ -86,7 +90,9 @@ public class EulerFieldStateInterpolator<T extends CalculusFieldElement<T>>
                 newGlobalCurrentState, newSoftPreviousState, newSoftCurrentState, newMapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @SuppressWarnings("unchecked")
     @Override
     protected FieldODEStateAndDerivative<T> computeInterpolatedStateAndDerivatives(final FieldEquationsMapper<T> mapper,
@@ -94,9 +100,9 @@ public class EulerFieldStateInterpolator<T extends CalculusFieldElement<T>>
                                                                                    final T thetaH, final T oneMinusThetaH) {
         final T[] interpolatedState;
         if (getGlobalPreviousState() != null && theta.getReal() <= 0.5) {
-            interpolatedState       = previousStateLinearCombination(thetaH);
+            interpolatedState = previousStateLinearCombination(thetaH);
         } else {
-            interpolatedState       = currentStateLinearCombination(oneMinusThetaH.negate());
+            interpolatedState = currentStateLinearCombination(oneMinusThetaH.negate());
         }
         final T[] interpolatedDerivatives = derivativeLinearCombination(time.getField().getOne());
 

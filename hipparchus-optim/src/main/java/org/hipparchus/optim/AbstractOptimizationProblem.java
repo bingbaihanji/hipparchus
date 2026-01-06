@@ -33,11 +33,17 @@ import org.hipparchus.util.Incrementor;
 public abstract class AbstractOptimizationProblem<P>
         implements OptimizationProblem<P> {
 
-    /** max evaluations */
+    /**
+     * max evaluations
+     */
     private final int maxEvaluations;
-    /** max iterations */
+    /**
+     * max iterations
+     */
     private final int maxIterations;
-    /** Convergence checker. */
+    /**
+     * Convergence checker.
+     */
     private final ConvergenceChecker<P> checker;
 
     /**
@@ -55,19 +61,25 @@ public abstract class AbstractOptimizationProblem<P>
         this.checker = checker;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Incrementor getEvaluationCounter() {
         return new Incrementor(this.maxEvaluations);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Incrementor getIterationCounter() {
         return new Incrementor(this.maxIterations);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ConvergenceChecker<P> getConvergenceChecker() {
         return checker;

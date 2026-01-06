@@ -36,28 +36,24 @@ import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class Vector1DTest {
     @Test
     void testConstructors() throws MathIllegalArgumentException {
         checkVector(new Vector1D(3, new Vector1D(FastMath.PI / 3)),
-                    FastMath.PI);
+                FastMath.PI);
         checkVector(new Vector1D(2, Vector1D.ONE, -3, new Vector1D(2)),
-                    -4);
+                -4);
         checkVector(new Vector1D(2, Vector1D.ONE,
-                                 5, new Vector1D(2),
-                                 -3, new Vector1D(3)),
-                    3);
+                        5, new Vector1D(2),
+                        -3, new Vector1D(3)),
+                3);
         checkVector(new Vector1D(2, Vector1D.ONE,
-                                 5, new Vector1D(2),
-                                 5, new Vector1D(-2),
-                                 -3, new Vector1D(-3)),
-                    11);
+                        5, new Vector1D(2),
+                        5, new Vector1D(-2),
+                        -3, new Vector1D(-3)),
+                11);
     }
 
     @Test
@@ -182,8 +178,8 @@ class Vector1DTest {
         assertEquals(0.0, Vector1D.distanceSq(new Vector1D(-1), new Vector1D(-1)), 0);
         assertEquals(25.0, Vector1D.distanceSq(v1, v2), 1.0e-12);
         assertEquals(Vector1D.distance(v1, v2) * Vector1D.distance(v1, v2),
-                            Vector1D.distanceSq(v1, v2), 1.0e-12);
-  }
+                Vector1D.distanceSq(v1, v2), 1.0e-12);
+    }
 
     @Test
     void testDistanceInf() {

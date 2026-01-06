@@ -28,7 +28,7 @@ class TwiceDifferentiableFunctionTest {
     @Test
     void testValue() {
         // GIVEN
-        final double[] x = new double[] { 2. };
+        final double[] x = new double[]{2.};
         final TestTwiceDifferentiableFunction function = new TestTwiceDifferentiableFunction();
         // WHEN
         final double actualValue = function.value(x);
@@ -40,7 +40,7 @@ class TwiceDifferentiableFunctionTest {
     @Test
     void testGradient() {
         // GIVEN
-        final double[] x = new double[] { 2. };
+        final double[] x = new double[]{2.};
         final TestTwiceDifferentiableFunction function = new TestTwiceDifferentiableFunction();
         // WHEN
         final RealVector actualGradient = function.gradient(x);
@@ -52,7 +52,7 @@ class TwiceDifferentiableFunctionTest {
     @Test
     void testHessian() {
         // GIVEN
-        final double[] x = new double[] { 2. };
+        final double[] x = new double[]{2.};
         final TestTwiceDifferentiableFunction function = new TestTwiceDifferentiableFunction();
         // WHEN
         final RealMatrix actualGradient = function.hessian(x);
@@ -75,7 +75,7 @@ class TwiceDifferentiableFunctionTest {
 
         @Override
         public RealVector gradient(RealVector x) {
-            return MatrixUtils.createRealVector(new double[] { 1. });
+            return MatrixUtils.createRealVector(new double[]{1.});
         }
 
         @Override

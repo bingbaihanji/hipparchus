@@ -28,7 +28,7 @@ public class RegularIndexerTest {
         final RegularIndexer sampling = new RegularIndexer(3.0, 5.0, 5);
         Assertions.assertEquals(3.0, sampling.getMin(), 1.0e-15);
         Assertions.assertEquals(5.0, sampling.getMax(), 1.0e-15);
-        Assertions.assertEquals(5,   sampling.getN());
+        Assertions.assertEquals(5, sampling.getN());
         Assertions.assertEquals(0.5, sampling.getStep(), 1.0e-15);
     }
 
@@ -66,8 +66,8 @@ public class RegularIndexerTest {
         } catch (MathIllegalArgumentException miae) {
             Assertions.assertEquals(LocalizedCoreFormats.OUT_OF_RANGE_SIMPLE, miae.getSpecifier());
             Assertions.assertEquals(-1L, miae.getParts()[0]);
-            Assertions.assertEquals( 0L, miae.getParts()[1]);
-            Assertions.assertEquals( 4L, miae.getParts()[2]);
+            Assertions.assertEquals(0L, miae.getParts()[1]);
+            Assertions.assertEquals(4L, miae.getParts()[2]);
         }
     }
 
@@ -79,9 +79,9 @@ public class RegularIndexerTest {
             Assertions.fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             Assertions.assertEquals(LocalizedCoreFormats.OUT_OF_RANGE_SIMPLE, miae.getSpecifier());
-            Assertions.assertEquals( 5L, miae.getParts()[0]);
-            Assertions.assertEquals( 0L, miae.getParts()[1]);
-            Assertions.assertEquals( 4L, miae.getParts()[2]);
+            Assertions.assertEquals(5L, miae.getParts()[0]);
+            Assertions.assertEquals(0L, miae.getParts()[1]);
+            Assertions.assertEquals(4L, miae.getParts()[2]);
         }
     }
 
@@ -104,8 +104,8 @@ public class RegularIndexerTest {
         } catch (MathIllegalArgumentException miae) {
             Assertions.assertEquals(LocalizedCoreFormats.OUT_OF_RANGE_SIMPLE, miae.getSpecifier());
             Assertions.assertEquals(-1L, miae.getParts()[0]);
-            Assertions.assertEquals( 0L, miae.getParts()[1]);
-            Assertions.assertEquals( 4L, miae.getParts()[2]);
+            Assertions.assertEquals(0L, miae.getParts()[1]);
+            Assertions.assertEquals(4L, miae.getParts()[2]);
         }
     }
 
@@ -117,9 +117,9 @@ public class RegularIndexerTest {
             Assertions.fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             Assertions.assertEquals(LocalizedCoreFormats.OUT_OF_RANGE_SIMPLE, miae.getSpecifier());
-            Assertions.assertEquals( 5L, miae.getParts()[0]);
-            Assertions.assertEquals( 0L, miae.getParts()[1]);
-            Assertions.assertEquals( 4L, miae.getParts()[2]);
+            Assertions.assertEquals(5L, miae.getParts()[0]);
+            Assertions.assertEquals(0L, miae.getParts()[1]);
+            Assertions.assertEquals(4L, miae.getParts()[2]);
         }
     }
 

@@ -33,35 +33,56 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.random.RandomGenerator;
 import org.hipparchus.random.Well1024a;
 import org.hipparchus.random.Well19937a;
-import org.hipparchus.util.ArithmeticUtils;
-import org.hipparchus.util.Binary64Field;
-import org.hipparchus.util.CombinatoricsUtils;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.FieldSinCos;
-import org.hipparchus.util.FieldSinhCosh;
-import org.hipparchus.util.Precision;
+import org.hipparchus.util.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.IntStream;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for class {@link DerivativeStructure}.
  */
 public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<DerivativeStructure> {
+
+    public static void checkEquals(DerivativeStructure ds1, DerivativeStructure ds2, double epsilon) {
+
+        // check dimension
+        assertEquals(ds1.getFreeParameters(), ds2.getFreeParameters());
+        assertEquals(ds1.getOrder(), ds2.getOrder());
+
+        int[] derivatives = new int[ds1.getFreeParameters()];
+        int sum = 0;
+        while (true) {
+
+            if (sum <= ds1.getOrder()) {
+                assertEquals(ds1.getPartialDerivative(derivatives),
+                        ds2.getPartialDerivative(derivatives),
+                        epsilon);
+            }
+
+            boolean increment = true;
+            sum = 0;
+            for (int i = derivatives.length - 1; i >= 0; --i) {
+                if (increment) {
+                    if (derivatives[i] == ds1.getOrder()) {
+                        derivatives[i] = 0;
+                    } else {
+                        derivatives[i]++;
+                        increment = false;
+                    }
+                }
+                sum += derivatives[i];
+            }
+            if (increment) {
+                return;
+            }
+
+        }
+
+    }
 
     @Override
     protected DerivativeStructure build(final double x) {
@@ -163,7 +184,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
     void testPrimitiveMultiply() {
         for (int maxOrder = 1; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(3, maxOrder);
-            checkF0F1(factory.variable(0, 1.0).multiply(5),  5.0, 5.0, 0.0, 0.0);
+            checkF0F1(factory.variable(0, 1.0).multiply(5), 5.0, 5.0, 0.0, 0.0);
             checkF0F1(factory.variable(1, 2.0).multiply(5), 10.0, 0.0, 5.0, 0.0);
             checkF0F1(factory.variable(2, 3.0).multiply(5), 15.0, 0.0, 0.0, 5.0);
         }
@@ -182,10 +203,10 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
                     for (int k = 0; k <= maxOrder; ++k) {
                         if (i + j + k <= maxOrder) {
                             assertEquals((i == 0 ? x.getValue() : (i == 1 ? 1.0 : 0.0)) *
-                                                (j == 0 ? y.getValue() : (j == 1 ? 1.0 : 0.0)) *
-                                                (k == 0 ? z.getValue() : (k == 1 ? 1.0 : 0.0)),
-                                                xyz.getPartialDerivative(i, j, k),
-                                                1.0e-15);
+                                            (j == 0 ? y.getValue() : (j == 1 ? 1.0 : 0.0)) *
+                                            (k == 0 ? z.getValue() : (k == 1 ? 1.0 : 0.0)),
+                                    xyz.getPartialDerivative(i, j, k),
+                                    1.0e-15);
                         }
                     }
                 }
@@ -210,7 +231,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
             assertEquals(1 / x, r.getValue(), 1.0e-15);
             for (int i = 1; i < r.getOrder(); ++i) {
                 double expected = ArithmeticUtils.pow(-1, i) * CombinatoricsUtils.factorial(i) /
-                                  FastMath.pow(x, i + 1);
+                        FastMath.pow(x, i + 1);
                 assertEquals(expected, r.getPartialDerivative(i), 1.0e-15 * FastMath.abs(expected));
             }
         }
@@ -226,8 +247,8 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
                 DerivativeStructure y = factory.variable(1, 2.0);
                 DerivativeStructure z = factory.variable(2, 3.0);
                 List<DerivativeStructure> list = Arrays.asList(x, y, z,
-                                                               x.add(y).add(z),
-                                                               x.multiply(y).multiply(z));
+                        x.add(y).add(z),
+                        x.multiply(y).multiply(z));
 
                 if (n == 0) {
                     for (DerivativeStructure ds : list) {
@@ -259,15 +280,15 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
             DerivativeStructure y = factory.variable(1, 0.2);
             DerivativeStructure z = factory.variable(2, 0.3);
             List<DerivativeStructure> list = Arrays.asList(x, y, z,
-                                                           x.add(y).add(z),
-                                                           x.multiply(y).multiply(z));
+                    x.add(y).add(z),
+                    x.multiply(y).multiply(z));
 
             for (DerivativeStructure ds : list) {
                 // the special case a = 0 is included here
-                for (double a : new double[] { 0.0, 0.1, 1.0, 2.0, 5.0 }) {
+                for (double a : new double[]{0.0, 0.1, 1.0, 2.0, 5.0}) {
                     DerivativeStructure reference = (a == 0) ?
-                                                    x.getField().getZero() :
-                                                    FastMath.pow(new DSFactory(3, maxOrder).constant(a), ds);
+                            x.getField().getZero() :
+                            FastMath.pow(new DSFactory(3, maxOrder).constant(a), ds);
                     DerivativeStructure result = DerivativeStructure.pow(a, ds);
                     checkEquals(reference, result, 1.0e-15);
                 }
@@ -401,11 +422,11 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
                         for (int k = 0; k <= maxOrder; ++k) {
                             if (i + j + k <= maxOrder) {
                                 assertEquals((i == 0 ? x.getValue() : (i == 1 ? 1.0 : 0.0)) *
-                                                    (j == 0 ? y.getValue() : (j == 1 ? 1.0 : 0.0)) *
-                                                    (k == 0 ? z.getValue() : (k == 1 ? 1.0 : 0.0)) *
-                                                    s,
-                                                    scaled.getPartialDerivative(i, j, k),
-                                                    1.0e-15);
+                                                (j == 0 ? y.getValue() : (j == 1 ? 1.0 : 0.0)) *
+                                                (k == 0 ? z.getValue() : (k == 1 ? 1.0 : 0.0)) *
+                                                s,
+                                        scaled.getPartialDerivative(i, j, k),
+                                        1.0e-15);
                             }
                         }
                     }
@@ -443,47 +464,47 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
             DerivativeStructure dsX = factory.variable(0, x);
             for (double y = 0; y < 2; y += 0.2) {
                 DerivativeStructure dsY = factory.variable(1, y);
-                for (double z = 0; z >- 2; z -= 0.2) {
+                for (double z = 0; z > -2; z -= 0.2) {
                     DerivativeStructure dsZ = factory.variable(2, z);
 
                     // f(x, y, z) = x + 5 x y - 2 z + (8 z x - y)^3
                     DerivativeStructure ds =
-                                    dsX.linearCombination(1, dsX,
-                                                          5, dsX.multiply(dsY),
-                                                         -2, dsZ,
-                                                          1, dsX.linearCombination(8, dsZ.multiply(dsX),
-                                                                                  -1, dsY).pow(3));
+                            dsX.linearCombination(1, dsX,
+                                    5, dsX.multiply(dsY),
+                                    -2, dsZ,
+                                    1, dsX.linearCombination(8, dsZ.multiply(dsX),
+                                            -1, dsY).pow(3));
                     DerivativeStructure dsOther =
-                                    dsX.linearCombination(1, dsX,
-                                                          5, dsX.multiply(dsY),
-                                                         -2, dsZ).add(dsX.linearCombination(8, dsZ.multiply(dsX),
-                                                                                           -1, dsY).pow(3));
+                            dsX.linearCombination(1, dsX,
+                                    5, dsX.multiply(dsY),
+                                    -2, dsZ).add(dsX.linearCombination(8, dsZ.multiply(dsX),
+                                    -1, dsY).pow(3));
                     double f = x + 5 * x * y - 2 * z + FastMath.pow(8 * z * x - y, 3);
                     assertEquals(f, ds.getValue(),
-                                        FastMath.abs(epsilon * f));
+                            FastMath.abs(epsilon * f));
                     assertEquals(f, dsOther.getValue(),
-                                        FastMath.abs(epsilon * f));
+                            FastMath.abs(epsilon * f));
 
                     // df/dx = 1 + 5 y + 24 (8 z x - y)^2 z
                     double dfdx = 1 + 5 * y + 24 * z * FastMath.pow(8 * z * x - y, 2);
                     assertEquals(dfdx, ds.getPartialDerivative(1, 0, 0),
-                                        FastMath.abs(epsilon * dfdx));
+                            FastMath.abs(epsilon * dfdx));
                     assertEquals(dfdx, dsOther.getPartialDerivative(1, 0, 0),
-                                        FastMath.abs(epsilon * dfdx));
+                            FastMath.abs(epsilon * dfdx));
 
                     // df/dxdy = 5 + 48 z*(y - 8 z x)
                     double dfdxdy = 5 + 48 * z * (y - 8 * z * x);
                     assertEquals(dfdxdy, ds.getPartialDerivative(1, 1, 0),
-                                        FastMath.abs(epsilon * dfdxdy));
+                            FastMath.abs(epsilon * dfdxdy));
                     assertEquals(dfdxdy, dsOther.getPartialDerivative(1, 1, 0),
-                                        FastMath.abs(epsilon * dfdxdy));
+                            FastMath.abs(epsilon * dfdxdy));
 
                     // df/dxdydz = 48 (y - 16 z x)
                     double dfdxdydz = 48 * (y - 16 * z * x);
                     assertEquals(dfdxdydz, ds.getPartialDerivative(1, 1, 1),
-                                        FastMath.abs(epsilon * dfdxdydz));
+                            FastMath.abs(epsilon * dfdxdydz));
                     assertEquals(dfdxdydz, dsOther.getPartialDerivative(1, 1, 1),
-                                        FastMath.abs(epsilon * dfdxdydz));
+                            FastMath.abs(epsilon * dfdxdydz));
 
                 }
 
@@ -538,7 +559,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
                         if (f.getOrder() > 0) {
                             double dfdx = FastMath.cos(x / a) / a;
                             assertEquals(dfdx, f.getPartialDerivative(1, 0, 0), FastMath.abs(epsilon * dfdx));
-                            double dfdy =  x * FastMath.sin(y) * dfdx / a;
+                            double dfdy = x * FastMath.sin(y) * dfdx / a;
                             assertEquals(dfdy, f.getPartialDerivative(0, 1, 0), FastMath.abs(epsilon * dfdy));
                             double cz = FastMath.cos(z);
                             double cz2 = cz * cz;
@@ -548,13 +569,13 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
                                 double df2dx2 = -(f0 / (a * a));
                                 assertEquals(df2dx2, f.getPartialDerivative(2, 0, 0), FastMath.abs(epsilon * df2dx2));
                                 double df2dy2 = x * FastMath.cos(y) * dfdx / a -
-                                                x * x * FastMath.sin(y) * FastMath.sin(y) * f0 / (a * a * a * a) +
-                                                2 * FastMath.sin(y) * dfdy / a;
+                                        x * x * FastMath.sin(y) * FastMath.sin(y) * f0 / (a * a * a * a) +
+                                        2 * FastMath.sin(y) * dfdy / a;
                                 assertEquals(df2dy2, f.getPartialDerivative(0, 2, 0), FastMath.abs(epsilon * df2dy2));
                                 double c4 = cz2 * cz2;
-                                double df2dz2 = x * (2 * a * (1 - a * cz * FastMath.sin(z)) * dfdx - x * f0 / a ) / (a * a * a * c4);
+                                double df2dz2 = x * (2 * a * (1 - a * cz * FastMath.sin(z)) * dfdx - x * f0 / a) / (a * a * a * c4);
                                 assertEquals(df2dz2, f.getPartialDerivative(0, 0, 2), FastMath.abs(epsilon * df2dz2));
-                                double df2dxdy = dfdy / x  - x * FastMath.sin(y) * f0 / (a * a * a);
+                                double df2dxdy = dfdy / x - x * FastMath.sin(y) * f0 / (a * a * a);
                                 assertEquals(df2dxdy, f.getPartialDerivative(1, 1, 0), FastMath.abs(epsilon * df2dxdy));
                             }
                         }
@@ -566,7 +587,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testSqrtDefinition() {
-        double[] epsilon = new double[] { 5.0e-16, 5.0e-16, 2.7e-15, 5.7e-14, 2.0e-12 };
+        double[] epsilon = new double[]{5.0e-16, 5.0e-16, 2.7e-15, 5.7e-14, 2.0e-12};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -587,7 +608,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
             for (int maxOrder = 0; maxOrder < 12; ++maxOrder) {
                 DSFactory factory = new DSFactory(1, maxOrder);
                 DerivativeStructure dsZero = factory.variable(0, 0.0);
-                DerivativeStructure rootN  = dsZero.rootN(n);
+                DerivativeStructure rootN = dsZero.rootN(n);
                 assertEquals(0.0, rootN.getValue(), 1.0e-20);
                 if (maxOrder > 0) {
                     assertTrue(Double.isInfinite(rootN.getPartialDerivative(1)));
@@ -619,7 +640,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
                 // the following shows that the limitation explained above is NOT a bug...
                 // if we set up the higher order derivatives for g appropriately, we do
                 // compute the higher order derivatives of the composition correctly
-                double[] gDerivatives = new double[ 1 + maxOrder];
+                double[] gDerivatives = new double[1 + maxOrder];
                 gDerivatives[0] = 0.0;
                 for (int k = 1; k <= maxOrder; ++k) {
                     gDerivatives[k] = FastMath.pow(-1.0, k + 1);
@@ -647,7 +668,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testSqrtPow2() {
-        double[] epsilon = new double[] { 1.0e-16, 3.0e-16, 2.0e-15, 6.0e-14, 6.0e-12 };
+        double[] epsilon = new double[]{1.0e-16, 3.0e-16, 2.0e-15, 6.0e-14, 6.0e-12};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -663,7 +684,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testCbrtDefinition() {
-        double[] epsilon = new double[] { 4.0e-16, 9.0e-16, 6.0e-15, 2.0e-13, 4.0e-12 };
+        double[] epsilon = new double[]{4.0e-16, 9.0e-16, 6.0e-15, 2.0e-13, 4.0e-12};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -680,7 +701,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testCbrtPow3() {
-        double[] epsilon = new double[] { 1.0e-16, 5.0e-16, 8.0e-15, 3.0e-13, 4.0e-11 };
+        double[] epsilon = new double[]{1.0e-16, 5.0e-16, 8.0e-15, 3.0e-13, 4.0e-11};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -696,7 +717,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testPowReciprocalPow() {
-        double[] epsilon = new double[] { 2.0e-15, 2.0e-14, 3.0e-13, 8.0e-12, 3.0e-10 };
+        double[] epsilon = new double[]{2.0e-15, 2.0e-14, 3.0e-13, 8.0e-12, 3.0e-10};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(2, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.01) {
@@ -752,7 +773,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         assertEquals(dsX.getValue() / hypot.getValue(), hypot.getPartialDerivative(1, 0), 1.0e-10);
         assertEquals(dsY.getValue() / hypot.getValue(), hypot.getPartialDerivative(0, 1), 1.0e-10);
 
-        DerivativeStructure sqrt  = dsX.multiply(dsX).add(dsY.multiply(dsY)).sqrt();
+        DerivativeStructure sqrt = dsX.multiply(dsX).add(dsY.multiply(dsY)).sqrt();
         assertTrue(Double.isInfinite(sqrt.getValue()));
 
     }
@@ -765,24 +786,24 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         DerivativeStructure dsLarge = factory.variable(1, -4.0e25);
 
         assertEquals(dsLarge.abs().getValue(),
-                            DerivativeStructure.hypot(dsSmall, dsLarge).getValue(),
-                            1.0e-10);
+                DerivativeStructure.hypot(dsSmall, dsLarge).getValue(),
+                1.0e-10);
         assertEquals(0,
-                            DerivativeStructure.hypot(dsSmall, dsLarge).getPartialDerivative(1, 0),
-                            1.0e-10);
+                DerivativeStructure.hypot(dsSmall, dsLarge).getPartialDerivative(1, 0),
+                1.0e-10);
         assertEquals(-1,
-                            DerivativeStructure.hypot(dsSmall, dsLarge).getPartialDerivative(0, 1),
-                            1.0e-10);
+                DerivativeStructure.hypot(dsSmall, dsLarge).getPartialDerivative(0, 1),
+                1.0e-10);
 
         assertEquals(dsLarge.abs().getValue(),
-                            DerivativeStructure.hypot(dsLarge, dsSmall).getValue(),
-                            1.0e-10);
+                DerivativeStructure.hypot(dsLarge, dsSmall).getValue(),
+                1.0e-10);
         assertEquals(0,
-                            DerivativeStructure.hypot(dsLarge, dsSmall).getPartialDerivative(1, 0),
-                            1.0e-10);
+                DerivativeStructure.hypot(dsLarge, dsSmall).getPartialDerivative(1, 0),
+                1.0e-10);
         assertEquals(-1,
-                            DerivativeStructure.hypot(dsLarge, dsSmall).getPartialDerivative(0, 1),
-                            1.0e-10);
+                DerivativeStructure.hypot(dsLarge, dsSmall).getPartialDerivative(0, 1),
+                1.0e-10);
 
     }
 
@@ -790,13 +811,13 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
     void testHypotSpecial() {
         DSFactory factory = new DSFactory(2, 5);
         assertTrue(Double.isNaN(DerivativeStructure.hypot(factory.variable(0, Double.NaN),
-                                                                 factory.variable(0, +3.0e250)).getValue()));
+                factory.variable(0, +3.0e250)).getValue()));
         assertTrue(Double.isNaN(DerivativeStructure.hypot(factory.variable(0, +3.0e250),
-                                                                 factory.variable(0, Double.NaN)).getValue()));
+                factory.variable(0, Double.NaN)).getValue()));
         assertTrue(Double.isInfinite(DerivativeStructure.hypot(factory.variable(0, Double.POSITIVE_INFINITY),
-                                                                      factory.variable(0, +3.0e250)).getValue()));
+                factory.variable(0, +3.0e250)).getValue()));
         assertTrue(Double.isInfinite(DerivativeStructure.hypot(factory.variable(0, +3.0e250),
-                                                                      factory.variable(0, Double.POSITIVE_INFINITY)).getValue()));
+                factory.variable(0, Double.POSITIVE_INFINITY)).getValue()));
     }
 
     @Test
@@ -849,7 +870,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
     @Override
     @Test
     public void testExp() {
-        double[] epsilon = new double[] { 1.0e-16, 1.0e-16, 1.0e-16, 1.0e-16, 1.0e-16 };
+        double[] epsilon = new double[]{1.0e-16, 1.0e-16, 1.0e-16, 1.0e-16, 1.0e-16};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -882,7 +903,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
     @Override
     @Test
     public void testLog() {
-        double[] epsilon = new double[] { 1.0e-16, 1.0e-16, 3.0e-14, 7.0e-13, 3.0e-11 };
+        double[] epsilon = new double[]{1.0e-16, 1.0e-16, 3.0e-14, 7.0e-13, 3.0e-11};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -915,7 +936,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testLog10Definition() {
-        double[] epsilon = new double[] { 3.0e-16, 9.0e-16, 8.0e-15, 3.0e-13, 8.0e-12 };
+        double[] epsilon = new double[]{3.0e-16, 9.0e-16, 8.0e-15, 3.0e-13, 8.0e-12};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -932,7 +953,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testLogExp() {
-        double[] epsilon = new double[] { 2.0e-16, 2.0e-16, 3.0e-16, 2.0e-15, 6.0e-15 };
+        double[] epsilon = new double[]{2.0e-16, 2.0e-16, 3.0e-16, 2.0e-15, 6.0e-15};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -948,7 +969,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testLog1pExpm1() {
-        double[] epsilon = new double[] { 6.0e-17, 3.0e-16, 5.0e-16, 9.0e-16, 6.0e-15 };
+        double[] epsilon = new double[]{6.0e-17, 3.0e-16, 5.0e-16, 9.0e-16, 6.0e-15};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -964,7 +985,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testLog10Power() {
-        double[] epsilon = new double[] { 3.0e-16, 3.0e-16, 9.0e-16, 6.0e-15, 6.0e-14 };
+        double[] epsilon = new double[]{3.0e-16, 3.0e-16, 9.0e-16, 6.0e-15, 6.0e-14};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -991,22 +1012,22 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
                 double c = FastMath.cos(x);
                 for (int n = 0; n <= maxOrder; ++n) {
                     switch (n % 4) {
-                    case 0 :
-                        assertEquals( s, sin.getPartialDerivative(n), epsilon);
-                        assertEquals( c, cos.getPartialDerivative(n), epsilon);
-                        break;
-                    case 1 :
-                        assertEquals( c, sin.getPartialDerivative(n), epsilon);
-                        assertEquals(-s, cos.getPartialDerivative(n), epsilon);
-                        break;
-                    case 2 :
-                        assertEquals(-s, sin.getPartialDerivative(n), epsilon);
-                        assertEquals(-c, cos.getPartialDerivative(n), epsilon);
-                        break;
-                    default :
-                        assertEquals(-c, sin.getPartialDerivative(n), epsilon);
-                        assertEquals( s, cos.getPartialDerivative(n), epsilon);
-                        break;
+                        case 0:
+                            assertEquals(s, sin.getPartialDerivative(n), epsilon);
+                            assertEquals(c, cos.getPartialDerivative(n), epsilon);
+                            break;
+                        case 1:
+                            assertEquals(c, sin.getPartialDerivative(n), epsilon);
+                            assertEquals(-s, cos.getPartialDerivative(n), epsilon);
+                            break;
+                        case 2:
+                            assertEquals(-s, sin.getPartialDerivative(n), epsilon);
+                            assertEquals(-c, cos.getPartialDerivative(n), epsilon);
+                            break;
+                        default:
+                            assertEquals(-c, sin.getPartialDerivative(n), epsilon);
+                            assertEquals(s, cos.getPartialDerivative(n), epsilon);
+                            break;
                     }
                 }
             }
@@ -1025,22 +1046,22 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
                 double c = FastMath.cos(x);
                 for (int n = 0; n <= maxOrder; ++n) {
                     switch (n % 4) {
-                    case 0 :
-                        assertEquals( s, sinCos.sin().getPartialDerivative(n), epsilon);
-                        assertEquals( c, sinCos.cos().getPartialDerivative(n), epsilon);
-                        break;
-                    case 1 :
-                        assertEquals( c, sinCos.sin().getPartialDerivative(n), epsilon);
-                        assertEquals(-s, sinCos.cos().getPartialDerivative(n), epsilon);
-                        break;
-                    case 2 :
-                        assertEquals(-s, sinCos.sin().getPartialDerivative(n), epsilon);
-                        assertEquals(-c, sinCos.cos().getPartialDerivative(n), epsilon);
-                        break;
-                    default :
-                        assertEquals(-c, sinCos.sin().getPartialDerivative(n), epsilon);
-                        assertEquals( s, sinCos.cos().getPartialDerivative(n), epsilon);
-                        break;
+                        case 0:
+                            assertEquals(s, sinCos.sin().getPartialDerivative(n), epsilon);
+                            assertEquals(c, sinCos.cos().getPartialDerivative(n), epsilon);
+                            break;
+                        case 1:
+                            assertEquals(c, sinCos.sin().getPartialDerivative(n), epsilon);
+                            assertEquals(-s, sinCos.cos().getPartialDerivative(n), epsilon);
+                            break;
+                        case 2:
+                            assertEquals(-s, sinCos.sin().getPartialDerivative(n), epsilon);
+                            assertEquals(-c, sinCos.cos().getPartialDerivative(n), epsilon);
+                            break;
+                        default:
+                            assertEquals(-c, sinCos.sin().getPartialDerivative(n), epsilon);
+                            assertEquals(s, sinCos.cos().getPartialDerivative(n), epsilon);
+                            break;
                     }
                 }
             }
@@ -1049,7 +1070,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testSinAsin() {
-        double[] epsilon = new double[] { 3.0e-16, 5.0e-16, 3.0e-15, 3.0e-14, 4.0e-13 };
+        double[] epsilon = new double[]{3.0e-16, 5.0e-16, 3.0e-15, 3.0e-14, 4.0e-13};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1065,7 +1086,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testCosAcos() {
-        double[] epsilon = new double[] { 6.0e-16, 6.0e-15, 2.0e-13, 4.0e-12, 2.0e-10 };
+        double[] epsilon = new double[]{6.0e-16, 6.0e-15, 2.0e-13, 4.0e-12, 2.0e-10};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1081,7 +1102,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testTanAtan() {
-        double[] epsilon = new double[] { 2.0e-16, 2.0e-16, 2.0e-15, 4.0e-14, 2.0e-12 };
+        double[] epsilon = new double[]{2.0e-16, 2.0e-16, 2.0e-15, 4.0e-14, 2.0e-12};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1097,7 +1118,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testTangentDefinition() {
-        double[] epsilon = new double[] { 5.0e-16, 2.7e-15, 3.0e-14, 5.0e-13, 2.0e-11 };
+        double[] epsilon = new double[]{5.0e-16, 2.7e-15, 3.0e-14, 5.0e-13, 2.0e-11};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1115,7 +1136,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
     @Override
     @Test
     public void testAtan2() {
-        double[] epsilon = new double[] { 5.0e-16, 3.0e-15, 2.9e-14, 1.0e-12, 8.0e-11 };
+        double[] epsilon = new double[]{5.0e-16, 3.0e-15, 2.9e-14, 1.0e-12, 8.0e-11};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(2, maxOrder);
             for (double x = -1.7; x < 2; x += 0.2) {
@@ -1146,24 +1167,24 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         DSFactory factory = new DSFactory(2, 2);
         DerivativeStructure pp =
                 DerivativeStructure.atan2(factory.variable(1, +0.0),
-                                          factory.variable(1, +0.0));
+                        factory.variable(1, +0.0));
         assertEquals(0, pp.getValue(), 1.0e-15);
         assertEquals(+1, FastMath.copySign(1, pp.getValue()), 1.0e-15);
 
         DerivativeStructure pn =
                 DerivativeStructure.atan2(factory.variable(1, +0.0),
-                                          factory.variable(1, -0.0));
+                        factory.variable(1, -0.0));
         assertEquals(FastMath.PI, pn.getValue(), 1.0e-15);
 
         DerivativeStructure np =
                 DerivativeStructure.atan2(factory.variable(1, -0.0),
-                                          factory.variable(1, +0.0));
+                        factory.variable(1, +0.0));
         assertEquals(0, np.getValue(), 1.0e-15);
         assertEquals(-1, FastMath.copySign(1, np.getValue()), 1.0e-15);
 
         DerivativeStructure nn =
                 DerivativeStructure.atan2(factory.variable(1, -0.0),
-                                          factory.variable(1, -0.0));
+                        factory.variable(1, -0.0));
         assertEquals(-FastMath.PI, nn.getValue(), 1.0e-15);
 
     }
@@ -1193,7 +1214,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testSinhDefinition() {
-        double[] epsilon = new double[] { 3.0e-16, 3.0e-16, 5.0e-16, 2.0e-15, 6.0e-15 };
+        double[] epsilon = new double[]{3.0e-16, 3.0e-16, 5.0e-16, 2.0e-15, 6.0e-15};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1210,7 +1231,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testCoshDefinition() {
-        double[] epsilon = new double[] { 3.0e-16, 3.0e-16, 5.0e-16, 2.0e-15, 6.0e-15 };
+        double[] epsilon = new double[]{3.0e-16, 3.0e-16, 5.0e-16, 2.0e-15, 6.0e-15};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1227,7 +1248,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testTanhDefinition() {
-        double[] epsilon = new double[] { 3.0e-16, 5.0e-16, 7.0e-16, 3.0e-15, 2.0e-14 };
+        double[] epsilon = new double[]{3.0e-16, 5.0e-16, 7.0e-16, 3.0e-15, 2.0e-14};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1244,7 +1265,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testSinhAsinh() {
-        double[] epsilon = new double[] { 3.0e-16, 3.0e-16, 4.0e-16, 7.0e-16, 3.0e-15, 8.0e-15 };
+        double[] epsilon = new double[]{3.0e-16, 3.0e-16, 4.0e-16, 7.0e-16, 3.0e-15, 8.0e-15};
         for (int maxOrder = 0; maxOrder < 6; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1260,7 +1281,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testCoshAcosh() {
-        double[] epsilon = new double[] { 2.0e-15, 1.0e-14, 2.0e-13, 6.0e-12, 3.0e-10, 2.0e-8 };
+        double[] epsilon = new double[]{2.0e-15, 1.0e-14, 2.0e-13, 6.0e-12, 3.0e-10, 2.0e-8};
         for (int maxOrder = 0; maxOrder < 6; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1276,7 +1297,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testTanhAtanh() {
-        double[] epsilon = new double[] { 3.0e-16, 2.0e-16, 7.0e-16, 4.0e-15, 3.0e-14, 4.0e-13 };
+        double[] epsilon = new double[]{3.0e-16, 2.0e-16, 7.0e-16, 4.0e-15, 3.0e-14, 4.0e-13};
         for (int maxOrder = 0; maxOrder < 6; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1344,13 +1365,13 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testTaylorAtan2() {
-        double[] expected = new double[] { 0.214, 0.0241, 0.00422, 6.48e-4, 8.04e-5 };
-        double x0 =  0.1;
+        double[] expected = new double[]{0.214, 0.0241, 0.00422, 6.48e-4, 8.04e-5};
+        double x0 = 0.1;
         double y0 = -0.3;
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             DSFactory factory = new DSFactory(2, maxOrder);
-            DerivativeStructure dsX   = factory.variable(0, x0);
-            DerivativeStructure dsY   = factory.variable(1, y0);
+            DerivativeStructure dsX = factory.variable(0, x0);
+            DerivativeStructure dsY = factory.variable(1, y0);
             DerivativeStructure atan2 = DerivativeStructure.atan2(dsY, dsX);
             double maxError = 0;
             for (double dx = -0.05; dx < 0.05; dx += 0.001) {
@@ -1392,21 +1413,21 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         DSFactory factory = new DSFactory(1, 1);
         DerivativeStructure minusOne = factory.variable(0, -1.0);
         assertEquals(-1.0, FastMath.sign(minusOne).getPartialDerivative(0), 1.0e-15);
-        assertEquals( 0.0, FastMath.sign(minusOne).getPartialDerivative(1), 1.0e-15);
+        assertEquals(0.0, FastMath.sign(minusOne).getPartialDerivative(1), 1.0e-15);
 
         DerivativeStructure plusOne = factory.variable(0, +1.0);
         assertEquals(+1.0, FastMath.sign(plusOne).getPartialDerivative(0), 1.0e-15);
-        assertEquals( 0.0, FastMath.sign(plusOne).getPartialDerivative(1), 1.0e-15);
+        assertEquals(0.0, FastMath.sign(plusOne).getPartialDerivative(1), 1.0e-15);
 
         DerivativeStructure minusZero = factory.variable(0, -0.0);
         assertEquals(-0.0, FastMath.sign(minusZero).getPartialDerivative(0), 1.0e-15);
         assertTrue(Double.doubleToLongBits(FastMath.sign(minusZero).getValue()) < 0);
-        assertEquals( 0.0, FastMath.sign(minusZero).getPartialDerivative(1), 1.0e-15);
+        assertEquals(0.0, FastMath.sign(minusZero).getPartialDerivative(1), 1.0e-15);
 
         DerivativeStructure plusZero = factory.variable(0, +0.0);
         assertEquals(+0.0, FastMath.sign(plusZero).getPartialDerivative(0), 1.0e-15);
         assertEquals(0, Double.doubleToLongBits(FastMath.sign(plusZero).getValue()));
-        assertEquals( 0.0, FastMath.sign(plusZero).getPartialDerivative(1), 1.0e-15);
+        assertEquals(0.0, FastMath.sign(plusZero).getPartialDerivative(1), 1.0e-15);
 
     }
 
@@ -1518,9 +1539,9 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     @Test
     void testCompose() {
-        double[] epsilon = new double[] { 1.0e-20, 5.0e-14, 2.0e-13, 3.0e-13, 2.0e-13, 1.0e-20 };
+        double[] epsilon = new double[]{1.0e-20, 5.0e-14, 2.0e-13, 3.0e-13, 2.0e-13, 1.0e-20};
         PolynomialFunction poly =
-                new PolynomialFunction(new double[] { 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 });
+                new PolynomialFunction(new double[]{1.0, 2.0, 3.0, 4.0, 5.0, 6.0});
         for (int maxOrder = 0; maxOrder < 6; ++maxOrder) {
             DSFactory factory = new DSFactory(1, maxOrder);
             PolynomialFunction[] p = new PolynomialFunction[maxOrder + 1];
@@ -1558,7 +1579,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
             for (int i = 0; i < size; i++) {
                 data[i] = random.nextDouble();
             }
-            final DerivativeStructure f       = factory.build(data);
+            final DerivativeStructure f = factory.build(data);
             final DerivativeStructure i2fIxIy = f.integrate(0, 1).integrate(1, 1);
             final DerivativeStructure i2fIyIx = f.integrate(1, 1).integrate(0, 1);
             checkEquals(i2fIxIy, i2fIyIx, 0.);
@@ -1646,7 +1667,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
             final DerivativeStructure df2 = f.differentiate(indexVar, 1);
             checkEquals(df, df2, 0.);
             // check special case when non-positive differentiation order actually returns integration
-            final DerivativeStructure fi  = f.differentiate(indexVar, -1);
+            final DerivativeStructure fi = f.differentiate(indexVar, -1);
             final DerivativeStructure fi2 = f.integrate(indexVar, 1);
             checkEquals(fi, fi2, 0.);
         }
@@ -1736,7 +1757,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         } catch (Exception e) {
             fail("wrong exceptionc caught " + e.getClass().getName());
         }
-        double[] derivatives = new double[] { cos, -sin, -cos, sin, cos };
+        double[] derivatives = new double[]{cos, -sin, -cos, sin, cos};
         DerivativeStructure y = factory.build(derivatives);
         checkEquals(yRef, y, 1.0e-15);
         UnitTestUtils.customAssertEquals(derivatives, y.getAllDerivatives(), 1.0e-15);
@@ -1745,8 +1766,8 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
     @Test
     void testOneOrderConstructor() {
         DSFactory factory = new DSFactory(3, 1);
-        double x =  1.2;
-        double y =  2.4;
+        double x = 1.2;
+        double y = 2.4;
         double z = 12.5;
         DerivativeStructure xRef = factory.variable(0, x);
         DerivativeStructure yRef = factory.variable(1, y);
@@ -1759,7 +1780,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         } catch (Exception e) {
             fail("wrong exceptionc caught " + e.getClass().getName());
         }
-        double[] derivatives = new double[] { x + y - z, 1.0, 1.0, -1.0 };
+        double[] derivatives = new double[]{x + y - z, 1.0, 1.0, -1.0};
         DerivativeStructure t = factory.build(derivatives);
         checkEquals(xRef.add(yRef.subtract(zRef)), t, 1.0e-15);
         UnitTestUtils.customAssertEquals(derivatives, xRef.add(yRef.subtract(zRef)).getAllDerivatives(), 1.0e-15);
@@ -1768,15 +1789,15 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
     @Test
     void testLinearCombination1DSDS() {
         DSFactory factory = new DSFactory(6, 1);
-        final DerivativeStructure[] a = new DerivativeStructure[] {
-            factory.variable(0, -1321008684645961.0 / 268435456.0),
-            factory.variable(1, -5774608829631843.0 / 268435456.0),
-            factory.variable(2, -7645843051051357.0 / 8589934592.0)
+        final DerivativeStructure[] a = new DerivativeStructure[]{
+                factory.variable(0, -1321008684645961.0 / 268435456.0),
+                factory.variable(1, -5774608829631843.0 / 268435456.0),
+                factory.variable(2, -7645843051051357.0 / 8589934592.0)
         };
-        final DerivativeStructure[] b = new DerivativeStructure[] {
-            factory.variable(3, -5712344449280879.0 / 2097152.0),
-            factory.variable(4, -4550117129121957.0 / 2097152.0),
-            factory.variable(5, 8846951984510141.0 / 131072.0)
+        final DerivativeStructure[] b = new DerivativeStructure[]{
+                factory.variable(3, -5712344449280879.0 / 2097152.0),
+                factory.variable(4, -4550117129121957.0 / 2097152.0),
+                factory.variable(5, 8846951984510141.0 / 131072.0)
         };
 
         final DerivativeStructure abSumInline = a[0].linearCombination(a[0], b[0], a[1], b[1], a[2], b[2]);
@@ -1796,20 +1817,20 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
     @Test
     void testLinearCombination1DoubleDS() {
         DSFactory factory = new DSFactory(3, 1);
-        final double[] a = new double[] {
-            -1321008684645961.0 / 268435456.0,
-            -5774608829631843.0 / 268435456.0,
-            -7645843051051357.0 / 8589934592.0
+        final double[] a = new double[]{
+                -1321008684645961.0 / 268435456.0,
+                -5774608829631843.0 / 268435456.0,
+                -7645843051051357.0 / 8589934592.0
         };
-        final DerivativeStructure[] b = new DerivativeStructure[] {
-            factory.variable(0, -5712344449280879.0 / 2097152.0),
-            factory.variable(1, -4550117129121957.0 / 2097152.0),
-            factory.variable(2, 8846951984510141.0 / 131072.0)
+        final DerivativeStructure[] b = new DerivativeStructure[]{
+                factory.variable(0, -5712344449280879.0 / 2097152.0),
+                factory.variable(1, -4550117129121957.0 / 2097152.0),
+                factory.variable(2, 8846951984510141.0 / 131072.0)
         };
 
         final DerivativeStructure abSumInline = b[0].linearCombination(a[0], b[0],
-                                                                       a[1], b[1],
-                                                                       a[2], b[2]);
+                a[1], b[1],
+                a[2], b[2]);
         final DerivativeStructure abSumArray = b[0].linearCombination(a, b);
 
         assertEquals(abSumInline.getValue(), abSumArray.getValue(), 0);
@@ -1837,15 +1858,15 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
             DerivativeStructure lin = u[0].linearCombination(u[0], v[0], u[1], v[1]);
             double ref = u[0].getValue() * v[0].getValue() +
-                         u[1].getValue() * v[1].getValue();
+                    u[1].getValue() * v[1].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(v[0].getValue(), lin.getPartialDerivative(1, 0, 0, 0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(v[1].getValue(), lin.getPartialDerivative(0, 1, 0, 0), 1.0e-15 * FastMath.abs(v[1].getValue()));
 
             lin = u[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2]);
             ref = u[0].getValue() * v[0].getValue() +
-                  u[1].getValue() * v[1].getValue() +
-                  u[2].getValue() * v[2].getValue();
+                    u[1].getValue() * v[1].getValue() +
+                    u[2].getValue() * v[2].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(v[0].getValue(), lin.getPartialDerivative(1, 0, 0, 0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(v[1].getValue(), lin.getPartialDerivative(0, 1, 0, 0), 1.0e-15 * FastMath.abs(v[1].getValue()));
@@ -1853,9 +1874,9 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
             lin = u[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2], u[3], v[3]);
             ref = u[0].getValue() * v[0].getValue() +
-                  u[1].getValue() * v[1].getValue() +
-                  u[2].getValue() * v[2].getValue() +
-                  u[3].getValue() * v[3].getValue();
+                    u[1].getValue() * v[1].getValue() +
+                    u[2].getValue() * v[2].getValue() +
+                    u[3].getValue() * v[3].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(v[0].getValue(), lin.getPartialDerivative(1, 0, 0, 0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(v[1].getValue(), lin.getPartialDerivative(0, 1, 0, 0), 1.0e-15 * FastMath.abs(v[1].getValue()));
@@ -1882,15 +1903,15 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
             DerivativeStructure lin = v[0].linearCombination(u[0], v[0], u[1], v[1]);
             double ref = u[0] * v[0].getValue() +
-                         u[1] * v[1].getValue();
+                    u[1] * v[1].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0], lin.getPartialDerivative(1, 0, 0, 0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(u[1], lin.getPartialDerivative(0, 1, 0, 0), 1.0e-15 * FastMath.abs(v[1].getValue()));
 
             lin = v[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2]);
             ref = u[0] * v[0].getValue() +
-                  u[1] * v[1].getValue() +
-                  u[2] * v[2].getValue();
+                    u[1] * v[1].getValue() +
+                    u[2] * v[2].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0], lin.getPartialDerivative(1, 0, 0, 0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(u[1], lin.getPartialDerivative(0, 1, 0, 0), 1.0e-15 * FastMath.abs(v[1].getValue()));
@@ -1898,9 +1919,9 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
             lin = v[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2], u[3], v[3]);
             ref = u[0] * v[0].getValue() +
-                  u[1] * v[1].getValue() +
-                  u[2] * v[2].getValue() +
-                  u[3] * v[3].getValue();
+                    u[1] * v[1].getValue() +
+                    u[2] * v[2].getValue() +
+                    u[3] * v[3].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0], lin.getPartialDerivative(1, 0, 0, 0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(u[1], lin.getPartialDerivative(0, 1, 0, 0), 1.0e-15 * FastMath.abs(v[1].getValue()));
@@ -1944,14 +1965,14 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         List<int[]> pairs = new ArrayList<>();
         for (int parameters = 1; parameters < 5; ++parameters) {
             for (int order = 0; order < 3; ++order) {
-                pairs.add(new int[] { parameters, order });
+                pairs.add(new int[]{parameters, order});
             }
         }
         Map<Field<?>, Integer> map = new HashMap<>();
         for (int i = 0; i < 1000; ++i) {
             // create a brand new factory for each derivative
             int parameters = pairs.get(i % pairs.size())[0];
-            int order      = pairs.get(i % pairs.size())[1];
+            int order = pairs.get(i % pairs.size())[1];
             map.put(new DSFactory(parameters, order).constant(17.0).getField(), 0);
         }
 
@@ -1995,38 +2016,38 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
     @Test
     void testRebaseValueMoreIntermediateThanBase() {
         doTestRebaseValue(createBaseVariables(new DSFactory(2, 4), 1.5, -2.0),
-                          q -> new DerivativeStructure[] {
-                              q[0].add(q[1].multiply(3)),
-                              q[0].log(),
-                              q[1].divide(q[0].sin())
-                          },
-                          new DSFactory(3, 4),
-                          p -> p[0].add(p[1].divide(p[2])),
-                          1.0e-15);
+                q -> new DerivativeStructure[]{
+                        q[0].add(q[1].multiply(3)),
+                        q[0].log(),
+                        q[1].divide(q[0].sin())
+                },
+                new DSFactory(3, 4),
+                p -> p[0].add(p[1].divide(p[2])),
+                1.0e-15);
     }
 
     @Test
     void testRebaseValueLessIntermediateThanBase() {
         doTestRebaseValue(createBaseVariables(new DSFactory(3, 4), 1.5, -2.0, 0.5),
-                          q -> new DerivativeStructure[] {
-                              q[0].add(q[1].multiply(3)),
-                              q[0].add(q[1]).subtract(q[2])
-                          },
-                          new DSFactory(2, 4),
-                          p -> p[0].multiply(p[1]),
-                          1.0e-15);
+                q -> new DerivativeStructure[]{
+                        q[0].add(q[1].multiply(3)),
+                        q[0].add(q[1]).subtract(q[2])
+                },
+                new DSFactory(2, 4),
+                p -> p[0].multiply(p[1]),
+                1.0e-15);
     }
 
     @Test
     void testRebaseValueEqualIntermediateAndBase() {
         doTestRebaseValue(createBaseVariables(new DSFactory(2, 4), 1.5, -2.0),
-                          q -> new DerivativeStructure[] {
-                              q[0].add(q[1].multiply(3)),
-                              q[0].add(q[1])
-                          },
-                          new DSFactory(2, 4),
-                          p -> p[0].multiply(p[1]),
-                          1.0e-15);
+                q -> new DerivativeStructure[]{
+                        q[0].add(q[1].multiply(3)),
+                        q[0].add(q[1])
+                },
+                new DSFactory(2, 4),
+                p -> p[0].multiply(p[1]),
+                1.0e-15);
     }
 
     private void doTestRebaseValue(final DerivativeStructure[] q,
@@ -2037,7 +2058,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
         // intermediate variables as functions of base variables
         final DerivativeStructure[] pBase = qToP.value(q);
-        
+
         // reference function
         final DerivativeStructure ref = f.value(pBase);
 
@@ -2050,12 +2071,12 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         // function rebased to base variables
         final DerivativeStructure rebased = fI.rebase(pBase);
 
-        assertEquals(q[0].getFreeParameters(),                   ref.getFreeParameters());
-        assertEquals(q[0].getOrder(),                            ref.getOrder());
+        assertEquals(q[0].getFreeParameters(), ref.getFreeParameters());
+        assertEquals(q[0].getOrder(), ref.getOrder());
         assertEquals(factoryP.getCompiler().getFreeParameters(), fI.getFreeParameters());
-        assertEquals(factoryP.getCompiler().getOrder(),          fI.getOrder());
-        assertEquals(ref.getFreeParameters(),                    rebased.getFreeParameters());
-        assertEquals(ref.getOrder(),                             rebased.getOrder());
+        assertEquals(factoryP.getCompiler().getOrder(), fI.getOrder());
+        assertEquals(ref.getFreeParameters(), rebased.getFreeParameters());
+        assertEquals(ref.getOrder(), rebased.getOrder());
 
         checkEquals(ref, rebased, tol);
 
@@ -2071,7 +2092,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
                 DSCompiler compiler = DSCompiler.getCompiler(i, j);
                 for (int k = 0; k < compiler.getSize(); ++k) {
                     assertEquals(IntStream.of(compiler.getPartialDerivativeOrders(k)).sum(),
-                                        compiler.getPartialDerivativeOrdersSum(k));
+                            compiler.getPartialDerivativeOrdersSum(k));
                 }
             }
         }
@@ -2130,7 +2151,7 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         Assertions.assertFalse(factory.variable(1, 2.5).multiply(1.0e-11).isSmall(factory.variable(1, 1.0), 1.0e-12));
     }
 
-    private void checkF0F1(DerivativeStructure ds, double value, double...derivatives) {
+    private void checkF0F1(DerivativeStructure ds, double value, double... derivatives) {
 
         // check dimension
         assertEquals(derivatives.length, ds.getFreeParameters());
@@ -2148,45 +2169,10 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
 
     }
 
-    public static void checkEquals(DerivativeStructure ds1, DerivativeStructure ds2, double epsilon) {
-
-        // check dimension
-        assertEquals(ds1.getFreeParameters(), ds2.getFreeParameters());
-        assertEquals(ds1.getOrder(), ds2.getOrder());
-
-        int[] derivatives = new int[ds1.getFreeParameters()];
-        int sum = 0;
-        while (true) {
-
-            if (sum <= ds1.getOrder()) {
-                assertEquals(ds1.getPartialDerivative(derivatives),
-                                    ds2.getPartialDerivative(derivatives),
-                                    epsilon);
-            }
-
-            boolean increment = true;
-            sum = 0;
-            for (int i = derivatives.length - 1; i >= 0; --i) {
-                if (increment) {
-                    if (derivatives[i] == ds1.getOrder()) {
-                        derivatives[i] = 0;
-                    } else {
-                        derivatives[i]++;
-                        increment = false;
-                    }
-                }
-                sum += derivatives[i];
-            }
-            if (increment) {
-                return;
-            }
-
-        }
-
-    }
-
-    /** Compose the present derivatives on the right with a compatible so-called Taylor map i.e. an array of other
-     * partial derivatives. The output has the same number of independent variables than the right-hand side. */
+    /**
+     * Compose the present derivatives on the right with a compatible so-called Taylor map i.e. an array of other
+     * partial derivatives. The output has the same number of independent variables than the right-hand side.
+     */
     private DerivativeStructure composeWithTaylorMap(final DerivativeStructure lhs, final DerivativeStructure[] rhs) {
 
         // turn right-hand side of composition into Taylor expansions without constant term
@@ -2233,67 +2219,6 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         return te.buildDsEquivalent();
     }
 
-    /** Class to map partial derivatives to corresponding Taylor expansion. */
-    private static class TaylorExpansion {
-
-        /** Polynomial coefficients of the Taylor expansion in the local canonical basis. */
-        final double[] coefficients;
-
-        final double[] factorials;
-        final DSFactory dsFactory;
-
-       /** Constructor. */
-        TaylorExpansion(final DerivativeStructure ds) {
-            final double[] data = ds.getAllDerivatives();
-            this.dsFactory = ds.getFactory();
-            this.coefficients = new double[data.length];
-
-            // compute relevant factorials (would be more efficient to compute products of factorials to map Taylor
-            // expansions and partial derivatives)
-            this.factorials = new double[ds.getOrder() + 1];
-            Arrays.fill(this.factorials, 1.);
-            for (int i = 2; i < this.factorials.length; i++) {
-                this.factorials[i] = this.factorials[i - 1] * (double) (i);  // avoid limit of 20! in ArithmeticUtils
-            }
-
-            // transform partial derivatives into coefficients of Taylor expansion
-            for (int j = 0; j < data.length; j++) {
-                this.coefficients[j] = data[j];
-                if (this.coefficients[j] != 0.) {
-                    int[] orders = ds.getFactory().getCompiler().getPartialDerivativeOrders(j);
-                    for (int order : orders) {
-                        this.coefficients[j] /= this.factorials[order];
-                    }
-                }
-            }
-        }
-
-        /** Builder for the corresponding {@link DerivativeStructure}. */
-        public DerivativeStructure buildDsEquivalent() throws MathIllegalArgumentException {
-            final DSCompiler dsc = this.dsFactory.getCompiler();
-            final double[] data = new double[this.coefficients.length];
-            for (int j = 0; j < data.length; j++) {
-                data[j] = this.coefficients[j];
-                if (data[j] != 0.) {
-                    int[] orders = dsc.getPartialDerivativeOrders(j);
-                    for (int order : orders) {
-                        data[j] *= this.factorials[order];
-                    }
-                }
-            }
-            return new DerivativeStructure(this.dsFactory, data);
-        }
-
-        TaylorExpansion add(final TaylorExpansion te) {
-            return new TaylorExpansion(this.buildDsEquivalent().add(te.buildDsEquivalent()));
-        }
-
-        TaylorExpansion multiply(final TaylorExpansion te) {
-            return new TaylorExpansion(this.buildDsEquivalent().multiply(te.buildDsEquivalent()));
-        }
-
-    }
-
     private DerivativeStructure[] createBaseVariables(final DSFactory factory, double... q) {
         final DerivativeStructure[] qDS = new DerivativeStructure[q.length];
         for (int i = 0; i < q.length; ++i) {
@@ -2327,6 +2252,75 @@ public class DerivativeStructureTest extends CalculusFieldElementAbstractTest<De
         final double[] result2 = result.clone();
         compiler.reciprocal(operand.getAllDerivatives(), 0, result2, 0);
         assertArrayEquals(result, result2, tolerance);
+    }
+
+    /**
+     * Class to map partial derivatives to corresponding Taylor expansion.
+     */
+    private static class TaylorExpansion {
+
+        /**
+         * Polynomial coefficients of the Taylor expansion in the local canonical basis.
+         */
+        final double[] coefficients;
+
+        final double[] factorials;
+        final DSFactory dsFactory;
+
+        /**
+         * Constructor.
+         */
+        TaylorExpansion(final DerivativeStructure ds) {
+            final double[] data = ds.getAllDerivatives();
+            this.dsFactory = ds.getFactory();
+            this.coefficients = new double[data.length];
+
+            // compute relevant factorials (would be more efficient to compute products of factorials to map Taylor
+            // expansions and partial derivatives)
+            this.factorials = new double[ds.getOrder() + 1];
+            Arrays.fill(this.factorials, 1.);
+            for (int i = 2; i < this.factorials.length; i++) {
+                this.factorials[i] = this.factorials[i - 1] * (double) (i);  // avoid limit of 20! in ArithmeticUtils
+            }
+
+            // transform partial derivatives into coefficients of Taylor expansion
+            for (int j = 0; j < data.length; j++) {
+                this.coefficients[j] = data[j];
+                if (this.coefficients[j] != 0.) {
+                    int[] orders = ds.getFactory().getCompiler().getPartialDerivativeOrders(j);
+                    for (int order : orders) {
+                        this.coefficients[j] /= this.factorials[order];
+                    }
+                }
+            }
+        }
+
+        /**
+         * Builder for the corresponding {@link DerivativeStructure}.
+         */
+        public DerivativeStructure buildDsEquivalent() throws MathIllegalArgumentException {
+            final DSCompiler dsc = this.dsFactory.getCompiler();
+            final double[] data = new double[this.coefficients.length];
+            for (int j = 0; j < data.length; j++) {
+                data[j] = this.coefficients[j];
+                if (data[j] != 0.) {
+                    int[] orders = dsc.getPartialDerivativeOrders(j);
+                    for (int order : orders) {
+                        data[j] *= this.factorials[order];
+                    }
+                }
+            }
+            return new DerivativeStructure(this.dsFactory, data);
+        }
+
+        TaylorExpansion add(final TaylorExpansion te) {
+            return new TaylorExpansion(this.buildDsEquivalent().add(te.buildDsEquivalent()));
+        }
+
+        TaylorExpansion multiply(final TaylorExpansion te) {
+            return new TaylorExpansion(this.buildDsEquivalent().multiply(te.buildDsEquivalent()));
+        }
+
     }
 
 }

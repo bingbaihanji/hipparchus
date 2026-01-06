@@ -54,46 +54,71 @@ import static org.junit.jupiter.api.Assertions.fail;
 public abstract class IntegerDistributionAbstractTest {
 
 //-------------------- Private test instance data -------------------------
-    /** Discrete distribution instance used to perform tests */
+    /**
+     * Discrete distribution instance used to perform tests
+     */
     private IntegerDistribution distribution;
 
-    /** Tolerance used in comparing expected and returned values */
+    /**
+     * Tolerance used in comparing expected and returned values
+     */
     private double tolerance = 1E-12;
 
-    /** Arguments used to test probability density calculations */
+    /**
+     * Arguments used to test probability density calculations
+     */
     private int[] densityTestPoints;
 
-    /** Values used to test probability density calculations */
+    /**
+     * Values used to test probability density calculations
+     */
     private double[] densityTestValues;
 
-    /** Values used to test logarithmic probability density calculations */
+    /**
+     * Values used to test logarithmic probability density calculations
+     */
     private double[] logDensityTestValues;
 
-    /** Arguments used to test cumulative probability density calculations */
+    /**
+     * Arguments used to test cumulative probability density calculations
+     */
     private int[] cumulativeTestPoints;
 
-    /** Values used to test cumulative probability density calculations */
+    /**
+     * Values used to test cumulative probability density calculations
+     */
     private double[] cumulativeTestValues;
 
-    /** Arguments used to test inverse cumulative probability density calculations */
+    /**
+     * Arguments used to test inverse cumulative probability density calculations
+     */
     private double[] inverseCumulativeTestPoints;
 
-    /** Values used to test inverse cumulative probability density calculations */
+    /**
+     * Values used to test inverse cumulative probability density calculations
+     */
     private int[] inverseCumulativeTestValues;
 
     //-------------------- Abstract methods -----------------------------------
 
-    /** Creates the default discrete distribution instance to use in tests. */
+    /**
+     * Creates the default discrete distribution instance to use in tests.
+     */
     public abstract IntegerDistribution makeDistribution();
 
-    /** Creates the default probability density test input values */
+    /**
+     * Creates the default probability density test input values
+     */
     public abstract int[] makeDensityTestPoints();
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     public abstract double[] makeDensityTestValues();
 
-    /** Creates the default logarithmic probability density test expected values.
-     *
+    /**
+     * Creates the default logarithmic probability density test expected values.
+     * <p>
      * The default implementation simply computes the logarithm of all the values in
      * {@link #makeDensityTestValues()}.
      *
@@ -108,16 +133,24 @@ public abstract class IntegerDistributionAbstractTest {
         return logDensityTestValues;
     }
 
-    /** Creates the default cumulative probability density test input values */
+    /**
+     * Creates the default cumulative probability density test input values
+     */
     public abstract int[] makeCumulativeTestPoints();
 
-    /** Creates the default cumulative probability density test expected values */
+    /**
+     * Creates the default cumulative probability density test expected values
+     */
     public abstract double[] makeCumulativeTestValues();
 
-    /** Creates the default inverse cumulative probability test input values */
+    /**
+     * Creates the default inverse cumulative probability test input values
+     */
     public abstract double[] makeInverseCumulativeTestPoints();
 
-    /** Creates the default inverse cumulative probability density test expected values */
+    /**
+     * Creates the default inverse cumulative probability density test expected values
+     */
     public abstract int[] makeInverseCumulativeTestValues();
 
     //-------------------- Setup / tear down ----------------------------------
@@ -198,7 +231,7 @@ public abstract class IntegerDistributionAbstractTest {
             assertEquals(inverseCumulativeTestValues[i],
                     distribution.inverseCumulativeProbability(inverseCumulativeTestPoints[i]),
                     "Incorrect inverse cumulative probability value returned for "
-                    + inverseCumulativeTestPoints[i]);
+                            + inverseCumulativeTestPoints[i]);
         }
     }
 
@@ -279,6 +312,7 @@ public abstract class IntegerDistributionAbstractTest {
     }
 
     //------------------ Getters / Setters for test instance data -----------
+
     /**
      * @return Returns the cumulativeTestPoints.
      */

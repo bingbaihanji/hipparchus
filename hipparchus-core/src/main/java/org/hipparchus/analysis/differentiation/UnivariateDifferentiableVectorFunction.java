@@ -29,16 +29,17 @@ import org.hipparchus.exception.MathIllegalArgumentException;
  *
  */
 public interface UnivariateDifferentiableVectorFunction
-    extends UnivariateVectorFunction {
+        extends UnivariateVectorFunction {
 
     /**
      * Compute the value for the function.
-     * @param x the point for which the function value should be computed
+     *
+     * @param x   the point for which the function value should be computed
      * @param <T> the type of the field elements
      * @return the value
-     * @exception MathIllegalArgumentException if {@code x} does not
-     * satisfy the function's constraints (argument out of bound, or unsupported
-     * derivative order for example)
+     * @throws MathIllegalArgumentException if {@code x} does not
+     *                                      satisfy the function's constraints (argument out of bound, or unsupported
+     *                                      derivative order for example)
      */
     <T extends Derivative<T>> T[] value(T x) throws MathIllegalArgumentException;
 

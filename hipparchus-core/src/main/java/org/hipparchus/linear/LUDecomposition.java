@@ -51,21 +51,37 @@ import org.hipparchus.util.FastMath;
  * @see <a href="http://en.wikipedia.org/wiki/LU_decomposition">Wikipedia</a>
  */
 public class LUDecomposition {
-    /** Default bound to determine effective singularity in LU decomposition. */
+    /**
+     * Default bound to determine effective singularity in LU decomposition.
+     */
     private static final double DEFAULT_TOO_SMALL = 1e-11;
-    /** Entries of LU decomposition. */
+    /**
+     * Entries of LU decomposition.
+     */
     private final double[][] lu;
-    /** Pivot permutation associated with LU decomposition. */
+    /**
+     * Pivot permutation associated with LU decomposition.
+     */
     private final int[] pivot;
-    /** Parity of the permutation associated with the LU decomposition. */
+    /**
+     * Parity of the permutation associated with the LU decomposition.
+     */
     private boolean even;
-    /** Singularity indicator. */
+    /**
+     * Singularity indicator.
+     */
     private boolean singular;
-    /** Cached value of L. */
+    /**
+     * Cached value of L.
+     */
     private RealMatrix cachedL;
-    /** Cached value of U. */
+    /**
+     * Cached value of U.
+     */
     private RealMatrix cachedU;
-    /** Cached value of P. */
+    /**
+     * Cached value of P.
+     */
     private RealMatrix cachedP;
 
     /**
@@ -82,15 +98,16 @@ public class LUDecomposition {
 
     /**
      * Calculates the LU-decomposition of the given matrix.
-     * @param matrix The matrix to decompose.
+     *
+     * @param matrix               The matrix to decompose.
      * @param singularityThreshold threshold (based on partial row norm)
-     * under which a matrix is considered singular
+     *                             under which a matrix is considered singular
      * @throws MathIllegalArgumentException if matrix is not square
      */
     public LUDecomposition(RealMatrix matrix, double singularityThreshold) {
         if (!matrix.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   matrix.getRowDimension(), matrix.getColumnDimension());
+                    matrix.getRowDimension(), matrix.getColumnDimension());
         }
 
         final int m = matrix.getColumnDimension();
@@ -104,7 +121,7 @@ public class LUDecomposition {
         for (int row = 0; row < m; row++) {
             pivot[row] = row;
         }
-        even     = true;
+        even = true;
         singular = false;
 
         // Loop over columns
@@ -170,6 +187,7 @@ public class LUDecomposition {
     /**
      * Returns the matrix L of the decomposition.
      * <p>L is a lower-triangular matrix</p>
+     *
      * @return the L matrix (or null if decomposed matrix is singular)
      */
     public RealMatrix getL() {
@@ -190,6 +208,7 @@ public class LUDecomposition {
     /**
      * Returns the matrix U of the decomposition.
      * <p>U is an upper-triangular matrix</p>
+     *
      * @return the U matrix (or null if decomposed matrix is singular)
      */
     public RealMatrix getU() {
@@ -212,6 +231,7 @@ public class LUDecomposition {
      * each row and each column, all other elements being set to 0.0.</p>
      * <p>The positions of the 1 elements are given by the {@link #getPivot()
      * pivot permutation vector}.</p>
+     *
      * @return the P rows permutation matrix (or null if decomposed matrix is singular)
      * @see #getPivot()
      */
@@ -228,6 +248,7 @@ public class LUDecomposition {
 
     /**
      * Returns the pivot permutation vector.
+     *
      * @return the pivot permutation vector
      * @see #getP()
      */
@@ -237,6 +258,7 @@ public class LUDecomposition {
 
     /**
      * Return the determinant of the matrix
+     *
      * @return determinant of the matrix
      */
     public double getDeterminant() {
@@ -255,28 +277,35 @@ public class LUDecomposition {
     /**
      * Get a solver for finding the A &times; X = B solution in exact linear
      * sense.
+     *
      * @return a solver
      */
     public DecompositionSolver getSolver() {
         return new Solver();
     }
 
-    /** Specialized solver. */
+    /**
+     * Specialized solver.
+     */
     private class Solver implements DecompositionSolver {
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean isNonSingular() {
             return !singular;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public RealVector solve(RealVector b) {
             final int m = pivot.length;
             if (b.getDimension() != m) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                       b.getDimension(), m);
+                        b.getDimension(), m);
             }
             if (singular) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
@@ -309,14 +338,16 @@ public class LUDecomposition {
             return new ArrayRealVector(bp, false);
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public RealMatrix solve(RealMatrix b) {
 
             final int m = pivot.length;
             if (b.getRowDimension() != m) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                       b.getRowDimension(), m);
+                        b.getRowDimension(), m);
             }
             if (singular) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
@@ -376,13 +407,17 @@ public class LUDecomposition {
             return solve(MatrixUtils.createRealIdentityMatrix(pivot.length));
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int getRowDimension() {
             return lu.length;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int getColumnDimension() {
             return lu[0].length;

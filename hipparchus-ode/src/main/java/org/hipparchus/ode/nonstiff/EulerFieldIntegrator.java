@@ -49,41 +49,51 @@ import org.hipparchus.util.MathArrays;
  * this package only as a comparison reference for more useful
  * integrators.</p>
  *
+ * @param <T> the type of the field elements
  * @see MidpointFieldIntegrator
  * @see ClassicalRungeKuttaFieldIntegrator
  * @see GillFieldIntegrator
  * @see ThreeEighthesFieldIntegrator
  * @see LutherFieldIntegrator
- * @param <T> the type of the field elements
  */
 
 public class EulerFieldIntegrator<T extends CalculusFieldElement<T>> extends FixedStepRungeKuttaFieldIntegrator<T> {
 
-    /** Name of integration scheme. */
+    /**
+     * Name of integration scheme.
+     */
     public static final String METHOD_NAME = EulerIntegrator.METHOD_NAME;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build an Euler integrator with the given step.
+     *
      * @param field field to which the time and state vector elements belong
-     * @param step integration step
+     * @param step  integration step
      */
     public EulerFieldIntegrator(final Field<T> field, final T step) {
         super(field, METHOD_NAME, step);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[] getC() {
         return MathArrays.buildArray(getField(), 0);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[][] getA() {
         return MathArrays.buildArray(getField(), 0, 0);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[] getB() {
         final T[] b = MathArrays.buildArray(getField(), 1);
@@ -91,17 +101,19 @@ public class EulerFieldIntegrator<T extends CalculusFieldElement<T>> extends Fix
         return b;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected EulerFieldStateInterpolator<T>
-        createInterpolator(final boolean forward, T[][] yDotK,
-                           final FieldODEStateAndDerivative<T> globalPreviousState,
-                           final FieldODEStateAndDerivative<T> globalCurrentState,
-                           final FieldEquationsMapper<T> mapper) {
+    createInterpolator(final boolean forward, T[][] yDotK,
+                       final FieldODEStateAndDerivative<T> globalPreviousState,
+                       final FieldODEStateAndDerivative<T> globalCurrentState,
+                       final FieldEquationsMapper<T> mapper) {
         return new EulerFieldStateInterpolator<>(getField(), forward, yDotK,
-                                                 globalPreviousState, globalCurrentState,
-                                                 globalPreviousState, globalCurrentState,
-                                                 mapper);
+                globalPreviousState, globalCurrentState,
+                globalPreviousState, globalCurrentState,
+                mapper);
     }
 
 }

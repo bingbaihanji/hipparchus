@@ -31,17 +31,14 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link StreamingStatistics} class.
  */
 class StreamingStatisticsTest {
 
-    private final double[] testArray = new double[] { 1, 2, 2, 3 };
+    private final double[] testArray = new double[]{1, 2, 2, 3};
 
     private final double one = 1;
     private final float twoF = 2;
@@ -57,11 +54,30 @@ class StreamingStatisticsTest {
     private final double max = 3;
     private final double tolerance = 10E-15;
 
+    /**
+     * Verifies that a StatisticalSummary and a StatisticalSummaryValues are equal up
+     * to delta, with NaNs, infinities returned in the same spots. For max, min, n, values
+     * have to agree exactly, delta is used only for sum, mean, variance, std dev.
+     */
+    protected static void customAssertSummaryStatisticsEquals(StreamingStatistics expected,
+                                                              StreamingStatistics observed,
+                                                              double delta) {
+        UnitTestUtils.customAssertEquals(expected.getMax(), observed.getMax(), 0);
+        UnitTestUtils.customAssertEquals(expected.getMin(), observed.getMin(), 0);
+        assertEquals(expected.getN(), observed.getN());
+        UnitTestUtils.customAssertEquals(expected.getSum(), observed.getSum(), delta);
+        UnitTestUtils.customAssertEquals(expected.getMean(), observed.getMean(), delta);
+        UnitTestUtils.customAssertEquals(expected.getStandardDeviation(), observed.getStandardDeviation(), delta);
+        UnitTestUtils.customAssertEquals(expected.getVariance(), observed.getVariance(), delta);
+    }
+
     protected StreamingStatistics createStreamingStatistics() {
         return new StreamingStatistics();
     }
 
-    /** test stats */
+    /**
+     * test stats
+     */
     @Test
     void testStats() {
         StreamingStatistics u = createStreamingStatistics();
@@ -91,7 +107,7 @@ class StreamingStatisticsTest {
         assertEquals(0, u.getN(), tolerance, "total count");
 
         Arrays.stream(testArray)
-              .forEach(u);
+                .forEach(u);
 
         assertEquals(n, u.getN(), tolerance, "N");
         assertEquals(sum, u.getSum(), tolerance, "sum");
@@ -109,10 +125,10 @@ class StreamingStatisticsTest {
     @Test
     void testN0andN1Conditions() {
         StreamingStatistics u = createStreamingStatistics();
-        assertTrue(Double.isNaN( u.getMean() ), "Mean of n = 0 set should be NaN" );
-        assertTrue(Double.isNaN( u.getStandardDeviation() ),
-                   "Standard Deviation of n = 0 set should be NaN" );
-        assertTrue(Double.isNaN(u.getVariance() ), "Variance of n = 0 set should be NaN" );
+        assertTrue(Double.isNaN(u.getMean()), "Mean of n = 0 set should be NaN");
+        assertTrue(Double.isNaN(u.getStandardDeviation()),
+                "Standard Deviation of n = 0 set should be NaN");
+        assertTrue(Double.isNaN(u.getVariance()), "Variance of n = 0 set should be NaN");
 
         /* n=1 */
         u.addValue(one);
@@ -130,22 +146,22 @@ class StreamingStatisticsTest {
     @Test
     void testProductAndGeometricMean() {
         StreamingStatistics u = createStreamingStatistics();
-        u.addValue( 1.0 );
-        u.addValue( 2.0 );
-        u.addValue( 3.0 );
-        u.addValue( 4.0 );
+        u.addValue(1.0);
+        u.addValue(2.0);
+        u.addValue(3.0);
+        u.addValue(4.0);
 
-        assertEquals( 2.213364, u.getGeometricMean(), 0.00001, "Geometric mean not expected" );
+        assertEquals(2.213364, u.getGeometricMean(), 0.00001, "Geometric mean not expected");
     }
 
     @Test
     void testNaNContracts() {
         StreamingStatistics u = createStreamingStatistics();
-        assertTrue(Double.isNaN(u.getMean()),"mean not NaN");
-        assertTrue(Double.isNaN(u.getMin()),"min not NaN");
-        assertTrue(Double.isNaN(u.getStandardDeviation()),"std dev not NaN");
-        assertTrue(Double.isNaN(u.getVariance()),"var not NaN");
-        assertTrue(Double.isNaN(u.getGeometricMean()),"geom mean not NaN");
+        assertTrue(Double.isNaN(u.getMean()), "mean not NaN");
+        assertTrue(Double.isNaN(u.getMin()), "min not NaN");
+        assertTrue(Double.isNaN(u.getStandardDeviation()), "std dev not NaN");
+        assertTrue(Double.isNaN(u.getVariance()), "var not NaN");
+        assertTrue(Double.isNaN(u.getGeometricMean()), "geom mean not NaN");
 
         u.addValue(1.0);
 
@@ -155,11 +171,11 @@ class StreamingStatisticsTest {
 
         u.addValue(-1.0);
 
-        assertTrue(Double.isNaN(u.getGeometricMean()),"geom mean not NaN");
+        assertTrue(Double.isNaN(u.getGeometricMean()), "geom mean not NaN");
 
         u.addValue(0.0);
 
-        assertTrue(Double.isNaN(u.getGeometricMean()),"geom mean not NaN");
+        assertTrue(Double.isNaN(u.getGeometricMean()), "geom mean not NaN");
 
         //FiXME: test all other NaN contract specs
     }
@@ -269,7 +285,7 @@ class StreamingStatisticsTest {
     }
 
     private void verifySummary(StreamingStatistics u, StatisticalSummary s) {
-        assertEquals(s.getN(),u.getN(),"N");
+        assertEquals(s.getN(), u.getN(), "N");
         UnitTestUtils.customAssertEquals("sum", s.getSum(), u.getSum(), tolerance);
         UnitTestUtils.customAssertEquals("var", s.getVariance(), u.getVariance(), tolerance);
         UnitTestUtils.customAssertEquals("std", s.getStandardDeviation(), u.getStandardDeviation(), tolerance);
@@ -280,7 +296,7 @@ class StreamingStatisticsTest {
 
     @Test
     void testQuadraticMean() {
-        final double[] values = { 1.2, 3.4, 5.6, 7.89 };
+        final double[] values = {1.2, 3.4, 5.6, 7.89};
         final StreamingStatistics stats = createStreamingStatistics();
 
         final int len = values.length;
@@ -303,13 +319,13 @@ class StreamingStatisticsTest {
             u.addValue(i);
         }
         final String[] labels = {
-            "min", "max", "sum", "geometric mean", "variance", "population variance",
-            "second moment", "sum of squares", "standard deviation", "sum of logs"
+                "min", "max", "sum", "geometric mean", "variance", "population variance",
+                "second moment", "sum of squares", "standard deviation", "sum of logs"
         };
         final double[] values = {
-            u.getMin(), u.getMax(), u.getSum(), u.getGeometricMean(), u.getVariance(),
-            u.getPopulationVariance(), u.getSecondMoment(), u.getSumOfSquares(),
-            u.getStandardDeviation(), u.getSumOfLogs()
+                u.getMin(), u.getMax(), u.getSum(), u.getGeometricMean(), u.getVariance(),
+                u.getPopulationVariance(), u.getSecondMoment(), u.getSumOfSquares(),
+                u.getStandardDeviation(), u.getSumOfLogs()
         };
         final String toString = u.toString();
         assertTrue(toString.indexOf("n: " + u.getN()) > 0); // getN() returns a long
@@ -321,15 +337,15 @@ class StreamingStatisticsTest {
     /**
      * Verify that aggregating over a partition gives the same results
      * as direct computation.
-     *
-     *  1) Randomly generate a dataset of 10-100 values
-     *     from [-100, 100]
-     *  2) Divide the dataset it into 2-5 partitions
-     *  3) Create an AggregateSummaryStatistic and ContributingStatistics
-     *     for each partition
-     *  4) Compare results from the AggregateSummaryStatistic with values
-     *     returned by a single SummaryStatistics instance that is provided
-     *     the full dataset
+     * <p>
+     * 1) Randomly generate a dataset of 10-100 values
+     * from [-100, 100]
+     * 2) Divide the dataset it into 2-5 partitions
+     * 3) Create an AggregateSummaryStatistic and ContributingStatistics
+     * for each partition
+     * 4) Compare results from the AggregateSummaryStatistic with values
+     * returned by a single SummaryStatistics instance that is provided
+     * the full dataset
      */
     @Test
     void testAggregationConsistency() {
@@ -442,24 +458,24 @@ class StreamingStatisticsTest {
 
     @Test
     void testBuilderDefault() {
-       StreamingStatistics stats = StreamingStatistics.builder().build();
-       stats.addValue(10);
-       stats.addValue(20);
-       stats.addValue(30);
-       // Percentiles should be NaN, all others should have values
-       assertFalse(Double.isNaN(stats.getMax()));
-       assertFalse(Double.isNaN(stats.getMin()));
-       assertFalse(Double.isNaN(stats.getMean()));
-       assertFalse(Double.isNaN(stats.getSum()));
-       assertFalse(Double.isNaN(stats.getVariance()));
-       assertFalse(Double.isNaN(stats.getPopulationVariance()));
-       assertFalse(Double.isNaN(stats.getStandardDeviation()));
-       assertFalse(Double.isNaN(stats.getGeometricMean()));
-       assertFalse(Double.isNaN(stats.getQuadraticMean()));
-       assertFalse(Double.isNaN(stats.getSumOfSquares()));
-       assertFalse(Double.isNaN(stats.getSumOfLogs()));
-       assertTrue(Double.isNaN(stats.getMedian()));
-       assertTrue(Double.isNaN(stats.getPercentile(10)));
+        StreamingStatistics stats = StreamingStatistics.builder().build();
+        stats.addValue(10);
+        stats.addValue(20);
+        stats.addValue(30);
+        // Percentiles should be NaN, all others should have values
+        assertFalse(Double.isNaN(stats.getMax()));
+        assertFalse(Double.isNaN(stats.getMin()));
+        assertFalse(Double.isNaN(stats.getMean()));
+        assertFalse(Double.isNaN(stats.getSum()));
+        assertFalse(Double.isNaN(stats.getVariance()));
+        assertFalse(Double.isNaN(stats.getPopulationVariance()));
+        assertFalse(Double.isNaN(stats.getStandardDeviation()));
+        assertFalse(Double.isNaN(stats.getGeometricMean()));
+        assertFalse(Double.isNaN(stats.getQuadraticMean()));
+        assertFalse(Double.isNaN(stats.getSumOfSquares()));
+        assertFalse(Double.isNaN(stats.getSumOfLogs()));
+        assertTrue(Double.isNaN(stats.getMedian()));
+        assertTrue(Double.isNaN(stats.getPercentile(10)));
     }
 
     @Test
@@ -660,24 +676,6 @@ class StreamingStatisticsTest {
         assertTrue(Double.isNaN(stats.getPercentile(10)));
         assertTrue(Double.isNaN(stats.getPercentile(10)));
     }
-
-    /**
-     * Verifies that a StatisticalSummary and a StatisticalSummaryValues are equal up
-     * to delta, with NaNs, infinities returned in the same spots. For max, min, n, values
-     * have to agree exactly, delta is used only for sum, mean, variance, std dev.
-     */
-    protected static void customAssertSummaryStatisticsEquals(StreamingStatistics expected,
-                                                              StreamingStatistics observed,
-                                                              double delta) {
-        UnitTestUtils.customAssertEquals(expected.getMax(), observed.getMax(), 0);
-        UnitTestUtils.customAssertEquals(expected.getMin(), observed.getMin(), 0);
-        assertEquals(expected.getN(), observed.getN());
-        UnitTestUtils.customAssertEquals(expected.getSum(), observed.getSum(), delta);
-        UnitTestUtils.customAssertEquals(expected.getMean(), observed.getMean(), delta);
-        UnitTestUtils.customAssertEquals(expected.getStandardDeviation(), observed.getStandardDeviation(), delta);
-        UnitTestUtils.customAssertEquals(expected.getVariance(), observed.getVariance(), delta);
-    }
-
 
     /**
      * Generates a random sample of double values.

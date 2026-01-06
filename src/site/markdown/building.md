@@ -14,6 +14,7 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 ## Building Hipparchus
 
 Hipparchus is a pure java library without any dependencies,
@@ -32,25 +33,25 @@ cloning the git repository or by unpacking a source distribution,
 you will find a parent folder containing a few files and
 sub-folders:
 
-  * `LICENSE.txt`
-  * `NOTICE.txt`
-  * `README.md`
-  * `CONTRIBUTING.md`
-  * `release.sh`
-  * `pom.xml`
-  * `hipparchus-clustering`
-  * `hipparchus-core`
-  * `hipparchus-coverage`
-  * `hipparchus-fft`
-  * `hipparchus-filtering`
-  * `hipparchus-fitting`
-  * `hipparchus-geometry`
-  * `hipparchus-ode`
-  * `hipparchus-optim`
-  * `hipparchus-parent`
-  * `hipparchus-samples`
-  * `hipparchus-stat`
-  * `src`
+* `LICENSE.txt`
+* `NOTICE.txt`
+* `README.md`
+* `CONTRIBUTING.md`
+* `release.sh`
+* `pom.xml`
+* `hipparchus-clustering`
+* `hipparchus-core`
+* `hipparchus-coverage`
+* `hipparchus-fft`
+* `hipparchus-filtering`
+* `hipparchus-fitting`
+* `hipparchus-geometry`
+* `hipparchus-ode`
+* `hipparchus-optim`
+* `hipparchus-parent`
+* `hipparchus-samples`
+* `hipparchus-stat`
+* `src`
 
 This top level folder contains the maven aggregator project that
 defines project organization into modules. The aggregator project does
@@ -88,7 +89,7 @@ command:
     mvn site site:stage
 
 The first goal (`site`) will create separate sub-sites in all modules
-(in `target/site` folders), including the aggregator module.  All
+(in `target/site` folders), including the aggregator module. All
 inter-module links in these temporary folders fail because they are
 not combined. The second goal (`site:stage`) combines all these
 sub-sites together in one consistent and fully linked site in a

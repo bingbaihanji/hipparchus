@@ -37,31 +37,39 @@ public class WeibullDistributionTest extends RealDistributionAbstractTest {
 
     //-------------- Implementations for abstract methods -----------------------
 
-    /** Creates the default continuous distribution instance to use in tests. */
+    /**
+     * Creates the default continuous distribution instance to use in tests.
+     */
     @Override
     public WeibullDistribution makeDistribution() {
         return new WeibullDistribution(1.2, 2.1);
     }
 
-    /** Creates the default cumulative probability distribution test input values */
+    /**
+     * Creates the default cumulative probability distribution test input values
+     */
     @Override
     public double[] makeCumulativeTestPoints() {
         // quantiles computed using R version 2.9.2
-        return new double[] {0.00664355180993, 0.0454328283309, 0.0981162737374, 0.176713524579, 0.321946865392,
+        return new double[]{0.00664355180993, 0.0454328283309, 0.0981162737374, 0.176713524579, 0.321946865392,
                 10.5115496887, 7.4976304671, 6.23205600701, 5.23968436955, 4.2079028257};
     }
 
-    /** Creates the default cumulative probability density test expected values */
+    /**
+     * Creates the default cumulative probability density test expected values
+     */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] {0.001, 0.01, 0.025, 0.05, 0.1, 0.999, 0.990, 0.975, 0.950, 0.900};
+        return new double[]{0.001, 0.01, 0.025, 0.05, 0.1, 0.999, 0.990, 0.975, 0.950, 0.900};
     }
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     @Override
     public double[] makeDensityTestValues() {
-        return new double[] {0.180535929306, 0.262801138133, 0.301905425199, 0.330899152971,
-          0.353441418887, 0.000788590320203, 0.00737060094841, 0.0177576041516, 0.0343043442574, 0.065664589369};
+        return new double[]{0.180535929306, 0.262801138133, 0.301905425199, 0.330899152971,
+                0.353441418887, 0.000788590320203, 0.00737060094841, 0.0177576041516, 0.0343043442574, 0.065664589369};
     }
 
     //---------------------------- Additional test cases -------------------------
@@ -78,9 +86,9 @@ public class WeibullDistributionTest extends RealDistributionAbstractTest {
 
     @Test
     void testInverseCumulativeProbabilityExtremes() {
-        setInverseCumulativeTestPoints(new double[] {0.0, 1.0});
+        setInverseCumulativeTestPoints(new double[]{0.0, 1.0});
         setInverseCumulativeTestValues(
-                new double[] {0.0, Double.POSITIVE_INFINITY});
+                new double[]{0.0, Double.POSITIVE_INFINITY});
         verifyInverseCumulativeProbabilities();
     }
 

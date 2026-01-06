@@ -22,11 +22,7 @@
 package org.hipparchus.random;
 
 import org.hipparchus.UnitTestUtils;
-import org.hipparchus.distribution.continuous.BetaDistribution;
-import org.hipparchus.distribution.continuous.EnumeratedRealDistribution;
-import org.hipparchus.distribution.continuous.ExponentialDistribution;
-import org.hipparchus.distribution.continuous.GammaDistribution;
-import org.hipparchus.distribution.continuous.NormalDistribution;
+import org.hipparchus.distribution.continuous.*;
 import org.hipparchus.distribution.discrete.EnumeratedIntegerDistribution;
 import org.hipparchus.distribution.discrete.PoissonDistribution;
 import org.hipparchus.distribution.discrete.ZipfDistribution;
@@ -39,12 +35,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the RandomDataGenerator class.
@@ -52,17 +43,16 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 public class RandomDataGeneratorTest {
 
+    protected final long smallSampleSize = 1000;
+    protected final double[] expected = {250, 250, 250, 250};
+    protected final int largeSampleSize = 10000;
+    private final String[] hex = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+            "a", "b", "c", "d", "e", "f"};
+    protected RandomDataGenerator randomData = null;
     public RandomDataGeneratorTest() {
         randomData = RandomDataGenerator.of(new Well19937c());
         randomData.setSeed(100);
     }
-
-    protected final long smallSampleSize = 1000;
-    protected final double[] expected = { 250, 250, 250, 250 };
-    protected final int largeSampleSize = 10000;
-    private final String[] hex = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-            "a", "b", "c", "d", "e", "f" };
-    protected RandomDataGenerator randomData = null;
 
     @Test
     void testNextIntExtremeValues() {
@@ -121,7 +111,7 @@ public class RandomDataGeneratorTest {
         for (int i = 0; i < 5; i++) {
             checkNextIntUniform(0, 3);
             checkNextIntUniform(2, 12);
-            checkNextIntUniform(1,2);
+            checkNextIntUniform(1, 2);
             checkNextIntUniform(Integer.MAX_VALUE - 12, Integer.MAX_VALUE - 1);
         }
     }
@@ -149,9 +139,9 @@ public class RandomDataGeneratorTest {
     @Test
     void testNextIntWideRange() {
         int lower = -0x6543210F;
-        int upper =  0x456789AB;
-        int max   = Integer.MIN_VALUE;
-        int min   = Integer.MAX_VALUE;
+        int upper = 0x456789AB;
+        int max = Integer.MIN_VALUE;
+        int min = Integer.MAX_VALUE;
         for (int i = 0; i < 1000000; ++i) {
             int r = randomData.nextInt(lower, upper);
             max = FastMath.max(max, r);
@@ -159,8 +149,8 @@ public class RandomDataGeneratorTest {
             assertTrue(r >= lower);
             assertTrue(r <= upper);
         }
-        double ratio = (((double) max)   - ((double) min)) /
-                       (((double) upper) - ((double) lower));
+        double ratio = (((double) max) - ((double) min)) /
+                (((double) upper) - ((double) lower));
         assertTrue(ratio > 0.99999);
     }
 
@@ -206,8 +196,8 @@ public class RandomDataGeneratorTest {
         for (int i = 0; i < smallSampleSize; i++) {
             final long value = randomData.nextLong(min, max);
             assertTrue((value >= min) && (value <= max),
-                              "nextLong range: " + value + " " + min + " " + max);
-            freq.addValue((int)value);
+                    "nextLong range: " + value + " " + min + " " + max);
+            freq.addValue((int) value);
         }
         final long[] observed = new long[len];
         for (int i = 0; i < len; i++) {
@@ -224,7 +214,7 @@ public class RandomDataGeneratorTest {
     @Test
     void testNextLongWideRange() {
         long lower = -0x6543210FEDCBA987L;
-        long upper =  0x456789ABCDEF0123L;
+        long upper = 0x456789ABCDEF0123L;
         long max = Long.MIN_VALUE;
         long min = Long.MAX_VALUE;
         for (int i = 0; i < 10000000; ++i) {
@@ -234,8 +224,8 @@ public class RandomDataGeneratorTest {
             assertTrue(r >= lower);
             assertTrue(r <= upper);
         }
-        double ratio = (((double) max)   - ((double) min)) /
-                       (((double) upper) - ((double) lower));
+        double ratio = (((double) max) - ((double) min)) /
+                (((double) upper) - ((double) lower));
         assertTrue(ratio > 0.99999);
     }
 
@@ -377,14 +367,14 @@ public class RandomDataGeneratorTest {
         // Bottom bin
         observed[0] = 0;
         for (int i = 0; i < lower; i++) {
-            observed[0] += frequency.getCount((long)i);
+            observed[0] += frequency.getCount((long) i);
         }
         expected[0] = poissonDistribution.cumulativeProbability(lower - 1) * sampleSize;
 
         // Top bin
         observed[binCount - 1] = 0;
         for (int i = upper; i <= maxObservedValue; i++) {
-            observed[binCount - 1] += frequency.getCount((long)i);
+            observed[binCount - 1] += frequency.getCount((long) i);
         }
         expected[binCount - 1] = (1 - poissonDistribution.cumulativeProbability(upper - 1)) * sampleSize;
 
@@ -392,15 +382,15 @@ public class RandomDataGeneratorTest {
         for (int i = 1; i < binCount - 1; i++) {
             observed[i] = 0;
             for (int j = binBounds.get(i - 1); j < binBounds.get(i); j++) {
-                observed[i] += frequency.getCount((long)j);
+                observed[i] += frequency.getCount((long) j);
             } // Expected count is (mass in [binBounds[i-1], binBounds[i])) * sampleSize
             expected[i] = (poissonDistribution.cumulativeProbability(binBounds.get(i) - 1) -
-                poissonDistribution.cumulativeProbability(binBounds.get(i - 1) -1)) * sampleSize;
+                    poissonDistribution.cumulativeProbability(binBounds.get(i - 1) - 1)) * sampleSize;
         }
 
         // Use chisquare test to verify that generated values are poisson(mean)-distributed
         // Fail if we can reject null hypothesis that distributions are the same
-        if (UnitTestUtils.chiSquareTest(expected, observed) <  alpha) {
+        if (UnitTestUtils.chiSquareTest(expected, observed) < alpha) {
             StringBuilder msgBuffer = new StringBuilder();
             DecimalFormat df = new DecimalFormat("#.##");
             msgBuffer.append("Chisquare test failed for mean = ");
@@ -413,9 +403,9 @@ public class RandomDataGeneratorTest {
             msgBuffer.append("bin\t\texpected\tobserved\n");
             for (int i = 0; i < expected.length; i++) {
                 msgBuffer.append("[");
-                msgBuffer.append(i == 0 ? 1: binBounds.get(i - 1));
+                msgBuffer.append(i == 0 ? 1 : binBounds.get(i - 1));
                 msgBuffer.append(",");
-                msgBuffer.append(i == binBounds.size() ? "inf": binBounds.get(i));
+                msgBuffer.append(i == binBounds.size() ? "inf" : binBounds.get(i));
                 msgBuffer.append(")");
                 msgBuffer.append("\t\t");
                 msgBuffer.append(df.format(expected[i]));
@@ -430,7 +420,9 @@ public class RandomDataGeneratorTest {
         }
     }
 
-    /** test dispersion and failure modes for nextHex() */
+    /**
+     * test dispersion and failure modes for nextHex()
+     */
     @Test
     void testNextHex() {
         try {
@@ -459,7 +451,7 @@ public class RandomDataGeneratorTest {
         } catch (MathIllegalArgumentException ex) {
             // ignored
         }
-        UnitTestUtils.Frequency<String> f = new UnitTestUtils.Frequency<String> ();
+        UnitTestUtils.Frequency<String> f = new UnitTestUtils.Frequency<String>();
         for (int i = 0; i < smallSampleSize; i++) {
             hexString = randomData.nextHexString(100);
             if (hexString.length() != 100) {
@@ -543,7 +535,7 @@ public class RandomDataGeneratorTest {
     private void checkNextUniformUniform(double min, double max) {
         // Set up bin bounds - min, binBound[0], ..., binBound[binCount-2], max
         final int binCount = 5;
-        final double binSize = max / binCount - min/binCount; // Prevent overflow in extreme value case
+        final double binSize = max / binCount - min / binCount; // Prevent overflow in extreme value case
         final double[] binBounds = new double[binCount - 1];
         binBounds[0] = min + binSize;
         for (int i = 1; i < binCount - 1; i++) {
@@ -574,7 +566,9 @@ public class RandomDataGeneratorTest {
         UnitTestUtils.customAssertChiSquareAccept(expected, observed, 0.01);
     }
 
-    /** test exclusive endpoints of nextUniform **/
+    /**
+     * test exclusive endpoints of nextUniform
+     **/
     @Test
     void testNextUniformExclusiveEndpoints() {
         for (int i = 0; i < 1000; i++) {
@@ -583,7 +577,9 @@ public class RandomDataGeneratorTest {
         }
     }
 
-    /** test failure modes and distribution of nextGaussian() */
+    /**
+     * test failure modes and distribution of nextGaussian()
+     */
     @Test
     void testNextGaussian() {
         try {
@@ -592,7 +588,7 @@ public class RandomDataGeneratorTest {
         } catch (MathIllegalArgumentException ex) {
             // ignored
         }
-        double[] quartiles = UnitTestUtils.getDistributionQuartiles(new NormalDistribution(0,1));
+        double[] quartiles = UnitTestUtils.getDistributionQuartiles(new NormalDistribution(0, 1));
         long[] counts = new long[4];
         randomData.setSeed(1000);
         for (int i = 0; i < 1000; i++) {
@@ -602,7 +598,9 @@ public class RandomDataGeneratorTest {
         UnitTestUtils.customAssertChiSquareAccept(expected, counts, 0.001);
     }
 
-    /** test failure modes and distribution of nextExponential() */
+    /**
+     * test failure modes and distribution of nextExponential()
+     */
     @Test
     void testNextExponential() {
         try {
@@ -641,7 +639,9 @@ public class RandomDataGeneratorTest {
         UnitTestUtils.customAssertChiSquareAccept(expected, counts, 0.001);
     }
 
-    /** test reseeding, algorithm/provider games */
+    /**
+     * test reseeding, algorithm/provider games
+     */
     @Test
     void testConfig() {
         randomData.setSeed(1000);
@@ -652,14 +652,16 @@ public class RandomDataGeneratorTest {
         assertEquals(v, randomData.nextUniform(0, 1), 10E-12, "same seeds");
     }
 
-    /** tests for nextSample() sampling from Collection */
+    /**
+     * tests for nextSample() sampling from Collection
+     */
     @Test
     void testNextSample() {
-        Object[][] c = { { "0", "1" }, { "0", "2" }, { "0", "3" },
-                { "0", "4" }, { "1", "2" }, { "1", "3" }, { "1", "4" },
-                { "2", "3" }, { "2", "4" }, { "3", "4" } };
-        long[] observed = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-        double[] expected = { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
+        Object[][] c = {{"0", "1"}, {"0", "2"}, {"0", "3"},
+                {"0", "4"}, {"1", "2"}, {"1", "3"}, {"1", "4"},
+                {"2", "3"}, {"2", "4"}, {"3", "4"}};
+        long[] observed = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+        double[] expected = {100, 100, 100, 100, 100, 100, 100, 100, 100, 100};
 
         HashSet<Object> cPop = new HashSet<Object>(); // {0,1,2,3,4}
         for (int i = 0; i < 5; i++) {
@@ -729,13 +731,15 @@ public class RandomDataGeneratorTest {
         return -1;
     }
 
-    /** tests for nextPermutation */
+    /**
+     * tests for nextPermutation
+     */
     @Test
     void testNextPermutation() {
-        int[][] p = { { 0, 1, 2 }, { 0, 2, 1 }, { 1, 0, 2 }, { 1, 2, 0 },
-                { 2, 0, 1 }, { 2, 1, 0 } };
-        long[] observed = { 0, 0, 0, 0, 0, 0 };
-        double[] expected = { 100, 100, 100, 100, 100, 100 };
+        int[][] p = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0},
+                {2, 0, 1}, {2, 1, 0}};
+        long[] observed = {0, 0, 0, 0, 0, 0};
+        double[] expected = {100, 100, 100, 100, 100, 100};
 
         for (int i = 0; i < 600; i++) {
             int[] perm = randomData.nextPermutation(3, 3);
@@ -796,7 +800,7 @@ public class RandomDataGeneratorTest {
 
     @Test
     void testNextBeta() {
-        double[] quartiles = UnitTestUtils.getDistributionQuartiles(new BetaDistribution(2,5));
+        double[] quartiles = UnitTestUtils.getDistributionQuartiles(new BetaDistribution(2, 5));
         long[] counts = new long[4];
         randomData.setSeed(1000);
         for (int i = 0; i < 1000; i++) {
@@ -866,21 +870,21 @@ public class RandomDataGeneratorTest {
         int sampleSize = 1000;
 
         int[] numPointsValues = {
-            2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100
+                2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100
         };
         double[] exponentValues = {
-            1e-10, 1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 2e-1, 5e-1,
-            1. - 1e-9, 1.0, 1. + 1e-9, 1.1, 1.2, 1.3, 1.5, 1.6, 1.7, 1.8, 2.0,
-            2.5, 3.0, 4., 5., 6., 7., 8., 9., 10., 20., 30., 100., 150.
+                1e-10, 1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 2e-1, 5e-1,
+                1. - 1e-9, 1.0, 1. + 1e-9, 1.1, 1.2, 1.3, 1.5, 1.6, 1.7, 1.8, 2.0,
+                2.5, 3.0, 4., 5., 6., 7., 8., 9., 10., 20., 30., 100., 150.
         };
 
         for (int numPoints : numPointsValues) {
             for (double exponent : exponentValues) {
                 double weightSum = 0.;
                 double[] weights = new double[numPoints];
-                for (int i = numPoints; i>=1; i-=1) {
-                    weights[i-1] = Math.pow(i, -exponent);
-                    weightSum += weights[i-1];
+                for (int i = numPoints; i >= 1; i -= 1) {
+                    weights[i - 1] = Math.pow(i, -exponent);
+                    weightSum += weights[i - 1];
                 }
                 // use fixed seed, the test is expected to fail for more than 50% of all seeds because each test case can fail
                 // with probability 0.001, the chance that all test cases do not fail is 0.999^(32*22) = 0.49442874426
@@ -889,11 +893,11 @@ public class RandomDataGeneratorTest {
                 double[] expectedCounts = new double[numPoints];
                 long[] observedCounts = new long[numPoints];
                 for (int i = 0; i < numPoints; i++) {
-                    expectedCounts[i] = sampleSize * (weights[i]/weightSum);
+                    expectedCounts[i] = sampleSize * (weights[i] / weightSum);
                 }
-                int[] sample = randomData.nextDeviates(distribution,sampleSize);
+                int[] sample = randomData.nextDeviates(distribution, sampleSize);
                 for (int s : sample) {
-                    observedCounts[s-1]++;
+                    observedCounts[s - 1]++;
                 }
                 UnitTestUtils.customAssertChiSquareAccept(expectedCounts, observedCounts, 0.001);
             }
@@ -905,21 +909,21 @@ public class RandomDataGeneratorTest {
         final int sampleSize = 1000;
         final double[] weights = {1, 2, 3, 4};
         final int[] sample = randomData.nextSampleWithReplacement(sampleSize, weights);
-        final double[] expected = {sampleSize/10d, sampleSize/5d, 3*sampleSize/10d, 2*sampleSize/5d};
+        final double[] expected = {sampleSize / 10d, sampleSize / 5d, 3 * sampleSize / 10d, 2 * sampleSize / 5d};
         final long[] observed = {0, 0, 0, 0};
         for (int i = 0; i < sampleSize; i++) {
             observed[sample[i]]++;
         }
-        UnitTestUtils.customAssertChiSquareAccept(new String[] { "0", "1", "2", "3"}, expected, observed, 0.01);
+        UnitTestUtils.customAssertChiSquareAccept(new String[]{"0", "1", "2", "3"}, expected, observed, 0.01);
     }
 
     @Test
     void testNextSampleWithReplacementPointMass() {
         final int sampleSize = 2;
         double[] weights = {1};
-        final int[] expected = new int[] {0, 0};
+        final int[] expected = new int[]{0, 0};
         UnitTestUtils.customAssertEquals(expected, randomData.nextSampleWithReplacement(sampleSize, weights));
-        weights = new double[] {1, 0};
+        weights = new double[]{1, 0};
         UnitTestUtils.customAssertEquals(expected, randomData.nextSampleWithReplacement(sampleSize, weights));
     }
 
@@ -965,29 +969,29 @@ public class RandomDataGeneratorTest {
     @Test
     void testNextDeviateEnumeratedIntegerDistribution() {
         final int sampleSize = 1000;
-        final int[] data = new int[] {0, 1, 1, 2, 2, 2};
+        final int[] data = new int[]{0, 1, 1, 2, 2, 2};
         final EnumeratedIntegerDistribution dist = new EnumeratedIntegerDistribution(data);
         final int[] sample = randomData.nextDeviates(dist, sampleSize);
-        final double[] expected = {sampleSize/6d, sampleSize/3d, sampleSize/2d};
+        final double[] expected = {sampleSize / 6d, sampleSize / 3d, sampleSize / 2d};
         final long[] observed = {0, 0, 0};
         for (int i = 0; i < sampleSize; i++) {
             observed[sample[i]]++;
         }
-        UnitTestUtils.customAssertChiSquareAccept(new String[] { "0", "1", "2"}, expected, observed, 0.01);
+        UnitTestUtils.customAssertChiSquareAccept(new String[]{"0", "1", "2"}, expected, observed, 0.01);
     }
 
     @Test
     void testNextDeviateEnumeratedRealDistribution() {
         final int sampleSize = 1000;
-        final double[] data = new double[] {0, 1, 1, 2, 2, 2};
+        final double[] data = new double[]{0, 1, 1, 2, 2, 2};
         final EnumeratedRealDistribution dist = new EnumeratedRealDistribution(data);
         final double[] sample = randomData.nextDeviates(dist, sampleSize);
-        final double[] expected = {sampleSize/6d, sampleSize/3d, sampleSize/2d};
+        final double[] expected = {sampleSize / 6d, sampleSize / 3d, sampleSize / 2d};
         final long[] observed = {0, 0, 0};
         for (int i = 0; i < sampleSize; i++) {
-            observed[(int)sample[i]]++;
+            observed[(int) sample[i]]++;
         }
-        UnitTestUtils.customAssertChiSquareAccept(new String[] { "0", "1", "2"}, expected, observed, 0.01);
+        UnitTestUtils.customAssertChiSquareAccept(new String[]{"0", "1", "2"}, expected, observed, 0.01);
     }
 
 }

@@ -31,9 +31,7 @@ import org.hipparchus.exception.NullArgumentException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for class {@link Gaussian}.
@@ -70,11 +68,11 @@ class GaussianTest {
         final UnivariateDifferentiableFunction gaussian = new Gaussian(2.0, 0.9, 3.0);
         final DerivativeStructure dsX = new DSFactory(1, 4).variable(0, 1.1);
         final DerivativeStructure dsY = gaussian.value(dsX);
-        assertEquals( 1.9955604901712128349,   dsY.getValue(),              EPS);
+        assertEquals(1.9955604901712128349, dsY.getValue(), EPS);
         assertEquals(-0.044345788670471396332, dsY.getPartialDerivative(1), EPS);
-        assertEquals(-0.22074348138190206174,  dsY.getPartialDerivative(2), EPS);
-        assertEquals( 0.014760030401924800557, dsY.getPartialDerivative(3), EPS);
-        assertEquals( 0.073253159785035691678, dsY.getPartialDerivative(4), EPS);
+        assertEquals(-0.22074348138190206174, dsY.getPartialDerivative(2), EPS);
+        assertEquals(0.014760030401924800557, dsY.getPartialDerivative(3), EPS);
+        assertEquals(0.073253159785035691678, dsY.getPartialDerivative(4), EPS);
     }
 
     @Test
@@ -157,9 +155,9 @@ class GaussianTest {
         final Gaussian f = new Gaussian(norm, mean, sigma);
 
         final Gaussian.Parametric g = new Gaussian.Parametric();
-        assertEquals(f.value(-1), g.value(-1, new double[] {norm, mean, sigma}), 0);
-        assertEquals(f.value(0), g.value(0, new double[] {norm, mean, sigma}), 0);
-        assertEquals(f.value(2), g.value(2, new double[] {norm, mean, sigma}), 0);
+        assertEquals(f.value(-1), g.value(-1, new double[]{norm, mean, sigma}), 0);
+        assertEquals(f.value(0), g.value(0, new double[]{norm, mean, sigma}), 0);
+        assertEquals(f.value(2), g.value(2, new double[]{norm, mean, sigma}), 0);
     }
 
     @Test
@@ -170,7 +168,7 @@ class GaussianTest {
         final Gaussian.Parametric f = new Gaussian.Parametric();
 
         final double x = 1;
-        final double[] grad = f.gradient(1, new double[] {norm, mean, sigma});
+        final double[] grad = f.gradient(1, new double[]{norm, mean, sigma});
         final double diff = x - mean;
         final double n = FastMath.exp(-diff * diff / (2 * sigma * sigma));
         assertEquals(n, grad[0], EPS);

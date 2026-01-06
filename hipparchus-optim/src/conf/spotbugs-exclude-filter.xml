@@ -28,204 +28,204 @@
 -->
 <FindBugsFilter>
 
-  <!-- Hipparchus classes do not manage any sensitive information -->
-  <!-- we therefore allow constructors to throw exception -->
-  <Match>
-    <Bug pattern="CT_CONSTRUCTOR_THROW" />
-  </Match>
+    <!-- Hipparchus classes do not manage any sensitive information -->
+    <!-- we therefore allow constructors to throw exception -->
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
 
-  <!-- the following are considered false positive, they correspond to regular object oriented design
-       SpotBugs has just become too stringent (see https://github.com/spotbugs/spotbugs/issues/1601,
-       https://github.com/spotbugs/spotbugs/issues/1771, https://github.com/spotbugs/spotbugs/issues/2083,
-       https://github.com/spotbugs/spotbugs/issues/2344, https://github.com/spotbugs/spotbugs/issues/2356,
-       https://github.com/spotbugs/spotbugs-gradle-plugin/issues/731)
-  -->
-  <Match>
-    <Or>
-      <Class name="org.hipparchus.optim.linear.LinearConstraint"/>
-      <Class name="org.hipparchus.optim.linear.LinearObjectiveFunction"/>
-    </Or>
-    <Method name="getCoefficients"/>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.scalar.noderiv.CMAESOptimizer"/>
-    <Or>
-      <Method name="getStatisticsDHistory"/>
-      <Method name="getStatisticsFitnessHistory"/>
-      <Method name="getStatisticsMeanHistory"/>
-      <Method name="getStatisticsSigmaHistory"/>
-    </Or>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresBuilder"/>
-    <Or>
-      <Method name="start"/>
-      <Method name="target"/>
-      <Method name="weight"/>
-    </Or>
-    <Bug pattern="EI_EXPOSE_REP2" />
-  </Match>
-  <Match>
-    <Or>
-      <Class name="org.hipparchus.optim.ConvergenceCheckerAndMultiplexer"/>
-      <Class name="org.hipparchus.optim.ConvergenceCheckerOrMultiplexer"/>
-      <Class name="org.hipparchus.optim.linear.LinearConstraint"/>
-      <Class name="org.hipparchus.optim.linear.LinearObjectiveFunction"/>
-      <Class name="org.hipparchus.optim.nonlinear.scalar.noderiv.CMAESOptimizer"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresBuilder"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.ADMMQPKKT"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.ADMMQPModifiedRuizEquilibrium"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.ADMMQPSolution"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.BoundedConstraint"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LagrangeSolution"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LinearBoundedConstraint"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LinearEqualityConstraint"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LinearInequalityConstraint"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.InverseCholesky"/>
-      <Class name="org.hipparchus.optim.univariate.MultiStartUnivariateOptimizer"/>
-    </Or>
-    <Method name="&lt;init>"/>
-    <Bug pattern="EI_EXPOSE_REP2" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.vector.constrained.MeritFunctionL2"/>
-    <Method name="update"/>
-    <Bug pattern="EI_EXPOSE_REP2" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.vector.constrained.ADMMQPKKT"/>
-    <Method name="initialize"/>
-    <Bug pattern="EI_EXPOSE_REP2" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.vector.constrained.ADMMQPSolution"/>
-    <Or>
-      <Method name="getV"/>
-      <Method name="getZ"/>
-    </Or>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Or>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.AbstractSQPOptimizer"/>
-      <Class name="org.hipparchus.optim.nonlinear.vector.constrained.AbstractSQPOptimizer2"/>
-    </Or>
-    <Method name="getSettings"/>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.vector.constrained.BoundedConstraint"/>
-    <Or>
-      <Method name="getLowerBound"/>
-      <Method name="getUpperBound"/>
-    </Or>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LagrangeSolution"/>
-    <Or>
-      <Method name="getLambda"/>
-      <Method name="getX"/>
-    </Or>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LinearEqualityConstraint"/>
-    <Method name="getA"/>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.vector.constrained.QuadraticFunction"/>
-    <Or>
-      <Method name="getP"/>
-      <Method name="getQ"/>
-    </Or>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.vector.constrained.InverseCholesky"/>
-    <Method name="getInverseL"/>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.vector.constrained.QRUpdater"/>
-    <Method name="getJ"/>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
+    <!-- the following are considered false positive, they correspond to regular object oriented design
+         SpotBugs has just become too stringent (see https://github.com/spotbugs/spotbugs/issues/1601,
+         https://github.com/spotbugs/spotbugs/issues/1771, https://github.com/spotbugs/spotbugs/issues/2083,
+         https://github.com/spotbugs/spotbugs/issues/2344, https://github.com/spotbugs/spotbugs/issues/2356,
+         https://github.com/spotbugs/spotbugs-gradle-plugin/issues/731)
+    -->
+    <Match>
+        <Or>
+            <Class name="org.hipparchus.optim.linear.LinearConstraint"/>
+            <Class name="org.hipparchus.optim.linear.LinearObjectiveFunction"/>
+        </Or>
+        <Method name="getCoefficients"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.scalar.noderiv.CMAESOptimizer"/>
+        <Or>
+            <Method name="getStatisticsDHistory"/>
+            <Method name="getStatisticsFitnessHistory"/>
+            <Method name="getStatisticsMeanHistory"/>
+            <Method name="getStatisticsSigmaHistory"/>
+        </Or>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresBuilder"/>
+        <Or>
+            <Method name="start"/>
+            <Method name="target"/>
+            <Method name="weight"/>
+        </Or>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <Match>
+        <Or>
+            <Class name="org.hipparchus.optim.ConvergenceCheckerAndMultiplexer"/>
+            <Class name="org.hipparchus.optim.ConvergenceCheckerOrMultiplexer"/>
+            <Class name="org.hipparchus.optim.linear.LinearConstraint"/>
+            <Class name="org.hipparchus.optim.linear.LinearObjectiveFunction"/>
+            <Class name="org.hipparchus.optim.nonlinear.scalar.noderiv.CMAESOptimizer"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresBuilder"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.ADMMQPKKT"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.ADMMQPModifiedRuizEquilibrium"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.ADMMQPSolution"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.BoundedConstraint"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LagrangeSolution"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LinearBoundedConstraint"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LinearEqualityConstraint"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LinearInequalityConstraint"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.InverseCholesky"/>
+            <Class name="org.hipparchus.optim.univariate.MultiStartUnivariateOptimizer"/>
+        </Or>
+        <Method name="&lt;init>"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.vector.constrained.MeritFunctionL2"/>
+        <Method name="update"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.vector.constrained.ADMMQPKKT"/>
+        <Method name="initialize"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.vector.constrained.ADMMQPSolution"/>
+        <Or>
+            <Method name="getV"/>
+            <Method name="getZ"/>
+        </Or>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Or>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.AbstractSQPOptimizer"/>
+            <Class name="org.hipparchus.optim.nonlinear.vector.constrained.AbstractSQPOptimizer2"/>
+        </Or>
+        <Method name="getSettings"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.vector.constrained.BoundedConstraint"/>
+        <Or>
+            <Method name="getLowerBound"/>
+            <Method name="getUpperBound"/>
+        </Or>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LagrangeSolution"/>
+        <Or>
+            <Method name="getLambda"/>
+            <Method name="getX"/>
+        </Or>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.vector.constrained.LinearEqualityConstraint"/>
+        <Method name="getA"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.vector.constrained.QuadraticFunction"/>
+        <Or>
+            <Method name="getP"/>
+            <Method name="getQ"/>
+        </Or>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.vector.constrained.InverseCholesky"/>
+        <Method name="getInverseL"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.vector.constrained.QRUpdater"/>
+        <Method name="getJ"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
 
-  <!--  the following equality tests are part of the reference algorithms -->
-  <!--  which already know about limited precision of the double numbers -->
+    <!--  the following equality tests are part of the reference algorithms -->
+    <!--  which already know about limited precision of the double numbers -->
 
-  <Match>
-    <Class name="org.hipparchus.optim.univariate.BrentOptimizer" />
-    <Method name="localMin" params="boolean,double,double,double,double,double" returns="double" />
-    <Bug pattern="FE_FLOATING_POINT_EQUALITY" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.scalar.noderiv.BOBYQAOptimizer" />
-    <Method name="altmov" params="int,double" returns="double[]" />
-    <Bug pattern="FE_FLOATING_POINT_EQUALITY" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.scalar.noderiv.CMAESOptimizer" />
-    <Method name="doOptimize" params="" returns="org.hipparchus.optim.PointValuePair" />
-    <Bug pattern="FE_FLOATING_POINT_EQUALITY" />
-  </Match>
-  
-  <!-- The following equality test is intentional and needed for semantic purposes -->
-  <Match>
-    <Class name="org.hipparchus.optim.linear.LinearConstraint" />
-    <Method name="equals" params="java.lang.Object" returns="boolean" />
-    <Bug pattern="FE_FLOATING_POINT_EQUALITY" />
-  </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.univariate.BrentOptimizer"/>
+        <Method name="localMin" params="boolean,double,double,double,double,double" returns="double"/>
+        <Bug pattern="FE_FLOATING_POINT_EQUALITY"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.scalar.noderiv.BOBYQAOptimizer"/>
+        <Method name="altmov" params="int,double" returns="double[]"/>
+        <Bug pattern="FE_FLOATING_POINT_EQUALITY"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.scalar.noderiv.CMAESOptimizer"/>
+        <Method name="doOptimize" params="" returns="org.hipparchus.optim.PointValuePair"/>
+        <Bug pattern="FE_FLOATING_POINT_EQUALITY"/>
+    </Match>
 
-  <!-- The following switch fall-through are due to conversion from FORTRAN goto,
-       which are handled by a state integer representing the target labels of the goto.
-       In the original code, this is sequential and fall-through is expected
-   -->
-  <Match>
-    <Class name="org.hipparchus.optim.nonlinear.scalar.noderiv.BOBYQAOptimizer" />
-    <Or>
-      <Method name="bobyqb" params="double[],double[]" returns="double" />
-      <Method name="trsbox" />
-      </Or>
-    <Bug pattern="SF_SWITCH_FALLTHROUGH" />
-  </Match>
+    <!-- The following equality test is intentional and needed for semantic purposes -->
+    <Match>
+        <Class name="org.hipparchus.optim.linear.LinearConstraint"/>
+        <Method name="equals" params="java.lang.Object" returns="boolean"/>
+        <Bug pattern="FE_FLOATING_POINT_EQUALITY"/>
+    </Match>
 
-  <!-- the following expositions of internal representation are intentional and documented -->
-  <Match>
-    <Class name="org.hipparchus.optim.PointValuePair"/>
-    <Method name="getPointRef" params="" returns="double[]" />
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.PointValuePair"/>
-    <Method name="&lt;init>" params="double[],double,boolean" returns="void" />
-    <Bug pattern="EI_EXPOSE_REP2" />
-  </Match>
+    <!-- The following switch fall-through are due to conversion from FORTRAN goto,
+         which are handled by a state integer representing the target labels of the goto.
+         In the original code, this is sequential and fall-through is expected
+     -->
+    <Match>
+        <Class name="org.hipparchus.optim.nonlinear.scalar.noderiv.BOBYQAOptimizer"/>
+        <Or>
+            <Method name="bobyqb" params="double[],double[]" returns="double"/>
+            <Method name="trsbox"/>
+        </Or>
+        <Bug pattern="SF_SWITCH_FALLTHROUGH"/>
+    </Match>
 
-  <!-- Serialization is handled by an internal class -->
-  <Match>
-    <Or>
-      <Class name="org.hipparchus.optim.PointValuePair"/>
-      <Class name="org.hipparchus.optim.PointVectorValuePair"/>
-    </Or>
-    <Bug pattern="SE_NO_SUITABLE_CONSTRUCTOR" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.PointVectorValuePair"/>
-    <Or>
-      <Method name="getPointRef" params="" returns="double[]" />
-      <Method name="getValueRef" params="" returns="double[]" />
-    </Or>
-    <Bug pattern="EI_EXPOSE_REP" />
-  </Match>
-  <Match>
-    <Class name="org.hipparchus.optim.PointVectorValuePair"/>
-    <Method name="&lt;init>" params="double[],double[][],boolean" returns="void" />
-    <Bug pattern="EI_EXPOSE_REP2" />
-  </Match>
+    <!-- the following expositions of internal representation are intentional and documented -->
+    <Match>
+        <Class name="org.hipparchus.optim.PointValuePair"/>
+        <Method name="getPointRef" params="" returns="double[]"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.PointValuePair"/>
+        <Method name="&lt;init>" params="double[],double,boolean" returns="void"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!-- Serialization is handled by an internal class -->
+    <Match>
+        <Or>
+            <Class name="org.hipparchus.optim.PointValuePair"/>
+            <Class name="org.hipparchus.optim.PointVectorValuePair"/>
+        </Or>
+        <Bug pattern="SE_NO_SUITABLE_CONSTRUCTOR"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.PointVectorValuePair"/>
+        <Or>
+            <Method name="getPointRef" params="" returns="double[]"/>
+            <Method name="getValueRef" params="" returns="double[]"/>
+        </Or>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="org.hipparchus.optim.PointVectorValuePair"/>
+        <Method name="&lt;init>" params="double[],double[][],boolean" returns="void"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
 
 </FindBugsFilter>

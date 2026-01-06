@@ -25,7 +25,7 @@ import org.hipparchus.util.FastMath;
 /**
  *
  * This solver computes the solution using the following approach:
- *
+ * <p>
  * 1. Compute the Hamiltonian matrix 2. Extract its complex eigen vectors (not
  * the best solution, a better solution would be ordered Schur transformation)
  * 3. Approximate the initial solution given by 2 using the Kleinman algorithm
@@ -33,16 +33,24 @@ import org.hipparchus.util.FastMath;
  */
 public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
 
-    /** Internally used maximum iterations. */
+    /**
+     * Internally used maximum iterations.
+     */
     private static final int MAX_ITERATIONS = 100;
 
-    /** Internally used epsilon criteria. */
+    /**
+     * Internally used epsilon criteria.
+     */
     private static final double EPSILON = 1e-8;
 
-    /** The solution of the algebraic Riccati equation. */
+    /**
+     * The solution of the algebraic Riccati equation.
+     */
     private final RealMatrix P;
 
-    /** The computed K. */
+    /**
+     * The computed K.
+     */
     private final RealMatrix K;
 
     /**
@@ -61,11 +69,11 @@ public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
         // checking A
         if (!A.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   A.getRowDimension(), A.getColumnDimension());
+                    A.getRowDimension(), A.getColumnDimension());
         }
         if (A.getColumnDimension() != B.getRowDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   A.getRowDimension(), B.getRowDimension());
+                    A.getRowDimension(), B.getRowDimension());
         }
         MatrixUtils.checkMultiplicationCompatible(B, R);
         MatrixUtils.checkMultiplicationCompatible(A, Q);
@@ -87,13 +95,13 @@ public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
      * Compute an initial stable solution and then applies the Kleinman
      * algorithm to approximate it using an EPSILON.
      *
-     * @param A state transition matrix
-     * @param B control multipliers matrix
-     * @param Q state cost matrix
-     * @param R control cost matrix
-     * @param R_inv inverse of matrix R
+     * @param A             state transition matrix
+     * @param B             control multipliers matrix
+     * @param Q             state cost matrix
+     * @param R             control cost matrix
+     * @param R_inv         inverse of matrix R
      * @param maxIterations maximum number of iterations
-     * @param epsilon epsilon to be used
+     * @param epsilon       epsilon to be used
      * @return matrix P, solution of the algebraic Riccati equation
      */
     private RealMatrix computeP(final RealMatrix A, final RealMatrix B,
@@ -107,9 +115,9 @@ public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
      * Compute initial P using the Hamiltonian and the ordered eigen values
      * decomposition.
      *
-     * @param A state transition matrix
-     * @param B control multipliers matrix
-     * @param Q state cost matrix
+     * @param A     state transition matrix
+     * @param B     control multipliers matrix
+     * @param Q     state cost matrix
      * @param R_inv inverse of matrix R
      * @return initial solution
      */
@@ -124,24 +132,24 @@ public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
         final RealMatrix m22 = A.transpose().scalarMultiply(-1).scalarAdd(0);
         if (m11.getRowDimension() != m12.getRowDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   m11.getRowDimension(), m12.getRowDimension());
+                    m11.getRowDimension(), m12.getRowDimension());
         }
         if (m21.getRowDimension() != m22.getRowDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   m21.getRowDimension(), m22.getRowDimension());
+                    m21.getRowDimension(), m22.getRowDimension());
         }
         if (m11.getColumnDimension() != m21.getColumnDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   m11.getColumnDimension(), m21.getColumnDimension());
+                    m11.getColumnDimension(), m21.getColumnDimension());
         }
         if (m21.getColumnDimension() != m22.getColumnDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   m21.getColumnDimension(), m22.getColumnDimension());
+                    m21.getColumnDimension(), m22.getColumnDimension());
         }
 
         // defining M
         final RealMatrix m = MatrixUtils.createRealMatrix(m11.getRowDimension() + m21.getRowDimension(),
-                                                          m11.getColumnDimension() + m12.getColumnDimension());
+                m11.getColumnDimension() + m12.getColumnDimension());
         // defining submatrixes
         m.setSubMatrix(m11.getData(), 0, 0);
         m.setSubMatrix(m12.getData(), 0, m11.getColumnDimension());
@@ -154,18 +162,18 @@ public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
         // Kleinman Algorithm
         // it must be ordered in order to work with submatrices
         final OrderedComplexEigenDecomposition eigenDecomposition =
-                        new OrderedComplexEigenDecomposition(m,
-                                                             EPSILON,
-                                                             ComplexEigenDecomposition.DEFAULT_EPSILON,
-                                                             ComplexEigenDecomposition.DEFAULT_EPSILON_AV_VD_CHECK);
+                new OrderedComplexEigenDecomposition(m,
+                        EPSILON,
+                        ComplexEigenDecomposition.DEFAULT_EPSILON,
+                        ComplexEigenDecomposition.DEFAULT_EPSILON_AV_VD_CHECK);
         final FieldMatrix<Complex> u = eigenDecomposition.getV();
 
         // solving linear system
         // P = U_21*U_11^-1
         final FieldMatrix<Complex> u11 = u.getSubMatrix(0,
-                                                        m11.getRowDimension() - 1, 0, m11.getColumnDimension() - 1);
+                m11.getRowDimension() - 1, 0, m11.getColumnDimension() - 1);
         final FieldMatrix<Complex> u21 = u.getSubMatrix(m11.getRowDimension(),
-                                                        2 * m11.getRowDimension() - 1, 0, m11.getColumnDimension() - 1);
+                2 * m11.getRowDimension() - 1, 0, m11.getColumnDimension() - 1);
 
         final FieldDecompositionSolver<Complex> solver = new FieldLUDecomposition<>(u11).getSolver();
 
@@ -188,14 +196,14 @@ public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
     /**
      * Applies the Kleinman's algorithm.
      *
-     * @param A state transition matrix
-     * @param B control multipliers matrix
-     * @param Q state cost matrix
-     * @param R control cost matrix
-     * @param R_inv inverse of matrix R
-     * @param initialP initial solution
+     * @param A             state transition matrix
+     * @param B             control multipliers matrix
+     * @param Q             state cost matrix
+     * @param R             control cost matrix
+     * @param R_inv         inverse of matrix R
+     * @param initialP      initial solution
      * @param maxIterations maximum number of iterations allowed
-     * @param epsilon convergence threshold
+     * @param epsilon       convergence threshold
      * @return improved solution
      */
     private RealMatrix approximateP(final RealMatrix A, final RealMatrix B,
@@ -216,7 +224,7 @@ public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
             final Array2DRowRealMatrix X_ = (Array2DRowRealMatrix) X.transpose();
             final Array2DRowRealMatrix Y_ = (Array2DRowRealMatrix) Y;
             final Array2DRowRealMatrix eyeX =
-                            (Array2DRowRealMatrix) MatrixUtils.createRealIdentityMatrix(X_.getRowDimension());
+                    (Array2DRowRealMatrix) MatrixUtils.createRealIdentityMatrix(X_.getRowDimension());
 
             // X1=kron(X',eye(size(X))) + kron(eye(size(X)),X');
             final RealMatrix X__ = X_.kroneckerProduct(eyeX).add(eyeX.kroneckerProduct(X_));
@@ -251,13 +259,17 @@ public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
         return P_;
     }
 
-    /** {inheritDoc} */
+    /**
+     * {inheritDoc}
+     */
     @Override
     public RealMatrix getP() {
         return P;
     }
 
-    /** {inheritDoc} */
+    /**
+     * {inheritDoc}
+     */
     @Override
     public RealMatrix getK() {
         return K;
@@ -267,7 +279,7 @@ public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
      * Converts a given complex matrix into a real matrix taking into account a
      * precision for the imaginary components.
      *
-     * @param matrix complex field matrix
+     * @param matrix    complex field matrix
      * @param tolerance tolerance on the imaginary part
      * @return real matrix.
      */
@@ -278,7 +290,7 @@ public class RiccatiEquationSolverImpl implements RiccatiEquationSolver {
                 Complex c = matrix.getEntry(i, j);
                 if (c.getImaginary() != 0 && FastMath.abs(c.getImaginary()) > tolerance) {
                     throw new MathRuntimeException(LocalizedCoreFormats.COMPLEX_CANNOT_BE_CONSIDERED_A_REAL_NUMBER,
-                                                   c.getReal(), c.getImaginary());
+                            c.getReal(), c.getImaginary());
                 }
                 toRet.setEntry(i, j, c.getReal());
             }

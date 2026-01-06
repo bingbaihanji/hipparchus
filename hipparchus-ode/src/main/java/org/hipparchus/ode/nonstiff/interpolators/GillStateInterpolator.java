@@ -54,23 +54,31 @@ import org.hipparchus.util.FastMath;
 
 public class GillStateInterpolator extends RungeKuttaStateInterpolator {
 
-    /** First Gill coefficient. */
+    /**
+     * First Gill coefficient.
+     */
     private static final double ONE_MINUS_INV_SQRT_2 = 1 - FastMath.sqrt(0.5);
 
-    /** Second Gill coefficient. */
+    /**
+     * Second Gill coefficient.
+     */
     private static final double ONE_PLUS_INV_SQRT_2 = 1 + FastMath.sqrt(0.5);
 
-    /** Serializable version identifier. */
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = 20160328L;
 
-    /** Simple constructor.
-     * @param forward integration direction indicator
-     * @param yDotK slopes at the intermediate points
+    /**
+     * Simple constructor.
+     *
+     * @param forward             integration direction indicator
+     * @param yDotK               slopes at the intermediate points
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param softPreviousState start of the restricted step
-     * @param softCurrentState end of the restricted step
-     * @param mapper equations mapper for the all equations
+     * @param globalCurrentState  end of the global step
+     * @param softPreviousState   start of the restricted step
+     * @param softCurrentState    end of the restricted step
+     * @param mapper              equations mapper for the all equations
      */
     public GillStateInterpolator(final boolean forward,
                                  final double[][] yDotK,
@@ -82,7 +90,9 @@ public class GillStateInterpolator extends RungeKuttaStateInterpolator {
         super(forward, yDotK, globalPreviousState, globalCurrentState, softPreviousState, softCurrentState, mapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected GillStateInterpolator create(final boolean newForward, final double[][] newYDotK,
                                            final ODEStateAndDerivative newGlobalPreviousState,
@@ -91,45 +101,47 @@ public class GillStateInterpolator extends RungeKuttaStateInterpolator {
                                            final ODEStateAndDerivative newSoftCurrentState,
                                            final EquationsMapper newMapper) {
         return new GillStateInterpolator(newForward, newYDotK,
-                                         newGlobalPreviousState, newGlobalCurrentState,
-                                         newSoftPreviousState, newSoftCurrentState,
-                                         newMapper);
+                newGlobalPreviousState, newGlobalCurrentState,
+                newSoftPreviousState, newSoftCurrentState,
+                newMapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected ODEStateAndDerivative computeInterpolatedStateAndDerivatives(final EquationsMapper mapper,
                                                                            final double time, final double theta,
                                                                            final double thetaH, final double oneMinusThetaH) {
 
-        final double twoTheta   = 2 * theta;
+        final double twoTheta = 2 * theta;
         final double fourTheta2 = twoTheta * twoTheta;
-        final double coeffDot1  = theta * (twoTheta - 3) + 1;
-        final double cDot23     = twoTheta * (1 - theta);
-        final double coeffDot2  = cDot23  * ONE_MINUS_INV_SQRT_2;
-        final double coeffDot3  = cDot23  * ONE_PLUS_INV_SQRT_2;
-        final double coeffDot4  = theta * (twoTheta - 1);
+        final double coeffDot1 = theta * (twoTheta - 3) + 1;
+        final double cDot23 = twoTheta * (1 - theta);
+        final double coeffDot2 = cDot23 * ONE_MINUS_INV_SQRT_2;
+        final double coeffDot3 = cDot23 * ONE_PLUS_INV_SQRT_2;
+        final double coeffDot4 = theta * (twoTheta - 1);
 
         final double[] interpolatedState;
         final double[] interpolatedDerivatives;
         if (getGlobalPreviousState() != null && theta <= 0.5) {
-            final double s         = thetaH / 6.0;
-            final double c23       = s * (6 * theta - fourTheta2);
-            final double coeff1    = s * (6 - 9 * theta + fourTheta2);
-            final double coeff2    = c23  * ONE_MINUS_INV_SQRT_2;
-            final double coeff3    = c23  * ONE_PLUS_INV_SQRT_2;
-            final double coeff4    = s * (-3 * theta + fourTheta2);
-            interpolatedState       = previousStateLinearCombination(coeff1, coeff2, coeff3, coeff4);
-            interpolatedDerivatives = derivativeLinearCombination(coeffDot1, coeffDot2, coeffDot3 , coeffDot4);
+            final double s = thetaH / 6.0;
+            final double c23 = s * (6 * theta - fourTheta2);
+            final double coeff1 = s * (6 - 9 * theta + fourTheta2);
+            final double coeff2 = c23 * ONE_MINUS_INV_SQRT_2;
+            final double coeff3 = c23 * ONE_PLUS_INV_SQRT_2;
+            final double coeff4 = s * (-3 * theta + fourTheta2);
+            interpolatedState = previousStateLinearCombination(coeff1, coeff2, coeff3, coeff4);
+            interpolatedDerivatives = derivativeLinearCombination(coeffDot1, coeffDot2, coeffDot3, coeffDot4);
         } else {
-            final double s      = oneMinusThetaH / -6.0;
-            final double c23    = s * (2 + twoTheta - fourTheta2);
+            final double s = oneMinusThetaH / -6.0;
+            final double c23 = s * (2 + twoTheta - fourTheta2);
             final double coeff1 = s * (1 - 5 * theta + fourTheta2);
-            final double coeff2 = c23  * ONE_MINUS_INV_SQRT_2;
-            final double coeff3 = c23  * ONE_PLUS_INV_SQRT_2;
+            final double coeff2 = c23 * ONE_MINUS_INV_SQRT_2;
+            final double coeff3 = c23 * ONE_PLUS_INV_SQRT_2;
             final double coeff4 = s * (1 + theta + fourTheta2);
-            interpolatedState       = currentStateLinearCombination(coeff1, coeff2, coeff3, coeff4);
-            interpolatedDerivatives = derivativeLinearCombination(coeffDot1, coeffDot2, coeffDot3 , coeffDot4);
+            interpolatedState = currentStateLinearCombination(coeff1, coeff2, coeff3, coeff4);
+            interpolatedDerivatives = derivativeLinearCombination(coeffDot1, coeffDot2, coeffDot3, coeffDot4);
         }
 
         return mapper.mapStateAndDerivative(time, interpolatedState, interpolatedDerivatives);

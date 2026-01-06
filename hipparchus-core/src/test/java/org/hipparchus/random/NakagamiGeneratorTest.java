@@ -25,37 +25,34 @@ import org.junit.jupiter.api.Test;
 
 import java.util.SplittableRandom;
 
-public class NakagamiGeneratorTest extends AbstractNonUniformGeneratorTest
-{
+public class NakagamiGeneratorTest extends AbstractNonUniformGeneratorTest {
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    protected NonUniformGenerator buildGenerator(final RandomGenerator uniform, final double... parameters)
-    {
+    protected NonUniformGenerator buildGenerator(final RandomGenerator uniform, final double... parameters) {
         return new NakagamiGenerator(uniform, parameters[0], parameters[1]);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    protected RealDistribution buildDistribution(double... parameters)
-    {
+    protected RealDistribution buildDistribution(double... parameters) {
         return new NakagamiDistribution(parameters[0], parameters[1]);
     }
 
     @Test
-    public void testDistribution()
-    {
+    public void testDistribution() {
         Assertions.assertEquals(0.0, ksStatistic(0x099a9800e248b9f4L, 3.0, 2.0), 3.3e-3);
     }
 
     @Test
-    public void testMean()
-    {
+    public void testMean() {
         final SplittableRandom seedsGenerator = new SplittableRandom(0x7b2173aba272b5e7L);
-        for (double m = 0.75; m < 5.0; m += 0.125)
-        {
-            for (double omega = 1.0; omega < 4.0; omega += 0.5)
-            {
+        for (double m = 0.75; m < 5.0; m += 0.125) {
+            for (double omega = 1.0; omega < 4.0; omega += 0.5) {
                 final double mean = mean(seedsGenerator.nextLong(), m, omega);
                 final double r = Gamma.gamma(m + 0.5) / Gamma.gamma(m);
                 final double theoretical = r * FastMath.sqrt(omega / m);
@@ -65,13 +62,10 @@ public class NakagamiGeneratorTest extends AbstractNonUniformGeneratorTest
     }
 
     @Test
-    public void testVariance()
-    {
+    public void testVariance() {
         final SplittableRandom seedsGenerator = new SplittableRandom(0x748ffa6ce93daaebL);
-        for (double m = 0.75; m < 5.0; m += 0.125)
-        {
-            for (double omega = 1.0; omega < 4.0; omega += 0.5)
-            {
+        for (double m = 0.75; m < 5.0; m += 0.125) {
+            for (double omega = 1.0; omega < 4.0; omega += 0.5) {
                 final double variance = variance(seedsGenerator.nextLong(), m, omega);
                 final double r = Gamma.gamma(m + 0.5) / Gamma.gamma(m);
                 final double theoretical = omega * (1 - r * r / m);

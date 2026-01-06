@@ -29,24 +29,28 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for {@link StorelessUnivariateStatistic} classes.
  */
 public abstract class StorelessUnivariateStatisticAbstractTest
-    extends UnivariateStatisticAbstractTest {
+        extends UnivariateStatisticAbstractTest {
 
-    /** Small sample arrays */
-    protected double[][] smallSamples = {{}, {1}, {1,2}, {1,2,3}, {1,2,3,4}};
+    /**
+     * Small sample arrays
+     */
+    protected double[][] smallSamples = {{}, {1}, {1, 2}, {1, 2, 3}, {1, 2, 3, 4}};
 
-    /** Return a new instance of the statistic */
+    /**
+     * Return a new instance of the statistic
+     */
     @Override
     public abstract StorelessUnivariateStatistic getUnivariateStatistic();
 
-    /**Expected value for the testArray defined in UnivariateStatisticAbstractTest */
+    /**
+     * Expected value for the testArray defined in UnivariateStatisticAbstractTest
+     */
     @Override
     public abstract double expectedValue();
 
@@ -80,7 +84,7 @@ public abstract class StorelessUnivariateStatisticAbstractTest
         assertEquals(0, statistic.getN());
     }
 
-    protected void checkClearValue(StorelessUnivariateStatistic statistic){
+    protected void checkClearValue(StorelessUnivariateStatistic statistic) {
         assertTrue(Double.isNaN(statistic.getResult()));
     }
 
@@ -93,8 +97,8 @@ public abstract class StorelessUnivariateStatisticAbstractTest
 
         for (int i = 0; i < testArray.length; i++) {
             statistic.increment(testArray[i]);
-            if(i % 5 == 0) {
-                statistic = (StorelessUnivariateStatistic)UnitTestUtils.serializeAndRecover(statistic);
+            if (i % 5 == 0) {
+                statistic = (StorelessUnivariateStatistic) UnitTestUtils.serializeAndRecover(statistic);
             }
         }
 
@@ -123,7 +127,7 @@ public abstract class StorelessUnivariateStatisticAbstractTest
         assertNotEquals(statistic, statistic2, "non-empty, compared to empty");
         assertNotEquals(statistic2, statistic, "non-empty, compared to empty");
         assertTrue(statistic.hashCode() != emptyHash,
-                   "non-empty stat should have different hashcode from empty stat");
+                "non-empty stat should have different hashcode from empty stat");
 
         statistic2.increment(1d);
         assertEquals(statistic, statistic2, "stats with same data should be equal");
@@ -132,7 +136,7 @@ public abstract class StorelessUnivariateStatisticAbstractTest
         statistic.increment(Double.POSITIVE_INFINITY);
         assertNotEquals(statistic2, statistic, "stats with different n's should not be equal");
         assertTrue(statistic.hashCode() != statistic2.hashCode(),
-                   "stats with different n's should have different hashcodes");
+                "stats with different n's should have different hashcodes");
 
         statistic2.increment(Double.POSITIVE_INFINITY);
         assertEquals(statistic, statistic2, "stats with same data should be equal");
@@ -168,7 +172,7 @@ public abstract class StorelessUnivariateStatisticAbstractTest
         assertEquals(stat.getResult(), stat.evaluate(testArray), getTolerance());
         for (int i = 0; i < smallSamples.length; i++) {
             stat.clear();
-            for (int j =0; j < smallSamples[i].length; j++) {
+            for (int j = 0; j < smallSamples[i].length; j++) {
                 stat.increment(smallSamples[i][j]);
             }
             UnitTestUtils.customAssertEquals(stat.getResult(), stat.evaluate(smallSamples[i]), getTolerance());
@@ -276,7 +280,7 @@ public abstract class StorelessUnivariateStatisticAbstractTest
         StorelessUnivariateStatistic stat = getUnivariateStatistic();
 
         Arrays.stream(testArray)
-              .forEach(stat);
+                .forEach(stat);
 
         assertEquals(expectedValue(), stat.getResult(), getTolerance());
 

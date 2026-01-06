@@ -28,7 +28,7 @@ import org.hipparchus.filtering.kalman.Measurement;
  * <p>
  * A linear process is governed by the equation:
  * \(
- *  x_k = A_{k-1} x_{k-1} + B_{k-1} u_{k-1} + w_{k-1}
+ * x_k = A_{k-1} x_{k-1} + B_{k-1} u_{k-1} + w_{k-1}
  * \)
  * where</p>
  * <ul>
@@ -37,6 +37,7 @@ import org.hipparchus.filtering.kalman.Measurement;
  *   <li>u<sub>k-1</sub> is the command</li>
  *   <li>w<sub>k-1</sub> is the process noise, which has covariance matrix Q<sub>k-1</sub></li>
  * </ul>
+ *
  * @param <T> the type of the measurements
  * @see LinearKalmanFilter
  * @see org.hipparchus.filtering.kalman.extended.NonLinearProcess
@@ -44,7 +45,9 @@ import org.hipparchus.filtering.kalman.Measurement;
  */
 public interface LinearProcess<T extends Measurement> {
 
-    /** Get the state evolution between two times.
+    /**
+     * Get the state evolution between two times.
+     *
      * @param measurement measurement to process
      * @return state evolution
      */

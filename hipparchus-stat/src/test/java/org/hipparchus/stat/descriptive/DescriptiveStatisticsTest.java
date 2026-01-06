@@ -37,16 +37,14 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link DescriptiveStatistics} class.
  */
 public class DescriptiveStatisticsTest {
 
-    private final double[] testArray = new double[] { 1, 2, 2, 3 };
+    private final double[] testArray = new double[]{1, 2, 2, 3};
 
     private final double mean = 2;
     private final double sumSq = 18;
@@ -63,7 +61,9 @@ public class DescriptiveStatisticsTest {
         return new DescriptiveStatistics();
     }
 
-    /** test stats */
+    /**
+     * test stats
+     */
     @Test
     void testStats() {
         DescriptiveStatistics u = createDescriptiveStatistics();
@@ -95,7 +95,7 @@ public class DescriptiveStatisticsTest {
         assertEquals(0, u.getN(), tolerance, "total count");
 
         Arrays.stream(testArray)
-              .forEach(u);
+                .forEach(u);
 
         assertEquals(n, u.getN(), tolerance, "N");
         assertEquals(sum, u.getSum(), tolerance, "sum");
@@ -164,7 +164,7 @@ public class DescriptiveStatisticsTest {
 
     @Test
     void testQuadraticMean() {
-        final double[] values = { 1.2, 3.4, 5.6, 7.89 };
+        final double[] values = {1.2, 3.4, 5.6, 7.89};
         final DescriptiveStatistics stats = new DescriptiveStatistics(values);
 
         final int len = values.length;
@@ -187,14 +187,14 @@ public class DescriptiveStatisticsTest {
         Locale d = Locale.getDefault();
         Locale.setDefault(Locale.US);
         assertEquals("DescriptiveStatistics:\n" +
-                     "n: 3\n" +
-                     "min: 1.0\n" +
-                     "max: 3.0\n" +
-                     "mean: 2.0\n" +
-                     "std dev: 1.0\n" +
-                     "median: 2.0\n" +
-                     "skewness: 0.0\n" +
-                     "kurtosis: NaN\n",  stats.toString());
+                "n: 3\n" +
+                "min: 1.0\n" +
+                "max: 3.0\n" +
+                "mean: 2.0\n" +
+                "std dev: 1.0\n" +
+                "median: 2.0\n" +
+                "skewness: 0.0\n" +
+                "kurtosis: NaN\n", stats.toString());
         Locale.setDefault(d);
     }
 
@@ -264,23 +264,23 @@ public class DescriptiveStatisticsTest {
     }
 
     @Test
-    void testMath1129(){
-        final double[] data = new double[] {
-            -0.012086732064244697,
-            -0.24975668704012527,
-            0.5706168483164684,
-            -0.322111769955327,
-            0.24166759508327315,
-            Double.NaN,
-            0.16698443218942854,
-            -0.10427763937565114,
-            -0.15595963093172435,
-            -0.028075857595882995,
-            -0.24137994506058857,
-            0.47543170476574426,
-            -0.07495595384947631,
-            0.37445697625436497,
-            -0.09944199541668033
+    void testMath1129() {
+        final double[] data = new double[]{
+                -0.012086732064244697,
+                -0.24975668704012527,
+                0.5706168483164684,
+                -0.322111769955327,
+                0.24166759508327315,
+                Double.NaN,
+                0.16698443218942854,
+                -0.10427763937565114,
+                -0.15595963093172435,
+                -0.028075857595882995,
+                -0.24137994506058857,
+                0.47543170476574426,
+                -0.07495595384947631,
+                0.37445697625436497,
+                -0.09944199541668033
         };
 
         final DescriptiveStatistics ds = new DescriptiveStatistics(data);
@@ -299,7 +299,7 @@ public class DescriptiveStatisticsTest {
         dstat.setWindowSize(wsize);
         dstat.clear();
 
-        for (int i = 1 ; i <= 6 ; ++i) {
+        for (int i = 1; i <= 6; ++i) {
             dstat.addValue(i);
         }
 

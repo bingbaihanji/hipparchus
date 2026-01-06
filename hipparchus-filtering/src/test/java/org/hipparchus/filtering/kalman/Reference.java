@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 public class Reference {
 
-    private final double     time;
+    private final double time;
     private final RealVector z;
     private final RealVector s;
     private final RealMatrix c;
@@ -96,9 +96,9 @@ public class Reference {
 
         } else {
             stm = null;
-            h   = null;
+            h = null;
             icm = null;
-            k   = null;
+            k = null;
         }
     }
 

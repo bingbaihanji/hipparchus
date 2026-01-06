@@ -29,11 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -48,39 +44,39 @@ final class SimpleRegressionTest {
      * http://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat
      * Strangely, order is {y,x}
      */
-    private double[][] data = { { 0.1, 0.2 }, {338.8, 337.4 }, {118.1, 118.2 },
-            {888.0, 884.6 }, {9.2, 10.1 }, {228.1, 226.5 }, {668.5, 666.3 }, {998.5, 996.3 },
-            {449.1, 448.6 }, {778.9, 777.0 }, {559.2, 558.2 }, {0.3, 0.4 }, {0.1, 0.6 }, {778.1, 775.5 },
-            {668.8, 666.9 }, {339.3, 338.0 }, {448.9, 447.5 }, {10.8, 11.6 }, {557.7, 556.0 },
-            {228.3, 228.1 }, {998.0, 995.8 }, {888.8, 887.6 }, {119.6, 120.2 }, {0.3, 0.3 },
-            {0.6, 0.3 }, {557.6, 556.8 }, {339.3, 339.1 }, {888.0, 887.2 }, {998.5, 999.0 },
-            {778.9, 779.0 }, {10.2, 11.1 }, {117.6, 118.3 }, {228.9, 229.2 }, {668.4, 669.1 },
-            {449.2, 448.9 }, {0.2, 0.5 }
+    private double[][] data = {{0.1, 0.2}, {338.8, 337.4}, {118.1, 118.2},
+            {888.0, 884.6}, {9.2, 10.1}, {228.1, 226.5}, {668.5, 666.3}, {998.5, 996.3},
+            {449.1, 448.6}, {778.9, 777.0}, {559.2, 558.2}, {0.3, 0.4}, {0.1, 0.6}, {778.1, 775.5},
+            {668.8, 666.9}, {339.3, 338.0}, {448.9, 447.5}, {10.8, 11.6}, {557.7, 556.0},
+            {228.3, 228.1}, {998.0, 995.8}, {888.8, 887.6}, {119.6, 120.2}, {0.3, 0.3},
+            {0.6, 0.3}, {557.6, 556.8}, {339.3, 339.1}, {888.0, 887.2}, {998.5, 999.0},
+            {778.9, 779.0}, {10.2, 11.1}, {117.6, 118.3}, {228.9, 229.2}, {668.4, 669.1},
+            {449.2, 448.9}, {0.2, 0.5}
     };
 
     /*
      * Correlation example from
      * http://www.xycoon.com/correlation.htm
      */
-    private double[][] corrData = { { 101.0, 99.2 }, {100.1, 99.0 }, {100.0, 100.0 },
-            {90.6, 111.6 }, {86.5, 122.2 }, {89.7, 117.6 }, {90.6, 121.1 }, {82.8, 136.0 },
-            {70.1, 154.2 }, {65.4, 153.6 }, {61.3, 158.5 }, {62.5, 140.6 }, {63.6, 136.2 },
-            {52.6, 168.0 }, {59.7, 154.3 }, {59.5, 149.0 }, {61.3, 165.5 }
+    private double[][] corrData = {{101.0, 99.2}, {100.1, 99.0}, {100.0, 100.0},
+            {90.6, 111.6}, {86.5, 122.2}, {89.7, 117.6}, {90.6, 121.1}, {82.8, 136.0},
+            {70.1, 154.2}, {65.4, 153.6}, {61.3, 158.5}, {62.5, 140.6}, {63.6, 136.2},
+            {52.6, 168.0}, {59.7, 154.3}, {59.5, 149.0}, {61.3, 165.5}
     };
 
     /*
      * From Moore and Mcabe, "Introduction to the Practice of Statistics"
      * Example 10.3
      */
-    private double[][] infData = { { 15.6, 5.2 }, {26.8, 6.1 }, {37.8, 8.7 }, {36.4, 8.5 },
-            {35.5, 8.8 }, {18.6, 4.9 }, {15.3, 4.5 }, {7.9, 2.5 }, {0.0, 1.1 }
+    private double[][] infData = {{15.6, 5.2}, {26.8, 6.1}, {37.8, 8.7}, {36.4, 8.5},
+            {35.5, 8.8}, {18.6, 4.9}, {15.3, 4.5}, {7.9, 2.5}, {0.0, 1.1}
     };
 
     /*
      * Points to remove in the remove tests
      */
     private double[][] removeSingle = {infData[1]};
-    private double[][] removeMultiple = { infData[1], infData[2] };
+    private double[][] removeMultiple = {infData[1], infData[2]};
     private double removeX = infData[0][0];
     private double removeY = infData[0][1];
 
@@ -88,8 +84,8 @@ final class SimpleRegressionTest {
     /*
      * Data with bad linear fit
      */
-    private double[][] infData2 = { { 1, 1 }, {2, 0 }, {3, 5 }, {4, 2 },
-            {5, -1 }, {6, 12 }
+    private double[][] infData2 = {{1, 1}, {2, 0}, {3, 5}, {4, 2},
+            {5, -1}, {6, 12}
     };
 
 
@@ -97,17 +93,17 @@ final class SimpleRegressionTest {
      * Data from NIST NOINT1
      */
     private double[][] noint1 = {
-        {130.0,60.0},
-        {131.0,61.0},
-        {132.0,62.0},
-        {133.0,63.0},
-        {134.0,64.0},
-        {135.0,65.0},
-        {136.0,66.0},
-        {137.0,67.0},
-        {138.0,68.0},
-        {139.0,69.0},
-        {140.0,70.0}
+            {130.0, 60.0},
+            {131.0, 61.0},
+            {132.0, 62.0},
+            {133.0, 63.0},
+            {134.0, 64.0},
+            {135.0, 65.0},
+            {136.0, 66.0},
+            {137.0, 67.0},
+            {138.0, 68.0},
+            {139.0, 69.0},
+            {140.0, 70.0}
     };
 
     /*
@@ -115,9 +111,9 @@ final class SimpleRegressionTest {
      *
      */
     private double[][] noint2 = {
-        {3.0,4},
-        {4,5},
-        {4,6}
+            {3.0, 4},
+            {4, 5},
+            {4, 6}
     };
 
 
@@ -165,7 +161,7 @@ final class SimpleRegressionTest {
      *
      * @param model1 first model
      * @param model2 second model
-     * @param tol tolerance
+     * @param tol    tolerance
      * @return true if the two models report the same regression stats
      */
     private boolean equals(SimpleRegression model1, SimpleRegression model2, double tol) {
@@ -218,50 +214,50 @@ final class SimpleRegressionTest {
     }
 
     @Test
-    void testRegressIfaceMethod(){
+    void testRegressIfaceMethod() {
         final SimpleRegression regression = new SimpleRegression(true);
         final UpdatingMultipleLinearRegression iface = regression;
-        final SimpleRegression regressionNoint = new SimpleRegression( false );
-        final SimpleRegression regressionIntOnly= new SimpleRegression( false );
+        final SimpleRegression regressionNoint = new SimpleRegression(false);
+        final SimpleRegression regressionIntOnly = new SimpleRegression(false);
         for (int i = 0; i < data.length; i++) {
-            iface.addObservation( new double[]{data[i][1]}, data[i][0]);
+            iface.addObservation(new double[]{data[i][1]}, data[i][0]);
             regressionNoint.addData(data[i][1], data[i][0]);
             regressionIntOnly.addData(1.0, data[i][0]);
         }
 
         //should not be null
-        final RegressionResults fullReg = iface.regress( );
+        final RegressionResults fullReg = iface.regress();
         assertNotNull(fullReg);
         assertEquals(regression.getIntercept(), fullReg.getParameterEstimate(0), 1.0e-16, "intercept");
-        assertEquals(regression.getInterceptStdErr(), fullReg.getStdErrorOfEstimate(0),1.0E-16,"intercept std err");
+        assertEquals(regression.getInterceptStdErr(), fullReg.getStdErrorOfEstimate(0), 1.0E-16, "intercept std err");
         assertEquals(regression.getSlope(), fullReg.getParameterEstimate(1), 1.0e-16, "slope");
-        assertEquals(regression.getSlopeStdErr(), fullReg.getStdErrorOfEstimate(1),1.0E-16,"slope std err");
+        assertEquals(regression.getSlopeStdErr(), fullReg.getStdErrorOfEstimate(1), 1.0E-16, "slope std err");
         assertEquals(regression.getN(), fullReg.getN(), "number of observations");
         assertEquals(regression.getRSquare(), fullReg.getRSquared(), 1.0E-16, "r-square");
-        assertEquals(regression.getRegressionSumSquares(), fullReg.getRegressionSumSquares() ,1.0E-16,"SSR");
-        assertEquals(regression.getMeanSquareError(), fullReg.getMeanSquareError() ,1.0E-16,"MSE");
-        assertEquals(regression.getSumSquaredErrors(), fullReg.getErrorSumSquares() ,1.0E-16,"SSE");
+        assertEquals(regression.getRegressionSumSquares(), fullReg.getRegressionSumSquares(), 1.0E-16, "SSR");
+        assertEquals(regression.getMeanSquareError(), fullReg.getMeanSquareError(), 1.0E-16, "MSE");
+        assertEquals(regression.getSumSquaredErrors(), fullReg.getErrorSumSquares(), 1.0E-16, "SSE");
 
 
-        final RegressionResults noInt   = iface.regress( new int[]{1} );
+        final RegressionResults noInt = iface.regress(new int[]{1});
         assertNotNull(noInt);
         assertEquals(regressionNoint.getSlope(), noInt.getParameterEstimate(0), 1.0e-12, "slope");
-        assertEquals(regressionNoint.getSlopeStdErr(), noInt.getStdErrorOfEstimate(0),1.0E-16,"slope std err");
+        assertEquals(regressionNoint.getSlopeStdErr(), noInt.getStdErrorOfEstimate(0), 1.0E-16, "slope std err");
         assertEquals(regressionNoint.getN(), noInt.getN(), "number of observations");
         assertEquals(regressionNoint.getRSquare(), noInt.getRSquared(), 1.0E-16, "r-square");
-        assertEquals(regressionNoint.getRegressionSumSquares(), noInt.getRegressionSumSquares() ,1.0E-8,"SSR");
-        assertEquals(regressionNoint.getMeanSquareError(), noInt.getMeanSquareError() ,1.0E-16,"MSE");
-        assertEquals(regressionNoint.getSumSquaredErrors(), noInt.getErrorSumSquares() ,1.0E-16,"SSE");
+        assertEquals(regressionNoint.getRegressionSumSquares(), noInt.getRegressionSumSquares(), 1.0E-8, "SSR");
+        assertEquals(regressionNoint.getMeanSquareError(), noInt.getMeanSquareError(), 1.0E-16, "MSE");
+        assertEquals(regressionNoint.getSumSquaredErrors(), noInt.getErrorSumSquares(), 1.0E-16, "SSE");
 
-        final RegressionResults onlyInt = iface.regress( new int[]{0} );
+        final RegressionResults onlyInt = iface.regress(new int[]{0});
         assertNotNull(onlyInt);
         assertEquals(regressionIntOnly.getSlope(), onlyInt.getParameterEstimate(0), 1.0e-12, "slope");
-        assertEquals(regressionIntOnly.getSlopeStdErr(), onlyInt.getStdErrorOfEstimate(0),1.0E-12,"slope std err");
+        assertEquals(regressionIntOnly.getSlopeStdErr(), onlyInt.getStdErrorOfEstimate(0), 1.0E-12, "slope std err");
         assertEquals(regressionIntOnly.getN(), onlyInt.getN(), "number of observations");
         assertEquals(regressionIntOnly.getRSquare(), onlyInt.getRSquared(), 1.0E-14, "r-square");
-        assertEquals(regressionIntOnly.getSumSquaredErrors(), onlyInt.getErrorSumSquares() ,1.0E-8,"SSE");
-        assertEquals(regressionIntOnly.getRegressionSumSquares(), onlyInt.getRegressionSumSquares() ,1.0E-8,"SSR");
-        assertEquals(regressionIntOnly.getMeanSquareError(), onlyInt.getMeanSquareError() ,1.0E-8,"MSE");
+        assertEquals(regressionIntOnly.getSumSquaredErrors(), onlyInt.getErrorSumSquares(), 1.0E-8, "SSE");
+        assertEquals(regressionIntOnly.getRegressionSumSquares(), onlyInt.getRegressionSumSquares(), 1.0E-8, "SSR");
+        assertEquals(regressionIntOnly.getMeanSquareError(), onlyInt.getMeanSquareError(), 1.0E-8, "MSE");
 
     }
 
@@ -282,19 +278,19 @@ final class SimpleRegressionTest {
             // Expected
         }
         try { // empty array
-            noIntRegression.regress(new int[] {});
+            noIntRegression.regress(new int[]{});
             fail("Expecting MathIllegalArgumentException for empty array");
         } catch (MathIllegalArgumentException ex) {
             // Expected
         }
         try { // more than 1 regressor
-            noIntRegression.regress(new int[] {0, 1});
+            noIntRegression.regress(new int[]{0, 1});
             fail("Expecting MathIllegalArgumentException - too many regressors");
         } catch (MathIllegalArgumentException ex) {
             // Expected
         }
         try { // invalid regressor
-            noIntRegression.regress(new int[] {1});
+            noIntRegression.regress(new int[]{1});
             fail("Expecting MathIllegalArgumentException - invalid regression");
         } catch (MathIllegalArgumentException ex) {
             // Expected
@@ -312,37 +308,37 @@ final class SimpleRegressionTest {
             // Expected
         }
         try { // empty array
-            regression.regress(new int[] {});
+            regression.regress(new int[]{});
             fail("Expecting MathIllegalArgumentException for empty array");
         } catch (MathIllegalArgumentException ex) {
             // Expected
         }
         try { // more than 2 regressors
-            regression.regress(new int[] {0, 1, 2});
+            regression.regress(new int[]{0, 1, 2});
             fail("Expecting MathIllegalArgumentException - too many regressors");
         } catch (MathIllegalArgumentException ex) {
             // Expected
         }
         try { // wrong order
-            regression.regress(new int[] {1,0});
+            regression.regress(new int[]{1, 0});
             fail("Expecting MathIllegalArgumentException - invalid regression");
         } catch (MathIllegalArgumentException ex) {
             // Expected
         }
         try { // out of range
-            regression.regress(new int[] {3,4});
+            regression.regress(new int[]{3, 4});
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // Expected
         }
         try { // out of range
-            regression.regress(new int[] {0,2});
+            regression.regress(new int[]{0, 2});
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // Expected
         }
         try { // out of range
-            regression.regress(new int[] {2});
+            regression.regress(new int[]{2});
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // Expected
@@ -350,29 +346,29 @@ final class SimpleRegressionTest {
     }
 
     @Test
-    void testNoInterceot_noint2(){
-         SimpleRegression regression = new SimpleRegression(false);
-         regression.addData(noint2[0][1], noint2[0][0]);
-         regression.addData(noint2[1][1], noint2[1][0]);
-         regression.addData(noint2[2][1], noint2[2][0]);
-         assertEquals(0, regression.getIntercept(), 0, "intercept");
-         assertEquals(0.727272727272727,
-                 regression.getSlope(), 10E-12, "slope");
-         assertEquals(0.420827318078432E-01,
-                regression.getSlopeStdErr(),10E-12,"slope std err");
+    void testNoInterceot_noint2() {
+        SimpleRegression regression = new SimpleRegression(false);
+        regression.addData(noint2[0][1], noint2[0][0]);
+        regression.addData(noint2[1][1], noint2[1][0]);
+        regression.addData(noint2[2][1], noint2[2][0]);
+        assertEquals(0, regression.getIntercept(), 0, "intercept");
+        assertEquals(0.727272727272727,
+                regression.getSlope(), 10E-12, "slope");
+        assertEquals(0.420827318078432E-01,
+                regression.getSlopeStdErr(), 10E-12, "slope std err");
         assertEquals(3, regression.getN(), "number of observations");
         assertEquals(0.993348115299335,
-            regression.getRSquare(), 10E-12, "r-square");
+                regression.getRSquare(), 10E-12, "r-square");
         assertEquals(40.7272727272727,
-            regression.getRegressionSumSquares(), 10E-9, "SSR");
+                regression.getRegressionSumSquares(), 10E-9, "SSR");
         assertEquals(0.136363636363636,
-            regression.getMeanSquareError(), 10E-10, "MSE");
+                regression.getMeanSquareError(), 10E-10, "MSE");
         assertEquals(0.272727272727273,
-            regression.getSumSquaredErrors(),10E-9,"SSE");
+                regression.getSumSquaredErrors(), 10E-9, "SSE");
     }
 
     @Test
-    void testNoIntercept_noint1(){
+    void testNoIntercept_noint1() {
         SimpleRegression regression = new SimpleRegression(false);
         for (int i = 0; i < noint1.length; i++) {
             regression.addData(noint1[i][1], noint1[i][0]);
@@ -380,16 +376,16 @@ final class SimpleRegressionTest {
         assertEquals(0, regression.getIntercept(), 0, "intercept");
         assertEquals(2.07438016528926, regression.getSlope(), 10E-12, "slope");
         assertEquals(0.165289256198347E-01,
-                regression.getSlopeStdErr(),10E-12,"slope std err");
+                regression.getSlopeStdErr(), 10E-12, "slope std err");
         assertEquals(11, regression.getN(), "number of observations");
         assertEquals(0.999365492298663,
-            regression.getRSquare(), 10E-12, "r-square");
+                regression.getRSquare(), 10E-12, "r-square");
         assertEquals(200457.727272727,
-            regression.getRegressionSumSquares(), 10E-9, "SSR");
+                regression.getRegressionSumSquares(), 10E-9, "SSR");
         assertEquals(12.7272727272727,
-            regression.getMeanSquareError(), 10E-10, "MSE");
+                regression.getMeanSquareError(), 10E-10, "MSE");
         assertEquals(127.272727272727,
-            regression.getSumSquaredErrors(),10E-9,"SSE");
+                regression.getSumSquaredErrors(), 10E-9, "SSE");
 
     }
 
@@ -403,26 +399,26 @@ final class SimpleRegressionTest {
         // http://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat
         assertEquals(1.00211681802045, regression.getSlope(), 10E-12, "slope");
         assertEquals(0.429796848199937E-03,
-                regression.getSlopeStdErr(),10E-12,"slope std err");
+                regression.getSlopeStdErr(), 10E-12, "slope std err");
         assertEquals(36, regression.getN(), "number of observations");
-        assertEquals( -0.262323073774029,
-            regression.getIntercept(),10E-12,"intercept");
+        assertEquals(-0.262323073774029,
+                regression.getIntercept(), 10E-12, "intercept");
         assertEquals(0.232818234301152,
-            regression.getInterceptStdErr(),10E-12,"std err intercept");
+                regression.getInterceptStdErr(), 10E-12, "std err intercept");
         assertEquals(0.999993745883712,
-            regression.getRSquare(), 10E-12, "r-square");
+                regression.getRSquare(), 10E-12, "r-square");
         assertEquals(4255954.13232369,
-            regression.getRegressionSumSquares(), 10E-9, "SSR");
+                regression.getRegressionSumSquares(), 10E-9, "SSR");
         assertEquals(0.782864662630069,
-            regression.getMeanSquareError(), 10E-10, "MSE");
+                regression.getMeanSquareError(), 10E-10, "MSE");
         assertEquals(26.6173985294224,
-            regression.getSumSquaredErrors(),10E-9,"SSE");
+                regression.getSumSquaredErrors(), 10E-9, "SSE");
         // ------------  End certified data tests
 
-        assertEquals( -0.262323073774029,
-            regression.predict(0), 10E-12, "predict(0)");
+        assertEquals(-0.262323073774029,
+                regression.predict(0), 10E-12, "predict(0)");
         assertEquals(1.00211681802045 - 0.262323073774029,
-            regression.predict(1), 10E-12, "predict(1)");
+                regression.predict(1), 10E-12, "predict(1)");
     }
 
     @Test
@@ -444,8 +440,8 @@ final class SimpleRegressionTest {
         assertTrue(Double.isNaN(regression.getMeanSquareError()), "MSE not NaN");
         assertTrue(Double.isNaN(regression.getR()), "e not NaN");
         assertTrue(Double.isNaN(regression.getRSquare()), "r-square not NaN");
-        assertTrue( Double.isNaN(regression.getRegressionSumSquares()), "RSS not NaN");
-        assertTrue(Double.isNaN(regression.getSumSquaredErrors()),"SSE not NaN");
+        assertTrue(Double.isNaN(regression.getRegressionSumSquares()), "RSS not NaN");
+        assertTrue(Double.isNaN(regression.getSumSquaredErrors()), "SSE not NaN");
         assertTrue(Double.isNaN(regression.getTotalSumSquares()), "SSTO not NaN");
         assertTrue(Double.isNaN(regression.predict(0)), "predict not NaN");
 
@@ -515,22 +511,22 @@ final class SimpleRegressionTest {
         assertEquals(0.011448491,
                 regression.getSlopeStdErr(), 1E-10, "slope std err");
         assertEquals(0.286036932,
-                regression.getInterceptStdErr(),1E-8,"std err intercept");
+                regression.getInterceptStdErr(), 1E-8, "std err intercept");
         assertEquals(4.596e-07,
-                regression.getSignificance(),1E-8,"significance");
+                regression.getSignificance(), 1E-8, "significance");
         assertEquals(0.0270713794287,
-                regression.getSlopeConfidenceInterval(),1E-8,"slope conf interval half-width");
+                regression.getSlopeConfidenceInterval(), 1E-8, "slope conf interval half-width");
         // infData2
         regression = new SimpleRegression();
         regression.addData(infData2);
         assertEquals(1.07260253,
                 regression.getSlopeStdErr(), 1E-8, "slope std err");
         assertEquals(4.17718672,
-                regression.getInterceptStdErr(),1E-8,"std err intercept");
+                regression.getInterceptStdErr(), 1E-8, "std err intercept");
         assertEquals(0.261829133982,
-                regression.getSignificance(),1E-11,"significance");
+                regression.getSignificance(), 1E-11, "significance");
         assertEquals(2.97802204827,
-                regression.getSlopeConfidenceInterval(),1E-8,"slope conf interval half-width");
+                regression.getSlopeConfidenceInterval(), 1E-8, "slope conf interval half-width");
         //------------- End R-verified tests -------------------------------
 
         //FIXME: get a real example to test against with alpha = .01
@@ -574,7 +570,7 @@ final class SimpleRegressionTest {
         SimpleRegression regression = new SimpleRegression();
         int n = 100;
         for (int i = 0; i < n; i++) {
-            regression.addData(- ((double) i) / (n - 1), i);
+            regression.addData(-((double) i) / (n - 1), i);
         }
 
         assertEquals(0.0, regression.getSignificance(), 1.0e-5);
@@ -590,16 +586,16 @@ final class SimpleRegressionTest {
             regression.addData(((double) i) / (n - 1), random.nextDouble());
         }
 
-        assertTrue( 0.0 < regression.getSignificance()
-                    && regression.getSignificance() < 1.0);
+        assertTrue(0.0 < regression.getSignificance()
+                && regression.getSignificance() < 1.0);
     }
 
 
     // Jira MATH-85 = Bugzilla 39432
     @Test
     void testSSENonNegative() {
-        double[] y = { 8915.102, 8919.302, 8923.502 };
-        double[] x = { 1.107178495E2, 1.107264895E2, 1.107351295E2 };
+        double[] y = {8915.102, 8919.302, 8923.502};
+        double[] x = {1.107178495E2, 1.107264895E2, 1.107351295E2};
         SimpleRegression reg = new SimpleRegression();
         for (int i = 0; i < x.length; i++) {
             reg.addData(x[i], y[i]);
@@ -620,12 +616,12 @@ final class SimpleRegressionTest {
         assertEquals(0.011448491,
                 regression.getSlopeStdErr(), 1E-10, "slope std err");
         assertEquals(0.286036932,
-                regression.getInterceptStdErr(),1E-8,"std err intercept");
+                regression.getInterceptStdErr(), 1E-8, "std err intercept");
         assertEquals(4.596e-07,
-                regression.getSignificance(),1E-8,"significance");
+                regression.getSignificance(), 1E-8, "significance");
         assertEquals(0.0270713794287,
-                regression.getSlopeConfidenceInterval(),1E-8,"slope conf interval half-width");
-     }
+                regression.getSlopeConfidenceInterval(), 1E-8, "slope conf interval half-width");
+    }
 
     // Test remove single observation in array
     @Test
@@ -640,12 +636,12 @@ final class SimpleRegressionTest {
         assertEquals(0.011448491,
                 regression.getSlopeStdErr(), 1E-10, "slope std err");
         assertEquals(0.286036932,
-                regression.getInterceptStdErr(),1E-8,"std err intercept");
+                regression.getInterceptStdErr(), 1E-8, "std err intercept");
         assertEquals(4.596e-07,
-                regression.getSignificance(),1E-8,"significance");
+                regression.getSignificance(), 1E-8, "significance");
         assertEquals(0.0270713794287,
-                regression.getSlopeConfidenceInterval(),1E-8,"slope conf interval half-width");
-     }
+                regression.getSlopeConfidenceInterval(), 1E-8, "slope conf interval half-width");
+    }
 
     // Test remove multiple observations
     @Test
@@ -660,12 +656,12 @@ final class SimpleRegressionTest {
         assertEquals(0.011448491,
                 regression.getSlopeStdErr(), 1E-10, "slope std err");
         assertEquals(0.286036932,
-                regression.getInterceptStdErr(),1E-8,"std err intercept");
+                regression.getInterceptStdErr(), 1E-8, "std err intercept");
         assertEquals(4.596e-07,
-                regression.getSignificance(),1E-8,"significance");
+                regression.getSignificance(), 1E-8, "significance");
         assertEquals(0.0270713794287,
-                regression.getSlopeConfidenceInterval(),1E-8,"slope conf interval half-width");
-     }
+                regression.getSlopeConfidenceInterval(), 1E-8, "slope conf interval half-width");
+    }
 
     // Test remove multiple observations
     @Test
@@ -683,10 +679,10 @@ final class SimpleRegressionTest {
                 regression.getSlopeStdErr(), 1E-10, "slope std err");
         assertTrue(Double.isNaN(regression.getInterceptStdErr()), "std err intercept");
         assertEquals(6.199e-08,
-                regression.getSignificance(),1E-10,"significance");
+                regression.getSignificance(), 1E-10, "significance");
         assertEquals(0.02450454,
-                regression.getSlopeConfidenceInterval(),1E-8,"slope conf interval half-width");
-     }
+                regression.getSlopeConfidenceInterval(), 1E-8, "slope conf interval half-width");
+    }
 
     // Remove observation when empty
     @Test
@@ -744,13 +740,13 @@ final class SimpleRegressionTest {
             assertEquals(LocalizedStatFormats.INVALID_REGRESSION_OBSERVATION, miae.getSpecifier());
         }
         try {
-            new SimpleRegression().addObservations(new double[][] { null, null }, new double[2]);
+            new SimpleRegression().addObservations(new double[][]{null, null}, new double[2]);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedStatFormats.NOT_ENOUGH_DATA_FOR_NUMBER_OF_PREDICTORS, miae.getSpecifier());
         }
         try {
-            new SimpleRegression().addObservations(new double[][] { new double[0], new double[0] }, new double[2]);
+            new SimpleRegression().addObservations(new double[][]{new double[0], new double[0]}, new double[2]);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedStatFormats.NOT_ENOUGH_DATA_FOR_NUMBER_OF_PREDICTORS, miae.getSpecifier());
@@ -760,10 +756,10 @@ final class SimpleRegressionTest {
     @Test
     void testFewPoints() {
         SimpleRegression sr = new SimpleRegression();
-        sr.addObservations(new double[][] { new double[] { 1.0, 1.5 }}, new double[] { 1.0 });
+        sr.addObservations(new double[][]{new double[]{1.0, 1.5}}, new double[]{1.0});
         assertEquals(1, sr.getN());
         assertTrue(Double.isNaN(sr.getXSumSquares()));
-        sr.addObservations(new double[][] { new double[] { 1.0, 1.5 }}, new double[] { 1.0 });
+        sr.addObservations(new double[][]{new double[]{1.0, 1.5}}, new double[]{1.0});
         assertEquals(2, sr.getN());
         assertFalse(Double.isNaN(sr.getXSumSquares()));
         assertTrue(Double.isNaN(sr.getSlopeConfidenceInterval()));
@@ -774,16 +770,16 @@ final class SimpleRegressionTest {
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedStatFormats.NOT_ENOUGH_DATA_REGRESSION, miae.getSpecifier());
         }
-        sr.addObservations(new double[][] { new double[] { 1.0, 1.5 }}, new double[] { 1.0 });
+        sr.addObservations(new double[][]{new double[]{1.0, 1.5}}, new double[]{1.0});
         RegressionResults results = sr.regress();
         assertTrue(Double.isNaN(results.getParameterEstimate(1)));
-        results = sr.regress(new int[] { 1 });
+        results = sr.regress(new int[]{1});
         assertEquals(1.0, results.getParameterEstimate(0), 1.0e-15);
-        sr.addObservations(new double[][] { new double[] { 2.0, 2.5 }}, new double[] { 2.0 });
+        sr.addObservations(new double[][]{new double[]{2.0, 2.5}}, new double[]{2.0});
         results = sr.regress();
         assertFalse(Double.isNaN(results.getParameterEstimate(1)));
-        sr.addObservations(new double[][] { new double[] { Double.NaN, Double.NaN }}, new double[] { Double.NaN });
-        results = sr.regress(new int[] { 1 });
+        sr.addObservations(new double[][]{new double[]{Double.NaN, Double.NaN}}, new double[]{Double.NaN});
+        results = sr.regress(new int[]{1});
         assertTrue(Double.isNaN(results.getParameterEstimate(0)));
 
     }
@@ -791,7 +787,7 @@ final class SimpleRegressionTest {
     @Test
     void testFewPointsWithoutIntercept() {
         SimpleRegression sr = new SimpleRegression(false);
-        sr.addObservations(new double[][] { new double[] { 1.0, 1.5 }}, new double[] { 1.0 });
+        sr.addObservations(new double[][]{new double[]{1.0, 1.5}}, new double[]{1.0});
         assertEquals(1, sr.getN());
         assertTrue(Double.isNaN(sr.getXSumSquares()));
         try {
@@ -800,10 +796,10 @@ final class SimpleRegressionTest {
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedStatFormats.NOT_ENOUGH_DATA_REGRESSION, miae.getSpecifier());
         }
-        sr.addObservations(new double[][] { new double[] { 1.0, 1.5 }}, new double[] { 1.0 });
+        sr.addObservations(new double[][]{new double[]{1.0, 1.5}}, new double[]{1.0});
         RegressionResults results = sr.regress();
         assertFalse(Double.isNaN(results.getParameterEstimate(0)));
-        sr.addObservations(new double[][] { new double[] { Double.NaN, 1.0 }}, new double[] { 2.0 });
+        sr.addObservations(new double[][]{new double[]{Double.NaN, 1.0}}, new double[]{2.0});
         results = sr.regress();
         assertTrue(Double.isNaN(results.getParameterEstimate(0)));
     }

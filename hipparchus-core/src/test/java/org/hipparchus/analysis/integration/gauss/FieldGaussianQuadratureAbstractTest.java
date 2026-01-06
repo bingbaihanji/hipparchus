@@ -58,19 +58,19 @@ public abstract class FieldGaussianQuadratureAbstractTest {
 
             final int p = n;
             final double actual = integrator.integrate(x -> FastMath.pow(x, p))
-                            .getReal();
+                    .getReal();
 
             // System.out.println(n + "/" + maxDegree + " " + integrator.getNumberOfPoints()
             //                    + " " + expected + " " + actual + " " + Math.ulp(expected));
             if (expected == 0) {
                 assertEquals(expected, actual, eps,
-                                        "while integrating monomial x**" + n + " with a " + integrator.getNumberOfPoints() + "-point quadrature rule");
+                        "while integrating monomial x**" + n + " with a " + integrator.getNumberOfPoints() + "-point quadrature rule");
             } else {
                 double err = FastMath.abs(actual - expected) / Math.ulp(
-                                expected);
+                        expected);
                 assertEquals(expected, actual,
-                                        Math.ulp(expected) * numUlps,
-                                        "while integrating monomial x**" + n + " with a " + +integrator.getNumberOfPoints() + "-point quadrature rule, " + " error was " + err + " ulps");
+                        Math.ulp(expected) * numUlps,
+                        "while integrating monomial x**" + n + " with a " + +integrator.getNumberOfPoints() + "-point quadrature rule, " + " error was " + err + " ulps");
             }
         }
     }

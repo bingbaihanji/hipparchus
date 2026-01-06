@@ -25,10 +25,11 @@ import org.hipparchus.geometry.Point;
 import org.hipparchus.geometry.Space;
 
 
-/** This interface represents an inversible affine transform in a space.
+/**
+ * This interface represents an inversible affine transform in a space.
  * <p>Inversible affine transform include for example scalings,
  * translations, rotations.</p>
-
+ *
  * <p>Transforms are dimension-specific. The consistency rules between
  * the three {@code apply} methods are the following ones for a
  * transformed defined for dimension D:</p>
@@ -50,7 +51,7 @@ import org.hipparchus.geometry.Space;
  *     method
  *   </li>
  * </ul>
-
+ *
  * @param <S> Type of the origin space.
  * @param <P> Type of the points in the origin space.
  * @param <H> Type of the hyperplane in the origin space.
@@ -59,37 +60,42 @@ import org.hipparchus.geometry.Space;
  * @param <Q> Type of the points in the destination sub-space.
  * @param <F> Type of the hyperplane in the destination sub-space.
  * @param <J> Type of the sub-hyperplane in the destination sub-space.
-
  */
 public interface Transform<S extends Space,
-                           P extends Point<S, P>,
-                           H extends Hyperplane<S, P, H, I>,
-                           I extends SubHyperplane<S, P, H, I>,
-                           T extends Space,
-                           Q extends Point<T, Q>,
-                           F extends Hyperplane<T, Q, F, J>,
-                           J extends SubHyperplane<T, Q, F, J>> {
+        P extends Point<S, P>,
+        H extends Hyperplane<S, P, H, I>,
+        I extends SubHyperplane<S, P, H, I>,
+        T extends Space,
+        Q extends Point<T, Q>,
+        F extends Hyperplane<T, Q, F, J>,
+        J extends SubHyperplane<T, Q, F, J>> {
 
-    /** Transform a point of a space.
+    /**
+     * Transform a point of a space.
+     *
      * @param point point to transform
      * @return a new object representing the transformed point
      */
     P apply(P point);
 
-    /** Transform an hyperplane of a space.
+    /**
+     * Transform an hyperplane of a space.
+     *
      * @param hyperplane hyperplane to transform
      * @return a new object representing the transformed hyperplane
      */
     H apply(H hyperplane);
 
-    /** Transform a sub-hyperplane embedded in an hyperplane.
-     * @param sub sub-hyperplane to transform
-     * @param original hyperplane in which the sub-hyperplane is
-     * defined (this is the original hyperplane, the transform has
-     * <em>not</em> been applied to it)
+    /**
+     * Transform a sub-hyperplane embedded in an hyperplane.
+     *
+     * @param sub         sub-hyperplane to transform
+     * @param original    hyperplane in which the sub-hyperplane is
+     *                    defined (this is the original hyperplane, the transform has
+     *                    <em>not</em> been applied to it)
      * @param transformed hyperplane in which the sub-hyperplane is
-     * defined (this is the transformed hyperplane, the transform
-     * <em>has</em> been applied to it)
+     *                    defined (this is the transformed hyperplane, the transform
+     *                    <em>has</em> been applied to it)
      * @return a new object representing the transformed sub-hyperplane
      */
     J apply(J sub, H original, H transformed);

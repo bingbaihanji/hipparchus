@@ -30,10 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test class for {@link EnumeratedRealDistribution}.
@@ -68,8 +65,8 @@ public class EnumeratedRealDistributionTest {
             fail("Expected MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
         }
-        try{
-        invalid = new EnumeratedRealDistribution(new double[]{1.0, 2.0}, new double[]{0.0, -1.0});
+        try {
+            invalid = new EnumeratedRealDistribution(new double[]{1.0, 2.0}, new double[]{0.0, -1.0});
             fail("Expected MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
         }
@@ -199,8 +196,8 @@ public class EnumeratedRealDistributionTest {
         // sum  = 4+5+0+3+1+3 = 16
 
         EnumeratedRealDistribution distribution = new EnumeratedRealDistribution(
-                new double[] { 14.0, 18.0, 21.0, 28.0, 31.0, 33.0 },
-                new double[] { 4.0 / 16.0, 5.0 / 16.0, 0.0 / 16.0, 3.0 / 16.0, 1.0 / 16.0, 3.0 / 16.0 });
+                new double[]{14.0, 18.0, 21.0, 28.0, 31.0, 33.0},
+                new double[]{4.0 / 16.0, 5.0 / 16.0, 0.0 / 16.0, 3.0 / 16.0, 1.0 / 16.0, 3.0 / 16.0});
 
         assertEquals(14.0, distribution.inverseCumulativeProbability(0.0000), 0.0);
         assertEquals(14.0, distribution.inverseCumulativeProbability(0.2500), 0.0);
@@ -216,7 +213,7 @@ public class EnumeratedRealDistributionTest {
 
     @Test
     void testCreateFromDoubles() {
-        final double[] data = new double[] {0, 1, 1, 2, 2, 2};
+        final double[] data = new double[]{0, 1, 1, 2, 2, 2};
         EnumeratedRealDistribution distribution = new EnumeratedRealDistribution(data);
         assertEquals(0.5, distribution.probability(2), 0);
         assertEquals(0.5, distribution.cumulativeProbability(1), 0);
@@ -224,7 +221,7 @@ public class EnumeratedRealDistributionTest {
 
     @Test
     void testGetPmf() {
-        final double[] data = new double[] {0,0,1,1,2,2,2,2,3,4};
+        final double[] data = new double[]{0, 0, 1, 1, 2, 2, 2, 2, 3, 4};
         final EnumeratedRealDistribution distribution = new EnumeratedRealDistribution(data);
         final List<Pair<Double, Double>> pmf = distribution.getPmf();
         assertEquals(5, pmf.size());

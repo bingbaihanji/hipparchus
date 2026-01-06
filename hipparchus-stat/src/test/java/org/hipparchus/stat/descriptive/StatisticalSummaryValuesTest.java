@@ -26,9 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link StatisticalSummaryValues} class.
@@ -46,7 +44,7 @@ final class StatisticalSummaryValuesTest {
     @SuppressWarnings("unlikely-arg-type")
     @Test
     void testEqualsAndHashCode() {
-        StatisticalSummaryValues u  = new StatisticalSummaryValues(1, 2, 3, 4, 5, 6);
+        StatisticalSummaryValues u = new StatisticalSummaryValues(1, 2, 3, 4, 5, 6);
         StatisticalSummaryValues t = null;
         assertEquals(u, u, "reflexive");
         assertNotEquals(u, t, "non-null compared to null");
@@ -57,12 +55,12 @@ final class StatisticalSummaryValuesTest {
 
         u = new StatisticalSummaryValues(Double.NaN, 2, 3, 4, 5, 6);
         t = new StatisticalSummaryValues(1, Double.NaN, 3, 4, 5, 6);
-        assertFalse((u.equals(t) ||t.equals(u)),
+        assertFalse((u.equals(t) || t.equals(u)),
                 "instances based on different data should be different");
     }
 
     private void verifyEquality(StatisticalSummaryValues s, StatisticalSummaryValues u) {
-        assertEquals(s.getN(),u.getN(),"N");
+        assertEquals(s.getN(), u.getN(), "N");
         UnitTestUtils.customAssertEquals("sum", s.getSum(), u.getSum(), 0);
         UnitTestUtils.customAssertEquals("var", s.getVariance(), u.getVariance(), 0);
         UnitTestUtils.customAssertEquals("std", s.getStandardDeviation(), u.getStandardDeviation(), 0);
@@ -73,17 +71,17 @@ final class StatisticalSummaryValuesTest {
 
     @Test
     void testToString() {
-        StatisticalSummaryValues u  = new StatisticalSummaryValues(4.5, 16, 10, 5, 4, 45);
+        StatisticalSummaryValues u = new StatisticalSummaryValues(4.5, 16, 10, 5, 4, 45);
         Locale d = Locale.getDefault();
         Locale.setDefault(Locale.US);
         assertEquals("StatisticalSummaryValues:\n" +
-                     "n: 10\n" +
-                     "min: 4.0\n" +
-                     "max: 5.0\n" +
-                     "mean: 4.5\n" +
-                     "std dev: 4.0\n" +
-                     "variance: 16.0\n" +
-                     "sum: 45.0\n",  u.toString());
+                "n: 10\n" +
+                "min: 4.0\n" +
+                "max: 5.0\n" +
+                "mean: 4.5\n" +
+                "std dev: 4.0\n" +
+                "variance: 16.0\n" +
+                "sum: 45.0\n", u.toString());
         Locale.setDefault(d);
     }
 }

@@ -25,13 +25,12 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.Precision;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
  * JUnit Test for HadamardTransformerTest
+ *
  * @see org.hipparchus.transform.FastHadamardTransformer
  */
 final class FastHadamardTransformerTest {
@@ -41,8 +40,8 @@ final class FastHadamardTransformerTest {
      */
     @Test
     void test8Points() {
-        checkAllTransforms(new int[] { 1, 4, -2, 3, 0, 1, 4, -1 },
-                       new int[] { 10, -4, 2, -4, 2, -12, 6, 8 });
+        checkAllTransforms(new int[]{1, 4, -2, 3, 0, 1, 4, -1},
+                new int[]{10, -4, 2, -4, 2, -12, 6, 8});
     }
 
     /**
@@ -50,8 +49,8 @@ final class FastHadamardTransformerTest {
      */
     @Test
     void test4Points() {
-        checkAllTransforms(new int[] { 1, 2, 3, 4 },
-                           new int[] { 10, -2, -4, 0 });
+        checkAllTransforms(new int[]{1, 2, 3, 4},
+                new int[]{10, -2, -4, 0});
     }
 
     /**
@@ -60,11 +59,11 @@ final class FastHadamardTransformerTest {
     @Test
     void testNoIntInverse() {
         FastHadamardTransformer transformer = new FastHadamardTransformer();
-        double[] x = transformer.transform(new double[] { 0, 1, 0, 1}, TransformType.INVERSE);
-        assertEquals( 0.5, x[0], 0);
+        double[] x = transformer.transform(new double[]{0, 1, 0, 1}, TransformType.INVERSE);
+        assertEquals(0.5, x[0], 0);
         assertEquals(-0.5, x[1], 0);
-        assertEquals( 0.0, x[2], 0);
-        assertEquals( 0.0, x[3], 0);
+        assertEquals(0.0, x[2], 0);
+        assertEquals(0.0, x[3], 0);
     }
 
     /**
@@ -80,13 +79,13 @@ final class FastHadamardTransformerTest {
         }
     }
 
-    private void checkAllTransforms(int[]x, int[] y) {
+    private void checkAllTransforms(int[] x, int[] y) {
         checkDoubleTransform(x, y);
         checkInverseDoubleTransform(x, y);
         checkIntTransform(x, y);
     }
 
-    private void checkDoubleTransform(int[]x, int[] y) {
+    private void checkDoubleTransform(int[] x, int[] y) {
         // Initiate the transformer
         FastHadamardTransformer transformer = new FastHadamardTransformer();
 
@@ -102,7 +101,7 @@ final class FastHadamardTransformerTest {
         }
     }
 
-    private void checkIntTransform(int[]x, int[] y) {
+    private void checkIntTransform(int[] x, int[] y) {
         // Initiate the transformer
         FastHadamardTransformer transformer = new FastHadamardTransformer();
 
@@ -115,7 +114,7 @@ final class FastHadamardTransformerTest {
 
     }
 
-    private void checkInverseDoubleTransform(int[]x, int[] y) {
+    private void checkInverseDoubleTransform(int[] x, int[] y) {
         // Initiate the transformer
         FastHadamardTransformer transformer = new FastHadamardTransformer();
 

@@ -22,55 +22,90 @@
 
 package org.hipparchus.ode;
 
-import java.lang.reflect.Array;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.ode.events.FieldODEEventDetector;
 import org.hipparchus.util.MathArrays;
 
+import java.lang.reflect.Array;
+
 /**
  * This class is used as the base class of the problems that are
  * integrated during the junit tests for the ODE integrators.
+ *
  * @param <T> the type of the field elements
  */
 public abstract class TestFieldProblemAbstract<T extends CalculusFieldElement<T>>
-    implements FieldOrdinaryDifferentialEquation<T> {
+        implements FieldOrdinaryDifferentialEquation<T> {
 
-    /** Number of functions calls. */
-    private int calls;
-
-    /** Initial state */
+    /**
+     * Initial state
+     */
     private final FieldODEState<T> s0;
-
-    /** Final time */
+    /**
+     * Final time
+     */
     private final T t1;
-
-    /** Error scale */
+    /**
+     * Error scale
+     */
     private final T[] errorScale;
+    /**
+     * Number of functions calls.
+     */
+    private int calls;
 
     /**
      * Simple constructor.
-     * @param t0 initial time
-     * @param y0 initial state
-     * @param t1 final time
+     *
+     * @param t0         initial time
+     * @param y0         initial state
+     * @param t1         final time
      * @param errorScale error scale
      */
     protected TestFieldProblemAbstract(T t0, T[] y0, T t1, T[] errorScale) {
-        calls      = 0;
-        s0         = new FieldODEState<T>(t0, y0);
-        this.t1    = t1;
+        calls = 0;
+        s0 = new FieldODEState<T>(t0, y0);
+        this.t1 = t1;
         this.errorScale = errorScale.clone();
     }
 
-    /** get the filed to which elements belong.
+    /**
+     * Convert a double.
+     *
+     * @param d double to convert
+     * @return converted double
+     */
+    protected static <T extends CalculusFieldElement<T>> T convert(Field<T> field, double d) {
+        return field.getZero().add(d);
+    }
+
+    /**
+     * Convert a one dimension array.
+     *
+     * @param elements array elements
+     * @return converted array
+     */
+    protected static <T extends CalculusFieldElement<T>> T[] convert(Field<T> field, double... elements) {
+        T[] array = MathArrays.buildArray(field, elements.length);
+        for (int i = 0; i < elements.length; ++i) {
+            array[i] = convert(field, elements[i]);
+        }
+        return array;
+    }
+
+    /**
+     * get the filed to which elements belong.
+     *
      * @return field to which elements belong
      */
     public Field<T> getField() {
         return s0.getTime().getField();
     }
 
-    /** Get the problem dimension.
+    /**
+     * Get the problem dimension.
+     *
      * @return problem dimension
      */
     public int getDimension() {
@@ -79,14 +114,16 @@ public abstract class TestFieldProblemAbstract<T extends CalculusFieldElement<T>
 
     /**
      * Get the initial time.
+     *
      * @return initial time
      */
     public T getInitialTime() {
         return s0.getTime();
     }
 
-   /**
+    /**
      * Get the initial state.
+     *
      * @return initial state
      */
     public FieldODEState<T> getInitialState() {
@@ -95,6 +132,7 @@ public abstract class TestFieldProblemAbstract<T extends CalculusFieldElement<T>
 
     /**
      * Get the final time.
+     *
      * @return final time
      */
     public T getFinalTime() {
@@ -103,6 +141,7 @@ public abstract class TestFieldProblemAbstract<T extends CalculusFieldElement<T>
 
     /**
      * Get the error scale.
+     *
      * @return error scale
      */
     public T[] getErrorScale() {
@@ -111,19 +150,21 @@ public abstract class TestFieldProblemAbstract<T extends CalculusFieldElement<T>
 
     /**
      * Get the event detectors.
-     * @param maxCheck maximum checking interval, must be strictly positive
+     *
+     * @param maxCheck  maximum checking interval, must be strictly positive
      * @param threshold convergence threshold (s)
-     * @param maxIter maximum number of iterations in the event time search
-     * @return events detectors   */
+     * @param maxIter   maximum number of iterations in the event time search
+     * @return events detectors
+     */
     public FieldODEEventDetector<T>[] getEventDetectors(final double maxCheck, final T threshold, final int maxIter) {
-        @SuppressWarnings("unchecked")
-        final FieldODEEventDetector<T>[] empty =
-                        (FieldODEEventDetector<T>[]) Array.newInstance(FieldODEEventDetector.class, 0);
+        @SuppressWarnings("unchecked") final FieldODEEventDetector<T>[] empty =
+                (FieldODEEventDetector<T>[]) Array.newInstance(FieldODEEventDetector.class, 0);
         return empty;
     }
 
     /**
      * Get the theoretical events times.
+     *
      * @return theoretical events times
      */
     public T[] getTheoreticalEventsTimes() {
@@ -132,17 +173,22 @@ public abstract class TestFieldProblemAbstract<T extends CalculusFieldElement<T>
 
     /**
      * Get the number of calls.
+     *
      * @return nuber of calls
      */
     public int getCalls() {
         return calls;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     public void init(T t0, T[] y0, T t) {
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     public T[] computeDerivatives(T t, T[] y) {
         ++calls;
         return doComputeDerivatives(t, y);
@@ -152,29 +198,10 @@ public abstract class TestFieldProblemAbstract<T extends CalculusFieldElement<T>
 
     /**
      * Compute the theoretical state at the specified time.
+     *
      * @param t time at which the state is required
      * @return state vector at time t
      */
     abstract public T[] computeTheoreticalState(T t);
-
-    /** Convert a double.
-     * @param d double to convert
-     * @return converted double
-     */
-    protected static <T extends CalculusFieldElement<T>> T convert(Field<T> field, double d) {
-        return field.getZero().add(d);
-    }
-
-    /** Convert a one dimension array.
-     * @param elements array elements
-     * @return converted array
-     */
-    protected static <T extends CalculusFieldElement<T>> T[] convert(Field<T> field, double ... elements) {
-        T[] array = MathArrays.buildArray(field, elements.length);
-        for (int i = 0; i < elements.length; ++i) {
-            array[i] = convert(field, elements[i]);
-        }
-        return array;
-    }
 
 }

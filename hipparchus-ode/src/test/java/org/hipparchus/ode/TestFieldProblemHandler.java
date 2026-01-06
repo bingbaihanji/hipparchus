@@ -30,48 +30,62 @@ import org.hipparchus.util.MathUtils;
 /**
  * This class is used to handle steps for the test problems
  * integrated during the junit tests for the ODE integrators.
+ *
  * @param <T> the type of the field elements
  */
 public class TestFieldProblemHandler<T extends CalculusFieldElement<T>>
-    implements FieldODEStepHandler<T> {
+        implements FieldODEStepHandler<T> {
 
-    /** Associated problem. */
+    /**
+     * Associated problem.
+     */
     private TestFieldProblemAbstract<T> problem;
 
-    /** Maximal errors encountered during the integration. */
+    /**
+     * Maximal errors encountered during the integration.
+     */
     private T maxValueError;
     private T maxTimeError;
 
-    /** Error at the end of the integration. */
+    /**
+     * Error at the end of the integration.
+     */
     private T lastError;
 
-    /** Time at the end of integration. */
+    /**
+     * Time at the end of integration.
+     */
     private T lastTime;
 
-    /** ODE solver used. */
+    /**
+     * ODE solver used.
+     */
     private FieldODEIntegrator<T> integrator;
 
-    /** Expected start for step. */
+    /**
+     * Expected start for step.
+     */
     private T expectedStepStart;
 
     /**
      * Simple constructor.
-     * @param problem problem for which steps should be handled
+     *
+     * @param problem    problem for which steps should be handled
      * @param integrator ODE solver used
      */
     public TestFieldProblemHandler(TestFieldProblemAbstract<T> problem, FieldODEIntegrator<T> integrator) {
-        this.problem      = problem;
-        this.integrator   = integrator;
-        maxValueError     = problem.getField().getZero();
-        maxTimeError      = problem.getField().getZero();
-        lastError         = problem.getField().getZero();
+        this.problem = problem;
+        this.integrator = integrator;
+        maxValueError = problem.getField().getZero();
+        maxTimeError = problem.getField().getZero();
+        lastError = problem.getField().getZero();
         expectedStepStart = null;
     }
 
     public void init(FieldODEStateAndDerivative<T> state0, T t) {
-        maxValueError     = problem.getField().getZero();
-        maxTimeError      = problem.getField().getZero();
-        lastError         = problem.getField().getZero();
+        maxValueError = problem.getField().getZero();
+        maxTimeError = problem.getField().getZero();
+        lastError = problem.getField().getZero();
         expectedStepStart = null;
     }
 
@@ -102,7 +116,7 @@ public class TestFieldProblemHandler<T extends CalculusFieldElement<T>>
 
             T time = pT.add(cT.subtract(pT).multiply(k).divide(20));
             T[] interpolatedY = interpolator.getInterpolatedState(time).getPrimaryState();
-            T[] theoreticalY  = problem.computeTheoreticalState(time);
+            T[] theoreticalY = problem.computeTheoreticalState(time);
 
             // update the errors
             for (int i = 0; i < interpolatedY.length; ++i) {
@@ -113,7 +127,7 @@ public class TestFieldProblemHandler<T extends CalculusFieldElement<T>>
     }
 
     public void finish(FieldODEStateAndDerivative<T> finalState) {
-        T[] theoreticalY  = problem.computeTheoreticalState(finalState.getTime());
+        T[] theoreticalY = problem.computeTheoreticalState(finalState.getTime());
         for (int i = 0; i < finalState.getCompleteState().length; ++i) {
             T error = finalState.getCompleteState()[i].subtract(theoreticalY[i]).abs();
             lastError = MathUtils.max(error, lastError);
@@ -123,6 +137,7 @@ public class TestFieldProblemHandler<T extends CalculusFieldElement<T>>
 
     /**
      * Get the maximal value error encountered during integration.
+     *
      * @return maximal value error
      */
     public T getMaximalValueError() {
@@ -131,6 +146,7 @@ public class TestFieldProblemHandler<T extends CalculusFieldElement<T>>
 
     /**
      * Get the maximal time error encountered during integration.
+     *
      * @return maximal time error
      */
     public T getMaximalTimeError() {
@@ -139,6 +155,7 @@ public class TestFieldProblemHandler<T extends CalculusFieldElement<T>>
 
     /**
      * Get the error at the end of the integration.
+     *
      * @return error at the end of the integration
      */
     public T getLastError() {
@@ -147,6 +164,7 @@ public class TestFieldProblemHandler<T extends CalculusFieldElement<T>>
 
     /**
      * Get the time at the end of the integration.
+     *
      * @return time at the end of the integration.
      */
     public T getLastTime() {

@@ -19,14 +19,17 @@ package org.hipparchus.geometry.euclidean.threed;
 
 import org.hipparchus.CalculusFieldElement;
 
-/** Enumerate for one stage of {@link RotationOrder}.
+/**
+ * Enumerate for one stage of {@link RotationOrder}.
+ *
  * @since 3.1
  */
 enum RotationStage {
 
-    /** Rotation around X axis. */
+    /**
+     * Rotation around X axis.
+     */
     X {
-
         /** {@inheritDoc} */
         @Override
         public Vector3D getAxis() {
@@ -47,9 +50,10 @@ enum RotationStage {
 
     },
 
-    /** Rotation around Y axis. */
+    /**
+     * Rotation around Y axis.
+     */
     Y {
-
         /** {@inheritDoc} */
         @Override
         public Vector3D getAxis() {
@@ -70,9 +74,10 @@ enum RotationStage {
 
     },
 
-    /** Rotation around Z axis. */
+    /**
+     * Rotation around Z axis.
+     */
     Z {
-
         /** {@inheritDoc} */
         @Override
         public Vector3D getAxis() {
@@ -93,20 +98,26 @@ enum RotationStage {
 
     };
 
-    /** Get the rotation axis.
+    /**
+     * Get the rotation axis.
+     *
      * @return rotation axis
      */
     public abstract Vector3D getAxis();
 
-    /** Get vector component along axis.
+    /**
+     * Get vector component along axis.
+     *
      * @param v vector from which component should be retrieved
      * @return vector component along axis
      */
     public abstract double getComponent(Vector3D v);
 
-    /** Get vector component along axis.
+    /**
+     * Get vector component along axis.
+     *
      * @param <T> type of the field elements
-     * @param v vector from which component should be retrieved
+     * @param v   vector from which component should be retrieved
      * @return vector component along axis
      */
     public abstract <T extends CalculusFieldElement<T>> T getComponent(FieldVector3D<T> v);

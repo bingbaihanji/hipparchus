@@ -26,7 +26,7 @@ import org.hipparchus.util.FastMath;
 
 /**
  * This class is used in the junit tests for the ODE integrators.
-
+ *
  * <p>This specific problem is the following differential equation :
  * <pre>
  *    y' = t^3 - t y
@@ -37,7 +37,6 @@ import org.hipparchus.util.FastMath;
  *   y (t) = t^2 + 2 (exp (- t^2 / 2) - 1)
  * </pre>
  * </p>
-
  */
 public class TestProblem2 extends TestProblemAbstract {
 
@@ -45,14 +44,14 @@ public class TestProblem2 extends TestProblemAbstract {
      * Simple constructor.
      */
     public TestProblem2() {
-        super(0.0, new double[] { 0.0 }, 1.0, new double[] { 1.0 });
+        super(0.0, new double[]{0.0}, 1.0, new double[]{1.0});
     }
 
     @Override
     public double[] doComputeDerivatives(double t, double[] y) {
 
         // compute the derivatives
-        final  double[] yDot = new double[getDimension()];
+        final double[] yDot = new double[getDimension()];
         for (int i = 0; i < getDimension(); ++i) {
             yDot[i] = t * (t * t - y[i]);
         }
@@ -64,7 +63,7 @@ public class TestProblem2 extends TestProblemAbstract {
     public double[] computeTheoreticalState(double t) {
         final double[] y = new double[getDimension()];
         double t2 = t * t;
-        double c = t2 + 2 * (FastMath.exp (-0.5 * t2) - 1);
+        double c = t2 + 2 * (FastMath.exp(-0.5 * t2) - 1);
         for (int i = 0; i < getDimension(); ++i) {
             y[i] = c;
         }

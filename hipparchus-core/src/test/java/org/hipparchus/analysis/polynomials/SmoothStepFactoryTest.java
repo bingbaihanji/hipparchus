@@ -33,7 +33,7 @@ class SmoothStepFactoryTest {
     void testExceptionBelowBoundary() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             // Given
-            final double                               x = 2;
+            final double x = 2;
             final SmoothStepFactory.SmoothStepFunction smoothstep = SmoothStepFactory.getGeneralOrder(1);
 
             // When
@@ -45,7 +45,7 @@ class SmoothStepFactoryTest {
     void testExceptionOverBoundary() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             // Given
-            final double                               x = 17;
+            final double x = 17;
             final SmoothStepFactory.SmoothStepFunction smoothstep = SmoothStepFactory.getGeneralOrder(1);
 
             // When
@@ -57,9 +57,9 @@ class SmoothStepFactoryTest {
     void testEdgesConsistency() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             // Given
-            final double                               leftEdge = 5;
-            final double                               rightEdge = 2;
-            final double                               x = 3;
+            final double leftEdge = 5;
+            final double rightEdge = 2;
+            final double x = 3;
             final SmoothStepFactory.SmoothStepFunction smoothstep = SmoothStepFactory.getGeneralOrder(1);
 
             // When
@@ -70,10 +70,10 @@ class SmoothStepFactoryTest {
     @Test
     void testBoundaries() {
         // Given
-        final double leftEdge  = 5;
+        final double leftEdge = 5;
         final double rightEdge = 10;
-        final double x1        = 2;
-        final double x2        = 11;
+        final double x1 = 2;
+        final double x2 = 11;
 
         final SmoothStepFactory.SmoothStepFunction clamp = SmoothStepFactory.getClamp();
 
@@ -90,7 +90,7 @@ class SmoothStepFactoryTest {
     void testNormalizedInput() {
 
         // Given
-        final double                               x     = 0.4;
+        final double x = 0.4;
         final SmoothStepFactory.SmoothStepFunction cubic = SmoothStepFactory.getCubic();
 
         // When
@@ -105,9 +105,9 @@ class SmoothStepFactoryTest {
     void testClampFunction() {
 
         // Given
-        final double leftEdge  = 5;
+        final double leftEdge = 5;
         final double rightEdge = 10;
-        final double x         = 7;
+        final double x = 7;
 
         final SmoothStepFactory.SmoothStepFunction clamp = SmoothStepFactory.getClamp();
 
@@ -123,9 +123,9 @@ class SmoothStepFactoryTest {
     void testQuadraticFunction1() {
 
         // Given
-        final double leftEdge  = 5;
+        final double leftEdge = 5;
         final double rightEdge = 10;
-        final double x         = 7;
+        final double x = 7;
 
         final SmoothStepFactory.SmoothStepFunction quadratic = SmoothStepFactory.getQuadratic();
 
@@ -141,9 +141,9 @@ class SmoothStepFactoryTest {
     void testQuadraticFunction2() {
 
         // Given
-        final double leftEdge  = 5;
+        final double leftEdge = 5;
         final double rightEdge = 10;
-        final double x         = 8;
+        final double x = 8;
 
         final SmoothStepFactory.SmoothStepFunction quadratic = SmoothStepFactory.getQuadratic();
 
@@ -159,9 +159,9 @@ class SmoothStepFactoryTest {
     void testCubicFunction() {
 
         // Given
-        final double leftEdge  = 5;
+        final double leftEdge = 5;
         final double rightEdge = 10;
-        final double x         = 7;
+        final double x = 7;
 
         final SmoothStepFactory.SmoothStepFunction cubic = SmoothStepFactory.getCubic();
 
@@ -177,9 +177,9 @@ class SmoothStepFactoryTest {
     void testQuinticFunction() {
 
         // Given
-        final double leftEdge  = 5;
+        final double leftEdge = 5;
         final double rightEdge = 10;
-        final double x         = 7;
+        final double x = 7;
 
         final SmoothStepFactory.SmoothStepFunction quintic = SmoothStepFactory.getQuintic();
 
@@ -197,11 +197,11 @@ class SmoothStepFactoryTest {
             // Given
             final Field<Binary64> field = Binary64Field.getInstance();
 
-            final double   leftEdge = 5;
-            final double   rightEdge = 2;
+            final double leftEdge = 5;
+            final double rightEdge = 2;
             final Binary64 x = new Binary64(3);
             final SmoothStepFactory.FieldSmoothStepFunction<Binary64> smoothstep =
-                SmoothStepFactory.getFieldGeneralOrder(field, 1);
+                    SmoothStepFactory.getFieldGeneralOrder(field, 1);
 
             // When
             smoothstep.value(leftEdge, rightEdge, x);
@@ -213,10 +213,10 @@ class SmoothStepFactoryTest {
         // Given
         final Field<Binary64> field = Binary64Field.getInstance();
 
-        final double   leftEdge  = 5;
-        final double   rightEdge = 10;
-        final Binary64 x1        = new Binary64(2);
-        final Binary64 x2        = new Binary64(11);
+        final double leftEdge = 5;
+        final double rightEdge = 10;
+        final Binary64 x1 = new Binary64(2);
+        final Binary64 x2 = new Binary64(11);
 
         final SmoothStepFactory.FieldSmoothStepFunction<Binary64> clamp = SmoothStepFactory.getClamp(field);
 
@@ -235,7 +235,7 @@ class SmoothStepFactoryTest {
         // Given
         final Field<Binary64> field = Binary64Field.getInstance();
 
-        final double                                              x     = 0.4;
+        final double x = 0.4;
         final SmoothStepFactory.FieldSmoothStepFunction<Binary64> cubic = SmoothStepFactory.getCubic(field);
 
         // When
@@ -250,10 +250,10 @@ class SmoothStepFactoryTest {
     void testFieldClampFunction() {
 
         // Given
-        final Field<Binary64> field     = Binary64Field.getInstance();
-        final double          leftEdge  = 5;
-        final double          rightEdge = 10;
-        final Binary64        x         = new Binary64(7);
+        final Field<Binary64> field = Binary64Field.getInstance();
+        final double leftEdge = 5;
+        final double rightEdge = 10;
+        final Binary64 x = new Binary64(7);
 
         final SmoothStepFactory.FieldSmoothStepFunction<Binary64> clamp = SmoothStepFactory.getClamp(field);
 
@@ -269,16 +269,16 @@ class SmoothStepFactoryTest {
     void testFieldQuadraticFunction1() {
 
         // Given
-        final Field<Binary64> field     = Binary64Field.getInstance();
-        final double          leftEdge  = 5;
-        final double          rightEdge = 10;
-        final double          x         = 7;
-        final Binary64        xField    = new Binary64(x);
+        final Field<Binary64> field = Binary64Field.getInstance();
+        final double leftEdge = 5;
+        final double rightEdge = 10;
+        final double x = 7;
+        final Binary64 xField = new Binary64(x);
 
         final SmoothStepFactory.FieldSmoothStepFunction<Binary64> quadratic = SmoothStepFactory.getQuadratic(field);
 
         // When
-        final Binary64 computedResult  = quadratic.value(leftEdge, rightEdge, xField);
+        final Binary64 computedResult = quadratic.value(leftEdge, rightEdge, xField);
         final Binary64 computedResult2 = quadratic.value((x - leftEdge) / (rightEdge - leftEdge));
 
         // Then
@@ -291,15 +291,15 @@ class SmoothStepFactoryTest {
     void testFieldQuadraticFunction2() {
 
         // Given
-        final Field<Binary64> field     = Binary64Field.getInstance();
-        final double          leftEdge  = 5;
-        final double          rightEdge = 10;
-        final double          x         = 8;
-        final Binary64        xField    = new Binary64(x);
+        final Field<Binary64> field = Binary64Field.getInstance();
+        final double leftEdge = 5;
+        final double rightEdge = 10;
+        final double x = 8;
+        final Binary64 xField = new Binary64(x);
 
         final SmoothStepFactory.FieldSmoothStepFunction<Binary64> quadratic = SmoothStepFactory.getQuadratic(field);
 
-        final Binary64 computedResult  = quadratic.value(leftEdge, rightEdge, xField);
+        final Binary64 computedResult = quadratic.value(leftEdge, rightEdge, xField);
         final Binary64 computedResult2 = quadratic.value((x - leftEdge) / (rightEdge - leftEdge));
 
         // Then
@@ -312,10 +312,10 @@ class SmoothStepFactoryTest {
     void testFieldCubicFunction() {
 
         // Given
-        final Field<Binary64> field     = Binary64Field.getInstance();
-        final double          leftEdge  = 5;
-        final double          rightEdge = 10;
-        final Binary64        x         = new Binary64(7);
+        final Field<Binary64> field = Binary64Field.getInstance();
+        final double leftEdge = 5;
+        final double rightEdge = 10;
+        final Binary64 x = new Binary64(7);
 
         final SmoothStepFactory.FieldSmoothStepFunction<Binary64> cubic = SmoothStepFactory.getCubic(field);
 
@@ -331,17 +331,17 @@ class SmoothStepFactoryTest {
     void testFieldQuinticFunction() {
 
         // Given
-        final Field<Binary64> field       = Binary64Field.getInstance();
-        final double          leftEdge    = 5;
-        final double          rightEdge   = 10;
-        final double          x           = 7;
-        final double          xNormalized = (x - leftEdge) / (rightEdge - leftEdge);
-        final Binary64        xField      = new Binary64(x);
+        final Field<Binary64> field = Binary64Field.getInstance();
+        final double leftEdge = 5;
+        final double rightEdge = 10;
+        final double x = 7;
+        final double xNormalized = (x - leftEdge) / (rightEdge - leftEdge);
+        final Binary64 xField = new Binary64(x);
 
         final SmoothStepFactory.FieldSmoothStepFunction<Binary64> quintic = SmoothStepFactory.getQuintic(field);
 
         // When
-        final Binary64 computedResult  = quintic.value(leftEdge, rightEdge, xField);
+        final Binary64 computedResult = quintic.value(leftEdge, rightEdge, xField);
         final Binary64 computedResult2 = quintic.value(xNormalized);
         final Binary64 computedResult3 = quintic.value(new Binary64(xNormalized));
 

@@ -40,7 +40,6 @@ package org.hipparchus.optim;
  * at all.
  *
  * @param <P> Type of the (point, objective value) pair.
- *
  * @see org.hipparchus.optim.SimplePointChecker
  * @see org.hipparchus.optim.SimpleValueChecker
  * @see org.hipparchus.optim.SimpleVectorValueChecker
@@ -51,8 +50,8 @@ public interface ConvergenceChecker<P> {
      * Check if the optimization algorithm has converged.
      *
      * @param iteration Current iteration.
-     * @param previous Best point in the previous iteration.
-     * @param current Best point in the current iteration.
+     * @param previous  Best point in the previous iteration.
+     * @param current   Best point in the current iteration.
      * @return {@code true} if the algorithm is considered to have converged.
      */
     boolean converged(int iteration, P previous, P current);

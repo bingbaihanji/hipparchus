@@ -27,9 +27,7 @@ import org.hipparchus.util.Precision;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for ExponentialDistribution.
@@ -46,31 +44,39 @@ public class ExponentialDistributionTest extends RealDistributionAbstractTest {
 
     //-------------- Implementations for abstract methods -----------------------
 
-    /** Creates the default continuous distribution instance to use in tests. */
+    /**
+     * Creates the default continuous distribution instance to use in tests.
+     */
     @Override
     public ExponentialDistribution makeDistribution() {
         return new ExponentialDistribution(5.0);
     }
 
-    /** Creates the default cumulative probability distribution test input values */
+    /**
+     * Creates the default cumulative probability distribution test input values
+     */
     @Override
     public double[] makeCumulativeTestPoints() {
         // quantiles computed using R version 2.9.2
-        return new double[] {0.00500250166792, 0.0502516792675, 0.126589039921, 0.256466471938,
+        return new double[]{0.00500250166792, 0.0502516792675, 0.126589039921, 0.256466471938,
                 0.526802578289, 34.5387763949, 23.0258509299, 18.4443972706, 14.9786613678, 11.5129254650};
     }
 
-    /** Creates the default cumulative probability density test expected values */
+    /**
+     * Creates the default cumulative probability density test expected values
+     */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] {0.001, 0.01, 0.025, 0.05, 0.1, 0.999,
+        return new double[]{0.001, 0.01, 0.025, 0.05, 0.1, 0.999,
                 0.990, 0.975, 0.950, 0.900};
     }
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     @Override
     public double[] makeDensityTestValues() {
-        return new double[] {0.1998, 0.198, 0.195, 0.19, 0.18, 0.000200000000000,
+        return new double[]{0.1998, 0.198, 0.195, 0.19, 0.18, 0.000200000000000,
                 0.00200000000002, 0.00499999999997, 0.00999999999994, 0.0199999999999};
     }
 
@@ -78,16 +84,16 @@ public class ExponentialDistributionTest extends RealDistributionAbstractTest {
 
     @Test
     void testCumulativeProbabilityExtremes() {
-        setCumulativeTestPoints(new double[] {-2, 0});
-        setCumulativeTestValues(new double[] {0, 0});
+        setCumulativeTestPoints(new double[]{-2, 0});
+        setCumulativeTestValues(new double[]{0, 0});
         verifyCumulativeProbabilities();
     }
 
     @Test
     void testInverseCumulativeProbabilityExtremes() {
-         setInverseCumulativeTestPoints(new double[] {0, 1});
-         setInverseCumulativeTestValues(new double[] {0, Double.POSITIVE_INFINITY});
-         verifyInverseCumulativeProbabilities();
+        setInverseCumulativeTestPoints(new double[]{0, 1});
+        setInverseCumulativeTestValues(new double[]{0, Double.POSITIVE_INFINITY});
+        verifyInverseCumulativeProbabilities();
     }
 
     @Test
@@ -106,7 +112,7 @@ public class ExponentialDistributionTest extends RealDistributionAbstractTest {
         assertTrue(Precision.equals(FastMath.exp(-2), d1.density(2.0), 1));
 
         ExponentialDistribution d2 = new ExponentialDistribution(3);
-        assertTrue(Precision.equals(1/3.0, d2.density(0.0), 1));
+        assertTrue(Precision.equals(1 / 3.0, d2.density(0.0), 1));
         // computed using  print(dexp(1, rate=1/3), digits=10) in R 2.5
         assertEquals(0.2388437702, d2.density(1.0), 1e-8);
 

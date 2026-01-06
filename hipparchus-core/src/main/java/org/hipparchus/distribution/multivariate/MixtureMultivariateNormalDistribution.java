@@ -21,12 +21,12 @@
  */
 package org.hipparchus.distribution.multivariate;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.random.RandomGenerator;
 import org.hipparchus.util.Pair;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Multivariate normal mixture distribution.
@@ -35,7 +35,7 @@ import org.hipparchus.util.Pair;
  * @see MixtureMultivariateRealDistribution
  */
 public class MixtureMultivariateNormalDistribution
-    extends MixtureMultivariateRealDistribution<MultivariateNormalDistribution> {
+        extends MixtureMultivariateRealDistribution<MultivariateNormalDistribution> {
 
     /**
      * Creates a multivariate normal mixture distribution.
@@ -48,8 +48,8 @@ public class MixtureMultivariateNormalDistribution
      * the appropriate constructors to avoid the additional initialisation
      * overhead.
      *
-     * @param weights Weights of each component.
-     * @param means Mean vector for each component.
+     * @param weights     Weights of each component.
+     * @param means       Mean vector for each component.
      * @param covariances Covariance matrix for each component.
      */
     public MixtureMultivariateNormalDistribution(double[] weights,
@@ -80,21 +80,21 @@ public class MixtureMultivariateNormalDistribution
      * Creates a mixture model from a list of distributions and their
      * associated weights.
      *
-     * @param rng Random number generator.
+     * @param rng        Random number generator.
      * @param components Distributions from which to sample.
      * @throws MathIllegalArgumentException if any of the weights is negative.
      * @throws MathIllegalArgumentException if not all components have the same
-     * number of variables.
+     *                                      number of variables.
      */
     public MixtureMultivariateNormalDistribution(RandomGenerator rng,
                                                  List<Pair<Double, MultivariateNormalDistribution>> components)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(rng, components);
     }
 
     /**
-     * @param weights Weights of each component.
-     * @param means Mean vector for each component.
+     * @param weights     Weights of each component.
+     * @param means       Mean vector for each component.
      * @param covariances Covariance matrix for each component.
      * @return the list of components.
      */
@@ -105,7 +105,7 @@ public class MixtureMultivariateNormalDistribution
 
         for (int i = 0; i < weights.length; i++) {
             final MultivariateNormalDistribution dist
-                = new MultivariateNormalDistribution(means[i], covariances[i]);
+                    = new MultivariateNormalDistribution(means[i], covariances[i]);
 
             mvns.add(new Pair<>(weights[i], dist));
         }

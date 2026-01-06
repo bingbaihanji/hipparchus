@@ -37,11 +37,10 @@ import org.hipparchus.optim.nonlinear.scalar.GoalType;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
+ *
  */
 final class BrentOptimizerTest {
 
@@ -50,22 +49,22 @@ final class BrentOptimizerTest {
         UnivariateFunction f = new Sin();
         UnivariateOptimizer optimizer = new BrentOptimizer(1e-10, 1e-14);
         assertEquals(3 * FastMath.PI / 2, optimizer.optimize(new MaxEval(200),
-                                                                    new UnivariateObjectiveFunction(f),
-                                                                    GoalType.MINIMIZE,
-                                                                    new SearchInterval(4, 5)).getPoint(), 1e-8);
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(4, 5)).getPoint(), 1e-8);
         assertTrue(optimizer.getEvaluations() <= 50);
         assertEquals(200, optimizer.getMaxEvaluations());
         assertEquals(3 * FastMath.PI / 2, optimizer.optimize(new MaxEval(200),
-                                                                    new UnivariateObjectiveFunction(f),
-                                                                    GoalType.MINIMIZE,
-                                                                    new SearchInterval(1, 5)).getPoint(), 1e-8);
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(1, 5)).getPoint(), 1e-8);
         assertTrue(optimizer.getEvaluations() <= 100);
         assertTrue(optimizer.getEvaluations() >= 15);
         try {
             optimizer.optimize(new MaxEval(10),
-                               new UnivariateObjectiveFunction(f),
-                               GoalType.MINIMIZE,
-                               new SearchInterval(4, 5));
+                    new UnivariateObjectiveFunction(f),
+                    GoalType.MINIMIZE,
+                    new SearchInterval(4, 5));
             fail("an exception should have been thrown");
         } catch (MathIllegalStateException fee) {
             // expected
@@ -81,9 +80,9 @@ final class BrentOptimizerTest {
         // for the function value.
         final UnivariateOptimizer optimizer = new BrentOptimizer(1e-10, 1e-14, checker);
         final UnivariatePointValuePair result = optimizer.optimize(new MaxEval(200),
-                                                                   new UnivariateObjectiveFunction(f),
-                                                                   GoalType.MINIMIZE,
-                                                                   new SearchInterval(4, 5));
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(4, 5));
         assertEquals(3 * FastMath.PI / 2, result.getPoint(), 1e-3);
     }
 
@@ -94,27 +93,27 @@ final class BrentOptimizerTest {
         UnivariateFunction f = x -> {
             if (x < lower) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL,
-                                                       x, lower);
+                        x, lower);
             } else if (x > upper) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE,
-                                                       x, upper);
+                        x, upper);
             } else {
                 return x;
             }
         };
         UnivariateOptimizer optimizer = new BrentOptimizer(1e-10, 1e-14);
         assertEquals(lower,
-                            optimizer.optimize(new MaxEval(100),
-                                               new UnivariateObjectiveFunction(f),
-                                               GoalType.MINIMIZE,
-                                               new SearchInterval(lower, upper)).getPoint(),
-                            1.0e-8);
+                optimizer.optimize(new MaxEval(100),
+                        new UnivariateObjectiveFunction(f),
+                        GoalType.MINIMIZE,
+                        new SearchInterval(lower, upper)).getPoint(),
+                1.0e-8);
         assertEquals(upper,
-                            optimizer.optimize(new MaxEval(100),
-                                               new UnivariateObjectiveFunction(f),
-                                               GoalType.MAXIMIZE,
-                                               new SearchInterval(lower, upper)).getPoint(),
-                            1.0e-8);
+                optimizer.optimize(new MaxEval(100),
+                        new UnivariateObjectiveFunction(f),
+                        GoalType.MAXIMIZE,
+                        new SearchInterval(lower, upper)).getPoint(),
+                1.0e-8);
     }
 
     @Test
@@ -123,20 +122,20 @@ final class BrentOptimizerTest {
         UnivariateFunction f = new QuinticFunction();
         UnivariateOptimizer optimizer = new BrentOptimizer(1e-10, 1e-14);
         assertEquals(-0.27195613, optimizer.optimize(new MaxEval(200),
-                                                            new UnivariateObjectiveFunction(f),
-                                                            GoalType.MINIMIZE,
-                                                            new SearchInterval(-0.3, -0.2)).getPoint(), 1.0e-8);
-        assertEquals( 0.82221643, optimizer.optimize(new MaxEval(200),
-                                                            new UnivariateObjectiveFunction(f),
-                                                            GoalType.MINIMIZE,
-                                                            new SearchInterval(0.3,  0.9)).getPoint(), 1.0e-8);
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(-0.3, -0.2)).getPoint(), 1.0e-8);
+        assertEquals(0.82221643, optimizer.optimize(new MaxEval(200),
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(0.3, 0.9)).getPoint(), 1.0e-8);
         assertTrue(optimizer.getEvaluations() <= 50);
 
         // search in a large interval
         assertEquals(-0.27195613, optimizer.optimize(new MaxEval(200),
-                                                            new UnivariateObjectiveFunction(f),
-                                                            GoalType.MINIMIZE,
-                                                            new SearchInterval(-1.0, 0.2)).getPoint(), 1.0e-8);
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(-1.0, 0.2)).getPoint(), 1.0e-8);
         assertTrue(optimizer.getEvaluations() <= 50);
     }
 
@@ -158,9 +157,9 @@ final class BrentOptimizerTest {
         for (int i = 0; i < nSamples; i++) {
             final double start = min + i * delta;
             stat[0].addValue(optimizer.optimize(new MaxEval(40),
-                                                new UnivariateObjectiveFunction(f),
-                                                GoalType.MINIMIZE,
-                                                new SearchInterval(min, max, start)).getPoint());
+                    new UnivariateObjectiveFunction(f),
+                    GoalType.MINIMIZE,
+                    new SearchInterval(min, max, start)).getPoint());
             stat[1].addValue(optimizer.getEvaluations());
         }
 
@@ -181,14 +180,14 @@ final class BrentOptimizerTest {
         UnivariateFunction f = new QuinticFunction();
         UnivariateOptimizer optimizer = new BrentOptimizer(1e-12, 1e-14);
         assertEquals(0.27195613, optimizer.optimize(new MaxEval(100),
-                                                           new UnivariateObjectiveFunction(f),
-                                                           GoalType.MAXIMIZE,
-                                                           new SearchInterval(0.2, 0.3)).getPoint(), 1e-8);
+                new UnivariateObjectiveFunction(f),
+                GoalType.MAXIMIZE,
+                new SearchInterval(0.2, 0.3)).getPoint(), 1e-8);
         try {
             optimizer.optimize(new MaxEval(5),
-                               new UnivariateObjectiveFunction(f),
-                               GoalType.MAXIMIZE,
-                               new SearchInterval(0.2, 0.3));
+                    new UnivariateObjectiveFunction(f),
+                    GoalType.MAXIMIZE,
+                    new SearchInterval(0.2, 0.3));
             fail("an exception should have been thrown");
         } catch (MathIllegalStateException miee) {
             // expected
@@ -202,15 +201,15 @@ final class BrentOptimizerTest {
 
         // endpoint is minimum
         double result = optimizer.optimize(new MaxEval(50),
-                                           new UnivariateObjectiveFunction(f),
-                                           GoalType.MINIMIZE,
-                                           new SearchInterval(3 * FastMath.PI / 2, 5)).getPoint();
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(3 * FastMath.PI / 2, 5)).getPoint();
         assertEquals(3 * FastMath.PI / 2, result, 1e-6);
 
         result = optimizer.optimize(new MaxEval(50),
-                                    new UnivariateObjectiveFunction(f),
-                                    GoalType.MINIMIZE,
-                                    new SearchInterval(4, 3 * FastMath.PI / 2)).getPoint();
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(4, 3 * FastMath.PI / 2)).getPoint();
         assertEquals(3 * FastMath.PI / 2, result, 1e-6);
     }
 
@@ -227,10 +226,10 @@ final class BrentOptimizerTest {
 
         UnivariateOptimizer optimizer = new BrentOptimizer(1e-10, 1e-8);
         final double result = optimizer.optimize(new MaxEval(1483),
-                                                 new UnivariateObjectiveFunction(f),
-                                                 GoalType.MINIMIZE,
-                                                 new SearchInterval(Double.MIN_VALUE,
-                                                                    Double.MAX_VALUE)).getPoint();
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(Double.MIN_VALUE,
+                        Double.MAX_VALUE)).getPoint();
 
         assertEquals(804.9355825, result, 1e-6);
     }
@@ -246,8 +245,8 @@ final class BrentOptimizerTest {
         final double offset = 1e-8;
         final double delta = 1e-7;
         final UnivariateFunction f1 = new Sin();
-        final UnivariateFunction f2 = new StepFunction(new double[] { minSin, minSin + offset, minSin + 2 * offset},
-                                                       new double[] { 0, -1, 0 });
+        final UnivariateFunction f2 = new StepFunction(new double[]{minSin, minSin + offset, minSin + 2 * offset},
+                new double[]{0, -1, 0});
         final UnivariateFunction f = FunctionUtils.add(f1, f2);
         // A slightly less stringent tolerance would make the test pass
         // even with the previous implementation.
@@ -255,12 +254,12 @@ final class BrentOptimizerTest {
         final UnivariateOptimizer optimizer = new BrentOptimizer(relTol, 1e-100);
         final double init = minSin + 1.5 * offset;
         final UnivariatePointValuePair result
-            = optimizer.optimize(new MaxEval(200),
-                                 new UnivariateObjectiveFunction(f),
-                                 GoalType.MINIMIZE,
-                                 new SearchInterval(minSin - 6.789 * delta,
-                                                    minSin + 9.876 * delta,
-                                                    init));
+                = optimizer.optimize(new MaxEval(200),
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(minSin - 6.789 * delta,
+                        minSin + 9.876 * delta,
+                        init));
 
         final double sol = result.getPoint();
         final double expected = init;
@@ -284,16 +283,16 @@ final class BrentOptimizerTest {
         final double offset = 1e-8;
         final double delta = 1e-7;
         final UnivariateFunction f1 = new Sin();
-        final UnivariateFunction f2 = new StepFunction(new double[] { minSin, minSin + offset, minSin + 5 * offset },
-                                                       new double[] { 0, -1, 0 });
+        final UnivariateFunction f2 = new StepFunction(new double[]{minSin, minSin + offset, minSin + 5 * offset},
+                new double[]{0, -1, 0});
         final UnivariateFunction f = FunctionUtils.add(f1, f2);
         final UnivariateOptimizer optimizer = new BrentOptimizer(1e-8, 1e-100);
         final UnivariatePointValuePair result
-            = optimizer.optimize(new MaxEval(200),
-                                 new UnivariateObjectiveFunction(f),
-                                 GoalType.MINIMIZE,
-                                 new SearchInterval(minSin - 6.789 * delta,
-                                                    minSin + 9.876 * delta));
+                = optimizer.optimize(new MaxEval(200),
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(minSin - 6.789 * delta,
+                        minSin + 9.876 * delta));
 
         final double sol = result.getPoint();
         final double expected = 4.712389027602411;

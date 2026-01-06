@@ -30,7 +30,8 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathUtils;
 import org.hipparchus.util.SinCos;
 
-/** This class represents a point on the 2-sphere.
+/**
+ * This class represents a point on the 2-sphere.
  * <p>
  * We use the mathematical convention to use the azimuthal angle \( \theta \)
  * in the x-y plane as the first coordinate, and the polar angle \( \varphi \)
@@ -42,142 +43,126 @@ import org.hipparchus.util.SinCos;
  */
 public class S2Point implements Point<Sphere2D, S2Point> {
 
-    /** +I (coordinates: \( \theta = 0, \varphi = \pi/2 \)). */
+    /**
+     * +I (coordinates: \( \theta = 0, \varphi = \pi/2 \)).
+     */
     public static final S2Point PLUS_I = new S2Point(0, MathUtils.SEMI_PI, Vector3D.PLUS_I);
 
-    /** +J (coordinates: \( \theta = \pi/2, \varphi = \pi/2 \))). */
+    /**
+     * +J (coordinates: \( \theta = \pi/2, \varphi = \pi/2 \))).
+     */
     public static final S2Point PLUS_J = new S2Point(MathUtils.SEMI_PI, MathUtils.SEMI_PI, Vector3D.PLUS_J);
 
-    /** +K (coordinates: \( \theta = any angle, \varphi = 0 \)). */
+    /**
+     * +K (coordinates: \( \theta = any angle, \varphi = 0 \)).
+     */
     public static final S2Point PLUS_K = new S2Point(0, 0, Vector3D.PLUS_K);
 
-    /** -I (coordinates: \( \theta = \pi, \varphi = \pi/2 \)). */
+    /**
+     * -I (coordinates: \( \theta = \pi, \varphi = \pi/2 \)).
+     */
     public static final S2Point MINUS_I = new S2Point(FastMath.PI, MathUtils.SEMI_PI, Vector3D.MINUS_I);
 
-    /** -J (coordinates: \( \theta = 3\pi/2, \varphi = \pi/2 \)). */
+    /**
+     * -J (coordinates: \( \theta = 3\pi/2, \varphi = \pi/2 \)).
+     */
     public static final S2Point MINUS_J = new S2Point(1.5 * FastMath.PI, MathUtils.SEMI_PI, Vector3D.MINUS_J);
 
-    /** -K (coordinates: \( \theta = any angle, \varphi = \pi \)). */
+    /**
+     * -K (coordinates: \( \theta = any angle, \varphi = \pi \)).
+     */
     public static final S2Point MINUS_K = new S2Point(0, FastMath.PI, Vector3D.MINUS_K);
 
     // CHECKSTYLE: stop ConstantName
-    /** A vector with all coordinates set to NaN. */
+    /**
+     * A vector with all coordinates set to NaN.
+     */
     public static final S2Point NaN = new S2Point(Double.NaN, Double.NaN, Vector3D.NaN);
     // CHECKSTYLE: resume ConstantName
 
-    /** Serializable UID. */
+    /**
+     * Serializable UID.
+     */
     private static final long serialVersionUID = 20131218L;
 
-    /** Azimuthal angle \( \theta \) in the x-y plane. */
+    /**
+     * Azimuthal angle \( \theta \) in the x-y plane.
+     */
     private final double theta;
 
-    /** Polar angle \( \varphi \). */
+    /**
+     * Polar angle \( \varphi \).
+     */
     private final double phi;
 
-    /** Corresponding 3D normalized vector. */
+    /**
+     * Corresponding 3D normalized vector.
+     */
     private final Vector3D vector;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a vector from its spherical coordinates
+     *
      * @param theta azimuthal angle \( \theta \) in the x-y plane
-     * @param phi polar angle \( \varphi \)
+     * @param phi   polar angle \( \varphi \)
+     * @throws MathIllegalArgumentException if \( \varphi \) is not in the [\( 0; \pi \)] range
      * @see #getTheta()
      * @see #getPhi()
-     * @exception MathIllegalArgumentException if \( \varphi \) is not in the [\( 0; \pi \)] range
      */
     public S2Point(final double theta, final double phi)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(theta, phi, vector(theta, phi));
     }
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a vector from its underlying 3D vector
+     *
      * @param vector 3D vector
-     * @exception MathRuntimeException if vector norm is zero
+     * @throws MathRuntimeException if vector norm is zero
      */
     public S2Point(final Vector3D vector) throws MathRuntimeException {
         this(FastMath.atan2(vector.getY(), vector.getX()), Vector3D.angle(Vector3D.PLUS_K, vector),
-             vector.normalize());
+                vector.normalize());
     }
 
-    /** Build a point from its internal components.
-     * @param theta azimuthal angle \( \theta \) in the x-y plane
-     * @param phi polar angle \( \varphi \)
+    /**
+     * Build a point from its internal components.
+     *
+     * @param theta  azimuthal angle \( \theta \) in the x-y plane
+     * @param phi    polar angle \( \varphi \)
      * @param vector corresponding vector
      */
     private S2Point(final double theta, final double phi, final Vector3D vector) {
-        this.theta  = theta;
-        this.phi    = phi;
+        this.theta = theta;
+        this.phi = phi;
         this.vector = vector;
     }
 
-    /** Build the normalized vector corresponding to spherical coordinates.
+    /**
+     * Build the normalized vector corresponding to spherical coordinates.
+     *
      * @param theta azimuthal angle \( \theta \) in the x-y plane
-     * @param phi polar angle \( \varphi \)
+     * @param phi   polar angle \( \varphi \)
      * @return normalized vector
-     * @exception MathIllegalArgumentException if \( \varphi \) is not in the [\( 0; \pi \)] range
+     * @throws MathIllegalArgumentException if \( \varphi \) is not in the [\( 0; \pi \)] range
      */
     private static Vector3D vector(final double theta, final double phi)
-       throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         MathUtils.checkRangeInclusive(phi, 0, FastMath.PI);
 
         final SinCos scTheta = FastMath.sinCos(theta);
-        final SinCos scPhi   = FastMath.sinCos(phi);
+        final SinCos scPhi = FastMath.sinCos(phi);
 
         return new Vector3D(scTheta.cos() * scPhi.sin(), scTheta.sin() * scPhi.sin(), scPhi.cos());
 
     }
 
-    /** Get the azimuthal angle \( \theta \) in the x-y plane.
-     * @return azimuthal angle \( \theta \) in the x-y plane
-     * @see #S2Point(double, double)
-     */
-    public double getTheta() {
-        return theta;
-    }
-
-    /** Get the polar angle \( \varphi \).
-     * @return polar angle \( \varphi \)
-     * @see #S2Point(double, double)
-     */
-    public double getPhi() {
-        return phi;
-    }
-
-    /** Get the corresponding normalized vector in the 3D euclidean space.
-     * @return normalized vector
-     */
-    public Vector3D getVector() {
-        return vector;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public Space getSpace() {
-        return Sphere2D.getInstance();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean isNaN() {
-        return Double.isNaN(theta) || Double.isNaN(phi);
-    }
-
-    /** Get the opposite of the instance.
-     * @return a new vector which is opposite to the instance
-     */
-    public S2Point negate() {
-        return new S2Point(FastMath.PI + theta, FastMath.PI - phi, vector.negate());
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public double distance(final S2Point point) {
-        return distance(this, point);
-    }
-
-    /** Compute the distance (angular separation) between two points.
+    /**
+     * Compute the distance (angular separation) between two points.
+     *
      * @param p1 first vector
      * @param p2 second vector
      * @return the angular separation between p1 and p2
@@ -186,15 +171,78 @@ public class S2Point implements Point<Sphere2D, S2Point> {
         return Vector3D.angle(p1.vector, p2.vector);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * Get the azimuthal angle \( \theta \) in the x-y plane.
+     *
+     * @return azimuthal angle \( \theta \) in the x-y plane
+     * @see #S2Point(double, double)
+     */
+    public double getTheta() {
+        return theta;
+    }
+
+    /**
+     * Get the polar angle \( \varphi \).
+     *
+     * @return polar angle \( \varphi \)
+     * @see #S2Point(double, double)
+     */
+    public double getPhi() {
+        return phi;
+    }
+
+    /**
+     * Get the corresponding normalized vector in the 3D euclidean space.
+     *
+     * @return normalized vector
+     */
+    public Vector3D getVector() {
+        return vector;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Space getSpace() {
+        return Sphere2D.getInstance();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isNaN() {
+        return Double.isNaN(theta) || Double.isNaN(phi);
+    }
+
+    /**
+     * Get the opposite of the instance.
+     *
+     * @return a new vector which is opposite to the instance
+     */
+    public S2Point negate() {
+        return new S2Point(FastMath.PI + theta, FastMath.PI - phi, vector.negate());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double distance(final S2Point point) {
+        return distance(this, point);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public S2Point moveTowards(final S2Point other, final double ratio) {
         final double alpha = Vector3D.angle(vector, other.vector);
         if (alpha == 0) {
             // special case to avoid division by zero in normalization below
             return this;
-        }
-        else {
+        } else {
             final double sA = (FastMath.sin((1 - ratio) * alpha));
             final double sB = FastMath.sin(ratio * alpha);
             return new S2Point(new Vector3D(sA, vector, sB, other.vector));
@@ -216,8 +264,8 @@ public class S2Point implements Point<Sphere2D, S2Point> {
      *
      * @param other Object to test for equality to this
      * @return true if two points on the 2-sphere objects are equal, false if
-     *         object is null, not an instance of S2Point, or
-     *         not equal to this S2Point instance
+     * object is null, not an instance of S2Point, or
+     * not equal to this S2Point instance
      *
      */
     @Override
@@ -251,8 +299,8 @@ public class S2Point implements Point<Sphere2D, S2Point> {
      *
      * @param other Object to test for equality to this
      * @return true if two points objects are equal, false if
-     *         object is null, not an instance of S2Point, or
-     *         not equal to this S2Point instance
+     * object is null, not an instance of S2Point, or
+     * not equal to this S2Point instance
      * @since 2.1
      */
     public boolean equalsIeee754(Object other) {
@@ -282,7 +330,7 @@ public class S2Point implements Point<Sphere2D, S2Point> {
         if (isNaN()) {
             return 542;
         }
-        return 134 * (37 * MathUtils.hash(theta) +  MathUtils.hash(phi));
+        return 134 * (37 * MathUtils.hash(theta) + MathUtils.hash(phi));
     }
 
     @Override

@@ -21,15 +21,17 @@
  */
 package org.hipparchus.geometry.partitioning;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hipparchus.geometry.Point;
 import org.hipparchus.geometry.Space;
 import org.hipparchus.geometry.partitioning.Region.Location;
 import org.hipparchus.util.FastMath;
 
-/** Local tree visitor to compute projection on boundary.
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Local tree visitor to compute projection on boundary.
+ *
  * @param <S> Type of the space.
  * @param <P> Type of the points in space.
  * @param <H> Type of the hyperplane.
@@ -40,38 +42,50 @@ import org.hipparchus.util.FastMath;
  * @param <J> Type of the sub-hyperplane in the destination sub-space.
  */
 class BoundaryProjector<S extends Space,
-                        P extends Point<S, P>,
-                        H extends Hyperplane<S, P, H, I>,
-                        I extends SubHyperplane<S, P, H, I>,
-                        T extends Space,
-                        Q extends Point<T, Q>,
-                        F extends Hyperplane<T, Q, F, J>,
-                        J extends SubHyperplane<T, Q, F, J>>
-    implements BSPTreeVisitor<S, P, H, I> {
+        P extends Point<S, P>,
+        H extends Hyperplane<S, P, H, I>,
+        I extends SubHyperplane<S, P, H, I>,
+        T extends Space,
+        Q extends Point<T, Q>,
+        F extends Hyperplane<T, Q, F, J>,
+        J extends SubHyperplane<T, Q, F, J>>
+        implements BSPTreeVisitor<S, P, H, I> {
 
-    /** Original point. */
+    /**
+     * Original point.
+     */
     private final P original;
 
-    /** Current best projected point. */
+    /**
+     * Current best projected point.
+     */
     private P projected;
 
-    /** Leaf node closest to the test point. */
+    /**
+     * Leaf node closest to the test point.
+     */
     private BSPTree<S, P, H, I> leaf;
 
-    /** Current offset. */
+    /**
+     * Current offset.
+     */
     private double offset;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param original original point
      */
     BoundaryProjector(final P original) {
-        this.original  = original;
+        this.original = original;
         this.projected = null;
-        this.leaf      = null;
-        this.offset    = Double.POSITIVE_INFINITY;
+        this.leaf = null;
+        this.offset = Double.POSITIVE_INFINITY;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Order visitOrder(final BSPTree<S, P, H, I> node) {
         // we want to visit the tree so that the first encountered
@@ -83,7 +97,9 @@ class BoundaryProjector<S extends Space,
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void visitInternalNode(final BSPTree<S, P, H, I> node) {
 
@@ -103,8 +119,8 @@ class BoundaryProjector<S extends Space,
             for (final Region<T, Q, F, J> part : boundaryParts) {
                 if (!regularFound && belongsToPart(regular, hyperplane, part)) {
                     // the projected point lies in the boundary
-                    projected    = regular;
-                    offset       = FastMath.abs(signedOffset);
+                    projected = regular;
+                    offset = FastMath.abs(signedOffset);
                     regularFound = true;
                 }
             }
@@ -119,7 +135,7 @@ class BoundaryProjector<S extends Space,
                         final double distance = original.distance(spI);
                         if (distance < offset) {
                             projected = spI;
-                            offset    = distance;
+                            offset = distance;
                         }
                     }
                 }
@@ -130,7 +146,9 @@ class BoundaryProjector<S extends Space,
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void visitLeafNode(final BSPTree<S, P, H, I> node) {
         if (leaf == null) {
@@ -140,7 +158,9 @@ class BoundaryProjector<S extends Space,
         }
     }
 
-    /** Get the projection.
+    /**
+     * Get the projection.
+     *
      * @return projection
      */
     public BoundaryProjection<S, P> getProjection() {
@@ -152,7 +172,9 @@ class BoundaryProjector<S extends Space,
 
     }
 
-    /** Extract the regions of the boundary on an internal node.
+    /**
+     * Extract the regions of the boundary on an internal node.
+     *
      * @param node internal node
      * @return regions in the node sub-hyperplane
      */
@@ -160,17 +182,18 @@ class BoundaryProjector<S extends Space,
 
         final List<Region<T, Q, F, J>> regions = new ArrayList<>(2);
 
-        @SuppressWarnings("unchecked")
-        final BoundaryAttribute<S, P, H, I> ba = (BoundaryAttribute<S, P, H, I>) node.getAttribute();
-        addRegion(ba.getPlusInside(),  regions);
+        @SuppressWarnings("unchecked") final BoundaryAttribute<S, P, H, I> ba = (BoundaryAttribute<S, P, H, I>) node.getAttribute();
+        addRegion(ba.getPlusInside(), regions);
         addRegion(ba.getPlusOutside(), regions);
 
         return regions;
 
     }
 
-    /** Add a boundary region to a list.
-     * @param sub sub-hyperplane defining the region
+    /**
+     * Add a boundary region to a list.
+     *
+     * @param sub  sub-hyperplane defining the region
      * @param list to fill up
      */
     private void addRegion(final SubHyperplane<S, P, H, I> sub, final List<Region<T, Q, F, J>> list) {
@@ -182,34 +205,36 @@ class BoundaryProjector<S extends Space,
         }
     }
 
-    /** Check if a projected point lies on a boundary part.
-     * @param point projected point to check
+    /**
+     * Check if a projected point lies on a boundary part.
+     *
+     * @param point      projected point to check
      * @param hyperplane hyperplane into which the point was projected
-     * @param part boundary part
+     * @param part       boundary part
      * @return true if point lies on the boundary part
      */
     private boolean belongsToPart(final P point, final Hyperplane<S, P, H, I> hyperplane,
                                   final Region<T, Q, F, J> part) {
 
         // there is a non-null sub-space, we can dive into smaller dimensions
-        @SuppressWarnings("unchecked")
-        final Embedding<S, P, T, Q> embedding = (Embedding<S, P, T, Q>) hyperplane;
+        @SuppressWarnings("unchecked") final Embedding<S, P, T, Q> embedding = (Embedding<S, P, T, Q>) hyperplane;
         return part.checkPoint(embedding.toSubSpace(point)) != Location.OUTSIDE;
 
     }
 
-    /** Get the projection to the closest boundary singular point.
-     * @param point projected point to check
+    /**
+     * Get the projection to the closest boundary singular point.
+     *
+     * @param point      projected point to check
      * @param hyperplane hyperplane into which the point was projected
-     * @param part boundary part
+     * @param part       boundary part
      * @return projection to a singular point of boundary part (may be null)
      */
     private P singularProjection(final P point, final Hyperplane<S, P, H, I> hyperplane,
-                                        final Region<T, Q, F, J> part) {
+                                 final Region<T, Q, F, J> part) {
 
         // there is a non-null sub-space, we can dive into smaller dimensions
-        @SuppressWarnings("unchecked")
-        final Embedding<S, P, T, Q> embedding = (Embedding<S, P, T, Q>) hyperplane;
+        @SuppressWarnings("unchecked") final Embedding<S, P, T, Q> embedding = (Embedding<S, P, T, Q>) hyperplane;
         final BoundaryProjection<T, Q> bp = part.projectToBoundary(embedding.toSubSpace(point));
 
         // back to initial dimension

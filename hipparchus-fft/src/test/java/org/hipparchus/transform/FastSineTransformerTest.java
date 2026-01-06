@@ -55,19 +55,6 @@ public final class FastSineTransformerTest extends RealTransformerAbstractTest<D
 
     private int[] validDataSize;
 
-    public void initFastSineTransformerTest(final DstNormalization normalization) {
-        this.normalization = normalization;
-        this.validDataSize = new int[] {
-            1, 2, 4, 8, 16, 32, 64, 128
-        };
-        this.invalidDataSize = new int[] {
-            129
-        };
-        this.relativeTolerance = new double[] {
-            1E-15, 1E-15, 1E-14, 1E-14, 1E-13, 1E-12, 1E-11, 1E-11
-        };
-    }
-
     /**
      * Returns an array containing {@code true, false} in order to check both
      * standard and orthogonal DSTs.
@@ -83,9 +70,22 @@ public final class FastSineTransformerTest extends RealTransformerAbstractTest<D
         return Arrays.asList(data);
     }
 
+    public void initFastSineTransformerTest(final DstNormalization normalization) {
+        this.normalization = normalization;
+        this.validDataSize = new int[]{
+                1, 2, 4, 8, 16, 32, 64, 128
+        };
+        this.invalidDataSize = new int[]{
+                129
+        };
+        this.relativeTolerance = new double[]{
+                1E-15, 1E-15, 1E-14, 1E-14, 1E-13, 1E-12, 1E-11, 1E-11
+        };
+    }
+
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * Overriding the default implementation allows to ensure that the first
      * element of the data set is zero.
      */
@@ -174,8 +174,8 @@ public final class FastSineTransformerTest extends RealTransformerAbstractTest<D
                 throw new MathIllegalStateException(LocalizedCoreFormats.ILLEGAL_STATE);
             }
         } else {
-             // Should never occur. This clause is a safeguard in case other
-             // types are used to TransformType (which should not be done).
+            // Should never occur. This clause is a safeguard in case other
+            // types are used to TransformType (which should not be done).
             throw MathRuntimeException.createInternalError();
         }
         TransformUtils.scaleArray(y, s);
@@ -195,8 +195,8 @@ public final class FastSineTransformerTest extends RealTransformerAbstractTest<D
     void testTransformRealFirstElementNotZero(final DstNormalization normalization) {
         initFastSineTransformerTest(normalization);
         final TransformType[] type = TransformType.values();
-        final double[] data = new double[] {
-            1.0, 1.0, 1.0, 1.0
+        final double[] data = new double[]{
+                1.0, 1.0, 1.0, 1.0
         };
         final RealTransformer transformer = createRealTransformer();
         for (int j = 0; j < type.length; j++) {
@@ -225,10 +225,10 @@ public final class FastSineTransformerTest extends RealTransformerAbstractTest<D
         double[] result;
         double tolerance = 1E-12;
 
-        double[] x = { 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0 };
-        double[] y = { 0.0, 20.1093579685034, -9.65685424949238,
-                       5.98642305066196, -4.0, 2.67271455167720,
-                      -1.65685424949238, 0.795649469518633 };
+        double[] x = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0};
+        double[] y = {0.0, 20.1093579685034, -9.65685424949238,
+                5.98642305066196, -4.0, 2.67271455167720,
+                -1.65685424949238, 0.795649469518633};
 
         result = transformer.transform(x, TransformType.FORWARD);
         for (int i = 0; i < result.length; i++) {
@@ -270,14 +270,16 @@ public final class FastSineTransformerTest extends RealTransformerAbstractTest<D
         double tolerance = 1E-12;
         int N = 1 << 8;
 
-        min = 0.0; max = 2.0 * FastMath.PI;
+        min = 0.0;
+        max = 2.0 * FastMath.PI;
         result = transformer.transform(f, min, max, N, TransformType.FORWARD);
         assertEquals(N >> 1, result[2], tolerance);
         for (int i = 0; i < N; i += (i == 1 ? 2 : 1)) {
             assertEquals(0.0, result[i], tolerance);
         }
 
-        min = -FastMath.PI; max = FastMath.PI;
+        min = -FastMath.PI;
+        max = FastMath.PI;
         result = transformer.transform(f, min, max, N, TransformType.FORWARD);
         assertEquals(-(N >> 1), result[2], tolerance);
         for (int i = 0; i < N; i += (i == 1 ? 2 : 1)) {

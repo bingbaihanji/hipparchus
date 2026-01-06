@@ -16,27 +16,34 @@
  */
 package org.hipparchus.util;
 
-import java.util.Arrays;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 
+import java.util.Arrays;
+
 /**
  * This class allows to perform the same computation of all components of a Tuple at once.
+ *
  * @param <T> the type of the field elements
  * @since 1.2
  */
 public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFieldElement<FieldTuple<T>> {
 
-    /** Components of the tuple. */
+    /**
+     * Components of the tuple.
+     */
     private final T[] values;
 
-    /** Field the instance belongs to. */
+    /**
+     * Field the instance belongs to.
+     */
     private final FieldTupleField<T> field;
 
-    /** Creates a new instance from its components.
+    /**
+     * Creates a new instance from its components.
+     *
      * @param x components of the tuple
      */
     @SafeVarargs
@@ -44,29 +51,37 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         this(new FieldTupleField<>(x[0].getField(), x.length), x.clone());
     }
 
-    /** Creates a new instance from its components.
+    /**
+     * Creates a new instance from its components.
+     *
      * @param field field the instance belongs to
-     * @param x components of the tuple (beware, it is <em>not</em> copied, it is shared with caller)
+     * @param x     components of the tuple (beware, it is <em>not</em> copied, it is shared with caller)
      */
     private FieldTuple(final FieldTupleField<T> field, final T[] x) { // NOPMD - storing user-supplied array is intentional and documented here
         this.values = x;
-        this.field  = field;
+        this.field = field;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> newInstance(final double value) {
         return field.getZero().add(value);
     }
 
-    /** Get the dimension of the tuple.
+    /**
+     * Get the dimension of the tuple.
+     *
      * @return dimension of the tuple
      */
     public int getDimension() {
         return values.length;
     }
 
-    /** Get one component of the tuple.
+    /**
+     * Get one component of the tuple.
+     *
      * @param index index of the component, between 0 and {@link #getDimension() getDimension()} - 1
      * @return value of the component
      */
@@ -74,20 +89,26 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return values[index];
     }
 
-    /** Get all components of the tuple.
+    /**
+     * Get all components of the tuple.
+     *
      * @return all components
      */
     public T[] getComponents() {
         return values.clone();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Field<FieldTuple<T>> getField() {
         return field;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> add(final FieldTuple<T> a) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -97,7 +118,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> subtract(final FieldTuple<T> a) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -107,7 +130,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> negate() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -117,7 +142,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> multiply(final FieldTuple<T> a) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -127,7 +154,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> multiply(final int n) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -137,7 +166,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> divide(final FieldTuple<T> a) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -147,7 +178,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> reciprocal() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -157,12 +190,13 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(final Object obj) {
-        if (obj instanceof FieldTuple<?> ) {
-            @SuppressWarnings("unchecked")
-            final FieldTuple<T> that = (FieldTuple<T>) obj;
+        if (obj instanceof FieldTuple<?>) {
+            @SuppressWarnings("unchecked") final FieldTuple<T> that = (FieldTuple<T>) obj;
             if (getDimension() == that.getDimension()) {
                 boolean equals = true;
                 for (int i = 0; i < values.length; ++i) {
@@ -174,19 +208,25 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return false;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
-        return  0x58f61de5 + Arrays.hashCode(values);
+        return 0x58f61de5 + Arrays.hashCode(values);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getReal() {
         return values[0].getReal();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> getAddendum() {
         final T[] addendum = values.clone();
@@ -197,7 +237,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return new FieldTuple<>(field, addendum);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> add(final double a) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -207,7 +249,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> subtract(final double a) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -217,7 +261,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> multiply(final double a) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -227,13 +273,17 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> square() {
         return multiply(this);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> divide(final double a) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -243,7 +293,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> remainder(final double a) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -253,7 +305,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> remainder(final FieldTuple<T> a) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -263,7 +317,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> abs() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -273,7 +329,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> ceil() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -283,7 +341,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> floor() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -293,7 +353,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> rint() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -303,7 +365,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> sign() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -313,7 +377,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> copySign(final FieldTuple<T> sign) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -323,7 +389,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> copySign(final double sign) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -333,7 +401,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> scalb(final int n) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -343,7 +413,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> ulp() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -353,7 +425,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> hypot(final FieldTuple<T> y) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -363,7 +437,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> sqrt() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -373,7 +449,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> cbrt() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -383,7 +461,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> rootN(final int n) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -393,7 +473,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> pow(final double p) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -403,7 +485,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> pow(final int n) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -413,7 +497,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> pow(final FieldTuple<T> e) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -423,7 +509,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> exp() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -433,7 +521,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> expm1() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -443,7 +533,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> log() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -453,7 +545,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> log1p() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -463,7 +557,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> log10() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -473,7 +569,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> cos() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -483,7 +581,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> sin() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -493,7 +593,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldSinCos<FieldTuple<T>> sinCos() {
         final FieldTuple<T> sin = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -506,7 +608,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return new FieldSinCos<>(sin, cos);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> tan() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -516,7 +620,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> acos() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -526,7 +632,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> asin() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -536,7 +644,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> atan() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -546,7 +656,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> atan2(final FieldTuple<T> x) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -556,7 +668,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> cosh() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -566,7 +680,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> sinh() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -576,7 +692,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldSinhCosh<FieldTuple<T>> sinhCosh() {
         final FieldTuple<T> sinh = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -589,7 +707,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return new FieldSinhCosh<>(sinh, cosh);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> tanh() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -599,7 +719,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> acosh() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -609,7 +731,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> asinh() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -619,7 +743,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> atanh() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -629,7 +755,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> toDegrees() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -639,7 +767,9 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> toRadians() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -649,10 +779,12 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> linearCombination(final FieldTuple<T>[] a, final FieldTuple<T>[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
         MathUtils.checkDimension(a.length, b.length);
         final T[] aT = MathArrays.buildArray(values[0].getField(), a.length);
@@ -667,10 +799,12 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> linearCombination(final double[] a, final FieldTuple<T>[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
         MathUtils.checkDimension(a.length, b.length);
         final T[] bT = MathArrays.buildArray(values[0].getField(), b.length);
@@ -683,31 +817,37 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> linearCombination(final FieldTuple<T> a1, final FieldTuple<T> b1,
                                            final FieldTuple<T> a2, final FieldTuple<T> b2) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = a1.values[0].linearCombination(a1.values[i], b1.values[i],
-                                                              a2.values[i], b2.values[i]);
+                    a2.values[i], b2.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> linearCombination(final double a1, final FieldTuple<T> b1,
                                            final double a2, final FieldTuple<T> b2) {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = b1.values[0].linearCombination(a1, b1.values[i],
-                                                              a2, b2.values[i]);
+                    a2, b2.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> linearCombination(final FieldTuple<T> a1, final FieldTuple<T> b1,
                                            final FieldTuple<T> a2, final FieldTuple<T> b2,
@@ -715,13 +855,15 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = a1.values[0].linearCombination(a1.values[i], b1.values[i],
-                                                              a2.values[i], b2.values[i],
-                                                              a3.values[i], b3.values[i]);
+                    a2.values[i], b2.values[i],
+                    a3.values[i], b3.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> linearCombination(final double a1, final FieldTuple<T> b1,
                                            final double a2, final FieldTuple<T> b2,
@@ -729,13 +871,15 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = b1.values[0].linearCombination(a1, b1.values[i],
-                                                              a2, b2.values[i],
-                                                              a3, b3.values[i]);
+                    a2, b2.values[i],
+                    a3, b3.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> linearCombination(final FieldTuple<T> a1, final FieldTuple<T> b1,
                                            final FieldTuple<T> a2, final FieldTuple<T> b2,
@@ -744,14 +888,16 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = a1.values[0].linearCombination(a1.values[i], b1.values[i],
-                                                              a2.values[i], b2.values[i],
-                                                              a3.values[i], b3.values[i],
-                                                              a4.values[i], b4.values[i]);
+                    a2.values[i], b2.values[i],
+                    a3.values[i], b3.values[i],
+                    a4.values[i], b4.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> linearCombination(final double a1, final FieldTuple<T> b1,
                                            final double a2, final FieldTuple<T> b2,
@@ -760,24 +906,28 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = b1.values[0].linearCombination(a1, b1.values[i],
-                                                              a2, b2.values[i],
-                                                              a3, b3.values[i],
-                                                              a4, b4.values[i]);
+                    a2, b2.values[i],
+                    a3, b3.values[i],
+                    a4, b4.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double norm() {
         double sum = 0;
-        for (final T value: values) {
+        for (final T value : values) {
             sum += value.norm();
         }
         return sum;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTuple<T> getPi() {
         final FieldTuple<T> result = new FieldTuple<>(field, MathArrays.buildArray(values[0].getField(), values.length));
@@ -785,12 +935,14 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isSmall(final FieldTuple<T> base, final double relativeThreshold) {
         if (values.length != base.values.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   values.length, base.values.length);
+                    values.length, base.values.length);
         }
         boolean ok = true;
         for (int i = 0; i < values.length && ok; ++i) {
@@ -799,62 +951,79 @@ public class FieldTuple<T extends CalculusFieldElement<T>> implements CalculusFi
         return ok;
     }
 
-    /** Field for {link FieldTuple} instances.
+    /**
+     * Field for {link FieldTuple} instances.
+     *
      * @param <T> the type of the field elements
      */
     private static class FieldTupleField<T extends CalculusFieldElement<T>> implements Field<FieldTuple<T>> {
 
-        /** Constant function evaluating to 0.0. */
+        /**
+         * Constant function evaluating to 0.0.
+         */
         private final FieldTuple<T> zero;
 
-        /** Constant function evaluating to 1.0. */
+        /**
+         * Constant function evaluating to 1.0.
+         */
         private final FieldTuple<T> one;
 
-        /** Simple constructor.
-         * @param field field to which the elements belong
+        /**
+         * Simple constructor.
+         *
+         * @param field     field to which the elements belong
          * @param dimension dimension of the tuple
          */
         FieldTupleField(final Field<T> field, final int dimension) {
             final T[] zeroData = MathArrays.buildArray(field, dimension);
             Arrays.fill(zeroData, field.getZero());
-            final T[] oneData  = MathArrays.buildArray(field, dimension);
+            final T[] oneData = MathArrays.buildArray(field, dimension);
             Arrays.fill(oneData, field.getOne());
             this.zero = new FieldTuple<>(this, zeroData);
-            this.one  = new FieldTuple<>(this, oneData);
+            this.one = new FieldTuple<>(this, oneData);
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public FieldTuple<T> getZero() {
             return zero;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public FieldTuple<T> getOne() {
             return one;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @SuppressWarnings("unchecked")
         @Override
         public Class<FieldTuple<T>> getRuntimeClass() {
             return (Class<FieldTuple<T>>) zero.getClass();
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean equals(final Object other) {
             if (other instanceof FieldTupleField) {
-                @SuppressWarnings("unchecked")
-                final FieldTupleField<T> that = (FieldTupleField<T>) other;
+                @SuppressWarnings("unchecked") final FieldTupleField<T> that = (FieldTupleField<T>) other;
                 return zero.getDimension() == that.zero.getDimension();
             } else {
                 return false;
             }
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int hashCode() {
             return 0xb4a533e1 ^ zero.getDimension();

@@ -29,4 +29,5 @@ import org.hipparchus.analysis.polynomials.PolynomialFunction;
  *
  */
 public interface PolynomialSolver
-    extends BaseUnivariateSolver<PolynomialFunction> {}
+        extends BaseUnivariateSolver<PolynomialFunction> {
+}

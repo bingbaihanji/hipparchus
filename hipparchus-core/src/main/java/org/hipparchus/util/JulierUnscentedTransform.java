@@ -19,7 +19,8 @@ package org.hipparchus.util;
 import org.hipparchus.linear.ArrayRealVector;
 import org.hipparchus.linear.RealVector;
 
-/** Unscented transform as defined by Julier and Uhlmann.
+/**
+ * Unscented transform as defined by Julier and Uhlmann.
  * <p>
  * The unscented transform uses three parameters: alpha, beta and kappa.
  * Alpha determines the spread of the sigma points around the process state,
@@ -28,22 +29,31 @@ import org.hipparchus.linear.RealVector;
  * <p>
  * The Julier transform is a particular case of {@link MerweUnscentedTransform} with alpha = 1 and beta = 0.
  * </p>
+ *
  * @see "S. J. Julier and J. K. Uhlmann. A New Extension of the Kalman Filter to Nonlinear Systems.
- *       Proc. SPIE 3068, Signal Processing, Sensor Fusion, and Target Recognition VI, 182 (July 28, 1997)"
+ * Proc. SPIE 3068, Signal Processing, Sensor Fusion, and Target Recognition VI, 182 (July 28, 1997)"
  * @since 2.2
  */
 public class JulierUnscentedTransform extends AbstractUnscentedTransform {
 
-    /** Default value for kappa, (0.0, see reference). */
+    /**
+     * Default value for kappa, (0.0, see reference).
+     */
     public static final double DEFAULT_KAPPA = 0;
 
-    /** Weights for covariance matrix. */
+    /**
+     * Weights for covariance matrix.
+     */
     private final RealVector wc;
 
-    /** Weights for mean state. */
+    /**
+     * Weights for mean state.
+     */
     private final RealVector wm;
 
-    /** Factor applied to the covariance matrix during the unscented transform (lambda + process state size). */
+    /**
+     * Factor applied to the covariance matrix during the unscented transform (lambda + process state size).
+     */
     private final double factor;
 
     /**
@@ -51,6 +61,7 @@ public class JulierUnscentedTransform extends AbstractUnscentedTransform {
      * <p>
      * This constructor uses default value for kappa.
      * </p>
+     *
      * @param stateDim the dimension of the state
      * @see #DEFAULT_KAPPA
      * @see #JulierUnscentedTransform(int, double)
@@ -61,8 +72,9 @@ public class JulierUnscentedTransform extends AbstractUnscentedTransform {
 
     /**
      * Simple constructor.
+     *
      * @param stateDim the dimension of the state
-     * @param kappa fscaling factor
+     * @param kappa    fscaling factor
      */
     public JulierUnscentedTransform(final int stateDim, final double kappa) {
 
@@ -86,19 +98,25 @@ public class JulierUnscentedTransform extends AbstractUnscentedTransform {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealVector getWc() {
         return wc;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealVector getWm() {
         return wm;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected double getMultiplicationFactor() {
         return factor;

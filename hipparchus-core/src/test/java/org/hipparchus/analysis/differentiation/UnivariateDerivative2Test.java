@@ -23,11 +23,7 @@ import org.hipparchus.util.MathUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for class {@link UnivariateDerivative2}.
@@ -67,8 +63,8 @@ class UnivariateDerivative2Test extends UnivariateDerivativeAbstractTest<Univari
         assertEquals(2, ds.getOrder());
         assertEquals(-0.5, ds.getValue(), 1.0e-15);
         assertEquals(-0.5, ds.getPartialDerivative(0), 1.0e-15);
-        assertEquals( 2.5, ds.getPartialDerivative(1), 1.0e-15);
-        assertEquals( 4.5, ds.getPartialDerivative(2), 1.0e-15);
+        assertEquals(2.5, ds.getPartialDerivative(1), 1.0e-15);
+        assertEquals(4.5, ds.getPartialDerivative(2), 1.0e-15);
         UnivariateDerivative2 udB = new UnivariateDerivative2(ds);
         assertNotSame(udA, udB);
         assertEquals(udA, udB);
@@ -176,13 +172,13 @@ class UnivariateDerivative2Test extends UnivariateDerivativeAbstractTest<Univari
     @Test
     public void testIsSmall() {
         Assertions.assertTrue(new UnivariateDerivative2(1.0e-13, 2.5e-13, -1.4e-13).
-                              isSmall(new UnivariateDerivative2(1.0, 1.0, 2.0), 1.0e-12));
+                isSmall(new UnivariateDerivative2(1.0, 1.0, 2.0), 1.0e-12));
         Assertions.assertFalse(new UnivariateDerivative2(1.0e-11, 2.5e-13, -1.4e-13).
-                               isSmall(new UnivariateDerivative2(1.0, 1.0, 2.0), 1.0e-12));
+                isSmall(new UnivariateDerivative2(1.0, 1.0, 2.0), 1.0e-12));
         Assertions.assertFalse(new UnivariateDerivative2(1.0e-13, 2.5e-11, -1.4e-13).
-                               isSmall(new UnivariateDerivative2(1.0, 1.0, 2.0), 1.0e-12));
+                isSmall(new UnivariateDerivative2(1.0, 1.0, 2.0), 1.0e-12));
         Assertions.assertFalse(new UnivariateDerivative2(1.0e-13, 2.5e-13, -1.4e-11).
-                               isSmall(new UnivariateDerivative2(1.0, 1.0, 2.0), 1.0e-12));
+                isSmall(new UnivariateDerivative2(1.0, 1.0, 2.0), 1.0e-12));
     }
 
 }

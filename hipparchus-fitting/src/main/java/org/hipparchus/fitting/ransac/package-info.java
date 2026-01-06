@@ -16,6 +16,7 @@
  */
 /**
  * Random sample consensus (RANSAC) algorithm implementation.
+ *
  * @since 4.1
  */
 package org.hipparchus.fitting.ransac;

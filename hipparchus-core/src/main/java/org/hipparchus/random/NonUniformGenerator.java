@@ -19,11 +19,11 @@ package org.hipparchus.random;
 /**
  * Interface for generating non-uniform random variates.
  */
-public interface NonUniformGenerator
-{
+public interface NonUniformGenerator {
 
     /**
      * Generate next variate.
+     *
      * @return next variate
      */
     double nextVariate();

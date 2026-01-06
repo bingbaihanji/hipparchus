@@ -37,24 +37,19 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
+ *
  */
 class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
 
-    private final double  inf = Double.POSITIVE_INFINITY;
-    private final double  neginf = Double.NEGATIVE_INFINITY;
-    private final double  nan = Double.NaN;
-    private final double  pi = FastMath.PI;
+    private final double inf = Double.POSITIVE_INFINITY;
+    private final double neginf = Double.NEGATIVE_INFINITY;
+    private final double nan = Double.NaN;
+    private final double pi = FastMath.PI;
     private final Complex oneInf = new Complex(1, inf);
     private final Complex oneNegInf = new Complex(1, neginf);
     private final Complex infOne = new Complex(inf, 1);
@@ -275,17 +270,17 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
     @Test
     void testDivideNaNInf() {
-       Complex z = oneInf.divide(Complex.ONE);
-       assertTrue(Double.isNaN(z.getReal()));
-       assertEquals(inf, z.getImaginary(), 0);
+        Complex z = oneInf.divide(Complex.ONE);
+        assertTrue(Double.isNaN(z.getReal()));
+        assertEquals(inf, z.getImaginary(), 0);
 
-       z = negInfNegInf.divide(oneNaN);
-       assertTrue(Double.isNaN(z.getReal()));
-       assertTrue(Double.isNaN(z.getImaginary()));
+        z = negInfNegInf.divide(oneNaN);
+        assertTrue(Double.isNaN(z.getReal()));
+        assertTrue(Double.isNaN(z.getImaginary()));
 
-       z = negInfInf.divide(Complex.ONE);
-       assertTrue(Double.isNaN(z.getReal()));
-       assertTrue(Double.isNaN(z.getImaginary()));
+        z = negInfInf.divide(Complex.ONE);
+        assertTrue(Double.isNaN(z.getReal()));
+        assertTrue(Double.isNaN(z.getImaginary()));
     }
 
     @Test
@@ -307,7 +302,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
     @Test
     void testScalarDivideInf() {
-        Complex x = new Complex(1,1);
+        Complex x = new Complex(1, 1);
         double yDouble = Double.POSITIVE_INFINITY;
         Complex yComplex = new Complex(yDouble);
         UnitTestUtils.customAssertEquals(x.divide(yComplex), x.divide(yDouble), 0);
@@ -322,7 +317,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
     @Test
     void testScalarDivideZero() {
-        Complex x = new Complex(1,1);
+        Complex x = new Complex(1, 1);
         UnitTestUtils.customAssertEquals(x.divide(Complex.ZERO), x.divide(0), 0);
     }
 
@@ -393,15 +388,15 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
     @Test
     void testMultiplyNaNInf() {
-        Complex z = new Complex(1,1);
+        Complex z = new Complex(1, 1);
         Complex w = z.multiply(infOne);
         assertEquals(w.getReal(), inf, 0);
         assertEquals(w.getImaginary(), inf, 0);
 
         // [MATH-164]
-        assertEquals(Complex.INF, new Complex( 1, 0).multiply(infInf));
+        assertEquals(Complex.INF, new Complex(1, 0).multiply(infInf));
         assertEquals(Complex.INF, new Complex(-1, 0).multiply(infInf));
-        assertEquals(Complex.INF, new Complex( 1, 0).multiply(negInfZero));
+        assertEquals(Complex.INF, new Complex(1, 0).multiply(negInfZero));
 
         w = oneInf.multiply(oneNegInf);
         assertEquals(w.getReal(), inf, 0);
@@ -720,7 +715,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
         Complex expected = new Complex(0.936812, -2.30551);
         UnitTestUtils.customAssertEquals(expected, z.acos(), 1.0e-5);
         UnitTestUtils.customAssertEquals(new Complex(FastMath.acos(0), 0),
-                                         Complex.ZERO.acos(), 1.0e-12);
+                Complex.ZERO.acos(), 1.0e-12);
     }
 
     @Test
@@ -743,17 +738,17 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testAcosBranchCuts() {
         UnitTestUtils.customAssertEquals(new Complex(3.141592653589793238462, -0.76103968373182660633),
-                                         FastMath.acos(new Complex(-1.3038404810405297, +0.0)),
-                                         1.0e-14);
+                FastMath.acos(new Complex(-1.3038404810405297, +0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(3.141592653589793238462, +0.76103968373182660633),
-                                         FastMath.acos(new Complex(-1.3038404810405297, -0.0)),
-                                         1.0e-14);
+                FastMath.acos(new Complex(-1.3038404810405297, -0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(0.0, -0.76103968373182660633),
-                                         FastMath.acos(new Complex(1.3038404810405297, +0.0)),
-                                         1.0e-14);
+                FastMath.acos(new Complex(1.3038404810405297, +0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(0.0, +0.76103968373182660633),
-                                         FastMath.acos(new Complex(1.3038404810405297, -0.0)),
-                                         1.0e-14);
+                FastMath.acos(new Complex(1.3038404810405297, -0.0)),
+                1.0e-14);
     }
 
     @Test
@@ -783,17 +778,17 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testAsinBranchCuts() {
         UnitTestUtils.customAssertEquals(new Complex(-1.57079632679489661923, +0.76103968373182660633),
-                                         FastMath.asin(new Complex(-1.3038404810405297, +0.0)),
-                                         1.0e-14);
+                FastMath.asin(new Complex(-1.3038404810405297, +0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(-1.57079632679489661923, -0.76103968373182660633),
-                                         FastMath.asin(new Complex(-1.3038404810405297, -0.0)),
-                                         1.0e-14);
+                FastMath.asin(new Complex(-1.3038404810405297, -0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(1.57079632679489661923, +0.76103968373182660633),
-                                         FastMath.asin(new Complex(1.3038404810405297, +0.0)),
-                                         1.0e-14);
+                FastMath.asin(new Complex(1.3038404810405297, +0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(1.57079632679489661923, -0.76103968373182660633),
-                                         FastMath.asin(new Complex(1.3038404810405297, -0.0)),
-                                         1.0e-14);
+                FastMath.asin(new Complex(1.3038404810405297, -0.0)),
+                1.0e-14);
     }
 
     @Test
@@ -828,43 +823,43 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testAtanBranchCuts() {
         UnitTestUtils.customAssertEquals(new Complex(+1.5707963267948966192, +1.0986122886681096913),
-                                         FastMath.atan(new Complex(+0.0, 1.25)),
-                                         1.0e-14);
+                FastMath.atan(new Complex(+0.0, 1.25)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(-1.5707963267948966192, +1.0986122886681096913),
-                                         FastMath.atan(new Complex(-0.0, 1.25)),
-                                         1.0e-14);
+                FastMath.atan(new Complex(-0.0, 1.25)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(+1.5707963267948966192, -1.0986122886681096913),
-                                         FastMath.atan(new Complex(+0.0, -1.25)),
-                                         1.0e-14);
+                FastMath.atan(new Complex(+0.0, -1.25)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(-1.5707963267948966192, -1.0986122886681096913),
-                                         FastMath.atan(new Complex(-0.0, -1.25)),
-                                         1.0e-14);
+                FastMath.atan(new Complex(-0.0, -1.25)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(0.0, +0.25541281188299534160),
-                                         FastMath.atan(new Complex(+0.0, 0.25)),
-                                         1.0e-14);
+                FastMath.atan(new Complex(+0.0, 0.25)),
+                1.0e-14);
         assertTrue(FastMath.copySign(1.0, FastMath.atan(new Complex(+0.0, 0.25)).getReal()) > 0.0);
         UnitTestUtils.customAssertEquals(new Complex(0.0, +0.25541281188299534160),
-                                         FastMath.atan(new Complex(-0.0, 0.25)),
-                                         1.0e-14);
+                FastMath.atan(new Complex(-0.0, 0.25)),
+                1.0e-14);
         assertTrue(FastMath.copySign(1.0, FastMath.atan(new Complex(-0.0, 0.25)).getReal()) < 0.0);
         UnitTestUtils.customAssertEquals(new Complex(0.0, -0.25541281188299534160),
-                                         FastMath.atan(new Complex(+0.0, -0.25)),
-                                         1.0e-14);
+                FastMath.atan(new Complex(+0.0, -0.25)),
+                1.0e-14);
         assertTrue(FastMath.copySign(1.0, FastMath.atan(new Complex(+0.0, -0.25)).getReal()) > 0.0);
         UnitTestUtils.customAssertEquals(new Complex(0.0, -0.25541281188299534160),
-                                         FastMath.atan(new Complex(-0.0, -0.25)),
-                                         1.0e-14);
+                FastMath.atan(new Complex(-0.0, -0.25)),
+                1.0e-14);
         assertTrue(FastMath.copySign(1.0, FastMath.atan(new Complex(-0.0, -0.25)).getReal()) < 0.0);
     }
 
     @Test
     public void testAtanReal() {
         final Complex zP = new Complex(0.8734729023516287, 0.0);
-        final Complex aP = new Complex(0.717964439926383,  0.0);
+        final Complex aP = new Complex(0.717964439926383, 0.0);
         Assertions.assertEquals(aP, zP.atan());
         Assertions.assertEquals(1.0, FastMath.copySign(1.0, zP.atan().getImaginary()), 1.0e-15);
         final Complex zM = new Complex(0.8734729023516287, -0.0);
-        final Complex aM = new Complex(0.717964439926383,  -0.0);
+        final Complex aM = new Complex(0.717964439926383, -0.0);
         Assertions.assertEquals(aM, zM.atan());
         Assertions.assertEquals(-1.0, FastMath.copySign(1.0, zM.atan().getImaginary()), 1.0e-15);
     }
@@ -875,7 +870,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
         for (double x = -3; x < 3; x += 0.2) {
             for (double y = -3; y < 3; y += 0.2) {
                 final Complex z = build(x).atan2(build(y));
-                final double  r = FastMath.atan2(x, y);
+                final double r = FastMath.atan2(x, y);
                 checkRelative(r, new Complex(MathUtils.normalizeAngle(z.getReal(), r), z.getImaginary()));
             }
         }
@@ -890,9 +885,9 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
                     for (double i2 : Arrays.asList(-5, 0, 5)) {
                         final Complex c2 = new Complex(r2, i2);
                         UnitTestUtils.customAssertEquals(c1.divide(c2), c1.atan2(c2).tan(), 1.0e-14);
-                        final Complex atan   = c1.divide(c2).atan();
-                        final Complex atan2  = c1.atan2(c2);
-                        final double  deltaR = FastMath.abs(atan.getReal() - atan2.getReal()) / FastMath.PI;
+                        final Complex atan = c1.divide(c2).atan();
+                        final Complex atan2 = c1.atan2(c2);
+                        final double deltaR = FastMath.abs(atan.getReal() - atan2.getReal()) / FastMath.PI;
                         assertTrue(FastMath.abs(deltaR - FastMath.rint(deltaR)) < 1.0e-14);
                         assertEquals(atan.getImaginary(), atan2.getImaginary(), 1.0e-14);
                     }
@@ -908,8 +903,8 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
             for (double r2 : Arrays.asList(-1, 1)) {
                 final Complex c2 = new Complex(r2, 0);
                 assertEquals(FastMath.atan2(r1, r2),
-                                    MathUtils.normalizeAngle(c1.atan2(c2).getReal(), 0.0),
-                                    1.0e-14);
+                        MathUtils.normalizeAngle(c1.atan2(c2).getReal(), 0.0),
+                        1.0e-14);
             }
         }
     }
@@ -977,10 +972,10 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
         Complex expected = new Complex(-13.12878, -15.20078);
         UnitTestUtils.customAssertEquals(expected, z.exp(), 1.0e-5);
         UnitTestUtils.customAssertEquals(Complex.ONE,
-                                         Complex.ZERO.exp(), 10e-12);
-        Complex iPi = Complex.I.multiply(new Complex(pi,0));
+                Complex.ZERO.exp(), 10e-12);
+        Complex iPi = Complex.I.multiply(new Complex(pi, 0));
         UnitTestUtils.customAssertEquals(Complex.ONE.negate(),
-                                         iPi.exp(), 10e-12);
+                iPi.exp(), 10e-12);
     }
 
     @Test
@@ -1054,30 +1049,30 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testLogInf() {
         UnitTestUtils.customAssertEquals(new Complex(inf, pi / 2),
-                                         oneInf.log(), 10e-12);
+                oneInf.log(), 10e-12);
         UnitTestUtils.customAssertEquals(new Complex(inf, -pi / 2),
-                                         oneNegInf.log(), 10e-12);
+                oneNegInf.log(), 10e-12);
         UnitTestUtils.customAssertEquals(infZero, infOne.log(), 10e-12);
         UnitTestUtils.customAssertEquals(new Complex(inf, pi),
-                                         negInfOne.log(), 10e-12);
+                negInfOne.log(), 10e-12);
         UnitTestUtils.customAssertEquals(new Complex(inf, pi / 4),
-                                         infInf.log(), 10e-12);
+                infInf.log(), 10e-12);
         UnitTestUtils.customAssertEquals(new Complex(inf, -pi / 4),
-                                         infNegInf.log(), 10e-12);
+                infNegInf.log(), 10e-12);
         UnitTestUtils.customAssertEquals(new Complex(inf, 3d * pi / 4),
-                                         negInfInf.log(), 10e-12);
-        UnitTestUtils.customAssertEquals(new Complex(inf, - 3d * pi / 4),
-                                         negInfNegInf.log(), 10e-12);
+                negInfInf.log(), 10e-12);
+        UnitTestUtils.customAssertEquals(new Complex(inf, -3d * pi / 4),
+                negInfNegInf.log(), 10e-12);
     }
 
     @Test
     void testLogBranchCut() {
         UnitTestUtils.customAssertEquals(new Complex(0.6931471805599453094, +3.1415926535897932384),
-                                         FastMath.log(new Complex(-2.0, +0.0)),
-                                         10e-12);
+                FastMath.log(new Complex(-2.0, +0.0)),
+                10e-12);
         UnitTestUtils.customAssertEquals(new Complex(0.6931471805599453094, -3.1415926535897932384),
-                                         FastMath.log(new Complex(-2.0, -0.0)),
-                                         10e-12);
+                FastMath.log(new Complex(-2.0, -0.0)),
+                10e-12);
     }
 
     @Test
@@ -1117,7 +1112,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     public void testPowField() {
         for (double x = -0.9; x < 0.9; x += 0.05) {
             for (double y = 0.1; y < 4; y += 0.2) {
-                if ( x < 0) {
+                if (x < 0) {
                     // special case for Complex
                     assertTrue(Double.isNaN(FastMath.pow(x, y)));
                     assertFalse(build(x).pow(build(y)).isNaN());
@@ -1133,7 +1128,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     public void testPowDouble() {
         for (double x = -0.9; x < 0.9; x += 0.05) {
             for (double y = 0.1; y < 4; y += 0.2) {
-                if ( x < 0) {
+                if (x < 0) {
                     // special case for Complex
                     assertTrue(Double.isNaN(FastMath.pow(x, y)));
                     assertFalse(build(x).pow(y).isNaN());
@@ -1153,8 +1148,8 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
         UnitTestUtils.customAssertEquals(new Complex(-46, 9).divide(2197), new Complex(2, -3).pow(new Complex(-3, 0)), 1.0e-15);
         UnitTestUtils.customAssertEquals(new Complex(-1, 0).divide(8), new Complex(-2, 0).pow(new Complex(-3, 0)), 1.0e-15);
         UnitTestUtils.customAssertEquals(new Complex(0, 2),
-                                         new Complex(-4, 0).pow(new Complex(0.5, 0)),
-                                         1.0e-15);
+                new Complex(-4, 0).pow(new Complex(0.5, 0)),
+                1.0e-15);
     }
 
     @Test
@@ -1198,17 +1193,17 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testPowZero() {
         UnitTestUtils.customAssertEquals(Complex.ZERO,
-                                         Complex.ZERO.pow(Complex.ONE), 1.0e-12);
+                Complex.ZERO.pow(Complex.ONE), 1.0e-12);
         UnitTestUtils.customAssertSame(Complex.ONE,
-                                       Complex.ZERO.pow(Complex.ZERO));
+                Complex.ZERO.pow(Complex.ZERO));
         UnitTestUtils.customAssertSame(Complex.NaN,
-                                       Complex.ZERO.pow(Complex.I));
+                Complex.ZERO.pow(Complex.I));
         UnitTestUtils.customAssertEquals(Complex.ONE,
-                                         Complex.ONE.pow(Complex.ZERO), 10e-12);
+                Complex.ONE.pow(Complex.ZERO), 10e-12);
         UnitTestUtils.customAssertEquals(Complex.ONE,
-                                         Complex.I.pow(Complex.ZERO), 10e-12);
+                Complex.I.pow(Complex.ZERO), 10e-12);
         UnitTestUtils.customAssertEquals(Complex.ONE,
-                                         new Complex(-1, 3).pow(Complex.ZERO), 10e-12);
+                new Complex(-1, 3).pow(Complex.ZERO), 10e-12);
     }
 
     @Test
@@ -1245,30 +1240,30 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
     @Test
     void testScalarPowInf() {
-       UnitTestUtils.customAssertSame(Complex.NaN, Complex.ONE.pow(Double.POSITIVE_INFINITY));
-       UnitTestUtils.customAssertSame(Complex.NaN, Complex.ONE.pow(Double.NEGATIVE_INFINITY));
-       UnitTestUtils.customAssertSame(Complex.INF, infOne.pow(1.0));
-       UnitTestUtils.customAssertSame(Complex.INF, negInfOne.pow(1.0));
-       UnitTestUtils.customAssertSame(Complex.INF, infInf.pow(1.0));
-       UnitTestUtils.customAssertSame(Complex.INF, infNegInf.pow(1.0));
-       UnitTestUtils.customAssertSame(Complex.INF, negInfInf.pow(10));
-       UnitTestUtils.customAssertSame(Complex.INF, negInfNegInf.pow(1.0));
-       UnitTestUtils.customAssertSame(Complex.NaN, negInfNegInf.pow(Double.POSITIVE_INFINITY));
-       UnitTestUtils.customAssertSame(Complex.NaN, negInfNegInf.pow(Double.POSITIVE_INFINITY));
-       UnitTestUtils.customAssertSame(Complex.NaN, infInf.pow(Double.POSITIVE_INFINITY));
-       UnitTestUtils.customAssertSame(Complex.NaN, infInf.pow(Double.NEGATIVE_INFINITY));
-       UnitTestUtils.customAssertSame(Complex.NaN, infNegInf.pow(Double.NEGATIVE_INFINITY));
-       UnitTestUtils.customAssertSame(Complex.NaN, infNegInf.pow(Double.POSITIVE_INFINITY));
-   }
+        UnitTestUtils.customAssertSame(Complex.NaN, Complex.ONE.pow(Double.POSITIVE_INFINITY));
+        UnitTestUtils.customAssertSame(Complex.NaN, Complex.ONE.pow(Double.NEGATIVE_INFINITY));
+        UnitTestUtils.customAssertSame(Complex.INF, infOne.pow(1.0));
+        UnitTestUtils.customAssertSame(Complex.INF, negInfOne.pow(1.0));
+        UnitTestUtils.customAssertSame(Complex.INF, infInf.pow(1.0));
+        UnitTestUtils.customAssertSame(Complex.INF, infNegInf.pow(1.0));
+        UnitTestUtils.customAssertSame(Complex.INF, negInfInf.pow(10));
+        UnitTestUtils.customAssertSame(Complex.INF, negInfNegInf.pow(1.0));
+        UnitTestUtils.customAssertSame(Complex.NaN, negInfNegInf.pow(Double.POSITIVE_INFINITY));
+        UnitTestUtils.customAssertSame(Complex.NaN, negInfNegInf.pow(Double.POSITIVE_INFINITY));
+        UnitTestUtils.customAssertSame(Complex.NaN, infInf.pow(Double.POSITIVE_INFINITY));
+        UnitTestUtils.customAssertSame(Complex.NaN, infInf.pow(Double.NEGATIVE_INFINITY));
+        UnitTestUtils.customAssertSame(Complex.NaN, infNegInf.pow(Double.NEGATIVE_INFINITY));
+        UnitTestUtils.customAssertSame(Complex.NaN, infNegInf.pow(Double.POSITIVE_INFINITY));
+    }
 
     @Test
     void testScalarPowZero() {
-       UnitTestUtils.customAssertEquals(Complex.ZERO, Complex.ZERO.pow(1.0), 1.0e-12);
-       UnitTestUtils.customAssertSame(Complex.ONE, Complex.ZERO.pow(0.0));
-       UnitTestUtils.customAssertEquals(Complex.ONE, Complex.ONE.pow(0.0), 10e-12);
-       UnitTestUtils.customAssertEquals(Complex.ONE, Complex.I.pow(0.0), 10e-12);
-       UnitTestUtils.customAssertEquals(Complex.ONE, new Complex(-1, 3).pow(0.0), 10e-12);
-   }
+        UnitTestUtils.customAssertEquals(Complex.ZERO, Complex.ZERO.pow(1.0), 1.0e-12);
+        UnitTestUtils.customAssertSame(Complex.ONE, Complex.ZERO.pow(0.0));
+        UnitTestUtils.customAssertEquals(Complex.ONE, Complex.ONE.pow(0.0), 10e-12);
+        UnitTestUtils.customAssertEquals(Complex.ONE, Complex.I.pow(0.0), 10e-12);
+        UnitTestUtils.customAssertEquals(Complex.ONE, new Complex(-1, 3).pow(0.0), 10e-12);
+    }
 
     @Test
     void testpowNull() {
@@ -1336,11 +1331,11 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testAsinhBranchCuts() {
         UnitTestUtils.customAssertEquals(new Complex(FastMath.log(2 + FastMath.sqrt(3)), 0.5 * FastMath.PI),
-                                         new Complex(+0.0, 2.0).asinh(),
-                                         1.0e-14);
+                new Complex(+0.0, 2.0).asinh(),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(-FastMath.log(2 + FastMath.sqrt(3)), 0.5 * FastMath.PI),
-                                         new Complex(-0.0, 2.0).asinh(),
-                                         1.0e-14);
+                new Complex(-0.0, 2.0).asinh(),
+                1.0e-14);
     }
 
     @Test
@@ -1356,11 +1351,11 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testAcoshBranchCuts() {
         UnitTestUtils.customAssertEquals(new Complex(FastMath.log(2 + FastMath.sqrt(3)), +FastMath.PI),
-                                         new Complex(-2.0, +0.0).acosh(),
-                                         1.0e-14);
+                new Complex(-2.0, +0.0).acosh(),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(FastMath.log(2 + FastMath.sqrt(3)), -FastMath.PI),
-                                         new Complex(-2.0, -0.0).acosh(),
-                                         1.0e-14);
+                new Complex(-2.0, -0.0).acosh(),
+                1.0e-14);
     }
 
     @Test
@@ -1380,11 +1375,11 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testAtanhBranchCuts() {
         UnitTestUtils.customAssertEquals(new Complex(-0.5 * FastMath.log(3), +0.5 * FastMath.PI),
-                                         new Complex(-2.0, +0.0).atanh(),
-                                         1.0e-14);
+                new Complex(-2.0, +0.0).atanh(),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(new Complex(-0.5 * FastMath.log(3), -0.5 * FastMath.PI),
-                                         new Complex(-2.0, -0.0).atanh(),
-                                         1.0e-14);
+                new Complex(-2.0, -0.0).atanh(),
+                1.0e-14);
     }
 
     @Test
@@ -1433,8 +1428,8 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
         for (int i = 0; i < 5; i++) {
             r += i;
             double theta = 0;
-            for (int j =0; j < 11; j++) {
-                theta += pi /12;
+            for (int j = 0; j < 11; j++) {
+                theta += pi / 12;
                 Complex z = ComplexUtils.polar2Complex(r, theta);
                 Complex sqrtz = ComplexUtils.polar2Complex(FastMath.sqrt(r), theta / 2);
                 UnitTestUtils.customAssertEquals(sqrtz, z.sqrt(), 10e-12);
@@ -1475,7 +1470,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Override
     public void testCbrt() {
         for (double x = -0.9; x < 0.9; x += 0.05) {
-            if ( x < 0) {
+            if (x < 0) {
                 // special case for Complex
                 assertTrue(FastMath.cbrt(x) < 0);
                 assertEquals(FastMath.PI / 3, build(x).cbrt().getArgument(), 1.0e-15);
@@ -1571,8 +1566,8 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
     @Test
     void testTanCritical() {
-        UnitTestUtils.customAssertSame(infNaN, new Complex(pi/2, 0).tan());
-        UnitTestUtils.customAssertSame(negInfNaN, new Complex(-pi/2, 0).tan());
+        UnitTestUtils.customAssertSame(infNaN, new Complex(pi / 2, 0).tan());
+        UnitTestUtils.customAssertSame(negInfNaN, new Complex(-pi / 2, 0).tan());
     }
 
     @Test
@@ -1608,14 +1603,16 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
     @Test
     void testTanhCritical() {
-        UnitTestUtils.customAssertSame(nanInf, new Complex(0, pi/2).tanh());
+        UnitTestUtils.customAssertSame(nanInf, new Complex(0, pi / 2).tanh());
     }
 
-    /** test issue MATH-221 */
+    /**
+     * test issue MATH-221
+     */
     @Test
     void testMath221() {
-        assertTrue(Complex.equals(new Complex(0,-1),
-                                         new Complex(0,1).multiply(new Complex(-1,0))));
+        assertTrue(Complex.equals(new Complex(0, -1),
+                new Complex(0, 1).multiply(new Complex(-1, 0))));
     }
 
     /**
@@ -1632,20 +1629,20 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testNthRoot_normal_thirdRoot() {
         // The complex number we want to compute all third-roots for.
-        Complex z = new Complex(-2,2);
+        Complex z = new Complex(-2, 2);
         // The List holding all third roots
         List<Complex> thirdRootsOfZ = z.nthRoot(3);
         // Returned Collection must not be empty!
         assertEquals(3, thirdRootsOfZ.size());
         // test z_0
-        assertEquals(1.0,                  thirdRootsOfZ.get(0).getReal(),      1.0e-5);
-        assertEquals(1.0,                  thirdRootsOfZ.get(0).getImaginary(), 1.0e-5);
+        assertEquals(1.0, thirdRootsOfZ.get(0).getReal(), 1.0e-5);
+        assertEquals(1.0, thirdRootsOfZ.get(0).getImaginary(), 1.0e-5);
         // test z_1
-        assertEquals(-1.3660254037844386,  thirdRootsOfZ.get(1).getReal(),      1.0e-5);
-        assertEquals(0.36602540378443843,  thirdRootsOfZ.get(1).getImaginary(), 1.0e-5);
+        assertEquals(-1.3660254037844386, thirdRootsOfZ.get(1).getReal(), 1.0e-5);
+        assertEquals(0.36602540378443843, thirdRootsOfZ.get(1).getImaginary(), 1.0e-5);
         // test z_2
-        assertEquals(0.366025403784439,    thirdRootsOfZ.get(2).getReal(),      1.0e-5);
-        assertEquals(-1.3660254037844384,  thirdRootsOfZ.get(2).getImaginary(), 1.0e-5);
+        assertEquals(0.366025403784439, thirdRootsOfZ.get(2).getReal(), 1.0e-5);
+        assertEquals(-1.3660254037844384, thirdRootsOfZ.get(2).getImaginary(), 1.0e-5);
     }
 
 
@@ -1664,23 +1661,23 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testNthRoot_normal_fourthRoot() {
         // The complex number we want to compute all third-roots for.
-        Complex z = new Complex(5,-2);
+        Complex z = new Complex(5, -2);
         // The List holding all fourth roots
         List<Complex> fourthRootsOfZ = z.nthRoot(4);
         // Returned Collection must not be empty!
         assertEquals(4, fourthRootsOfZ.size());
         // test z_0
-        assertEquals(1.5164629308487783,     fourthRootsOfZ.get(0).getReal(),      1.0e-5);
-        assertEquals(-0.14469266210702247,   fourthRootsOfZ.get(0).getImaginary(), 1.0e-5);
+        assertEquals(1.5164629308487783, fourthRootsOfZ.get(0).getReal(), 1.0e-5);
+        assertEquals(-0.14469266210702247, fourthRootsOfZ.get(0).getImaginary(), 1.0e-5);
         // test z_1
-        assertEquals(0.14469266210702256,    fourthRootsOfZ.get(1).getReal(),      1.0e-5);
-        assertEquals(1.5164629308487783,     fourthRootsOfZ.get(1).getImaginary(), 1.0e-5);
+        assertEquals(0.14469266210702256, fourthRootsOfZ.get(1).getReal(), 1.0e-5);
+        assertEquals(1.5164629308487783, fourthRootsOfZ.get(1).getImaginary(), 1.0e-5);
         // test z_2
-        assertEquals(-1.5164629308487783,    fourthRootsOfZ.get(2).getReal(),      1.0e-5);
-        assertEquals(0.14469266210702267,    fourthRootsOfZ.get(2).getImaginary(), 1.0e-5);
+        assertEquals(-1.5164629308487783, fourthRootsOfZ.get(2).getReal(), 1.0e-5);
+        assertEquals(0.14469266210702267, fourthRootsOfZ.get(2).getImaginary(), 1.0e-5);
         // test z_3
-        assertEquals(-0.14469266210702275,   fourthRootsOfZ.get(3).getReal(),      1.0e-5);
-        assertEquals(-1.5164629308487783,    fourthRootsOfZ.get(3).getImaginary(), 1.0e-5);
+        assertEquals(-0.14469266210702275, fourthRootsOfZ.get(3).getReal(), 1.0e-5);
+        assertEquals(-1.5164629308487783, fourthRootsOfZ.get(3).getImaginary(), 1.0e-5);
     }
 
     /**
@@ -1698,19 +1695,19 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     void testNthRoot_cornercase_thirdRoot_imaginaryPartEmpty() {
         // The number 8 has three third roots. One we all already know is the number 2.
         // But there are two more complex roots.
-        Complex z = new Complex(8,0);
+        Complex z = new Complex(8, 0);
         // The List holding all third roots
         List<Complex> thirdRootsOfZ = z.nthRoot(3);
         // Returned Collection must not be empty!
         assertEquals(3, thirdRootsOfZ.size());
         // test z_0
-        assertEquals(2.0,                thirdRootsOfZ.get(0).getReal(),      1.0e-5);
-        assertEquals(0.0,                thirdRootsOfZ.get(0).getImaginary(), 1.0e-5);
+        assertEquals(2.0, thirdRootsOfZ.get(0).getReal(), 1.0e-5);
+        assertEquals(0.0, thirdRootsOfZ.get(0).getImaginary(), 1.0e-5);
         // test z_1
-        assertEquals(-1.0,               thirdRootsOfZ.get(1).getReal(),      1.0e-5);
+        assertEquals(-1.0, thirdRootsOfZ.get(1).getReal(), 1.0e-5);
         assertEquals(1.7320508075688774, thirdRootsOfZ.get(1).getImaginary(), 1.0e-5);
         // test z_2
-        assertEquals(-1.0,               thirdRootsOfZ.get(2).getReal(),      1.0e-5);
+        assertEquals(-1.0, thirdRootsOfZ.get(2).getReal(), 1.0e-5);
         assertEquals(-1.732050807568877, thirdRootsOfZ.get(2).getImaginary(), 1.0e-5);
     }
 
@@ -1729,20 +1726,20 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     @Test
     void testNthRoot_cornercase_thirdRoot_realPartZero() {
         // complex number with only imaginary part
-        Complex z = new Complex(0,2);
+        Complex z = new Complex(0, 2);
         // The List holding all third roots
         List<Complex> thirdRootsOfZ = z.nthRoot(3);
         // Returned Collection must not be empty!
         assertEquals(3, thirdRootsOfZ.size());
         // test z_0
-        assertEquals(1.0911236359717216,      thirdRootsOfZ.get(0).getReal(),      1.0e-5);
-        assertEquals(0.6299605249474365,      thirdRootsOfZ.get(0).getImaginary(), 1.0e-5);
+        assertEquals(1.0911236359717216, thirdRootsOfZ.get(0).getReal(), 1.0e-5);
+        assertEquals(0.6299605249474365, thirdRootsOfZ.get(0).getImaginary(), 1.0e-5);
         // test z_1
-        assertEquals(-1.0911236359717216,     thirdRootsOfZ.get(1).getReal(),      1.0e-5);
-        assertEquals(0.6299605249474365,      thirdRootsOfZ.get(1).getImaginary(), 1.0e-5);
+        assertEquals(-1.0911236359717216, thirdRootsOfZ.get(1).getReal(), 1.0e-5);
+        assertEquals(0.6299605249474365, thirdRootsOfZ.get(1).getImaginary(), 1.0e-5);
         // test z_2
-        assertEquals(-2.3144374213981936E-16, thirdRootsOfZ.get(2).getReal(),      1.0e-5);
-        assertEquals(-1.2599210498948732,     thirdRootsOfZ.get(2).getImaginary(), 1.0e-5);
+        assertEquals(-2.3144374213981936E-16, thirdRootsOfZ.get(2).getReal(), 1.0e-5);
+        assertEquals(-1.2599210498948732, thirdRootsOfZ.get(2).getImaginary(), 1.0e-5);
     }
 
     /**
@@ -1752,26 +1749,26 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     void testNthRoot_cornercase_NAN_Inf() {
         // NaN + finite -> NaN
         List<Complex> roots = oneNaN.nthRoot(3);
-        assertEquals(1,roots.size());
+        assertEquals(1, roots.size());
         assertEquals(Complex.NaN, roots.get(0));
 
         roots = nanZero.nthRoot(3);
-        assertEquals(1,roots.size());
+        assertEquals(1, roots.size());
         assertEquals(Complex.NaN, roots.get(0));
 
         // NaN + infinite -> NaN
         roots = nanInf.nthRoot(3);
-        assertEquals(1,roots.size());
+        assertEquals(1, roots.size());
         assertEquals(Complex.NaN, roots.get(0));
 
         // finite + infinite -> Inf
         roots = oneInf.nthRoot(3);
-        assertEquals(1,roots.size());
+        assertEquals(1, roots.size());
         assertEquals(Complex.INF, roots.get(0));
 
         // infinite + infinite -> Inf
         roots = negInfInf.nthRoot(3);
-        assertEquals(1,roots.size());
+        assertEquals(1, roots.size());
         assertEquals(Complex.INF, roots.get(0));
     }
 
@@ -1782,7 +1779,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.CANNOT_COMPUTE_NTH_ROOT_FOR_NEGATIVE_N,
-                                miae.getSpecifier());
+                    miae.getSpecifier());
         }
     }
 
@@ -1832,25 +1829,25 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
         assertEquals(0.0, z.getArgument(), 1.0e-12);
 
         z = new Complex(1, 1);
-        assertEquals(FastMath.PI/4, z.getArgument(), 1.0e-12);
+        assertEquals(FastMath.PI / 4, z.getArgument(), 1.0e-12);
 
         z = new Complex(0, 1);
-        assertEquals(FastMath.PI/2, z.getArgument(), 1.0e-12);
+        assertEquals(FastMath.PI / 2, z.getArgument(), 1.0e-12);
 
         z = new Complex(-1, 1);
-        assertEquals(3 * FastMath.PI/4, z.getArgument(), 1.0e-12);
+        assertEquals(3 * FastMath.PI / 4, z.getArgument(), 1.0e-12);
 
         z = new Complex(-1, 0);
         assertEquals(FastMath.PI, z.getArgument(), 1.0e-12);
 
         z = new Complex(-1, -1);
-        assertEquals(-3 * FastMath.PI/4, z.getArgument(), 1.0e-12);
+        assertEquals(-3 * FastMath.PI / 4, z.getArgument(), 1.0e-12);
 
         z = new Complex(0, -1);
-        assertEquals(-FastMath.PI/2, z.getArgument(), 1.0e-12);
+        assertEquals(-FastMath.PI / 2, z.getArgument(), 1.0e-12);
 
         z = new Complex(1, -1);
-        assertEquals(-FastMath.PI/4, z.getArgument(), 1.0e-12);
+        assertEquals(-FastMath.PI / 4, z.getArgument(), 1.0e-12);
 
     }
 
@@ -1859,14 +1856,14 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
      */
     @Test
     void testGetArgumentInf() {
-        assertEquals(FastMath.PI/4, infInf.getArgument(), 1.0e-12);
-        assertEquals(FastMath.PI/2, oneInf.getArgument(), 1.0e-12);
+        assertEquals(FastMath.PI / 4, infInf.getArgument(), 1.0e-12);
+        assertEquals(FastMath.PI / 2, oneInf.getArgument(), 1.0e-12);
         assertEquals(0.0, infOne.getArgument(), 1.0e-12);
-        assertEquals(FastMath.PI/2, zeroInf.getArgument(), 1.0e-12);
+        assertEquals(FastMath.PI / 2, zeroInf.getArgument(), 1.0e-12);
         assertEquals(0.0, infZero.getArgument(), 1.0e-12);
         assertEquals(FastMath.PI, negInfOne.getArgument(), 1.0e-12);
-        assertEquals(-3.0*FastMath.PI/4, negInfNegInf.getArgument(), 1.0e-12);
-        assertEquals(-FastMath.PI/2, oneNegInf.getArgument(), 1.0e-12);
+        assertEquals(-3.0 * FastMath.PI / 4, negInfNegInf.getArgument(), 1.0e-12);
+        assertEquals(-FastMath.PI / 2, oneNegInf.getArgument(), 1.0e-12);
     }
 
     /**
@@ -1885,7 +1882,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
         assertEquals(0.0, Complex.valueOf(2.0).getImaginary(), 1.0e-15);
         assertTrue(Complex.valueOf(Double.NaN).isNaN());
         assertTrue(Complex.valueOf(Double.POSITIVE_INFINITY).isInfinite());
-        assertEquals( 2.0, Complex.valueOf(2.0, -1.0).getReal(), 1.0e-15);
+        assertEquals(2.0, Complex.valueOf(2.0, -1.0).getReal(), 1.0e-15);
         assertEquals(-1.0, Complex.valueOf(2.0, -1.0).getImaginary(), 1.0e-15);
         assertTrue(Complex.valueOf(Double.NaN, 0.0).isNaN());
         assertTrue(Complex.valueOf(Double.POSITIVE_INFINITY, 0.0).isInfinite());
@@ -1909,7 +1906,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
     @Test
     void testScalbComplex() {
-        assertEquals(0.125,  new Complex(2.0, 1.0).scalb(-4).getReal(), 1.0e-15);
+        assertEquals(0.125, new Complex(2.0, 1.0).scalb(-4).getReal(), 1.0e-15);
         assertEquals(0.0625, new Complex(2.0, 1.0).scalb(-4).getImaginary(), 1.0e-15);
     }
 
@@ -1960,8 +1957,8 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
                 for (double x2 = -3.92; x2 < 3.9; x2 += 0.125) {
                     for (double y2 = -3.92; y2 < 3.9; y2 += 0.125) {
                         final Complex z2 = new Complex(x2, y2);
-                        final Complex r  = z1.remainder(z2);
-                        final Complex q  = z1.subtract(r).divide(z2);
+                        final Complex r = z1.remainder(z2);
+                        final Complex q = z1.subtract(r).divide(z2);
                         assertTrue(r.norm() <= z2.norm());
                         assertEquals(FastMath.rint(q.getReal()), q.getReal(), 2.0e-14);
                         assertEquals(FastMath.rint(q.getImaginary()), q.getImaginary(), 2.0e-14);
@@ -1977,11 +1974,11 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
             for (double y1 = -3.9; y1 < 3.9; y1 += 0.125) {
                 final Complex z1 = new Complex(x1, y1);
                 for (double a = -3.92; a < 3.9; a += 0.125) {
-                        final Complex r  = z1.remainder(a);
-                        final Complex q  = z1.subtract(r).divide(a);
-                        assertTrue(r.norm() <= FastMath.abs(a));
-                        assertEquals(FastMath.rint(q.getReal()), q.getReal(), 2.0e-14);
-                        assertEquals(FastMath.rint(q.getImaginary()), q.getImaginary(), 2.0e-14);
+                    final Complex r = z1.remainder(a);
+                    final Complex q = z1.subtract(r).divide(a);
+                    assertTrue(r.norm() <= FastMath.abs(a));
+                    assertEquals(FastMath.rint(q.getReal()), q.getReal(), 2.0e-14);
+                    assertEquals(FastMath.rint(q.getImaginary()), q.getImaginary(), 2.0e-14);
                 }
             }
         }
@@ -1989,7 +1986,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
     @Test
     void testRemainderAxKr() {
-        checkRemainder(new Complex(14, -5), new Complex(3, 4), new Complex(-1.0,  0.0));
+        checkRemainder(new Complex(14, -5), new Complex(3, 4), new Complex(-1.0, 0.0));
         checkRemainder(new Complex(26, 120), new Complex(37, 226), new Complex(-11.0, -106.0));
         checkRemainder(new Complex(9.4, 6), new Complex(1.0, 1.0), new Complex(-0.6, 0.0));
         checkRemainder(new Complex(-5.89, 0.33), new Complex(2.4, -0.123), new Complex(-1.09, 0.084));
@@ -1998,7 +1995,7 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     private void checkRemainder(final Complex c1, final Complex c2, final Complex expectedRemainder) {
 
         final Complex remainder = c1.remainder(c2);
-        assertEquals(expectedRemainder.getReal(),      remainder.getReal(),      1.0e-15);
+        assertEquals(expectedRemainder.getReal(), remainder.getReal(), 1.0e-15);
         assertEquals(expectedRemainder.getImaginary(), remainder.getImaginary(), 1.0e-15);
 
         final Complex crossCheck = c1.subtract(remainder).divide(c2);
@@ -2061,21 +2058,21 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
     @Test
     void testLinearCombination1() {
-        final Complex[] a = new Complex[] {
-            new Complex(-1321008684645961.0 / 268435456.0,
+        final Complex[] a = new Complex[]{
+                new Complex(-1321008684645961.0 / 268435456.0,
                         +5774608829631843.0 / 268435456.0),
-            new Complex(-7645843051051357.0 / 8589934592.0,
+                new Complex(-7645843051051357.0 / 8589934592.0,
                         0.0)
         };
-        final Complex[] b = new Complex[] {
-            new Complex(-5712344449280879.0 / 2097152.0,
+        final Complex[] b = new Complex[]{
+                new Complex(-5712344449280879.0 / 2097152.0,
                         -4550117129121957.0 / 2097152.0),
-            new Complex(8846951984510141.0 / 131072.0,
+                new Complex(8846951984510141.0 / 131072.0,
                         0.0)
         };
 
         final Complex abSumInline = Complex.ZERO.linearCombination(a[0], b[0],
-                                                                  a[1], b[1]);
+                a[1], b[1]);
         final Complex abSumArray = Complex.ZERO.linearCombination(a, b);
 
         UnitTestUtils.customAssertEquals(abSumInline, abSumArray, 0);
@@ -2091,8 +2088,8 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
 
         assertFalse(new Complex(-0.0, 1.0).isZero());
         assertFalse(new Complex(+0.0, 1.0).isZero());
-        assertFalse(new Complex( 1.0, -0.0).isZero());
-        assertFalse(new Complex( 1.0, +0.0).isZero());
+        assertFalse(new Complex(1.0, -0.0).isZero());
+        assertFalse(new Complex(1.0, +0.0).isZero());
 
         assertTrue(new Complex(-0.0, -0.0).isZero());
         assertTrue(new Complex(-0.0, +0.0).isZero());
@@ -2110,18 +2107,18 @@ class ComplexTest extends CalculusFieldElementAbstractTest<Complex> {
     void testSerial() {
         Complex z = new Complex(3.0, 4.0);
         assertEquals(z, UnitTestUtils.serializeAndRecover(z));
-        Complex ncmplx = (Complex)UnitTestUtils.serializeAndRecover(oneNaN);
+        Complex ncmplx = (Complex) UnitTestUtils.serializeAndRecover(oneNaN);
         assertEquals(nanZero, ncmplx);
         assertTrue(ncmplx.isNaN());
-        Complex infcmplx = (Complex)UnitTestUtils.serializeAndRecover(infInf);
+        Complex infcmplx = (Complex) UnitTestUtils.serializeAndRecover(infInf);
         assertEquals(infInf, infcmplx);
         assertTrue(infcmplx.isInfinite());
         TestComplex tz = new TestComplex(3.0, 4.0);
         assertEquals(tz, UnitTestUtils.serializeAndRecover(tz));
-        TestComplex ntcmplx = (TestComplex)UnitTestUtils.serializeAndRecover(new TestComplex(oneNaN));
+        TestComplex ntcmplx = (TestComplex) UnitTestUtils.serializeAndRecover(new TestComplex(oneNaN));
         assertEquals(nanZero, ntcmplx);
         assertTrue(ntcmplx.isNaN());
-        TestComplex inftcmplx = (TestComplex)UnitTestUtils.serializeAndRecover(new TestComplex(infInf));
+        TestComplex inftcmplx = (TestComplex) UnitTestUtils.serializeAndRecover(new TestComplex(infInf));
         assertEquals(infInf, inftcmplx);
         assertTrue(inftcmplx.isInfinite());
     }

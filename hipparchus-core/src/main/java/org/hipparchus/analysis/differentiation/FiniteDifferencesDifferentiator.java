@@ -21,8 +21,6 @@
  */
 package org.hipparchus.analysis.differentiation;
 
-import java.io.Serializable;
-
 import org.hipparchus.analysis.UnivariateFunction;
 import org.hipparchus.analysis.UnivariateMatrixFunction;
 import org.hipparchus.analysis.UnivariateVectorFunction;
@@ -31,7 +29,10 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathArrays;
 
-/** Univariate functions differentiator using finite differences.
+import java.io.Serializable;
+
+/**
+ * Univariate functions differentiator using finite differences.
  * <p>
  * This class creates some wrapper objects around regular
  * {@link UnivariateFunction univariate functions} (or {@link
@@ -72,25 +73,37 @@ import org.hipparchus.util.MathArrays;
  *
  */
 public class FiniteDifferencesDifferentiator
-    implements UnivariateFunctionDifferentiator, UnivariateVectorFunctionDifferentiator,
-               UnivariateMatrixFunctionDifferentiator, Serializable {
+        implements UnivariateFunctionDifferentiator, UnivariateVectorFunctionDifferentiator,
+        UnivariateMatrixFunctionDifferentiator, Serializable {
 
-    /** Serializable UID. */
+    /**
+     * Serializable UID.
+     */
     private static final long serialVersionUID = 20120917L;
 
-    /** Number of points to use. */
+    /**
+     * Number of points to use.
+     */
     private final int nbPoints;
 
-    /** Step size. */
+    /**
+     * Step size.
+     */
     private final double stepSize;
 
-    /** Half sample span. */
+    /**
+     * Half sample span.
+     */
     private final double halfSampleSpan;
 
-    /** Lower bound for independent variable. */
+    /**
+     * Lower bound for independent variable.
+     */
     private final double tMin;
 
-    /** Upper bound for independent variable. */
+    /**
+     * Upper bound for independent variable.
+     */
     private final double tMax;
 
     /**
@@ -101,14 +114,15 @@ public class FiniteDifferencesDifferentiator
      * high derivation orders. Using very small step sizes is often a
      * <em>bad</em> idea.
      * </p>
+     *
      * @param nbPoints number of points to use
      * @param stepSize step size (gap between each point)
-     * @exception MathIllegalArgumentException if {@code stepsize <= 0} (note that
-     * {@link MathIllegalArgumentException} extends {@link MathIllegalArgumentException})
-     * @exception MathIllegalArgumentException {@code nbPoint <= 1}
+     * @throws MathIllegalArgumentException if {@code stepsize <= 0} (note that
+     *                                      {@link MathIllegalArgumentException} extends {@link MathIllegalArgumentException})
+     * @throws MathIllegalArgumentException {@code nbPoint <= 1}
      */
     public FiniteDifferencesDifferentiator(final int nbPoints, final double stepSize)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(nbPoints, stepSize, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
     }
 
@@ -130,16 +144,17 @@ public class FiniteDifferencesDifferentiator
      * high derivation orders. Using very small step sizes is often a
      * <em>bad</em> idea.
      * </p>
+     *
      * @param nbPoints number of points to use
      * @param stepSize step size (gap between each point)
-     * @param tLower lower bound for independent variable (may be {@code Double.NEGATIVE_INFINITY}
-     * if there are no lower bounds)
-     * @param tUpper upper bound for independent variable (may be {@code Double.POSITIVE_INFINITY}
-     * if there are no upper bounds)
-     * @exception MathIllegalArgumentException if {@code stepsize <= 0} (note that
-     * {@link MathIllegalArgumentException} extends {@link MathIllegalArgumentException})
-     * @exception MathIllegalArgumentException {@code nbPoint <= 1}
-     * @exception MathIllegalArgumentException {@code stepSize * (nbPoints - 1) >= tUpper - tLower}
+     * @param tLower   lower bound for independent variable (may be {@code Double.NEGATIVE_INFINITY}
+     *                 if there are no lower bounds)
+     * @param tUpper   upper bound for independent variable (may be {@code Double.POSITIVE_INFINITY}
+     *                 if there are no upper bounds)
+     * @throws MathIllegalArgumentException if {@code stepsize <= 0} (note that
+     *                                      {@link MathIllegalArgumentException} extends {@link MathIllegalArgumentException})
+     * @throws MathIllegalArgumentException {@code nbPoint <= 1}
+     * @throws MathIllegalArgumentException {@code stepSize * (nbPoints - 1) >= tUpper - tLower}
      */
     public FiniteDifferencesDifferentiator(final int nbPoints, final double stepSize,
                                            final double tLower, final double tUpper)
@@ -147,20 +162,20 @@ public class FiniteDifferencesDifferentiator
 
         if (nbPoints <= 1) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL,
-                                                   stepSize, 1);
+                    stepSize, 1);
         }
         this.nbPoints = nbPoints;
 
         if (stepSize <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED,
-                                                   stepSize, 0);
+                    stepSize, 0);
         }
         this.stepSize = stepSize;
 
         halfSampleSpan = 0.5 * stepSize * (nbPoints - 1);
         if (2 * halfSampleSpan >= tUpper - tLower) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE_BOUND_EXCLUDED,
-                                                   2 * halfSampleSpan, tUpper - tLower);
+                    2 * halfSampleSpan, tUpper - tLower);
         }
         final double safety = FastMath.ulp(halfSampleSpan);
         this.tMin = tLower + halfSampleSpan + safety;
@@ -170,6 +185,7 @@ public class FiniteDifferencesDifferentiator
 
     /**
      * Get the number of points to use.
+     *
      * @return number of points to use
      */
     public int getNbPoints() {
@@ -178,6 +194,7 @@ public class FiniteDifferencesDifferentiator
 
     /**
      * Get the step size.
+     *
      * @return step size
      */
     public double getStepSize() {
@@ -189,19 +206,20 @@ public class FiniteDifferencesDifferentiator
      * <p>
      * Evaluation is done using divided differences.
      * </p>
-     * @param t evaluation abscissa value and derivatives
-     * @param t0 first sample point abscissa
-     * @param y function values sample {@code y[i] = f(t[i]) = f(t0 + i * stepSize)}
+     *
+     * @param t   evaluation abscissa value and derivatives
+     * @param t0  first sample point abscissa
+     * @param y   function values sample {@code y[i] = f(t[i]) = f(t0 + i * stepSize)}
      * @param <T> the type of the field elements
      * @return value and derivatives at {@code t}
-     * @exception MathIllegalArgumentException if the requested derivation order
-     * is larger or equal to the number of points
+     * @throws MathIllegalArgumentException if the requested derivation order
+     *                                      is larger or equal to the number of points
      */
     private <T extends Derivative<T>> T evaluate(final T t, final double t0, final double[] y)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // create divided differences diagonal arrays
-        final double[] top    = new double[nbPoints];
+        final double[] top = new double[nbPoints];
         final double[] bottom = new double[nbPoints];
 
         for (int i = 0; i < nbPoints; ++i) {
@@ -219,7 +237,7 @@ public class FiniteDifferencesDifferentiator
 
         // evaluate interpolation polynomial (represented by top diagonal) at t
         T interpolation = t.getField().getZero();
-        T monomial      = null;
+        T monomial = null;
         for (int i = 0; i < nbPoints; ++i) {
             if (i == 0) {
                 // start with monomial(t) = 1
@@ -236,7 +254,8 @@ public class FiniteDifferencesDifferentiator
 
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>The returned object cannot compute derivatives to arbitrary orders. The
      * value function will throw a {@link MathIllegalArgumentException} if the requested
      * derivation order is larger or equal to the number of points.
@@ -255,12 +274,12 @@ public class FiniteDifferencesDifferentiator
             /** {@inheritDoc} */
             @Override
             public <T extends Derivative<T>> T value(T t)
-                throws MathIllegalArgumentException {
+                    throws MathIllegalArgumentException {
 
                 // check we can achieve the requested derivation order with the sample
                 if (t.getOrder() >= nbPoints) {
                     throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE_BOUND_EXCLUDED,
-                                                           t.getOrder(), nbPoints);
+                            t.getOrder(), nbPoints);
                 }
 
                 // compute sample position, trying to be centered if possible
@@ -280,7 +299,8 @@ public class FiniteDifferencesDifferentiator
         };
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>The returned object cannot compute derivatives to arbitrary orders. The
      * value function will throw a {@link MathIllegalArgumentException} if the requested
      * derivation order is larger or equal to the number of points.
@@ -292,19 +312,19 @@ public class FiniteDifferencesDifferentiator
 
             /** {@inheritDoc} */
             @Override
-            public double[]value(final double x) throws MathIllegalArgumentException {
+            public double[] value(final double x) throws MathIllegalArgumentException {
                 return function.value(x);
             }
 
             /** {@inheritDoc} */
             @Override
             public <T extends Derivative<T>> T[] value(T t)
-                throws MathIllegalArgumentException {
+                    throws MathIllegalArgumentException {
 
                 // check we can achieve the requested derivation order with the sample
                 if (t.getOrder() >= nbPoints) {
                     throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE_BOUND_EXCLUDED,
-                                                           t.getOrder(), nbPoints);
+                            t.getOrder(), nbPoints);
                 }
 
                 // compute sample position, trying to be centered if possible
@@ -335,7 +355,8 @@ public class FiniteDifferencesDifferentiator
         };
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>The returned object cannot compute derivatives to arbitrary orders. The
      * value function will throw a {@link MathIllegalArgumentException} if the requested
      * derivation order is larger or equal to the number of points.
@@ -347,19 +368,19 @@ public class FiniteDifferencesDifferentiator
 
             /** {@inheritDoc} */
             @Override
-            public double[][]  value(final double x) throws MathIllegalArgumentException {
+            public double[][] value(final double x) throws MathIllegalArgumentException {
                 return function.value(x);
             }
 
             /** {@inheritDoc} */
             @Override
             public <T extends Derivative<T>> T[][] value(T t)
-                throws MathIllegalArgumentException {
+                    throws MathIllegalArgumentException {
 
                 // check we can achieve the requested derivation order with the sample
                 if (t.getOrder() >= nbPoints) {
                     throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE_BOUND_EXCLUDED,
-                                                           t.getOrder(), nbPoints);
+                            t.getOrder(), nbPoints);
                 }
 
                 // compute sample position, trying to be centered if possible

@@ -27,18 +27,22 @@ package org.hipparchus.analysis.solvers;
  *
  */
 public final class SecantSolverTest extends BaseSecantSolverAbstractTest {
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected UnivariateSolver getSolver() {
         return new SecantSolver();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected int[] getQuinticEvalCounts() {
         // As the Secant method does not maintain a bracketed solution,
         // convergence is not guaranteed. Two test cases are disabled (-1) due
         // to bad solutions.
-        return new int[] {3, 7, -1, 8, 9, 8, 11, 12, 14, -1, 16};
+        return new int[]{3, 7, -1, 8, 9, 8, 11, 12, 14, -1, 16};
     }
 }

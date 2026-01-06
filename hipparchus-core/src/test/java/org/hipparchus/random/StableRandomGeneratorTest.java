@@ -36,13 +36,13 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class StableRandomGeneratorTest {
 
-    private RandomGenerator rg = new Well19937c(100);
     private final static int sampleSize = 10000;
+    private RandomGenerator rg = new Well19937c(100);
 
     /**
      * Run the double nextDouble() method test Due to leptokurtic property the
      * acceptance range is widened.
-     *
+     * <p>
      * TODO: verify that tolerance this wide is really OK
      */
     @Test

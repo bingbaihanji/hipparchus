@@ -39,8 +39,8 @@ class InteractionTest {
     protected double tolerance = 10E-12;
 
     protected double[] testArray = {
-        12.5, 12, 11.8, 14.2, 14.9, 14.5, 21, 8.2, 10.3, 11.3, 14.1,
-        9.9, 12.2, 12, 12.1, 11, 19.8, 11, 10, 8.8, 9, 12.3
+            12.5, 12, 11.8, 14.2, 14.9, 14.5, 21, 8.2, 10.3, 11.3, 14.1,
+            9.9, 12.2, 12, 12.1, 11, 19.8, 11, 10, 8.8, 9, 12.3
     };
 
     @Test
@@ -49,10 +49,10 @@ class InteractionTest {
         FourthMoment m4 = new FourthMoment();
         Mean m = new Mean(m4);
         Variance v = new Variance(m4);
-        Skewness s= new Skewness(m4);
+        Skewness s = new Skewness(m4);
         Kurtosis k = new Kurtosis(m4);
 
-        for (int i = 0; i < testArray.length; i++){
+        for (int i = 0; i < testArray.length; i++) {
             m4.increment(testArray[i]);
         }
 

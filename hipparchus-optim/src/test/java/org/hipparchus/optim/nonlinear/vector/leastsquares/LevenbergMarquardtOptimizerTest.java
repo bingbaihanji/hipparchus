@@ -42,9 +42,7 @@ import java.util.List;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * <p>Some of the unit tests are re-implementations of the MINPACK <a
@@ -55,14 +53,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  */
 public class LevenbergMarquardtOptimizerTest
-    extends AbstractLeastSquaresOptimizerAbstractTest{
+        extends AbstractLeastSquaresOptimizerAbstractTest {
 
-    public LeastSquaresBuilder builder(BevingtonProblem problem){
+    public LeastSquaresBuilder builder(BevingtonProblem problem) {
         return base()
                 .model(problem.getModelFunction(), problem.getModelFunctionJacobian());
     }
 
-    public LeastSquaresBuilder builder(CircleProblem problem){
+    public LeastSquaresBuilder builder(CircleProblem problem) {
         return base()
                 .model(problem.getModelFunction(), problem.getModelFunctionJacobian())
                 .target(problem.target())
@@ -86,14 +84,14 @@ public class LevenbergMarquardtOptimizerTest
          * Overrides the method from parent class, since the default singularity
          * threshold (1e-14) does not trigger the expected exception.
          */
-        LinearProblem problem = new LinearProblem(new double[][] {
-            {  1, 2, -3 },
-            {  2, 1,  3 },
-            { -3, 0, -9 }
-        }, new double[] { 1, 1, 1 });
+        LinearProblem problem = new LinearProblem(new double[][]{
+                {1, 2, -3},
+                {2, 1, 3},
+                {-3, 0, -9}
+        }, new double[]{1, 1, 1});
 
         final Optimum optimum = optimizer.optimize(
-                                                   problem.getBuilder().maxIterations(20).build());
+                problem.getBuilder().maxIterations(20).build());
 
         //TODO check that it is a bad fit? Why the extra conditions?
         assertTrue(FastMath.sqrt(problem.getTarget().length) * optimum.getRMS() > 0.6);
@@ -110,17 +108,17 @@ public class LevenbergMarquardtOptimizerTest
     @Test
     void testControlParameters() {
         CircleVectorial circle = new CircleVectorial();
-        circle.addPoint( 30.0,  68.0);
-        circle.addPoint( 50.0,  -6.0);
+        circle.addPoint(30.0, 68.0);
+        circle.addPoint(50.0, -6.0);
         circle.addPoint(110.0, -20.0);
-        circle.addPoint( 35.0,  15.0);
-        circle.addPoint( 45.0,  97.0);
+        circle.addPoint(35.0, 15.0);
+        circle.addPoint(45.0, 97.0);
         checkEstimate(
                 circle, 0.1, 10, 1.0e-14, 1.0e-16, 1.0e-10, false);
         checkEstimate(
                 circle, 0.1, 10, 1.0e-15, 1.0e-17, 1.0e-10, true);
         checkEstimate(
-                circle, 0.1,  5, 1.0e-15, 1.0e-16, 1.0e-10, true);
+                circle, 0.1, 5, 1.0e-15, 1.0e-16, 1.0e-10, true);
         circle.addPoint(300, -300);
         //wardev I changed true => false
         //TODO why should this fail? It uses 15 evaluations.
@@ -134,16 +132,16 @@ public class LevenbergMarquardtOptimizerTest
                                double orthoTolerance, boolean shouldFail) {
         try {
             final LevenbergMarquardtOptimizer optimizer = new LevenbergMarquardtOptimizer()
-                .withInitialStepBoundFactor(initialStepBoundFactor)
-                .withCostRelativeTolerance(costRelativeTolerance)
-                .withParameterRelativeTolerance(parRelativeTolerance)
-                .withOrthoTolerance(orthoTolerance)
-                .withRankingThreshold(Precision.SAFE_MIN);
+                    .withInitialStepBoundFactor(initialStepBoundFactor)
+                    .withCostRelativeTolerance(costRelativeTolerance)
+                    .withParameterRelativeTolerance(parRelativeTolerance)
+                    .withOrthoTolerance(orthoTolerance)
+                    .withRankingThreshold(Precision.SAFE_MIN);
 
             final LeastSquaresProblem problem = builder(circle)
                     .maxEvaluations(maxCostEval)
                     .maxIterations(100)
-                    .start(new double[] { 98.680, 47.345 })
+                    .start(new double[]{98.680, 47.345})
                     .build();
 
             optimizer.optimize(problem);
@@ -166,20 +164,20 @@ public class LevenbergMarquardtOptimizerTest
     @Test
     void testBevington() {
         final double[][] dataPoints = {
-            // column 1 = times
-            { 15, 30, 45, 60, 75, 90, 105, 120, 135, 150,
-              165, 180, 195, 210, 225, 240, 255, 270, 285, 300,
-              315, 330, 345, 360, 375, 390, 405, 420, 435, 450,
-              465, 480, 495, 510, 525, 540, 555, 570, 585, 600,
-              615, 630, 645, 660, 675, 690, 705, 720, 735, 750,
-              765, 780, 795, 810, 825, 840, 855, 870, 885, },
-            // column 2 = measured counts
-            { 775, 479, 380, 302, 185, 157, 137, 119, 110, 89,
-              74, 61, 66, 68, 48, 54, 51, 46, 55, 29,
-              28, 37, 49, 26, 35, 29, 31, 24, 25, 35,
-              24, 30, 26, 28, 21, 18, 20, 27, 17, 17,
-              14, 17, 24, 11, 22, 17, 12, 10, 13, 16,
-              9, 9, 14, 21, 17, 13, 12, 18, 10, },
+                // column 1 = times
+                {15, 30, 45, 60, 75, 90, 105, 120, 135, 150,
+                        165, 180, 195, 210, 225, 240, 255, 270, 285, 300,
+                        315, 330, 345, 360, 375, 390, 405, 420, 435, 450,
+                        465, 480, 495, 510, 525, 540, 555, 570, 585, 600,
+                        615, 630, 645, 660, 675, 690, 705, 720, 735, 750,
+                        765, 780, 795, 810, 825, 840, 855, 870, 885,},
+                // column 2 = measured counts
+                {775, 479, 380, 302, 185, 157, 137, 119, 110, 89,
+                        74, 61, 66, 68, 48, 54, 51, 46, 55, 29,
+                        28, 37, 49, 26, 35, 29, 31, 24, 25, 35,
+                        24, 30, 26, 28, 21, 18, 20, 27, 17, 17,
+                        14, 17, 24, 11, 22, 17, 12, 10, 13, 16,
+                        9, 9, 14, 21, 17, 13, 12, 18, 10,},
         };
         final double[] start = {10, 900, 80, 27, 225};
 
@@ -189,7 +187,7 @@ public class LevenbergMarquardtOptimizerTest
         final double[] weights = new double[len];
         for (int i = 0; i < len; i++) {
             problem.addPoint(dataPoints[0][i],
-                             dataPoints[1][i]);
+                    dataPoints[1][i]);
 
             weights[i] = 1 / dataPoints[1][i];
         }
@@ -204,15 +202,15 @@ public class LevenbergMarquardtOptimizerTest
         );
 
         final RealVector solution = optimum.getPoint();
-        final double[] expectedSolution = { 10.4, 958.3, 131.4, 33.9, 205.0 };
+        final double[] expectedSolution = {10.4, 958.3, 131.4, 33.9, 205.0};
 
         final RealMatrix covarMatrix = optimum.getCovariances(1e-14);
         final double[][] expectedCovarMatrix = {
-            { 3.38, -3.69, 27.98, -2.34, -49.24 },
-            { -3.69, 2492.26, 81.89, -69.21, -8.9 },
-            { 27.98, 81.89, 468.99, -44.22, -615.44 },
-            { -2.34, -69.21, -44.22, 6.39, 53.80 },
-            { -49.24, -8.9, -615.44, 53.8, 929.45 }
+                {3.38, -3.69, 27.98, -2.34, -49.24},
+                {-3.69, 2492.26, 81.89, -69.21, -8.9},
+                {27.98, 81.89, 468.99, -44.22, -615.44},
+                {-2.34, -69.21, -44.22, 6.39, 53.80},
+                {-49.24, -8.9, -615.44, 53.8, 929.45}
         };
 
         final int numParams = expectedSolution.length;
@@ -228,9 +226,9 @@ public class LevenbergMarquardtOptimizerTest
         for (int i = 0; i < numParams; i++) {
             for (int j = 0; j < numParams; j++) {
                 assertEquals(expectedCovarMatrix[i][j],
-                                    covarMatrix.getEntry(i, j),
-                                    FastMath.abs(0.1 * expectedCovarMatrix[i][j]),
-                                    "Covariance matrix [" + i + "][" + j + "]");
+                        covarMatrix.getEntry(i, j),
+                        FastMath.abs(0.1 * expectedCovarMatrix[i][j]),
+                        "Covariance matrix [" + i + "][" + j + "]");
             }
         }
 
@@ -264,9 +262,9 @@ public class LevenbergMarquardtOptimizerTest
         // The test is extremely sensitive to the seed.
         final long seed = 59421061L;
         final RandomCirclePointGenerator factory
-            = new RandomCirclePointGenerator(xCenter, yCenter, radius,
-                                             xSigma, ySigma,
-                                             seed);
+                = new RandomCirclePointGenerator(xCenter, yCenter, radius,
+                xSigma, ySigma,
+                seed);
         final CircleProblem circle = new CircleProblem(xSigma, ySigma);
 
         final int numPoints = 10;
@@ -275,12 +273,12 @@ public class LevenbergMarquardtOptimizerTest
         }
 
         // First guess for the center's coordinates and radius.
-        final double[] init = { 90, 659, 115 };
+        final double[] init = {90, 659, 115};
 
         Incrementor incrementor = new Incrementor();
         final Optimum optimum = optimizer.optimize(
                 LeastSquaresFactory.countEvaluations(builder(circle).maxIterations(50).start(init).build(),
-                                                     incrementor));
+                        incrementor));
 
         final double[] paramFound = optimum.getPoint().toArray();
 
@@ -290,7 +288,7 @@ public class LevenbergMarquardtOptimizerTest
         // Check that the parameters are found within the assumed error bars.
         assertEquals(xCenter, paramFound[0], 3 * asymptoticStandardErrorFound[0]);
         assertEquals(yCenter, paramFound[1], 3 * asymptoticStandardErrorFound[1]);
-        assertEquals(radius,  paramFound[2], 3 * asymptoticStandardErrorFound[2]);
+        assertEquals(radius, paramFound[2], 3 * asymptoticStandardErrorFound[2]);
         assertTrue(incrementor.getCount() < 40);
     }
 
@@ -304,9 +302,9 @@ public class LevenbergMarquardtOptimizerTest
         final double radius = 111.111;
         final long seed = 3456789L;
         final RandomCirclePointGenerator factory
-            = new RandomCirclePointGenerator(xCenter, yCenter, radius,
-                                             xSigma, ySigma,
-                                             seed);
+                = new RandomCirclePointGenerator(xCenter, yCenter, radius,
+                xSigma, ySigma,
+                seed);
         final CircleProblem circle = new CircleProblem(xSigma, ySigma);
 
         final int numPoints = 10;
@@ -315,21 +313,21 @@ public class LevenbergMarquardtOptimizerTest
         }
 
         // First guess for the center's coordinates and radius.
-        final double[] init = { 90, 659, 115 };
+        final double[] init = {90, 659, 115};
         final Optimum optimum
-            = optimizer.optimize(builder(circle).maxIterations(50).start(init).build());
+                = optimizer.optimize(builder(circle).maxIterations(50).start(init).build());
         final int numEval = optimum.getEvaluations();
         assertTrue(numEval > 1);
 
         // Build a new problem with a validator that amounts to cheating.
         final ParameterValidator cheatValidator
-            = params -> {
-                // Cheat: return the optimum found previously.
-                return optimum.getPoint();
-            };
+                = params -> {
+            // Cheat: return the optimum found previously.
+            return optimum.getPoint();
+        };
 
         final Optimum cheatOptimum
-            = optimizer.optimize(builder(circle).maxIterations(50).start(init).parameterValidator(cheatValidator).build());
+                = optimizer.optimize(builder(circle).maxIterations(50).start(init).parameterValidator(cheatValidator).build());
         final int cheatNumEval = cheatOptimum.getEvaluations();
         assertTrue(cheatNumEval < numEval);
         // System.out.println("n=" + numEval + " nc=" + cheatNumEval);
@@ -338,7 +336,7 @@ public class LevenbergMarquardtOptimizerTest
     @Test
     void testEvaluationCount() {
         //setup
-        LeastSquaresProblem lsp = new LinearProblem(new double[][] {{1}}, new double[] {1})
+        LeastSquaresProblem lsp = new LinearProblem(new double[][]{{1}}, new double[]{1})
                 .getBuilder()
                 .checker((iteration, previous, current) -> true)
                 .build();
@@ -372,8 +370,8 @@ public class LevenbergMarquardtOptimizerTest
                 for (int i = 0; i < values.length; ++i) {
                     final double t = time.get(i);
                     values[i] = params[0] +
-                        params[1] * FastMath.exp(-t / params[3]) +
-                        params[2] * FastMath.exp(-t / params[4]);
+                            params[1] * FastMath.exp(-t / params[3]) +
+                            params[2] * FastMath.exp(-t / params[4]);
                 }
                 return values;
             };
@@ -387,8 +385,8 @@ public class LevenbergMarquardtOptimizerTest
                     final double t = time.get(i);
                     jacobian[i][0] = 1;
 
-                    final double p3 =  params[3];
-                    final double p4 =  params[4];
+                    final double p3 = params[3];
+                    final double p4 = params[4];
                     final double tOp3 = t / p3;
                     final double tOp4 = t / p4;
                     jacobian[i][1] = FastMath.exp(-tOp3);

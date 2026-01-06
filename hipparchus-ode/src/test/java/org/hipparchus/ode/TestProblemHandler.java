@@ -32,43 +32,56 @@ import org.hipparchus.util.FastMath;
  */
 public class TestProblemHandler implements ODEStepHandler {
 
-    /** Associated problem. */
+    /**
+     * Associated problem.
+     */
     private TestProblemAbstract problem;
 
-    /** Maximal errors encountered during the integration. */
+    /**
+     * Maximal errors encountered during the integration.
+     */
     private double maxValueError;
     private double maxTimeError;
 
-    /** Error at the end of the integration. */
+    /**
+     * Error at the end of the integration.
+     */
     private double lastError;
 
-    /** Time at the end of integration. */
+    /**
+     * Time at the end of integration.
+     */
     private double lastTime;
 
-    /** ODE solver used. */
+    /**
+     * ODE solver used.
+     */
     private ODEIntegrator integrator;
 
-    /** Expected start for step. */
+    /**
+     * Expected start for step.
+     */
     private double expectedStepStart;
 
     /**
      * Simple constructor.
-     * @param problem problem for which steps should be handled
+     *
+     * @param problem    problem for which steps should be handled
      * @param integrator ODE solver used
      */
     public TestProblemHandler(TestProblemAbstract problem, ODEIntegrator integrator) {
         this.problem = problem;
         this.integrator = integrator;
         maxValueError = 0;
-        maxTimeError  = 0;
-        lastError     = 0;
+        maxTimeError = 0;
+        lastError = 0;
         expectedStepStart = Double.NaN;
     }
 
     public void init(ODEStateAndDerivative s0, double t) {
         maxValueError = 0;
-        maxTimeError  = 0;
-        lastError     = 0;
+        maxTimeError = 0;
+        lastError = 0;
         expectedStepStart = Double.NaN;
     }
 
@@ -101,7 +114,7 @@ public class TestProblemHandler implements ODEStepHandler {
             double time = pT + (k * (cT - pT)) / 20;
             ODEStateAndDerivative interpolated = interpolator.getInterpolatedState(time);
             double[] interpolatedY = interpolated.getPrimaryState();
-            double[] theoreticalY  = problem.computeTheoreticalState(interpolated.getTime());
+            double[] theoreticalY = problem.computeTheoreticalState(interpolated.getTime());
 
             // update the errors
             for (int i = 0; i < interpolatedY.length; ++i) {
@@ -113,7 +126,7 @@ public class TestProblemHandler implements ODEStepHandler {
     }
 
     public void finish(ODEStateAndDerivative finalState) {
-        double[] theoreticalY  = problem.computeTheoreticalState(finalState.getTime());
+        double[] theoreticalY = problem.computeTheoreticalState(finalState.getTime());
         for (int i = 0; i < finalState.getCompleteState().length; ++i) {
             double error = FastMath.abs(finalState.getCompleteState()[i] - theoreticalY[i]);
             lastError = FastMath.max(error, lastError);
@@ -123,6 +136,7 @@ public class TestProblemHandler implements ODEStepHandler {
 
     /**
      * Get the maximal value error encountered during integration.
+     *
      * @return maximal value error
      */
     public double getMaximalValueError() {
@@ -131,6 +145,7 @@ public class TestProblemHandler implements ODEStepHandler {
 
     /**
      * Get the maximal time error encountered during integration.
+     *
      * @return maximal time error
      */
     public double getMaximalTimeError() {
@@ -144,6 +159,7 @@ public class TestProblemHandler implements ODEStepHandler {
 
     /**
      * Get the error at the end of the integration.
+     *
      * @return error at the end of the integration
      */
     public double getLastError() {
@@ -152,6 +168,7 @@ public class TestProblemHandler implements ODEStepHandler {
 
     /**
      * Get the time at the end of the integration.
+     *
      * @return time at the end of the integration.
      */
     public double getLastTime() {

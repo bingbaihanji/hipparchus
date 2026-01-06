@@ -20,10 +20,36 @@ import org.hipparchus.linear.RealMatrix;
 import org.hipparchus.linear.RealVector;
 import org.hipparchus.optim.InitialGuess;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class HS281Test {
+
+    @Test
+    public void testHS281() {
+        SQPOption sqpOption = new SQPOption();
+        sqpOption.setMaxLineSearchIteration(50);
+        sqpOption.setB(0.5);
+        sqpOption.setMu(1.0e-4);
+        sqpOption.setEps(1e-7);
+
+        double[] start = new double[10]; // x(i) = 0
+        InitialGuess guess = new InitialGuess(start);
+
+        SQPOptimizerS2 optimizer = new SQPOptimizerS2();
+        optimizer.setDebugPrinter(s -> {
+        });
+
+        double val = 0.0;
+        LagrangeSolution sol = optimizer.optimize(
+                sqpOption,
+                guess,
+                new ObjectiveFunction(new HS281Obj())
+        );
+
+        assertEquals(val, sol.getValue(), 1e-4);
+    }
 
     private static class HS281Obj extends TwiceDifferentiableFunction {
         @Override
@@ -42,31 +68,14 @@ public class HS281Test {
             return Math.pow(sum, 1.0 / 3.0);
         }
 
-        @Override public RealVector gradient(RealVector x) { throw new UnsupportedOperationException(); }
-        @Override public RealMatrix hessian(RealVector x) { return null; }
-    }
+        @Override
+        public RealVector gradient(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
 
-    @Test
-    public void testHS281() {
-        SQPOption sqpOption = new SQPOption();
-        sqpOption.setMaxLineSearchIteration(50);
-        sqpOption.setB(0.5);
-        sqpOption.setMu(1.0e-4);
-        sqpOption.setEps(1e-7);
-
-        double[] start = new double[10]; // x(i) = 0
-        InitialGuess guess = new InitialGuess(start);
-
-        SQPOptimizerS2 optimizer = new SQPOptimizerS2();
-        optimizer.setDebugPrinter(s -> {});
-
-        double val = 0.0;
-        LagrangeSolution sol = optimizer.optimize(
-            sqpOption,
-            guess,
-            new ObjectiveFunction(new HS281Obj())
-        );
-
-        assertEquals(val, sol.getValue(), 1e-4);
+        @Override
+        public RealMatrix hessian(RealVector x) {
+            return null;
+        }
     }
 }

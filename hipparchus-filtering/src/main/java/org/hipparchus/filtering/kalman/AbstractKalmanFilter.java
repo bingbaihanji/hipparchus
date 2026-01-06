@@ -24,61 +24,80 @@ import org.hipparchus.linear.RealVector;
 
 /**
  * Shared parts between linear and non-linear Kalman filters.
+ *
  * @param <T> the type of the measurements
  * @since 1.3
  */
 public abstract class AbstractKalmanFilter<T extends Measurement> implements KalmanFilter<T> {
 
-    /** Decomposer decomposer to use for the correction phase. */
+    /**
+     * Decomposer decomposer to use for the correction phase.
+     */
     private final MatrixDecomposer decomposer;
 
-    /** Predicted state. */
+    /**
+     * Predicted state.
+     */
     private ProcessEstimate predicted;
 
-    /** Corrected state. */
+    /**
+     * Corrected state.
+     */
     private ProcessEstimate corrected;
 
-    /** Prior corrected covariance. */
+    /**
+     * Prior corrected covariance.
+     */
     private RealMatrix priorCovariance;
 
-    /** State transition matrix. */
+    /**
+     * State transition matrix.
+     */
     private RealMatrix stateTransitionMatrix;
 
-    /** Observer. */
+    /**
+     * Observer.
+     */
     private KalmanObserver observer;
 
 
-    /** Simple constructor.
-     * @param decomposer decomposer to use for the correction phase
+    /**
+     * Simple constructor.
+     *
+     * @param decomposer   decomposer to use for the correction phase
      * @param initialState initial state
      */
     protected AbstractKalmanFilter(final MatrixDecomposer decomposer, final ProcessEstimate initialState) {
         this.decomposer = decomposer;
-        this.corrected  = initialState;
+        this.corrected = initialState;
         this.priorCovariance = null;
         this.stateTransitionMatrix = null;
         this.observer = null;
     }
 
-    /** Perform prediction step.
-     * @param time process time
+    /**
+     * Perform prediction step.
+     *
+     * @param time           process time
      * @param predictedState predicted state vector
-     * @param stm state transition matrix
-     * @param noise process noise covariance matrix
+     * @param stm            state transition matrix
+     * @param noise          process noise covariance matrix
      */
     protected void predict(final double time, final RealVector predictedState, final RealMatrix stm, final RealMatrix noise) {
         final RealMatrix predictedCovariance =
-                        stm.multiply(corrected.getCovariance().multiplyTransposed(stm)).add(noise);
+                stm.multiply(corrected.getCovariance().multiplyTransposed(stm)).add(noise);
         predicted = new ProcessEstimate(time, predictedState, predictedCovariance);
         stateTransitionMatrix = stm;
         priorCovariance = corrected.getCovariance();
         corrected = null;
     }
 
-    /** Compute innovation covariance matrix.
+    /**
+     * Compute innovation covariance matrix.
+     *
      * @param r measurement covariance
      * @param h Jacobian of the measurement with respect to the state
-     * (may be null if measurement should be ignored)
+     *          (may be null if measurement should be ignored)
      * @return innovation covariance matrix, defined as \(h.P.h^T + r\), or
      * null if h is null
      */
@@ -90,20 +109,22 @@ public abstract class AbstractKalmanFilter<T extends Measurement> implements Kal
         return h.multiply(phT).add(r);
     }
 
-    /** Perform correction step.
+    /**
+     * Perform correction step.
+     *
      * @param measurement single measurement to handle
-     * @param stm state transition matrix
-     * @param innovation innovation vector (i.e. residuals)
-     * (may be null if measurement should be ignored)
-     * @param h Jacobian of the measurement with respect to the state
-     * (may be null if measurement should be ignored)
-     * @param s innovation covariance matrix
-     * (may be null if measurement should be ignored)
-     * @exception MathIllegalArgumentException if matrix cannot be decomposed
+     * @param stm         state transition matrix
+     * @param innovation  innovation vector (i.e. residuals)
+     *                    (may be null if measurement should be ignored)
+     * @param h           Jacobian of the measurement with respect to the state
+     *                    (may be null if measurement should be ignored)
+     * @param s           innovation covariance matrix
+     *                    (may be null if measurement should be ignored)
+     * @throws MathIllegalArgumentException if matrix cannot be decomposed
      */
     protected void correct(final T measurement, final RealMatrix stm, final RealVector innovation,
                            final RealMatrix h, final RealMatrix s)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         if (innovation == null) {
             // measurement should be ignored
@@ -120,9 +141,9 @@ public abstract class AbstractKalmanFilter<T extends Measurement> implements Kal
         // (h.p.h^T + r).k^T = h.p
         // then we can use linear system solving instead of matrix inversion
         final RealMatrix k = decomposer.
-                             decompose(s).
-                             solve(h.multiply(predicted.getCovariance())).
-                             transpose();
+                decompose(s).
+                solve(h.multiply(predicted.getCovariance())).
+                transpose();
 
         // correct state vector
         final RealVector correctedState = predicted.getState().add(k.operate(innovation));
@@ -140,15 +161,17 @@ public abstract class AbstractKalmanFilter<T extends Measurement> implements Kal
         }
         final RealMatrix r = measurement.getCovariance();
         final RealMatrix correctedCovariance =
-                        idMkh.multiply(predicted.getCovariance()).multiplyTransposed(idMkh).
+                idMkh.multiply(predicted.getCovariance()).multiplyTransposed(idMkh).
                         add(k.multiply(r).multiplyTransposed(k));
 
         corrected = new ProcessEstimate(measurement.getTime(), correctedState, correctedCovariance,
-                                        stm, h, s, k);
+                stm, h, s, k);
 
     }
 
-    /** Get the observer.
+    /**
+     * Get the observer.
+     *
      * @return the observer
      */
     protected KalmanObserver getObserver() {
@@ -156,14 +179,18 @@ public abstract class AbstractKalmanFilter<T extends Measurement> implements Kal
     }
 
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void setObserver(final KalmanObserver kalmanObserver) {
         observer = kalmanObserver;
         observer.init(this);
     }
 
-    /** Get the predicted state.
+    /**
+     * Get the predicted state.
+     *
      * @return predicted state
      */
     @Override
@@ -171,7 +198,9 @@ public abstract class AbstractKalmanFilter<T extends Measurement> implements Kal
         return predicted;
     }
 
-    /** Get the corrected state.
+    /**
+     * Get the corrected state.
+     *
      * @return corrected state
      */
     @Override
@@ -179,7 +208,9 @@ public abstract class AbstractKalmanFilter<T extends Measurement> implements Kal
         return corrected;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealMatrix getStateCrossCovariance() {
         return priorCovariance.multiplyTransposed(stateTransitionMatrix);

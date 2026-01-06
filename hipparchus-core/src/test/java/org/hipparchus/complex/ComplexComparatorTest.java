@@ -37,15 +37,15 @@ class ComplexComparatorTest {
     @Test
     void test2() {
         assertEquals(((comp.compare(o1, o2) > 0) && (comp.compare(o2, o3) > 0)),
-                     comp.compare(o1, o3) > 0,
-                     "ok");
+                comp.compare(o1, o3) > 0,
+                "ok");
     }
 
     @Test
     void test3() {
         assertEquals(((comp.compare(o1, o11) == 0)),
-                     comp.compare(o1, o2) == comp.compare(o11, o2),
-                     "ok");
+                comp.compare(o1, o2) == comp.compare(o11, o2),
+                "ok");
     }
 
     @Test

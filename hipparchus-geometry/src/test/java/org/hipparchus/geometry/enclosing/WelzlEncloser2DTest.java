@@ -32,9 +32,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class WelzlEncloser2DTest {
@@ -59,32 +57,32 @@ class WelzlEncloser2DTest {
 
     @Test
     void testRegularPoints() {
-        List<Vector2D> list = buildList(22, 26, 30, 38, 64, 28,  8, 54, 11, 15);
+        List<Vector2D> list = buildList(22, 26, 30, 38, 64, 28, 8, 54, 11, 15);
         checkDisk(list, Arrays.asList(list.get(2), list.get(3), list.get(4)));
     }
 
     @Test
     void testSolutionOnDiameter() {
-        List<Vector2D> list = buildList(22, 26, 30, 38, 64, 28,  8, 54);
+        List<Vector2D> list = buildList(22, 26, 30, 38, 64, 28, 8, 54);
         checkDisk(list, Arrays.asList(list.get(2), list.get(3)));
     }
 
     @Test
     void testReducingBall1() {
         List<Vector2D> list = buildList(0.05380958511396061, 0.57332359658700000,
-                                        0.99348810731127870, 0.02056421361521466,
-                                        0.01203950647796437, 0.99779675042261860,
-                                        0.00810189987706078, 0.00589246003827815,
-                                        0.00465180821202149, 0.99219972923046940);
+                0.99348810731127870, 0.02056421361521466,
+                0.01203950647796437, 0.99779675042261860,
+                0.00810189987706078, 0.00589246003827815,
+                0.00465180821202149, 0.99219972923046940);
         checkDisk(list, Arrays.asList(list.get(1), list.get(3), list.get(4)));
     }
 
     @Test
     void testReducingBall2() {
         List<Vector2D> list = buildList(0.016930586154703, 0.333955448537779,
-                                        0.987189104892331, 0.969778855274507,
-                                        0.983696889599935, 0.012904580013266,
-                                        0.013114499572905, 0.034740156356895);
+                0.987189104892331, 0.969778855274507,
+                0.983696889599935, 0.012904580013266,
+                0.013114499572905, 0.034740156356895);
         checkDisk(list, Arrays.asList(list.get(1), list.get(2), list.get(3)));
     }
 
@@ -103,7 +101,7 @@ class WelzlEncloser2DTest {
         }
     }
 
-    private List<Vector2D> buildList(final double ... coordinates) {
+    private List<Vector2D> buildList(final double... coordinates) {
         List<Vector2D> list = new ArrayList<Vector2D>(coordinates.length / 2);
         for (int i = 0; i < coordinates.length; i += 2) {
             list.add(new Vector2D(coordinates[i], coordinates[i + 1]));
@@ -119,7 +117,7 @@ class WelzlEncloser2DTest {
         DiskGenerator generator = new DiskGenerator();
         EnclosingBall<Euclidean2D, Vector2D> expected = generator.ballOnSupport(refSupport);
         assertEquals(refSupport.size(), disk.getSupportSize());
-        assertEquals(expected.getRadius(),        disk.getRadius(),        1.0e-10);
+        assertEquals(expected.getRadius(), disk.getRadius(), 1.0e-10);
         assertEquals(expected.getCenter().getX(), disk.getCenter().getX(), 1.0e-10);
         assertEquals(expected.getCenter().getY(), disk.getCenter().getY(), 1.0e-10);
 

@@ -29,14 +29,14 @@ class AdamsMoultonIntegratorTest extends AdamsIntegratorAbstractTest {
     createIntegrator(final int nSteps, final double minStep, final double maxStep,
                      final double scalAbsoluteTolerance, final double scalRelativeTolerance) {
         return new AdamsMoultonIntegrator(nSteps, minStep, maxStep,
-                                          scalAbsoluteTolerance, scalRelativeTolerance);
+                scalAbsoluteTolerance, scalRelativeTolerance);
     }
 
     protected AdamsIntegrator
     createIntegrator(final int nSteps, final double minStep, final double maxStep,
                      final double[] vecAbsoluteTolerance, final double[] vecRelativeTolerance) {
         return new AdamsMoultonIntegrator(nSteps, minStep, maxStep,
-                                          vecAbsoluteTolerance, vecRelativeTolerance);
+                vecAbsoluteTolerance, vecRelativeTolerance);
     }
 
     @Test

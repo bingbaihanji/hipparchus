@@ -20,7 +20,8 @@ import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.complex.Complex;
 import org.hipparchus.complex.FieldComplex;
 
-/** Builder for algorithms compmuting Jacobi elliptic functions.
+/**
+ * Builder for algorithms compmuting Jacobi elliptic functions.
  * <p>
  * The Jacobi elliptic functions are related to elliptic integrals.
  * </p>
@@ -31,23 +32,31 @@ import org.hipparchus.complex.FieldComplex;
  * The second argument  is either the modulus k or the parameter m with m = k².
  * In Hipparchus, we adopted the convention to use u and m.
  * </p>
+ *
  * @since 2.0
  */
 public class JacobiEllipticBuilder {
 
-    /** Threshold near 0 for using specialized algorithm. */
+    /**
+     * Threshold near 0 for using specialized algorithm.
+     */
     private static final double NEAR_ZERO = 1.0e-9;
 
-    /** Threshold near 1 for using specialized algorithm. */
+    /**
+     * Threshold near 1 for using specialized algorithm.
+     */
     private static final double NEAR_ONE = 1.0 - NEAR_ZERO;
 
-    /** Private constructor for utility class.
+    /**
+     * Private constructor for utility class.
      */
     private JacobiEllipticBuilder() {
         // nothing to do
     }
 
-    /** Build an algorithm for computing Jacobi elliptic functions.
+    /**
+     * Build an algorithm for computing Jacobi elliptic functions.
+     *
      * @param m parameter of the Jacobi elliptic function
      * @return selected algorithm
      */
@@ -65,8 +74,10 @@ public class JacobiEllipticBuilder {
         }
     }
 
-    /** Build an algorithm for computing Jacobi elliptic functions.
-     * @param m parameter of the Jacobi elliptic function
+    /**
+     * Build an algorithm for computing Jacobi elliptic functions.
+     *
+     * @param m   parameter of the Jacobi elliptic function
      * @param <T> type of the field elements
      * @return selected algorithm
      */
@@ -84,7 +95,9 @@ public class JacobiEllipticBuilder {
         }
     }
 
-    /** Build an algorithm for computing Jacobi elliptic functions.
+    /**
+     * Build an algorithm for computing Jacobi elliptic functions.
+     *
      * @param m parameter of the Jacobi elliptic function
      * @return selected algorithm
      */
@@ -92,8 +105,10 @@ public class JacobiEllipticBuilder {
         return new ComplexParameter(m);
     }
 
-    /** Build an algorithm for computing Jacobi elliptic functions.
-     * @param m parameter of the Jacobi elliptic function
+    /**
+     * Build an algorithm for computing Jacobi elliptic functions.
+     *
+     * @param m   parameter of the Jacobi elliptic function
      * @param <T> type of the field elements
      * @return selected algorithm
      */

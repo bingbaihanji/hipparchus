@@ -29,9 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Iterator;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link RealVector}.
@@ -183,22 +181,22 @@ public class RealVectorTest extends RealVectorAbstractTest {
          */
         final double x = getPreferredEntryValue();
         final double[] data = {
-            x, x + 1d, x, x, x + 2d, x + 3d, x + 4d, x, x, x, x + 5d, x + 6d, x
+                x, x + 1d, x, x, x + 2d, x + 3d, x + 4d, x, x, x, x + 5d, x + 6d, x
         };
 
         RealVector v = create(data);
         Entry e;
         int i = 0;
         final double[] nonDefault = {
-            x + 1d, x + 2d, x + 3d, x + 4d, x + 5d, x + 6d
+                x + 1d, x + 2d, x + 3d, x + 4d, x + 5d, x + 6d
         };
         for (Iterator<Entry> it = v.sparseIterator(); it.hasNext(); i++) {
             e = it.next();
             assertEquals(nonDefault[i], e.getValue(), 0);
         }
-        double [] onlyOne = {x, x + 1d, x};
+        double[] onlyOne = {x, x + 1d, x};
         v = create(onlyOne);
-        for(Iterator<Entry> it = v.sparseIterator(); it.hasNext(); ) {
+        for (Iterator<Entry> it = v.sparseIterator(); it.hasNext(); ) {
             e = it.next();
             assertEquals(onlyOne[1], e.getValue(), 0);
         }
@@ -216,10 +214,6 @@ public class RealVectorTest extends RealVectorAbstractTest {
         checkUnsupported(super::testEquals);
     }
 
-    interface Thunk {
-        void call();
-    }
-
     private void checkUnsupported(final Thunk t) {
         try {
             t.call();
@@ -229,6 +223,10 @@ public class RealVectorTest extends RealVectorAbstractTest {
         } catch (UnsupportedOperationException uoe) {
             // expected
         }
+    }
+
+    interface Thunk {
+        void call();
     }
 
 }

@@ -26,7 +26,7 @@ import org.hipparchus.util.FastMath;
 
 /**
  * This class is used in the junit tests for the ODE integrators.
-
+ *
  * <p>This specific problem is the following differential equation :
  * <pre>
  *    y' = -y
@@ -36,7 +36,6 @@ import org.hipparchus.util.FastMath;
  *   y (t) = y (t0) exp (t0-t)
  * </pre>
  * </p>
-
  */
 public class TestProblem1 extends TestProblemAbstract {
 
@@ -44,7 +43,7 @@ public class TestProblem1 extends TestProblemAbstract {
      * Simple constructor.
      */
     public TestProblem1() {
-        super(0.0, new double[] { 1.0, 0.1 }, 4.0, new double[] { 1.0, 1.0 });
+        super(0.0, new double[]{1.0, 0.1}, 4.0, new double[]{1.0, 1.0});
     }
 
     @Override
@@ -61,7 +60,7 @@ public class TestProblem1 extends TestProblemAbstract {
 
     @Override
     public double[] computeTheoreticalState(double t) {
-        final double c = FastMath.exp (getInitialTime() - t);
+        final double c = FastMath.exp(getInitialTime() - t);
         final double[] y = getInitialState().getPrimaryState();
         for (int i = 0; i < getDimension(); ++i) {
             y[i] *= c;

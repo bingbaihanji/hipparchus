@@ -21,8 +21,6 @@
  */
 package org.hipparchus.stat.descriptive.summary;
 
-import java.io.Serializable;
-
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.NullArgumentException;
 import org.hipparchus.stat.descriptive.AbstractStorelessUnivariateStatistic;
@@ -31,9 +29,11 @@ import org.hipparchus.stat.descriptive.WeightedEvaluation;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
 
+import java.io.Serializable;
+
 
 /**
-  * Returns the sum of the available values.
+ * Returns the sum of the available values.
  * <p>
  * If there are no values in the dataset, then 0 is returned.
  * If any of the values are
@@ -45,15 +45,21 @@ import org.hipparchus.util.MathUtils;
  * <code>clear()</code> method, it must be synchronized externally.
  */
 public class Sum extends AbstractStorelessUnivariateStatistic
-    implements AggregatableStatistic<Sum>, WeightedEvaluation, Serializable {
+        implements AggregatableStatistic<Sum>, WeightedEvaluation, Serializable {
 
-    /** Serializable version identifier */
+    /**
+     * Serializable version identifier
+     */
     private static final long serialVersionUID = 20150412L;
 
-    /** The number of values that have been added */
+    /**
+     * The number of values that have been added
+     */
     private long n;
 
-    /** The currently running sum */
+    /**
+     * The currently running sum
+     */
     private double value;
 
     /**
@@ -73,42 +79,52 @@ public class Sum extends AbstractStorelessUnivariateStatistic
      */
     public Sum(Sum original) throws NullArgumentException {
         MathUtils.checkNotNull(original);
-        this.n     = original.n;
+        this.n = original.n;
         this.value = original.value;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void increment(final double d) {
         value += d;
         n++;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getResult() {
         return value;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public long getN() {
         return n;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void clear() {
         value = 0;
         n = 0;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void aggregate(Sum other) {
         MathUtils.checkNotNull(other);
         if (other.n > 0) {
-            this.n     += other.n;
+            this.n += other.n;
             this.value += other.value;
         }
     }
@@ -118,15 +134,15 @@ public class Sum extends AbstractStorelessUnivariateStatistic
      * or 0 if the designated subarray is empty.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the sum of the values or 0 if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     @Override
     public double evaluate(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         double sum = Double.NaN;
         if (MathArrays.verifyValues(values, begin, length, true)) {
@@ -158,10 +174,10 @@ public class Sum extends AbstractStorelessUnivariateStatistic
      *    weighted sum = &Sigma;(values[i] * weights[i])
      * </pre>
      *
-     * @param values the input array
+     * @param values  the input array
      * @param weights the weights array
-     * @param begin index of the first array element to include
-     * @param length the number of elements to include
+     * @param begin   index of the first array element to include
+     * @param length  the number of elements to include
      * @return the sum of the values or 0 if length = 0
      * @throws MathIllegalArgumentException if the parameters are not valid
      */
@@ -178,7 +194,9 @@ public class Sum extends AbstractStorelessUnivariateStatistic
         return sum;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Sum copy() {
         return new Sum(this);

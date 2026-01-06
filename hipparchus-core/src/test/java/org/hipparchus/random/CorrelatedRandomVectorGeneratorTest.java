@@ -35,7 +35,7 @@ public class CorrelatedRandomVectorGeneratorTest {
     private CorrelatedRandomVectorGenerator generator;
 
     public CorrelatedRandomVectorGeneratorTest() {
-        mean = new double[] { 0.0, 1.0, -3.0, 2.3 };
+        mean = new double[]{0.0, 1.0, -3.0, 2.3};
 
         RealMatrix b = MatrixUtils.createRealMatrix(4, 3);
         int counter = 0;
@@ -59,9 +59,9 @@ public class CorrelatedRandomVectorGeneratorTest {
         rg.setSeed(17399225432l);
         GaussianRandomGenerator rawGenerator = new GaussianRandomGenerator(rg);
         generator = new CorrelatedRandomVectorGenerator(mean,
-                                                        covariance,
-                                                        1.0e-12 * covariance.getNorm1(),
-                                                        rawGenerator);
+                covariance,
+                1.0e-12 * covariance.getNorm1(),
+                rawGenerator);
     }
 
     @Test
@@ -71,19 +71,19 @@ public class CorrelatedRandomVectorGeneratorTest {
 
     @Test
     void testMath226() {
-        double[] mean = { 1, 1, 10, 1 };
+        double[] mean = {1, 1, 10, 1};
         double[][] cov = {
-                { 1, 3, 2, 6 },
-                { 3, 13, 16, 2 },
-                { 2, 16, 38, -1 },
-                { 6, 2, -1, 197 }
+                {1, 3, 2, 6},
+                {3, 13, 16, 2},
+                {2, 16, 38, -1},
+                {6, 2, -1, 197}
         };
         RealMatrix covRM = MatrixUtils.createRealMatrix(cov);
         JDKRandomGenerator jg = new JDKRandomGenerator();
         jg.setSeed(5322145245211l);
         NormalizedRandomGenerator rg = new GaussianRandomGenerator(jg);
         CorrelatedRandomVectorGenerator sg =
-            new CorrelatedRandomVectorGenerator(mean, covRM, 0.00001, rg);
+                new CorrelatedRandomVectorGenerator(mean, covRM, 0.00001, rg);
 
         double[] min = new double[mean.length];
         Arrays.fill(min, Double.POSITIVE_INFINITY);
@@ -132,8 +132,8 @@ public class CorrelatedRandomVectorGeneratorTest {
             assertEquals(mean[i], meanStat[i], 0.07);
             for (int j = 0; j <= i; ++j) {
                 assertEquals(covariance.getEntry(i, j),
-                                    estimatedCovariance.getEntry(i, j),
-                                    0.1 * (1.0 + FastMath.abs(mean[i])) * (1.0 + FastMath.abs(mean[j])));
+                        estimatedCovariance.getEntry(i, j),
+                        0.1 * (1.0 + FastMath.abs(mean[i])) * (1.0 + FastMath.abs(mean[j])));
             }
         }
 

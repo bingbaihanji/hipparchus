@@ -31,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
+ *
  */
 class ComplexUtilsTest {
 
@@ -48,30 +49,30 @@ class ComplexUtilsTest {
     @Test
     void testPolar2Complex() {
         UnitTestUtils.customAssertEquals(Complex.ONE,
-                                         ComplexUtils.polar2Complex(1, 0), 10e-12);
+                ComplexUtils.polar2Complex(1, 0), 10e-12);
         UnitTestUtils.customAssertEquals(Complex.ZERO,
-                                         ComplexUtils.polar2Complex(0, 1), 10e-12);
+                ComplexUtils.polar2Complex(0, 1), 10e-12);
         UnitTestUtils.customAssertEquals(Complex.ZERO,
-                                         ComplexUtils.polar2Complex(0, -1), 10e-12);
+                ComplexUtils.polar2Complex(0, -1), 10e-12);
         UnitTestUtils.customAssertEquals(Complex.I,
-                                         ComplexUtils.polar2Complex(1, pi/2), 10e-12);
+                ComplexUtils.polar2Complex(1, pi / 2), 10e-12);
         UnitTestUtils.customAssertEquals(Complex.I.negate(),
-                                         ComplexUtils.polar2Complex(1, -pi/2), 10e-12);
+                ComplexUtils.polar2Complex(1, -pi / 2), 10e-12);
         double r = 0;
         for (int i = 0; i < 5; i++) {
-          r += i;
-          double theta = 0;
-          for (int j =0; j < 20; j++) {
-              theta += pi / 6;
-              UnitTestUtils.customAssertEquals(altPolar(r, theta),
-                                               ComplexUtils.polar2Complex(r, theta), 10e-12);
-          }
-          theta = -2 * pi;
-          for (int j =0; j < 20; j++) {
-              theta -= pi / 6;
-              UnitTestUtils.customAssertEquals(altPolar(r, theta),
-                                               ComplexUtils.polar2Complex(r, theta), 10e-12);
-          }
+            r += i;
+            double theta = 0;
+            for (int j = 0; j < 20; j++) {
+                theta += pi / 6;
+                UnitTestUtils.customAssertEquals(altPolar(r, theta),
+                        ComplexUtils.polar2Complex(r, theta), 10e-12);
+            }
+            theta = -2 * pi;
+            for (int j = 0; j < 20; j++) {
+                theta -= pi / 6;
+                UnitTestUtils.customAssertEquals(altPolar(r, theta),
+                        ComplexUtils.polar2Complex(r, theta), 10e-12);
+            }
         }
     }
 
@@ -89,27 +90,27 @@ class ComplexUtilsTest {
         UnitTestUtils.customAssertSame(Complex.NaN, ComplexUtils.polar2Complex(nan, 1));
         UnitTestUtils.customAssertSame(Complex.NaN, ComplexUtils.polar2Complex(1, nan));
         UnitTestUtils.customAssertSame(Complex.NaN,
-                                       ComplexUtils.polar2Complex(nan, nan));
+                ComplexUtils.polar2Complex(nan, nan));
     }
 
     @Test
     void testPolar2ComplexInf() {
         UnitTestUtils.customAssertSame(Complex.NaN, ComplexUtils.polar2Complex(1, inf));
         UnitTestUtils.customAssertSame(Complex.NaN,
-                                       ComplexUtils.polar2Complex(1, negInf));
+                ComplexUtils.polar2Complex(1, negInf));
         UnitTestUtils.customAssertSame(Complex.NaN, ComplexUtils.polar2Complex(inf, inf));
         UnitTestUtils.customAssertSame(Complex.NaN,
-                                       ComplexUtils.polar2Complex(inf, negInf));
-        UnitTestUtils.customAssertSame(infInf, ComplexUtils.polar2Complex(inf, pi/4));
+                ComplexUtils.polar2Complex(inf, negInf));
+        UnitTestUtils.customAssertSame(infInf, ComplexUtils.polar2Complex(inf, pi / 4));
         UnitTestUtils.customAssertSame(infNaN, ComplexUtils.polar2Complex(inf, 0));
-        UnitTestUtils.customAssertSame(infNegInf, ComplexUtils.polar2Complex(inf, -pi/4));
-        UnitTestUtils.customAssertSame(negInfInf, ComplexUtils.polar2Complex(inf, 3*pi/4));
-        UnitTestUtils.customAssertSame(negInfNegInf, ComplexUtils.polar2Complex(inf, 5*pi/4));
+        UnitTestUtils.customAssertSame(infNegInf, ComplexUtils.polar2Complex(inf, -pi / 4));
+        UnitTestUtils.customAssertSame(negInfInf, ComplexUtils.polar2Complex(inf, 3 * pi / 4));
+        UnitTestUtils.customAssertSame(negInfNegInf, ComplexUtils.polar2Complex(inf, 5 * pi / 4));
     }
 
     @Test
     void testConvertToComplex() {
-        final double[] real = new double[] { negInf, -123.45, 0, 1, 234.56, pi, inf };
+        final double[] real = new double[]{negInf, -123.45, 0, 1, 234.56, pi, inf};
         final Complex[] complex = ComplexUtils.convertToComplex(real);
 
         for (int i = 0; i < real.length; i++) {

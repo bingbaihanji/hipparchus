@@ -21,19 +21,16 @@
  */
 package org.hipparchus.analysis.differentiation;
 
-import java.io.Serializable;
-
 import org.hipparchus.Field;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathRuntimeException;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.FieldSinCos;
-import org.hipparchus.util.FieldSinhCosh;
-import org.hipparchus.util.MathArrays;
-import org.hipparchus.util.MathUtils;
+import org.hipparchus.util.*;
 
-/** Class representing both the value and the differentials of a function.
+import java.io.Serializable;
+
+/**
+ * Class representing both the value and the differentials of a function.
  * <p>This class is the workhorse of the differentiation package.</p>
  * <p>This class is an implementation of the extension to Rall's
  * numbers described in Dan Kalman's paper <a
@@ -62,45 +59,108 @@ import org.hipparchus.util.MathUtils;
  * typically the case for {@link FiniteDifferencesDifferentiator finite differences
  * differentiator}.</p>
  * <p>Instances of this class are guaranteed to be immutable.</p>
+ *
  * @see DSCompiler
  * @see FieldDerivativeStructure
  */
 public class DerivativeStructure implements Derivative<DerivativeStructure>, Serializable {
 
-    /** Serializable UID. */
+    /**
+     * Serializable UID.
+     */
     private static final long serialVersionUID = 20161220L;
 
-    /** Factory that built the instance. */
+    /**
+     * Factory that built the instance.
+     */
     private final DSFactory factory;
 
-    /** Combined array holding all values. */
+    /**
+     * Combined array holding all values.
+     */
     private final double[] data;
 
-    /** Build an instance with all values and derivatives set to 0.
+    /**
+     * Build an instance with all values and derivatives set to 0.
+     *
      * @param factory factory that built the instance
-     * @param data combined array holding all values
+     * @param data    combined array holding all values
      */
     DerivativeStructure(final DSFactory factory, final double[] data) {
         this.factory = factory;
-        this.data    = data.clone();
+        this.data = data.clone();
     }
 
-    /** Build an instance with all values and derivatives set to 0.
+    /**
+     * Build an instance with all values and derivatives set to 0.
+     *
      * @param factory factory that built the instance
      * @since 1.4
      */
     DerivativeStructure(final DSFactory factory) {
         this.factory = factory;
-        this.data    = new double[factory.getCompiler().getSize()];
+        this.data = new double[factory.getCompiler().getSize()];
     }
 
-    /** {@inheritDoc} */
+    /**
+     * Returns the hypotenuse of a triangle with sides {@code x} and {@code y}
+     * - sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
+     * avoiding intermediate overflow or underflow.
+     *
+     * <ul>
+     * <li> If either argument is infinite, then the result is positive infinity.</li>
+     * <li> else, if either argument is NaN then the result is NaN.</li>
+     * </ul>
+     *
+     * @param x a value
+     * @param y a value
+     * @return sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
+     */
+    public static DerivativeStructure hypot(final DerivativeStructure x, final DerivativeStructure y)
+            throws MathIllegalArgumentException {
+        return x.hypot(y);
+    }
+
+    /**
+     * Compute a<sup>x</sup> where a is a double and x a {@link DerivativeStructure}
+     *
+     * @param a number to exponentiate
+     * @param x power to apply
+     * @return a<sup>x</sup>
+     */
+    public static DerivativeStructure pow(final double a, final DerivativeStructure x) {
+        final DerivativeStructure result = x.factory.build();
+        x.factory.getCompiler().pow(a, x.data, 0, result.data, 0);
+        return result;
+    }
+
+    /**
+     * Two arguments arc tangent operation.
+     *
+     * @param y first argument of the arc tangent
+     * @param x second argument of the arc tangent
+     * @return atan2(y, x)
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
+     */
+    public static DerivativeStructure atan2(final DerivativeStructure y, final DerivativeStructure x)
+            throws MathIllegalArgumentException {
+        return y.atan2(x);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DerivativeStructure newInstance(final double value) {
         return factory.constant(value);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DerivativeStructure withValue(final double value) {
         final DerivativeStructure ds = factory.build();
@@ -109,32 +169,40 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return ds;
     }
 
-    /** Get the factory that built the instance.
+    /**
+     * Get the factory that built the instance.
+     *
      * @return factory that built the instance
      */
     public DSFactory getFactory() {
         return factory;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getFreeParameters() {
         return getFactory().getCompiler().getFreeParameters();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getOrder() {
         return getFactory().getCompiler().getOrder();
     }
 
-    /** Set a derivative component.
+    /**
+     * Set a derivative component.
      * <p>
      * This method is package-private (no modifier specified), as it is intended
      * to be used only by Hipparchus classes since it relied on the ordering of
      * derivatives within the class. This allows avoiding checks on the index,
      * for performance reasons.
      * </p>
+     *
      * @param index index of the derivative
      * @param value of the derivative to set
      * @since 1.4
@@ -143,13 +211,15 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         data[index] = value;
     }
 
-    /** Get a derivative component.
+    /**
+     * Get a derivative component.
      * <p>
      * This method is package-private (no modifier specified), as it is intended
      * to be used only by Hipparchus classes since it relied on the ordering of
      * derivatives within the class. This allows avoiding checks on the index,
      * for performance reasons.
      * </p>
+     *
      * @param index index of the derivative
      * @return value of the derivative
      * @since 2.2
@@ -158,7 +228,9 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return data[index];
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DerivativeStructure getAddendum() {
         final double[] addendum = data.clone();
@@ -166,7 +238,9 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return new DerivativeStructure(factory, addendum);
     }
 
-    /** Get the value part of the derivative structure.
+    /**
+     * Get the value part of the derivative structure.
+     *
      * @return value part of the derivative structure
      * @see #getPartialDerivative(int...)
      */
@@ -175,14 +249,18 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return data[0];
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public double getPartialDerivative(final int ... orders)
-        throws MathIllegalArgumentException {
+    public double getPartialDerivative(final int... orders)
+            throws MathIllegalArgumentException {
         return data[getFactory().getCompiler().getPartialDerivativeIndex(orders)];
     }
 
-    /** Get all partial derivatives.
+    /**
+     * Get all partial derivatives.
+     *
      * @return a fresh copy of partial derivatives, in an array sorted according to
      * {@link DSCompiler#getPartialDerivativeIndex(int...)}
      */
@@ -190,33 +268,38 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return data.clone();
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure add(final DerivativeStructure a)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(a.factory);
         final DerivativeStructure ds = factory.build();
         factory.getCompiler().add(data, 0, a.data, 0, ds.data, 0);
         return ds;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure subtract(final DerivativeStructure a)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(a.factory);
         final DerivativeStructure ds = factory.build();
         factory.getCompiler().subtract(data, 0, a.data, 0, ds.data, 0);
         return ds;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure multiply(final double a) {
@@ -227,26 +310,31 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return ds;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure multiply(final DerivativeStructure a)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(a.factory);
         final DerivativeStructure result = factory.build();
         factory.getCompiler().multiply(data, 0, a.data, 0, result.data, 0);
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DerivativeStructure square() {
         return multiply(this);
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure divide(final double a) {
@@ -258,33 +346,39 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return ds;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure divide(final DerivativeStructure a)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(a.factory);
         final DerivativeStructure result = factory.build();
         factory.getCompiler().divide(data, 0, a.data, 0, result.data, 0);
         return result;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure remainder(final DerivativeStructure a)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(a.factory);
         final DerivativeStructure result = factory.build();
         factory.getCompiler().remainder(data, 0, a.data, 0, result.data, 0);
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DerivativeStructure negate() {
         final DerivativeStructure ds = factory.build();
@@ -294,7 +388,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return ds;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure abs() {
@@ -306,7 +401,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         }
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure copySign(final DerivativeStructure sign) {
@@ -318,7 +414,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure copySign(final double sign) {
@@ -330,7 +427,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure scalb(final int n) {
@@ -341,13 +439,15 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return ds;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure hypot(final DerivativeStructure y)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(y.factory);
 
@@ -387,37 +487,18 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
     }
 
     /**
-     * Returns the hypotenuse of a triangle with sides {@code x} and {@code y}
-     * - sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
-     * avoiding intermediate overflow or underflow.
+     * Compute composition of the instance by a univariate function.
      *
-     * <ul>
-     * <li> If either argument is infinite, then the result is positive infinity.</li>
-     * <li> else, if either argument is NaN then the result is NaN.</li>
-     * </ul>
-     *
-     * @param x a value
-     * @param y a value
-     * @return sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
-     */
-    public static DerivativeStructure hypot(final DerivativeStructure x, final DerivativeStructure y)
-        throws MathIllegalArgumentException {
-        return x.hypot(y);
-    }
-
-    /** Compute composition of the instance by a univariate function.
      * @param f array of value and derivatives of the function at
-     * the current point (i.e. [f({@link #getValue()}),
-     * f'({@link #getValue()}), f''({@link #getValue()})...]).
+     *          the current point (i.e. [f({@link #getValue()}),
+     *          f'({@link #getValue()}), f''({@link #getValue()})...]).
      * @return f(this)
-     * @exception MathIllegalArgumentException if the number of derivatives
-     * in the array is not equal to {@link #getOrder() order} + 1
+     * @throws MathIllegalArgumentException if the number of derivatives
+     *                                      in the array is not equal to {@link #getOrder() order} + 1
      */
     @Override
-    public DerivativeStructure compose(final double ... f)
-        throws MathIllegalArgumentException {
+    public DerivativeStructure compose(final double... f)
+            throws MathIllegalArgumentException {
 
         MathUtils.checkDimension(f.length, getOrder() + 1);
         final DerivativeStructure result = factory.build();
@@ -425,7 +506,9 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DerivativeStructure reciprocal() {
         final DerivativeStructure result = factory.build();
@@ -433,7 +516,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure sqrt() {
@@ -442,7 +526,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure rootN(final int n) {
@@ -451,24 +536,16 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Field<DerivativeStructure> getField() {
         return factory.getDerivativeField();
     }
 
-    /** Compute a<sup>x</sup> where a is a double and x a {@link DerivativeStructure}
-     * @param a number to exponentiate
-     * @param x power to apply
-     * @return a<sup>x</sup>
-     */
-    public static DerivativeStructure pow(final double a, final DerivativeStructure x) {
-        final DerivativeStructure result = x.factory.build();
-        x.factory.getCompiler().pow(a, x.data, 0, result.data, 0);
-        return result;
-    }
-
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure pow(final double p) {
@@ -477,7 +554,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure pow(final int n) {
@@ -486,20 +564,23 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure pow(final DerivativeStructure e)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(e.factory);
         final DerivativeStructure result = factory.build();
         factory.getCompiler().pow(data, 0, e.data, 0, result.data, 0);
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure exp() {
@@ -508,7 +589,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure expm1() {
@@ -517,7 +599,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure log() {
@@ -526,7 +609,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure log1p() {
@@ -535,7 +619,9 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** Base 10 logarithm.
+    /**
+     * Base 10 logarithm.
+     *
      * @return base 10 logarithm of the instance
      */
     @Override
@@ -545,7 +631,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure cos() {
@@ -554,7 +641,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure sin() {
@@ -563,7 +651,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldSinCos<DerivativeStructure> sinCos() {
@@ -573,7 +662,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return new FieldSinCos<>(sin, cos);
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure tan() {
@@ -582,7 +672,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure acos() {
@@ -591,7 +682,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure asin() {
@@ -600,7 +692,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure atan() {
@@ -609,30 +702,20 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure atan2(final DerivativeStructure x)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(x.factory);
         final DerivativeStructure result = factory.build();
         factory.getCompiler().atan2(data, 0, x.data, 0, result.data, 0);
         return result;
     }
 
-    /** Two arguments arc tangent operation.
-     * @param y first argument of the arc tangent
-     * @param x second argument of the arc tangent
-     * @return atan2(y, x)
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
-     */
-    public static DerivativeStructure atan2(final DerivativeStructure y, final DerivativeStructure x)
-        throws MathIllegalArgumentException {
-        return y.atan2(x);
-    }
-
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure cosh() {
@@ -641,7 +724,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure sinh() {
@@ -650,7 +734,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldSinhCosh<DerivativeStructure> sinhCosh() {
@@ -660,7 +745,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return new FieldSinhCosh<>(sinh, cosh);
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure tanh() {
@@ -669,7 +755,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure acosh() {
@@ -678,7 +765,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure asinh() {
@@ -687,7 +775,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure atanh() {
@@ -696,7 +785,9 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DerivativeStructure toDegrees() {
         final DerivativeStructure ds = factory.build();
@@ -706,7 +797,9 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return ds;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DerivativeStructure toRadians() {
         final DerivativeStructure ds = factory.build();
@@ -716,7 +809,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return ds;
     }
 
-    /** Integrate w.r.t. one independent variable.
+    /**
+     * Integrate w.r.t. one independent variable.
      * <p>
      * Rigorously, if the derivatives of a function are known up to
      * order N, the ones of its M-th integral w.r.t. a given variable
@@ -724,7 +818,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
      * However, this method still casts the output as a DerivativeStructure
      * of order N. The integration constants are systematically set to zero.
      * </p>
-     * @param varIndex Index of independent variable w.r.t. which integration is done.
+     *
+     * @param varIndex         Index of independent variable w.r.t. which integration is done.
      * @param integrationOrder Number of times the integration operator must be applied. If non-positive, call the
      *                         differentiation operator.
      * @return DerivativeStructure on which integration operator has been applied a certain number of times.
@@ -766,7 +861,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return factory.build(newData);
     }
 
-    /** Differentiate w.r.t. one independent variable.
+    /**
+     * Differentiate w.r.t. one independent variable.
      * <p>
      * Rigorously, if the derivatives of a function are known up to
      * order N, the ones of its M-th derivative w.r.t. a given variable
@@ -774,7 +870,8 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
      * However, this method still casts the output as a DerivativeStructure
      * of order N with zeroes for the higher order terms.
      * </p>
-     * @param varIndex Index of independent variable w.r.t. which differentiation is done.
+     *
+     * @param varIndex             Index of independent variable w.r.t. which differentiation is done.
      * @param differentiationOrder Number of times the differentiation operator must be applied. If non-positive, call
      *                             the integration operator instead.
      * @return DerivativeStructure on which differentiation operator has been applied a certain number of times
@@ -812,16 +909,19 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         return factory.build(newData);
     }
 
-    /** Evaluate Taylor expansion a derivative structure.
+    /**
+     * Evaluate Taylor expansion a derivative structure.
+     *
      * @param delta parameters offsets (&Delta;x, &Delta;y, ...)
      * @return value of the Taylor expansion at x + &Delta;x, y + &Delta;y, ...
      * @throws MathRuntimeException if factorials becomes too large
      */
-    public double taylor(final double ... delta) throws MathRuntimeException {
+    public double taylor(final double... delta) throws MathRuntimeException {
         return factory.getCompiler().taylor(data, 0, delta);
     }
 
-    /** Rebase instance with respect to low level parameter functions.
+    /**
+     * Rebase instance with respect to low level parameter functions.
      * <p>
      * The instance is considered to be a function of {@link #getFreeParameters()
      * n free parameters} up to order {@link #getOrder() o} \(f(p_0, p_1, \ldots p_{n-1})\).
@@ -850,8 +950,9 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
      * The number of parameters must match {@link #getFreeParameters()} and the
      * derivation orders of the instance and parameters must also match.
      * </p>
+     *
      * @param p base parameters with respect to which partial derivatives
-     * were computed in the instance
+     *          were computed in the instance
      * @return derivative structure with partial derivatives computed
      * with respect to the lower level parameters used in the \(p_i\)
      * @since 2.2
@@ -879,13 +980,15 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure linearCombination(final DerivativeStructure[] a, final DerivativeStructure[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final double[] aDouble = new double[a.length];
@@ -911,13 +1014,15 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure linearCombination(final double[] a, final DerivativeStructure[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final double[] bDouble = new double[b.length];
@@ -939,18 +1044,20 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure linearCombination(final DerivativeStructure a1, final DerivativeStructure b1,
                                                  final DerivativeStructure a2, final DerivativeStructure b2)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final double accurateValue = MathArrays.linearCombination(a1.getValue(), b1.getValue(),
-                                                                  a2.getValue(), b2.getValue());
+                a2.getValue(), b2.getValue());
 
         // compute a simple value, with all partial derivatives
         final DerivativeStructure simpleValue = a1.multiply(b1).add(a2.multiply(b2));
@@ -962,41 +1069,45 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure linearCombination(final double a1, final DerivativeStructure b1,
                                                  final double a2, final DerivativeStructure b2)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(b1.factory);
         factory.checkCompatibility(b2.factory);
 
         final DerivativeStructure ds = factory.build();
         factory.getCompiler().linearCombination(a1, b1.data, 0,
-                                                a2, b2.data, 0,
-                                                ds.data, 0);
+                a2, b2.data, 0,
+                ds.data, 0);
 
         return ds;
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure linearCombination(final DerivativeStructure a1, final DerivativeStructure b1,
                                                  final DerivativeStructure a2, final DerivativeStructure b2,
                                                  final DerivativeStructure a3, final DerivativeStructure b3)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final double accurateValue = MathArrays.linearCombination(a1.getValue(), b1.getValue(),
-                                                                  a2.getValue(), b2.getValue(),
-                                                                  a3.getValue(), b3.getValue());
+                a2.getValue(), b2.getValue(),
+                a3.getValue(), b3.getValue());
 
         // compute a simple value, with all partial derivatives
         final DerivativeStructure simpleValue = a1.multiply(b1).add(a2.multiply(b2)).add(a3.multiply(b3));
@@ -1008,15 +1119,17 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure linearCombination(final double a1, final DerivativeStructure b1,
                                                  final double a2, final DerivativeStructure b2,
                                                  final double a3, final DerivativeStructure b3)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(b1.factory);
         factory.checkCompatibility(b2.factory);
@@ -1024,30 +1137,32 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
 
         final DerivativeStructure ds = factory.build();
         factory.getCompiler().linearCombination(a1, b1.data, 0,
-                                                a2, b2.data, 0,
-                                                a3, b3.data, 0,
-                                                ds.data, 0);
+                a2, b2.data, 0,
+                a3, b3.data, 0,
+                ds.data, 0);
 
         return ds;
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure linearCombination(final DerivativeStructure a1, final DerivativeStructure b1,
                                                  final DerivativeStructure a2, final DerivativeStructure b2,
                                                  final DerivativeStructure a3, final DerivativeStructure b3,
                                                  final DerivativeStructure a4, final DerivativeStructure b4)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final double accurateValue = MathArrays.linearCombination(a1.getValue(), b1.getValue(),
-                                                                  a2.getValue(), b2.getValue(),
-                                                                  a3.getValue(), b3.getValue(),
-                                                                  a4.getValue(), b4.getValue());
+                a2.getValue(), b2.getValue(),
+                a3.getValue(), b3.getValue(),
+                a4.getValue(), b4.getValue());
 
         // compute a simple value, with all partial derivatives
         final DerivativeStructure simpleValue = a1.multiply(b1).add(a2.multiply(b2)).add(a3.multiply(b3)).add(a4.multiply(b4));
@@ -1059,16 +1174,18 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public DerivativeStructure linearCombination(final double a1, final DerivativeStructure b1,
                                                  final double a2, final DerivativeStructure b2,
                                                  final double a3, final DerivativeStructure b3,
                                                  final double a4, final DerivativeStructure b4)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(b1.factory);
         factory.checkCompatibility(b2.factory);
@@ -1077,38 +1194,43 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
 
         final DerivativeStructure ds = factory.build();
         factory.getCompiler().linearCombination(a1, b1.data, 0,
-                                                a2, b2.data, 0,
-                                                a3, b3.data, 0,
-                                                a4, b4.data, 0,
-                                                ds.data, 0);
+                a2, b2.data, 0,
+                a3, b3.data, 0,
+                a4, b4.data, 0,
+                ds.data, 0);
 
         return ds;
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double norm() {
         double sum = 0;
-        for (final double derivative: data) {
+        for (final double derivative : data) {
             sum += FastMath.abs(derivative);
         }
         return sum;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public DerivativeStructure getPi() {
         return factory.getDerivativeField().getPi();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isSmall(final DerivativeStructure base, final double relativeThreshold) {
         if (data.length != base.data.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   data.length, base.data.length);
+                    data.length, base.data.length);
         }
         boolean ok = true;
         for (int i = 0; i < data.length && ok; ++i) {
@@ -1123,6 +1245,7 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
      * Derivative structures are considered equal if they have the same number
      * of free parameters, the same derivation order, and the same derivatives.
      * </p>
+     *
      * @param other Object to test for equality to this
      * @return true if two derivative structures are equal
      */
@@ -1134,10 +1257,10 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
         }
 
         if (other instanceof DerivativeStructure) {
-            final DerivativeStructure rhs = (DerivativeStructure)other;
+            final DerivativeStructure rhs = (DerivativeStructure) other;
             return (getFreeParameters() == rhs.getFreeParameters()) &&
-                   (getOrder() == rhs.getOrder()) &&
-                   MathArrays.equals(data, rhs.data);
+                    (getOrder() == rhs.getOrder()) &&
+                    MathArrays.equals(data, rhs.data);
         }
 
         return false;
@@ -1146,6 +1269,7 @@ public class DerivativeStructure implements Derivative<DerivativeStructure>, Ser
 
     /**
      * Get a hashCode for the derivative structure.
+     *
      * @return a hash code value for this object
      */
     @Override

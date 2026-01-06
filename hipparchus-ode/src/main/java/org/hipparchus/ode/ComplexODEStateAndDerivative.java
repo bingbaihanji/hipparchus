@@ -19,8 +19,9 @@ package org.hipparchus.ode;
 
 import org.hipparchus.complex.Complex;
 
-/** Container for time, main and secondary state vectors as well as their derivatives.
-
+/**
+ * Container for time, main and secondary state vectors as well as their derivatives.
+ *
  * @see ComplexOrdinaryDifferentialEquation
  * @see ComplexSecondaryODE
  * @see ODEIntegrator
@@ -28,43 +29,55 @@ import org.hipparchus.complex.Complex;
 
 public class ComplexODEStateAndDerivative extends ComplexODEState {
 
-    /** Serializable UID. */
+    /**
+     * Serializable UID.
+     */
     private static final long serialVersionUID = 20180902L;
 
-    /** Derivative of the primary state at time. */
+    /**
+     * Derivative of the primary state at time.
+     */
     private final Complex[] primaryDerivative;
 
-    /** Derivative of the secondary state at time. */
+    /**
+     * Derivative of the secondary state at time.
+     */
     private final Complex[][] secondaryDerivative;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * <p>Calling this constructor is equivalent to call {@link
      * #ComplexODEStateAndDerivative(double, Complex[], Complex[],
      * Complex[][], Complex[][]) ComplexODEStateAndDerivative(time, state,
      * derivative, null, null)}.</p>
-     * @param time time
-     * @param primaryState primary state at time
+     *
+     * @param time              time
+     * @param primaryState      primary state at time
      * @param primaryDerivative derivative of the primary state at time
      */
     public ComplexODEStateAndDerivative(double time, Complex[] primaryState, Complex[] primaryDerivative) {
         this(time, primaryState, primaryDerivative, null, null);
     }
 
-    /** Simple constructor.
-     * @param time time
-     * @param primaryState primary state at time
-     * @param primaryDerivative derivative of the primary state at time
-     * @param secondaryState state at time (may be null)
+    /**
+     * Simple constructor.
+     *
+     * @param time                time
+     * @param primaryState        primary state at time
+     * @param primaryDerivative   derivative of the primary state at time
+     * @param secondaryState      state at time (may be null)
      * @param secondaryDerivative derivative of the state at time (may be null)
      */
     public ComplexODEStateAndDerivative(double time, Complex[] primaryState, Complex[] primaryDerivative,
                                         Complex[][] secondaryState, Complex[][] secondaryDerivative) {
         super(time, primaryState, secondaryState);
-        this.primaryDerivative   = primaryDerivative.clone();
+        this.primaryDerivative = primaryDerivative.clone();
         this.secondaryDerivative = copy(secondaryDerivative);
     }
 
-    /** Get derivative of the primary state at time.
+    /**
+     * Get derivative of the primary state at time.
+     *
      * @return derivative of the primary state at time
      * @see #getSecondaryDerivative(int)
      * @see #getCompleteDerivative()
@@ -73,10 +86,12 @@ public class ComplexODEStateAndDerivative extends ComplexODEState {
         return primaryDerivative.clone();
     }
 
-    /** Get derivative of the secondary state at time.
+    /**
+     * Get derivative of the secondary state at time.
+     *
      * @param index index of the secondary set as returned
-     * by {@link ExpandableODE#addSecondaryEquations(SecondaryODE)}
-     * (beware index 0 corresponds to primary state, secondary states start at 1)
+     *              by {@link ExpandableODE#addSecondaryEquations(SecondaryODE)}
+     *              (beware index 0 corresponds to primary state, secondary states start at 1)
      * @return derivative of the secondary state at time
      * @see #getPrimaryDerivative()
      * @see #getCompleteDerivative()
@@ -85,7 +100,9 @@ public class ComplexODEStateAndDerivative extends ComplexODEState {
         return index == 0 ? primaryDerivative.clone() : secondaryDerivative[index - 1].clone();
     }
 
-    /** Get complete derivative at time.
+    /**
+     * Get complete derivative at time.
+     *
      * @return complete derivative at time, starting with
      * {@link #getPrimaryDerivative() primary derivative}, followed
      * by all {@link #getSecondaryDerivative(int) secondary derivatives} in

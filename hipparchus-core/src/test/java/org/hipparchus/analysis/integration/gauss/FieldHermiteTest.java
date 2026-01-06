@@ -74,7 +74,7 @@ class FieldHermiteTest {
         // is transformed to
         //   f(y) * exp(-y^2)
         final CalculusFieldUnivariateFunction<Binary64> f =
-                        y ->  oneOverSqrtPi.multiply(sqrtTwo.multiply(sigma).multiply(y).add(mu));
+                y -> oneOverSqrtPi.multiply(sqrtTwo.multiply(sigma).multiply(y).add(mu));
 
         final FieldGaussIntegrator<Binary64> integrator = factory.hermite(numPoints);
         final double result = integrator.integrate(f).getReal();
@@ -97,7 +97,7 @@ class FieldHermiteTest {
         // is transformed to
         //   f(y) * exp(-y^2)
         final CalculusFieldUnivariateFunction<Binary64> f =
-                        y -> twoOverSqrtPi.multiply(sigma2).multiply(y).multiply(y);
+                y -> twoOverSqrtPi.multiply(sigma2).multiply(y).multiply(y);
 
         final FieldGaussIntegrator<Binary64> integrator = factory.hermite(numPoints);
         final double result = integrator.integrate(f).getReal();

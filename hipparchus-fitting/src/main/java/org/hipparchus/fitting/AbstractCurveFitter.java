@@ -21,14 +21,14 @@
  */
 package org.hipparchus.fitting;
 
-import java.util.Collection;
-
 import org.hipparchus.analysis.MultivariateMatrixFunction;
 import org.hipparchus.analysis.MultivariateVectorFunction;
 import org.hipparchus.analysis.ParametricUnivariateFunction;
 import org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresOptimizer;
 import org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresProblem;
 import org.hipparchus.optim.nonlinear.vector.leastsquares.LevenbergMarquardtOptimizer;
+
+import java.util.Collection;
 
 /**
  * Base class that contains common code for fitting parametric univariate
@@ -55,11 +55,13 @@ import org.hipparchus.optim.nonlinear.vector.leastsquares.LevenbergMarquardtOpti
  */
 public abstract class AbstractCurveFitter {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     protected AbstractCurveFitter() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
@@ -85,6 +87,7 @@ public abstract class AbstractCurveFitter {
      * The default implementation uses a {@link LevenbergMarquardtOptimizer
      * Levenberg-Marquardt} optimizer.
      * </p>
+     *
      * @return the optimizer to use for fitting the curve to the
      * given {@code points}.
      */
@@ -105,13 +108,19 @@ public abstract class AbstractCurveFitter {
      * Vector function for computing function theoretical values.
      */
     protected static class TheoreticalValuesFunction {
-        /** Function to fit. */
+        /**
+         * Function to fit.
+         */
         private final ParametricUnivariateFunction f;
-        /** Observations. */
+        /**
+         * Observations.
+         */
         private final double[] points;
 
-        /** Simple constructor.
-         * @param f function to fit.
+        /**
+         * Simple constructor.
+         *
+         * @param f            function to fit.
          * @param observations Observations.
          */
         public TheoreticalValuesFunction(final ParametricUnivariateFunction f,
@@ -126,7 +135,9 @@ public abstract class AbstractCurveFitter {
             }
         }
 
-        /** Get model function value.
+        /**
+         * Get model function value.
+         *
          * @return the model function value
          */
         public MultivariateVectorFunction getModelFunction() {
@@ -145,7 +156,9 @@ public abstract class AbstractCurveFitter {
             };
         }
 
-        /** Get model function Jacobian.
+        /**
+         * Get model function Jacobian.
+         *
          * @return the model function Jacobian
          */
         public MultivariateMatrixFunction getModelFunctionJacobian() {

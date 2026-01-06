@@ -38,8 +38,8 @@ class FieldFunctionsTest {
 
         for (double x = 0; x < 1; x += 0.01) {
             assertEquals(f2.value(new Binary64(x)).getReal(),
-                                f1Converted.value(new Binary64(x)).getReal(),
-                                1.0e-15);
+                    f1Converted.value(new Binary64(x)).getReal(),
+                    1.0e-15);
         }
     }
 
@@ -56,8 +56,8 @@ class FieldFunctionsTest {
         for (double x0 = 0; x0 < 1; x0 += 0.01) {
             for (double x1 = 0; x1 < 1; x1 += 0.01) {
                 assertEquals(f2.value(new Binary64(x0), new Binary64(x1)).getReal(),
-                                    f1Converted.value(new Binary64(x0), new Binary64(x1)).getReal(),
-                                    1.0e-15);
+                        f1Converted.value(new Binary64(x0), new Binary64(x1)).getReal(),
+                        1.0e-15);
             }
         }
     }
@@ -74,15 +74,15 @@ class FieldFunctionsTest {
             }
         };
         CalculusFieldUnivariateVectorFunction<Binary64> f1Converted = f1.toCalculusFieldUnivariateVectorFunction(Binary64Field.getInstance());
-        CalculusFieldUnivariateVectorFunction<Binary64> f2 = x -> new Binary64[] {
-            x.add(1), x.twice(), x.square()
+        CalculusFieldUnivariateVectorFunction<Binary64> f2 = x -> new Binary64[]{
+                x.add(1), x.twice(), x.square()
         };
 
         for (double x = 0; x < 1; x += 0.01) {
             for (int i = 0; i < 3; ++i) {
                 assertEquals(f2.value(new Binary64(x))[i].getReal(),
-                                    f1Converted.value(new Binary64(x))[i].getReal(),
-                                    1.0e-15);
+                        f1Converted.value(new Binary64(x))[i].getReal(),
+                        1.0e-15);
             }
         }
     }
@@ -99,16 +99,16 @@ class FieldFunctionsTest {
             }
         };
         CalculusFieldMultivariateVectorFunction<Binary64> f1Converted = f1.toCalculusFieldMultivariateVectorFunction(Binary64Field.getInstance());
-        CalculusFieldMultivariateVectorFunction<Binary64> f2 = x -> new Binary64[] {
-            x[0].add(1), x[1].twice(), x[0].multiply(x[1])
+        CalculusFieldMultivariateVectorFunction<Binary64> f2 = x -> new Binary64[]{
+                x[0].add(1), x[1].twice(), x[0].multiply(x[1])
         };
 
         for (double x0 = 0; x0 < 1; x0 += 0.01) {
             for (double x1 = 0; x1 < 1; x1 += 0.01) {
                 for (int i = 0; i < 3; ++i) {
                     assertEquals(f2.value(new Binary64(x0), new Binary64(x1))[i].getReal(),
-                                        f1Converted.value(new Binary64(x0), new Binary64(x1))[i].getReal(),
-                                        1.0e-15);
+                            f1Converted.value(new Binary64(x0), new Binary64(x1))[i].getReal(),
+                            1.0e-15);
                 }
             }
         }
@@ -127,17 +127,17 @@ class FieldFunctionsTest {
             }
         };
         CalculusFieldUnivariateMatrixFunction<Binary64> f1Converted = f1.toCalculusFieldUnivariateMatrixFunction(Binary64Field.getInstance());
-        CalculusFieldUnivariateMatrixFunction<Binary64> f2 = x -> new Binary64[][] {
-            { x.add(1), x.twice() },
-            { x.square(), x.sin() }
+        CalculusFieldUnivariateMatrixFunction<Binary64> f2 = x -> new Binary64[][]{
+                {x.add(1), x.twice()},
+                {x.square(), x.sin()}
         };
 
         for (double x = 0; x < 1; x += 0.01) {
             for (int i = 0; i < 2; ++i) {
                 for (int j = 0; j < 2; ++j) {
                     assertEquals(f2.value(new Binary64(x))[i][j].getReal(),
-                                        f1Converted.value(new Binary64(x))[i][j].getReal(),
-                                        1.0e-15);
+                            f1Converted.value(new Binary64(x))[i][j].getReal(),
+                            1.0e-15);
                 }
             }
         }
@@ -156,9 +156,9 @@ class FieldFunctionsTest {
             }
         };
         CalculusFieldMultivariateMatrixFunction<Binary64> f1Converted = f1.toCalculusFieldMultivariateMatrixFunction(Binary64Field.getInstance());
-        CalculusFieldMultivariateMatrixFunction<Binary64> f2 = x -> new Binary64[][] {
-            { x[0].add(1), x[1].twice() },
-            { x[0].multiply(x[1]), x[1].sin() }
+        CalculusFieldMultivariateMatrixFunction<Binary64> f2 = x -> new Binary64[][]{
+                {x[0].add(1), x[1].twice()},
+                {x[0].multiply(x[1]), x[1].sin()}
         };
 
         for (double x0 = 0; x0 < 1; x0 += 0.01) {
@@ -166,8 +166,8 @@ class FieldFunctionsTest {
                 for (int i = 0; i < 2; ++i) {
                     for (int j = 0; j < 2; ++j) {
                         assertEquals(f2.value(new Binary64(x0), new Binary64(x1))[i][j].getReal(),
-                                            f1Converted.value(new Binary64(x0), new Binary64(x1))[i][j].getReal(),
-                                            1.0e-15);
+                                f1Converted.value(new Binary64(x0), new Binary64(x1))[i][j].getReal(),
+                                1.0e-15);
                     }
                 }
             }

@@ -47,13 +47,13 @@ class CarlsonEllipticIntegralFieldTest {
     void testCarlson1995rF() {
 
         Binary64 rf1 = CarlsonEllipticIntegral.rF(build(1), build(2), build(0));
-        assertEquals( 1.3110287771461, rf1.getReal(), 1.0e-13);
+        assertEquals(1.3110287771461, rf1.getReal(), 1.0e-13);
 
         Binary64 rf2 = CarlsonEllipticIntegral.rF(build(0.5), build(1), build(0));
-        assertEquals( 1.8540746773014, rf2.getReal(), 1.0e-13);
+        assertEquals(1.8540746773014, rf2.getReal(), 1.0e-13);
 
         Binary64 rf4 = CarlsonEllipticIntegral.rF(build(2), build(3), build(4));
-        assertEquals( 0.58408284167715, rf4.getReal(), 1.0e-13);
+        assertEquals(0.58408284167715, rf4.getReal(), 1.0e-13);
 
     }
 
@@ -61,13 +61,13 @@ class CarlsonEllipticIntegralFieldTest {
     void testCarlson1995ConsistencyRf() {
         RandomGenerator random = new Well19937c(0x57f2689b3f4028b4l);
         for (int i = 0; i < 10000; ++i) {
-            Binary64 x      = build(random.nextDouble() * 3);
-            Binary64 y      = build(random.nextDouble() * 3);
+            Binary64 x = build(random.nextDouble() * 3);
+            Binary64 y = build(random.nextDouble() * 3);
             Binary64 lambda = build(random.nextDouble() * 3);
-            Binary64 mu     = x.multiply(y).divide(lambda);
-            Binary64 rfL    = CarlsonEllipticIntegral.rF(x.add(lambda), y.add(lambda), lambda);
-            Binary64 rfM    = CarlsonEllipticIntegral.rF(x.add(mu),     y.add(mu),     mu);
-            Binary64 rf0    = CarlsonEllipticIntegral.rF(x,             y,             Binary64.ZERO);
+            Binary64 mu = x.multiply(y).divide(lambda);
+            Binary64 rfL = CarlsonEllipticIntegral.rF(x.add(lambda), y.add(lambda), lambda);
+            Binary64 rfM = CarlsonEllipticIntegral.rF(x.add(mu), y.add(mu), mu);
+            Binary64 rf0 = CarlsonEllipticIntegral.rF(x, y, Binary64.ZERO);
             assertEquals(0.0, rfL.add(rfM).subtract(rf0).norm(), 2.0e-14);
         }
     }
@@ -95,12 +95,12 @@ class CarlsonEllipticIntegralFieldTest {
     void testCarlson1995ConsistencyRc() {
         RandomGenerator random = new Well19937c(0xf1170b6fc1a199cal);
         for (int i = 0; i < 10000; ++i) {
-            Binary64 x      = build(random.nextDouble() * 3);
+            Binary64 x = build(random.nextDouble() * 3);
             Binary64 lambda = build(random.nextDouble() * 3);
-            Binary64 mu     = x.square().divide(lambda);
-            Binary64 rcL    = CarlsonEllipticIntegral.rC(lambda,         x.add(lambda));
-            Binary64 rcM    = CarlsonEllipticIntegral.rC(mu,             x.add(mu));
-            Binary64 rc0    = CarlsonEllipticIntegral.rC(Binary64.ZERO, x);
+            Binary64 mu = x.square().divide(lambda);
+            Binary64 rcL = CarlsonEllipticIntegral.rC(lambda, x.add(lambda));
+            Binary64 rcM = CarlsonEllipticIntegral.rC(mu, x.add(mu));
+            Binary64 rc0 = CarlsonEllipticIntegral.rC(Binary64.ZERO, x);
             assertEquals(0.0, rcL.add(rcM).subtract(rc0).norm(), 3.0e-14);
         }
     }
@@ -129,7 +129,7 @@ class CarlsonEllipticIntegralFieldTest {
         assertEquals(0.77688623778582, rj01.getReal(), 1.0e-13);
 
         Binary64 rj02 = CarlsonEllipticIntegral.rJ(build(2), build(3), build(4), build(5));
-        assertEquals( 0.14297579667157, rj02.getReal(), 1.0e-13);
+        assertEquals(0.14297579667157, rj02.getReal(), 1.0e-13);
 
     }
 
@@ -137,17 +137,17 @@ class CarlsonEllipticIntegralFieldTest {
     void testCarlson1995ConsistencyRj() {
         RandomGenerator random = new Well19937c(0x4af7bb722712e64el);
         for (int i = 0; i < 10000; ++i) {
-            Binary64 x      = build(random.nextDouble() * 3);
-            Binary64 y      = build(random.nextDouble() * 3);
-            Binary64 p      = build(random.nextDouble() * 3);
+            Binary64 x = build(random.nextDouble() * 3);
+            Binary64 y = build(random.nextDouble() * 3);
+            Binary64 p = build(random.nextDouble() * 3);
             Binary64 lambda = build(random.nextDouble() * 3);
-            Binary64 mu     = x.multiply(y).divide(lambda);
-            Binary64 a      = p.multiply(p).multiply(lambda.add(mu).add(x).add(y));
-            Binary64 b      = p.multiply(p.add(lambda)).multiply(p.add(mu));
-            Binary64 rjL    = CarlsonEllipticIntegral.rJ(x.add(lambda), y.add(lambda), lambda,         p.add(lambda));
-            Binary64 rjM    = CarlsonEllipticIntegral.rJ(x.add(mu),     y.add(mu),     mu,             p.add(mu));
-            Binary64 rj0    = CarlsonEllipticIntegral.rJ(x,             y,             Binary64.ZERO, p);
-            Binary64 rc     = CarlsonEllipticIntegral.rC(a, b);
+            Binary64 mu = x.multiply(y).divide(lambda);
+            Binary64 a = p.multiply(p).multiply(lambda.add(mu).add(x).add(y));
+            Binary64 b = p.multiply(p.add(lambda)).multiply(p.add(mu));
+            Binary64 rjL = CarlsonEllipticIntegral.rJ(x.add(lambda), y.add(lambda), lambda, p.add(lambda));
+            Binary64 rjM = CarlsonEllipticIntegral.rJ(x.add(mu), y.add(mu), mu, p.add(mu));
+            Binary64 rj0 = CarlsonEllipticIntegral.rJ(x, y, Binary64.ZERO, p);
+            Binary64 rc = CarlsonEllipticIntegral.rC(a, b);
             assertEquals(0.0, rjL.add(rjM).subtract(rj0.subtract(rc.multiply(3))).norm(), 3.0e-13);
         }
     }
@@ -164,7 +164,7 @@ class CarlsonEllipticIntegralFieldTest {
         assertEquals(1.7972103521034, rd1.getReal(), 1.0e-13);
 
         Binary64 rd2 = CarlsonEllipticIntegral.rD(build(2), build(3), build(4));
-        assertEquals( 0.16510527294261, rd2.getReal(), 1.0e-13);
+        assertEquals(0.16510527294261, rd2.getReal(), 1.0e-13);
 
     }
 
@@ -172,14 +172,14 @@ class CarlsonEllipticIntegralFieldTest {
     void testCarlson1995ConsistencyRd() {
         RandomGenerator random = new Well19937c(0x17dea97eeb78206al);
         for (int i = 0; i < 10000; ++i) {
-            Binary64 x      = build(random.nextDouble() * 3);
-            Binary64 y      = build(random.nextDouble() * 3);
+            Binary64 x = build(random.nextDouble() * 3);
+            Binary64 y = build(random.nextDouble() * 3);
             Binary64 lambda = build(random.nextDouble() * 3);
-            Binary64 mu     = x.multiply(y).divide(lambda);
-            Binary64 rdL    = CarlsonEllipticIntegral.rD(lambda,         x.add(lambda), y.add(lambda));
-            Binary64 rdM    = CarlsonEllipticIntegral.rD(mu,             x.add(mu),     y.add(mu));
-            Binary64 rd0    = CarlsonEllipticIntegral.rD(Binary64.ZERO, x,             y);
-            Binary64 frac   = y.multiply(x.add(y).add(lambda).add(mu).sqrt()).reciprocal().multiply(3);
+            Binary64 mu = x.multiply(y).divide(lambda);
+            Binary64 rdL = CarlsonEllipticIntegral.rD(lambda, x.add(lambda), y.add(lambda));
+            Binary64 rdM = CarlsonEllipticIntegral.rD(mu, x.add(mu), y.add(mu));
+            Binary64 rd0 = CarlsonEllipticIntegral.rD(Binary64.ZERO, x, y);
+            Binary64 frac = y.multiply(x.add(y).add(lambda).add(mu).sqrt()).reciprocal().multiply(3);
             assertEquals(0.0, rdL.add(rdM).subtract(rd0.subtract(frac)).norm(), 9.0e-12);
         }
     }
@@ -196,7 +196,7 @@ class CarlsonEllipticIntegralFieldTest {
             }
             // this is DLMF equation 19.21.7
             Binary64 lhs = x.subtract(y).multiply(CarlsonEllipticIntegral.rD(y, z, x)).
-                            add(z.subtract(y).multiply(CarlsonEllipticIntegral.rD(x, y, z)));
+                    add(z.subtract(y).multiply(CarlsonEllipticIntegral.rD(x, y, z)));
             Binary64 rhs = CarlsonEllipticIntegral.rF(x, y, z).subtract(y.divide(x.multiply(z)).sqrt()).multiply(3);
             assertEquals(0.0, lhs.subtract(rhs).norm(), 1.0e-10);
         }
@@ -214,8 +214,8 @@ class CarlsonEllipticIntegralFieldTest {
             }
             // this is DLMF equation 19.21.8
             Binary64 lhs = CarlsonEllipticIntegral.rD(y, z, x).
-                            add(CarlsonEllipticIntegral.rD(z, x, y)).
-                            add(CarlsonEllipticIntegral.rD(x, y, z));
+                    add(CarlsonEllipticIntegral.rD(z, x, y)).
+                    add(CarlsonEllipticIntegral.rD(x, y, z));
             Binary64 rhs = x.multiply(y.multiply(z)).sqrt().reciprocal().multiply(3);
             assertEquals(0.0, lhs.subtract(rhs).norm(), 2.0e-11);
         }
@@ -231,7 +231,7 @@ class CarlsonEllipticIntegralFieldTest {
         assertEquals(1.7255030280692, rg2.getReal(), 1.0e-13);
 
         Binary64 rg6 = CarlsonEllipticIntegral.rG(build(0), build(0.0796), build(4));
-        assertEquals( 1.0284758090288, rg6.getReal(), 1.0e-13);
+        assertEquals(1.0284758090288, rg6.getReal(), 1.0e-13);
 
     }
 

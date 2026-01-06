@@ -25,8 +25,8 @@ public class LegendreEllipticIntegralComplexTest extends LegendreEllipticIntegra
 
     private ComplexUnivariateIntegrator integrator() {
         return new ComplexUnivariateIntegrator(new IterativeLegendreGaussIntegrator(24,
-                                                                                    1.0e-6,
-                                                                                    1.0e-6));
+                1.0e-6,
+                1.0e-6));
     }
 
     protected Complex buildComplex(double realPart) {

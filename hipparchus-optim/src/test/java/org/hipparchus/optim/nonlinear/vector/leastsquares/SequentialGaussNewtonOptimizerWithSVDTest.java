@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  */
 public class SequentialGaussNewtonOptimizerWithSVDTest
-    extends AbstractSequentialLeastSquaresOptimizerAbstractTest {
+        extends AbstractSequentialLeastSquaresOptimizerAbstractTest {
 
     @Override
     public int getMaxIterations() {
@@ -51,26 +51,26 @@ public class SequentialGaussNewtonOptimizerWithSVDTest
     @Override
     public void defineOptimizer(Evaluation evaluation) {
         this.optimizer = new SequentialGaussNewtonOptimizer().
-                         withDecomposer(new SingularValueDecomposer()).
-                         withFormNormalEquations(false).
-                         withEvaluation(evaluation);
+                withDecomposer(new SingularValueDecomposer()).
+                withFormNormalEquations(false).
+                withEvaluation(evaluation);
     }
 
     @Test
     void testMaxEvaluations() throws Exception {
         try {
             CircleVectorial circle = new CircleVectorial();
-            circle.addPoint( 30.0,  68.0);
-            circle.addPoint( 50.0,  -6.0);
+            circle.addPoint(30.0, 68.0);
+            circle.addPoint(50.0, -6.0);
             circle.addPoint(110.0, -20.0);
-            circle.addPoint( 35.0,  15.0);
-            circle.addPoint( 45.0,  97.0);
+            circle.addPoint(35.0, 15.0);
+            circle.addPoint(45.0, 97.0);
 
             LeastSquaresProblem lsp = builder(circle)
-                            .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
-                            .maxIterations(Integer.MAX_VALUE)
-                            .start(new double[]{98.680, 47.345})
-                            .build();
+                    .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
+                    .maxIterations(Integer.MAX_VALUE)
+                    .start(new double[]{98.680, 47.345})
+                    .build();
 
             defineOptimizer(null);
             optimizer.optimize(lsp);
@@ -107,7 +107,7 @@ public class SequentialGaussNewtonOptimizerWithSVDTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedCoreFormats.MAX_COUNT_EXCEEDED,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 

@@ -27,25 +27,20 @@ import org.hipparchus.util.FieldSinCos;
 import org.hipparchus.util.MathArrays;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for class {@link FieldUnivariateDerivative1}.
  */
 public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusFieldElement<T>>
-    extends CalculusFieldElementAbstractTest<FieldUnivariateDerivative1<T>> {
+        extends CalculusFieldElementAbstractTest<FieldUnivariateDerivative1<T>> {
 
     protected abstract Field<T> getValueField();
 
     protected FieldUnivariateDerivative1<T> build(double value) {
         final Field<T> valueField = getValueField();
         return new FieldUnivariateDerivative1<>(valueField.getZero().newInstance(value),
-                                                valueField.getOne());
+                valueField.getOne());
     }
 
     protected T buildScalar(double value) {
@@ -59,7 +54,7 @@ public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusF
     protected FieldUnivariateDerivative1<T> build(final double f0, final double f1) {
         T prototype = build(0.0).getValue();
         return new FieldUnivariateDerivative1<>(prototype.newInstance(f0),
-                                                prototype.newInstance(f1));
+                prototype.newInstance(f1));
     }
 
     @Test
@@ -77,7 +72,7 @@ public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusF
     public void testNewInstance() {
         FieldUnivariateDerivative1<T> ud = build(5.25);
         assertEquals(5.25, ud.getValue().getReal(), 1.0e-15);
-        assertEquals(1.0,  ud.getDerivative(1).getReal(), 1.0e-15);
+        assertEquals(1.0, ud.getDerivative(1).getReal(), 1.0e-15);
         FieldUnivariateDerivative1<T> newInstance = ud.newInstance(7.5);
         assertEquals(7.5, newInstance.getValue().getReal(), 1.0e-15);
         assertEquals(0.0, newInstance.getDerivative(1).getReal(), 1.0e-15);
@@ -88,7 +83,7 @@ public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusF
         try {
             build(3.0).getPartialDerivative(0, 1);
             fail("an exception should have been thrown");
-        } catch( MathIllegalArgumentException miae) {
+        } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, miae.getSpecifier());
             assertEquals(2, ((Integer) miae.getParts()[0]).intValue());
             assertEquals(1, ((Integer) miae.getParts()[1]).intValue());
@@ -97,7 +92,7 @@ public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusF
 
     @Test
     public void testGetDerivative() {
-        FieldUnivariateDerivative1<T> x  = build(3.0);
+        FieldUnivariateDerivative1<T> x = build(3.0);
         FieldUnivariateDerivative1<T> ud = x.square();
         try {
             ud.getDerivative(-1);
@@ -129,15 +124,15 @@ public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusF
         final FieldUnivariateDerivative1<T> xUD = build(x);
         final FieldUnivariateDerivative1<T> yUD = f.value(xUD);
         final FieldDerivativeStructure<T> yDS = f.value(
-                        xUD.toDerivativeStructure());
+                xUD.toDerivativeStructure());
         for (int i = 0; i <= yUD.getOrder(); ++i) {
             if (Double.isNaN(yDS.getPartialDerivative(i).getReal())) {
                 assertEquals(yDS.getPartialDerivative(i).getReal(),
-                                        yUD.getDerivative(i).getReal());
+                        yUD.getDerivative(i).getReal());
             } else {
                 assertEquals(yDS.getPartialDerivative(i).getReal(),
-                                        yUD.getDerivative(i).getReal(),
-                                        4.0e-14 * FastMath.abs(yDS.getPartialDerivative(i).getReal()));
+                        yUD.getDerivative(i).getReal(),
+                        4.0e-14 * FastMath.abs(yDS.getPartialDerivative(i).getReal()));
             }
         }
     }
@@ -197,50 +192,50 @@ public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusF
 
     @Test
     public void testArithmeticVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   final S y = x.add(3).multiply(x).subtract(5).multiply(0.5);
-                                   return y.negate().divide(4).divide(x).add(y).subtract(x).twice().reciprocal();
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            final S y = x.add(3).multiply(x).subtract(5).multiply(0.5);
+                            return y.negate().divide(4).divide(x).add(y).subtract(x).twice().reciprocal();
+                        }
+                    });
         }
     }
 
     @Test
     public void testRemainderDoubleVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.remainder(0.5);
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.remainder(0.5);
+                        }
+                    });
         }
     }
 
     @Test
     public void testRemainderUdVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                              public <S extends CalculusFieldElement<S>> S value(S x) {
-                                  return x.remainder(x.divide(0.7));
-                              }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.remainder(x.divide(0.7));
+                        }
+                    });
         }
     }
 
     @Test
     public void testAbsVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.abs();
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.abs();
+                        }
+                    });
         }
     }
 
@@ -248,246 +243,246 @@ public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusF
     public void testScalbVsDS() {
         for (int n = -4; n < 4; ++n) {
             final int theN = n;
-            for (double x = -1.25; x < 1.25; x+= 0.5) {
+            for (double x = -1.25; x < 1.25; x += 0.5) {
                 checkAgainstDS(x,
-                               new FieldUnivariateFunction() {
-                                   public <S extends CalculusFieldElement<S>> S value(S x) {
-                                       return x.scalb(theN);
-                                   }
-                               });
+                        new FieldUnivariateFunction() {
+                            public <S extends CalculusFieldElement<S>> S value(S x) {
+                                return x.scalb(theN);
+                            }
+                        });
             }
         }
     }
 
     @Test
     public void testUlpVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.0001) {
+        for (double x = -1.25; x < 1.25; x += 0.0001) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.ulp();
-                               }
-            });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.ulp();
+                        }
+                    });
         }
     }
 
     @Test
     public void testHypotVsDS() {
-        for (double x = -3.25; x < 3.25; x+= 0.5) {
+        for (double x = -3.25; x < 3.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.cos().multiply(5).hypot(x.sin().twice());
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.cos().multiply(5).hypot(x.sin().twice());
+                        }
+                    });
         }
     }
 
     @Test
     public void testAtan2VsDS() {
-        for (double x = -3.25; x < 3.25; x+= 0.5) {
+        for (double x = -3.25; x < 3.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.cos().multiply(5).atan2(x.sin().twice());
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.cos().multiply(5).atan2(x.sin().twice());
+                        }
+                    });
         }
     }
 
     @Test
     public void testPowersVsDS() {
-        for (double x = -3.25; x < 3.25; x+= 0.5) {
+        for (double x = -3.25; x < 3.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   final FieldSinCos<S> sc = x.sinCos();
-                                   return x.pow(3.2).add(x.pow(2)).subtract(sc.cos().abs().pow(sc.sin()));
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            final FieldSinCos<S> sc = x.sinCos();
+                            return x.pow(3.2).add(x.pow(2)).subtract(sc.cos().abs().pow(sc.sin()));
+                        }
+                    });
         }
     }
 
     @Test
     public void testRootsVsDS() {
-        for (double x = 0.001; x < 3.25; x+= 0.5) {
+        for (double x = 0.001; x < 3.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.rootN(5);//x.sqrt().add(x.cbrt()).subtract(x.rootN(5));
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.rootN(5);//x.sqrt().add(x.cbrt()).subtract(x.rootN(5));
+                        }
+                    });
         }
     }
 
     @Test
     public void testExpsLogsVsDS() {
-        for (double x = 2.5; x < 3.25; x+= 0.125) {
+        for (double x = 2.5; x < 3.25; x += 0.125) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.exp().add(x.multiply(0.5).expm1()).log().log10().log1p();
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.exp().add(x.multiply(0.5).expm1()).log().log10().log1p();
+                        }
+                    });
         }
     }
 
     @Test
     public void testTrigonometryVsDS() {
-        for (double x = -3.25; x < 3.25; x+= 0.5) {
+        for (double x = -3.25; x < 3.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.cos().multiply(x.sin()).atan().divide(12).asin().multiply(0.1).acos().tan();
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.cos().multiply(x.sin()).atan().divide(12).asin().multiply(0.1).acos().tan();
+                        }
+                    });
         }
     }
 
     @Test
     public void testHyperbolicVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.cosh().multiply(x.sinh()).multiply(12).abs().acosh().asinh().divide(7).tanh().multiply(0.1).atanh();
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.cosh().multiply(x.sinh()).multiply(12).abs().acosh().asinh().divide(7).tanh().multiply(0.1).atanh();
+                        }
+                    });
         }
     }
 
     @Test
     public void testConvertersVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.multiply(5).toDegrees().subtract(x).toRadians();
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.multiply(5).toDegrees().subtract(x).toRadians();
+                        }
+                    });
         }
     }
 
     @Test
     public void testLinearCombination2D2FVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.linearCombination(1.0, x.multiply(0.9),
-                                                              2.0, x.multiply(0.8));
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.linearCombination(1.0, x.multiply(0.9),
+                                    2.0, x.multiply(0.8));
+                        }
+                    });
         }
     }
 
     @Test
     public void testLinearCombination2F2FVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.linearCombination(x.add(1), x.multiply(0.9),
-                                                              x.add(2), x.multiply(0.8));
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.linearCombination(x.add(1), x.multiply(0.9),
+                                    x.add(2), x.multiply(0.8));
+                        }
+                    });
         }
     }
 
     @Test
     public void testLinearCombination3D3FVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.linearCombination(1.0, x.multiply(0.9),
-                                                              2.0, x.multiply(0.8),
-                                                              3.0, x.multiply(0.7));
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.linearCombination(1.0, x.multiply(0.9),
+                                    2.0, x.multiply(0.8),
+                                    3.0, x.multiply(0.7));
+                        }
+                    });
         }
     }
 
     @Test
     public void testLinearCombination3F3FVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.linearCombination(x.add(1), x.multiply(0.9),
-                                                              x.add(2), x.multiply(0.8),
-                                                              x.add(3), x.multiply(0.7));
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.linearCombination(x.add(1), x.multiply(0.9),
+                                    x.add(2), x.multiply(0.8),
+                                    x.add(3), x.multiply(0.7));
+                        }
+                    });
         }
     }
 
     @Test
     public void testLinearCombination4D4FVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.linearCombination(1.0, x.multiply(0.9),
-                                                              2.0, x.multiply(0.8),
-                                                              3.0, x.multiply(0.7),
-                                                              4.0, x.multiply(0.6));
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.linearCombination(1.0, x.multiply(0.9),
+                                    2.0, x.multiply(0.8),
+                                    3.0, x.multiply(0.7),
+                                    4.0, x.multiply(0.6));
+                        }
+                    });
         }
     }
 
     @Test
     public void testLinearCombination4F4FVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   return x.linearCombination(x.add(1), x.multiply(0.9),
-                                                              x.add(2), x.multiply(0.8),
-                                                              x.add(3), x.multiply(0.7),
-                                                              x.add(4), x.multiply(0.6));
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            return x.linearCombination(x.add(1), x.multiply(0.9),
+                                    x.add(2), x.multiply(0.8),
+                                    x.add(3), x.multiply(0.7),
+                                    x.add(4), x.multiply(0.6));
+                        }
+                    });
         }
     }
 
     @Test
     public void testLinearCombinationnDnFVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   final S[] b = MathArrays.buildArray(x.getField(), 4);
-                                   b[0] = x.add(0.9);
-                                   b[1] = x.add(0.8);
-                                   b[2] = x.add(0.7);
-                                   b[3] = x.add(0.6);
-                                   return x.linearCombination(new double[] { 1, 2, 3, 4 }, b);
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            final S[] b = MathArrays.buildArray(x.getField(), 4);
+                            b[0] = x.add(0.9);
+                            b[1] = x.add(0.8);
+                            b[2] = x.add(0.7);
+                            b[3] = x.add(0.6);
+                            return x.linearCombination(new double[]{1, 2, 3, 4}, b);
+                        }
+                    });
         }
     }
 
     @Test
     public void testLinearCombinationnFnFVsDS() {
-        for (double x = -1.25; x < 1.25; x+= 0.5) {
+        for (double x = -1.25; x < 1.25; x += 0.5) {
             checkAgainstDS(x,
-                           new FieldUnivariateFunction() {
-                               public <S extends CalculusFieldElement<S>> S value(S x) {
-                                   final S[] a = MathArrays.buildArray(x.getField(), 4);
-                                   a[0] = x.add(1);
-                                   a[1] = x.add(2);
-                                   a[2] = x.add(3);
-                                   a[3] = x.add(4);
-                                   final S[] b = MathArrays.buildArray(x.getField(), 4);
-                                   b[0] = x.add(0.9);
-                                   b[1] = x.add(0.8);
-                                   b[2] = x.add(0.7);
-                                   b[3] = x.add(0.6);
-                                   return x.linearCombination(a, b);
-                               }
-                           });
+                    new FieldUnivariateFunction() {
+                        public <S extends CalculusFieldElement<S>> S value(S x) {
+                            final S[] a = MathArrays.buildArray(x.getField(), 4);
+                            a[0] = x.add(1);
+                            a[1] = x.add(2);
+                            a[2] = x.add(3);
+                            a[3] = x.add(4);
+                            final S[] b = MathArrays.buildArray(x.getField(), 4);
+                            b[0] = x.add(0.9);
+                            b[1] = x.add(0.8);
+                            b[2] = x.add(0.7);
+                            b[3] = x.add(0.6);
+                            return x.linearCombination(a, b);
+                        }
+                    });
         }
     }
 
@@ -503,8 +498,8 @@ public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusF
         b[2] = build(8846951984510141.0 / 131072.0);
 
         final FieldUnivariateDerivative1<T> abSumInline = b[0].linearCombination(a[0], b[0],
-                                                                                 a[1], b[1],
-                                                                                 a[2], b[2]);
+                a[1], b[1],
+                a[2], b[2]);
         final FieldUnivariateDerivative1<T> abSumArray = b[0].linearCombination(a, b);
         assertEquals(abSumInline.getReal(), abSumArray.getReal(), 3.0e-8);
         assertEquals(-1.8551294182586248737720779899, abSumInline.getReal(), 5.0e-8);
@@ -543,7 +538,7 @@ public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusF
         assertEquals(1, ds.getOrder());
         assertEquals(-0.5, ds.getValue().getReal(), 1.0e-15);
         assertEquals(-0.5, ds.getPartialDerivative(0).getReal(), 1.0e-15);
-        assertEquals( 2.5, ds.getPartialDerivative(1).getReal(), 1.0e-15);
+        assertEquals(2.5, ds.getPartialDerivative(1).getReal(), 1.0e-15);
         FieldUnivariateDerivative1<T> udB = new FieldUnivariateDerivative1<>(ds);
         assertNotSame(udA, udB);
         assertEquals(udA, udB);
@@ -582,7 +577,7 @@ public abstract class FieldUnivariateDerivative1AbstractTest<T extends CalculusF
         FieldUnivariateDerivative1<T> ud1 = build(12, -34);
         assertEquals(ud1, ud1);
         assertNotEquals("", ud1);
-        assertEquals(ud1,    build(12, -34));
+        assertEquals(ud1, build(12, -34));
         assertNotEquals(ud1, build(21, -34));
         assertNotEquals(ud1, build(12, -43));
         assertNotEquals(ud1, build(21, -43));

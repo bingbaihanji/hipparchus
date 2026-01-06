@@ -36,13 +36,7 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class BigFractionTest {
@@ -217,9 +211,9 @@ class BigFractionTest {
         // the first  one is approximately PI - 3.07e-18
         // the second one is approximately PI + 1.936e-17
         BigFraction pi1 = new BigFraction(1068966896, 340262731);
-        BigFraction pi2 = new BigFraction( 411557987, 131002976);
+        BigFraction pi2 = new BigFraction(411557987, 131002976);
         assertEquals(-1, pi1.compareTo(pi2));
-        assertEquals( 1, pi2.compareTo(pi1));
+        assertEquals(1, pi2.compareTo(pi1));
         assertEquals(0.0, pi1.doubleValue() - pi2.doubleValue(), 1.0e-20);
 
     }
@@ -240,7 +234,7 @@ class BigFractionTest {
         final BigInteger pow401 = BigInteger.TEN.pow(401);
         final BigInteger two = new BigInteger("2");
         final BigFraction large = new BigFraction(pow401.add(BigInteger.ONE),
-                                                  pow400.multiply(two));
+                pow400.multiply(two));
 
         assertEquals(5, large.doubleValue(), 1e-15);
     }
@@ -252,7 +246,7 @@ class BigFractionTest {
         final BigInteger pow401 = BigInteger.TEN.pow(401);
         final BigInteger two = new BigInteger("2");
         final BigFraction large = new BigFraction(pow401.add(BigInteger.ONE),
-                                                  pow400.multiply(two));
+                pow400.multiply(two));
 
         assertEquals(5, large.floatValue(), 1e-15);
     }
@@ -294,7 +288,7 @@ class BigFractionTest {
         customCustomAssertFraction(-6004799503160661l, 18014398509481984l, new BigFraction(-1.0 / 3.0));
         customCustomAssertFraction(-6124895493223875l, 36028797018963968l, new BigFraction(17.0 / -100.0));
         customCustomAssertFraction(-1784551352345559l, 562949953421312l, new BigFraction(-317.0 / 100.0));
-        for (double v : new double[] { Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY}) {
+        for (double v : new double[]{Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY}) {
             try {
                 new BigFraction(v);
                 fail("Expecting MathIllegalArgumentException");
@@ -322,7 +316,7 @@ class BigFractionTest {
     void testSignum() {
         assertEquals(-1, new BigFraction(4, -5).signum());
         assertEquals(-1, new BigFraction(-4, 5).signum());
-        assertEquals( 0, new BigFraction(0).signum());
+        assertEquals(0, new BigFraction(0).signum());
         assertEquals(+1, new BigFraction(-4, -5).signum());
         assertEquals(+1, new BigFraction(4, 5).signum());
     }
@@ -613,35 +607,35 @@ class BigFractionTest {
 
     @Test
     void testGCD() {
-      BigFraction first = new BigFraction(1, 3);
-      BigFraction second = new BigFraction(2, 5);
-      BigFraction third = new BigFraction(3, 7);
-      BigFraction gcd1 = first.gcd(second);
+        BigFraction first = new BigFraction(1, 3);
+        BigFraction second = new BigFraction(2, 5);
+        BigFraction third = new BigFraction(3, 7);
+        BigFraction gcd1 = first.gcd(second);
         assertEquals(gcd1, BigFraction.getReducedFraction(1, 15));
-      BigFraction gcd2 = gcd1.gcd(third);
+        BigFraction gcd2 = gcd1.gcd(third);
         assertEquals(gcd2, BigFraction.getReducedFraction(1, 105));
 
-      // example from https://math.stackexchange.com/a/151089
-      BigFraction x = new BigFraction(3, 7);
-      BigFraction y = new BigFraction(12, 22);
-      BigFraction gcd = x.gcd(y);
+        // example from https://math.stackexchange.com/a/151089
+        BigFraction x = new BigFraction(3, 7);
+        BigFraction y = new BigFraction(12, 22);
+        BigFraction gcd = x.gcd(y);
         assertEquals(gcd, BigFraction.getReducedFraction(3, 77));
 
-      x = new BigFraction(13, 6);
-      y = new BigFraction(3, 4);
-      gcd = x.gcd(y);
+        x = new BigFraction(13, 6);
+        y = new BigFraction(3, 4);
+        gcd = x.gcd(y);
         assertEquals(gcd, BigFraction.getReducedFraction(1, 12));
 
     }
 
     @Test
     void testLCM() {
-      BigFraction first = new BigFraction(1, 3);
-      BigFraction second = new BigFraction(2, 5);
-      BigFraction third = new BigFraction(3, 7);
-      BigFraction lcm1 = first.lcm(second);
+        BigFraction first = new BigFraction(1, 3);
+        BigFraction second = new BigFraction(2, 5);
+        BigFraction third = new BigFraction(3, 7);
+        BigFraction lcm1 = first.lcm(second);
         assertEquals(lcm1, BigFraction.getReducedFraction(2, 1));
-      BigFraction lcm2 = lcm1.lcm(third);
+        BigFraction lcm2 = lcm1.lcm(third);
         assertEquals(lcm2, BigFraction.getReducedFraction(6, 1));
     }
 
@@ -684,7 +678,7 @@ class BigFractionTest {
         BigFraction fractionB = new BigFraction(.37).reciprocal();
         BigFraction errorResult = fractionA.multiply(fractionB);
         BigFraction correctResult = new BigFraction(fractionA.getNumerator().multiply(fractionB.getNumerator()),
-                                                    fractionA.getDenominator().multiply(fractionB.getDenominator()));
+                fractionA.getDenominator().multiply(fractionB.getDenominator()));
         assertEquals(correctResult, errorResult);
     }
 
@@ -696,9 +690,9 @@ class BigFractionTest {
     @Test
     void testSerial() {
         BigFraction[] fractions = {
-            new BigFraction(3, 4), BigFraction.ONE, BigFraction.ZERO,
-            new BigFraction(17), new BigFraction(FastMath.PI, 1000),
-            new BigFraction(-5, 2)
+                new BigFraction(3, 4), BigFraction.ONE, BigFraction.ZERO,
+                new BigFraction(17), new BigFraction(FastMath.PI, 1000),
+                new BigFraction(-5, 2)
         };
         for (BigFraction fraction : fractions) {
             assertEquals(fraction, UnitTestUtils.serializeAndRecover(fraction));
@@ -712,18 +706,18 @@ class BigFractionTest {
         // OEIS A002486, Apart from two leading terms (which are present by convention), denominators of convergents to Pi (https://oeis.org/A002486)
         // 1, 0, 1,  7, 106, 113,  33102,  33215,  66317,  99532, 265381,  364913, 1360120, 1725033, 25510582,  52746197, 78256779
         List<BigFraction> convergents = BigFraction.convergents(FastMath.PI, 20).collect(Collectors.toList());
-        assertEquals(new BigFraction(       3,        1), convergents.get( 0));
-        assertEquals(new BigFraction(      22,        7), convergents.get( 1));
-        assertEquals(new BigFraction(     333,      106), convergents.get( 2));
-        assertEquals(new BigFraction(     355,      113), convergents.get( 3));
-        assertEquals(new BigFraction(  103993,    33102), convergents.get( 4));
-        assertEquals(new BigFraction(  104348,    33215), convergents.get( 5));
-        assertEquals(new BigFraction(  208341,    66317), convergents.get( 6));
-        assertEquals(new BigFraction(  312689,    99532), convergents.get( 7));
-        assertEquals(new BigFraction(  833719,   265381), convergents.get( 8));
-        assertEquals(new BigFraction( 1146408,   364913), convergents.get( 9));
-        assertEquals(new BigFraction( 4272943,  1360120), convergents.get(10));
-        assertEquals(new BigFraction( 5419351,  1725033), convergents.get(11));
+        assertEquals(new BigFraction(3, 1), convergents.get(0));
+        assertEquals(new BigFraction(22, 7), convergents.get(1));
+        assertEquals(new BigFraction(333, 106), convergents.get(2));
+        assertEquals(new BigFraction(355, 113), convergents.get(3));
+        assertEquals(new BigFraction(103993, 33102), convergents.get(4));
+        assertEquals(new BigFraction(104348, 33215), convergents.get(5));
+        assertEquals(new BigFraction(208341, 66317), convergents.get(6));
+        assertEquals(new BigFraction(312689, 99532), convergents.get(7));
+        assertEquals(new BigFraction(833719, 265381), convergents.get(8));
+        assertEquals(new BigFraction(1146408, 364913), convergents.get(9));
+        assertEquals(new BigFraction(4272943, 1360120), convergents.get(10));
+        assertEquals(new BigFraction(5419351, 1725033), convergents.get(11));
         assertEquals(new BigFraction(80143857, 25510582), convergents.get(12));
         assertEquals(13, convergents.size());
     }
@@ -731,14 +725,14 @@ class BigFractionTest {
     @Test
     void testLimitedConvergents() {
         double value = FastMath.PI;
-        assertEquals(new BigFraction(  208341,    66317),
+        assertEquals(new BigFraction(208341, 66317),
                 BigFraction.convergent(value, 7, (p, q) -> Precision.equals(p / (double) q, value, 1)).getKey());
     }
 
     @Test
     void testTruncatedConvergents() {
         final double value = FastMath.PI;
-        assertEquals(new BigFraction(   355,   113),
+        assertEquals(new BigFraction(355, 113),
                 BigFraction.convergent(value, 20, (p, q) -> FastMath.abs(p / (double) q - value) < 1.0e-6).getKey());
         assertEquals(new BigFraction(312689, 99532),
                 BigFraction.convergent(value, 20, (p, q) -> FastMath.abs(p / (double) q - value) < 1.0e-10).getKey());
@@ -747,7 +741,7 @@ class BigFractionTest {
     @Test
     void testOutOfRange() {
         BigFraction f = new BigFraction(new BigInteger("1175443811202636889584648110261699215671929253339678037082566183036829784156100300341131818417591797406644569806405529752410539491566888996766640542430075310377605462098357361563685103574645710283612852841417362211504458393792053529953230572830415970785545248189857341548686469982966457542855773477057255734051"),
-                                        new BigInteger("32626522339992622633551470546282737778505821290344832738793182277348616222987431136114480634269341408071340993046760559082031250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"));
+                new BigInteger("32626522339992622633551470546282737778505821290344832738793182277348616222987431136114480634269341408071340993046760559082031250000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"));
         // reference value compured using Emacs-calc with 20 digits
         assertEquals(36.027247984128935385, f.doubleValue(), 1.0e-15);
     }

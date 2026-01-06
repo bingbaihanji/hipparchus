@@ -32,9 +32,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class FieldIterativeLegendreGaussIntegratorTest {
@@ -42,21 +40,21 @@ class FieldIterativeLegendreGaussIntegratorTest {
     @Test
     void testSinFunction() {
         BaseAbstractFieldUnivariateIntegrator<Binary64> integrator
-            = new IterativeLegendreFieldGaussIntegrator<>(Binary64Field.getInstance(), 5, 1.0e-14, 1.0e-10, 2, 15);
+                = new IterativeLegendreFieldGaussIntegrator<>(Binary64Field.getInstance(), 5, 1.0e-14, 1.0e-10, 2, 15);
 
         Binary64 min = new Binary64(0);
         Binary64 max = new Binary64(FastMath.PI);
         double expected = 2;
         double tolerance = FastMath.max(integrator.getAbsoluteAccuracy(),
-                                        FastMath.abs(expected * integrator.getRelativeAccuracy()));
+                FastMath.abs(expected * integrator.getRelativeAccuracy()));
         double result = integrator.integrate(10000, Binary64::sin, min, max).getReal();
         assertEquals(expected, result, tolerance);
 
-        min = new Binary64(-FastMath.PI/3);
+        min = new Binary64(-FastMath.PI / 3);
         max = new Binary64(0);
         expected = -0.5;
         tolerance = FastMath.max(integrator.getAbsoluteAccuracy(),
-                                 FastMath.abs(expected * integrator.getRelativeAccuracy()));
+                FastMath.abs(expected * integrator.getRelativeAccuracy()));
         result = integrator.integrate(10000, Binary64::sin, min, max).getReal();
         assertEquals(expected, result, tolerance);
     }
@@ -64,28 +62,28 @@ class FieldIterativeLegendreGaussIntegratorTest {
     @Test
     void testQuinticFunction() {
         CalculusFieldUnivariateFunction<Binary64> f =
-                        t -> t.subtract(1).multiply(t.subtract(0.5)).multiply(t).multiply(t.add(0.5)).multiply(t.add(1));
+                t -> t.subtract(1).multiply(t.subtract(0.5)).multiply(t).multiply(t.add(0.5)).multiply(t.add(1));
         FieldUnivariateIntegrator<Binary64> integrator =
                 new IterativeLegendreFieldGaussIntegrator<>(Binary64Field.getInstance(), 3,
-                                                            BaseAbstractUnivariateIntegrator.DEFAULT_RELATIVE_ACCURACY,
-                                                            BaseAbstractUnivariateIntegrator.DEFAULT_ABSOLUTE_ACCURACY,
-                                                            BaseAbstractUnivariateIntegrator.DEFAULT_MIN_ITERATIONS_COUNT,
-                                                            64);
+                        BaseAbstractUnivariateIntegrator.DEFAULT_RELATIVE_ACCURACY,
+                        BaseAbstractUnivariateIntegrator.DEFAULT_ABSOLUTE_ACCURACY,
+                        BaseAbstractUnivariateIntegrator.DEFAULT_MIN_ITERATIONS_COUNT,
+                        64);
         Binary64 min = new Binary64(0);
         Binary64 max = new Binary64(1);
-        double expected = -1.0/48;
+        double expected = -1.0 / 48;
         double result = integrator.integrate(10000, f, min, max).getReal();
         assertEquals(expected, result, 1.0e-16);
 
         min = new Binary64(0);
         max = new Binary64(0.5);
-        expected = 11.0/768;
+        expected = 11.0 / 768;
         result = integrator.integrate(10000, f, min, max).getReal();
         assertEquals(expected, result, 1.0e-16);
 
         min = new Binary64(-1);
         max = new Binary64(4);
-        expected = 2048/3.0 - 78 + 1.0/48;
+        expected = 2048 / 3.0 - 78 + 1.0 / 48;
         result = integrator.integrate(10000, f, min, max).getReal();
         assertEquals(expected, result, 4.0e-16 * expected);
     }
@@ -95,11 +93,11 @@ class FieldIterativeLegendreGaussIntegratorTest {
         Random random = new Random(86343623467878363l);
         for (int n = 2; n < 6; ++n) {
             IterativeLegendreFieldGaussIntegrator<Binary64> integrator =
-                new IterativeLegendreFieldGaussIntegrator<>(Binary64Field.getInstance(), n,
-                                                            BaseAbstractUnivariateIntegrator.DEFAULT_RELATIVE_ACCURACY,
-                                                            BaseAbstractUnivariateIntegrator.DEFAULT_ABSOLUTE_ACCURACY,
-                                                            BaseAbstractUnivariateIntegrator.DEFAULT_MIN_ITERATIONS_COUNT,
-                                                            64);
+                    new IterativeLegendreFieldGaussIntegrator<>(Binary64Field.getInstance(), n,
+                            BaseAbstractUnivariateIntegrator.DEFAULT_RELATIVE_ACCURACY,
+                            BaseAbstractUnivariateIntegrator.DEFAULT_ABSOLUTE_ACCURACY,
+                            BaseAbstractUnivariateIntegrator.DEFAULT_MIN_ITERATIONS_COUNT,
+                            64);
 
             // an n points Gauss-Legendre integrator integrates 2n-1 degree polynoms exactly
             for (int degree = 0; degree <= 2 * n - 1; ++degree) {
@@ -110,8 +108,8 @@ class FieldIterativeLegendreGaussIntegratorTest {
                     }
                     PolynomialFunction p = new PolynomialFunction(coeff);
                     double result = integrator.integrate(10000,
-                                                         p.toCalculusFieldUnivariateFunction(Binary64Field.getInstance()),
-                                                         new Binary64(-5.0), new Binary64(15.0)).getReal();
+                            p.toCalculusFieldUnivariateFunction(Binary64Field.getInstance()),
+                            new Binary64(-5.0), new Binary64(15.0)).getReal();
                     double reference = exactIntegration(p, -5.0, 15.0);
                     assertEquals(reference, result, 1.0e-12 * (1.0 + FastMath.abs(reference)), n + " " + degree + " " + i);
                 }
@@ -123,16 +121,16 @@ class FieldIterativeLegendreGaussIntegratorTest {
     // Cf. MATH-995
     @Test
     void testNormalDistributionWithLargeSigma() {
-        final Binary64 sigma  = new Binary64(1000);
-        final Binary64 mean   = new Binary64(0);
+        final Binary64 sigma = new Binary64(1000);
+        final Binary64 mean = new Binary64(0);
         final Binary64 factor = sigma.multiply(FastMath.sqrt(2 * FastMath.PI)).reciprocal();
-        final Binary64 i2s2   = sigma.multiply(sigma).reciprocal().multiply(0.5);
+        final Binary64 i2s2 = sigma.multiply(sigma).reciprocal().multiply(0.5);
         final CalculusFieldUnivariateFunction<Binary64> normal =
-                        x -> x.subtract(mean).multiply(x.subtract(mean)).multiply(i2s2).negate().exp().multiply(factor);
+                x -> x.subtract(mean).multiply(x.subtract(mean)).multiply(i2s2).negate().exp().multiply(factor);
 
         final double tol = 1e-2;
         final IterativeLegendreFieldGaussIntegrator<Binary64> integrator =
-            new IterativeLegendreFieldGaussIntegrator<>(Binary64Field.getInstance(), 5, tol, tol);
+                new IterativeLegendreFieldGaussIntegrator<>(Binary64Field.getInstance(), 5, tol, tol);
 
         final Binary64 a = new Binary64(-5000);
         final Binary64 b = new Binary64(5000);
@@ -144,15 +142,15 @@ class FieldIterativeLegendreGaussIntegratorTest {
     void testIssue464() {
         final Binary64 value = new Binary64(0.2);
         CalculusFieldUnivariateFunction<Binary64> f =
-                        x -> (x.getReal() >= 0 && x.getReal() <= 5) ? value : Binary64.ZERO;
+                x -> (x.getReal() >= 0 && x.getReal() <= 5) ? value : Binary64.ZERO;
         IterativeLegendreFieldGaussIntegrator<Binary64> gauss
-            = new IterativeLegendreFieldGaussIntegrator<>(Binary64Field.getInstance(), 5, 3, 100);
+                = new IterativeLegendreFieldGaussIntegrator<>(Binary64Field.getInstance(), 5, 3, 100);
 
         // due to the discontinuity, integration implies *many* calls
         double maxX = 0.32462367623786328;
         assertEquals(maxX * value.getReal(),
-                            gauss.integrate(Integer.MAX_VALUE, f, new Binary64(-10), new Binary64(maxX)).getReal(),
-                            1.0e-7);
+                gauss.integrate(Integer.MAX_VALUE, f, new Binary64(-10), new Binary64(maxX)).getReal(),
+                1.0e-7);
         assertTrue(gauss.getEvaluations() > 37000000);
         assertTrue(gauss.getIterations() < 30);
 
@@ -168,9 +166,9 @@ class FieldIterativeLegendreGaussIntegratorTest {
 
         // integrating on the two sides should be simpler
         double sum1 = gauss.integrate(1000, f, new Binary64(-10), new Binary64(0)).getReal();
-        int eval1   = gauss.getEvaluations();
+        int eval1 = gauss.getEvaluations();
         double sum2 = gauss.integrate(1000, f, new Binary64(0), new Binary64(maxX)).getReal();
-        int eval2   = gauss.getEvaluations();
+        int eval2 = gauss.getEvaluations();
         assertEquals(maxX * value.getReal(), sum1 + sum2, 1.0e-7);
         assertTrue(eval1 + eval2 < 200);
 

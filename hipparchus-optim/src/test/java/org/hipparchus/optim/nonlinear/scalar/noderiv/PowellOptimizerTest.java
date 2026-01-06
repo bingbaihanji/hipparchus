@@ -33,9 +33,7 @@ import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for {@link PowellOptimizer}.
@@ -46,14 +44,14 @@ class PowellOptimizerTest {
         assertThrows(MathRuntimeException.class, () -> {
             final MultivariateFunction func = new SumSincFunction(-1);
             final PowellOptimizer optim = new PowellOptimizer(1e-8, 1e-5,
-                1e-4, 1e-4);
+                    1e-4, 1e-4);
 
             optim.optimize(new MaxEval(100),
-                new ObjectiveFunction(func),
-                GoalType.MINIMIZE,
-                new InitialGuess(new double[]{-3, 0}),
-                new SimpleBounds(new double[]{-5, -1},
-                    new double[]{5, 1}));
+                    new ObjectiveFunction(func),
+                    GoalType.MINIMIZE,
+                    new InitialGuess(new double[]{-3, 0}),
+                    new SimpleBounds(new double[]{-5, -1},
+                            new double[]{5, 1}));
         });
     }
 
@@ -134,7 +132,7 @@ class PowellOptimizerTest {
         for (int i = 0; i < dim; i++) {
             init[i] = maxPoint[i];
         }
-        doTest(func, maxPoint, init,  GoalType.MAXIMIZE, 1e-9, 1e-8);
+        doTest(func, maxPoint, init, GoalType.MAXIMIZE, 1e-9, 1e-8);
 
         // Initial is far from minimum.
         for (int i = 0; i < dim; i++) {
@@ -178,9 +176,9 @@ class PowellOptimizerTest {
         final PowellOptimizer optim = new PowellOptimizer(relTol, 1e-100);
 
         final PointValuePair funcResult = optim.optimize(new MaxEval(maxEval),
-                                                         new ObjectiveFunction(func),
-                                                         GoalType.MINIMIZE,
-                                                         new InitialGuess(init));
+                new ObjectiveFunction(func),
+                GoalType.MINIMIZE,
+                new InitialGuess(init));
         final double funcValue = func.value(funcResult.getPoint());
         final int funcEvaluations = optim.getEvaluations();
 
@@ -188,9 +186,9 @@ class PowellOptimizerTest {
         final MultivariateFunction funcScaled = x -> scale * func.value(x);
 
         final PointValuePair funcScaledResult = optim.optimize(new MaxEval(maxEval),
-                                                               new ObjectiveFunction(funcScaled),
-                                                               GoalType.MINIMIZE,
-                                                               new InitialGuess(init));
+                new ObjectiveFunction(funcScaled),
+                GoalType.MINIMIZE,
+                new InitialGuess(init));
         final double funcScaledValue = funcScaled.value(funcScaledResult.getPoint());
         final int funcScaledEvaluations = optim.getEvaluations();
 
@@ -203,12 +201,12 @@ class PowellOptimizerTest {
     }
 
     /**
-     * @param func Function to optimize.
-     * @param optimum Expected optimum.
-     * @param init Starting point.
-     * @param goal Minimization or maximization.
-     * @param fTol Tolerance (relative error on the objective function) for
-     * "Powell" algorithm.
+     * @param func     Function to optimize.
+     * @param optimum  Expected optimum.
+     * @param init     Starting point.
+     * @param goal     Minimization or maximization.
+     * @param fTol     Tolerance (relative error on the objective function) for
+     *                 "Powell" algorithm.
      * @param pointTol Tolerance for checking that the optimum is correct.
      */
     private void doTest(MultivariateFunction func,
@@ -220,9 +218,9 @@ class PowellOptimizerTest {
         final PowellOptimizer optim = new PowellOptimizer(fTol, FastMath.ulp(1d));
 
         final PointValuePair result = optim.optimize(new MaxEval(1000),
-                                                     new ObjectiveFunction(func),
-                                                     goal,
-                                                     new InitialGuess(init));
+                new ObjectiveFunction(func),
+                goal,
+                new InitialGuess(init));
         final double[] point = result.getPoint();
 
         for (int i = 0, dim = optimum.length; i < dim; i++) {
@@ -231,14 +229,14 @@ class PowellOptimizerTest {
     }
 
     /**
-     * @param func Function to optimize.
-     * @param optimum Expected optimum.
-     * @param init Starting point.
-     * @param goal Minimization or maximization.
-     * @param fTol Tolerance (relative error on the objective function) for
-     * "Powell" algorithm.
+     * @param func     Function to optimize.
+     * @param optimum  Expected optimum.
+     * @param init     Starting point.
+     * @param goal     Minimization or maximization.
+     * @param fTol     Tolerance (relative error on the objective function) for
+     *                 "Powell" algorithm.
      * @param fLineTol Tolerance (relative error on the objective function)
-     * for the internal line search algorithm.
+     *                 for the internal line search algorithm.
      * @param pointTol Tolerance for checking that the optimum is correct.
      */
     private void doTest(MultivariateFunction func,
@@ -249,12 +247,12 @@ class PowellOptimizerTest {
                         double fLineTol,
                         double pointTol) {
         final PowellOptimizer optim = new PowellOptimizer(fTol, FastMath.ulp(1d),
-                                                          fLineTol, FastMath.ulp(1d));
+                fLineTol, FastMath.ulp(1d));
 
         final PointValuePair result = optim.optimize(new MaxEval(1000),
-                                                     new ObjectiveFunction(func),
-                                                     goal,
-                                                     new InitialGuess(init));
+                new ObjectiveFunction(func),
+                goal,
+                new InitialGuess(init));
         final double[] point = result.getPoint();
 
         for (int i = 0, dim = optimum.length; i < dim; i++) {

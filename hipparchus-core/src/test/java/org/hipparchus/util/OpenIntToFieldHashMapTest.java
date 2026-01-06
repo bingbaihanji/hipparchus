@@ -30,20 +30,10 @@ import org.hipparchus.fraction.FractionField;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ConcurrentModificationException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.NoSuchElementException;
-import java.util.Random;
-import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class OpenIntToFieldHashMapTest {
@@ -61,7 +51,7 @@ class OpenIntToFieldHashMapTest {
         javaMap.put(1, new Fraction(0.0));
         javaMap.put(33, new Fraction(-0.1));
         javaMap.put(23234234, new Fraction(-242343.0));
-        javaMap.put(23321, new Fraction (Integer.MIN_VALUE));
+        javaMap.put(23321, new Fraction(Integer.MIN_VALUE));
         javaMap.put(-4444, new Fraction(332.0));
         javaMap.put(-1, new Fraction(-2323.0));
         javaMap.put(Integer.MIN_VALUE, new Fraction(44.0));
@@ -96,13 +86,13 @@ class OpenIntToFieldHashMapTest {
 
     @Test
     void testPutAndGetWith0ExpectedSize() {
-        OpenIntToFieldHashMap<Fraction> map = new OpenIntToFieldHashMap<>(field,0);
+        OpenIntToFieldHashMap<Fraction> map = new OpenIntToFieldHashMap<>(field, 0);
         customAssertPutAndGet(map);
     }
 
     @Test
     void testPutAndGetWithExpectedSize() {
-        OpenIntToFieldHashMap<Fraction> map = new OpenIntToFieldHashMap<>(field,500);
+        OpenIntToFieldHashMap<Fraction> map = new OpenIntToFieldHashMap<>(field, 500);
         customAssertPutAndGet(map);
     }
 
@@ -237,7 +227,7 @@ class OpenIntToFieldHashMapTest {
     @Test
     void testCopy() {
         OpenIntToFieldHashMap<Fraction> copy =
-            new OpenIntToFieldHashMap<>(createFromJavaMap(field));
+                new OpenIntToFieldHashMap<>(createFromJavaMap(field));
         assertEquals(javaMap.size(), copy.size());
 
         for (Map.Entry<Integer, Fraction> mapEntry : javaMap.entrySet())
@@ -286,23 +276,23 @@ class OpenIntToFieldHashMapTest {
     @Test
     void testEquals() {
         OpenIntToFieldHashMap<Fraction> map1 = new OpenIntToFieldHashMap<>(FractionField.getInstance());
-        map1.put(2,   new Fraction( 5, 2));
-        map1.put(17,  new Fraction(-1, 2));
-        map1.put(16,  Fraction.ZERO);
+        map1.put(2, new Fraction(5, 2));
+        map1.put(17, new Fraction(-1, 2));
+        map1.put(16, Fraction.ZERO);
         assertEquals(map1, map1);
         OpenIntToFieldHashMap<Fraction> map2 = new OpenIntToFieldHashMap<>(FractionField.getInstance());
         map2.put(17, new Fraction(-1, 2));
-        map2.put(2,  new Fraction( 5, 2));
+        map2.put(2, new Fraction(5, 2));
         map2.put(16, new Fraction(0));
         assertEquals(map1, map2);
-        map2.put(16,  new Fraction( 1, 4));
+        map2.put(16, new Fraction(1, 4));
         assertNotEquals(map1, map2);
-        map2.put(16,  Fraction.ZERO);
+        map2.put(16, Fraction.ZERO);
         assertEquals(map1, map2);
         OpenIntToFieldHashMap<BigFraction> map3 = new OpenIntToFieldHashMap<>(BigFractionField.getInstance());
-        map3.put(2,   new BigFraction( 5, 2));
-        map3.put(17,  new BigFraction(-1, 2));
-        map3.put(16,  BigFraction.ZERO);
+        map3.put(2, new BigFraction(5, 2));
+        map3.put(17, new BigFraction(-1, 2));
+        map3.put(16, BigFraction.ZERO);
         assertNotEquals(map1, map3);
         assertNotEquals("", map1);
         assertNotEquals(null, map1);
@@ -311,9 +301,9 @@ class OpenIntToFieldHashMapTest {
     @Test
     void testHashcode() {
         OpenIntToFieldHashMap<Fraction> map = new OpenIntToFieldHashMap<>(FractionField.getInstance());
-        map.put(2,   new Fraction( 5, 2));
-        map.put(17,  new Fraction(-1, 2));
-        map.put(16,  Fraction.ZERO);
+        map.put(2, new Fraction(5, 2));
+        map.put(17, new Fraction(-1, 2));
+        map.put(16, Fraction.ZERO);
         assertEquals(-528348218, map.hashCode());
     }
 
@@ -361,7 +351,7 @@ class OpenIntToFieldHashMapTest {
      */
     @Test
     void testPutKeysWithCollision2() {
-        OpenIntToFieldHashMap<Fraction>map = new OpenIntToFieldHashMap<>(field);
+        OpenIntToFieldHashMap<Fraction> map = new OpenIntToFieldHashMap<>(field);
         int key1 = 837989881;
         Fraction value1 = new Fraction(1);
         map.put(key1, value1);

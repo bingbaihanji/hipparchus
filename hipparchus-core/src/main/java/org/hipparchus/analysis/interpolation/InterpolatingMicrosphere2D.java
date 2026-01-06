@@ -33,27 +33,28 @@ import org.hipparchus.util.SinCos;
  *
  */
 public class InterpolatingMicrosphere2D extends InterpolatingMicrosphere {
-    /** Space dimension. */
+    /**
+     * Space dimension.
+     */
     private static final int DIMENSION = 2;
 
     /**
      * Create a sphere from vectors regularly sampled around a circle.
      *
-     * @param size Number of surface elements of the sphere.
+     * @param size            Number of surface elements of the sphere.
      * @param maxDarkFraction Maximum fraction of the facets that can be dark.
-     * If the fraction of "non-illuminated" facets is larger, no estimation
-     * of the value will be performed, and the {@code background} value will
-     * be returned instead.
-     * @param darkThreshold Value of the illumination below which a facet is
-     * considered dark.
-     * @param background Value returned when the {@code maxDarkFraction}
-     * threshold is exceeded.
-     * @throws org.hipparchus.exception.MathIllegalArgumentException
-     * if {@code size <= 0}.
+     *                        If the fraction of "non-illuminated" facets is larger, no estimation
+     *                        of the value will be performed, and the {@code background} value will
+     *                        be returned instead.
+     * @param darkThreshold   Value of the illumination below which a facet is
+     *                        considered dark.
+     * @param background      Value returned when the {@code maxDarkFraction}
+     *                        threshold is exceeded.
+     * @throws org.hipparchus.exception.MathIllegalArgumentException if {@code size <= 0}.
      * @throws org.hipparchus.exception.MathIllegalArgumentException if
-     * {@code darkThreshold < 0}.
+     *                                                               {@code darkThreshold < 0}.
      * @throws org.hipparchus.exception.MathIllegalArgumentException if
-     * {@code maxDarkFraction} does not belong to the interval {@code [0, 1]}.
+     *                                                               {@code maxDarkFraction} does not belong to the interval {@code [0, 1]}.
      */
     public InterpolatingMicrosphere2D(int size,
                                       double maxDarkFraction,
@@ -63,12 +64,12 @@ public class InterpolatingMicrosphere2D extends InterpolatingMicrosphere {
 
         // Generate the microsphere normals.
         for (int i = 0; i < size; i++) {
-            final double angle   = i * MathUtils.TWO_PI / size;
+            final double angle = i * MathUtils.TWO_PI / size;
             final SinCos scAngle = FastMath.sinCos(angle);
 
-            add(new double[] { scAngle.cos(),
-                               scAngle.sin() },
-                false);
+            add(new double[]{scAngle.cos(),
+                            scAngle.sin()},
+                    false);
         }
     }
 

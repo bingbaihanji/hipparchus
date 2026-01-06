@@ -24,11 +24,15 @@ package org.hipparchus.linear;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 
-/** This class implements Hilbert Matrices as {@link RealLinearOperator}. */
+/**
+ * This class implements Hilbert Matrices as {@link RealLinearOperator}.
+ */
 public class HilbertMatrix
-    implements RealLinearOperator {
+        implements RealLinearOperator {
 
-    /** The size of the matrix. */
+    /**
+     * The size of the matrix.
+     */
     private final int n;
 
     /**
@@ -40,24 +44,30 @@ public class HilbertMatrix
         this.n = n;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getColumnDimension() {
         return n;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getRowDimension() {
         return n;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealVector operate(final RealVector x) {
         if (x.getDimension() != n) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   x.getDimension(), n);
+                    x.getDimension(), n);
         }
         final double[] y = new double[n];
         for (int i = 0; i < n; i++) {

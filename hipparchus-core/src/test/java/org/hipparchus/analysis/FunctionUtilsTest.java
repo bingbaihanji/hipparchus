@@ -22,36 +22,14 @@
 
 package org.hipparchus.analysis;
 
-import org.hipparchus.analysis.differentiation.DSFactory;
-import org.hipparchus.analysis.differentiation.Derivative;
-import org.hipparchus.analysis.differentiation.DerivativeStructure;
-import org.hipparchus.analysis.differentiation.MultivariateDifferentiableFunction;
-import org.hipparchus.analysis.differentiation.UnivariateDifferentiableFunction;
-import org.hipparchus.analysis.function.Add;
-import org.hipparchus.analysis.function.Constant;
-import org.hipparchus.analysis.function.Cos;
-import org.hipparchus.analysis.function.Cosh;
-import org.hipparchus.analysis.function.Divide;
-import org.hipparchus.analysis.function.Identity;
-import org.hipparchus.analysis.function.Inverse;
-import org.hipparchus.analysis.function.Log;
-import org.hipparchus.analysis.function.Max;
-import org.hipparchus.analysis.function.Min;
-import org.hipparchus.analysis.function.Minus;
-import org.hipparchus.analysis.function.Multiply;
-import org.hipparchus.analysis.function.Pow;
-import org.hipparchus.analysis.function.Power;
-import org.hipparchus.analysis.function.Sin;
-import org.hipparchus.analysis.function.Sinc;
-import org.hipparchus.analysis.function.Subtract;
+import org.hipparchus.analysis.differentiation.*;
+import org.hipparchus.analysis.function.*;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for {@link FunctionUtils}.
@@ -103,7 +81,7 @@ class FunctionUtilsTest {
         UnivariateDifferentiableFunction log = new Log();
         double a = 9876.54321;
         assertEquals(pow.value(factory.variable(0, a)).getPartialDerivative(1) / pow.value(a),
-                            FunctionUtils.compose(log, pow).value(factory.variable(0, a)).getPartialDerivative(1), EPS);
+                FunctionUtils.compose(log, pow).value(factory.variable(0, a)).getPartialDerivative(1), EPS);
     }
 
     @Test
@@ -127,9 +105,9 @@ class FunctionUtilsTest {
 
         final double a = 123.456;
         DSFactory factory = new DSFactory(1, 1);
-        assertEquals(- 1 / (a * a) -1 + FastMath.cos(a),
-                            FunctionUtils.add(inv, m, c, sin).value(factory.variable(0, a)).getPartialDerivative(1),
-                            EPS);
+        assertEquals(-1 / (a * a) - 1 + FastMath.cos(a),
+                FunctionUtils.add(inv, m, c, sin).value(factory.variable(0, a)).getPartialDerivative(1),
+                EPS);
         assertEquals(4 + FastMath.sin(1.2), FunctionUtils.add(sin, c).value(1.2), EPS);
     }
 
@@ -155,11 +133,11 @@ class FunctionUtilsTest {
         UnivariateDifferentiableFunction pow = new Power(2.5);
         UnivariateDifferentiableFunction cos = new Cos();
         assertEquals(1.5 * FastMath.sqrt(a) * FastMath.cos(a) - FastMath.pow(a, 1.5) * FastMath.sin(a),
-                            FunctionUtils.multiply(inv, pow, cos).value(factory.variable(0, a)).getPartialDerivative(1), EPS);
+                FunctionUtils.multiply(inv, pow, cos).value(factory.variable(0, a)).getPartialDerivative(1), EPS);
 
         UnivariateDifferentiableFunction cosh = new Cosh();
         assertEquals(1.5 * FastMath.sqrt(a) * FastMath.cosh(a) + FastMath.pow(a, 1.5) * FastMath.sinh(a),
-                            FunctionUtils.multiply(inv, pow, cosh).value(factory.variable(0, a)).getPartialDerivative(1), 8 * EPS);
+                FunctionUtils.multiply(inv, pow, cosh).value(factory.variable(0, a)).getPartialDerivative(1), 8 * EPS);
         assertEquals(16, FunctionUtils.multiply(c, c).value(FastMath.PI), EPS);
     }
 
@@ -181,19 +159,19 @@ class FunctionUtilsTest {
     void testCollector() {
         BivariateFunction bi = new Add();
         MultivariateFunction coll = FunctionUtils.collector(bi, 0);
-        assertEquals(10, coll.value(new double[] {1, 2, 3, 4}), EPS);
+        assertEquals(10, coll.value(new double[]{1, 2, 3, 4}), EPS);
 
         bi = new Multiply();
         coll = FunctionUtils.collector(bi, 1);
-        assertEquals(24, coll.value(new double[] {1, 2, 3, 4}), EPS);
+        assertEquals(24, coll.value(new double[]{1, 2, 3, 4}), EPS);
 
         bi = new Max();
         coll = FunctionUtils.collector(bi, Double.NEGATIVE_INFINITY);
-        assertEquals(10, coll.value(new double[] {1, -2, 7.5, 10, -24, 9.99}), 0);
+        assertEquals(10, coll.value(new double[]{1, -2, 7.5, 10, -24, 9.99}), 0);
 
         bi = new Min();
         coll = FunctionUtils.collector(bi, Double.POSITIVE_INFINITY);
-        assertEquals(-24, coll.value(new double[] {1, -2, 7.5, 10, -24, 9.99}), 0);
+        assertEquals(-24, coll.value(new double[]{1, -2, 7.5, 10, -24, 9.99}), 0);
     }
 
     @Test
@@ -225,17 +203,17 @@ class FunctionUtilsTest {
     }
 
     @Test
-    void testSampleWrongBounds(){
+    void testSampleWrongBounds() {
         assertThrows(MathIllegalArgumentException.class, () -> FunctionUtils.sample(new Sin(), FastMath.PI, 0.0, 10));
     }
 
     @Test
-    void testSampleNegativeNumberOfPoints(){
+    void testSampleNegativeNumberOfPoints() {
         assertThrows(MathIllegalArgumentException.class, () -> FunctionUtils.sample(new Sin(), 0.0, FastMath.PI, -1));
     }
 
     @Test
-    void testSampleNullNumberOfPoints(){
+    void testSampleNullNumberOfPoints() {
         assertThrows(MathIllegalArgumentException.class, () -> FunctionUtils.sample(new Sin(), 0.0, FastMath.PI, 0));
     }
 
@@ -264,9 +242,9 @@ class FunctionUtilsTest {
             // x = sin(t)
             DerivativeStructure dsT = factory.variable(0, t);
             DerivativeStructure y = f.value(dsT.sin());
-            assertEquals(FastMath.sin(t) * FastMath.sin(t),               f.value(FastMath.sin(t)),  1.0e-15);
-            assertEquals(FastMath.sin(t) * FastMath.sin(t),               y.getValue(),              1.0e-15);
-            assertEquals(2 * FastMath.cos(t) * FastMath.sin(t),           y.getPartialDerivative(1), 1.0e-15);
+            assertEquals(FastMath.sin(t) * FastMath.sin(t), f.value(FastMath.sin(t)), 1.0e-15);
+            assertEquals(FastMath.sin(t) * FastMath.sin(t), y.getValue(), 1.0e-15);
+            assertEquals(2 * FastMath.cos(t) * FastMath.sin(t), y.getPartialDerivative(1), 1.0e-15);
             assertEquals(2 * (1 - 2 * FastMath.sin(t) * FastMath.sin(t)), y.getPartialDerivative(2), 1.0e-15);
         }
 
@@ -286,15 +264,15 @@ class FunctionUtilsTest {
         final double a = 1.5;
         final double b = 0.5;
         final MultivariateFunction f = point -> a * point[0] + b * point[1];
-        final MultivariateVectorFunction gradient = point -> new double[] { a, b };
+        final MultivariateVectorFunction gradient = point -> new double[]{a, b};
         final MultivariateDifferentiableFunction mdf = FunctionUtils.toDifferentiable(f, gradient);
 
         DSFactory factory11 = new DSFactory(1, 1);
         for (double t = -1.0; t < 1; t += 0.01) {
             // x = sin(t), y = cos(t), hence the method really becomes univariate
             DerivativeStructure dsT = factory11.variable(0, t);
-            DerivativeStructure y = mdf.value(new DerivativeStructure[] { dsT.sin(), dsT.cos() });
-            assertEquals(a * FastMath.sin(t) + b * FastMath.cos(t), y.getValue(),              1.0e-15);
+            DerivativeStructure y = mdf.value(new DerivativeStructure[]{dsT.sin(), dsT.cos()});
+            assertEquals(a * FastMath.sin(t) + b * FastMath.cos(t), y.getValue(), 1.0e-15);
             assertEquals(a * FastMath.cos(t) - b * FastMath.sin(t), y.getPartialDerivative(1), 1.0e-15);
         }
 
@@ -303,17 +281,17 @@ class FunctionUtilsTest {
             DerivativeStructure dsU = factory21.variable(0, u);
             for (double v = -1.0; v < 1; v += 0.01) {
                 DerivativeStructure dsV = factory21.variable(1, v);
-                DerivativeStructure y = mdf.value(new DerivativeStructure[] { dsU, dsV });
-                assertEquals(a * u + b * v, mdf.value(new double[] { u, v }), 1.0e-15);
-                assertEquals(a * u + b * v, y.getValue(),                     1.0e-15);
-                assertEquals(a,             y.getPartialDerivative(1, 0),     1.0e-15);
-                assertEquals(b,             y.getPartialDerivative(0, 1),     1.0e-15);
+                DerivativeStructure y = mdf.value(new DerivativeStructure[]{dsU, dsV});
+                assertEquals(a * u + b * v, mdf.value(new double[]{u, v}), 1.0e-15);
+                assertEquals(a * u + b * v, y.getValue(), 1.0e-15);
+                assertEquals(a, y.getPartialDerivative(1, 0), 1.0e-15);
+                assertEquals(b, y.getPartialDerivative(0, 1), 1.0e-15);
             }
         }
 
         DSFactory factory13 = new DSFactory(1, 3);
         try {
-            mdf.value(new DerivativeStructure[] { factory13.constant(0.0), factory13.constant(0.0) });
+            mdf.value(new DerivativeStructure[]{factory13.constant(0.0), factory13.constant(0.0)});
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.NUMBER_TOO_LARGE, e.getSpecifier());
@@ -328,13 +306,13 @@ class FunctionUtilsTest {
         final double a = 1.5;
         final double b = 0.5;
         final MultivariateFunction f = point -> a * point[0] + b * point[1];
-        final MultivariateVectorFunction gradient = point -> new double[] { a, b, 0.0 };
+        final MultivariateVectorFunction gradient = point -> new double[]{a, b, 0.0};
         final MultivariateDifferentiableFunction mdf = FunctionUtils.toDifferentiable(f, gradient);
 
         DSFactory factory = new DSFactory(1, 1);
         try {
             DerivativeStructure dsT = factory.variable(0, 0.0);
-            mdf.value(new DerivativeStructure[] { dsT.sin(), dsT.cos() });
+            mdf.value(new DerivativeStructure[]{dsT.sin(), dsT.cos()});
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(3, ((Integer) e.getParts()[0]).intValue());
@@ -366,7 +344,7 @@ class FunctionUtilsTest {
         for (double t = -1.0; t < 1; t += 0.01) {
             assertEquals(t * t, f0.value(t), 1.0e-15);
             assertEquals(2 * t, f1.value(t), 1.0e-15);
-            assertEquals(2,     f2.value(t), 1.0e-15);
+            assertEquals(2, f2.value(t), 1.0e-15);
         }
 
     }
@@ -386,8 +364,8 @@ class FunctionUtilsTest {
 
             @Override
             public DerivativeStructure value(DerivativeStructure[] point) {
-                DerivativeStructure x  = point[0];
-                DerivativeStructure y  = point[1];
+                DerivativeStructure x = point[0];
+                DerivativeStructure y = point[1];
                 DerivativeStructure x2 = x.square();
                 DerivativeStructure y2 = y.square();
                 DerivativeStructure xy = x.multiply(y);
@@ -396,21 +374,21 @@ class FunctionUtilsTest {
 
         };
 
-        final MultivariateFunction f       = FunctionUtils.derivative(mdf, new int[] { 0, 0 });
-        final MultivariateFunction dfdx    = FunctionUtils.derivative(mdf, new int[] { 1, 0 });
-        final MultivariateFunction dfdy    = FunctionUtils.derivative(mdf, new int[] { 0, 1 });
-        final MultivariateFunction d2fdx2  = FunctionUtils.derivative(mdf, new int[] { 2, 0 });
-        final MultivariateFunction d2fdy2  = FunctionUtils.derivative(mdf, new int[] { 0, 2 });
-        final MultivariateFunction d2fdxdy = FunctionUtils.derivative(mdf, new int[] { 1, 1 });
+        final MultivariateFunction f = FunctionUtils.derivative(mdf, new int[]{0, 0});
+        final MultivariateFunction dfdx = FunctionUtils.derivative(mdf, new int[]{1, 0});
+        final MultivariateFunction dfdy = FunctionUtils.derivative(mdf, new int[]{0, 1});
+        final MultivariateFunction d2fdx2 = FunctionUtils.derivative(mdf, new int[]{2, 0});
+        final MultivariateFunction d2fdy2 = FunctionUtils.derivative(mdf, new int[]{0, 2});
+        final MultivariateFunction d2fdxdy = FunctionUtils.derivative(mdf, new int[]{1, 1});
 
         for (double x = -1.0; x < 1; x += 0.01) {
             for (double y = -1.0; y < 1; y += 0.01) {
-                assertEquals(a * x * x + b * y * y + c * x * y, f.value(new double[]       { x, y }), 1.0e-15);
-                assertEquals(2 * a * x + c * y,                 dfdx.value(new double[]    { x, y }), 1.0e-15);
-                assertEquals(2 * b * y + c * x,                 dfdy.value(new double[]    { x, y }), 1.0e-15);
-                assertEquals(2 * a,                             d2fdx2.value(new double[]  { x, y }), 1.0e-15);
-                assertEquals(2 * b,                             d2fdy2.value(new double[]  { x, y }), 1.0e-15);
-                assertEquals(c,                                 d2fdxdy.value(new double[] { x, y }), 1.0e-15);
+                assertEquals(a * x * x + b * y * y + c * x * y, f.value(new double[]{x, y}), 1.0e-15);
+                assertEquals(2 * a * x + c * y, dfdx.value(new double[]{x, y}), 1.0e-15);
+                assertEquals(2 * b * y + c * x, dfdy.value(new double[]{x, y}), 1.0e-15);
+                assertEquals(2 * a, d2fdx2.value(new double[]{x, y}), 1.0e-15);
+                assertEquals(2 * b, d2fdy2.value(new double[]{x, y}), 1.0e-15);
+                assertEquals(c, d2fdxdy.value(new double[]{x, y}), 1.0e-15);
             }
         }
 

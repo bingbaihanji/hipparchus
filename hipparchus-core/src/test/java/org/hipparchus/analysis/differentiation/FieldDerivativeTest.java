@@ -166,7 +166,7 @@ class FieldDerivativeTest {
 
         private final TestDerivative value;
 
-        TestFieldDerivative (TestDerivative value) {
+        TestFieldDerivative(TestDerivative value) {
             this.value = value;
         }
 

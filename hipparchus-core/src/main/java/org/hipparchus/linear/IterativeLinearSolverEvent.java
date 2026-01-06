@@ -31,17 +31,19 @@ import org.hipparchus.util.IterationEvent;
  *
  */
 public abstract class IterativeLinearSolverEvent
-    extends IterationEvent {
-    /** Serialization identifier. */
+        extends IterationEvent {
+    /**
+     * Serialization identifier.
+     */
     private static final long serialVersionUID = 20120129L;
 
     /**
      * Creates a new instance of this class.
      *
-     * @param source the iterative algorithm on which the event initially
-     * occurred
+     * @param source     the iterative algorithm on which the event initially
+     *                   occurred
      * @param iterations the number of iterations performed at the time
-     * {@code this} event is created
+     *                   {@code this} event is created
      */
     protected IterativeLinearSolverEvent(final Object source, final int iterations) {
         super(source, iterations);

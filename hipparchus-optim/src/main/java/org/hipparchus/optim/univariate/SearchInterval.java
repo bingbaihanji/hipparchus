@@ -33,16 +33,24 @@ import org.hipparchus.util.MathUtils;
  *
  */
 public class SearchInterval implements OptimizationData {
-    /** Lower bound. */
+    /**
+     * Lower bound.
+     */
     private final double lower;
-    /** Upper bound. */
+    /**
+     * Upper bound.
+     */
     private final double upper;
-    /** Start value. */
+    /**
+     * Start value.
+     */
     private final double start;
 
-    /** Simple constructor.
-     * @param lo Lower bound.
-     * @param hi Upper bound.
+    /**
+     * Simple constructor.
+     *
+     * @param lo   Lower bound.
+     * @param hi   Upper bound.
      * @param init Start value.
      * @throws MathIllegalArgumentException if {@code lo >= hi}.
      * @throws MathIllegalArgumentException if {@code init < lo} or {@code init > hi}.
@@ -52,7 +60,7 @@ public class SearchInterval implements OptimizationData {
                           double init) {
         if (lo >= hi) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE_BOUND_EXCLUDED,
-                                                   lo, hi);
+                    lo, hi);
         }
 
         MathUtils.checkRangeInclusive(init, lo, hi);
@@ -62,7 +70,9 @@ public class SearchInterval implements OptimizationData {
         start = init;
     }
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param lo Lower bound.
      * @param hi Upper bound.
      * @throws MathIllegalArgumentException if {@code lo >= hi}.
@@ -80,6 +90,7 @@ public class SearchInterval implements OptimizationData {
     public double getMin() {
         return lower;
     }
+
     /**
      * Gets the upper bound.
      *
@@ -88,6 +99,7 @@ public class SearchInterval implements OptimizationData {
     public double getMax() {
         return upper;
     }
+
     /**
      * Gets the start value.
      *

@@ -32,20 +32,12 @@ import java.text.NumberFormat;
 import java.text.ParsePosition;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class Vector2DFormatAbstractTest {
 
     Vector2DFormat vector2DFormat = null;
     Vector2DFormat vector2DFormatSquare = null;
-
-    protected abstract Locale getLocale();
-
-    protected abstract char getDecimalCharacter();
 
     protected Vector2DFormatAbstractTest() {
         vector2DFormat = Vector2DFormat.getVector2DFormat(getLocale());
@@ -54,6 +46,10 @@ public abstract class Vector2DFormatAbstractTest {
         vector2DFormatSquare = new Vector2DFormat("[", "]", " : ", nf);
     }
 
+    protected abstract Locale getLocale();
+
+    protected abstract char getDecimalCharacter();
+
     @Test
     public void testDefaults() {
         VectorFormat<Euclidean2D, Vector2D> vFormat = new VectorFormat<Euclidean2D, Vector2D>() {
@@ -61,9 +57,11 @@ public abstract class Vector2DFormatAbstractTest {
                                        StringBuffer toAppendTo, FieldPosition pos) {
                 return null;
             }
+
             public Vector<Euclidean2D, Vector2D> parse(String source, ParsePosition parsePosition) {
                 return null;
             }
+
             public Vector<Euclidean2D, Vector2D> parse(String source) {
                 return null;
             }
@@ -82,9 +80,11 @@ public abstract class Vector2DFormatAbstractTest {
                                        StringBuffer toAppendTo, FieldPosition pos) {
                 return null;
             }
+
             public Vector<Euclidean2D, Vector2D> parse(String source, ParsePosition parsePosition) {
                 return null;
             }
+
             public Vector<Euclidean2D, Vector2D> parse(String source) {
                 return null;
             }
@@ -102,9 +102,11 @@ public abstract class Vector2DFormatAbstractTest {
                                        StringBuffer toAppendTo, FieldPosition pos) {
                 return null;
             }
+
             public Vector<Euclidean2D, Vector2D> parse(String source, ParsePosition parsePosition) {
                 return null;
             }
+
             public Vector<Euclidean2D, Vector2D> parse(String source) {
                 return null;
             }
@@ -126,9 +128,9 @@ public abstract class Vector2DFormatAbstractTest {
     public void testSimpleWithDecimals() {
         Vector2D c = new Vector2D(1.23, 1.43);
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "23; 1" + getDecimalCharacter() +
-            "43}";
+                "{1" + getDecimalCharacter() +
+                        "23; 1" + getDecimalCharacter() +
+                        "43}";
         String actual = vector2DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -137,9 +139,9 @@ public abstract class Vector2DFormatAbstractTest {
     public void testSimpleWithDecimalsTrunc() {
         Vector2D c = new Vector2D(1.232323232323, 1.434343434343);
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "2323232323; 1" + getDecimalCharacter() +
-            "4343434343}";
+                "{1" + getDecimalCharacter() +
+                        "2323232323; 1" + getDecimalCharacter() +
+                        "4343434343}";
         String actual = vector2DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -148,9 +150,9 @@ public abstract class Vector2DFormatAbstractTest {
     public void testNegativeX() {
         Vector2D c = new Vector2D(-1.232323232323, 1.43);
         String expected =
-            "{-1"    + getDecimalCharacter() +
-            "2323232323; 1" + getDecimalCharacter() +
-            "43}";
+                "{-1" + getDecimalCharacter() +
+                        "2323232323; 1" + getDecimalCharacter() +
+                        "43}";
         String actual = vector2DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -159,9 +161,9 @@ public abstract class Vector2DFormatAbstractTest {
     public void testNegativeY() {
         Vector2D c = new Vector2D(1.23, -1.434343434343);
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "23; -1" + getDecimalCharacter() +
-            "4343434343}";
+                "{1" + getDecimalCharacter() +
+                        "23; -1" + getDecimalCharacter() +
+                        "4343434343}";
         String actual = vector2DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -170,9 +172,9 @@ public abstract class Vector2DFormatAbstractTest {
     public void testNegativeZ() {
         Vector2D c = new Vector2D(1.23, 1.43);
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "23; 1" + getDecimalCharacter() +
-            "43}";
+                "{1" + getDecimalCharacter() +
+                        "23; 1" + getDecimalCharacter() +
+                        "43}";
         String actual = vector2DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -192,9 +194,9 @@ public abstract class Vector2DFormatAbstractTest {
 
         Vector2D c = new Vector2D(232.22222222222, -342.3333333333);
         String expected =
-            "{232"    + getDecimalCharacter() +
-            "2222222222; -342" + getDecimalCharacter() +
-            "3333333333}";
+                "{232" + getDecimalCharacter() +
+                        "2222222222; -342" + getDecimalCharacter() +
+                        "3333333333}";
         String actual = (new Vector2DFormat()).format(c);
         assertEquals(expected, actual);
 
@@ -249,9 +251,9 @@ public abstract class Vector2DFormatAbstractTest {
     @Test
     public void testParseSimpleWithDecimals() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "23; 1" + getDecimalCharacter() +
-            "43}";
+                "{1" + getDecimalCharacter() +
+                        "23; 1" + getDecimalCharacter() +
+                        "43}";
         Vector2D expected = new Vector2D(1.23, 1.43);
         Vector2D actual = vector2DFormat.parse(source);
         assertEquals(expected, actual);
@@ -260,9 +262,9 @@ public abstract class Vector2DFormatAbstractTest {
     @Test
     public void testParseSimpleWithDecimalsTrunc() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323; 1" + getDecimalCharacter() +
-            "4343}";
+                "{1" + getDecimalCharacter() +
+                        "2323; 1" + getDecimalCharacter() +
+                        "4343}";
         Vector2D expected = new Vector2D(1.2323, 1.4343);
         Vector2D actual = vector2DFormat.parse(source);
         assertEquals(expected, actual);
@@ -271,9 +273,9 @@ public abstract class Vector2DFormatAbstractTest {
     @Test
     public void testParseNegativeX() throws MathIllegalStateException {
         String source =
-            "{-1" + getDecimalCharacter() +
-            "2323; 1" + getDecimalCharacter() +
-            "4343}";
+                "{-1" + getDecimalCharacter() +
+                        "2323; 1" + getDecimalCharacter() +
+                        "4343}";
         Vector2D expected = new Vector2D(-1.2323, 1.4343);
         Vector2D actual = vector2DFormat.parse(source);
         assertEquals(expected, actual);
@@ -282,9 +284,9 @@ public abstract class Vector2DFormatAbstractTest {
     @Test
     public void testParseNegativeY() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323; -1" + getDecimalCharacter() +
-            "4343}";
+                "{1" + getDecimalCharacter() +
+                        "2323; -1" + getDecimalCharacter() +
+                        "4343}";
         Vector2D expected = new Vector2D(1.2323, -1.4343);
         Vector2D actual = vector2DFormat.parse(source);
         assertEquals(expected, actual);
@@ -293,9 +295,9 @@ public abstract class Vector2DFormatAbstractTest {
     @Test
     public void testParseNegativeZ() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323; 1" + getDecimalCharacter() +
-            "4343}";
+                "{1" + getDecimalCharacter() +
+                        "2323; 1" + getDecimalCharacter() +
+                        "4343}";
         Vector2D expected = new Vector2D(1.2323, 1.4343);
         Vector2D actual = vector2DFormat.parse(source);
         assertEquals(expected, actual);
@@ -304,9 +306,9 @@ public abstract class Vector2DFormatAbstractTest {
     @Test
     public void testParseNegativeAll() throws MathIllegalStateException {
         String source =
-            "{-1" + getDecimalCharacter() +
-            "2323; -1" + getDecimalCharacter() +
-            "4343}";
+                "{-1" + getDecimalCharacter() +
+                        "2323; -1" + getDecimalCharacter() +
+                        "4343}";
         Vector2D expected = new Vector2D(-1.2323, -1.4343);
         Vector2D actual = vector2DFormat.parse(source);
         assertEquals(expected, actual);
@@ -315,9 +317,9 @@ public abstract class Vector2DFormatAbstractTest {
     @Test
     public void testParseZeroX() throws MathIllegalStateException {
         String source =
-            "{0" + getDecimalCharacter() +
-            "0; -1" + getDecimalCharacter() +
-            "4343}";
+                "{0" + getDecimalCharacter() +
+                        "0; -1" + getDecimalCharacter() +
+                        "4343}";
         Vector2D expected = new Vector2D(0.0, -1.4343);
         Vector2D actual = vector2DFormat.parse(source);
         assertEquals(expected, actual);
@@ -326,9 +328,9 @@ public abstract class Vector2DFormatAbstractTest {
     @Test
     public void testParseNonDefaultSetting() throws MathIllegalStateException {
         String source =
-            "[1" + getDecimalCharacter() +
-            "2323 : 1" + getDecimalCharacter() +
-            "4343]";
+                "[1" + getDecimalCharacter() +
+                        "2323 : 1" + getDecimalCharacter() +
+                        "4343]";
         Vector2D expected = new Vector2D(1.2323, 1.4343);
         Vector2D actual = vector2DFormatSquare.parse(source);
         assertEquals(expected, actual);

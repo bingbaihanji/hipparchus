@@ -22,10 +22,6 @@
 
 package org.hipparchus.linear;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.FieldElement;
@@ -39,6 +35,10 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
 import org.hipparchus.util.Precision;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * A collection of static methods that operate on or return matrices.
@@ -56,7 +56,9 @@ public class MatrixUtils {
      */
     public static final RealMatrixFormat OCTAVE_FORMAT = new RealMatrixFormat("[", "]", "", "", "; ", ", ");
 
-    /** Pade coefficients required for the matrix exponential calculation. */
+    /**
+     * Pade coefficients required for the matrix exponential calculation.
+     */
     private static final double[] PADE_COEFFICIENTS_3 = {
             120.0,
             60.0,
@@ -64,7 +66,9 @@ public class MatrixUtils {
             1.0
     };
 
-    /** Pade coefficients required for the matrix exponential calculation. */
+    /**
+     * Pade coefficients required for the matrix exponential calculation.
+     */
     private static final double[] PADE_COEFFICIENTS_5 = {
             30240.0,
             15120.0,
@@ -74,7 +78,9 @@ public class MatrixUtils {
             1
     };
 
-    /** Pade coefficients required for the matrix exponential calculation. */
+    /**
+     * Pade coefficients required for the matrix exponential calculation.
+     */
     private static final double[] PADE_COEFFICIENTS_7 = {
             17297280.0,
             8648640.0,
@@ -86,7 +92,9 @@ public class MatrixUtils {
             1.0
     };
 
-    /** Pade coefficients required for the matrix exponential calculation. */
+    /**
+     * Pade coefficients required for the matrix exponential calculation.
+     */
     private static final double[] PADE_COEFFICIENTS_9 = {
             17643225600.0,
             8821612800.0,
@@ -100,7 +108,9 @@ public class MatrixUtils {
             1.0
     };
 
-    /** Pade coefficients required for the matrix exponential calculation. */
+    /**
+     * Pade coefficients required for the matrix exponential calculation.
+     */
     private static final double[] PADE_COEFFICIENTS_13 = {
             6.476475253248e+16,
             3.238237626624e+16,
@@ -133,9 +143,10 @@ public class MatrixUtils {
      * Array2DRowRealMatrix} instance is built. Above this threshold a {@link
      * BlockRealMatrix} instance is built.</p>
      * <p>The matrix elements are all set to 0.0.</p>
-     * @param rows number of rows of the matrix
+     *
+     * @param rows    number of rows of the matrix
      * @param columns number of columns of the matrix
-     * @return  RealMatrix with specified dimensions
+     * @return RealMatrix with specified dimensions
      * @see #createRealMatrix(double[][])
      */
     public static RealMatrix createRealMatrix(final int rows, final int columns) {
@@ -150,11 +161,12 @@ public class MatrixUtils {
      * square matrix), a {@link FieldMatrix} instance is built. Above
      * this threshold a {@link BlockFieldMatrix} instance is built.</p>
      * <p>The matrix elements are all set to field.getZero().</p>
-     * @param <T> the type of the field elements
-     * @param field field to which the matrix elements belong
-     * @param rows number of rows of the matrix
+     *
+     * @param <T>     the type of the field elements
+     * @param field   field to which the matrix elements belong
+     * @param rows    number of rows of the matrix
      * @param columns number of columns of the matrix
-     * @return  FieldMatrix with specified dimensions
+     * @return FieldMatrix with specified dimensions
      * @see #createFieldMatrix(FieldElement[][])
      */
     public static <T extends FieldElement<T>> FieldMatrix<T> createFieldMatrix(final Field<T> field,
@@ -175,19 +187,18 @@ public class MatrixUtils {
      * <p>The input array is copied, not referenced.</p>
      *
      * @param data input array
-     * @return  RealMatrix containing the values of the array
-     * @throws org.hipparchus.exception.MathIllegalArgumentException
-     * if {@code data} is not rectangular (not all rows have the same length).
-     * @throws MathIllegalArgumentException if a row or column is empty.
-     * @throws NullArgumentException if either {@code data} or {@code data[0]}
-     * is {@code null}.
-     * @throws MathIllegalArgumentException if {@code data} is not rectangular.
+     * @return RealMatrix containing the values of the array
+     * @throws org.hipparchus.exception.MathIllegalArgumentException if {@code data} is not rectangular (not all rows have the same length).
+     * @throws MathIllegalArgumentException                          if a row or column is empty.
+     * @throws NullArgumentException                                 if either {@code data} or {@code data[0]}
+     *                                                               is {@code null}.
+     * @throws MathIllegalArgumentException                          if {@code data} is not rectangular.
      * @see #createRealMatrix(int, int)
      */
     public static RealMatrix createRealMatrix(double[][] data)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         if (data == null ||
-            data[0] == null) {
+                data[0] == null) {
             throw new NullArgumentException();
         }
         return (data.length * data[0].length <= 4096) ?
@@ -202,20 +213,20 @@ public class MatrixUtils {
      * square matrix), a {@link FieldMatrix} instance is built. Above
      * this threshold a {@link BlockFieldMatrix} instance is built.</p>
      * <p>The input array is copied, not referenced.</p>
-     * @param <T> the type of the field elements
+     *
+     * @param <T>  the type of the field elements
      * @param data input array
      * @return a matrix containing the values of the array.
-     * @throws org.hipparchus.exception.MathIllegalArgumentException
-     * if {@code data} is not rectangular (not all rows have the same length).
-     * @throws MathIllegalArgumentException if a row or column is empty.
-     * @throws NullArgumentException if either {@code data} or {@code data[0]}
-     * is {@code null}.
+     * @throws org.hipparchus.exception.MathIllegalArgumentException if {@code data} is not rectangular (not all rows have the same length).
+     * @throws MathIllegalArgumentException                          if a row or column is empty.
+     * @throws NullArgumentException                                 if either {@code data} or {@code data[0]}
+     *                                                               is {@code null}.
      * @see #createFieldMatrix(Field, int, int)
      */
     public static <T extends FieldElement<T>> FieldMatrix<T> createFieldMatrix(T[][] data)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         if (data == null ||
-            data[0] == null) {
+                data[0] == null) {
             throw new NullArgumentException();
         }
         return (data.length * data[0].length <= 4096) ?
@@ -240,16 +251,16 @@ public class MatrixUtils {
     /**
      * Returns <code>dimension x dimension</code> identity matrix.
      *
-     * @param <T> the type of the field elements
-     * @param field field to which the elements belong
+     * @param <T>       the type of the field elements
+     * @param field     field to which the elements belong
      * @param dimension dimension of identity matrix to generate
      * @return identity matrix
      * @throws IllegalArgumentException if dimension is not positive
      */
     public static <T extends FieldElement<T>> FieldMatrix<T>
-        createFieldIdentityMatrix(final Field<T> field, final int dimension) {
+    createFieldIdentityMatrix(final Field<T> field, final int dimension) {
         final T zero = field.getZero();
-        final T one  = field.getOne();
+        final T one = field.getOne();
         final T[][] d = MathArrays.buildArray(field, dimension, dimension);
         for (int row = 0; row < dimension; row++) {
             final T[] dRow = d[row];
@@ -263,7 +274,7 @@ public class MatrixUtils {
      * Returns a diagonal matrix with specified elements.
      *
      * @param diagonal diagonal elements of the matrix (the array elements
-     * will be copied)
+     *                 will be copied)
      * @return diagonal matrix
      */
     public static RealMatrix createRealDiagonalMatrix(final double[] diagonal) {
@@ -277,15 +288,15 @@ public class MatrixUtils {
     /**
      * Returns a diagonal matrix with specified elements.
      *
-     * @param <T> the type of the field elements
+     * @param <T>      the type of the field elements
      * @param diagonal diagonal elements of the matrix (the array elements
-     * will be copied)
+     *                 will be copied)
      * @return diagonal matrix
      */
     public static <T extends FieldElement<T>> FieldMatrix<T>
-        createFieldDiagonalMatrix(final T[] diagonal) {
+    createFieldDiagonalMatrix(final T[] diagonal) {
         final FieldMatrix<T> m =
-            createFieldMatrix(diagonal[0].getField(), diagonal.length, diagonal.length);
+                createFieldMatrix(diagonal[0].getField(), diagonal.length, diagonal.length);
         for (int i = 0; i < diagonal.length; ++i) {
             m.setEntry(i, i, diagonal[i]);
         }
@@ -298,10 +309,10 @@ public class MatrixUtils {
      * @param data the input data
      * @return a data.length RealVector
      * @throws MathIllegalArgumentException if {@code data} is empty.
-     * @throws NullArgumentException if {@code data} is {@code null}.
+     * @throws NullArgumentException        if {@code data} is {@code null}.
      */
     public static RealVector createRealVector(double[] data)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         if (data == null) {
             throw new NullArgumentException();
         }
@@ -322,15 +333,15 @@ public class MatrixUtils {
     /**
      * Creates a {@link FieldVector} using the data from the input array.
      *
-     * @param <T> the type of the field elements
+     * @param <T>  the type of the field elements
      * @param data the input data
      * @return a data.length FieldVector
      * @throws MathIllegalArgumentException if {@code data} is empty.
-     * @throws NullArgumentException if {@code data} is {@code null}.
+     * @throws NullArgumentException        if {@code data} is {@code null}.
      * @throws MathIllegalArgumentException if {@code data} has 0 elements
      */
     public static <T extends FieldElement<T>> FieldVector<T> createFieldVector(final T[] data)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         if (data == null) {
             throw new NullArgumentException();
         }
@@ -343,8 +354,8 @@ public class MatrixUtils {
     /**
      * Creates a {@link FieldVector} with specified dimensions.
      *
-     * @param <T> the type of the field elements
-     * @param field field to which array elements belong
+     * @param <T>       the type of the field elements
+     * @param field     field to which array elements belong
      * @param dimension dimension of the vector
      * @return a new vector
      * @since 1.3
@@ -360,10 +371,10 @@ public class MatrixUtils {
      * @param rowData the input row data
      * @return a 1 x rowData.length RealMatrix
      * @throws MathIllegalArgumentException if {@code rowData} is empty.
-     * @throws NullArgumentException if {@code rowData} is {@code null}.
+     * @throws NullArgumentException        if {@code rowData} is {@code null}.
      */
     public static RealMatrix createRowRealMatrix(double[] rowData)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         if (rowData == null) {
             throw new NullArgumentException();
         }
@@ -379,15 +390,15 @@ public class MatrixUtils {
      * Create a row {@link FieldMatrix} using the data from the input
      * array.
      *
-     * @param <T> the type of the field elements
+     * @param <T>     the type of the field elements
      * @param rowData the input row data
      * @return a 1 x rowData.length FieldMatrix
      * @throws MathIllegalArgumentException if {@code rowData} is empty.
-     * @throws NullArgumentException if {@code rowData} is {@code null}.
+     * @throws NullArgumentException        if {@code rowData} is {@code null}.
      */
     public static <T extends FieldElement<T>> FieldMatrix<T>
-        createRowFieldMatrix(final T[] rowData)
-        throws MathIllegalArgumentException, NullArgumentException {
+    createRowFieldMatrix(final T[] rowData)
+            throws MathIllegalArgumentException, NullArgumentException {
         if (rowData == null) {
             throw new NullArgumentException();
         }
@@ -406,13 +417,13 @@ public class MatrixUtils {
      * Creates a column {@link RealMatrix} using the data from the input
      * array.
      *
-     * @param columnData  the input column data
+     * @param columnData the input column data
      * @return a columnData x 1 RealMatrix
      * @throws MathIllegalArgumentException if {@code columnData} is empty.
-     * @throws NullArgumentException if {@code columnData} is {@code null}.
+     * @throws NullArgumentException        if {@code columnData} is {@code null}.
      */
     public static RealMatrix createColumnRealMatrix(double[] columnData)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         if (columnData == null) {
             throw new NullArgumentException();
         }
@@ -428,15 +439,15 @@ public class MatrixUtils {
      * Creates a column {@link FieldMatrix} using the data from the input
      * array.
      *
-     * @param <T> the type of the field elements
-     * @param columnData  the input column data
+     * @param <T>        the type of the field elements
+     * @param columnData the input column data
      * @return a columnData x 1 FieldMatrix
      * @throws MathIllegalArgumentException if {@code data} is empty.
-     * @throws NullArgumentException if {@code columnData} is {@code null}.
+     * @throws NullArgumentException        if {@code columnData} is {@code null}.
      */
     public static <T extends FieldElement<T>> FieldMatrix<T>
-        createColumnFieldMatrix(final T[] columnData)
-        throws MathIllegalArgumentException, NullArgumentException {
+    createColumnFieldMatrix(final T[] columnData)
+            throws MathIllegalArgumentException, NullArgumentException {
         if (columnData == null) {
             throw new NullArgumentException();
         }
@@ -454,10 +465,10 @@ public class MatrixUtils {
     /**
      * Checks whether a matrix is symmetric, within a given relative tolerance.
      *
-     * @param matrix Matrix to check.
+     * @param matrix            Matrix to check.
      * @param relativeTolerance Tolerance of the symmetry check.
-     * @param raiseException If {@code true}, an exception will be raised if
-     * the matrix is not symmetric.
+     * @param raiseException    If {@code true}, an exception will be raised if
+     *                          the matrix is not symmetric.
      * @return {@code true} if {@code matrix} is symmetric.
      * @throws MathIllegalArgumentException if the matrix is not square.
      * @throws MathIllegalArgumentException if the matrix is not symmetric.
@@ -469,7 +480,7 @@ public class MatrixUtils {
         if (rows != matrix.getColumnDimension()) {
             if (raiseException) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                       rows, matrix.getColumnDimension());
+                        rows, matrix.getColumnDimension());
             } else {
                 return false;
             }
@@ -479,10 +490,10 @@ public class MatrixUtils {
                 final double mij = matrix.getEntry(i, j);
                 final double mji = matrix.getEntry(j, i);
                 if (FastMath.abs(mij - mji) >
-                    FastMath.max(FastMath.abs(mij), FastMath.abs(mji)) * relativeTolerance) {
+                        FastMath.max(FastMath.abs(mij), FastMath.abs(mji)) * relativeTolerance) {
                     if (raiseException) {
                         throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SYMMETRIC_MATRIX,
-                                                               i, j, relativeTolerance);
+                                i, j, relativeTolerance);
                     } else {
                         return false;
                     }
@@ -496,7 +507,7 @@ public class MatrixUtils {
      * Checks whether a matrix is symmetric.
      *
      * @param matrix Matrix to check.
-     * @param eps Relative tolerance.
+     * @param eps    Relative tolerance.
      * @throws MathIllegalArgumentException if the matrix is not square.
      * @throws MathIllegalArgumentException if the matrix is not symmetric.
      */
@@ -509,7 +520,7 @@ public class MatrixUtils {
      * Checks whether a matrix is symmetric.
      *
      * @param matrix Matrix to check.
-     * @param eps Relative tolerance.
+     * @param eps    Relative tolerance.
      * @return {@code true} if {@code matrix} is symmetric.
      */
     public static boolean isSymmetric(RealMatrix matrix,
@@ -520,15 +531,15 @@ public class MatrixUtils {
     /**
      * Check if matrix indices are valid.
      *
-     * @param m Matrix.
-     * @param row Row index to check.
+     * @param m      Matrix.
+     * @param row    Row index to check.
      * @param column Column index to check.
      * @throws MathIllegalArgumentException if {@code row} or {@code column} is not
-     * a valid index.
+     *                                      a valid index.
      */
     public static void checkMatrixIndex(final AnyMatrix m,
                                         final int row, final int column)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         checkRowIndex(m, row);
         checkColumnIndex(m, column);
     }
@@ -536,31 +547,31 @@ public class MatrixUtils {
     /**
      * Check if a row index is valid.
      *
-     * @param m Matrix.
+     * @param m   Matrix.
      * @param row Row index to check.
      * @throws MathIllegalArgumentException if {@code row} is not a valid index.
      */
     public static void checkRowIndex(final AnyMatrix m, final int row)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         if (row < 0 ||
-            row >= m.getRowDimension()) {
+                row >= m.getRowDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.ROW_INDEX,
-                                          row, 0, m.getRowDimension() - 1);
+                    row, 0, m.getRowDimension() - 1);
         }
     }
 
     /**
      * Check if a column index is valid.
      *
-     * @param m Matrix.
+     * @param m      Matrix.
      * @param column Column index to check.
      * @throws MathIllegalArgumentException if {@code column} is not a valid index.
      */
     public static void checkColumnIndex(final AnyMatrix m, final int column)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         if (column < 0 || column >= m.getColumnDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.COLUMN_INDEX,
-                                           column, 0, m.getColumnDimension() - 1);
+                    column, 0, m.getColumnDimension() - 1);
         }
     }
 
@@ -568,31 +579,31 @@ public class MatrixUtils {
      * Check if submatrix ranges indices are valid.
      * Rows and columns are indicated counting from 0 to {@code n - 1}.
      *
-     * @param m Matrix.
-     * @param startRow Initial row index.
-     * @param endRow Final row index.
+     * @param m           Matrix.
+     * @param startRow    Initial row index.
+     * @param endRow      Final row index.
      * @param startColumn Initial column index.
-     * @param endColumn Final column index.
+     * @param endColumn   Final column index.
      * @throws MathIllegalArgumentException if the indices are invalid.
      * @throws MathIllegalArgumentException if {@code endRow < startRow} or
-     * {@code endColumn < startColumn}.
+     *                                      {@code endColumn < startColumn}.
      */
     public static void checkSubMatrixIndex(final AnyMatrix m,
                                            final int startRow, final int endRow,
                                            final int startColumn, final int endColumn)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         checkRowIndex(m, startRow);
         checkRowIndex(m, endRow);
         if (endRow < startRow) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.INITIAL_ROW_AFTER_FINAL_ROW,
-                                                endRow, startRow, false);
+                    endRow, startRow, false);
         }
 
         checkColumnIndex(m, startColumn);
         checkColumnIndex(m, endColumn);
         if (endColumn < startColumn) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.INITIAL_COLUMN_AFTER_FINAL_COLUMN,
-                                                endColumn, startColumn, false);
+                    endColumn, startColumn, false);
         }
 
 
@@ -602,19 +613,19 @@ public class MatrixUtils {
      * Check if submatrix ranges indices are valid.
      * Rows and columns are indicated counting from 0 to n-1.
      *
-     * @param m Matrix.
-     * @param selectedRows Array of row indices.
+     * @param m               Matrix.
+     * @param selectedRows    Array of row indices.
      * @param selectedColumns Array of column indices.
-     * @throws NullArgumentException if {@code selectedRows} or
-     * {@code selectedColumns} are {@code null}.
+     * @throws NullArgumentException        if {@code selectedRows} or
+     *                                      {@code selectedColumns} are {@code null}.
      * @throws MathIllegalArgumentException if the row or column selections are empty (zero
-     * length).
+     *                                      length).
      * @throws MathIllegalArgumentException if row or column selections are not valid.
      */
     public static void checkSubMatrixIndex(final AnyMatrix m,
                                            final int[] selectedRows,
                                            final int[] selectedColumns)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         if (selectedRows == null) {
             throw new NullArgumentException();
         }
@@ -639,89 +650,90 @@ public class MatrixUtils {
     /**
      * Check if matrices are addition compatible.
      *
-     * @param left Left hand side matrix.
+     * @param left  Left hand side matrix.
      * @param right Right hand side matrix.
      * @throws MathIllegalArgumentException if the matrices are not addition
-     * compatible.
+     *                                      compatible.
      */
     public static void checkAdditionCompatible(final AnyMatrix left, final AnyMatrix right)
-        throws MathIllegalArgumentException {
-        if ((left.getRowDimension()    != right.getRowDimension()) ||
-            (left.getColumnDimension() != right.getColumnDimension())) {
+            throws MathIllegalArgumentException {
+        if ((left.getRowDimension() != right.getRowDimension()) ||
+                (left.getColumnDimension() != right.getColumnDimension())) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH_2x2,
-                                                   left.getRowDimension(), left.getColumnDimension(),
-                                                   right.getRowDimension(), right.getColumnDimension());
+                    left.getRowDimension(), left.getColumnDimension(),
+                    right.getRowDimension(), right.getColumnDimension());
         }
     }
 
     /**
      * Check if matrices are subtraction compatible
      *
-     * @param left Left hand side matrix.
+     * @param left  Left hand side matrix.
      * @param right Right hand side matrix.
      * @throws MathIllegalArgumentException if the matrices are not addition
-     * compatible.
+     *                                      compatible.
      */
     public static void checkSubtractionCompatible(final AnyMatrix left, final AnyMatrix right)
-        throws MathIllegalArgumentException {
-        if ((left.getRowDimension()    != right.getRowDimension()) ||
-            (left.getColumnDimension() != right.getColumnDimension())) {
+            throws MathIllegalArgumentException {
+        if ((left.getRowDimension() != right.getRowDimension()) ||
+                (left.getColumnDimension() != right.getColumnDimension())) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH_2x2,
-                                                   left.getRowDimension(), left.getColumnDimension(),
-                                                   right.getRowDimension(), right.getColumnDimension());
+                    left.getRowDimension(), left.getColumnDimension(),
+                    right.getRowDimension(), right.getColumnDimension());
         }
     }
 
     /**
      * Check if matrices are multiplication compatible
      *
-     * @param left Left hand side matrix.
+     * @param left  Left hand side matrix.
      * @param right Right hand side matrix.
      * @throws MathIllegalArgumentException if matrices are not multiplication
-     * compatible.
+     *                                      compatible.
      */
     public static void checkMultiplicationCompatible(final AnyMatrix left, final AnyMatrix right)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         if (left.getColumnDimension() != right.getRowDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   left.getColumnDimension(), right.getRowDimension());
+                    left.getColumnDimension(), right.getRowDimension());
         }
     }
 
     /**
      * Check if matrices have the same number of columns.
      *
-     * @param left Left hand side matrix.
+     * @param left  Left hand side matrix.
      * @param right Right hand side matrix.
      * @throws MathIllegalArgumentException if matrices don't have the same number of columns.
      * @since 1.3
      */
     public static void checkSameColumnDimension(final AnyMatrix left, final AnyMatrix right)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         if (left.getColumnDimension() != right.getColumnDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   left.getColumnDimension(), right.getColumnDimension());
+                    left.getColumnDimension(), right.getColumnDimension());
         }
     }
 
     /**
      * Check if matrices have the same number of rows.
      *
-     * @param left Left hand side matrix.
+     * @param left  Left hand side matrix.
      * @param right Right hand side matrix.
      * @throws MathIllegalArgumentException if matrices don't have the same number of rows.
      * @since 1.3
      */
     public static void checkSameRowDimension(final AnyMatrix left, final AnyMatrix right)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         if (left.getRowDimension() != right.getRowDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   left.getRowDimension(), right.getRowDimension());
+                    left.getRowDimension(), right.getRowDimension());
         }
     }
 
     /**
      * Convert a {@link FieldMatrix}/{@link Fraction} matrix to a {@link RealMatrix}.
+     *
      * @param m Matrix to convert.
      * @return the converted matrix.
      */
@@ -729,39 +741,6 @@ public class MatrixUtils {
         final FractionMatrixConverter converter = new FractionMatrixConverter();
         m.walkInOptimizedOrder(converter);
         return converter.getConvertedMatrix();
-    }
-
-    /** Converter for {@link FieldMatrix}/{@link Fraction}. */
-    private static class FractionMatrixConverter extends DefaultFieldMatrixPreservingVisitor<Fraction> {
-        /** Converted array. */
-        private double[][] data;
-        /** Simple constructor. */
-        FractionMatrixConverter() {
-            super(Fraction.ZERO);
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public void start(int rows, int columns,
-                          int startRow, int endRow, int startColumn, int endColumn) {
-            data = new double[rows][columns];
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public void visit(int row, int column, Fraction value) {
-            data[row][column] = value.doubleValue();
-        }
-
-        /**
-         * Get the converted matrix.
-         *
-         * @return the converted matrix.
-         */
-        Array2DRowRealMatrix getConvertedMatrix() {
-            return new Array2DRowRealMatrix(data, false);
-        }
-
     }
 
     /**
@@ -776,39 +755,8 @@ public class MatrixUtils {
         return converter.getConvertedMatrix();
     }
 
-    /** Converter for {@link FieldMatrix}/{@link BigFraction}. */
-    private static class BigFractionMatrixConverter extends DefaultFieldMatrixPreservingVisitor<BigFraction> {
-        /** Converted array. */
-        private double[][] data;
-        /** Simple constructor. */
-        BigFractionMatrixConverter() {
-            super(BigFraction.ZERO);
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public void start(int rows, int columns,
-                          int startRow, int endRow, int startColumn, int endColumn) {
-            data = new double[rows][columns];
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public void visit(int row, int column, BigFraction value) {
-            data[row][column] = value.doubleValue();
-        }
-
-        /**
-         * Get the converted matrix.
-         *
-         * @return the converted matrix.
-         */
-        Array2DRowRealMatrix getConvertedMatrix() {
-            return new Array2DRowRealMatrix(data, false);
-        }
-    }
-
-    /**Solve  a  system of composed of a Lower Triangular Matrix
+    /**
+     * Solve  a  system of composed of a Lower Triangular Matrix
      * {@link RealMatrix}.
      * <p>
      * This method is called to solve systems of equations which are
@@ -818,40 +766,42 @@ public class MatrixUtils {
      * The matrix is checked that it is square and its dimensions match
      * the length of the vector.
      * </p>
+     *
      * @param rm RealMatrix which is lower triangular
      * @param b  RealVector this is overwritten
      * @throws MathIllegalArgumentException if the matrix and vector are not
-     * conformable
+     *                                      conformable
      * @throws MathIllegalArgumentException if the matrix {@code rm} is not square
-     * @throws MathRuntimeException if the absolute value of one of the diagonal
-     * coefficient of {@code rm} is lower than {@link Precision#SAFE_MIN}
+     * @throws MathRuntimeException         if the absolute value of one of the diagonal
+     *                                      coefficient of {@code rm} is lower than {@link Precision#SAFE_MIN}
      */
     public static void solveLowerTriangularSystem(RealMatrix rm, RealVector b)
-        throws MathIllegalArgumentException, MathRuntimeException {
-        if ((rm == null) || (b == null) || ( rm.getRowDimension() != b.getDimension())) {
+            throws MathIllegalArgumentException, MathRuntimeException {
+        if ((rm == null) || (b == null) || (rm.getRowDimension() != b.getDimension())) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   (rm == null) ? 0 : rm.getRowDimension(),
-                                                   (b  == null) ? 0 : b.getDimension());
+                    (rm == null) ? 0 : rm.getRowDimension(),
+                    (b == null) ? 0 : b.getDimension());
         }
-        if( rm.getColumnDimension() != rm.getRowDimension() ){
+        if (rm.getColumnDimension() != rm.getRowDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   rm.getRowDimension(), rm.getColumnDimension());
+                    rm.getRowDimension(), rm.getColumnDimension());
         }
         int rows = rm.getRowDimension();
-        for( int i = 0 ; i < rows ; i++ ){
+        for (int i = 0; i < rows; i++) {
             double diag = rm.getEntry(i, i);
-            if( FastMath.abs(diag) < Precision.SAFE_MIN ){
+            if (FastMath.abs(diag) < Precision.SAFE_MIN) {
                 throw new MathRuntimeException(LocalizedCoreFormats.ZERO_DENOMINATOR);
             }
-            double bi = b.getEntry(i)/diag;
-            b.setEntry(i,  bi );
-            for( int j = i+1; j< rows; j++ ){
-                b.setEntry(j, b.getEntry(j)-bi*rm.getEntry(j,i)  );
+            double bi = b.getEntry(i) / diag;
+            b.setEntry(i, bi);
+            for (int j = i + 1; j < rows; j++) {
+                b.setEntry(j, b.getEntry(j) - bi * rm.getEntry(j, i));
             }
         }
     }
 
-    /** Solver a  system composed  of an Upper Triangular Matrix
+    /**
+     * Solver a  system composed  of an Upper Triangular Matrix
      * {@link RealMatrix}.
      * <p>
      * This method is called to solve systems of equations which are
@@ -861,36 +811,37 @@ public class MatrixUtils {
      * The matrix is checked that it is square and its dimensions match
      * the length of the vector.
      * </p>
+     *
      * @param rm RealMatrix which is upper triangular
      * @param b  RealVector this is overwritten
      * @throws MathIllegalArgumentException if the matrix and vector are not
-     * conformable
+     *                                      conformable
      * @throws MathIllegalArgumentException if the matrix {@code rm} is not
-     * square
-     * @throws MathRuntimeException if the absolute value of one of the diagonal
-     * coefficient of {@code rm} is lower than {@link Precision#SAFE_MIN}
+     *                                      square
+     * @throws MathRuntimeException         if the absolute value of one of the diagonal
+     *                                      coefficient of {@code rm} is lower than {@link Precision#SAFE_MIN}
      */
     public static void solveUpperTriangularSystem(RealMatrix rm, RealVector b)
-        throws MathIllegalArgumentException, MathRuntimeException {
-        if ((rm == null) || (b == null) || ( rm.getRowDimension() != b.getDimension())) {
+            throws MathIllegalArgumentException, MathRuntimeException {
+        if ((rm == null) || (b == null) || (rm.getRowDimension() != b.getDimension())) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   (rm == null) ? 0 : rm.getRowDimension(),
-                                                   (b  == null) ? 0 : b.getDimension());
+                    (rm == null) ? 0 : rm.getRowDimension(),
+                    (b == null) ? 0 : b.getDimension());
         }
-        if( rm.getColumnDimension() != rm.getRowDimension() ){
+        if (rm.getColumnDimension() != rm.getRowDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   rm.getRowDimension(), rm.getColumnDimension());
+                    rm.getRowDimension(), rm.getColumnDimension());
         }
         int rows = rm.getRowDimension();
-        for( int i = rows-1 ; i >-1 ; i-- ){
+        for (int i = rows - 1; i > -1; i--) {
             double diag = rm.getEntry(i, i);
-            if( FastMath.abs(diag) < Precision.SAFE_MIN ){
+            if (FastMath.abs(diag) < Precision.SAFE_MIN) {
                 throw new MathRuntimeException(LocalizedCoreFormats.ZERO_DENOMINATOR);
             }
-            double bi = b.getEntry(i)/diag;
-            b.setEntry(i,  bi );
-            for( int j = i-1; j>-1; j-- ){
-                b.setEntry(j, b.getEntry(j)-bi*rm.getEntry(j,i)  );
+            double bi = b.getEntry(i) / diag;
+            b.setEntry(i, bi);
+            for (int j = i - 1; j > -1; j--) {
+                b.setEntry(j, b.getEntry(j) - bi * rm.getEntry(j, i));
             }
         }
     }
@@ -899,11 +850,11 @@ public class MatrixUtils {
      * Computes the inverse of the given matrix by splitting it into
      * 4 sub-matrices.
      *
-     * @param m Matrix whose inverse must be computed.
+     * @param m          Matrix whose inverse must be computed.
      * @param splitIndex Index that determines the "split" line and
-     * column.
-     * The element corresponding to this index will part of the
-     * upper-left sub-matrix.
+     *                   column.
+     *                   The element corresponding to this index will part of the
+     *                   upper-left sub-matrix.
      * @return the inverse of {@code m}.
      * @throws MathIllegalArgumentException if {@code m} is not square.
      */
@@ -912,7 +863,7 @@ public class MatrixUtils {
         final int n = m.getRowDimension();
         if (m.getColumnDimension() != n) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   m.getRowDimension(), m.getColumnDimension());
+                    m.getRowDimension(), m.getColumnDimension());
         }
 
         final int splitIndex1 = splitIndex + 1;
@@ -975,7 +926,7 @@ public class MatrixUtils {
      *
      * @param matrix Matrix whose inverse shall be computed
      * @return the inverse of {@code matrix}
-     * @throws NullArgumentException if {@code matrix} is {@code null}
+     * @throws NullArgumentException        if {@code matrix} is {@code null}
      * @throws MathIllegalArgumentException if m is singular
      * @throws MathIllegalArgumentException if matrix is not square
      */
@@ -990,10 +941,10 @@ public class MatrixUtils {
      * By default, the inverse of the matrix is computed using the QR-decomposition,
      * unless a more efficient method can be determined for the input matrix.
      *
-     * @param matrix Matrix whose inverse shall be computed
+     * @param matrix    Matrix whose inverse shall be computed
      * @param threshold Singularity threshold
      * @return the inverse of {@code m}
-     * @throws NullArgumentException if {@code matrix} is {@code null}
+     * @throws NullArgumentException        if {@code matrix} is {@code null}
      * @throws MathIllegalArgumentException if matrix is singular
      * @throws MathIllegalArgumentException if matrix is not square
      */
@@ -1004,7 +955,7 @@ public class MatrixUtils {
 
         if (!matrix.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   matrix.getRowDimension(), matrix.getColumnDimension());
+                    matrix.getRowDimension(), matrix.getColumnDimension());
         }
 
         if (matrix instanceof DiagonalMatrix) {
@@ -1018,7 +969,7 @@ public class MatrixUtils {
     /**
      * Computes the <a href="https://mathworld.wolfram.com/MatrixExponential.html">
      * matrix exponential</a> of the given matrix.
-     *
+     * <p>
      * The algorithm implementation follows the Pade approximant method of
      * <p>Higham, Nicholas J. “The Scaling and Squaring Method for the Matrix Exponential
      * Revisited.” SIAM Journal on Matrix Analysis and Applications 26, no. 4 (January 2005): 1179–93.</p>
@@ -1032,7 +983,7 @@ public class MatrixUtils {
         // Check that the input matrix is square
         if (!rm.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   rm.getRowDimension(), rm.getColumnDimension());
+                    rm.getRowDimension(), rm.getColumnDimension());
         }
 
         // Copy input matrix
@@ -1101,15 +1052,17 @@ public class MatrixUtils {
         return result;
     }
 
-    /** Orthonormalize a list of vectors.
+    /**
+     * Orthonormalize a list of vectors.
      * <p>
      * Orthonormalization is performed by using the Modified Gram-Schmidt process.
      * </p>
+     *
      * @param independent list of independent vectors
-     * @param threshold projected vectors with a norm less than or equal to this threshold
-     * are considered to have zero norm, hence the vectors they come from are not independent from
-     * previous vectors
-     * @param handler handler for dependent vectors
+     * @param threshold   projected vectors with a norm less than or equal to this threshold
+     *                    are considered to have zero norm, hence the vectors they come from are not independent from
+     *                    previous vectors
+     * @param handler     handler for dependent vectors
      * @return orthonormal basis having the same span as {@code independent}
      * @since 2.1
      */
@@ -1136,8 +1089,8 @@ public class MatrixUtils {
 
                 // project remaining vectors in place
                 for (int j = index + 1; j < basis.size(); ++j) {
-                    final RealVector vj  = basis.get(j);
-                    final double     dot = vi.dotProduct(vj);
+                    final RealVector vj = basis.get(j);
+                    final double dot = vi.dotProduct(vj);
                     for (int k = 0; k < vj.getDimension(); ++k) {
                         vj.setEntry(k, vj.getEntry(k) - dot * vi.getEntry(k));
                     }
@@ -1153,17 +1106,19 @@ public class MatrixUtils {
 
     }
 
-    /** Orthonormalize a list of vectors.
+    /**
+     * Orthonormalize a list of vectors.
      * <p>
      * Orthonormalization is performed by using the Modified Gram-Schmidt process.
      * </p>
-     * @param <T> type of the field elements
+     *
+     * @param <T>         type of the field elements
      * @param independent list of independent vectors
-     * @param threshold projected vectors with a norm less than or equal to this threshold
-     * are considered to have zero norm, hence the vectors they come from are not independent from
-     * previous vectors
-     * @param field type of the files elements
-     * @param handler handler for dependent vectors
+     * @param threshold   projected vectors with a norm less than or equal to this threshold
+     *                    are considered to have zero norm, hence the vectors they come from are not independent from
+     *                    previous vectors
+     * @param field       type of the files elements
+     * @param handler     handler for dependent vectors
      * @return orthonormal basis having the same span as {@code independent}
      * @since 2.1
      */
@@ -1192,8 +1147,8 @@ public class MatrixUtils {
 
                 // project remaining vectors in place
                 for (int j = index + 1; j < basis.size(); ++j) {
-                    final FieldVector<T> vj  = basis.get(j);
-                    final T              dot = vi.dotProduct(vj);
+                    final FieldVector<T> vj = basis.get(j);
+                    final T dot = vi.dotProduct(vj);
                     for (int k = 0; k < vj.getDimension(); ++k) {
                         vj.setEntry(k, vj.getEntry(k).subtract(dot.multiply(vi.getEntry(k))));
                     }
@@ -1206,6 +1161,93 @@ public class MatrixUtils {
 
         return basis;
 
+    }
+
+    /**
+     * Converter for {@link FieldMatrix}/{@link Fraction}.
+     */
+    private static class FractionMatrixConverter extends DefaultFieldMatrixPreservingVisitor<Fraction> {
+        /**
+         * Converted array.
+         */
+        private double[][] data;
+
+        /**
+         * Simple constructor.
+         */
+        FractionMatrixConverter() {
+            super(Fraction.ZERO);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public void start(int rows, int columns,
+                          int startRow, int endRow, int startColumn, int endColumn) {
+            data = new double[rows][columns];
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public void visit(int row, int column, Fraction value) {
+            data[row][column] = value.doubleValue();
+        }
+
+        /**
+         * Get the converted matrix.
+         *
+         * @return the converted matrix.
+         */
+        Array2DRowRealMatrix getConvertedMatrix() {
+            return new Array2DRowRealMatrix(data, false);
+        }
+
+    }
+
+    /**
+     * Converter for {@link FieldMatrix}/{@link BigFraction}.
+     */
+    private static class BigFractionMatrixConverter extends DefaultFieldMatrixPreservingVisitor<BigFraction> {
+        /**
+         * Converted array.
+         */
+        private double[][] data;
+
+        /**
+         * Simple constructor.
+         */
+        BigFractionMatrixConverter() {
+            super(BigFraction.ZERO);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public void start(int rows, int columns,
+                          int startRow, int endRow, int startColumn, int endColumn) {
+            data = new double[rows][columns];
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public void visit(int row, int column, BigFraction value) {
+            data[row][column] = value.doubleValue();
+        }
+
+        /**
+         * Get the converted matrix.
+         *
+         * @return the converted matrix.
+         */
+        Array2DRowRealMatrix getConvertedMatrix() {
+            return new Array2DRowRealMatrix(data, false);
+        }
     }
 
 }

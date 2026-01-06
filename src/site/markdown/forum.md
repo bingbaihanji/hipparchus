@@ -14,14 +14,15 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Hipparchus Forum
 
 Hipparchus uses a forum as a communication channel. There are three categories
 in the forum:
 
-  * [Hipparchus annoucements](https://forum.orekit.org/c/hipparchus-announcements)
-  * [Hipparchus usage](https://forum.orekit.org/c/hipparchus-usage)
-  * [Hipparchus development](https://forum.orekit.org/c/hipparchus-development)
+* [Hipparchus annoucements](https://forum.orekit.org/c/hipparchus-announcements)
+* [Hipparchus usage](https://forum.orekit.org/c/hipparchus-usage)
+* [Hipparchus development](https://forum.orekit.org/c/hipparchus-development)
 
 Regular users should subscribe to the forum and configure
 their preferences to add these categories to the "Watched" list so they are

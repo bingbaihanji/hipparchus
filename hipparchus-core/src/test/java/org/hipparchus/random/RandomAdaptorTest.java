@@ -26,9 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the RandomAdaptor class.
@@ -45,7 +43,7 @@ class RandomAdaptorTest {
     }
 
     private void checkConstant(Random random) {
-        byte[] bytes = new byte[] {0};
+        byte[] bytes = new byte[]{0};
         random.nextBytes(bytes);
         assertEquals(0, bytes[0]);
         assertFalse(random.nextBoolean());
@@ -61,7 +59,7 @@ class RandomAdaptorTest {
 
     @SuppressWarnings("unused")
     @Test
-    void testNullGenerator(){
+    void testNullGenerator() {
         assertThrows(NullArgumentException.class, () -> {
             RandomGenerator nullGenerator = null;
             Random random = new RandomAdaptor(nullGenerator);
@@ -70,7 +68,7 @@ class RandomAdaptorTest {
 
     @SuppressWarnings("unused")
     @Test
-    void testNullGenerator2(){
+    void testNullGenerator2() {
         assertThrows(NullArgumentException.class, () -> {
             RandomGenerator nullGenerator = null;
             Random random = RandomAdaptor.of(nullGenerator);

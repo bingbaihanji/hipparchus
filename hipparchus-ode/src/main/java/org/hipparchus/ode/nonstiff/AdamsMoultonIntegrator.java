@@ -17,8 +17,6 @@
 
 package org.hipparchus.ode.nonstiff;
 
-import java.util.Arrays;
-
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.linear.Array2DRowRealMatrix;
@@ -29,6 +27,8 @@ import org.hipparchus.ode.LocalizedODEFormats;
 import org.hipparchus.ode.ODEStateAndDerivative;
 import org.hipparchus.ode.nonstiff.interpolators.AdamsStateInterpolator;
 import org.hipparchus.util.FastMath;
+
+import java.util.Arrays;
 
 
 /**
@@ -168,54 +168,60 @@ import org.hipparchus.util.FastMath;
  */
 public class AdamsMoultonIntegrator extends AdamsIntegrator {
 
-    /** Name of integration scheme. */
+    /**
+     * Name of integration scheme.
+     */
     public static final String METHOD_NAME = "Adams-Moulton";
 
     /**
      * Build an Adams-Moulton integrator with the given order and error control parameters.
-     * @param nSteps number of steps of the method excluding the one being computed
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param nSteps                number of steps of the method excluding the one being computed
+     * @param minStep               minimal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
+     * @param maxStep               maximal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
      * @param scalAbsoluteTolerance allowed absolute error
      * @param scalRelativeTolerance allowed relative error
-     * @exception MathIllegalArgumentException if order is 1 or less
+     * @throws MathIllegalArgumentException if order is 1 or less
      */
     public AdamsMoultonIntegrator(final int nSteps,
                                   final double minStep, final double maxStep,
                                   final double scalAbsoluteTolerance,
                                   final double scalRelativeTolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(METHOD_NAME, nSteps, nSteps + 1, minStep, maxStep,
-              scalAbsoluteTolerance, scalRelativeTolerance);
+                scalAbsoluteTolerance, scalRelativeTolerance);
     }
 
     /**
      * Build an Adams-Moulton integrator with the given order and error control parameters.
-     * @param nSteps number of steps of the method excluding the one being computed
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param nSteps               number of steps of the method excluding the one being computed
+     * @param minStep              minimal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
+     * @param maxStep              maximal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
      * @param vecAbsoluteTolerance allowed absolute error
      * @param vecRelativeTolerance allowed relative error
-     * @exception IllegalArgumentException if order is 1 or less
+     * @throws IllegalArgumentException if order is 1 or less
      */
     public AdamsMoultonIntegrator(final int nSteps,
                                   final double minStep, final double maxStep,
                                   final double[] vecAbsoluteTolerance,
                                   final double[] vecRelativeTolerance)
-        throws IllegalArgumentException {
+            throws IllegalArgumentException {
         super(METHOD_NAME, nSteps, nSteps + 1, minStep, maxStep,
-              vecAbsoluteTolerance, vecRelativeTolerance);
+                vecAbsoluteTolerance, vecRelativeTolerance);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected double errorEstimation(final double[] previousState, final double predictedTime,
                                      final double[] predictedState,
@@ -224,12 +230,14 @@ public class AdamsMoultonIntegrator extends AdamsIntegrator {
         final double error = predictedNordsieck.walkInOptimizedOrder(new Corrector(previousState, predictedScaled, predictedState));
         if (Double.isNaN(error)) {
             throw new MathIllegalStateException(LocalizedODEFormats.NAN_APPEARING_DURING_INTEGRATION,
-                                                predictedTime);
+                    predictedTime);
         }
         return error;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected AdamsStateInterpolator finalizeStep(final double stepSize, final double[] predictedState,
                                                   final double[] predictedScaled, final Array2DRowRealMatrix predictedNordsieck,
@@ -248,16 +256,17 @@ public class AdamsMoultonIntegrator extends AdamsIntegrator {
         updateHighOrderDerivativesPhase2(predictedScaled, correctedScaled, predictedNordsieck);
 
         final ODEStateAndDerivative updatedStepEnd =
-                        equationsMapper.mapStateAndDerivative(globalCurrentState.getTime(),
-                                                              predictedState, correctedYDot);
+                equationsMapper.mapStateAndDerivative(globalCurrentState.getTime(),
+                        predictedState, correctedYDot);
         return new AdamsStateInterpolator(getStepSize(), updatedStepEnd,
-                                          correctedScaled, predictedNordsieck, isForward,
-                                          getStepStart(), updatedStepEnd,
-                                          equationsMapper);
+                correctedScaled, predictedNordsieck, isForward,
+                getStepStart(), updatedStepEnd,
+                equationsMapper);
 
     }
 
-    /** Corrector for current state in Adams-Moulton method.
+    /**
+     * Corrector for current state in Adams-Moulton method.
      * <p>
      * This visitor implements the Taylor series formula:
      * <pre>
@@ -267,41 +276,55 @@ public class AdamsMoultonIntegrator extends AdamsIntegrator {
      */
     private class Corrector implements RealMatrixPreservingVisitor {
 
-        /** Previous state. */
+        /**
+         * Previous state.
+         */
         private final double[] previous;
 
-        /** Current scaled first derivative. */
+        /**
+         * Current scaled first derivative.
+         */
         private final double[] scaled;
 
-        /** Current state before correction. */
+        /**
+         * Current state before correction.
+         */
         private final double[] before;
 
-        /** Current state after correction. */
+        /**
+         * Current state after correction.
+         */
         private final double[] after;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
          * <p>
          * All arrays will be stored by reference to caller arrays.
          * </p>
+         *
          * @param previous previous state
-         * @param scaled current scaled first derivative
-         * @param state state to correct (will be overwritten after visit)
+         * @param scaled   current scaled first derivative
+         * @param state    state to correct (will be overwritten after visit)
          */
         Corrector(final double[] previous, final double[] scaled, final double[] state) {
             this.previous = previous; // NOPMD - array reference storage is intentional and documented here
-            this.scaled   = scaled;   // NOPMD - array reference storage is intentional and documented here
-            this.after    = state;    // NOPMD - array reference storage is intentional and documented here
-            this.before   = state.clone();
+            this.scaled = scaled;   // NOPMD - array reference storage is intentional and documented here
+            this.after = state;    // NOPMD - array reference storage is intentional and documented here
+            this.before = state.clone();
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void start(int rows, int columns,
                           int startRow, int endRow, int startColumn, int endColumn) {
             Arrays.fill(after, 0.0);
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void visit(int row, int column, double value) {
             if ((row & 0x1) == 0) {
@@ -317,6 +340,7 @@ public class AdamsMoultonIntegrator extends AdamsIntegrator {
          * considered to be an error, which must be normalized according to
          * error control settings. If the normalized value is greater than 1,
          * the correction was too large and the step must be rejected.</p>
+         *
          * @return the normalized correction, if greater than 1, the step
          * must be rejected
          */
@@ -328,7 +352,7 @@ public class AdamsMoultonIntegrator extends AdamsIntegrator {
             for (int i = 0; i < after.length; ++i) {
                 after[i] += previous[i] + scaled[i];
                 if (i < helper.getMainSetDimension()) {
-                    final double tol   = helper.getTolerance(i, FastMath.max(FastMath.abs(previous[i]), FastMath.abs(after[i])));
+                    final double tol = helper.getTolerance(i, FastMath.max(FastMath.abs(previous[i]), FastMath.abs(after[i])));
                     final double ratio = (after[i] - before[i]) / tol; // (corrected-predicted)/tol
                     error += ratio * ratio;
                 }

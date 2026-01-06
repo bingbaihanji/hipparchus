@@ -21,9 +21,6 @@
  */
 package org.hipparchus.stat.descriptive;
 
-import java.io.Serializable;
-import java.util.function.DoubleConsumer;
-
 import org.hipparchus.exception.NullArgumentException;
 import org.hipparchus.random.RandomGenerator;
 import org.hipparchus.stat.descriptive.moment.GeometricMean;
@@ -39,6 +36,9 @@ import org.hipparchus.stat.descriptive.summary.SumOfSquares;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathUtils;
 import org.hipparchus.util.Precision;
+
+import java.io.Serializable;
+import java.util.function.DoubleConsumer;
 
 /**
  * Computes summary statistics for a stream of data values added using the
@@ -57,76 +57,107 @@ import org.hipparchus.util.Precision;
  * Note: This class is not thread-safe.
  */
 public class StreamingStatistics
-    implements StatisticalSummary, AggregatableStatistic<StreamingStatistics>,
-               DoubleConsumer, Serializable {
+        implements StatisticalSummary, AggregatableStatistic<StreamingStatistics>,
+        DoubleConsumer, Serializable {
 
-    /** Serialization UID */
+    /**
+     * Serialization UID
+     */
     private static final long serialVersionUID = 20160422L;
-
-    /** count of values that have been added */
-    private long n;
-
-    /** SecondMoment is used to compute the mean and variance */
+    /**
+     * SecondMoment is used to compute the mean and variance
+     */
     private final SecondMoment secondMoment;
-    /** min of values that have been added */
+    /**
+     * min of values that have been added
+     */
     private final Min minImpl;
-    /** max of values that have been added */
+    /**
+     * max of values that have been added
+     */
     private final Max maxImpl;
-    /** sum of values that have been added */
+    /**
+     * sum of values that have been added
+     */
     private final Sum sumImpl;
-    /** sum of the square of each value that has been added */
+    /**
+     * sum of the square of each value that has been added
+     */
     private final SumOfSquares sumOfSquaresImpl;
-    /** sumLog of values that have been added */
+    /**
+     * sumLog of values that have been added
+     */
     private final SumOfLogs sumOfLogsImpl;
-    /** mean of values that have been added */
+    /**
+     * mean of values that have been added
+     */
     private final Mean meanImpl;
-    /** variance of values that have been added */
+    /**
+     * variance of values that have been added
+     */
     private final Variance varianceImpl;
-    /** geoMean of values that have been added */
+    /**
+     * geoMean of values that have been added
+     */
     private final GeometricMean geoMeanImpl;
-    /** population variance of values that have been added */
+    /**
+     * population variance of values that have been added
+     */
     private final Variance populationVariance;
-    /** source of percentiles */
+    /**
+     * source of percentiles
+     */
     private final RandomPercentile randomPercentile;
-
-    /** whether or not moment stats (sum, mean, variance) are maintained */
+    /**
+     * whether or not moment stats (sum, mean, variance) are maintained
+     */
     private final boolean computeMoments;
-    /** whether or not sum of squares and quadratic mean are maintained */
+    /**
+     * whether or not sum of squares and quadratic mean are maintained
+     */
     private final boolean computeSumOfSquares;
-    /** whether or not sum of logs and geometric mean are maintained */
+    /**
+     * whether or not sum of logs and geometric mean are maintained
+     */
     private final boolean computeSumOfLogs;
-    /** whether or not min and max are maintained */
+    /**
+     * whether or not min and max are maintained
+     */
     private final boolean computeExtrema;
+    /**
+     * count of values that have been added
+     */
+    private long n;
 
     /**
      * Construct a new StreamingStatistics instance, maintaining all statistics
      * other than percentiles.
      */
     public StreamingStatistics() {
-       this(Double.NaN, null);
+        this(Double.NaN, null);
     }
 
     /**
      * Construct a new StreamingStatistics instance, maintaining all statistics
      * other than percentiles and with/without percentiles per the arguments.
      *
-     * @param epsilon bound on quantile estimation error (see {@link RandomGenerator})
+     * @param epsilon         bound on quantile estimation error (see {@link RandomGenerator})
      * @param randomGenerator PRNG used in sampling and merge operations (null if percentiles should not be computed)
      * @since 2.3
      */
     public StreamingStatistics(final double epsilon, final RandomGenerator randomGenerator) {
-       this(true, true, true, true, epsilon, randomGenerator);
+        this(true, true, true, true, epsilon, randomGenerator);
     }
 
     /**
      * Private constructor used by {@link StreamingStatisticsBuilder}.
      *
-     * @param computeMoments whether or not moment stats (mean, sum, variance) are maintained
-     * @param computeSumOfLogs whether or not sum of logs and geometric mean are maintained
+     * @param computeMoments      whether or not moment stats (mean, sum, variance) are maintained
+     * @param computeSumOfLogs    whether or not sum of logs and geometric mean are maintained
      * @param computeSumOfSquares whether or not sum of squares and quadratic mean are maintained
-     * @param computeExtrema whether or not min and max are maintained
-     * @param epsilon bound on quantile estimation error (see {@link RandomGenerator})
-     * @param randomGenerator PRNG used in sampling and merge operations (null if percentiles should not be computed)
+     * @param computeExtrema      whether or not min and max are maintained
+     * @param epsilon             bound on quantile estimation error (see {@link RandomGenerator})
+     * @param randomGenerator     PRNG used in sampling and merge operations (null if percentiles should not be computed)
      * @since 2.3
      */
     private StreamingStatistics(final boolean computeMoments,
@@ -145,7 +176,7 @@ public class StreamingStatistics
         this.sumOfSquaresImpl = computeSumOfSquares ? new SumOfSquares() : null;
         this.sumOfLogsImpl = computeSumOfLogs ? new SumOfLogs() : null;
         this.meanImpl = computeMoments ? new Mean(this.secondMoment) : null;
-        this.varianceImpl = computeMoments ?  new Variance(this.secondMoment) : null;
+        this.varianceImpl = computeMoments ? new Variance(this.secondMoment) : null;
         this.geoMeanImpl = computeSumOfLogs ? new GeometricMean(this.sumOfLogsImpl) : null;
         this.populationVariance = computeMoments ? new Variance(false, this.secondMoment) : null;
         this.randomPercentile = randomGenerator == null ? null : new RandomPercentile(epsilon, randomGenerator);
@@ -160,18 +191,18 @@ public class StreamingStatistics
     StreamingStatistics(StreamingStatistics original) throws NullArgumentException {
         MathUtils.checkNotNull(original);
 
-        this.n                = original.n;
-        this.secondMoment     = original.computeMoments ? original.secondMoment.copy() : null;
-        this.maxImpl          = original.computeExtrema ? original.maxImpl.copy() : null;
-        this.minImpl          = original.computeExtrema ? original.minImpl.copy() : null;
-        this.sumImpl          = original.computeMoments ? original.sumImpl.copy() : null;
-        this.sumOfLogsImpl    = original.computeSumOfLogs ? original.sumOfLogsImpl.copy() : null;
+        this.n = original.n;
+        this.secondMoment = original.computeMoments ? original.secondMoment.copy() : null;
+        this.maxImpl = original.computeExtrema ? original.maxImpl.copy() : null;
+        this.minImpl = original.computeExtrema ? original.minImpl.copy() : null;
+        this.sumImpl = original.computeMoments ? original.sumImpl.copy() : null;
+        this.sumOfLogsImpl = original.computeSumOfLogs ? original.sumOfLogsImpl.copy() : null;
         this.sumOfSquaresImpl = original.computeSumOfSquares ? original.sumOfSquaresImpl.copy() : null;
 
         // Keep statistics with embedded moments in synch
-        this.meanImpl     = original.computeMoments ? new Mean(this.secondMoment) : null;
+        this.meanImpl = original.computeMoments ? new Mean(this.secondMoment) : null;
         this.varianceImpl = original.computeMoments ? new Variance(this.secondMoment) : null;
-        this.geoMeanImpl  = original.computeSumOfLogs ? new GeometricMean(this.sumOfLogsImpl) : null;
+        this.geoMeanImpl = original.computeSumOfLogs ? new GeometricMean(this.sumOfLogsImpl) : null;
         this.populationVariance = original.computeMoments ? new Variance(false, this.secondMoment) : null;
         this.randomPercentile = original.randomPercentile != null ? original.randomPercentile.copy() : null;
 
@@ -179,6 +210,16 @@ public class StreamingStatistics
         this.computeSumOfLogs = original.computeSumOfLogs;
         this.computeSumOfSquares = original.computeSumOfSquares;
         this.computeExtrema = original.computeExtrema;
+    }
+
+    /**
+     * Returns a {@link StreamingStatisticsBuilder} to source configured
+     * {@code StreamingStatistics} instances.
+     *
+     * @return a StreamingStatisticsBuilder instance
+     */
+    public static StreamingStatisticsBuilder builder() {
+        return new StreamingStatisticsBuilder();
     }
 
     /**
@@ -193,15 +234,17 @@ public class StreamingStatistics
     /**
      * Return a {@link StatisticalSummaryValues} instance reporting current
      * statistics.
+     *
      * @return Current values of statistics
      */
     public StatisticalSummary getSummary() {
         return new StatisticalSummaryValues(getMean(), getVariance(), getN(),
-                                            getMax(), getMin(), getSum());
+                getMax(), getMin(), getSum());
     }
 
     /**
      * Add a value to the data
+     *
      * @param value the value to add
      */
     public void addValue(double value) {
@@ -225,7 +268,9 @@ public class StreamingStatistics
         n++;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void accept(double value) {
         addValue(value);
@@ -255,25 +300,33 @@ public class StreamingStatistics
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public long getN() {
         return n;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getMax() {
         return computeExtrema ? maxImpl.getResult() : Double.NaN;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getMin() {
         return computeExtrema ? minImpl.getResult() : Double.NaN;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getSum() {
         return computeMoments ? sumImpl.getResult() : Double.NaN;
@@ -290,13 +343,17 @@ public class StreamingStatistics
         return computeSumOfSquares ? sumOfSquaresImpl.getResult() : Double.NaN;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getMean() {
         return computeMoments ? meanImpl.getResult() : Double.NaN;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getVariance() {
         return computeMoments ? varianceImpl.getResult() : Double.NaN;
@@ -454,18 +511,18 @@ public class StreamingStatistics
         StringBuilder outBuffer = new StringBuilder(200); // the size is just a wild guess
         String endl = "\n";
         outBuffer.append("StreamingStatistics:").append(endl).
-                  append("n: ").append(getN()).append(endl).
-                  append("min: ").append(getMin()).append(endl).
-                  append("max: ").append(getMax()).append(endl).
-                  append("sum: ").append(getSum()).append(endl).
-                  append("mean: ").append(getMean()).append(endl).
-                  append("variance: ").append(getVariance()).append(endl).
-                  append("population variance: ").append(getPopulationVariance()).append(endl).
-                  append("standard deviation: ").append(getStandardDeviation()).append(endl).
-                  append("geometric mean: ").append(getGeometricMean()).append(endl).
-                  append("second moment: ").append(getSecondMoment()).append(endl).
-                  append("sum of squares: ").append(getSumOfSquares()).append(endl).
-                  append("sum of logs: ").append(getSumOfLogs()).append(endl);
+                append("n: ").append(getN()).append(endl).
+                append("min: ").append(getMin()).append(endl).
+                append("max: ").append(getMax()).append(endl).
+                append("sum: ").append(getSum()).append(endl).
+                append("mean: ").append(getMean()).append(endl).
+                append("variance: ").append(getVariance()).append(endl).
+                append("population variance: ").append(getPopulationVariance()).append(endl).
+                append("standard deviation: ").append(getStandardDeviation()).append(endl).
+                append("geometric mean: ").append(getGeometricMean()).append(endl).
+                append("second moment: ").append(getSecondMoment()).append(endl).
+                append("sum of squares: ").append(getSumOfSquares()).append(endl).
+                append("sum of logs: ").append(getSumOfLogs()).append(endl);
         return outBuffer.toString();
     }
 
@@ -484,21 +541,22 @@ public class StreamingStatistics
         if (!(object instanceof StreamingStatistics)) {
             return false;
         }
-        StreamingStatistics other = (StreamingStatistics)object;
-        return other.getN() == getN()                                                     &&
-               Precision.equalsIncludingNaN(other.getMax(),           getMax())           &&
-               Precision.equalsIncludingNaN(other.getMin(),           getMin())           &&
-               Precision.equalsIncludingNaN(other.getSum(),           getSum())           &&
-               Precision.equalsIncludingNaN(other.getGeometricMean(), getGeometricMean()) &&
-               Precision.equalsIncludingNaN(other.getMean(),          getMean())          &&
-               Precision.equalsIncludingNaN(other.getSumOfSquares(),  getSumOfSquares())  &&
-               Precision.equalsIncludingNaN(other.getSumOfLogs(),     getSumOfLogs())     &&
-               Precision.equalsIncludingNaN(other.getVariance(),      getVariance())      &&
-               Precision.equalsIncludingNaN(other.getMedian(),        getMedian());
+        StreamingStatistics other = (StreamingStatistics) object;
+        return other.getN() == getN() &&
+                Precision.equalsIncludingNaN(other.getMax(), getMax()) &&
+                Precision.equalsIncludingNaN(other.getMin(), getMin()) &&
+                Precision.equalsIncludingNaN(other.getSum(), getSum()) &&
+                Precision.equalsIncludingNaN(other.getGeometricMean(), getGeometricMean()) &&
+                Precision.equalsIncludingNaN(other.getMean(), getMean()) &&
+                Precision.equalsIncludingNaN(other.getSumOfSquares(), getSumOfSquares()) &&
+                Precision.equalsIncludingNaN(other.getSumOfLogs(), getSumOfLogs()) &&
+                Precision.equalsIncludingNaN(other.getVariance(), getVariance()) &&
+                Precision.equalsIncludingNaN(other.getMedian(), getMedian());
     }
 
     /**
      * Returns hash code based on values of statistics.
+     *
      * @return hash code
      */
     @Override
@@ -517,43 +575,46 @@ public class StreamingStatistics
     }
 
     /**
-     * Returns a {@link StreamingStatisticsBuilder} to source configured
-     * {@code StreamingStatistics} instances.
-     *
-     * @return a StreamingStatisticsBuilder instance
-     */
-    public static StreamingStatisticsBuilder builder() {
-        return new StreamingStatisticsBuilder();
-    }
-
-    /**
      * Builder for StreamingStatistics instances.
      */
     public static class StreamingStatisticsBuilder {
-        /** whether or not moment statistics are maintained by instances created by this factory */
+        /**
+         * whether or not moment statistics are maintained by instances created by this factory
+         */
         private boolean computeMoments;
-        /** whether or not sum of squares and quadratic mean are maintained by instances created by this factory */
+        /**
+         * whether or not sum of squares and quadratic mean are maintained by instances created by this factory
+         */
         private boolean computeSumOfSquares;
-        /** whether or not sum of logs and geometric mean are maintained by instances created by this factory */
+        /**
+         * whether or not sum of logs and geometric mean are maintained by instances created by this factory
+         */
         private boolean computeSumOfLogs;
-        /** whether or not min and max are maintained by instances created by this factory */
+        /**
+         * whether or not min and max are maintained by instances created by this factory
+         */
         private boolean computeExtrema;
-        /** bound on quantile estimation error for percentiles.
+        /**
+         * bound on quantile estimation error for percentiles.
+         *
          * @since 2.3
          */
         private double epsilon;
-        /** PRNG used in sampling and merge operations.
+        /**
+         * PRNG used in sampling and merge operations.
+         *
          * @since 2.3
          */
         private RandomGenerator randomGenerator;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
          */
         public StreamingStatisticsBuilder() {
-            computeMoments      = true;
+            computeMoments = true;
             computeSumOfSquares = true;
-            computeSumOfLogs    = true;
-            computeExtrema      = true;
+            computeSumOfLogs = true;
+            computeExtrema = true;
             percentiles(Double.NaN, null);
         }
 
@@ -561,7 +622,7 @@ public class StreamingStatistics
          * Sets the computeMoments setting of the factory
          *
          * @param arg whether or not instances created using {@link #build()} will
-         * maintain moment statistics
+         *            maintain moment statistics
          * @return a factory with the given computeMoments property set
          */
         public StreamingStatisticsBuilder moments(boolean arg) {
@@ -573,7 +634,7 @@ public class StreamingStatistics
          * Sets the computeSumOfLogs setting of the factory
          *
          * @param arg whether or not instances created using {@link #build()} will
-         * maintain log sums
+         *            maintain log sums
          * @return a factory with the given computeSumOfLogs property set
          */
         public StreamingStatisticsBuilder sumOfLogs(boolean arg) {
@@ -585,7 +646,7 @@ public class StreamingStatistics
          * Sets the computeSumOfSquares setting of the factory.
          *
          * @param arg whether or not instances created using {@link #build()} will
-         * maintain sums of squares
+         *            maintain sums of squares
          * @return a factory with the given computeSumOfSquares property set
          */
         public StreamingStatisticsBuilder sumOfSquares(boolean arg) {
@@ -595,13 +656,14 @@ public class StreamingStatistics
 
         /**
          * Sets the computePercentiles setting of the factory.
+         *
          * @param epsilonBound bound on quantile estimation error (see {@link RandomGenerator})
-         * @param generator PRNG used in sampling and merge operations
+         * @param generator    PRNG used in sampling and merge operations
          * @return a factory with the given computePercentiles property set
          * @since 2.3
          */
         public StreamingStatisticsBuilder percentiles(final double epsilonBound, final RandomGenerator generator) {
-            this.epsilon         = epsilonBound;
+            this.epsilon = epsilonBound;
             this.randomGenerator = generator;
             return this;
         }
@@ -610,7 +672,7 @@ public class StreamingStatistics
          * Sets the computeExtrema setting of the factory.
          *
          * @param arg whether or not instances created using {@link #build()} will
-         * compute min and max
+         *            compute min and max
          * @return a factory with the given computeExtrema property set
          */
         public StreamingStatisticsBuilder extrema(boolean arg) {
@@ -625,9 +687,9 @@ public class StreamingStatistics
          */
         public StreamingStatistics build() {
             return new StreamingStatistics(computeMoments,
-                                           computeSumOfLogs, computeSumOfSquares,
-                                           computeExtrema,
-                                           epsilon, randomGenerator);
+                    computeSumOfLogs, computeSumOfSquares,
+                    computeExtrema,
+                    epsilon, randomGenerator);
         }
     }
 }

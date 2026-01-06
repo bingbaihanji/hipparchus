@@ -27,26 +27,26 @@ class JacobiEllipticTest {
 
     @Test
     void testCircular() {
-        for (double m : new double[] { -1.0e-10, 0.0, 1.0e-10 }) {
-         final double eps = 3 * FastMath.max(1.0e-14, FastMath.abs(m));
+        for (double m : new double[]{-1.0e-10, 0.0, 1.0e-10}) {
+            final double eps = 3 * FastMath.max(1.0e-14, FastMath.abs(m));
             final JacobiElliptic je = JacobiEllipticBuilder.build(m);
             for (double t = -10; t < 10; t += 0.01) {
                 final CopolarN n = je.valuesN(t);
                 assertEquals(FastMath.sin(t), n.sn(), eps);
                 assertEquals(FastMath.cos(t), n.cn(), eps);
-                assertEquals(1.0,             n.dn(), eps);
+                assertEquals(1.0, n.dn(), eps);
             }
         }
     }
 
     @Test
     void testHyperbolic() {
-        for (double m1 : new double[] { -1.0e-12, 0.0, 1.0e-12 }) {
+        for (double m1 : new double[]{-1.0e-12, 0.0, 1.0e-12}) {
             final double eps = 3 * FastMath.max(1.0e-14, FastMath.abs(m1));
             final JacobiElliptic je = JacobiEllipticBuilder.build(1.0 - m1);
             for (double t = -3; t < 3; t += 0.01) {
                 final CopolarN n = je.valuesN(t);
-                assertEquals(FastMath.tanh(t),       n.sn(), eps);
+                assertEquals(FastMath.tanh(t), n.sn(), eps);
                 assertEquals(1.0 / FastMath.cosh(t), n.cn(), eps);
                 assertEquals(1.0 / FastMath.cosh(t), n.dn(), eps);
             }
@@ -116,22 +116,22 @@ class JacobiEllipticTest {
         final double u = 1.4;
         final double m = 0.7;
         final double[] reference = {
-              0.92516138673582827365, 0.37957398289798418747, 0.63312991237590996850,
-              0.41027866958131945027, 0.68434537093007175683, 1.08089249544689572795,
-              1.66800134071905681841, 2.63453251554589286796, 2.43736775548306830513,
-              1.57945467502452678756, 1.46125047743207819361, 0.59951990180590090343
+                0.92516138673582827365, 0.37957398289798418747, 0.63312991237590996850,
+                0.41027866958131945027, 0.68434537093007175683, 1.08089249544689572795,
+                1.66800134071905681841, 2.63453251554589286796, 2.43736775548306830513,
+                1.57945467502452678756, 1.46125047743207819361, 0.59951990180590090343
         };
         final JacobiElliptic je = JacobiEllipticBuilder.build(m);
-        assertEquals(reference[ 0], je.valuesN(u).sn(), 4 * FastMath.ulp(reference[ 0]));
-        assertEquals(reference[ 1], je.valuesN(u).cn(), 4 * FastMath.ulp(reference[ 1]));
-        assertEquals(reference[ 2], je.valuesN(u).dn(), 4 * FastMath.ulp(reference[ 2]));
-        assertEquals(reference[ 3], je.valuesS(u).cs(), 4 * FastMath.ulp(reference[ 3]));
-        assertEquals(reference[ 4], je.valuesS(u).ds(), 4 * FastMath.ulp(reference[ 4]));
-        assertEquals(reference[ 5], je.valuesS(u).ns(), 4 * FastMath.ulp(reference[ 5]));
-        assertEquals(reference[ 6], je.valuesC(u).dc(), 4 * FastMath.ulp(reference[ 6]));
-        assertEquals(reference[ 7], je.valuesC(u).nc(), 4 * FastMath.ulp(reference[ 7]));
-        assertEquals(reference[ 8], je.valuesC(u).sc(), 4 * FastMath.ulp(reference[ 8]));
-        assertEquals(reference[ 9], je.valuesD(u).nd(), 4 * FastMath.ulp(reference[ 9]));
+        assertEquals(reference[0], je.valuesN(u).sn(), 4 * FastMath.ulp(reference[0]));
+        assertEquals(reference[1], je.valuesN(u).cn(), 4 * FastMath.ulp(reference[1]));
+        assertEquals(reference[2], je.valuesN(u).dn(), 4 * FastMath.ulp(reference[2]));
+        assertEquals(reference[3], je.valuesS(u).cs(), 4 * FastMath.ulp(reference[3]));
+        assertEquals(reference[4], je.valuesS(u).ds(), 4 * FastMath.ulp(reference[4]));
+        assertEquals(reference[5], je.valuesS(u).ns(), 4 * FastMath.ulp(reference[5]));
+        assertEquals(reference[6], je.valuesC(u).dc(), 4 * FastMath.ulp(reference[6]));
+        assertEquals(reference[7], je.valuesC(u).nc(), 4 * FastMath.ulp(reference[7]));
+        assertEquals(reference[8], je.valuesC(u).sc(), 4 * FastMath.ulp(reference[8]));
+        assertEquals(reference[9], je.valuesD(u).nd(), 4 * FastMath.ulp(reference[9]));
         assertEquals(reference[10], je.valuesD(u).sd(), 4 * FastMath.ulp(reference[10]));
         assertEquals(reference[11], je.valuesD(u).cd(), 4 * FastMath.ulp(reference[11]));
     }
@@ -140,19 +140,19 @@ class JacobiEllipticTest {
     void testInverseCopolarN() {
         final double m = 0.7;
         final JacobiElliptic je = JacobiEllipticBuilder.build(m);
-        doTestInverse(-0.80,  0.80, 100, u -> je.valuesN(u).sn(), je::arcsn, 1.0e-14);
-        doTestInverse(-1.00,  1.00, 100, u -> je.valuesN(u).cn(), je::arccn, 1.0e-14);
-        doTestInverse( 0.55,  1.00, 100, u -> je.valuesN(u).dn(), je::arcdn, 1.0e-14);
+        doTestInverse(-0.80, 0.80, 100, u -> je.valuesN(u).sn(), je::arcsn, 1.0e-14);
+        doTestInverse(-1.00, 1.00, 100, u -> je.valuesN(u).cn(), je::arccn, 1.0e-14);
+        doTestInverse(0.55, 1.00, 100, u -> je.valuesN(u).dn(), je::arcdn, 1.0e-14);
     }
 
     @Test
     void testInverseCopolarS() {
         final double m = 0.7;
         final JacobiElliptic je = JacobiEllipticBuilder.build(m);
-        doTestInverse(-2.00,  2.00, 100, u -> je.valuesS(u).cs(), je::arccs, 1.0e-14);
-        doTestInverse( 0.55,  2.00, 100, u -> je.valuesS(u).ds(), je::arcds, 1.0e-14);
+        doTestInverse(-2.00, 2.00, 100, u -> je.valuesS(u).cs(), je::arccs, 1.0e-14);
+        doTestInverse(0.55, 2.00, 100, u -> je.valuesS(u).ds(), je::arcds, 1.0e-14);
         doTestInverse(-2.00, -0.55, 100, u -> je.valuesS(u).ds(), je::arcds, 1.0e-14);
-        doTestInverse( 1.00,  2.00, 100, u -> je.valuesS(u).ns(), je::arcns, 1.0e-11);
+        doTestInverse(1.00, 2.00, 100, u -> je.valuesS(u).ns(), je::arcns, 1.0e-11);
         doTestInverse(-2.00, -1.00, 100, u -> je.valuesS(u).ns(), je::arcns, 1.0e-11);
     }
 
@@ -160,27 +160,27 @@ class JacobiEllipticTest {
     void testInverseCopolarC() {
         final double m = 0.7;
         final JacobiElliptic je = JacobiEllipticBuilder.build(m);
-        doTestInverse( 1.00,  2.00, 100, u -> je.valuesC(u).dc(), je::arcdc, 1.0e-14);
+        doTestInverse(1.00, 2.00, 100, u -> je.valuesC(u).dc(), je::arcdc, 1.0e-14);
         doTestInverse(-2.00, -1.00, 100, u -> je.valuesC(u).dc(), je::arcdc, 1.0e-14);
-        doTestInverse( 1.00,  2.00, 100, u -> je.valuesC(u).nc(), je::arcnc, 1.0e-14);
+        doTestInverse(1.00, 2.00, 100, u -> je.valuesC(u).nc(), je::arcnc, 1.0e-14);
         doTestInverse(-2.00, -1.00, 100, u -> je.valuesC(u).nc(), je::arcnc, 1.0e-14);
-        doTestInverse(-2.00,  2.00, 100, u -> je.valuesC(u).sc(), je::arcsc, 1.0e-14);
+        doTestInverse(-2.00, 2.00, 100, u -> je.valuesC(u).sc(), je::arcsc, 1.0e-14);
     }
 
     @Test
     void testInverseCopolarD() {
         final double m = 0.7;
         final JacobiElliptic je = JacobiEllipticBuilder.build(m);
-        doTestInverse( 1.00,  1.80, 100, u -> je.valuesD(u).nd(), je::arcnd, 1.0e-14);
-        doTestInverse(-1.80,  1.80, 100, u -> je.valuesD(u).sd(), je::arcsd, 1.0e-14);
-        doTestInverse(-1.00,  1.00, 100, u -> je.valuesD(u).cd(), je::arccd, 1.0e-14);
+        doTestInverse(1.00, 1.80, 100, u -> je.valuesD(u).nd(), je::arcnd, 1.0e-14);
+        doTestInverse(-1.80, 1.80, 100, u -> je.valuesD(u).sd(), je::arcsd, 1.0e-14);
+        doTestInverse(-1.00, 1.00, 100, u -> je.valuesD(u).cd(), je::arccd, 1.0e-14);
     }
 
     private void doTestInverse(final double xMin, final double xMax, final int n,
                                final UnivariateFunction direct, final UnivariateFunction inverse,
                                final double tolerance) {
         for (int i = 0; i < n; ++i) {
-            final double x        = xMin + i * (xMax - xMin) / (n - 1);
+            final double x = xMin + i * (xMax - xMin) / (n - 1);
             final double xRebuilt = direct.value(inverse.value(x));
             assertEquals(x, xRebuilt, tolerance);
         }

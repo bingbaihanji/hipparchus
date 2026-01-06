@@ -19,12 +19,7 @@ package org.hipparchus.ode.nonstiff.interpolators;
 
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
-import org.hipparchus.ode.EquationsMapper;
-import org.hipparchus.ode.FieldEquationsMapper;
-import org.hipparchus.ode.FieldExpandableODE;
-import org.hipparchus.ode.FieldODEStateAndDerivative;
-import org.hipparchus.ode.FieldOrdinaryDifferentialEquation;
-import org.hipparchus.ode.ODEStateAndDerivative;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.nonstiff.FieldButcherArrayProvider;
 import org.hipparchus.ode.nonstiff.FieldODEStateInterpolatorAbstractTest;
 import org.hipparchus.ode.sampling.AbstractFieldODEStateInterpolator;
@@ -38,15 +33,15 @@ import static org.junit.jupiter.api.Assertions.fail;
 public abstract class RungeKuttaFieldStateInterpolatorAbstractTest extends FieldODEStateInterpolatorAbstractTest {
 
     protected abstract <T extends CalculusFieldElement<T>> RungeKuttaFieldStateInterpolator<T>
-        createInterpolator(Field<T> field, boolean forward, T[][] yDotK,
-                           FieldODEStateAndDerivative<T> globalPreviousState,
-                           FieldODEStateAndDerivative<T> globalCurrentState,
-                           FieldODEStateAndDerivative<T> softPreviousState,
-                           FieldODEStateAndDerivative<T> softCurrentState,
-                           FieldEquationsMapper<T> mapper);
+    createInterpolator(Field<T> field, boolean forward, T[][] yDotK,
+                       FieldODEStateAndDerivative<T> globalPreviousState,
+                       FieldODEStateAndDerivative<T> globalCurrentState,
+                       FieldODEStateAndDerivative<T> softPreviousState,
+                       FieldODEStateAndDerivative<T> softCurrentState,
+                       FieldEquationsMapper<T> mapper);
 
     protected abstract <T extends CalculusFieldElement<T>> FieldButcherArrayProvider<T>
-        createButcherArrayProvider(final Field<T> field);
+    createButcherArrayProvider(final Field<T> field);
 
     protected <T extends CalculusFieldElement<T>>
     RungeKuttaFieldStateInterpolator<T> setUpInterpolator(final Field<T> field,
@@ -57,12 +52,12 @@ public abstract class RungeKuttaFieldStateInterpolatorAbstractTest extends Field
         // get the Butcher arrays from the field integrator
         FieldButcherArrayProvider<T> provider = createButcherArrayProvider(field);
         T[][] a = provider.getA();
-        T[]   b = provider.getB();
-        T[]   c = provider.getC();
+        T[] b = provider.getB();
+        T[] c = provider.getC();
 
         // store initial state
-        T     t          = field.getZero().add(t0);
-        T[]   fieldY     = MathArrays.buildArray(field, eqn.getDimension());
+        T t = field.getZero().add(t0);
+        T[] fieldY = MathArrays.buildArray(field, eqn.getDimension());
         T[][] fieldYDotK = MathArrays.buildArray(field, b.length, -1);
         for (int i = 0; i < y0.length; ++i) {
             fieldY[i] = field.getZero().add(y0[i]);
@@ -91,10 +86,10 @@ public abstract class RungeKuttaFieldStateInterpolatorAbstractTest extends Field
             }
         }
         FieldODEStateAndDerivative<T> s1 = new FieldODEStateAndDerivative<T>(t, fieldY,
-                                                                             eqn.computeDerivatives(t, fieldY));
+                eqn.computeDerivatives(t, fieldY));
 
         return createInterpolator(field, t1 > t0, fieldYDotK, s0, s1, s0, s1,
-                                  new FieldExpandableODE<T>(eqn).getMapper());
+                new FieldExpandableODE<T>(eqn).getMapper());
 
     }
 
@@ -103,7 +98,7 @@ public abstract class RungeKuttaFieldStateInterpolatorAbstractTest extends Field
                                                     final FieldOrdinaryDifferentialEquation<T> eqn) {
 
         RungeKuttaFieldStateInterpolator<T> rkFieldInterpolator =
-                        (RungeKuttaFieldStateInterpolator<T>) fieldInterpolator;
+                (RungeKuttaFieldStateInterpolator<T>) fieldInterpolator;
 
         RungeKuttaStateInterpolator regularInterpolator = null;
         try {
@@ -115,8 +110,7 @@ public abstract class RungeKuttaFieldStateInterpolatorAbstractTest extends Field
 
             java.lang.reflect.Field fYD = RungeKuttaFieldStateInterpolator.class.getDeclaredField("yDotK");
             fYD.setAccessible(true);
-            @SuppressWarnings("unchecked")
-            final double[][] yDotK = convertArray((T[][]) fYD.get(rkFieldInterpolator));
+            @SuppressWarnings("unchecked") final double[][] yDotK = convertArray((T[][]) fYD.get(rkFieldInterpolator));
 
             java.lang.reflect.Field fMapper = AbstractFieldODEStateInterpolator.class.getDeclaredField("mapper");
             fMapper.setAccessible(true);
@@ -124,24 +118,24 @@ public abstract class RungeKuttaFieldStateInterpolatorAbstractTest extends Field
             EquationsMapper regularMapper = convertMapper((FieldEquationsMapper<T>) fMapper.get(rkFieldInterpolator));
 
             java.lang.reflect.Constructor<RungeKuttaStateInterpolator> regularInterpolatorConstructor =
-                            clz.getDeclaredConstructor(Boolean.TYPE,
-                                                       double[][].class,
-                                                       ODEStateAndDerivative.class,
-                                                       ODEStateAndDerivative.class,
-                                                       ODEStateAndDerivative.class,
-                                                       ODEStateAndDerivative.class,
-                                                       EquationsMapper.class);
+                    clz.getDeclaredConstructor(Boolean.TYPE,
+                            double[][].class,
+                            ODEStateAndDerivative.class,
+                            ODEStateAndDerivative.class,
+                            ODEStateAndDerivative.class,
+                            ODEStateAndDerivative.class,
+                            EquationsMapper.class);
             return regularInterpolatorConstructor.newInstance(rkFieldInterpolator.isForward(),
-                                                              yDotK,
-                                                              convertODEStateAndDerivative(rkFieldInterpolator.getGlobalPreviousState()),
-                                                              convertODEStateAndDerivative(rkFieldInterpolator.getGlobalCurrentState()),
-                                                              convertODEStateAndDerivative(rkFieldInterpolator.getPreviousState()),
-                                                              convertODEStateAndDerivative(rkFieldInterpolator.getCurrentState()),
-                                                              regularMapper);
+                    yDotK,
+                    convertODEStateAndDerivative(rkFieldInterpolator.getGlobalPreviousState()),
+                    convertODEStateAndDerivative(rkFieldInterpolator.getGlobalCurrentState()),
+                    convertODEStateAndDerivative(rkFieldInterpolator.getPreviousState()),
+                    convertODEStateAndDerivative(rkFieldInterpolator.getCurrentState()),
+                    regularMapper);
 
-        } catch (ClassNotFoundException | InstantiationException   | IllegalAccessException    |
-                 NoSuchFieldException   | IllegalArgumentException | InvocationTargetException |
-                 NoSuchMethodException  | SecurityException e) {
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException |
+                 NoSuchFieldException | IllegalArgumentException | InvocationTargetException |
+                 NoSuchMethodException | SecurityException e) {
             fail(e.getLocalizedMessage());
         }
 

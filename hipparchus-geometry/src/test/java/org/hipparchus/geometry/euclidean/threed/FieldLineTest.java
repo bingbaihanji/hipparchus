@@ -28,10 +28,7 @@ import org.hipparchus.util.Binary64Field;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FieldLineTest {
 
@@ -39,10 +36,10 @@ class FieldLineTest {
     void testContains() throws MathIllegalArgumentException, MathRuntimeException {
         FieldVector3D<Binary64> p1 = FieldVector3D.getPlusK(Binary64Field.getInstance());
         FieldLine<Binary64> l = new FieldLine<>(p1,
-                                                 new FieldVector3D<>(new Binary64(0),
-                                                                     new Binary64(0),
-                                                                     new Binary64(2)),
-                                                 1.0e-10);
+                new FieldVector3D<>(new Binary64(0),
+                        new Binary64(0),
+                        new Binary64(2)),
+                1.0e-10);
         assertTrue(l.contains(p1));
         assertTrue(l.contains(new FieldVector3D<>(1.0, p1, 0.3, l.getDirection())));
         assertTrue(l.contains(new Vector3D(1.0, p1.toVector3D(), 0.3, l.getDirection().toVector3D())));
@@ -56,10 +53,10 @@ class FieldLineTest {
 
     @Test
     void testSimilar() throws MathIllegalArgumentException, MathRuntimeException {
-        FieldVector3D<Binary64> p1  = createVector(1.2, 3.4, -5.8);
-        FieldVector3D<Binary64> p2  = createVector(3.4, -5.8, 1.2);
-        FieldLine<Binary64>     lA  = new FieldLine<>(p1, p2, 1.0e-10);
-        FieldLine<Binary64>     lB  = new FieldLine<>(p2, p1, 1.0e-10);
+        FieldVector3D<Binary64> p1 = createVector(1.2, 3.4, -5.8);
+        FieldVector3D<Binary64> p2 = createVector(3.4, -5.8, 1.2);
+        FieldLine<Binary64> lA = new FieldLine<>(p1, p2, 1.0e-10);
+        FieldLine<Binary64> lB = new FieldLine<>(p2, p1, 1.0e-10);
         assertTrue(lA.isSimilarTo(lB));
         assertFalse(lA.isSimilarTo(new FieldLine<>(p1, p1.add(lA.getDirection().orthogonal()), 1.0e-10)));
     }
@@ -67,14 +64,14 @@ class FieldLineTest {
     @Test
     void testPointDistance() throws MathIllegalArgumentException {
         FieldLine<Binary64> l = new FieldLine<>(createVector(0, 1, 1),
-                                                 createVector(0, 2, 2),
-                                                 1.0e-10);
+                createVector(0, 2, 2),
+                1.0e-10);
         assertEquals(FastMath.sqrt(3.0 / 2.0),
-                            l.distance(createVector(1, 0, 1)).getReal(),
-                            1.0e-10);
+                l.distance(createVector(1, 0, 1)).getReal(),
+                1.0e-10);
         assertEquals(0,
-                            l.distance(createVector(0, -4, -4)).getReal(),
-                            1.0e-10);
+                l.distance(createVector(0, -4, -4)).getReal(),
+                1.0e-10);
         assertEquals(1.0e-10, l.getTolerance(), 1.0e-20);
         assertEquals(0.0, l.getAbscissa(Vector3D.ZERO).getReal(), 1.0e-20);
         assertEquals(0.0, l.getAbscissa(FieldVector3D.getZero(Binary64Field.getInstance())).getReal(), 1.0e-20);
@@ -92,81 +89,81 @@ class FieldLineTest {
     @Test
     void testLineDistance() throws MathIllegalArgumentException {
         FieldLine<Binary64> l = new FieldLine<>(createVector(0, 1, 1),
-                                                 createVector(0, 2, 2),
-                                                 1.0e-10);
+                createVector(0, 2, 2),
+                1.0e-10);
         assertEquals(1.0,
-                            l.distance(new FieldLine<>(createVector(1, 0, 1),
-                                                       createVector(1, 0, 2),
-                                                       1.0e-10)).getReal(),
-                            1.0e-10);
+                l.distance(new FieldLine<>(createVector(1, 0, 1),
+                        createVector(1, 0, 2),
+                        1.0e-10)).getReal(),
+                1.0e-10);
         assertEquals(0.5,
-                            l.distance(new FieldLine<>(createVector(-0.5, 0, 0),
-                                                       createVector(-0.5, -1, -1),
-                                                       1.0e-10)).getReal(),
-                            1.0e-10);
+                l.distance(new FieldLine<>(createVector(-0.5, 0, 0),
+                        createVector(-0.5, -1, -1),
+                        1.0e-10)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.distance(l).getReal(),
-                            1.0e-10);
+                l.distance(l).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.distance(new FieldLine<>(createVector(0, -4, -4),
-                                                       createVector(0, -5, -5),
-                                                       1.0e-10)).getReal(),
-                            1.0e-10);
+                l.distance(new FieldLine<>(createVector(0, -4, -4),
+                        createVector(0, -5, -5),
+                        1.0e-10)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.distance(new FieldLine<>(createVector(0, -4, -4),
-                                                       createVector(0, -3, -4),
-                                                       1.0e-10)).getReal(),
-                            1.0e-10);
+                l.distance(new FieldLine<>(createVector(0, -4, -4),
+                        createVector(0, -3, -4),
+                        1.0e-10)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.distance(new FieldLine<>(createVector(0, -4, -4),
-                                                       createVector(1, -4, -4),
-                                                       1.0e-10)).getReal(),
-                            1.0e-10);
+                l.distance(new FieldLine<>(createVector(0, -4, -4),
+                        createVector(1, -4, -4),
+                        1.0e-10)).getReal(),
+                1.0e-10);
         assertEquals(FastMath.sqrt(8),
-                            l.distance(new FieldLine<>(createVector(0, -4, 0),
-                                                       createVector(1, -4, 0),
-                                                       1.0e-10)).getReal(),
-                            1.0e-10);
+                l.distance(new FieldLine<>(createVector(0, -4, 0),
+                        createVector(1, -4, 0),
+                        1.0e-10)).getReal(),
+                1.0e-10);
     }
 
     @Test
     void testClosest() throws MathIllegalArgumentException {
         FieldLine<Binary64> l = new FieldLine<>(createVector(0, 1, 1),
-                                                 createVector(0, 2, 2),
-                                                 1.0e-10);
+                createVector(0, 2, 2),
+                1.0e-10);
         assertEquals(0.0,
-                            l.closestPoint(new FieldLine<>(createVector(1, 0, 1),
-                                                           createVector(1, 0, 2),
-                                                           1.0e-10)).distance(createVector(0, 0, 0)).getReal(),
-                            1.0e-10);
+                l.closestPoint(new FieldLine<>(createVector(1, 0, 1),
+                        createVector(1, 0, 2),
+                        1.0e-10)).distance(createVector(0, 0, 0)).getReal(),
+                1.0e-10);
         assertEquals(0.5,
-                            l.closestPoint(new FieldLine<>(createVector(-0.5, 0, 0),
-                                                           createVector(-0.5, -1, -1),
-                                                           1.0e-10)).distance(createVector(-0.5, 0, 0)).getReal(),
-                            1.0e-10);
+                l.closestPoint(new FieldLine<>(createVector(-0.5, 0, 0),
+                        createVector(-0.5, -1, -1),
+                        1.0e-10)).distance(createVector(-0.5, 0, 0)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.closestPoint(l).distance(createVector(0, 0, 0)).getReal(),
-                            1.0e-10);
+                l.closestPoint(l).distance(createVector(0, 0, 0)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.closestPoint(new FieldLine<>(createVector(0, -4, -4),
-                                                           createVector(0, -5, -5),
-                                                           1.0e-10)).distance(createVector(0, 0, 0)).getReal(),
-                            1.0e-10);
+                l.closestPoint(new FieldLine<>(createVector(0, -4, -4),
+                        createVector(0, -5, -5),
+                        1.0e-10)).distance(createVector(0, 0, 0)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.closestPoint(new FieldLine<>(createVector(0, -4, -4),
-                                                           createVector(0, -3, -4),
-                                                           1.0e-10)).distance(createVector(0, -4, -4)).getReal(),
-                            1.0e-10);
+                l.closestPoint(new FieldLine<>(createVector(0, -4, -4),
+                        createVector(0, -3, -4),
+                        1.0e-10)).distance(createVector(0, -4, -4)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.closestPoint(new FieldLine<>(createVector(0, -4, -4),
-                                                           createVector(1, -4, -4),
-                                                           1.0e-10)).distance(createVector(0, -4, -4)).getReal(),
-                            1.0e-10);
+                l.closestPoint(new FieldLine<>(createVector(0, -4, -4),
+                        createVector(1, -4, -4),
+                        1.0e-10)).distance(createVector(0, -4, -4)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.closestPoint(new FieldLine<>(createVector(0, -4, 0),
-                                                           createVector(1, -4, 0),
-                                                           1.0e-10)).distance(createVector(0, -2, -2)).getReal(),
-                            1.0e-10);
+                l.closestPoint(new FieldLine<>(createVector(0, -4, 0),
+                        createVector(1, -4, 0),
+                        1.0e-10)).distance(createVector(0, -2, -2)).getReal(),
+                1.0e-10);
     }
 
     @Test
@@ -175,17 +172,17 @@ class FieldLineTest {
         assertNull(l.intersection(new FieldLine<>(createVector(1, 0, 1), createVector(1, 0, 2), 1.0e-10)));
         assertNull(l.intersection(new FieldLine<>(createVector(-0.5, 0, 0), createVector(-0.5, -1, -1), 1.0e-10)));
         assertEquals(0.0,
-                            l.intersection(l).distance(createVector(0, 0, 0)).getReal(),
-                            1.0e-10);
+                l.intersection(l).distance(createVector(0, 0, 0)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.intersection(new FieldLine<>(createVector(0, -4, -4), createVector(0, -5, -5), 1.0e-10)).distance(createVector(0, 0, 0)).getReal(),
-                            1.0e-10);
+                l.intersection(new FieldLine<>(createVector(0, -4, -4), createVector(0, -5, -5), 1.0e-10)).distance(createVector(0, 0, 0)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.intersection(new FieldLine<>(createVector(0, -4, -4), createVector(0, -3, -4), 1.0e-10)).distance(createVector(0, -4, -4)).getReal(),
-                            1.0e-10);
+                l.intersection(new FieldLine<>(createVector(0, -4, -4), createVector(0, -3, -4), 1.0e-10)).distance(createVector(0, -4, -4)).getReal(),
+                1.0e-10);
         assertEquals(0.0,
-                            l.intersection(new FieldLine<>(createVector(0, -4, -4), createVector(1, -4, -4), 1.0e-10)).distance(createVector(0, -4, -4)).getReal(),
-                            1.0e-10);
+                l.intersection(new FieldLine<>(createVector(0, -4, -4), createVector(1, -4, -4), 1.0e-10)).distance(createVector(0, -4, -4)).getReal(),
+                1.0e-10);
         assertNull(l.intersection(new FieldLine<>(createVector(0, -4, 0), createVector(1, -4, 0), 1.0e-10)));
     }
 
@@ -194,8 +191,8 @@ class FieldLineTest {
 
         // setup
         FieldLine<Binary64> line = new FieldLine<>(createVector(1653345.6696423641, 6170370.041579291, 90000),
-                                                    createVector(1650757.5050732433, 6160710.879908984, 0.9),
-                                                    1.0e-10);
+                createVector(1650757.5050732433, 6160710.879908984, 0.9),
+                1.0e-10);
         FieldVector3D<Binary64> expected = line.getDirection().negate();
 
         // action

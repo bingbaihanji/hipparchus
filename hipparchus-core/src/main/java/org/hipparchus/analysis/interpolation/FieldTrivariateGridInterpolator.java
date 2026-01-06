@@ -23,6 +23,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 /**
  * Interface representing a trivariate field interpolating function where the
  * sample points must be specified on a regular grid.
+ *
  * @param <T> type of the field elements
  * @since 4.1
  */
@@ -31,20 +32,20 @@ public interface FieldTrivariateGridInterpolator<T extends CalculusFieldElement<
      * Compute an interpolating function for the dataset.
      *
      * @param xval All the x-coordinates of the interpolation points, sorted
-     * in increasing order.
+     *             in increasing order.
      * @param yval All the y-coordinates of the interpolation points, sorted
-     * in increasing order.
+     *             in increasing order.
      * @param zval All the z-coordinates of the interpolation points, sorted
-     * in increasing order.
+     *             in increasing order.
      * @param fval The values of the interpolation points on all the grid knots:
-     * {@code fval[i][j][k] = f(xval[i], yval[j], zval[k])}.
+     *             {@code fval[i][j][k] = f(xval[i], yval[j], zval[k])}.
      * @return a function which interpolates the dataset.
      * @throws MathIllegalArgumentException if any of the arrays has zero length.
      * @throws MathIllegalArgumentException if the array lengths are inconsistent.
      * @throws MathIllegalArgumentException if the array is not sorted.
      * @throws MathIllegalArgumentException if the number of points is too small for
-     * the order of the interpolation
+     *                                      the order of the interpolation
      */
     CalculusFieldTrivariateFunction<T> interpolate(T[] xval, T[] yval, T[] zval, T[][][] fval)
-        throws MathIllegalArgumentException;
+            throws MathIllegalArgumentException;
 }

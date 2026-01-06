@@ -37,22 +37,35 @@ import org.hipparchus.util.Precision;
  * @see <a href="http://mathworld.wolfram.com/SchurDecomposition.html">Schur Decomposition - MathWorld</a>
  */
 public class ComplexSchurTransformer {
-    /** Maximum allowed iterations for convergence of the transformation. */
+    /**
+     * Maximum allowed iterations for convergence of the transformation.
+     */
     private static final int MAX_ITERATIONS = 100;
 
-    /** P matrix. */
+    /**
+     * P matrix.
+     */
     private final Complex[][] matrixP;
-    /** T matrix. */
+    /**
+     * T matrix.
+     */
     private final Complex[][] matrixT;
-    /** Cached value of P. */
-    private FieldMatrix<Complex> cachedP;
-    /** Cached value of T. */
-    private FieldMatrix<Complex> cachedT;
-    /** Cached value of Pt. */
-    private FieldMatrix<Complex> cachedPt;
-
-    /** Epsilon criteria. */
+    /**
+     * Epsilon criteria.
+     */
     private final double epsilon;
+    /**
+     * Cached value of P.
+     */
+    private FieldMatrix<Complex> cachedP;
+    /**
+     * Cached value of T.
+     */
+    private FieldMatrix<Complex> cachedT;
+    /**
+     * Cached value of Pt.
+     */
+    private FieldMatrix<Complex> cachedPt;
 
     /**
      * Build the transformation to Schur form of a general complex matrix.
@@ -67,14 +80,14 @@ public class ComplexSchurTransformer {
     /**
      * Build the transformation to Schur form of a general complex matrix.
      *
-     * @param matrix matrix to transform
+     * @param matrix  matrix to transform
      * @param epsilon convergence criteria
      * @throws MathIllegalArgumentException if the matrix is not square
      */
     public ComplexSchurTransformer(final FieldMatrix<Complex> matrix, final double epsilon) {
         if (!matrix.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   matrix.getRowDimension(), matrix.getColumnDimension());
+                    matrix.getRowDimension(), matrix.getColumnDimension());
         }
 
         this.epsilon = epsilon;
@@ -95,6 +108,24 @@ public class ComplexSchurTransformer {
 
         // 2. Reduce Hessenberg to Schur form (Triangular)
         transformToSchur();
+    }
+
+    public static Complex[] getEigenvalues(FieldMatrix<Complex> matrix) {
+        // 1. Perform the Schur Decomposition
+        ComplexSchurTransformer transformer = new ComplexSchurTransformer(matrix);
+
+        // 2. Get the upper triangular matrix T
+        FieldMatrix<Complex> T = transformer.getT();
+
+        // 3. Extract the diagonal entries
+        int n = T.getRowDimension();
+        Complex[] eigenvalues = new Complex[n];
+
+        for (int i = 0; i < n; i++) {
+            eigenvalues[i] = T.getEntry(i, i);
+        }
+
+        return eigenvalues;
     }
 
     /**
@@ -251,7 +282,7 @@ public class ComplexSchurTransformer {
                 computeShift(iu, iteration, shift);
                 if (++iteration > MAX_ITERATIONS) {
                     throw new MathIllegalStateException(LocalizedCoreFormats.CONVERGENCE_FAILED,
-                                                        MAX_ITERATIONS);
+                            MAX_ITERATIONS);
                 }
 
                 performQRStep(il, iu, shift);
@@ -288,57 +319,57 @@ public class ComplexSchurTransformer {
     }
 
     private void computeShift(final int idx, final int iteration,
-        final ComplexShiftInfo shift) {
-      // If iterations are high, use ad-hoc (exceptional) shifts to break cycles.
-      // We check iterations 10, 20, and 30 to inject shifts if convergence is stalling.
-      if (iteration == 10 || iteration == 20 || iteration == 30) {
-        // Accumulate the previous shift into the total shift
-        shift.exShift = shift.exShift.add(shift.x);
+                              final ComplexShiftInfo shift) {
+        // If iterations are high, use ad-hoc (exceptional) shifts to break cycles.
+        // We check iterations 10, 20, and 30 to inject shifts if convergence is stalling.
+        if (iteration == 10 || iteration == 20 || iteration == 30) {
+            // Accumulate the previous shift into the total shift
+            shift.exShift = shift.exShift.add(shift.x);
 
-        // Calculate the magnitude of the sub-diagonal elements to determine the scale
-        // Safe check for bounds is included.
-        double norm1 = matrixT[idx][idx - 1].norm();
-        double norm2 = (idx > 1) ? matrixT[idx - 1][idx - 2].norm() : 0.0;
-        double s = norm1 + norm2;
+            // Calculate the magnitude of the sub-diagonal elements to determine the scale
+            // Safe check for bounds is included.
+            double norm1 = matrixT[idx][idx - 1].norm();
+            double norm2 = (idx > 1) ? matrixT[idx - 1][idx - 2].norm() : 0.0;
+            double s = norm1 + norm2;
 
-        // Vary the shift strategy to ensure we don't get stuck in a specific cycle.
-        // - Iteration 10 & 20: Use the classic empirical shift factor 0.75
-        // - Iteration 30: Use 0.964, a heuristic value (from JAMA/EISPACK) known to break
-        //   cycles that are stable under 0.75.
-        double alpha = (iteration == 30) ? 0.964 : 0.75;
+            // Vary the shift strategy to ensure we don't get stuck in a specific cycle.
+            // - Iteration 10 & 20: Use the classic empirical shift factor 0.75
+            // - Iteration 30: Use 0.964, a heuristic value (from JAMA/EISPACK) known to break
+            //   cycles that are stable under 0.75.
+            double alpha = (iteration == 30) ? 0.964 : 0.75;
 
-        shift.x = new Complex(alpha * s);
+            shift.x = new Complex(alpha * s);
 
-        // Subtract this new exceptional shift from the diagonal to stabilize the matrix
-        for (int i = 0; i <= idx; i++) {
-          matrixT[i][i] = matrixT[i][i].subtract(shift.x);
+            // Subtract this new exceptional shift from the diagonal to stabilize the matrix
+            for (int i = 0; i <= idx; i++) {
+                matrixT[i][i] = matrixT[i][i].subtract(shift.x);
+            }
+            return;
         }
-        return;
-      }
 
-      // Standard Wilkinson Shift
-      // Computes the eigenvalues of the bottom 2x2 block and selects the one closest to T[idx][idx]
-      Complex a = matrixT[idx - 1][idx - 1];
-      Complex b = matrixT[idx - 1][idx];
-      Complex c = matrixT[idx][idx - 1];
-      Complex d = matrixT[idx][idx];
+        // Standard Wilkinson Shift
+        // Computes the eigenvalues of the bottom 2x2 block and selects the one closest to T[idx][idx]
+        Complex a = matrixT[idx - 1][idx - 1];
+        Complex b = matrixT[idx - 1][idx];
+        Complex c = matrixT[idx][idx - 1];
+        Complex d = matrixT[idx][idx];
 
-      Complex tr = a.add(d);
-      Complex det = a.multiply(d).subtract(b.multiply(c));
+        Complex tr = a.add(d);
+        Complex det = a.multiply(d).subtract(b.multiply(c));
 
-      // Roots of characteristic equation: x^2 - tr*x + det = 0
-      Complex discriminant = tr.multiply(tr).subtract(det.multiply(4));
-      Complex sqrtDisc = discriminant.sqrt();
+        // Roots of characteristic equation: x^2 - tr*x + det = 0
+        Complex discriminant = tr.multiply(tr).subtract(det.multiply(4));
+        Complex sqrtDisc = discriminant.sqrt();
 
-      Complex root1 = tr.add(sqrtDisc).multiply(0.5);
-      Complex root2 = tr.subtract(sqrtDisc).multiply(0.5);
+        Complex root1 = tr.add(sqrtDisc).multiply(0.5);
+        Complex root2 = tr.subtract(sqrtDisc).multiply(0.5);
 
-      // Choose the root closer to d (the bottom-right element) to maximize convergence
-      if (root1.subtract(d).norm() < root2.subtract(d).norm()) {
-        shift.x = root1;
-      } else {
-        shift.x = root2;
-      }
+        // Choose the root closer to d (the bottom-right element) to maximize convergence
+        if (root1.subtract(d).norm() < root2.subtract(d).norm()) {
+            shift.x = root1;
+        } else {
+            shift.x = root2;
+        }
     }
 
     private void performQRStep(final int il, final int iu, final ComplexShiftInfo shift) {
@@ -401,29 +432,15 @@ public class ComplexSchurTransformer {
 
     private static class ComplexShiftInfo {
 
-        /** Current shift. */
+        /**
+         * Current shift.
+         */
         private Complex x = Complex.ZERO;
 
-        /** Accumulated shift. */
+        /**
+         * Accumulated shift.
+         */
         private Complex exShift = Complex.ZERO;
 
     }
-
-    public static Complex[] getEigenvalues(FieldMatrix<Complex> matrix) {
-      // 1. Perform the Schur Decomposition
-      ComplexSchurTransformer transformer = new ComplexSchurTransformer(matrix);
-
-      // 2. Get the upper triangular matrix T
-      FieldMatrix<Complex> T = transformer.getT();
-
-      // 3. Extract the diagonal entries
-      int n = T.getRowDimension();
-      Complex[] eigenvalues = new Complex[n];
-
-      for (int i = 0; i < n; i++) {
-          eigenvalues[i] = T.getEntry(i, i);
-      }
-
-      return eigenvalues;
-  }
 }

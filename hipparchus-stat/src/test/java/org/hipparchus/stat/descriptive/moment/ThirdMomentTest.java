@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Test cases for the {@link ThirdMoment} class.
  */
-public class ThirdMomentTest extends StorelessUnivariateStatisticAbstractTest{
+public class ThirdMomentTest extends StorelessUnivariateStatisticAbstractTest {
 
     @Override
     public ThirdMoment getUnivariateStatistic() {
@@ -36,7 +36,7 @@ public class ThirdMomentTest extends StorelessUnivariateStatisticAbstractTest{
 
     @Override
     public double expectedValue() {
-      return this.thirdMoment;
+        return this.thirdMoment;
     }
 
     /**
@@ -44,6 +44,7 @@ public class ThirdMomentTest extends StorelessUnivariateStatisticAbstractTest{
      */
     @Override
     @Test
-    public <T> void testAggregate() {}
+    public <T> void testAggregate() {
+    }
 
 }

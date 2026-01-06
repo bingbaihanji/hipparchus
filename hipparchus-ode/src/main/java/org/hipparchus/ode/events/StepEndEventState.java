@@ -21,22 +21,32 @@ import org.hipparchus.ode.ODEState;
 import org.hipparchus.ode.ODEStateAndDerivative;
 import org.hipparchus.ode.sampling.ODEStateInterpolator;
 
-/** This class handles the state for one {@link ODEEventHandler
+/**
+ * This class handles the state for one {@link ODEEventHandler
  * event handler} that triggers at step end.
+ *
  * @since 3.0
  */
 public class StepEndEventState implements EventState {
 
-    /** Step end handler. */
+    /**
+     * Step end handler.
+     */
     private final ODEStepEndHandler handler;
 
-    /** Time at step end. */
+    /**
+     * Time at step end.
+     */
     private double stepEnd;
 
-    /** Integration direction. */
+    /**
+     * Integration direction.
+     */
     private boolean forward;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param handler step end handler
      */
     public StepEndEventState(final ODEStepEndHandler handler) {
@@ -44,39 +54,51 @@ public class StepEndEventState implements EventState {
         this.stepEnd = Double.NaN;
     }
 
-    /** Get the underlying step end handler.
+    /**
+     * Get the underlying step end handler.
+     *
      * @return underlying step end handler
      */
     public ODEStepEndHandler getHandler() {
         return handler;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void init(final ODEStateAndDerivative s0, final double t) {
         forward = t >= s0.getTime();
     }
 
-    /** Set the step end.
+    /**
+     * Set the step end.
+     *
      * @param stepEnd step end
      */
     public void setStepEnd(final double stepEnd) {
         this.stepEnd = stepEnd;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean evaluateStep(final ODEStateInterpolator interpolator) {
         return stepEnd == interpolator.getCurrentState().getTime();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getEventTime() {
         return stepEnd;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public EventOccurrence doEvent(final ODEStateAndDerivative state) {
 

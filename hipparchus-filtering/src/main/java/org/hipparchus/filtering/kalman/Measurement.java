@@ -22,21 +22,28 @@ import org.hipparchus.linear.RealVector;
 
 /**
  * Interface defining a measurement on process.
+ *
  * @since 1.3
  */
 public interface Measurement {
 
-    /** Get the process time.
+    /**
+     * Get the process time.
+     *
      * @return process time (typically the time or index of a measurement)
      */
     double getTime();
 
-    /** Get the measurement vector.
+    /**
+     * Get the measurement vector.
+     *
      * @return measurement vector
      */
     RealVector getValue();
 
-    /** Get the measurement covariance.
+    /**
+     * Get the measurement covariance.
+     *
      * @return measurement covariance
      */
     RealMatrix getCovariance();

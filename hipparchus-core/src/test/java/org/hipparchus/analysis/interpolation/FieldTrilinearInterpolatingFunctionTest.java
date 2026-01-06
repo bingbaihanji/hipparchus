@@ -35,34 +35,34 @@ final class FieldTrilinearInterpolatingFunctionTest {
 
         final double xMin = 0.0;
         final double xMax = 7.0;
-        final int    nx   = 15;
+        final int nx = 15;
         final UnivariateDerivative1[] xVal = createLinearGrid(xMin, xMax, nx, 1.0);
 
         final double yMin = -5.0;
-        final double yMax =  5.0;
-        final int    ny   = 11;
+        final double yMax = 5.0;
+        final int ny = 11;
         final UnivariateDerivative1[] yVal = createLinearGrid(yMin, yMax, ny, 2.0);
 
         final double zMin = -2.0;
         final double zMax = 6.0;
-        final int    nz   = 19;
+        final int nz = 19;
         final UnivariateDerivative1[] zVal = createLinearGrid(zMin, zMax, nz, 3.0);
 
-        final CalculusFieldTrivariateFunction<UnivariateDerivative1> f  = (x, y, z) -> new UnivariateDerivative1(3.5, 1.0);
+        final CalculusFieldTrivariateFunction<UnivariateDerivative1> f = (x, y, z) -> new UnivariateDerivative1(3.5, 1.0);
         final FieldTrilinearInterpolatingFunction<UnivariateDerivative1> bif = createInterpolatingFunction(xVal, yVal, zVal, f);
 
-        assertEquals(xMin, bif.getXInf().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(xMax, bif.getXSup().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMin, bif.getYInf().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMax, bif.getYSup().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(zMin, bif.getZInf().getValue(),           1.0e-15);
-        assertEquals(3.0,  bif.getZInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(zMax, bif.getZSup().getValue(),           1.0e-15);
-        assertEquals(3.0,  bif.getZSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMin, bif.getXInf().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMax, bif.getXSup().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMin, bif.getYInf().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMax, bif.getYSup().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(zMin, bif.getZInf().getValue(), 1.0e-15);
+        assertEquals(3.0, bif.getZInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(zMax, bif.getZSup().getValue(), 1.0e-15);
+        assertEquals(3.0, bif.getZSup().getFirstDerivative(), 1.0e-15);
 
         checkInterpolationAtNodes(xVal, yVal, zVal, bif, f, 1.0e-15, 1.0e-15);
         checkInterpolationRandom(new SobolSequenceGenerator(3), xMin, xMax, yMin, yMax, zMin, zMax,
@@ -74,35 +74,35 @@ final class FieldTrilinearInterpolatingFunctionTest {
     void testLinear() {
 
         final double xMin = -5.0;
-        final double xMax =  5.0;
-        final int    nx   = 11;
+        final double xMax = 5.0;
+        final int nx = 11;
         final UnivariateDerivative1[] xVal = createLinearGrid(xMin, xMax, nx, 1.0);
 
         final double yMin = 0.0;
         final double yMax = 7.0;
-        final int    ny   = 15;
+        final int ny = 15;
         final UnivariateDerivative1[] yVal = createLinearGrid(yMin, yMax, ny, 2.0);
 
         final double zMin = -2.0;
         final double zMax = 6.0;
-        final int    nz   = 19;
+        final int nz = 19;
         final UnivariateDerivative1[] zVal = createLinearGrid(zMin, zMax, nz, 3.0);
 
         final CalculusFieldTrivariateFunction<UnivariateDerivative1> f = (x, y, z) -> x.add(y.twice()).add(z.multiply(-3));
         final FieldTrilinearInterpolatingFunction<UnivariateDerivative1> bif = createInterpolatingFunction(xVal, yVal, zVal, f);
 
-        assertEquals(xMin, bif.getXInf().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(xMax, bif.getXSup().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMin, bif.getYInf().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMax, bif.getYSup().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(zMin, bif.getZInf().getValue(),           1.0e-15);
-        assertEquals(3.0,  bif.getZInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(zMax, bif.getZSup().getValue(),           1.0e-15);
-        assertEquals(3.0,  bif.getZSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMin, bif.getXInf().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMax, bif.getXSup().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMin, bif.getYInf().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMax, bif.getYSup().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(zMin, bif.getZInf().getValue(), 1.0e-15);
+        assertEquals(3.0, bif.getZInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(zMax, bif.getZSup().getValue(), 1.0e-15);
+        assertEquals(3.0, bif.getZSup().getFirstDerivative(), 1.0e-15);
 
         checkInterpolationAtNodes(xVal, yVal, zVal, bif, f, 1.0e-15, 1.0e-15);
         checkInterpolationRandom(new SobolSequenceGenerator(3), xMin, xMax, yMin, yMax, zMin, zMax,
@@ -113,18 +113,18 @@ final class FieldTrilinearInterpolatingFunctionTest {
     void testCubic() {
 
         final double xMin = -5.0;
-        final double xMax =  5.0;
-        final int    nx   = 11;
+        final double xMax = 5.0;
+        final int nx = 11;
         final UnivariateDerivative1[] xVal = createLinearGrid(xMin, xMax, nx, 1.0);
 
         final double yMin = 0.0;
         final double yMax = 7.0;
-        final int    ny   = 15;
+        final int ny = 15;
         final UnivariateDerivative1[] yVal = createLinearGrid(yMin, yMax, ny, 2.0);
 
         final double zMin = -2.0;
         final double zMax = 6.0;
-        final int    nz   = 19;
+        final int nz = 19;
         final UnivariateDerivative1[] zVal = createLinearGrid(zMin, zMax, nz, 3.0);
 
         CalculusFieldTrivariateFunction<UnivariateDerivative1> f = (x, y, z) ->
@@ -133,18 +133,18 @@ final class FieldTrilinearInterpolatingFunctionTest {
                         .multiply(z.multiply(-2).add(1));
         FieldTrilinearInterpolatingFunction<UnivariateDerivative1> bif = createInterpolatingFunction(xVal, yVal, zVal, f);
 
-        assertEquals(xMin, bif.getXInf().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(xMax, bif.getXSup().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMin, bif.getYInf().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMax, bif.getYSup().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(zMin, bif.getZInf().getValue(),           1.0e-15);
-        assertEquals(3.0,  bif.getZInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(zMax, bif.getZSup().getValue(),           1.0e-15);
-        assertEquals(3.0,  bif.getZSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMin, bif.getXInf().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMax, bif.getXSup().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMin, bif.getYInf().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMax, bif.getYSup().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(zMin, bif.getZInf().getValue(), 1.0e-15);
+        assertEquals(3.0, bif.getZInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(zMax, bif.getZSup().getValue(), 1.0e-15);
+        assertEquals(3.0, bif.getZSup().getFirstDerivative(), 1.0e-15);
 
         checkInterpolationAtNodes(xVal, yVal, zVal, bif, f, 1.0e-15, 1.0e-14);
         checkInterpolationRandom(new SobolSequenceGenerator(3), xMin, xMax, yMin, yMax, zMin, zMax,
@@ -154,13 +154,13 @@ final class FieldTrilinearInterpolatingFunctionTest {
 
     @Test
     void testSinCos() {
-        doTestSinCos(  10,   10, 10, 1.2e-2, 0.1);
-        doTestSinCos( 100,  100, 100, 1.2e-4, 8e-3);
+        doTestSinCos(10, 10, 10, 1.2e-2, 0.1);
+        doTestSinCos(100, 100, 100, 1.2e-4, 8e-3);
     }
 
     private void doTestSinCos(final int nx, final int ny, final int nz, final double tol0, final double tol1) {
         final double xMin = -1.0;
-        final double xMax =  2.0;
+        final double xMax = 2.0;
         final UnivariateDerivative1[] xVal = createLinearGrid(xMin, xMax, nx, 1.0);
 
         final double yMin = 0.0;
@@ -175,18 +175,18 @@ final class FieldTrilinearInterpolatingFunctionTest {
                 x.sin().multiply(y.cos()).multiply(z.half().sin());
         FieldTrilinearInterpolatingFunction<UnivariateDerivative1> bif = createInterpolatingFunction(xVal, yVal, zVal, f);
 
-        assertEquals(xMin, bif.getXInf().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(xMax, bif.getXSup().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMin, bif.getYInf().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMax, bif.getYSup().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(zMin, bif.getZInf().getValue(),           1.0e-15);
-        assertEquals(3.0,  bif.getZInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(zMax, bif.getZSup().getValue(),           1.0e-15);
-        assertEquals(3.0,  bif.getZSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMin, bif.getXInf().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMax, bif.getXSup().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMin, bif.getYInf().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMax, bif.getYSup().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(zMin, bif.getZInf().getValue(), 1.0e-15);
+        assertEquals(3.0, bif.getZInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(zMax, bif.getZSup().getValue(), 1.0e-15);
+        assertEquals(3.0, bif.getZSup().getFirstDerivative(), 1.0e-15);
 
         checkInterpolationAtNodes(xVal, yVal, zVal, bif, f, 1.0e-15, 1.0e-15);
         checkInterpolationRandom(new SobolSequenceGenerator(3), xMin, xMax, yMin, yMax, zMin, zMax,

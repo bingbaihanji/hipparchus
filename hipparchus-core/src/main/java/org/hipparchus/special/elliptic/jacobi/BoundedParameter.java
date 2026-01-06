@@ -20,21 +20,31 @@ import org.hipparchus.complex.Complex;
 import org.hipparchus.special.elliptic.legendre.LegendreEllipticIntegral;
 import org.hipparchus.util.MathUtils;
 
-/** Algorithm for computing the principal Jacobi functions for parameter m in [0; 1].
+/**
+ * Algorithm for computing the principal Jacobi functions for parameter m in [0; 1].
+ *
  * @since 2.0
  */
 class BoundedParameter extends JacobiElliptic {
 
-    /** Jacobi θ functions. */
+    /**
+     * Jacobi θ functions.
+     */
     private final JacobiTheta jacobiTheta;
 
-    /** Value of Jacobi θ functions at origin. */
+    /**
+     * Value of Jacobi θ functions at origin.
+     */
     private final Theta t0;
 
-    /** Scaling factor. */
+    /**
+     * Scaling factor.
+     */
     private final double scaling;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param m parameter of the Jacobi elliptic function
      */
     BoundedParameter(final double m) {
@@ -46,12 +56,13 @@ class BoundedParameter extends JacobiElliptic {
 
         // prepare underlying Jacobi θ functions
         this.jacobiTheta = new JacobiTheta(q);
-        this.t0          = jacobiTheta.values(Complex.ZERO);
-        this.scaling     = MathUtils.SEMI_PI / LegendreEllipticIntegral.bigK(m);
+        this.t0 = jacobiTheta.values(Complex.ZERO);
+        this.scaling = MathUtils.SEMI_PI / LegendreEllipticIntegral.bigK(m);
 
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * The algorithm for evaluating the functions is based on {@link JacobiTheta
      * Jacobi theta functions}.

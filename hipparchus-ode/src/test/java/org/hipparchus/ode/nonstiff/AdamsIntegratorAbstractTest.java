@@ -23,20 +23,7 @@ import org.hipparchus.analysis.solvers.BracketedUnivariateSolver;
 import org.hipparchus.analysis.solvers.BracketingNthOrderBrentSolver;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.ode.AbstractIntegrator;
-import org.hipparchus.ode.ExpandableODE;
-import org.hipparchus.ode.LocalizedODEFormats;
-import org.hipparchus.ode.MultistepIntegrator;
-import org.hipparchus.ode.ODEIntegrator;
-import org.hipparchus.ode.ODEState;
-import org.hipparchus.ode.ODEStateAndDerivative;
-import org.hipparchus.ode.OrdinaryDifferentialEquation;
-import org.hipparchus.ode.SecondaryODE;
-import org.hipparchus.ode.TestProblem1;
-import org.hipparchus.ode.TestProblem5;
-import org.hipparchus.ode.TestProblem6;
-import org.hipparchus.ode.TestProblemAbstract;
-import org.hipparchus.ode.TestProblemHandler;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.events.Action;
 import org.hipparchus.ode.events.AdaptableInterval;
 import org.hipparchus.ode.events.ODEEventDetector;
@@ -46,10 +33,7 @@ import org.hipparchus.ode.sampling.ODEStepHandler;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class AdamsIntegratorAbstractTest {
 
@@ -70,16 +54,16 @@ public abstract class AdamsIntegratorAbstractTest {
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedODEFormats.INTEGRATION_METHOD_NEEDS_AT_LEAST_TWO_PREVIOUS_POINTS,
-                                miae.getSpecifier());
+                    miae.getSpecifier());
         }
         try {
-            double[] vecAbsoluteTolerance = { 1.0e-15, 1.0e-16 };
-            double[] vecRelativeTolerance = { 1.0e-15, 1.0e-16 };
+            double[] vecAbsoluteTolerance = {1.0e-15, 1.0e-16};
+            double[] vecRelativeTolerance = {1.0e-15, 1.0e-16};
             createIntegrator(1, 1.0e-3, 1.0e+3, vecAbsoluteTolerance, vecRelativeTolerance);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedODEFormats.INTEGRATION_METHOD_NEEDS_AT_LEAST_TWO_PREVIOUS_POINTS,
-                                miae.getSpecifier());
+                    miae.getSpecifier());
         }
     }
 
@@ -88,8 +72,8 @@ public abstract class AdamsIntegratorAbstractTest {
 
         double minStep = 0.1 * (pb.getFinalTime() - pb.getInitialState().getTime());
         double maxStep = pb.getFinalTime() - pb.getInitialState().getTime();
-        double[] vecAbsoluteTolerance = { 1.0e-15, 1.0e-16 };
-        double[] vecRelativeTolerance = { 1.0e-15, 1.0e-16 };
+        double[] vecAbsoluteTolerance = {1.0e-15, 1.0e-16};
+        double[] vecRelativeTolerance = {1.0e-15, 1.0e-16};
 
         ODEIntegrator integ = createIntegrator(4, minStep, maxStep, vecAbsoluteTolerance, vecRelativeTolerance);
         TestProblemHandler handler = new TestProblemHandler(pb, integ);
@@ -139,7 +123,7 @@ public abstract class AdamsIntegratorAbstractTest {
 
     protected void doExceedMaxEvaluations(final int max) {
 
-        TestProblem1 pb  = new TestProblem1();
+        TestProblem1 pb = new TestProblem1();
         double range = pb.getFinalTime() - pb.getInitialState().getTime();
 
         ODEIntegrator integ = createIntegrator(2, 0, range, 1.0e-12, 1.0e-12);
@@ -162,7 +146,7 @@ public abstract class AdamsIntegratorAbstractTest {
         final TestProblem5 pb = new TestProblem5() {
             @Override
             public double[] getTheoreticalEventsTimes() {
-                return new double[] { resetTime };
+                return new double[]{resetTime};
             }
         };
         final double range = pb.getFinalTime() - pb.getInitialState().getTime();
@@ -266,10 +250,11 @@ public abstract class AdamsIntegratorAbstractTest {
                 public int getDimension() {
                     return 1;
                 }
+
                 public double[] computeDerivatives(double t, double[] y) {
-                    return new double[] { FastMath.log(t) };
+                    return new double[]{FastMath.log(t)};
                 }
-            }, new ODEState(10.0, new double[] { 1.0 }), -1.0);
+            }, new ODEState(10.0, new double[]{1.0}), -1.0);
             fail("an exception should have been thrown");
         } catch (MathIllegalStateException mise) {
             assertEquals(LocalizedODEFormats.NAN_APPEARING_DURING_INTEGRATION, mise.getSpecifier());
@@ -291,7 +276,7 @@ public abstract class AdamsIntegratorAbstractTest {
 
             @Override
             public double[] computeDerivatives(double t, double[] y) {
-                return new double[] { y[1], -y[0] };
+                return new double[]{y[1], -y[0]};
             }
 
         };
@@ -305,7 +290,7 @@ public abstract class AdamsIntegratorAbstractTest {
 
             @Override
             public double[] computeDerivatives(double t, double[] primary, double[] primaryDot, double[] secondary) {
-                return new double[] { -1 };
+                return new double[]{-1};
             }
 
         };
@@ -319,7 +304,7 @@ public abstract class AdamsIntegratorAbstractTest {
             for (int i = 0; i <= 10; ++i) {
                 double tPrev = interpolator.getPreviousState().getTime();
                 double tCurr = interpolator.getCurrentState().getTime();
-                double t     = (tPrev * (10 - i) + tCurr * i) / 10;
+                double t = (tPrev * (10 - i) + tCurr * i) / 10;
                 ODEStateAndDerivative state = interpolator.getInterpolatedState(t);
                 assertEquals(2, state.getPrimaryStateDimension());
                 assertEquals(1, state.getNumberOfSecondaryStates());
@@ -327,20 +312,20 @@ public abstract class AdamsIntegratorAbstractTest {
                 assertEquals(1, state.getSecondaryStateDimension(1));
                 assertEquals(3, state.getCompleteStateDimension());
                 max[0] = FastMath.max(max[0],
-                                      FastMath.abs(FastMath.sin(t) - state.getPrimaryState()[0]));
+                        FastMath.abs(FastMath.sin(t) - state.getPrimaryState()[0]));
                 max[0] = FastMath.max(max[0],
-                                      FastMath.abs(FastMath.cos(t) - state.getPrimaryState()[1]));
+                        FastMath.abs(FastMath.cos(t) - state.getPrimaryState()[1]));
                 max[1] = FastMath.max(max[1],
-                                      FastMath.abs(1 - t - state.getSecondaryState(1)[0]));
+                        FastMath.abs(1 - t - state.getSecondaryState(1)[0]));
             }
         });
 
-        double[] primary0 = new double[] { 0.0, 1.0 };
-        double[][] secondary0 =  new double[][] { { 1.0 } };
+        double[] primary0 = new double[]{0.0, 1.0};
+        double[][] secondary0 = new double[][]{{1.0}};
         ODEState initialState = new ODEState(0.0, primary0, secondary0);
 
         ODEStateAndDerivative finalState =
-                        integrator.integrate(expandable, initialState, 10.0);
+                integrator.integrate(expandable, initialState, 10.0);
         assertEquals(10.0, finalState.getTime(), 1.0e-12);
         assertEquals(0, max[0], epsilonSinCos);
         assertEquals(0, max[1], epsilonLinear);
@@ -358,7 +343,7 @@ public abstract class AdamsIntegratorAbstractTest {
         double scalRelativeTolerance = 1.0e-7;
 
         MultistepIntegrator integ = createIntegrator(6, minStep, maxStep,
-                                                     scalAbsoluteTolerance, scalRelativeTolerance);
+                scalAbsoluteTolerance, scalRelativeTolerance);
         integ.setStarterIntegrator(new DormandPrince853Integrator(maxStep * 0.5, maxStep, 0.1, 0.1));
         TestProblemHandler handler = new TestProblemHandler(pb, integ);
         integ.addStepHandler(handler);
@@ -374,7 +359,7 @@ public abstract class AdamsIntegratorAbstractTest {
         public PerfectStarter(final TestProblemAbstract problem, final int nbSteps) {
             super("perfect-starter");
             this.interpolator = new PerfectInterpolator(problem);
-            this.nbSteps      = nbSteps;
+            this.nbSteps = nbSteps;
         }
 
         public ODEStateAndDerivative integrate(ExpandableODE equations,
@@ -384,7 +369,7 @@ public abstract class AdamsIntegratorAbstractTest {
             interpolator.setCurrentTime(initialState.getTime());
             for (int i = 0; i < nbSteps; ++i) {
                 double tK = ((nbSteps - 1 - (i + 1)) * initialState.getTime() + (i + 1) * tStart) /
-                            (nbSteps - 1);
+                        (nbSteps - 1);
                 interpolator.setPreviousTime(interpolator.getCurrentTime());
                 interpolator.setCurrentTime(tK);
                 for (ODEStepHandler handler : getStepHandlers()) {
@@ -413,12 +398,12 @@ public abstract class AdamsIntegratorAbstractTest {
             this.previousTime = previousTime;
         }
 
-        public void setCurrentTime(double currentTime) {
-            this.currentTime = currentTime;
-        }
-
         public double getCurrentTime() {
             return currentTime;
+        }
+
+        public void setCurrentTime(double currentTime) {
+            this.currentTime = currentTime;
         }
 
         public boolean isForward() {
@@ -444,7 +429,7 @@ public abstract class AdamsIntegratorAbstractTest {
         }
 
         public ODEStateAndDerivative getInterpolatedState(double time) {
-            double[] y    = problem.computeTheoreticalState(time);
+            double[] y = problem.computeTheoreticalState(time);
             double[] yDot = problem.computeDerivatives(time, y);
             return new ODEStateAndDerivative(time, y, yDot);
         }

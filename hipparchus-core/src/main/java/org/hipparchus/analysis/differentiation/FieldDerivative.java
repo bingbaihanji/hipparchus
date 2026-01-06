@@ -20,7 +20,9 @@ import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 
-/** Interface representing both the value and the differentials of a function.
+/**
+ * Interface representing both the value and the differentials of a function.
+ *
  * @param <S> the type of the field elements
  * @param <T> the type of the function derivative
  * @see Derivative
@@ -29,36 +31,44 @@ import org.hipparchus.util.FastMath;
 public interface FieldDerivative<S extends CalculusFieldElement<S>, T extends FieldDerivative<S, T>>
         extends CalculusFieldElement<T>, DifferentialAlgebra {
 
-    /** Get the value part of the function.
+    /**
+     * Get the value part of the function.
+     *
      * @return value part of the value of the function
      */
     S getValue();
 
-    /** Get a partial derivative.
+    /**
+     * Get a partial derivative.
+     *
      * @param orders derivation orders with respect to each variable (if all orders are 0,
-     * the value is returned)
+     *               the value is returned)
      * @return partial derivative
+     * @throws MathIllegalArgumentException if the numbers of variables does not
+     *                                      match the instance
+     * @throws MathIllegalArgumentException if sum of derivation orders is larger
+     *                                      than the instance limits
      * @see #getValue()
-     * @exception MathIllegalArgumentException if the numbers of variables does not
-     * match the instance
-     * @exception MathIllegalArgumentException if sum of derivation orders is larger
-     * than the instance limits
      */
-    S getPartialDerivative(int ... orders)
-        throws MathIllegalArgumentException;
+    S getPartialDerivative(int... orders)
+            throws MathIllegalArgumentException;
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default double getReal() {
         return getValue().getReal();
     }
 
-    /** Create an instance corresponding to a constant Field value.
+    /**
+     * Create an instance corresponding to a constant Field value.
      * <p>
      * This default implementation is there so that no API gets broken
      * by the next release, which is not a major one. Custom inheritors
      * should probably overwrite it.
      * </p>
+     *
      * @param value constant value
      * @return instance corresponding to a constant Field value
      * @since 3.1
@@ -67,13 +77,15 @@ public interface FieldDerivative<S extends CalculusFieldElement<S>, T extends Fi
         return newInstance(value.getReal());
     }
 
-    /** Create a new object with new value (zeroth-order derivative, as passed as input)
+    /**
+     * Create a new object with new value (zeroth-order derivative, as passed as input)
      * and same derivatives of order one and above.
      * <p>
      * This default implementation is there so that no API gets broken
      * by the next release, which is not a major one. Custom inheritors
      * should probably overwrite it.
      * </p>
+     *
      * @param value zeroth-order derivative of new represented function
      * @return new object with changed value
      * @since 3.1
@@ -82,7 +94,9 @@ public interface FieldDerivative<S extends CalculusFieldElement<S>, T extends Fi
         return add(newInstance(value.subtract(getValue())));
     }
 
-    /** '+' operator.
+    /**
+     * '+' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this+a
      * @since 3.1
@@ -91,7 +105,9 @@ public interface FieldDerivative<S extends CalculusFieldElement<S>, T extends Fi
         return withValue(getValue().add(a));
     }
 
-    /** '-' operator.
+    /**
+     * '-' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this-a
      * @since 3.1
@@ -100,67 +116,89 @@ public interface FieldDerivative<S extends CalculusFieldElement<S>, T extends Fi
         return withValue(getValue().subtract(a));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T log10() {
         return log().divide(FastMath.log(10.));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T pow(T e) {
         return log().multiply(e).exp();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T cosh() {
         return (exp().add(negate().exp())).half();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T sinh() {
         return (exp().subtract(negate().exp())).half();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T acos() {
         return asin().negate().add(getPi().half());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T ceil() {
         return newInstance(getValue().ceil());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T floor() {
         return newInstance(getValue().floor());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T rint() {
         return newInstance(getValue().rint());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T ulp() {
         return newInstance(getValue().ulp());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T sign() {
         return newInstance(getValue().sign());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default int getExponent() {
         return getValue().getExponent();

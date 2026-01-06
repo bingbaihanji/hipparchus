@@ -21,7 +21,9 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 
 import java.util.List;
 
-/** Utilities for geometry.
+/**
+ * Utilities for geometry.
+ *
  * @since 4.0
  */
 public class Geometry {
@@ -35,8 +37,9 @@ public class Geometry {
 
     /**
      * Compute the barycenter of n points.
-     * @param <S> Type of the space.
-     * @param <P> Type of the points in space.
+     *
+     * @param <S>    Type of the space.
+     * @param <P>    Type of the points in space.
      * @param points points generating the barycenter
      * @return barycenter of the points
      */

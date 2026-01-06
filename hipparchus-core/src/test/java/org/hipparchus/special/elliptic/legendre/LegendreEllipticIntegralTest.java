@@ -43,20 +43,20 @@ class LegendreEllipticIntegralTest {
     @Test
     void testAbramowitzStegunExample3() {
         assertEquals(3.591545001,
-                            LegendreEllipticIntegral.bigK(80.0 / 81.0),
-                            2.0e-9);
+                LegendreEllipticIntegral.bigK(80.0 / 81.0),
+                2.0e-9);
     }
 
     @Test
     void testAbramowitzStegunExample4() {
         assertEquals(1.019106060,
-                            LegendreEllipticIntegral.bigE(80.0 / 81.0),
-                            2.0e-8);
+                LegendreEllipticIntegral.bigE(80.0 / 81.0),
+                2.0e-8);
     }
 
     @Test
     void testAbramowitzStegunExample8() {
-        final double m    = 1.0 / 5.0;
+        final double m = 1.0 / 5.0;
         final double phi1 = FastMath.acos(FastMath.sqrt(2) / 3.0);
         final double phi2 = FastMath.acos(FastMath.sqrt(2) / 2.0);
         assertEquals(1.115921, LegendreEllipticIntegral.bigF(phi1, m), 1.0e-6);
@@ -65,7 +65,7 @@ class LegendreEllipticIntegralTest {
 
     @Test
     void testAbramowitzStegunExample9() {
-        final double m    = 1.0 / 2.0;
+        final double m = 1.0 / 2.0;
         final double phi1 = MathUtils.SEMI_PI;
         final double phi2 = FastMath.PI / 6.0;
         assertEquals(1.854075, LegendreEllipticIntegral.bigF(phi1, m), 1.0e-6);
@@ -74,14 +74,14 @@ class LegendreEllipticIntegralTest {
 
     @Test
     void testAbramowitzStegunExample10() {
-        final double m    = 4.0 / 5.0;
-        final double phi  = FastMath.PI / 6.0;
+        final double m = 4.0 / 5.0;
+        final double phi = FastMath.PI / 6.0;
         assertEquals(0.543604, LegendreEllipticIntegral.bigF(phi, m), 1.0e-6);
     }
 
     @Test
     void testAbramowitzStegunExample14() {
-        final double k    = 3.0 / 5.0;
+        final double k = 3.0 / 5.0;
         final double phi1 = FastMath.asin(FastMath.sqrt(5.0) / 3.0);
         final double phi2 = FastMath.asin(5.0 / (3.0 * FastMath.sqrt(17.0)));
         assertEquals(0.80904, LegendreEllipticIntegral.bigE(phi1, k * k), 1.0e-5);
@@ -92,46 +92,46 @@ class LegendreEllipticIntegralTest {
     void testAbramowitzStegunTable175() {
         final double sinAlpha1 = FastMath.sin(FastMath.toRadians(32));
         assertEquals(0.26263487,
-                            LegendreEllipticIntegral.bigF(FastMath.toRadians(15), sinAlpha1 * sinAlpha1),
-                            1.0e-8);
+                LegendreEllipticIntegral.bigF(FastMath.toRadians(15), sinAlpha1 * sinAlpha1),
+                1.0e-8);
         final double sinAlpha2 = FastMath.sin(FastMath.toRadians(46));
         assertEquals(1.61923762,
-                            LegendreEllipticIntegral.bigF(FastMath.toRadians(80), sinAlpha2 * sinAlpha2),
-                            1.0e-8);
+                LegendreEllipticIntegral.bigF(FastMath.toRadians(80), sinAlpha2 * sinAlpha2),
+                1.0e-8);
     }
 
     @Test
     void testAbramowitzStegunTable176() {
         final double sinAlpha1 = FastMath.sin(FastMath.toRadians(64));
         assertEquals(0.42531712,
-                            LegendreEllipticIntegral.bigE(FastMath.toRadians(25), sinAlpha1 * sinAlpha1),
-                            1.0e-8);
+                LegendreEllipticIntegral.bigE(FastMath.toRadians(25), sinAlpha1 * sinAlpha1),
+                1.0e-8);
         final double sinAlpha2 = FastMath.sin(FastMath.toRadians(76));
         assertEquals(0.96208074,
-                            LegendreEllipticIntegral.bigE(FastMath.toRadians(70), sinAlpha2 * sinAlpha2),
-                            1.0e-8);
+                LegendreEllipticIntegral.bigE(FastMath.toRadians(70), sinAlpha2 * sinAlpha2),
+                1.0e-8);
     }
 
     @Test
     void testAbramowitzStegunTable179() {
         final double sinAlpha1 = FastMath.sin(FastMath.toRadians(15));
         assertEquals(1.62298,
-                            LegendreEllipticIntegral.bigPi(0.4, FastMath.toRadians(75), sinAlpha1 * sinAlpha1),
-                            1.0e-5);
+                LegendreEllipticIntegral.bigPi(0.4, FastMath.toRadians(75), sinAlpha1 * sinAlpha1),
+                1.0e-5);
         final double sinAlpha2 = FastMath.sin(FastMath.toRadians(60));
         assertEquals(1.03076,
-                            LegendreEllipticIntegral.bigPi(0.8, FastMath.toRadians(45), sinAlpha2 * sinAlpha2),
-                            1.0e-5);
+                LegendreEllipticIntegral.bigPi(0.8, FastMath.toRadians(45), sinAlpha2 * sinAlpha2),
+                1.0e-5);
         final double sinAlpha3 = FastMath.sin(FastMath.toRadians(15));
         assertEquals(2.79990,
-                            LegendreEllipticIntegral.bigPi(0.9, FastMath.toRadians(75), sinAlpha3 * sinAlpha3),
-                            1.0e-5);
+                LegendreEllipticIntegral.bigPi(0.9, FastMath.toRadians(75), sinAlpha3 * sinAlpha3),
+                1.0e-5);
     }
 
     @Test
     void testCompleteVsIncompleteF() {
         for (double m = 0.01; m < 1; m += 0.01) {
-            double complete   = LegendreEllipticIntegral.bigK(m);
+            double complete = LegendreEllipticIntegral.bigK(m);
             double incomplete = LegendreEllipticIntegral.bigF(MathUtils.SEMI_PI, m);
             assertEquals(complete, incomplete, FastMath.ulp(complete));
         }
@@ -140,7 +140,7 @@ class LegendreEllipticIntegralTest {
     @Test
     void testCompleteVsIncompleteE() {
         for (double m = 0.01; m < 1; m += 0.01) {
-            double complete   = LegendreEllipticIntegral.bigE(m);
+            double complete = LegendreEllipticIntegral.bigE(m);
             double incomplete = LegendreEllipticIntegral.bigE(MathUtils.SEMI_PI, m);
             assertEquals(complete, incomplete, 4 * FastMath.ulp(complete));
         }
@@ -149,7 +149,7 @@ class LegendreEllipticIntegralTest {
     @Test
     void testCompleteVsIncompleteD() {
         for (double m = 0.01; m < 1; m += 0.01) {
-            double complete   = LegendreEllipticIntegral.bigD(m);
+            double complete = LegendreEllipticIntegral.bigD(m);
             double incomplete = LegendreEllipticIntegral.bigD(MathUtils.SEMI_PI, m);
             assertEquals(complete, incomplete, FastMath.ulp(complete));
         }
@@ -159,7 +159,7 @@ class LegendreEllipticIntegralTest {
     void testCompleteVsIncompletePi() {
         for (double alpha2 = 0.01; alpha2 < 1; alpha2 += 0.01) {
             for (double m = 0.01; m < 1; m += 0.01) {
-                double complete   = LegendreEllipticIntegral.bigPi(alpha2, m);
+                double complete = LegendreEllipticIntegral.bigPi(alpha2, m);
                 double incomplete = LegendreEllipticIntegral.bigPi(alpha2, MathUtils.SEMI_PI, m);
                 assertEquals(complete, incomplete, FastMath.ulp(complete));
             }
@@ -179,27 +179,27 @@ class LegendreEllipticIntegralTest {
     @Test
     void testIntegralsSmallParameter() {
         assertEquals(7.8539816428e-10,
-                            LegendreEllipticIntegral.bigK(2.0e-9) - MathUtils.SEMI_PI,
-                            1.0e-15);
+                LegendreEllipticIntegral.bigK(2.0e-9) - MathUtils.SEMI_PI,
+                1.0e-15);
     }
 
     @Test
     void testPrecomputedDelta() {
 
-        double n   = 0.7;
-        double m   = 0.2;
+        double n = 0.7;
+        double m = 0.2;
         double phi = 1.2;
         double ref = 1.8264362537906997;
         assertEquals(ref, LegendreEllipticIntegral.bigPi(n, phi, m), 1.0e-15);
 
         // no argument reduction and no precomputed delta
-        final double csc     = 1.0 / FastMath.sin(phi);
-        final double csc2    = csc * csc;
-        final double cM1     = csc2 - 1;
-        final double cMm     = csc2 - m;
-        final double cMn     = csc2 - n;
+        final double csc = 1.0 / FastMath.sin(phi);
+        final double csc2 = csc * csc;
+        final double cM1 = csc2 - 1;
+        final double cMm = csc2 - m;
+        final double cMn = csc2 - n;
         final double pinphim = CarlsonEllipticIntegral.rF(cM1, cMm, csc2) +
-                               CarlsonEllipticIntegral.rJ(cM1, cMm, csc2, cMn) * n / 3;
+                CarlsonEllipticIntegral.rJ(cM1, cMm, csc2, cMn) * n / 3;
         assertEquals(ref, pinphim, 1.0e-15);
 
     }

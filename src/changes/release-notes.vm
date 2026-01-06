@@ -15,7 +15,7 @@
 ## specific language governing permissions and limitations
 ## under the License.
 
-              ${project.name} ${version} RELEASE NOTES
+${project.name} ${version} RELEASE NOTES
 
 The ${developmentTeam} is pleased to announce the release of ${finalName}
 
@@ -34,102 +34,102 @@ No changes defined in this version.
 #else
 Changes in this version include:
 
-## indent to be used if there is no issue attribute.
-## should be the same as the indent in the changes.xml file
-## less 2 spaces for the 'o' and trailing space
-#set($indent='          ')
-#if ($release.getActions('add').size() !=0)
-New features:
-#foreach($actionItem in $release.getActions('add'))
-## Use replaceAll to fix up LF-only line ends on Windows.
-#set($action=$actionItem.getAction().replaceAll("\n","
+    ## indent to be used if there is no issue attribute.
+    ## should be the same as the indent in the changes.xml file
+    ## less 2 spaces for the 'o' and trailing space
+    #set($indent='          ')
+    #if ($release.getActions('add').size() !=0)
+    New features:
+        #foreach($actionItem in $release.getActions('add'))
+            ## Use replaceAll to fix up LF-only line ends on Windows.
+            #set($action=$actionItem.getAction().replaceAll("\n","
 "))
-#if ($actionItem.getIssue())
-#set($issue=$actionItem.getIssue())
-#else
-#set($issue="")
-#end
-#if ($actionItem.getDueTo())
-#set($dueto=$actionItem.getDueTo())
-#else
-#set($dueto="")
-#end
-o#if($!issue != "") $issue: #else$indent#end ${action} #if($!dueto != "")Thanks to $dueto. #end
+            #if ($actionItem.getIssue())
+                #set($issue=$actionItem.getIssue())
+            #else
+                #set($issue="")
+            #end
+            #if ($actionItem.getDueTo())
+                #set($dueto=$actionItem.getDueTo())
+            #else
+                #set($dueto="")
+            #end
+        o#if($!issue != "") $issue: #else$indent#end ${action} #if($!dueto != "")Thanks to $dueto. #end
 
-#set($issue="")
-#set($dueto="")
-#end 
-#end
+            #set($issue="")
+            #set($dueto="")
+        #end
+    #end
 
-#if ($release.getActions('fix').size() !=0)
-Fixed Bugs:
-#foreach($actionItem in $release.getActions('fix'))
-## Use replaceAll to fix up LF-only line ends on Windows.
-#set($action=$actionItem.getAction().replaceAll("\n","
+    #if ($release.getActions('fix').size() !=0)
+    Fixed Bugs:
+        #foreach($actionItem in $release.getActions('fix'))
+            ## Use replaceAll to fix up LF-only line ends on Windows.
+            #set($action=$actionItem.getAction().replaceAll("\n","
 "))
-#if ($actionItem.getIssue())
-#set($issue=$actionItem.getIssue())
-#else
-#set($issue="")
-#end
-#if ($actionItem.getDueTo())
-#set($dueto=$actionItem.getDueTo())
-#else
-#set($dueto="")
-#end
-o#if($!issue != "") $issue: #else$indent#end ${action} #if($!dueto != "")Thanks to $dueto. #end
+            #if ($actionItem.getIssue())
+                #set($issue=$actionItem.getIssue())
+            #else
+                #set($issue="")
+            #end
+            #if ($actionItem.getDueTo())
+                #set($dueto=$actionItem.getDueTo())
+            #else
+                #set($dueto="")
+            #end
+        o#if($!issue != "") $issue: #else$indent#end ${action} #if($!dueto != "")Thanks to $dueto. #end
 
-#set($issue="")
-#set($dueto="")
-#end
-#end
+            #set($issue="")
+            #set($dueto="")
+        #end
+    #end
 
-#if ($release.getActions('update').size() !=0)
-Changes:
-#foreach($actionItem in $release.getActions('update'))
-## Use replaceAll to fix up LF-only line ends on Windows.
-#set($action=$actionItem.getAction().replaceAll("\n","
+    #if ($release.getActions('update').size() !=0)
+    Changes:
+        #foreach($actionItem in $release.getActions('update'))
+            ## Use replaceAll to fix up LF-only line ends on Windows.
+            #set($action=$actionItem.getAction().replaceAll("\n","
 "))
-#if ($actionItem.getIssue())
-#set($issue=$actionItem.getIssue())
-#else
-#set($issue="")
-#end
-#if ($actionItem.getDueTo())
-#set($dueto=$actionItem.getDueTo())
-#else
-#set($dueto="")
-#end
-o#if($!issue != "") $issue: #else$indent#end ${action} #if($!dueto != "")Thanks to $dueto. #end
+            #if ($actionItem.getIssue())
+                #set($issue=$actionItem.getIssue())
+            #else
+                #set($issue="")
+            #end
+            #if ($actionItem.getDueTo())
+                #set($dueto=$actionItem.getDueTo())
+            #else
+                #set($dueto="")
+            #end
+        o#if($!issue != "") $issue: #else$indent#end ${action} #if($!dueto != "")Thanks to $dueto. #end
 
-#set($issue="")
-#set($dueto="")
-#end
-#end
+            #set($issue="")
+            #set($dueto="")
+        #end
+    #end
 
-#if ($release.getActions('remove').size() !=0)
-Removed:
-#foreach($actionItem in $release.getActions('remove'))
-## Use replaceAll to fix up LF-only line ends on Windows.
-#set($action=$actionItem.getAction().replaceAll("\n","
+    #if ($release.getActions('remove').size() !=0)
+    Removed:
+        #foreach($actionItem in $release.getActions('remove'))
+            ## Use replaceAll to fix up LF-only line ends on Windows.
+            #set($action=$actionItem.getAction().replaceAll("\n","
 "))
-#if ($actionItem.getIssue())
-#set($issue=$actionItem.getIssue())
-#else
-#set($issue="")
-#end
-#if ($actionItem.getDueTo())
-#set($dueto=$actionItem.getDueTo())
-#else
-#set($dueto="")
-#end
-o#if($!issue != "") $issue: #else$indent#end ${action} #if($!dueto != "")Thanks to $dueto. #end
+            #if ($actionItem.getIssue())
+                #set($issue=$actionItem.getIssue())
+            #else
+                #set($issue="")
+            #end
+            #if ($actionItem.getDueTo())
+                #set($dueto=$actionItem.getDueTo())
+            #else
+                #set($dueto="")
+            #end
+        o#if($!issue != "") $issue: #else$indent#end ${action} #if($!dueto != "")Thanks to $dueto. #end
 
-#set($issue="")
-#set($dueto="")
-#end
-#end
-## End of main loop
+            #set($issue="")
+            #set($dueto="")
+        #end
+    #end
+    ## End of main loop
 #end
 
 For complete information on ${project.name}, including instructions on how to submit bug reports,

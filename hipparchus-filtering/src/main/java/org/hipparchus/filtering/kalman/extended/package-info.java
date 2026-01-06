@@ -17,6 +17,7 @@
 
 /**
  * Kalman filter implementation for non-linear processes.
+ *
  * @since 1.3
  */
 package org.hipparchus.filtering.kalman.extended;

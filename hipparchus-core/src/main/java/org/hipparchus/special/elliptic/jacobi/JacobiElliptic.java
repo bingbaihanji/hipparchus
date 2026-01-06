@@ -20,36 +20,48 @@ import org.hipparchus.special.elliptic.carlson.CarlsonEllipticIntegral;
 import org.hipparchus.special.elliptic.legendre.LegendreEllipticIntegral;
 import org.hipparchus.util.FastMath;
 
-/** Algorithm computing Jacobi elliptic functions.
+/**
+ * Algorithm computing Jacobi elliptic functions.
+ *
  * @since 2.0
  */
 public abstract class JacobiElliptic {
 
-    /** Parameter of the function. */
+    /**
+     * Parameter of the function.
+     */
     private final double m;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param m parameter of the function
      */
     protected JacobiElliptic(final double m) {
         this.m = m;
     }
 
-    /** Get the parameter of the function.
+    /**
+     * Get the parameter of the function.
+     *
      * @return parameter of the function
      */
     public double getM() {
         return m;
     }
 
-    /** Evaluate the three principal Jacobi elliptic functions with pole at point n in Glaisher’s Notation.
+    /**
+     * Evaluate the three principal Jacobi elliptic functions with pole at point n in Glaisher’s Notation.
+     *
      * @param u argument of the functions
      * @return copolar trio containing the three principal Jacobi
      * elliptic functions {@code sn(u|m)}, {@code cn(u|m)}, and {@code dn(u|m)}.
      */
     public abstract CopolarN valuesN(double u);
 
-    /** Evaluate the three subsidiary Jacobi elliptic functions with pole at point s in Glaisher’s Notation.
+    /**
+     * Evaluate the three subsidiary Jacobi elliptic functions with pole at point s in Glaisher’s Notation.
+     *
      * @param u argument of the functions
      * @return copolar trio containing the three subsidiary Jacobi
      * elliptic functions {@code cs(u|m)}, {@code ds(u|m)} and {@code ns(u|m)}.
@@ -58,7 +70,9 @@ public abstract class JacobiElliptic {
         return new CopolarS(valuesN(u));
     }
 
-    /** Evaluate the three subsidiary Jacobi elliptic functions with pole at point c in Glaisher’s Notation.
+    /**
+     * Evaluate the three subsidiary Jacobi elliptic functions with pole at point c in Glaisher’s Notation.
+     *
      * @param u argument of the functions
      * @return copolar trio containing the three subsidiary Jacobi
      * elliptic functions {@code dc(u|m)}, {@code nc(u|m)}, and {@code sc(u|m)}.
@@ -67,7 +81,9 @@ public abstract class JacobiElliptic {
         return new CopolarC(valuesN(u));
     }
 
-    /** Evaluate the three subsidiary Jacobi elliptic functions with pole at point d in Glaisher’s Notation.
+    /**
+     * Evaluate the three subsidiary Jacobi elliptic functions with pole at point d in Glaisher’s Notation.
+     *
      * @param u argument of the functions
      * @return copolar trio containing the three subsidiary Jacobi
      * elliptic functions {@code nd(u|m)}, {@code sd(u|m)}, and {@code cd(u|m)}.
@@ -76,7 +92,9 @@ public abstract class JacobiElliptic {
         return new CopolarD(valuesN(u));
     }
 
-    /** Evaluate inverse of Jacobi elliptic function sn.
+    /**
+     * Evaluate inverse of Jacobi elliptic function sn.
+     *
      * @param x value of Jacobi elliptic function {@code sn(u|m)}
      * @return u such that {@code x=sn(u|m)}
      * @since 2.1
@@ -86,7 +104,9 @@ public abstract class JacobiElliptic {
         return arcsp(x, -1, -getM());
     }
 
-    /** Evaluate inverse of Jacobi elliptic function cn.
+    /**
+     * Evaluate inverse of Jacobi elliptic function cn.
+     *
      * @param x value of Jacobi elliptic function {@code cn(u|m)}
      * @return u such that {@code x=cn(u|m)}
      * @since 2.1
@@ -96,7 +116,9 @@ public abstract class JacobiElliptic {
         return arcpq(x, 1, -getM());
     }
 
-    /** Evaluate inverse of Jacobi elliptic function dn.
+    /**
+     * Evaluate inverse of Jacobi elliptic function dn.
+     *
      * @param x value of Jacobi elliptic function {@code dn(u|m)}
      * @return u such that {@code x=dn(u|m)}
      * @since 2.1
@@ -106,7 +128,9 @@ public abstract class JacobiElliptic {
         return arcpq(x, getM(), -1);
     }
 
-    /** Evaluate inverse of Jacobi elliptic function cs.
+    /**
+     * Evaluate inverse of Jacobi elliptic function cs.
+     *
      * @param x value of Jacobi elliptic function {@code cs(u|m)}
      * @return u such that {@code x=cs(u|m)}
      * @since 2.1
@@ -116,7 +140,9 @@ public abstract class JacobiElliptic {
         return arcps(x, 1, 1 - getM());
     }
 
-    /** Evaluate inverse of Jacobi elliptic function ds.
+    /**
+     * Evaluate inverse of Jacobi elliptic function ds.
+     *
      * @param x value of Jacobi elliptic function {@code ds(u|m)}
      * @return u such that {@code x=ds(u|m)}
      * @since 2.1
@@ -126,7 +152,9 @@ public abstract class JacobiElliptic {
         return arcps(x, getM() - 1, getM());
     }
 
-    /** Evaluate inverse of Jacobi elliptic function ns.
+    /**
+     * Evaluate inverse of Jacobi elliptic function ns.
+     *
      * @param x value of Jacobi elliptic function {@code ns(u|m)}
      * @return u such that {@code x=ns(u|m)}
      * @since 2.1
@@ -136,7 +164,9 @@ public abstract class JacobiElliptic {
         return arcps(x, -1, -getM());
     }
 
-    /** Evaluate inverse of Jacobi elliptic function dc.
+    /**
+     * Evaluate inverse of Jacobi elliptic function dc.
+     *
      * @param x value of Jacobi elliptic function {@code dc(u|m)}
      * @return u such that {@code x=dc(u|m)}
      * @since 2.1
@@ -146,7 +176,9 @@ public abstract class JacobiElliptic {
         return arcpq(x, getM() - 1, 1);
     }
 
-    /** Evaluate inverse of Jacobi elliptic function nc.
+    /**
+     * Evaluate inverse of Jacobi elliptic function nc.
+     *
      * @param x value of Jacobi elliptic function {@code nc(u|m)}
      * @return u such that {@code x=nc(u|m)}
      * @since 2.1
@@ -156,7 +188,9 @@ public abstract class JacobiElliptic {
         return arcpq(x, -1, 1 - getM());
     }
 
-    /** Evaluate inverse of Jacobi elliptic function sc.
+    /**
+     * Evaluate inverse of Jacobi elliptic function sc.
+     *
      * @param x value of Jacobi elliptic function {@code sc(u|m)}
      * @return u such that {@code x=sc(u|m)}
      * @since 2.1
@@ -166,7 +200,9 @@ public abstract class JacobiElliptic {
         return arcsp(x, 1, 1 - getM());
     }
 
-    /** Evaluate inverse of Jacobi elliptic function nd.
+    /**
+     * Evaluate inverse of Jacobi elliptic function nd.
+     *
      * @param x value of Jacobi elliptic function {@code nd(u|m)}
      * @return u such that {@code x=nd(u|m)}
      * @since 2.1
@@ -176,7 +212,9 @@ public abstract class JacobiElliptic {
         return arcpq(x, -getM(), getM() - 1);
     }
 
-    /** Evaluate inverse of Jacobi elliptic function sd.
+    /**
+     * Evaluate inverse of Jacobi elliptic function sd.
+     *
      * @param x value of Jacobi elliptic function {@code sd(u|m)}
      * @return u such that {@code x=sd(u|m)}
      * @since 2.1
@@ -186,7 +224,9 @@ public abstract class JacobiElliptic {
         return arcsp(x, getM(), getM() - 1);
     }
 
-    /** Evaluate inverse of Jacobi elliptic function cd.
+    /**
+     * Evaluate inverse of Jacobi elliptic function cd.
+     *
      * @param x value of Jacobi elliptic function {@code cd(u|m)}
      * @return u such that {@code x=cd(u|m)}
      * @since 2.1
@@ -196,11 +236,13 @@ public abstract class JacobiElliptic {
         return arcpq(x, 1 - getM(), getM());
     }
 
-    /** Evaluate inverse of Jacobi elliptic function ps.
+    /**
+     * Evaluate inverse of Jacobi elliptic function ps.
      * <p>
      * Here p, q, r are any permutation of the letters c, d, n.
      * </p>
-     * @param x value of Jacobi elliptic function {@code ps(u|m)}
+     *
+     * @param x       value of Jacobi elliptic function {@code ps(u|m)}
      * @param deltaQP Δ⁡(q, p) = q⁣s²⁡(u|m) - p⁣s²(u|m) (equation 19.5.28 of DLMF)
      * @param deltaRP Δ⁡(r, p) = r⁣s²⁡(u|m) - p⁣s²⁡(u|m) (equation 19.5.28 of DLMF)
      * @return u such that {@code x=ps(u|m)}
@@ -213,11 +255,13 @@ public abstract class JacobiElliptic {
         return FastMath.copySign(CarlsonEllipticIntegral.rF(x2, x2 + deltaQP, x2 + deltaRP), x);
     }
 
-    /** Evaluate inverse of Jacobi elliptic function sp.
+    /**
+     * Evaluate inverse of Jacobi elliptic function sp.
      * <p>
      * Here p, q, r are any permutation of the letters c, d, n.
      * </p>
-     * @param x value of Jacobi elliptic function {@code sp(u|m)}
+     *
+     * @param x       value of Jacobi elliptic function {@code sp(u|m)}
      * @param deltaQP Δ⁡(q, p) = q⁣s²⁡(u|m) - p⁣s²(u|m) (equation 19.5.28 of DLMF)
      * @param deltaRP Δ⁡(r, p) = r⁣s²⁡(u|m) - p⁣s²⁡(u|m) (equation 19.5.28 of DLMF)
      * @return u such that {@code x=sp(u|m)}
@@ -230,11 +274,13 @@ public abstract class JacobiElliptic {
         return x * CarlsonEllipticIntegral.rF(1, 1 + deltaQP * x2, 1 + deltaRP * x2);
     }
 
-    /** Evaluate inverse of Jacobi elliptic function pq.
+    /**
+     * Evaluate inverse of Jacobi elliptic function pq.
      * <p>
      * Here p, q, r are any permutation of the letters c, d, n.
      * </p>
-     * @param x value of Jacobi elliptic function {@code pq(u|m)}
+     *
+     * @param x       value of Jacobi elliptic function {@code pq(u|m)}
      * @param deltaQP Δ⁡(q, p) = q⁣s²⁡(u|m) - p⁣s²(u|m) (equation 19.5.28 of DLMF)
      * @param deltaRQ Δ⁡(r, q) = r⁣s²⁡(u|m) - q⁣s²⁡(u|m) (equation 19.5.28 of DLMF)
      * @return u such that {@code x=pq(u|m)}
@@ -243,8 +289,8 @@ public abstract class JacobiElliptic {
     private double arcpq(final double x, final double deltaQP, final double deltaRQ) {
         // see equation 19.25.34 in Digital Library of Mathematical Functions
         // https://dlmf.nist.gov/19.25.E34
-        final double x2       = x * x;
-        final double w        = (1 - x2) / deltaQP;
+        final double x2 = x * x;
+        final double w = (1 - x2) / deltaQP;
         final double positive = FastMath.sqrt(w) * CarlsonEllipticIntegral.rF(x2, 1, 1 + deltaRQ * w);
         return x < 0 ? 2 * LegendreEllipticIntegral.bigK(getM()) - positive : positive;
     }

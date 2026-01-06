@@ -40,6 +40,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class StatisticalSummaryTest {
 
     /**
+     * Verifies that a StatisticalSummary and a StatisticalSummaryValues are equal up
+     * to delta, with NaNs, infinities returned in the same spots. For max, min, n, values
+     * have to agree exactly, delta is used only for sum, mean, variance, std dev.
+     */
+    protected static void customAssertStatisticalSummaryEquals(StatisticalSummary expected,
+                                                               StatisticalSummary observed,
+                                                               double delta) {
+        UnitTestUtils.customAssertEquals(expected.getMax(), observed.getMax(), 0);
+        UnitTestUtils.customAssertEquals(expected.getMin(), observed.getMin(), 0);
+        assertEquals(expected.getN(), observed.getN());
+        UnitTestUtils.customAssertEquals(expected.getSum(), observed.getSum(), delta);
+        UnitTestUtils.customAssertEquals(expected.getMean(), observed.getMean(), delta);
+        UnitTestUtils.customAssertEquals(expected.getStandardDeviation(), observed.getStandardDeviation(), delta);
+        UnitTestUtils.customAssertEquals(expected.getVariance(), observed.getVariance(), delta);
+    }
+
+    /**
      * Test aggregate function by randomly generating a dataset of 10-100 values
      * from [-100, 100], dividing it into 2-5 partitions, computing stats for each
      * partition and comparing the result of aggregate(...) applied to the collection
@@ -173,23 +190,6 @@ class StatisticalSummaryTest {
     }
 
     /**
-     * Verifies that a StatisticalSummary and a StatisticalSummaryValues are equal up
-     * to delta, with NaNs, infinities returned in the same spots. For max, min, n, values
-     * have to agree exactly, delta is used only for sum, mean, variance, std dev.
-     */
-    protected static void customAssertStatisticalSummaryEquals(StatisticalSummary expected,
-                                                               StatisticalSummary observed,
-                                                               double delta) {
-        UnitTestUtils.customAssertEquals(expected.getMax(), observed.getMax(), 0);
-        UnitTestUtils.customAssertEquals(expected.getMin(), observed.getMin(), 0);
-        assertEquals(expected.getN(), observed.getN());
-        UnitTestUtils.customAssertEquals(expected.getSum(), observed.getSum(), delta);
-        UnitTestUtils.customAssertEquals(expected.getMean(), observed.getMean(), delta);
-        UnitTestUtils.customAssertEquals(expected.getStandardDeviation(), observed.getStandardDeviation(), delta);
-        UnitTestUtils.customAssertEquals(expected.getVariance(), observed.getVariance(), delta);
-    }
-
-    /**
      * Generates a random sample of double values.
      * Sample size is random, between 10 and 100 and values are
      * uniformly distributed over [-100, 100].
@@ -199,7 +199,7 @@ class StatisticalSummaryTest {
     private double[] generateSample() {
         final RealDistribution uniformDist = new UniformRealDistribution(-100, 100);
         final RandomDataGenerator randomDataGenerator = new RandomDataGenerator(100);
-        final int sampleSize = randomDataGenerator.nextInt(10,  100);
+        final int sampleSize = randomDataGenerator.nextInt(10, 100);
         final double[] out = randomDataGenerator.nextDeviates(uniformDist, sampleSize);
         return out;
     }

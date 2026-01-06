@@ -16,17 +16,13 @@
  */
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
-import org.hipparchus.linear.Array2DRowRealMatrix;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 
 public class HockSchittkowskiConstraintInequality71 extends InequalityConstraint {
 
     public HockSchittkowskiConstraintInequality71() {
-        super(MatrixUtils.createRealVector(new double[] {
-            25.0, 1.0, 1.0, 1.0, 1.0, -5.0, -5.0, -5.0, -5.0
+        super(MatrixUtils.createRealVector(new double[]{
+                25.0, 1.0, 1.0, 1.0, 1.0, -5.0, -5.0, -5.0, -5.0
         }));
     }
 
@@ -37,16 +33,16 @@ public class HockSchittkowskiConstraintInequality71 extends InequalityConstraint
         double x3 = x.getEntry(2);
         double x4 = x.getEntry(3);
 
-        RealVector a=new ArrayRealVector(9);
-        a.setEntry(0,x1*x2*x3*x4);
-        a.setEntry(1,x1);
-        a.setEntry(2,x2);
-        a.setEntry(3,x3);
-        a.setEntry(4,x4);
-        a.setEntry(5,-x1);
-        a.setEntry(6,-x2);
-        a.setEntry(7,-x3);
-        a.setEntry(8,-x4);
+        RealVector a = new ArrayRealVector(9);
+        a.setEntry(0, x1 * x2 * x3 * x4);
+        a.setEntry(1, x1);
+        a.setEntry(2, x2);
+        a.setEntry(3, x3);
+        a.setEntry(4, x4);
+        a.setEntry(5, -x1);
+        a.setEntry(6, -x2);
+        a.setEntry(7, -x3);
+        a.setEntry(8, -x4);
 
         return a;
     }
@@ -57,19 +53,19 @@ public class HockSchittkowskiConstraintInequality71 extends InequalityConstraint
         double x2 = x.getEntry(1);
         double x3 = x.getEntry(2);
         double x4 = x.getEntry(3);
-        RealMatrix a= new Array2DRowRealMatrix(9,4);
-        a.setEntry(0,0,x2*x3*x4);
-        a.setEntry(0,1,x1*x3*x4);
-        a.setEntry(0,2,x2*x1*x4);
-        a.setEntry(0,3,x1*x3*x2);
-        a.setEntry(1,0,1.0);
-        a.setEntry(2,1,1.0);
-        a.setEntry(3,2,1.0);
-        a.setEntry(4,3,1.0);
-        a.setEntry(5,0,-1.0);
-        a.setEntry(6,1,-1.0);
-        a.setEntry(7,2,-1.0);
-        a.setEntry(8,3,-1.0);
+        RealMatrix a = new Array2DRowRealMatrix(9, 4);
+        a.setEntry(0, 0, x2 * x3 * x4);
+        a.setEntry(0, 1, x1 * x3 * x4);
+        a.setEntry(0, 2, x2 * x1 * x4);
+        a.setEntry(0, 3, x1 * x3 * x2);
+        a.setEntry(1, 0, 1.0);
+        a.setEntry(2, 1, 1.0);
+        a.setEntry(3, 2, 1.0);
+        a.setEntry(4, 3, 1.0);
+        a.setEntry(5, 0, -1.0);
+        a.setEntry(6, 1, -1.0);
+        a.setEntry(7, 2, -1.0);
+        a.setEntry(8, 3, -1.0);
 
         return a;
     }

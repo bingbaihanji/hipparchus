@@ -33,6 +33,7 @@
  * org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresBuilder builder} or it can
  * be created at once using a {@link org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresFactory
  * factory}.
+ *
  * @since 3.1
  */
 package org.hipparchus.optim.nonlinear.vector.constrained;

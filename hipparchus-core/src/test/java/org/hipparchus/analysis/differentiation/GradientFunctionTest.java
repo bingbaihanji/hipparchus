@@ -39,7 +39,7 @@ class GradientFunctionTest {
         GradientFunction g = new GradientFunction(f);
         for (double x = -10; x < 10; x += 0.5) {
             for (double y = -10; y < 10; y += 0.5) {
-                double[] point = new double[] { x, y };
+                double[] point = new double[]{x, y};
                 UnitTestUtils.customAssertEquals(f.gradient(point), g.value(point), 1.0e-15);
             }
         }
@@ -52,7 +52,7 @@ class GradientFunctionTest {
         for (double x = -10; x < 10; x += 0.5) {
             for (double y = -10; y < 10; y += 0.5) {
                 for (double z = -10; z < 10; z += 0.5) {
-                    double[] point = new double[] { x, y, z };
+                    double[] point = new double[]{x, y, z};
                     UnitTestUtils.customAssertEquals(f.gradient(point), g.value(point), 1.0e-15);
                 }
             }
@@ -72,7 +72,7 @@ class GradientFunctionTest {
 
         @Override
         public DerivativeStructure value(DerivativeStructure[] point)
-            throws MathIllegalArgumentException {
+                throws MathIllegalArgumentException {
             DerivativeStructure d2 = point[0].getField().getZero();
             for (DerivativeStructure x : point) {
                 d2 = d2.add(x.square());

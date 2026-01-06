@@ -21,10 +21,8 @@
  */
 package org.hipparchus.analysis.interpolation;
 
-import java.lang.reflect.Array;
-
-import org.hipparchus.Field;
 import org.hipparchus.CalculusFieldElement;
+import org.hipparchus.Field;
 import org.hipparchus.analysis.polynomials.FieldPolynomialFunction;
 import org.hipparchus.analysis.polynomials.FieldPolynomialSplineFunction;
 import org.hipparchus.analysis.polynomials.PolynomialFunction;
@@ -33,6 +31,8 @@ import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
+
+import java.lang.reflect.Array;
 
 /**
  * Computes a natural (also known as "free", "unclamped") cubic spline interpolation for the data set.
@@ -63,11 +63,13 @@ import org.hipparchus.util.MathUtils;
  */
 public class SplineInterpolator implements UnivariateInterpolator, FieldUnivariateInterpolator {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public SplineInterpolator() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
@@ -76,26 +78,27 @@ public class SplineInterpolator implements UnivariateInterpolator, FieldUnivaria
 
     /**
      * Computes an interpolating function for the data set.
+     *
      * @param x the arguments for the interpolation points
      * @param y the values for the interpolation points
      * @return a function which interpolates the data set
      * @throws MathIllegalArgumentException if {@code x} and {@code y}
-     * have different sizes.
+     *                                      have different sizes.
      * @throws MathIllegalArgumentException if {@code x} is not sorted in
-     * strict increasing order.
+     *                                      strict increasing order.
      * @throws MathIllegalArgumentException if the size of {@code x} is smaller
-     * than 3.
+     *                                      than 3.
      */
     @Override
     public PolynomialSplineFunction interpolate(double[] x, double[] y)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         MathUtils.checkNotNull(x);
         MathUtils.checkNotNull(y);
         MathArrays.checkEqualLength(x, y);
         if (x.length < 3) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_POINTS,
-                                                   x.length, 3, true);
+                    x.length, 3, true);
         }
 
         // Number of intervals.  The number of data points is n + 1.
@@ -115,9 +118,9 @@ public class SplineInterpolator implements UnivariateInterpolator, FieldUnivaria
         z[0] = 0d;
         double g;
         for (int i = 1; i < n; i++) {
-            g = 2d * (x[i+1]  - x[i - 1]) - h[i - 1] * mu[i -1];
+            g = 2d * (x[i + 1] - x[i - 1]) - h[i - 1] * mu[i - 1];
             mu[i] = h[i] / g;
-            z[i] = (3d * (y[i + 1] * h[i - 1] - y[i] * (x[i + 1] - x[i - 1])+ y[i - 1] * h[i]) /
+            z[i] = (3d * (y[i + 1] * h[i - 1] - y[i] * (x[i + 1] - x[i - 1]) + y[i - 1] * h[i]) /
                     (h[i - 1] * h[i]) - h[i - 1] * z[i - 1]) / g;
         }
 
@@ -129,7 +132,7 @@ public class SplineInterpolator implements UnivariateInterpolator, FieldUnivaria
         z[n] = 0d;
         c[n] = 0d;
 
-        for (int j = n -1; j >=0; j--) {
+        for (int j = n - 1; j >= 0; j--) {
             c[j] = z[j] - mu[j] * c[j + 1];
             b[j] = (y[j + 1] - y[j]) / h[j] - h[j] * (c[j + 1] + 2d * c[j]) / 3d;
             d[j] = (c[j + 1] - c[j]) / (3d * h[j]);
@@ -150,29 +153,30 @@ public class SplineInterpolator implements UnivariateInterpolator, FieldUnivaria
 
     /**
      * Computes an interpolating function for the data set.
-     * @param x the arguments for the interpolation points
-     * @param y the values for the interpolation points
+     *
+     * @param x   the arguments for the interpolation points
+     * @param y   the values for the interpolation points
      * @param <T> the type of the field elements
      * @return a function which interpolates the data set
      * @throws MathIllegalArgumentException if {@code x} and {@code y}
-     * have different sizes.
+     *                                      have different sizes.
      * @throws MathIllegalArgumentException if {@code x} is not sorted in
-     * strict increasing order.
+     *                                      strict increasing order.
      * @throws MathIllegalArgumentException if the size of {@code x} is smaller
-     * than 3.
+     *                                      than 3.
      * @since 1.5
      */
     @Override
     public <T extends CalculusFieldElement<T>> FieldPolynomialSplineFunction<T> interpolate(
-                    T[] x, T[] y)
-        throws MathIllegalArgumentException {
+            T[] x, T[] y)
+            throws MathIllegalArgumentException {
 
         MathUtils.checkNotNull(x);
         MathUtils.checkNotNull(y);
         MathArrays.checkEqualLength(x, y);
         if (x.length < 3) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_POINTS,
-                                                   x.length, 3, true);
+                    x.length, 3, true);
         }
 
         // Number of intervals.  The number of data points is n + 1.
@@ -190,17 +194,17 @@ public class SplineInterpolator implements UnivariateInterpolator, FieldUnivaria
         final T[] mu = MathArrays.buildArray(field, n);
         final T[] z = MathArrays.buildArray(field, n + 1);
         mu[0] = field.getZero();
-        z[0]  = field.getZero();
+        z[0] = field.getZero();
         for (int i = 1; i < n; i++) {
-            final T g = x[i+1].subtract(x[i - 1]).twice().subtract(h[i - 1].multiply(mu[i -1]));
+            final T g = x[i + 1].subtract(x[i - 1]).twice().subtract(h[i - 1].multiply(mu[i - 1]));
             mu[i] = h[i].divide(g);
-            z[i] =          y[i + 1].multiply(h[i - 1]).
-                   subtract(y[i].multiply(x[i + 1].subtract(x[i - 1]))).
-                        add(y[i - 1].multiply(h[i])).
-                   multiply(3).
-                   divide(h[i - 1].multiply(h[i])).
-                   subtract(h[i - 1].multiply(z[i - 1])).
-                   divide(g);
+            z[i] = y[i + 1].multiply(h[i - 1]).
+                    subtract(y[i].multiply(x[i + 1].subtract(x[i - 1]))).
+                    add(y[i - 1].multiply(h[i])).
+                    multiply(3).
+                    divide(h[i - 1].multiply(h[i])).
+                    subtract(h[i - 1].multiply(z[i - 1])).
+                    divide(g);
         }
 
         // cubic spline coefficients --  b is linear, c quadratic, d is cubic (original y's are constants)
@@ -211,16 +215,15 @@ public class SplineInterpolator implements UnivariateInterpolator, FieldUnivaria
         z[n] = field.getZero();
         c[n] = field.getZero();
 
-        for (int j = n -1; j >=0; j--) {
+        for (int j = n - 1; j >= 0; j--) {
             c[j] = z[j].subtract(mu[j].multiply(c[j + 1]));
             b[j] = y[j + 1].subtract(y[j]).divide(h[j]).
-                   subtract(h[j].multiply(c[j + 1].add(c[j]).add(c[j])).divide(3));
+                    subtract(h[j].multiply(c[j + 1].add(c[j]).add(c[j])).divide(3));
             d[j] = c[j + 1].subtract(c[j]).divide(h[j].multiply(3));
         }
 
-        @SuppressWarnings("unchecked")
-        final FieldPolynomialFunction<T>[] polynomials =
-                        (FieldPolynomialFunction<T>[]) Array.newInstance(FieldPolynomialFunction.class, n);
+        @SuppressWarnings("unchecked") final FieldPolynomialFunction<T>[] polynomials =
+                (FieldPolynomialFunction<T>[]) Array.newInstance(FieldPolynomialFunction.class, n);
         final T[] coefficients = MathArrays.buildArray(field, 4);
         for (int i = 0; i < n; i++) {
             coefficients[0] = y[i];

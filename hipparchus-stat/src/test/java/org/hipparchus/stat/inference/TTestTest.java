@@ -28,10 +28,7 @@ import org.hipparchus.stat.descriptive.StreamingStatistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the TTestImpl class.
@@ -40,11 +37,10 @@ import static org.junit.jupiter.api.Assertions.fail;
 class TTestTest {
 
     protected TTest testStatistic = new TTest();
-
-    private double[] tooShortObs = { 1.0 };
+    StreamingStatistics tooShortStats = null;
+    private double[] tooShortObs = {1.0};
     private double[] emptyObs = {};
     private StreamingStatistics emptyStats = new StreamingStatistics();
-   StreamingStatistics tooShortStats = null;
 
     @BeforeEach
     void setUp() {
@@ -55,7 +51,7 @@ class TTestTest {
     @Test
     void testOneSampleT() {
         double[] observed =
-            {93.0, 103.0, 95.0, 101.0, 91.0, 105.0, 96.0, 94.0, 101.0,  88.0, 98.0, 94.0, 101.0, 92.0, 95.0 };
+                {93.0, 103.0, 95.0, 101.0, 91.0, 105.0, 96.0, 94.0, 101.0, 88.0, 98.0, 94.0, 101.0, 92.0, 95.0};
         double mu = 100.0;
         StreamingStatistics sampleStats = null;
         sampleStats = new StreamingStatistics();
@@ -111,7 +107,7 @@ class TTestTest {
             testStatistic.tTest(mu, tooShortObs);
             fail("insufficient data to perform t test, MathIllegalArgumentException expected");
         } catch (MathIllegalArgumentException ex) {
-           // expected
+            // expected
         }
 
         try {
@@ -131,7 +127,7 @@ class TTestTest {
     @Test
     void testOneSampleTTest() {
         double[] oneSidedP =
-            {2d, 0d, 6d, 6d, 3d, 3d, 2d, 3d, -6d, 6d, 6d, 6d, 3d, 0d, 1d, 1d, 0d, 2d, 3d, 3d };
+                {2d, 0d, 6d, 6d, 3d, 3d, 2d, 3d, -6d, 6d, 6d, 6d, 3d, 0d, 1d, 1d, 0d, 2d, 3d, 3d};
         StreamingStatistics oneSidedPStats = new StreamingStatistics();
         for (int i = 0; i < oneSidedP.length; i++) {
             oneSidedPStats.addValue(oneSidedP[i]);
@@ -140,7 +136,7 @@ class TTestTest {
         assertEquals(3.86485535541,
                 testStatistic.t(0d, oneSidedP), 10E-10, "one sample t stat");
         assertEquals(3.86485535541,
-                testStatistic.t(0d, oneSidedPStats),1E-10,"one sample t stat");
+                testStatistic.t(0d, oneSidedPStats), 1E-10, "one sample t stat");
         assertEquals(0.000521637019637,
                 testStatistic.tTest(0d, oneSidedP) / 2d, 10E-10, "one sample p value");
         assertEquals(0.000521637019637,
@@ -168,8 +164,8 @@ class TTestTest {
 
     @Test
     void testTwoSampleTHeterscedastic() {
-        double[] sample1 = { 7d, -4d, 18d, 17d, -3d, -5d, 1d, 10d, 11d, -2d };
-        double[] sample2 = { -1d, 12d, -1d, -3d, 3d, -5d, 5d, 2d, -11d, -1d, -3d };
+        double[] sample1 = {7d, -4d, 18d, 17d, -3d, -5d, 1d, 10d, 11d, -2d};
+        double[] sample2 = {-1d, 12d, -1d, -3d, 3d, -5d, 5d, 2d, -11d, -1d, -3d};
         StreamingStatistics sampleStats1 = new StreamingStatistics();
         for (int i = 0; i < sample1.length; i++) {
             sampleStats1.addValue(sample1[i]);
@@ -227,7 +223,7 @@ class TTestTest {
             testStatistic.tTest(sample1, tooShortObs);
             fail("insufficient data, MathIllegalArgumentException expected");
         } catch (MathIllegalArgumentException ex) {
-           // expected
+            // expected
         }
 
         try {
@@ -248,13 +244,13 @@ class TTestTest {
             testStatistic.t(sampleStats1, tooShortStats);
             fail("insufficient data, MathIllegalArgumentException expected");
         } catch (MathIllegalArgumentException ex) {
-           // expected
+            // expected
         }
     }
 
     @Test
     void testTwoSampleTHomoscedastic() {
-        double[] sample1 ={2, 4, 6, 8, 10, 97};
+        double[] sample1 = {2, 4, 6, 8, 10, 97};
         double[] sample2 = {4, 6, 8, 10, 16};
         StreamingStatistics sampleStats1 = new StreamingStatistics();
         for (int i = 0; i < sample1.length; i++) {
@@ -267,7 +263,7 @@ class TTestTest {
 
         // Target comparison values computed using R version 1.8.1 (Linux version)
         assertEquals(0.73096310086,
-              testStatistic.homoscedasticT(sample1, sample2), 10E-11, "two sample homoscedastic t stat");
+                testStatistic.homoscedasticT(sample1, sample2), 10E-11, "two sample homoscedastic t stat");
         assertEquals(0.4833963785,
                 testStatistic.homoscedasticTTest(sampleStats1, sampleStats2), 1E-10, "two sample homoscedastic p value");
         assertTrue(testStatistic.homoscedasticTTest(sample1, sample2, 0.49),

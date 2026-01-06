@@ -32,18 +32,13 @@ import org.hipparchus.util.MathArrays;
  * <p>
  * The approximated function should be smooth enough for Lagrange polynomial
  * to work well. Otherwise, consider using splines instead.</p>
+ *
+ * @param <T> type of the field elements
  * @see PolynomialFunctionLagrangeForm
  * @since 4.0
- * @param <T> type of the field elements
  */
 public class FieldPolynomialFunctionLagrangeForm<T extends CalculusFieldElement<T>>
         implements CalculusFieldUnivariateFunction<T> {
-    /**
-     * The coefficients of the polynomial, ordered by degree -- i.e.
-     * coefficients[0] is the constant term and coefficients[n] is the
-     * coefficient of x^n where n is the degree of the polynomial.
-     */
-    private T[] coefficients;
     /**
      * Interpolating points (abscissas).
      */
@@ -52,6 +47,12 @@ public class FieldPolynomialFunctionLagrangeForm<T extends CalculusFieldElement<
      * Function values at interpolating points.
      */
     private final T[] y;
+    /**
+     * The coefficients of the polynomial, ordered by degree -- i.e.
+     * coefficients[0] is the constant term and coefficients[n] is the
+     * coefficient of x^n where n is the degree of the polynomial.
+     */
+    private T[] coefficients;
     /**
      * Whether the polynomial coefficients are available.
      */
@@ -71,7 +72,7 @@ public class FieldPolynomialFunctionLagrangeForm<T extends CalculusFieldElement<
      * @throws MathIllegalArgumentException if the abscissae are not sorted.
      */
     public FieldPolynomialFunctionLagrangeForm(final T[] x, final T[] y)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this.x = x.clone();
         this.y = y.clone();
         coefficientsComputed = false;
@@ -89,11 +90,10 @@ public class FieldPolynomialFunctionLagrangeForm<T extends CalculusFieldElement<
      * @param z Point at which the function value is to be computed.
      * @return the function value.
      * @throws MathIllegalArgumentException if {@code x} and {@code y} have
-     * different lengths.
-     * @throws MathIllegalArgumentException
-     * if {@code x} is not sorted in strictly increasing order.
+     *                                      different lengths.
+     * @throws MathIllegalArgumentException if {@code x} is not sorted in strictly increasing order.
      * @throws MathIllegalArgumentException if the size of {@code x} is less
-     * than 2.
+     *                                      than 2.
      */
     @Override
     public T value(final T z) {
@@ -115,17 +115,17 @@ public class FieldPolynomialFunctionLagrangeForm<T extends CalculusFieldElement<
         T value = y[nearest];
 
         for (int i = 1; i < n; i++) {
-            for (int j = 0; j < n-i; j++) {
+            for (int j = 0; j < n - i; j++) {
                 final T tc = x[j].subtract(z);
-                final T td = x[i+j].subtract(z);
-                final T divider = x[j].subtract(x[i+j]);
+                final T td = x[i + j].subtract(z);
+                final T divider = x[j].subtract(x[i + j]);
                 // update the difference arrays
-                final T w = (c[j+1].subtract(d[j])).divide(divider);
+                final T w = (c[j + 1].subtract(d[j])).divide(divider);
                 c[j] = tc.multiply(w);
                 d[j] = td.multiply(w);
             }
             // sum up the difference terms to get the final value
-            if (nearest < 0.5*(n-i+1)) {
+            if (nearest < 0.5 * (n - i + 1)) {
                 value = value.add(c[nearest]);    // fork down
             } else {
                 nearest--;
@@ -200,10 +200,10 @@ public class FieldPolynomialFunctionLagrangeForm<T extends CalculusFieldElement<
         c[0] = field.getOne();
         for (int i = 0; i < n; i++) {
             for (int j = i; j > 0; j--) {
-                c[j] = c[j-1].subtract(c[j].multiply(x[i]));
+                c[j] = c[j - 1].subtract(c[j].multiply(x[i]));
             }
             c[0] = c[0].multiply(x[i].negate());
-            c[i+1] = field.getOne();
+            c[i + 1] = field.getOne();
         }
 
         final T[] tc = MathArrays.buildArray(field, n);
@@ -219,10 +219,10 @@ public class FieldPolynomialFunctionLagrangeForm<T extends CalculusFieldElement<
             // Lagrange polynomial is the sum of n terms, each of which is a
             // polynomial of degree n-1. tc[] are the coefficients of the i-th
             // numerator Pi(x) = (x-x[0])...(x-x[i-1])(x-x[i+1])...(x-x[n-1]).
-            tc[n-1] = c[n];     // actually c[n] = 1
-            coefficients[n-1] = coefficients[n-1].add(t.multiply(tc[n-1]));
-            for (int j = n-2; j >= 0; j--) {
-                tc[j] = c[j+1].add(tc[j+1].multiply(x[i]));
+            tc[n - 1] = c[n];     // actually c[n] = 1
+            coefficients[n - 1] = coefficients[n - 1].add(t.multiply(tc[n - 1]));
+            for (int j = n - 2; j >= 0; j--) {
+                tc[j] = c[j + 1].add(tc[j + 1].multiply(x[i]));
                 coefficients[j] = coefficients[j].add(t.multiply(tc[j]));
             }
         }

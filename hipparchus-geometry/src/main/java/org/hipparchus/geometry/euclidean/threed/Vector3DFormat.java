@@ -22,16 +22,16 @@
 
 package org.hipparchus.geometry.euclidean.threed;
 
-import java.text.FieldPosition;
-import java.text.NumberFormat;
-import java.text.ParsePosition;
-import java.util.Locale;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.geometry.Vector;
 import org.hipparchus.geometry.VectorFormat;
 import org.hipparchus.util.CompositeFormat;
+
+import java.text.FieldPosition;
+import java.text.NumberFormat;
+import java.text.ParsePosition;
+import java.util.Locale;
 
 /**
  * Formats a 3D vector in components list format "{x; y; z}".
@@ -57,11 +57,12 @@ public class Vector3DFormat extends VectorFormat<Euclidean3D, Vector3D> {
      */
     public Vector3DFormat() {
         super(DEFAULT_PREFIX, DEFAULT_SUFFIX, DEFAULT_SEPARATOR,
-              CompositeFormat.getDefaultNumberFormat());
+                CompositeFormat.getDefaultNumberFormat());
     }
 
     /**
      * Create an instance with a custom number format for components.
+     *
      * @param format the custom format for components.
      */
     public Vector3DFormat(final NumberFormat format) {
@@ -70,30 +71,33 @@ public class Vector3DFormat extends VectorFormat<Euclidean3D, Vector3D> {
 
     /**
      * Create an instance with custom prefix, suffix and separator.
-     * @param prefix prefix to use instead of the default "{"
-     * @param suffix suffix to use instead of the default "}"
+     *
+     * @param prefix    prefix to use instead of the default "{"
+     * @param suffix    suffix to use instead of the default "}"
      * @param separator separator to use instead of the default "; "
      */
     public Vector3DFormat(final String prefix, final String suffix,
-                         final String separator) {
+                          final String separator) {
         super(prefix, suffix, separator, CompositeFormat.getDefaultNumberFormat());
     }
 
     /**
      * Create an instance with custom prefix, suffix, separator and format
      * for components.
-     * @param prefix prefix to use instead of the default "{"
-     * @param suffix suffix to use instead of the default "}"
+     *
+     * @param prefix    prefix to use instead of the default "{"
+     * @param suffix    suffix to use instead of the default "}"
      * @param separator separator to use instead of the default "; "
-     * @param format the custom format for components.
+     * @param format    the custom format for components.
      */
     public Vector3DFormat(final String prefix, final String suffix,
-                         final String separator, final NumberFormat format) {
+                          final String separator, final NumberFormat format) {
         super(prefix, suffix, separator, format);
     }
 
     /**
      * Returns the default 3D vector format for the current locale.
+     *
      * @return the default 3D vector format.
      * @since 1.4
      */
@@ -103,6 +107,7 @@ public class Vector3DFormat extends VectorFormat<Euclidean3D, Vector3D> {
 
     /**
      * Returns the default 3D vector format for the given locale.
+     *
      * @param locale the specific locale used by the format.
      * @return the 3D vector format specific to the given locale.
      * @since 1.4
@@ -113,10 +118,11 @@ public class Vector3DFormat extends VectorFormat<Euclidean3D, Vector3D> {
 
     /**
      * Formats a {@link Vector3D} object to produce a string.
-     * @param vector the object to format.
+     *
+     * @param vector     the object to format.
      * @param toAppendTo where the text is to be appended
-     * @param pos On input: an alignment field, if desired. On output: the
-     *            offsets of the alignment field
+     * @param pos        On input: an alignment field, if desired. On output: the
+     *                   offsets of the alignment field
      * @return the value passed in as toAppendTo.
      */
     @Override
@@ -128,10 +134,11 @@ public class Vector3DFormat extends VectorFormat<Euclidean3D, Vector3D> {
 
     /**
      * Parses a string to produce a {@link Vector3D} object.
+     *
      * @param source the string to parse
      * @return the parsed {@link Vector3D} object.
      * @throws MathIllegalStateException if the beginning of the specified string
-     * cannot be parsed.
+     *                                   cannot be parsed.
      */
     @Override
     public Vector3D parse(final String source) throws MathIllegalStateException {
@@ -139,16 +146,17 @@ public class Vector3DFormat extends VectorFormat<Euclidean3D, Vector3D> {
         Vector3D result = parse(source, parsePosition);
         if (parsePosition.getIndex() == 0) {
             throw new MathIllegalStateException(LocalizedCoreFormats.CANNOT_PARSE_AS_TYPE,
-                                                source, parsePosition.getErrorIndex(),
-                                                Vector3D.class);
+                    source, parsePosition.getErrorIndex(),
+                    Vector3D.class);
         }
         return result;
     }
 
     /**
      * Parses a string to produce a {@link Vector3D} object.
+     *
      * @param source the string to parse
-     * @param pos input/ouput parsing parameter.
+     * @param pos    input/ouput parsing parameter.
      * @return the parsed {@link Vector3D} object.
      */
     @Override

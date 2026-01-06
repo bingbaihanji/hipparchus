@@ -16,42 +16,53 @@
  */
 package org.hipparchus.util;
 
-import java.util.Arrays;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 
+import java.util.Arrays;
+
 /**
  * This class allows to perform the same computation of all components of a Tuple at once.
+ *
  * @since 1.2
  */
 public class Tuple implements CalculusFieldElement<Tuple> {
 
-    /** Components of the tuple. */
+    /**
+     * Components of the tuple.
+     */
     private final double[] values;
 
-    /** Field the instance belongs to. */
+    /**
+     * Field the instance belongs to.
+     */
     private final transient TupleField field;
 
-    /** Creates a new instance from its components.
+    /**
+     * Creates a new instance from its components.
+     *
      * @param x components of the tuple
      */
     public Tuple(final double... x) {
         this(new TupleField(x.length), x.clone());
     }
 
-    /** Creates a new instance from its components.
+    /**
+     * Creates a new instance from its components.
+     *
      * @param field field the instance belongs to
-     * @param x components of the tuple (beware, it is <em>not</em> copied, it is shared with caller)
+     * @param x     components of the tuple (beware, it is <em>not</em> copied, it is shared with caller)
      */
     private Tuple(final TupleField field, final double[] x) {// NOPMD - storing user-supplied array is intentional and documented here
         this.values = x;
-        this.field  = field;
+        this.field = field;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple newInstance(final double value) {
         final Tuple t = new Tuple(field, new double[values.length]);
@@ -59,14 +70,18 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return t;
     }
 
-    /** Get the dimension of the tuple.
+    /**
+     * Get the dimension of the tuple.
+     *
      * @return dimension of the tuple
      */
     public int getDimension() {
         return values.length;
     }
 
-    /** Get one component of the tuple.
+    /**
+     * Get one component of the tuple.
+     *
      * @param index index of the component, between 0 and {@link #getDimension() getDimension()} - 1
      * @return value of the component
      */
@@ -74,20 +89,26 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return values[index];
     }
 
-    /** Get all components of the tuple.
+    /**
+     * Get all components of the tuple.
+     *
      * @return all components
      */
     public double[] getComponents() {
         return values.clone();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Field<Tuple> getField() {
         return field;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple add(final Tuple a) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -97,7 +118,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple subtract(final Tuple a) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -107,7 +130,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple negate() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -117,7 +142,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple multiply(final Tuple a) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -127,7 +154,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple multiply(final int n) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -137,13 +166,17 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple square() {
         return multiply(this);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple divide(final Tuple a) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -153,7 +186,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple reciprocal() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -163,7 +198,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(final Object obj) {
         if (obj instanceof Tuple) {
@@ -179,19 +216,25 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return false;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
-        return  0x34b1a444 + Arrays.hashCode(values);
+        return 0x34b1a444 + Arrays.hashCode(values);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getReal() {
         return values[0];
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple getAddendum() {
         final double[] addendum = values.clone();
@@ -202,7 +245,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return new Tuple(field, addendum);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple add(final double a) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -212,7 +257,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple subtract(final double a) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -222,7 +269,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple multiply(final double a) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -232,7 +281,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple divide(final double a) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -242,7 +293,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple remainder(final double a) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -252,7 +305,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple remainder(final Tuple a) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -262,7 +317,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple abs() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -272,7 +329,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple ceil() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -282,7 +341,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple floor() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -292,7 +353,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple rint() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -302,7 +365,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple sign() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -312,7 +377,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple copySign(final Tuple sign) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -322,7 +389,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple copySign(final double sign) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -332,7 +401,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple scalb(final int n) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -342,7 +413,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple ulp() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -352,7 +425,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple hypot(final Tuple y) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -362,7 +437,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple sqrt() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -372,7 +449,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple cbrt() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -382,7 +461,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple rootN(final int n) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -396,7 +477,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple pow(final double p) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -406,7 +489,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple pow(final int n) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -416,7 +501,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple pow(final Tuple e) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -426,7 +513,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple exp() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -436,7 +525,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple expm1() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -446,7 +537,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple log() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -456,7 +549,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple log1p() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -466,7 +561,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple log10() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -476,7 +573,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple cos() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -486,7 +585,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple sin() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -496,7 +597,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldSinCos<Tuple> sinCos() {
         final Tuple sin = new Tuple(field, new double[values.length]);
@@ -509,7 +612,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return new FieldSinCos<>(sin, cos);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple tan() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -519,7 +624,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple acos() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -529,7 +636,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple asin() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -539,7 +648,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple atan() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -549,7 +660,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple atan2(final Tuple x) {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -559,7 +672,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple cosh() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -569,7 +684,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple sinh() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -579,7 +696,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldSinhCosh<Tuple> sinhCosh() {
         final Tuple sinh = new Tuple(field, new double[values.length]);
@@ -592,7 +711,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return new FieldSinhCosh<>(sinh, cosh);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple tanh() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -602,7 +723,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple acosh() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -612,7 +735,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple asinh() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -622,7 +747,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple atanh() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -632,7 +759,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple toDegrees() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -642,7 +771,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple toRadians() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -652,10 +783,12 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple linearCombination(final Tuple[] a, final Tuple[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         final Tuple result = new Tuple(field, new double[values.length]);
         MathUtils.checkDimension(a.length, b.length);
         final double[] aDouble = new double[a.length];
@@ -670,10 +803,12 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple linearCombination(final double[] a, final Tuple[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         final Tuple result = new Tuple(field, new double[values.length]);
         MathUtils.checkDimension(a.length, b.length);
         final double[] bDouble = new double[b.length];
@@ -686,31 +821,37 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple linearCombination(final Tuple a1, final Tuple b1,
                                    final Tuple a2, final Tuple b2) {
         final Tuple result = new Tuple(field, new double[values.length]);
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = MathArrays.linearCombination(a1.values[i], b1.values[i],
-                                                            a2.values[i], b2.values[i]);
+                    a2.values[i], b2.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple linearCombination(final double a1, final Tuple b1,
                                    final double a2, final Tuple b2) {
         final Tuple result = new Tuple(field, new double[values.length]);
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = MathArrays.linearCombination(a1, b1.values[i],
-                                                            a2, b2.values[i]);
+                    a2, b2.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple linearCombination(final Tuple a1, final Tuple b1,
                                    final Tuple a2, final Tuple b2,
@@ -718,13 +859,15 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         final Tuple result = new Tuple(field, new double[values.length]);
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = MathArrays.linearCombination(a1.values[i], b1.values[i],
-                                                            a2.values[i], b2.values[i],
-                                                            a3.values[i], b3.values[i]);
+                    a2.values[i], b2.values[i],
+                    a3.values[i], b3.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple linearCombination(final double a1, final Tuple b1,
                                    final double a2, final Tuple b2,
@@ -732,13 +875,15 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         final Tuple result = new Tuple(field, new double[values.length]);
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = MathArrays.linearCombination(a1, b1.values[i],
-                                                            a2, b2.values[i],
-                                                            a3, b3.values[i]);
+                    a2, b2.values[i],
+                    a3, b3.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple linearCombination(final Tuple a1, final Tuple b1,
                                    final Tuple a2, final Tuple b2,
@@ -747,14 +892,16 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         final Tuple result = new Tuple(field, new double[values.length]);
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = MathArrays.linearCombination(a1.values[i], b1.values[i],
-                                                            a2.values[i], b2.values[i],
-                                                            a3.values[i], b3.values[i],
-                                                            a4.values[i], b4.values[i]);
+                    a2.values[i], b2.values[i],
+                    a3.values[i], b3.values[i],
+                    a4.values[i], b4.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple linearCombination(final double a1, final Tuple b1,
                                    final double a2, final Tuple b2,
@@ -763,14 +910,16 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         final Tuple result = new Tuple(field, new double[values.length]);
         for (int i = 0; i < values.length; ++i) {
             result.values[i] = MathArrays.linearCombination(a1, b1.values[i],
-                                                            a2, b2.values[i],
-                                                            a3, b3.values[i],
-                                                            a4, b4.values[i]);
+                    a2, b2.values[i],
+                    a3, b3.values[i],
+                    a4, b4.values[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double norm() {
         double sum = 0;
@@ -780,7 +929,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return sum;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Tuple getPi() {
         final Tuple result = new Tuple(field, new double[values.length]);
@@ -788,12 +939,14 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isSmall(final Tuple base, final double relativeThreshold) {
         if (values.length != base.values.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   values.length, base.values.length);
+                    values.length, base.values.length);
         }
         boolean ok = true;
         for (int i = 0; i < values.length && ok; ++i) {
@@ -802,46 +955,61 @@ public class Tuple implements CalculusFieldElement<Tuple> {
         return ok;
     }
 
-    /** Field for {link Tuple} instances.
+    /**
+     * Field for {link Tuple} instances.
      */
     private static class TupleField implements Field<Tuple> {
 
-        /** Constant function evaluating to 0.0. */
+        /**
+         * Constant function evaluating to 0.0.
+         */
         private final Tuple zero;
 
-        /** Constant function evaluating to 1.0. */
+        /**
+         * Constant function evaluating to 1.0.
+         */
         private final Tuple one;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param dimension dimension of the tuple
          */
         TupleField(final int dimension) {
             final double[] zeroData = new double[dimension];
-            final double[] oneData  = new double[dimension];
+            final double[] oneData = new double[dimension];
             Arrays.fill(oneData, 1.0);
             this.zero = new Tuple(this, zeroData);
-            this.one  = new Tuple(this, oneData);
+            this.one = new Tuple(this, oneData);
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Tuple getZero() {
             return zero;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Tuple getOne() {
             return one;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Class<Tuple> getRuntimeClass() {
             return Tuple.class;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean equals(final Object other) {
             if (other instanceof TupleField) {
@@ -851,7 +1019,9 @@ public class Tuple implements CalculusFieldElement<Tuple> {
             }
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int hashCode() {
             return 0x6672493d ^ zero.getDimension();

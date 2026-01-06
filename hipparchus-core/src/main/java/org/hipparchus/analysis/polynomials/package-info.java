@@ -21,8 +21,8 @@
  */
 /**
  *
- *     Univariate real polynomials implementations, seen as differentiable
- *     univariate real functions.
+ * Univariate real polynomials implementations, seen as differentiable
+ * univariate real functions.
  *
  */
 package org.hipparchus.analysis.polynomials;

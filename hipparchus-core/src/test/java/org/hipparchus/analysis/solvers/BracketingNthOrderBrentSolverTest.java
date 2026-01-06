@@ -34,9 +34,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for
@@ -45,16 +43,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 final class BracketingNthOrderBrentSolverTest extends BaseSecantSolverAbstractTest {
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected UnivariateSolver getSolver() {
         return new BracketingNthOrderBrentSolver();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected int[] getQuinticEvalCounts() {
-        return new int[] { 1, 3, 8, 1, 9, 4, 8, 1, 12, 1, 16 };
+        return new int[]{1, 3, 8, 1, 9, 4, 8, 1, 12, 1, 16};
     }
 
     @Test
@@ -75,31 +77,31 @@ final class BracketingNthOrderBrentSolverTest extends BaseSecantSolverAbstractTe
     @Test
     void testConstructorsOK() {
         assertEquals(2, new BracketingNthOrderBrentSolver(1.0e-10,
-                                                                     2).getMaximalOrder());
+                2).getMaximalOrder());
         assertEquals(2, new BracketingNthOrderBrentSolver(1.0e-10,
-                                                                     1.0e-10,
-                                                                     2).getMaximalOrder());
+                1.0e-10,
+                2).getMaximalOrder());
         assertEquals(2, new BracketingNthOrderBrentSolver(1.0e-10,
-                                                                     1.0e-10,
-                                                                     1.0e-10,
-                                                                     2).getMaximalOrder());
+                1.0e-10,
+                1.0e-10,
+                2).getMaximalOrder());
     }
 
     @Test
     void testConvergenceOnFunctionAccuracy() {
         BracketingNthOrderBrentSolver solver = new BracketingNthOrderBrentSolver(
-                        1.0e-12, 1.0e-10, 0.001, 3);
+                1.0e-12, 1.0e-10, 0.001, 3);
         QuinticFunction f = new QuinticFunction();
         double result = solver.solve(20, f, 0.2, 0.9, 0.4,
-                                     AllowedSolution.BELOW_SIDE);
+                AllowedSolution.BELOW_SIDE);
         assertEquals(0, f.value(result),
-                                solver.getFunctionValueAccuracy());
+                solver.getFunctionValueAccuracy());
         assertTrue(f.value(result) <= 0);
         assertTrue(result - 0.5 > solver.getAbsoluteAccuracy());
         result = solver.solve(20, f, -0.9, -0.2, -0.4,
-                              AllowedSolution.ABOVE_SIDE);
+                AllowedSolution.ABOVE_SIDE);
         assertEquals(0, f.value(result),
-                                solver.getFunctionValueAccuracy());
+                solver.getFunctionValueAccuracy());
         assertTrue(f.value(result) >= 0);
         assertTrue(result + 0.5 < -solver.getAbsoluteAccuracy());
     }
@@ -107,12 +109,12 @@ final class BracketingNthOrderBrentSolverTest extends BaseSecantSolverAbstractTe
     @Test
     void testIssue716() {
         BracketingNthOrderBrentSolver solver = new BracketingNthOrderBrentSolver(
-                        1.0e-12, 1.0e-10, 1.0e-22, 5);
+                1.0e-12, 1.0e-10, 1.0e-22, 5);
         UnivariateFunction sharpTurn = x -> (2 * x + 1) / (1.0e9 * (x + 1));
         double result = solver.solve(100, sharpTurn, -0.9999999, 30, 15,
-                                     AllowedSolution.RIGHT_SIDE);
+                AllowedSolution.RIGHT_SIDE);
         assertEquals(0, sharpTurn.value(result),
-                                solver.getFunctionValueAccuracy());
+                solver.getFunctionValueAccuracy());
         assertTrue(sharpTurn.value(result) >= 0);
         assertEquals(-0.5, result, 1.0e-10);
     }
@@ -123,7 +125,7 @@ final class BracketingNthOrderBrentSolverTest extends BaseSecantSolverAbstractTe
         UnivariateFunction f = (x) -> x < 2.1 ? -1 : 1;
         // tolerance less than 1 ulp(x)
         UnivariateSolver solver = new BracketingNthOrderBrentSolver(0, 1e-18, 0,
-                                                                    5);
+                5);
 
         // make sure it doesn't throw a maxIterations exception
         double result = solver.solve(100, f, 0.0, 5.0);
@@ -188,25 +190,13 @@ final class BracketingNthOrderBrentSolverTest extends BaseSecantSolverAbstractTe
         final double absoluteAccuracy = 0.1;
         final double valueAccuracy = 1.;
         BracketingNthOrderBrentSolver solver = new BracketingNthOrderBrentSolver(
-                        1e-14, absoluteAccuracy, valueAccuracy, 5);
+                1e-14, absoluteAccuracy, valueAccuracy, 5);
         FunctionHipparcus function = new FunctionHipparcus();
         solver.solve(100, function, -100, 100);
         assertEquals(1, function.values.stream()
-                        .filter(value -> FastMath.abs(value) < valueAccuracy)
-                        .count());
+                .filter(value -> FastMath.abs(value) < valueAccuracy)
+                .count());
         assertEquals(7, function.values.size());
-    }
-
-    private static class FunctionHipparcus implements UnivariateFunction {
-
-        List<Double> values = new ArrayList<>();
-
-        @Override
-        public double value(double x) {
-            double value = -0.01 * x * x + 20;
-            values.add(value);
-            return value;
-        }
     }
 
     private void compare(TestFunction f) {
@@ -217,7 +207,7 @@ final class BracketingNthOrderBrentSolverTest extends BaseSecantSolverAbstractTe
                          double min, double max) {
         NewtonRaphsonSolver newton = new NewtonRaphsonSolver(1.0e-12);
         BracketingNthOrderBrentSolver bracketing = new BracketingNthOrderBrentSolver(
-                        1.0e-12, 1.0e-12, 1.0e-18, 5);
+                1.0e-12, 1.0e-12, 1.0e-18, 5);
         double resultN;
         try {
             resultN = newton.solve(100, f, min, max);
@@ -232,7 +222,7 @@ final class BracketingNthOrderBrentSolverTest extends BaseSecantSolverAbstractTe
         }
         assertEquals(root, resultN, newton.getAbsoluteAccuracy());
         assertEquals(root, resultB,
-                                bracketing.getAbsoluteAccuracy());
+                bracketing.getAbsoluteAccuracy());
 
         // bracketing solver evaluates only function value, we set the weight to 1
         final int weightedBracketingEvaluations = bracketing.getEvaluations();
@@ -241,8 +231,20 @@ final class BracketingNthOrderBrentSolverTest extends BaseSecantSolverAbstractTe
         final int weightedNewtonEvaluations = 2 * newton.getEvaluations();
 
         assertTrue(
-                        weightedBracketingEvaluations < weightedNewtonEvaluations);
+                weightedBracketingEvaluations < weightedNewtonEvaluations);
 
+    }
+
+    private static class FunctionHipparcus implements UnivariateFunction {
+
+        List<Double> values = new ArrayList<>();
+
+        @Override
+        public double value(double x) {
+            double value = -0.01 * x * x + 20;
+            values.add(value);
+            return value;
+        }
     }
 
     private abstract static class TestFunction implements UnivariateDifferentiableFunction {

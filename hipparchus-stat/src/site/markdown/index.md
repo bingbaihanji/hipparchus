@@ -14,11 +14,13 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Statistics
 
 ## Overview
 
-The statistics package provides basic descriptive statistics, frequency distributions, linear regression, analysis of variance, correlation and a variety of inference tests.
+The statistics package provides basic descriptive statistics, frequency distributions, linear regression, analysis of
+variance, correlation and a variety of inference tests.
 
 ## Descriptive statistics
 
@@ -33,9 +35,10 @@ The stat package includes the following Descriptive statistics in the `descripti
 
 With the exception of percentiles and the median, all of these
 statistics can be computed without maintaining the full list of input
-data values in memory.  The stat package provides interfaces and
+data values in memory. The stat package provides interfaces and
 implementations that do not require value storage as well as
-implementations that operate on arrays of stored values.  There are two classes, `PSquarePercentile` and `RandomPercentile` class that approximate percentiles,
+implementations that operate on arrays of stored values. There are two classes, `PSquarePercentile` and
+`RandomPercentile` class that approximate percentiles,
 using the [PSquare](http://www.cse.wustl.edu/~jain/papers/psqr.htm) and
 [RANDOM](http://dimacs.rutgers.edu/~graham/pubs/papers/nquantiles.pdf) algorithms, respectively.
 
@@ -47,18 +50,20 @@ and return the value of the statistic. This interface is extended by
 [StorelessUnivariateStatistic](../apidocs/org/hipparchus/stat/descriptive/StorelessUnivariateStatistic.html)
 , which adds `increment()`, `getResult()` and associated methods to support
 streaming implementations that maintain counters, sums or other
-state information as values are added using the `increment()` method. Statistics that implement this interface can be assumed to use bounded storage, regardless of the length of the data stream injested by their `increment()` methods.
+state information as values are added using the `increment()` method. Statistics that implement this interface can be
+assumed to use bounded storage, regardless of the length of the data stream injested by their `increment()` methods.
 
 Abstract implementations of the top level interfaces are provided in
 [AbstractUnivariateStatistic](../apidocs/org/hipparchus/stat/descriptive/AbstractUnivariateStatistic.html)
 and
-[AbstractStorelessUnivariateStatistic](../apidocs/org/hipparchus/stat/descriptive/AbstractStorelessUnivariateStatistic.html) respectively.
+[AbstractStorelessUnivariateStatistic](../apidocs/org/hipparchus/stat/descriptive/AbstractStorelessUnivariateStatistic.html)
+respectively.
 
 Each statistic is implemented as a separate class, in one of the
 subpackages (`moment`, `rank`, `summary`) and each extends one of the abstract
 classes above (depending on whether or not value storage is required to
 compute the statistic). There are several ways to instantiate and use statistics.
-Statistics can be instantiated and used directly,  but it is generally more convenient
+Statistics can be instantiated and used directly, but it is generally more convenient
 (and efficient) to access them using the provided aggregates,
 [DescriptiveStatistics](../apidocs/org/hipparchus/stat/descriptive/DescriptiveStatistics.html)
 and
@@ -69,13 +74,14 @@ and has the capability of producing "rolling" statistics computed from a
 "window" consisting of the most recently added values.
 
 `StreamingStatistics` does not store the full set of input data values
-in memory.  It includes a [RandomPercentile](../apidocs/org/hipparchus/stat/descriptive/rank/RandomPercentile.html) instance that maintains a bounded sample
+in memory. It includes a [RandomPercentile](../apidocs/org/hipparchus/stat/descriptive/rank/RandomPercentile.html)
+instance that maintains a bounded sample
 of data from the stream (see the class javadoc for `RandomPercentile` for details).
 
-| Aggregate | Statistics Included | Values stored? | "Rolling" capability? |
-| --- | --- | --- | --- |
-| [ DescriptiveStatistics](../apidocs/org/hipparchus/stat/descriptive/DescriptiveStatistics.html) | min, max, mean, geometric mean, n, sum, sum of squares, standard deviation, variance, percentiles, skewness, kurtosis, median | Yes | Yes |
-| [ StreamingStatistics](../apidocs/org/hipparchus/stat/descriptive/StreamingStatistics.html) | min, max, mean, geometric mean, n, sum, sum of squares, standard deviation, variance, percentiles | No | No |
+| Aggregate                                                                                       | Statistics Included                                                                                                           | Values stored? | "Rolling" capability? |
+|-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|----------------|-----------------------|
+| [ DescriptiveStatistics](../apidocs/org/hipparchus/stat/descriptive/DescriptiveStatistics.html) | min, max, mean, geometric mean, n, sum, sum of squares, standard deviation, variance, percentiles, skewness, kurtosis, median | Yes            | Yes                   |
+| [ StreamingStatistics](../apidocs/org/hipparchus/stat/descriptive/StreamingStatistics.html)     | min, max, mean, geometric mean, n, sum, sum of squares, standard deviation, variance, percentiles                             | No             | No                    |
 
 `StreamingStatistics` supports aggregation of results using various `aggregate` methods.
 
@@ -248,8 +254,8 @@ Using case-insensitive comparator:
     System.out.println(f.getCount("one"));  // displays 3
     System.out.println(f.getCumPct("z"));  // displays 1
 
-
 ## Simple regression
+
 [SimpleRegression](../apidocs/org/hipparchus/stat/regression/SimpleRegression.html)
 provides ordinary least squares regression with one independent variable
 estimating the linear model:
@@ -264,22 +270,36 @@ Standard errors for `intercept` and `slope` are
 available as well as ANOVA, r-square and Pearson's r statistics.
 
 Observations (x,y pairs) can be added to the model one at a time or they
-can be provided in a 2-dimensional array.  The observations are not stored
+can be provided in a 2-dimensional array. The observations are not stored
 in memory, so there is no limit to the number of observations that can be
 added to the model.
 
 __Usage Notes:__
 
-* When there are fewer than two observations in the model, or when there is no variation in the x values (i.e. all x values are the same) all statistics return `NaN`. At least two observations with different x coordinates are required to estimate a bivariate regression model.
-* getters for the statistics always compute values based on the current set of observations -- i.e., you can get statistics, then add more data and get updated statistics without using a new instance. There is no "compute" method that updates all statistics. Each of the getters performs the necessary computations to return the requested statistic.
-* The intercept term may be suppressed by passing false to the [SimpleRegression(boolean)](../apidocs/org/hipparchus/stat/regression/SimpleRegression.html#SimpleRegression-boolean-) constructor. When the `hasIntercept` property is `false`, the model is estimated without a constant term and `getIntercept()` returns 0.
-* The `SimpleRegression` class is not thread-safe.  If multiple threads concurrently access a single instance of this class, their access to methods that add data or compute statistics must be externally synchronized.
+* When there are fewer than two observations in the model, or when there is no variation in the x values (i.e. all x
+  values are the same) all statistics return `NaN`. At least two observations with different x coordinates are required
+  to estimate a bivariate regression model.
+* getters for the statistics always compute values based on the current set of observations -- i.e., you can get
+  statistics, then add more data and get updated statistics without using a new instance. There is no "compute" method
+  that updates all statistics. Each of the getters performs the necessary computations to return the requested
+  statistic.
+* The intercept term may be suppressed by passing false to
+  the [SimpleRegression(boolean)](../apidocs/org/hipparchus/stat/regression/SimpleRegression.html#SimpleRegression-boolean-)
+  constructor. When the `hasIntercept` property is `false`, the model is estimated without a constant term and
+  `getIntercept()` returns 0.
+* The `SimpleRegression` class is not thread-safe. If multiple threads concurrently access a single instance of this
+  class, their access to methods that add data or compute statistics must be externally synchronized.
 
 __Implementation Notes:__
 
-* As observations are added to the model, the sum of x values, y values, cross products (x times y), and squared deviations of x and y from their respective means are updated using updating formulas defined in "Algorithms for Computing the Sample Variance: Analysis and Recommendations", Chan, T.F., Golub, G.H., and LeVeque, R.J. 1983, American Statistician, vol. 37, pp. 242-247, referenced in Weisberg, S. "Applied Linear Regression". 2nd Ed. 1985. All regression statistics are computed from these sums.
-* Inference statistics (confidence intervals, parameter significance levels) are based on on the assumption that the observations included in the model are drawn from a [Bivariate Normal Distribution](http://mathworld.wolfram.com/BivariateNormalDistribution.html)
-
+* As observations are added to the model, the sum of x values, y values, cross products (x times y), and squared
+  deviations of x and y from their respective means are updated using updating formulas defined in "Algorithms for
+  Computing the Sample Variance: Analysis and Recommendations", Chan, T.F., Golub, G.H., and LeVeque, R.J. 1983,
+  American Statistician, vol. 37, pp. 242-247, referenced in Weisberg, S. "Applied Linear Regression". 2nd Ed. 1985. All
+  regression statistics are computed from these sums.
+* Inference statistics (confidence intervals, parameter significance levels) are based on on the assumption that the
+  observations included in the model are drawn from
+  a [Bivariate Normal Distribution](http://mathworld.wolfram.com/BivariateNormalDistribution.html)
 
 Here are some examples.
 
@@ -368,13 +388,14 @@ Estimate regression model based on data
 Caution must be exercised when interpreting the slope when no constant is being estimated.
 The slope may be biased.
 
-
 ## Multiple linear regression
+
 [OLSMultipleLinearRegression](../apidocs/org/hipparchus/stat/regression/OLSMultipleLinearRegression.html),
-[GLSMultipleLinearRegression](../apidocs/org/hipparchus/stat/regression/GLSMultipleLinearRegression.html) and [MillerUpdatingRegression](../apidocs/org/hipparchus/stat/regression/MillerUpdatingRegression.html)
+[GLSMultipleLinearRegression](../apidocs/org/hipparchus/stat/regression/GLSMultipleLinearRegression.html)
+and [MillerUpdatingRegression](../apidocs/org/hipparchus/stat/regression/MillerUpdatingRegression.html)
 provide least squares regression to fit the linear model:
 \\[
-  Y = X \times b + u
+Y = X \times b + u
 \\]
 
 where Y is an n-vector __regressand__, X is a `[n,k]` matrix whose k columns are called
@@ -384,7 +405,9 @@ of __error terms__ or __residuals__.
 [OLSMultipleLinearRegression](../apidocs/org/hipparchus/stat/regression/OLSMultipleLinearRegression.html)
 provides Ordinary Least Squares (OLS) Regression,
 [GLSMultipleLinearRegression](../apidocs/org/hipparchus/stat/regression/GLSMultipleLinearRegression.html)
-implements Generalized Least Squares and [MillerUpdatingRegression](../apidocs/org/hipparchus/stat/regression/MillerUpdatingRegression.html) provides a streaming implemnentation of OLS regression.  See the javadoc for these
+implements Generalized Least Squares
+and [MillerUpdatingRegression](../apidocs/org/hipparchus/stat/regression/MillerUpdatingRegression.html) provides a
+streaming implemnentation of OLS regression. See the javadoc for these
 classes for details on the algorithms and formulas used.
 
 Data for `OLSMultipleLinearRegression` models can be loaded in a single double[] array, consisting of concatenated
@@ -398,14 +421,22 @@ the error terms. See
 and [GLSMultipleLinearRegression#newSampleData\(double\[\],double\[\]\[\],double\[\]\[\]\)](../apidocs/org/hipparchus/stat/regression/GLSMultipleLinearRegression.html#newSampleData-double:A-double:A:A-double:A:A-)
 for details.
 
-`MillerUpdatingRegression` models implement the `UpdatingMultipleLinearRegression` interface, which includes methods similar to those provided by `OLSMultipleLinearRegression` for adding data. Simlarly to `StorelessUnivariateStatistics`, the contract for `UpdatingMultipleLinearRegression` is that implementations use bounded storage, so there is no limit to the number of observations streamed to them via the `addObservation` methods.
+`MillerUpdatingRegression` models implement the `UpdatingMultipleLinearRegression` interface, which includes methods
+similar to those provided by `OLSMultipleLinearRegression` for adding data. Simlarly to `StorelessUnivariateStatistics`,
+the contract for `UpdatingMultipleLinearRegression` is that implementations use bounded storage, so there is no limit to
+the number of observations streamed to them via the `addObservation` methods.
 
- __Usage Notes:__
+__Usage Notes:__
 
-* Data are validated when invoking any of the newSample, newX, newY or newCovariance methods and `IllegalArgumentException` is thrown when input data arrays do not have matching dimensions or do not contain sufficient data to estimate the model.
-* By default, regression models are estimated with intercept terms. In the notation above, this implies that the X matrix contains an initial row identically equal to 1. X data supplied to the newX or newSample methods should not include this column - the data loading methods will create it automatically. To estimate a model without an intercept term, set the `noIntercept` property to true.
-* None of the multiple regression classes are thread-safe.  If multiple threads concurrently access a single instance of one of these classes, their access to methods that add data or compute statistics must be externally synchronized.
-
+* Data are validated when invoking any of the newSample, newX, newY or newCovariance methods and
+  `IllegalArgumentException` is thrown when input data arrays do not have matching dimensions or do not contain
+  sufficient data to estimate the model.
+* By default, regression models are estimated with intercept terms. In the notation above, this implies that the X
+  matrix contains an initial row identically equal to 1. X data supplied to the newX or newSample methods should not
+  include this column - the data loading methods will create it automatically. To estimate a model without an intercept
+  term, set the `noIntercept` property to true.
+* None of the multiple regression classes are thread-safe. If multiple threads concurrently access a single instance of
+  one of these classes, their access to methods that add data or compute statistics must be externally synchronized.
 
 Here are some examples.
 
@@ -474,18 +505,19 @@ Instantiate a streaming OLS regression object and load a dataset:
     instance.addObservations(xMult, yMult);
     
     // Add more observations - not stored in memory...
-    
+
 Get regression parameters:
 
     RegressionResults result = regression.regress();
     double[] parameters =  result.getParameterEstimates();
-    
-Since this model has an intercept, `parameters[0]` is the intercept estimate. `parameters[1]`, `[2]` and `[3]` are estimates of regression coefficients for the three independent variables.
+
+Since this model has an intercept, `parameters[0]` is the intercept estimate. `parameters[1]`, `[2]` and `[3]` are
+estimates of regression coefficients for the three independent variables.
 
 Standard errors for parameter estimates (in the same order):
 
     double[] stdErrs = result.getStdErrorOfEstimates();
-    
+
 R-square, SSE, MSE:
 
     double Rsquare = result.getRSquared();
@@ -495,7 +527,6 @@ R-square, SSE, MSE:
 Covariance of parameters 1 and 2:
 
     double cov = result.getCovarianceOfParameters(1, 2) 
-    
 
 ## Rank transformations
 
@@ -507,9 +538,10 @@ defines the interface for ranking.
 [NaturalRanking](../apidocs/org/hipparchus/stat/ranking/NaturalRanking.html)
 provides an implementation that has two configuration options.
 
-* [Ties strategy](../apidocs/org/hipparchus/stat/ranking/TiesStrategy.html) determines how ties in the source data are handled by the ranking
-* [NaN strategy](../apidocs/org/hipparchus/stat/ranking/NaNStrategy.html) determines how NaN values in the source data are handled.
-
+* [Ties strategy](../apidocs/org/hipparchus/stat/ranking/TiesStrategy.html) determines how ties in the source data are
+  handled by the ranking
+* [NaN strategy](../apidocs/org/hipparchus/stat/ranking/NaNStrategy.html) determines how NaN values in the source data
+  are handled.
 
 Examples:
 
@@ -526,14 +558,14 @@ returns `{5, 2, 6, 7, 3, 8, 1, 4}.`
 The default `NaNStrategy` is NaNStrategy.MAXIMAL. This makes `NaN`
 values larger than any other value (including `Double.POSITIVE_INFINITY`). The
 default `TiesStrategy` is `TiesStrategy.AVERAGE,` which assigns tied
-values the average of the ranks applicable to the sequence of ties.  See the
+values the average of the ranks applicable to the sequence of ties. See the
 [NaturalRanking](../apidocs/org/hipparchus/stat/ranking/NaturalRanking.html)
 for more examples and [TiesStrategy](../apidocs/org/hipparchus/stat/ranking/TiesStrategy.html)
 and [NaNStrategy](../apidocs/org/hipparchus/stat/ranking/NaNStrategy.html)
 for details on these configuration options.
 
-
 ## Covariance and correlation
+
 The [org.hipparchus.stat.correlation](../apidocs/org/hipparchus/stat/correlation/package-summary.html)
 package computes covariances and correlations for pairs of arrays or columns of a matrix.
 [Covariance](../apidocs/org/hipparchus/stat/correlation/Covariance.html)
@@ -551,7 +583,8 @@ __Implementation Notes__
   where \\(E(X)\\) is the mean of X and \\(E(Y)\\) is the mean of the Y values. Non-bias-corrected estimates
   use n in place of \\(n - 1\\). Whether or not covariances are bias-corrected is determined by the optional
   parameter, `biasCorrected`, which defaults to true.
-* `PearsonsCorrelation` computes correlations defined by the formula \\(cor(X, Y) = \\sum{(x_i - E(X))(y_i - E(Y))} / (n - 1)s(X)s(Y)\\)
+* `PearsonsCorrelation` computes correlations defined by the formula \\(cor(X, Y) = \\sum{(x_i - E(X))(y_i - E(Y))} / (
+  n - 1)s(X)s(Y)\\)
   where \\(E(X)\\) and \\(E(Y)\\) are means of X and Y and \\(s(X)\\), \\(s(Y)\\) are standard deviations.
 * `SpearmansCorrelation` applies a rank transformation to the input data and computes Pearson's correlation
   on the ranked data. The ranking algorithm is configurable. By default, NaturalRanking with default
@@ -570,7 +603,7 @@ To compute the unbiased covariance between 2 double arrays, `x` and `y`, use:
 For non-bias-corrected covariances, use
 
     covariance(x, y, false)
-    
+
 __Covariance matrix__
 
 A covariance matrix over the columns of a source matrix `data` can be computed using
@@ -619,7 +652,7 @@ __p-values__ for the (2-sided) null hypotheses that elements of
 a correlation matrix are zero populate the RealMatrix returned by
 
     correlation.getCorrelationPValues()
-    
+
 `getCorrelationPValues().getEntry(i,j)` is the probability that a random variable
 distributed as \\(t_{n-2}\\) takes a value with absolute value greater than or equal to
 \\(|r_{ij}|\\sqrt{(n - 2) / (1 - r_{ij}^2)}\\), where \\(r_{ij}\\) is the estimated
@@ -631,7 +664,7 @@ For example, if `data` is a RealMatrix with 2 columns and 10 rows, then
     new PearsonsCorrelation(data).getCorrelationPValues().getEntry(0,1)
 
 is the significance of the Pearson's correlation coefficient between the two columns
-of `data`.  If this value is less than .01, we can say that the correlation
+of `data`. If this value is less than .01, we can say that the correlation
 between the two columns of data is significant at the 99% level.
 
 __Spearman's rank correlation coefficient__
@@ -651,8 +684,8 @@ To compute the Kendall's tau rank correlation between two double arrays `x` and 
 
     new KendallsCorrelation().correlation(x, y)
 
-
 ## Statistical tests
+
 The [org.hipparchus.stat.inference](../apidocs/org/hipparchus/stat/inference/)
 package provides implementations for
 [Student's t](http://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm),
@@ -678,20 +711,45 @@ The respective test classes are
 [KolmogorovSmirnovTest](../apidocs/org/hipparchus/stat/inference/KolmogorovSmirnovTest.html).
 The [InferenceTestUtils](../apidocs/org/hipparchus/stat/inference/InferenceTestUtils.html)
 class provides static methods to get test instances or
-to compute test statistics directly.  The examples below all use the
-static methods in `TestUtils` to execute tests.  To get
+to compute test statistics directly. The examples below all use the
+static methods in `TestUtils` to execute tests. To get
 test object instances, either use e.g., `InferenceTestUtils.getTTest()`
 or use the implementation constructors directly, e.g. `new TTest()`.
 
- __Implementation Notes__
+__Implementation Notes__
 
-* Both one- and two-sample t-tests are supported. Two sample tests can be either paired or unpaired and the unpaired two-sample tests can be conducted under the assumption of equal subpopulation variances or without this assumption. When equal variances is assumed, a pooled variance estimate is used to compute the t-statistic and the degrees of freedom used in the t-test equals the sum of the sample sizes minus 2. When equal variances is not assumed, the t-statistic uses both sample variances and the Welch-Satterwaite approximation is used to compute the degrees of freedom. Methods to return t-statistics and p-values are provided in each case, as well as boolean-valued methods to perform fixed significance level tests. The names of methods or methods that assume equal subpopulation variances always start with "homoscedastic." Test or test-statistic methods that just start with "t" do not assume equal variances. See the examples below and the API documentation for more details.
-* The validity of the p-values returned by the t-test depends on the assumptions of the parametric t-test procedure, as discussed here
-* p-values returned by t-, chi-square and ANOVA tests are exact, based on numerical approximations to the t-, chi-square and F distributions in the distributions package.
-* The G test implementation provides two p-values: gTest(expected, observed), which is the tail probability beyond g(expected, observed) in the ChiSquare distribution with degrees of freedom one less than the common length of input arrays and gTestIntrinsic(expected, observed) which is the same tail probability computed using a ChiSquare distribution with one less degeree of freedom.
-* p-values returned by t-tests are for two-sided tests and the boolean-valued methods supporting fixed significance level tests assume that the hypotheses are two-sided. One sided tests can be performed by dividing returned p-values (resp. critical values) by 2.
-* Degrees of freedom for G- and chi-square tests are integral values, based on the number of observed or expected counts (number of observed counts - 1).
-* The KolmogorovSmirnov test uses a statistic based on the maximum deviation of the empirical distribution of sample data points from the distribution expected under the null hypothesis. Specifically, what is computed is Dn=supx|Fn(x)−F(x)|, where F is the expected distribution and Fn is the empirical distribution of the n sample data points. Both one-sample tests against a RealDistribution and two-sample tests (comparing two empirical distributions) are supported. For one-sample tests, the distribution of Dn is estimated using the method in Evaluating Kolmogorov's Distribution by George Marsaglia, Wai Wan Tsang, and Jingbo Wang, with quick decisions in some cases for extreme values using the method described in Computing the Two-Sided Kolmogorov-Smirnov Distribution by Richard Simard and Pierre L'Ecuyer. In the 2-sample case, estimation by default depends on the number of data points. For small samples, the distribution is computed exactly and for large samples a numerical approximation of the Kolmogorov distribution is used. Methods to perform each type of p-value estimation are also exposed directly. See the class javadoc for details.
+* Both one- and two-sample t-tests are supported. Two sample tests can be either paired or unpaired and the unpaired
+  two-sample tests can be conducted under the assumption of equal subpopulation variances or without this assumption.
+  When equal variances is assumed, a pooled variance estimate is used to compute the t-statistic and the degrees of
+  freedom used in the t-test equals the sum of the sample sizes minus 2. When equal variances is not assumed, the
+  t-statistic uses both sample variances and the Welch-Satterwaite approximation is used to compute the degrees of
+  freedom. Methods to return t-statistics and p-values are provided in each case, as well as boolean-valued methods to
+  perform fixed significance level tests. The names of methods or methods that assume equal subpopulation variances
+  always start with "homoscedastic." Test or test-statistic methods that just start with "t" do not assume equal
+  variances. See the examples below and the API documentation for more details.
+* The validity of the p-values returned by the t-test depends on the assumptions of the parametric t-test procedure, as
+  discussed here
+* p-values returned by t-, chi-square and ANOVA tests are exact, based on numerical approximations to the t-, chi-square
+  and F distributions in the distributions package.
+* The G test implementation provides two p-values: gTest(expected, observed), which is the tail probability beyond g(
+  expected, observed) in the ChiSquare distribution with degrees of freedom one less than the common length of input
+  arrays and gTestIntrinsic(expected, observed) which is the same tail probability computed using a ChiSquare
+  distribution with one less degeree of freedom.
+* p-values returned by t-tests are for two-sided tests and the boolean-valued methods supporting fixed significance
+  level tests assume that the hypotheses are two-sided. One sided tests can be performed by dividing returned p-values (
+  resp. critical values) by 2.
+* Degrees of freedom for G- and chi-square tests are integral values, based on the number of observed or expected
+  counts (number of observed counts - 1).
+* The KolmogorovSmirnov test uses a statistic based on the maximum deviation of the empirical distribution of sample
+  data points from the distribution expected under the null hypothesis. Specifically, what is computed is Dn=supx|Fn(x)
+  −F(x)|, where F is the expected distribution and Fn is the empirical distribution of the n sample data points. Both
+  one-sample tests against a RealDistribution and two-sample tests (comparing two empirical distributions) are
+  supported. For one-sample tests, the distribution of Dn is estimated using the method in Evaluating Kolmogorov's
+  Distribution by George Marsaglia, Wai Wan Tsang, and Jingbo Wang, with quick decisions in some cases for extreme
+  values using the method described in Computing the Two-Sided Kolmogorov-Smirnov Distribution by Richard Simard and
+  Pierre L'Ecuyer. In the 2-sample case, estimation by default depends on the number of data points. For small samples,
+  the distribution is computed exactly and for large samples a numerical approximation of the Kolmogorov distribution is
+  used. Methods to perform each type of p-value estimation are also exposed directly. See the class javadoc for details.
 
 Examples:
 
@@ -735,7 +793,7 @@ To perform the test using a fixed significance level, use:
     TestUtils.tTest(mu, observed, alpha);
 
 where `0 < alpha < 0.5` is the significance level of
-the test.  The boolean value returned will be `true` iff the
+the test. The boolean value returned will be `true` iff the
 null hypothesis can be rejected with confidence `1 - alpha`.
 To test, for example at the 95% level of confidence, use `alpha = 0.05`
 
@@ -761,18 +819,18 @@ The last example will return `true` iff the p-value returned by
 *Example 2:* unpaired, two-sided, two-sample t-test using
 `StatisticalSummary` instances, without assuming that
 subpopulation variances are equal.
-First create the `StatisticalSummary` instances.  Both
+First create the `StatisticalSummary` instances. Both
 `DescriptiveStatistics` and `StreamingStatistics`
-implement this interface.  Assume that `summary1` and
+implement this interface. Assume that `summary1` and
 `summary2` are `StreamingStatistics` instances,
 each of which has had at least 2 values added to the (virtual) dataset that
-it describes.  The sample sizes do not have to be the same -- all that is required
+it describes. The sample sizes do not have to be the same -- all that is required
 is that both samples have at least 2 elements.
 
 __Note:__ The `StreamingStatistics` class does
 not store the dataset that it describes in memory, but it does compute all
 statistics necessary to perform t-tests, so this method can be used to
-conduct t-tests with very large samples.  One-sample tests can also be
+conduct t-tests with very large samples. One-sample tests can also be
 performed this way.
 (See [Descriptive statistics](#Descriptive_statistics) for details
 on the `StreamingStatistics` class.)
@@ -790,7 +848,7 @@ To perform a fixed significance level test with alpha = .05:
     InferenceTestUtils.tTest(sample1, sample2, .05);
 
 In each case above, the test does not assume that the subpopulation
-variances are equal.  To perform the tests under this assumption,
+variances are equal. To perform the tests under this assumption,
 replace "t" at the beginning of the method name with "homoscedasticT"
 
 __Chi-square tests__
@@ -849,7 +907,8 @@ __G tests__
 G tests are an alternative to chi-square tests that are recommended
 when observed counts are small and / or incidence probabilities for
 some cells are small. See Ted Dunning's paper,
-[Accurate Methods for the Statistics of Surprise and Coincidence](http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.14.5962) for background and an empirical analysis showing now chi-square
+[Accurate Methods for the Statistics of Surprise and Coincidence](http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.14.5962)
+for background and an empirical analysis showing now chi-square
 statistics can be misleading in the presence of low incidence probabilities.
 This paper also derives the formulas used in computing G statistics and the
 root log likelihood ratio provided by the `GTest` class.
@@ -888,7 +947,7 @@ For 2 x 2 designs, the `rootLogLikelihoodRatio` method computes the
 [signed root log likelihood ratio.](http://tdunning.blogspot.com/2008/03/surprise-and-coincidence.html)
 For example, suppose that for two events
 A and B, the observed count of AB (both occurring) is 5, not A and B (B without A)
-is 1995, A not B is 0; and neither A nor B is 10000.  Then
+is 1995, A not B is 0; and neither A nor B is 10000. Then
 
     new GTest().rootLogLikelihoodRatio(5, 1995, 0, 100000);
 
@@ -951,7 +1010,9 @@ for the p-value associated with the null hypothesis that `x` and
 `y` come from the same distribution. By default, here and above strict
 inequality is used in the null hypothesis - i.e., we evaluate \\(H_0 : D_{n,m} > d\\).
 To make the inequality above non-strict, add `false` as an actual parameter
-above. For large samples, this parameter makes no difference.  When the product of the sample sizes is less than 10,000, `KolmogorovSmirnnov` computes p-values exactly; otherwise the Kolmogorov approximation to the distribution of the D statistic is used. To force exact computation of the p-value (overriding the selection of estimation
+above. For large samples, this parameter makes no difference. When the product of the sample sizes is less than 10,000,
+`KolmogorovSmirnnov` computes p-values exactly; otherwise the Kolmogorov approximation to the distribution of the D
+statistic is used. To force exact computation of the p-value (overriding the selection of estimation
 method), first compute the d-statistic and then use the `exactP` method
 
     final double d = TestUtils.kolmogorovSmirnovStatistic(x, y);
@@ -960,9 +1021,13 @@ method), first compute the d-statistic and then use the `exactP` method
 assuming that the non-strict form of the null hypothesis is desired. Note, however,
 that exact computation for large samples takes a long time.
 
-When there are ties in the data in a 2-sample Kolmogorov-Smirnov test, the p-value is strictly speaking undefined. If the combined sample size is less than 10,000 and there are ties in the data, random jitter is by default added to break the ties.  If ties are known to be present in the data, the `bootstrap` method may be used as an alternative for estimating the p-value. See the javadoc for details on the p-value estimation algorithms used and how they are selected.
+When there are ties in the data in a 2-sample Kolmogorov-Smirnov test, the p-value is strictly speaking undefined. If
+the combined sample size is less than 10,000 and there are ties in the data, random jitter is by default added to break
+the ties. If ties are known to be present in the data, the `bootstrap` method may be used as an alternative for
+estimating the p-value. See the javadoc for details on the p-value estimation algorithms used and how they are selected.
 
 ## Projections
+
 [Principal component analysis](../apidocs/org/hipparchus/stat/projection/PCA.html)
 is a statistical technique for reducing the dimensionality of a dataset.
 Typically, the input data is transformed into a new reduced dimension

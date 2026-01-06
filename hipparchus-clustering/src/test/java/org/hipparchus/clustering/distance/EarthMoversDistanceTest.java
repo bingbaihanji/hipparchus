@@ -31,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class EarthMoversDistanceTest {
 
     final DistanceMeasure distance = new EarthMoversDistance();
-    final double[] a = { 0.1, 0.3, 0.2, 0.0, 0.25, 0.15 };
-    final double[] b = { 0.3, 0.0, 0.4, 0.1, 0.0, 0.2 };
+    final double[] a = {0.1, 0.3, 0.2, 0.0, 0.25, 0.15};
+    final double[] b = {0.3, 0.0, 0.4, 0.1, 0.0, 0.2};
 
     @Test
     void testZero() {
@@ -41,7 +41,7 @@ class EarthMoversDistanceTest {
 
     @Test
     void testZero2() {
-        final double[] zero = new double[] { 0, 0 };
+        final double[] zero = new double[]{0, 0};
         assertEquals(0, distance.compute(zero, zero), 0d);
     }
 

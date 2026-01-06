@@ -22,52 +22,72 @@ import org.hipparchus.analysis.solvers.BracketedRealFieldUnivariateSolver;
 import org.hipparchus.analysis.solvers.FieldBracketingNthOrderBrentSolver;
 import org.hipparchus.ode.FieldODEStateAndDerivative;
 
-/** Base class for #@link {@link FieldODEEventDetector}.
+/**
+ * Base class for #@link {@link FieldODEEventDetector}.
+ *
  * @param <T> type of the detector
  * @param <E> type of the field elements
  * @since 3.0
  */
 public abstract class AbstractFieldODEDetector<T extends AbstractFieldODEDetector<T, E>, E extends CalculusFieldElement<E>>
-    implements FieldODEEventDetector<E> {
+        implements FieldODEEventDetector<E> {
 
-    /** Default maximum checking interval (s). */
+    /**
+     * Default maximum checking interval (s).
+     */
     public static final double DEFAULT_MAX_CHECK = AbstractODEDetector.DEFAULT_MAX_CHECK;
 
-    /** Default convergence threshold (s). */
+    /**
+     * Default convergence threshold (s).
+     */
     public static final double DEFAULT_THRESHOLD = AbstractODEDetector.DEFAULT_THRESHOLD;
 
-    /** Default maximum number of iterations in the event time search. */
+    /**
+     * Default maximum number of iterations in the event time search.
+     */
     public static final int DEFAULT_MAX_ITER = AbstractODEDetector.DEFAULT_MAX_ITER;
 
-    /** Max check interval. */
+    /**
+     * Max check interval.
+     */
     private final FieldAdaptableInterval<E> maxCheck;
 
-    /** Maximum number of iterations in the event time search. */
+    /**
+     * Maximum number of iterations in the event time search.
+     */
     private final int maxIter;
 
-    /** Root-finding algorithm to use to detect state events. */
+    /**
+     * Root-finding algorithm to use to detect state events.
+     */
     private final BracketedRealFieldUnivariateSolver<E> solver;
 
-    /** Default handler for event overrides. */
+    /**
+     * Default handler for event overrides.
+     */
     private final FieldODEEventHandler<E> handler;
 
-    /** Propagation direction. */
+    /**
+     * Propagation direction.
+     */
     private boolean forward;
 
-    /** Build a new instance.
+    /**
+     * Build a new instance.
+     *
      * @param maxCheck maximum checking interval, must be strictly positive (s)
-     * @param maxIter maximum number of iterations in the event time search
-     * @param solver root-finding algorithm to use to detect state events
-     * @param handler event handler to call at event occurrences
+     * @param maxIter  maximum number of iterations in the event time search
+     * @param solver   root-finding algorithm to use to detect state events
+     * @param handler  event handler to call at event occurrences
      */
     protected AbstractFieldODEDetector(final FieldAdaptableInterval<E> maxCheck, final int maxIter,
                                        final BracketedRealFieldUnivariateSolver<E> solver,
                                        final FieldODEEventHandler<E> handler) {
-        this.maxCheck  = maxCheck;
-        this.maxIter   = maxIter;
-        this.solver    = solver;
-        this.handler   = handler;
-        this.forward   = true;
+        this.maxCheck = maxCheck;
+        this.maxIter = maxIter;
+        this.solver = solver;
+        this.handler = handler;
+        this.forward = true;
     }
 
     /**
@@ -83,19 +103,25 @@ public abstract class AbstractFieldODEDetector<T extends AbstractFieldODEDetecto
         forward = t.subtract(s0.getTime()).getReal() >= 0;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldAdaptableInterval<E> getMaxCheckInterval() {
         return maxCheck;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getMaxIterationCount() {
         return maxIter;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public BracketedRealFieldUnivariateSolver<E> getSolver() {
         return solver;
@@ -106,6 +132,7 @@ public abstract class AbstractFieldODEDetector<T extends AbstractFieldODEDetecto
      * <p>
      * This will override a maximum checking interval if it has been configured previously.
      * </p>
+     *
      * @param newMaxCheck maximum checking interval (s)
      * @return a new detector with updated configuration (the instance is not changed)
      */
@@ -118,6 +145,7 @@ public abstract class AbstractFieldODEDetector<T extends AbstractFieldODEDetecto
      * <p>
      * This will override a maximum checking interval if it has been configured previously.
      * </p>
+     *
      * @param newMaxCheck maximum checking interval (s)
      * @return a new detector with updated configuration (the instance is not changed)
      * @since 3.0
@@ -131,6 +159,7 @@ public abstract class AbstractFieldODEDetector<T extends AbstractFieldODEDetecto
      * <p>
      * This will override a number of iterations if it has been configured previously.
      * </p>
+     *
      * @param newMaxIter maximum number of iterations in the event time search
      * @return a new detector with updated configuration (the instance is not changed)
      */
@@ -144,6 +173,7 @@ public abstract class AbstractFieldODEDetector<T extends AbstractFieldODEDetecto
      * This is equivalent to call {@code withSolver(new FieldBracketingNthOrderBrentSolver<>(zero,
      * newThreshold, zero, 5)}, so it will override a solver if one has been configured previously.
      * </p>
+     *
      * @param newThreshold convergence threshold
      * @return a new detector with updated configuration (the instance is not changed)
      * @see #withSolver(BracketedRealFieldUnivariateSolver)
@@ -158,6 +188,7 @@ public abstract class AbstractFieldODEDetector<T extends AbstractFieldODEDetecto
      * <p>
      * This will override a solver if it has been configured previously.
      * </p>
+     *
      * @param newSolver root-finding algorithm to use to detect state events
      * @return a new detector with updated configuration (the instance is not changed)
      * @see #withThreshold(CalculusFieldElement)
@@ -171,6 +202,7 @@ public abstract class AbstractFieldODEDetector<T extends AbstractFieldODEDetecto
      * <p>
      * This will override a handler if it has been configured previously.
      * </p>
+     *
      * @param newHandler event handler to call at event occurrences
      * @return a new detector with updated configuration (the instance is not changed)
      */
@@ -178,24 +210,30 @@ public abstract class AbstractFieldODEDetector<T extends AbstractFieldODEDetecto
         return create(getMaxCheckInterval(), getMaxIterationCount(), getSolver(), newHandler);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldODEEventHandler<E> getHandler() {
         return handler;
     }
 
-    /** Build a new instance.
+    /**
+     * Build a new instance.
+     *
      * @param newMaxCheck maximum checking interval
-     * @param newMaxIter maximum number of iterations in the event time search
-     * @param newSolver root-finding algorithm to use to detect state events
-     * @param newHandler event handler to call at event occurrences
+     * @param newMaxIter  maximum number of iterations in the event time search
+     * @param newSolver   root-finding algorithm to use to detect state events
+     * @param newHandler  event handler to call at event occurrences
      * @return a new instance of the appropriate sub-type
      */
     protected abstract T create(FieldAdaptableInterval<E> newMaxCheck, int newMaxIter,
                                 BracketedRealFieldUnivariateSolver<E> newSolver,
                                 FieldODEEventHandler<E> newHandler);
 
-    /** Check if the current propagation is forward or backward.
+    /**
+     * Check if the current propagation is forward or backward.
+     *
      * @return true if the current propagation is forward
      */
     public boolean isForward() {

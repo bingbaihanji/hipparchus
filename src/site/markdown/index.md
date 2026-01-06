@@ -14,11 +14,12 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 ## Hipparchus: a mathematics Library
 
 Hipparchus is a library of lightweight, self-contained
- mathematics and statistics components addressing the most common
- problems not available in the Java programming language.
+mathematics and statistics components addressing the most common
+problems not available in the Java programming language.
 
 ## Modularized
 
@@ -31,17 +32,17 @@ often than would be possible in a large monolithic library.
 
 ## Guiding principles
 
-  * Real-world application use cases determine development priority.
-  * This package emphasizes small, easily integrated components
-     rather than large libraries with complex dependencies and
-     configurations.
-  * All algorithms are fully documented and follow generally
-     accepted best practices.
-  * In situations where multiple standard algorithms exist, a
-     Strategy pattern is used to support multiple implementations.
-  * Limited dependencies. No external dependencies beyond the
-     core Java platform (at least Java 1.8 starting with version
-     1.0 of the library).
+* Real-world application use cases determine development priority.
+* This package emphasizes small, easily integrated components
+  rather than large libraries with complex dependencies and
+  configurations.
+* All algorithms are fully documented and follow generally
+  accepted best practices.
+* In situations where multiple standard algorithms exist, a
+  Strategy pattern is used to support multiple implementations.
+* Limited dependencies. No external dependencies beyond the
+  core Java platform (at least Java 1.8 starting with version
+  1.0 of the library).
 
 ## Community
 
@@ -59,7 +60,7 @@ page. Users are free to select the channel they are more comfortable
 with.
 
 ## Fork
- 
+
 Hipparchus started as a fork of [Apache Commons Math](https://commons.apache.org/math/).
 The fork was initiated by most of the main developers and a few contributors of
 Apache Commons Math.
@@ -76,5 +77,6 @@ at fork time.
 Hipparchus 4.0.2 is now available for download from the [Hipparchus download page](downloads.html) or on
 Maven central and its mirrors under the groupId **org.hipparchus**. Highlights in the 4.0.2 release are:
 
-   * Fixed inconsistency between Abstract{Field}ODEStateInterpolator and {Field}DetectorBasedEventState for event time handling. 
-   * Fixes NaN appearing in second derivative for atan2 with (Field)UnivariateDerivative2 when argument has zero value.
+* Fixed inconsistency between Abstract{Field}ODEStateInterpolator and {Field}DetectorBasedEventState for event time
+  handling.
+* Fixes NaN appearing in second derivative for atan2 with (Field)UnivariateDerivative2 when argument has zero value.

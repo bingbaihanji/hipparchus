@@ -26,11 +26,7 @@ import org.hipparchus.geometry.euclidean.threed.Rotation;
 import org.hipparchus.geometry.euclidean.threed.RotationConvention;
 import org.hipparchus.geometry.euclidean.threed.Vector3D;
 import org.hipparchus.geometry.partitioning.Transform;
-import org.hipparchus.geometry.spherical.oned.Arc;
-import org.hipparchus.geometry.spherical.oned.LimitAngle;
-import org.hipparchus.geometry.spherical.oned.S1Point;
-import org.hipparchus.geometry.spherical.oned.Sphere1D;
-import org.hipparchus.geometry.spherical.oned.SubLimitAngle;
+import org.hipparchus.geometry.spherical.oned.*;
 import org.hipparchus.random.RandomGenerator;
 import org.hipparchus.random.UnitSphereRandomVectorGenerator;
 import org.hipparchus.random.Well1024a;
@@ -38,10 +34,7 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathUtils;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class CircleTest {
 
@@ -65,8 +58,8 @@ class CircleTest {
         assertEquals(MathUtils.SEMI_PI, Vector3D.angle(circle.getXAxis(), circle.getPole()), 1.0e-10);
         assertEquals(MathUtils.SEMI_PI, Vector3D.angle(circle.getPole(), circle.getYAxis()), 1.0e-10);
         assertEquals(0.0,
-                            circle.getPole().distance(Vector3D.crossProduct(circle.getXAxis(), circle.getYAxis())),
-                            1.0e-10);
+                circle.getPole().distance(Vector3D.crossProduct(circle.getXAxis(), circle.getYAxis())),
+                1.0e-10);
     }
 
     @Test
@@ -79,8 +72,8 @@ class CircleTest {
         assertEquals(MathUtils.SEMI_PI, Vector3D.angle(reversed.getXAxis(), reversed.getPole()), 1.0e-10);
         assertEquals(MathUtils.SEMI_PI, Vector3D.angle(reversed.getPole(), reversed.getYAxis()), 1.0e-10);
         assertEquals(0.0,
-                            reversed.getPole().distance(Vector3D.crossProduct(reversed.getXAxis(), reversed.getYAxis())),
-                            1.0e-10);
+                reversed.getPole().distance(Vector3D.crossProduct(reversed.getXAxis(), reversed.getYAxis())),
+                1.0e-10);
 
         assertEquals(0, Vector3D.angle(circle.getXAxis(), reversed.getXAxis()), 1.0e-10);
         assertEquals(FastMath.PI, Vector3D.angle(circle.getYAxis(), reversed.getYAxis()), 1.0e-10);
@@ -97,9 +90,9 @@ class CircleTest {
         Vector3D p = new Vector3D(1, 2, -4);
         Vector3D samePhase = circle.getPointAt(circle.getPhase(p));
         assertEquals(0.0,
-                            Vector3D.angle(Vector3D.crossProduct(circle.getPole(), p),
-                                           Vector3D.crossProduct(circle.getPole(), samePhase)),
-                            1.0e-10);
+                Vector3D.angle(Vector3D.crossProduct(circle.getPole(), p),
+                        Vector3D.crossProduct(circle.getPole(), samePhase)),
+                1.0e-10);
         assertEquals(MathUtils.SEMI_PI, Vector3D.angle(circle.getPole(), samePhase), 1.0e-10);
         assertEquals(circle.getPhase(p), circle.getPhase(samePhase), 1.0e-10);
         assertEquals(0.0, circle.getPhase(circle.getXAxis()), 1.0e-10);
@@ -121,7 +114,7 @@ class CircleTest {
         Circle circle = new Circle(new S2Point(1.2, 2.5), new S2Point(-4.3, 0), 1.0e-10);
         for (double alpha = 0; alpha < MathUtils.TWO_PI; alpha += 0.1) {
             Vector3D p = new Vector3D(FastMath.cos(alpha), circle.getXAxis(),
-                                      FastMath.sin(alpha), circle.getYAxis());
+                    FastMath.sin(alpha), circle.getYAxis());
             Vector3D q = circle.toSpace(new S1Point(alpha)).getVector();
             assertEquals(0.0, p.distance(q), 1.0e-10);
             assertEquals(MathUtils.SEMI_PI, Vector3D.angle(circle.getPole(), q), 1.0e-10);
@@ -131,12 +124,12 @@ class CircleTest {
     @Test
     void testOffset() {
         Circle circle = new Circle(Vector3D.PLUS_K, 1.0e-10);
-        assertEquals(0.0,                circle.getOffset(new S2Point(Vector3D.PLUS_I)),  1.0e-10);
-        assertEquals(0.0,                circle.getOffset(new S2Point(Vector3D.MINUS_I)), 1.0e-10);
-        assertEquals(0.0,                circle.getOffset(new S2Point(Vector3D.PLUS_J)),  1.0e-10);
-        assertEquals(0.0,                circle.getOffset(new S2Point(Vector3D.MINUS_J)), 1.0e-10);
-        assertEquals(-MathUtils.SEMI_PI, circle.getOffset(new S2Point(Vector3D.PLUS_K)),  1.0e-10);
-        assertEquals( MathUtils.SEMI_PI, circle.getOffset(new S2Point(Vector3D.MINUS_K)), 1.0e-10);
+        assertEquals(0.0, circle.getOffset(new S2Point(Vector3D.PLUS_I)), 1.0e-10);
+        assertEquals(0.0, circle.getOffset(new S2Point(Vector3D.MINUS_I)), 1.0e-10);
+        assertEquals(0.0, circle.getOffset(new S2Point(Vector3D.PLUS_J)), 1.0e-10);
+        assertEquals(0.0, circle.getOffset(new S2Point(Vector3D.MINUS_J)), 1.0e-10);
+        assertEquals(-MathUtils.SEMI_PI, circle.getOffset(new S2Point(Vector3D.PLUS_K)), 1.0e-10);
+        assertEquals(MathUtils.SEMI_PI, circle.getOffset(new S2Point(Vector3D.MINUS_K)), 1.0e-10);
 
     }
 
@@ -170,23 +163,23 @@ class CircleTest {
         for (int i = 0; i < 100; ++i) {
 
             Rotation r = new Rotation(new Vector3D(sphRandom.nextVector()),
-                                      FastMath.PI * random.nextDouble(),
-                                      RotationConvention.VECTOR_OPERATOR);
+                    FastMath.PI * random.nextDouble(),
+                    RotationConvention.VECTOR_OPERATOR);
             Transform<Sphere2D, S2Point, Circle, SubCircle, Sphere1D, S1Point, LimitAngle, SubLimitAngle> t = Circle.getTransform(r);
 
-            S2Point  p = new S2Point(new Vector3D(sphRandom.nextVector()));
+            S2Point p = new S2Point(new Vector3D(sphRandom.nextVector()));
             S2Point tp = t.apply(p);
             assertEquals(0.0, r.applyTo(p.getVector()).distance(tp.getVector()), 1.0e-10);
 
-            Circle  c = new Circle(new Vector3D(sphRandom.nextVector()), 1.0e-10);
+            Circle c = new Circle(new Vector3D(sphRandom.nextVector()), 1.0e-10);
             Circle tc = t.apply(c);
-            assertEquals(0.0, r.applyTo(c.getPole()).distance(tc.getPole()),   1.0e-10);
+            assertEquals(0.0, r.applyTo(c.getPole()).distance(tc.getPole()), 1.0e-10);
             assertEquals(0.0, r.applyTo(c.getXAxis()).distance(tc.getXAxis()), 1.0e-10);
             assertEquals(0.0, r.applyTo(c.getYAxis()).distance(tc.getYAxis()), 1.0e-10);
             assertEquals(c.getTolerance(), t.apply(c).getTolerance(), 1.0e-10);
 
-            SubLimitAngle  sub = new LimitAngle(new S1Point(MathUtils.TWO_PI * random.nextDouble()),
-                                                random.nextBoolean(), 1.0e-10).wholeHyperplane();
+            SubLimitAngle sub = new LimitAngle(new S1Point(MathUtils.TWO_PI * random.nextDouble()),
+                    random.nextBoolean(), 1.0e-10).wholeHyperplane();
             Vector3D psub = c.getPointAt(sub.getHyperplane().getLocation().getAlpha());
             SubLimitAngle tsub = t.apply(sub, c, tc);
             Vector3D ptsub = tc.getPointAt(tsub.getHyperplane().getLocation().getAlpha());
@@ -200,7 +193,9 @@ class CircleTest {
         assertThrows(MathIllegalArgumentException.class, () -> new Circle(Vector3D.PLUS_K, 0.9 * Sphere2D.SMALLEST_TOLERANCE));
     }
 
-    /** Check {@link Circle#getArc(S2Point, S2Point)}. */
+    /**
+     * Check {@link Circle#getArc(S2Point, S2Point)}.
+     */
     @Test
     void testGetArc() {
         // setup
@@ -228,8 +223,8 @@ class CircleTest {
     public void testMove() {
         double tol = 1e-6;
         Circle circle = new Circle(Vector3D.PLUS_K, tol);
-        assertEquals( 0.0, circle.getOffset(S2Point.PLUS_I), 1.0e-10);
-        assertEquals( 0.1, circle.getOffset(circle.moveToOffset(S2Point.PLUS_I,  0.1)), 1.0e-10);
+        assertEquals(0.0, circle.getOffset(S2Point.PLUS_I), 1.0e-10);
+        assertEquals(0.1, circle.getOffset(circle.moveToOffset(S2Point.PLUS_I, 0.1)), 1.0e-10);
         assertEquals(-1.2, circle.getOffset(circle.moveToOffset(S2Point.PLUS_I, -1.2)), 1.0e-10);
     }
 

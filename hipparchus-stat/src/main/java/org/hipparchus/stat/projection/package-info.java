@@ -17,9 +17,9 @@
 
 /**
  *
- *    <p>
- *      Parent package for projections like decomposition (principal component analysis).
- *    </p>
+ * <p>
+ * Parent package for projections like decomposition (principal component analysis).
+ * </p>
  *
  */
 package org.hipparchus.stat.projection;

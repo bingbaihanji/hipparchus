@@ -39,13 +39,7 @@ import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FieldVector3DTest {
 
@@ -59,88 +53,88 @@ class FieldVector3DTest {
         DSFactory factory31 = new DSFactory(3, 1);
         DSFactory factory41 = new DSFactory(4, 1);
         FieldVector3D<DerivativeStructure> u = new FieldVector3D<>(2,
-                                                                   new FieldVector3D<>(factory21.variable(0,  FastMath.PI / 3),
-                                                                                       factory21.variable(1, -FastMath.PI / 4)));
+                new FieldVector3D<>(factory21.variable(0, FastMath.PI / 3),
+                        factory21.variable(1, -FastMath.PI / 4)));
         checkVector(u, 2 * cosAlpha * cosDelta, 2 * sinAlpha * cosDelta, 2 * sinDelta);
         assertEquals(-2 * sinAlpha * cosDelta, u.getX().getPartialDerivative(1, 0), 1.0e-12);
         assertEquals(+2 * cosAlpha * cosDelta, u.getY().getPartialDerivative(1, 0), 1.0e-12);
-        assertEquals(0,                        u.getZ().getPartialDerivative(1, 0), 1.0e-12);
+        assertEquals(0, u.getZ().getPartialDerivative(1, 0), 1.0e-12);
         assertEquals(-2 * cosAlpha * sinDelta, u.getX().getPartialDerivative(0, 1), 1.0e-12);
         assertEquals(-2 * sinAlpha * sinDelta, u.getY().getPartialDerivative(0, 1), 1.0e-12);
-        assertEquals(2 * cosDelta,             u.getZ().getPartialDerivative(0, 1), 1.0e-12);
+        assertEquals(2 * cosDelta, u.getZ().getPartialDerivative(0, 1), 1.0e-12);
 
-        checkVector(new FieldVector3D<>(2, createVector(1, 0,  0, 3)),
-                    2, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2);
-        checkVector(new FieldVector3D<>(factory41.variable(3,  2.0),
-                                        createVector(1, 0,  0, 4)),
-                    2, 0, 0, 2, 0, 0, 1, 0, 2, 0, 0, 0, 0, 2, 0);
-        checkVector(new FieldVector3D<>(factory41.variable(3,  2.0),
-                                        new Vector3D(1, 0,  0)),
-                    2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0);
-
-        checkVector(new FieldVector3D<>(2, createVector(1, 0,  0, 3),
-                                       -3, createVector(0, 0, -1, 3)),
-                    2, 0, 3, -1, 0, 0, 0, -1, 0, 0, 0, -1);
-        checkVector(new FieldVector3D<>(factory41.variable(3,  2.0),
-                                        createVector(1, 0,  0, 4),
-                                        factory41.variable(3, -3.0),
-                                        createVector(0, 0, -1, 4)),
-                    2, 0, 3, -1, 0, 0, 1, 0, -1, 0, 0, 0, 0, -1, -1);
-        checkVector(new FieldVector3D<>(factory41.variable(3,  2.0),
-                                        new Vector3D(1, 0,  0),
-                                        factory41.variable(3, -3.0),
-                                        new Vector3D(0, 0, -1)),
-                    2, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -1);
+        checkVector(new FieldVector3D<>(2, createVector(1, 0, 0, 3)),
+                2, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2);
+        checkVector(new FieldVector3D<>(factory41.variable(3, 2.0),
+                        createVector(1, 0, 0, 4)),
+                2, 0, 0, 2, 0, 0, 1, 0, 2, 0, 0, 0, 0, 2, 0);
+        checkVector(new FieldVector3D<>(factory41.variable(3, 2.0),
+                        new Vector3D(1, 0, 0)),
+                2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0);
 
         checkVector(new FieldVector3D<>(2, createVector(1, 0, 0, 3),
-                                        5, createVector(0, 1, 0, 3),
-                                       -3, createVector(0, 0, -1, 3)),
-                    2, 5, 3, 4, 0, 0, 0, 4, 0, 0, 0, 4);
-        checkVector(new FieldVector3D<>(factory41.variable(3,  2.0),
-                                        createVector(1, 0,  0, 4),
-                                        factory41.variable(3,  5.0),
-                                        createVector(0, 1,  0, 4),
-                                        factory41.variable(3, -3.0),
-                                        createVector(0, 0, -1, 4)),
-                    2, 5, 3, 4, 0, 0, 1, 0, 4, 0, 1, 0, 0, 4, -1);
-        checkVector(new FieldVector3D<>(factory41.variable(3,  2.0),
-                                        new Vector3D(1, 0,  0),
-                                        factory41.variable(3,  5.0),
-                                        new Vector3D(0, 1,  0),
-                                        factory41.variable(3, -3.0),
-                                        new Vector3D(0, 0, -1)),
-                    2, 5, 3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, -1);
+                        -3, createVector(0, 0, -1, 3)),
+                2, 0, 3, -1, 0, 0, 0, -1, 0, 0, 0, -1);
+        checkVector(new FieldVector3D<>(factory41.variable(3, 2.0),
+                        createVector(1, 0, 0, 4),
+                        factory41.variable(3, -3.0),
+                        createVector(0, 0, -1, 4)),
+                2, 0, 3, -1, 0, 0, 1, 0, -1, 0, 0, 0, 0, -1, -1);
+        checkVector(new FieldVector3D<>(factory41.variable(3, 2.0),
+                        new Vector3D(1, 0, 0),
+                        factory41.variable(3, -3.0),
+                        new Vector3D(0, 0, -1)),
+                2, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -1);
 
         checkVector(new FieldVector3D<>(2, createVector(1, 0, 0, 3),
-                                        5, createVector(0, 1, 0, 3),
-                                        5, createVector(0, -1, 0, 3),
-                                       -3, createVector(0, 0, -1, 3)),
-                    2, 0, 3, 9, 0, 0, 0, 9, 0, 0, 0, 9);
-        checkVector(new FieldVector3D<>(factory41.variable(3,  2.0),
-                                        createVector(1, 0,  0, 4),
-                                        factory41.variable(3,  5.0),
-                                        createVector(0, 1,  0, 4),
-                                        factory41.variable(3,  5.0),
-                                        createVector(0, -1,  0, 4),
-                                        factory41.variable(3, -3.0),
-                                        createVector(0, 0, -1, 4)),
-                    2, 0, 3, 9, 0, 0, 1, 0, 9, 0, 0, 0, 0, 9, -1);
-        checkVector(new FieldVector3D<>(factory41.variable(3,  2.0),
-                                        new Vector3D(1, 0,  0),
-                                        factory41.variable(3,  5.0),
-                                        new Vector3D(0, 1,  0),
-                                        factory41.variable(3,  5.0),
-                                        new Vector3D(0, -1,  0),
-                                        factory41.variable(3, -3.0),
-                                        new Vector3D(0, 0, -1)),
-                    2, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -1);
+                        5, createVector(0, 1, 0, 3),
+                        -3, createVector(0, 0, -1, 3)),
+                2, 5, 3, 4, 0, 0, 0, 4, 0, 0, 0, 4);
+        checkVector(new FieldVector3D<>(factory41.variable(3, 2.0),
+                        createVector(1, 0, 0, 4),
+                        factory41.variable(3, 5.0),
+                        createVector(0, 1, 0, 4),
+                        factory41.variable(3, -3.0),
+                        createVector(0, 0, -1, 4)),
+                2, 5, 3, 4, 0, 0, 1, 0, 4, 0, 1, 0, 0, 4, -1);
+        checkVector(new FieldVector3D<>(factory41.variable(3, 2.0),
+                        new Vector3D(1, 0, 0),
+                        factory41.variable(3, 5.0),
+                        new Vector3D(0, 1, 0),
+                        factory41.variable(3, -3.0),
+                        new Vector3D(0, 0, -1)),
+                2, 5, 3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, -1);
 
-        checkVector(new FieldVector3D<DerivativeStructure>(new DerivativeStructure[] {
-            factory31.variable(2,  2),
-            factory31.variable(1,  5),
-            factory31.variable(0, -3)
-        }),
-        2, 5, -3, 0, 0, 1, 0, 1, 0, 1, 0, 0);
+        checkVector(new FieldVector3D<>(2, createVector(1, 0, 0, 3),
+                        5, createVector(0, 1, 0, 3),
+                        5, createVector(0, -1, 0, 3),
+                        -3, createVector(0, 0, -1, 3)),
+                2, 0, 3, 9, 0, 0, 0, 9, 0, 0, 0, 9);
+        checkVector(new FieldVector3D<>(factory41.variable(3, 2.0),
+                        createVector(1, 0, 0, 4),
+                        factory41.variable(3, 5.0),
+                        createVector(0, 1, 0, 4),
+                        factory41.variable(3, 5.0),
+                        createVector(0, -1, 0, 4),
+                        factory41.variable(3, -3.0),
+                        createVector(0, 0, -1, 4)),
+                2, 0, 3, 9, 0, 0, 1, 0, 9, 0, 0, 0, 0, 9, -1);
+        checkVector(new FieldVector3D<>(factory41.variable(3, 2.0),
+                        new Vector3D(1, 0, 0),
+                        factory41.variable(3, 5.0),
+                        new Vector3D(0, 1, 0),
+                        factory41.variable(3, 5.0),
+                        new Vector3D(0, -1, 0),
+                        factory41.variable(3, -3.0),
+                        new Vector3D(0, 0, -1)),
+                2, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -1);
+
+        checkVector(new FieldVector3D<DerivativeStructure>(new DerivativeStructure[]{
+                        factory31.variable(2, 2),
+                        factory31.variable(1, 5),
+                        factory31.variable(0, -3)
+                }),
+                2, 5, -3, 0, 0, 1, 0, 1, 0, 1, 0, 0);
 
     }
 
@@ -149,20 +143,20 @@ class FieldVector3DTest {
     void testEquals() {
         DSFactory factory31 = new DSFactory(3, 1);
         FieldVector3D<DerivativeStructure> u1 = createVector(1, 2, 3, 3);
-        FieldVector3D<DerivativeStructure> v  = createVector(1, 2, 3 + 10 * Precision.EPSILON, 3);
+        FieldVector3D<DerivativeStructure> v = createVector(1, 2, 3 + 10 * Precision.EPSILON, 3);
         assertEquals(u1, u1);
         assertEquals(u1, new FieldVector3D<>(factory31.variable(0, 1.0),
-            factory31.variable(1, 2.0),
-            factory31.variable(2, 3.0)));
+                factory31.variable(1, 2.0),
+                factory31.variable(2, 3.0)));
         assertNotEquals(u1, new FieldVector3D<>(factory31.constant(1.0),
-            factory31.variable(1, 2.0),
-            factory31.variable(2, 3.0)));
+                factory31.variable(1, 2.0),
+                factory31.variable(2, 3.0)));
         assertNotEquals(u1, new FieldVector3D<>(factory31.variable(0, 1.0),
-            factory31.constant(2.0),
-            factory31.variable(2, 3.0)));
+                factory31.constant(2.0),
+                factory31.variable(2, 3.0)));
         assertNotEquals(u1, new FieldVector3D<>(factory31.variable(0, 1.0),
-            factory31.variable(1, 2.0),
-            factory31.constant(3.0)));
+                factory31.variable(1, 2.0),
+                factory31.constant(3.0)));
         assertNotEquals(u1, v);
         assertNotEquals(u1, u1.toVector3D());
         assertEquals(createVector(0, Double.NaN, 0, 3), createVector(0, 0, Double.NaN, 3));
@@ -200,27 +194,27 @@ class FieldVector3DTest {
         final Field<Binary64> field = Binary64Field.getInstance();
 
         assertEquals(0.0, FieldVector3D.getZero(field).getNorm().getReal(), 1.0e-20);
-        assertEquals(0.0, FieldVector3D.angle(FieldVector3D.getPlusI(field), Vector3D.PLUS_I).getReal(),   1.0e-20);
+        assertEquals(0.0, FieldVector3D.angle(FieldVector3D.getPlusI(field), Vector3D.PLUS_I).getReal(), 1.0e-20);
         assertEquals(0.0, FieldVector3D.angle(FieldVector3D.getMinusI(field), Vector3D.MINUS_I).getReal(), 1.0e-20);
-        assertEquals(0.0, FieldVector3D.angle(FieldVector3D.getPlusJ(field), Vector3D.PLUS_J).getReal(),   1.0e-20);
+        assertEquals(0.0, FieldVector3D.angle(FieldVector3D.getPlusJ(field), Vector3D.PLUS_J).getReal(), 1.0e-20);
         assertEquals(0.0, FieldVector3D.angle(FieldVector3D.getMinusJ(field), Vector3D.MINUS_J).getReal(), 1.0e-20);
-        assertEquals(0.0, FieldVector3D.angle(FieldVector3D.getPlusK(field), Vector3D.PLUS_K).getReal(),   1.0e-20);
+        assertEquals(0.0, FieldVector3D.angle(FieldVector3D.getPlusK(field), Vector3D.PLUS_K).getReal(), 1.0e-20);
         assertEquals(0.0, FieldVector3D.angle(FieldVector3D.getMinusK(field), Vector3D.MINUS_K).getReal(), 1.0e-20);
         assertTrue(FieldVector3D.getNaN(field).isNaN());
         assertTrue(FieldVector3D.getPositiveInfinity(field).isInfinite());
         assertTrue(FieldVector3D.getNegativeInfinity(field).isInfinite());
 
         // new instances are created each time
-        assertNotSame(FieldVector3D.getZero(field),            FieldVector3D.getZero(field));
-        assertNotSame(FieldVector3D.getPlusI(field),           FieldVector3D.getPlusI(field));
-        assertNotSame(FieldVector3D.getMinusI(field),          FieldVector3D.getMinusI(field));
-        assertNotSame(FieldVector3D.getPlusJ(field),           FieldVector3D.getPlusJ(field));
-        assertNotSame(FieldVector3D.getMinusJ(field),          FieldVector3D.getMinusJ(field));
-        assertNotSame(FieldVector3D.getPlusK(field),           FieldVector3D.getPlusK(field));
-        assertNotSame(FieldVector3D.getMinusK(field),          FieldVector3D.getMinusK(field));
-        assertNotSame(FieldVector3D.getNaN(field),             FieldVector3D.getNaN(field));
-        assertNotSame(FieldVector3D.getPositiveInfinity(field),FieldVector3D.getPositiveInfinity(field));
-        assertNotSame(FieldVector3D.getNegativeInfinity(field),FieldVector3D.getNegativeInfinity(field));
+        assertNotSame(FieldVector3D.getZero(field), FieldVector3D.getZero(field));
+        assertNotSame(FieldVector3D.getPlusI(field), FieldVector3D.getPlusI(field));
+        assertNotSame(FieldVector3D.getMinusI(field), FieldVector3D.getMinusI(field));
+        assertNotSame(FieldVector3D.getPlusJ(field), FieldVector3D.getPlusJ(field));
+        assertNotSame(FieldVector3D.getMinusJ(field), FieldVector3D.getMinusJ(field));
+        assertNotSame(FieldVector3D.getPlusK(field), FieldVector3D.getPlusK(field));
+        assertNotSame(FieldVector3D.getMinusK(field), FieldVector3D.getMinusK(field));
+        assertNotSame(FieldVector3D.getNaN(field), FieldVector3D.getNaN(field));
+        assertNotSame(FieldVector3D.getPositiveInfinity(field), FieldVector3D.getPositiveInfinity(field));
+        assertNotSame(FieldVector3D.getNegativeInfinity(field), FieldVector3D.getNegativeInfinity(field));
 
     }
 
@@ -236,8 +230,8 @@ class FieldVector3DTest {
         assertThrows(MathIllegalArgumentException.class, () -> {
             DSFactory factory31 = new DSFactory(3, 1);
             new FieldVector3D<DerivativeStructure>(new DerivativeStructure[]{
-                factory31.variable(0, 2),
-                factory31.variable(0, 5)
+                    factory31.variable(0, 2),
+                    factory31.variable(0, 5)
             });
         });
     }
@@ -256,11 +250,11 @@ class FieldVector3DTest {
 
     @Test
     void testNorm1() {
-        assertEquals( 0.0, createVector(0, 0, 0, 3).getNorm1().getReal(), 0);
-        assertEquals( 6.0, createVector(1, -2, 3, 3).getNorm1().getReal(), 0);
-        assertEquals( 1.0, createVector(1, -2, 3, 3).getNorm1().getPartialDerivative(1, 0, 0), 0);
+        assertEquals(0.0, createVector(0, 0, 0, 3).getNorm1().getReal(), 0);
+        assertEquals(6.0, createVector(1, -2, 3, 3).getNorm1().getReal(), 0);
+        assertEquals(1.0, createVector(1, -2, 3, 3).getNorm1().getPartialDerivative(1, 0, 0), 0);
         assertEquals(-1.0, createVector(1, -2, 3, 3).getNorm1().getPartialDerivative(0, 1, 0), 0);
-        assertEquals( 1.0, createVector(1, -2, 3, 3).getNorm1().getPartialDerivative(0, 0, 1), 0);
+        assertEquals(1.0, createVector(1, -2, 3, 3).getNorm1().getPartialDerivative(0, 0, 1), 0);
     }
 
     @Test
@@ -268,9 +262,9 @@ class FieldVector3DTest {
         double r = FastMath.sqrt(14);
         assertEquals(0.0, createVector(0, 0, 0, 3).getNorm().getReal(), 0);
         assertEquals(r, createVector(1, 2, 3, 3).getNorm().getReal(), 1.0e-12);
-        assertEquals( 1.0 / r, createVector(1, 2, 3, 3).getNorm().getPartialDerivative(1, 0, 0), 0);
-        assertEquals( 2.0 / r, createVector(1, 2, 3, 3).getNorm().getPartialDerivative(0, 1, 0), 0);
-        assertEquals( 3.0 / r, createVector(1, 2, 3, 3).getNorm().getPartialDerivative(0, 0, 1), 0);
+        assertEquals(1.0 / r, createVector(1, 2, 3, 3).getNorm().getPartialDerivative(1, 0, 0), 0);
+        assertEquals(2.0 / r, createVector(1, 2, 3, 3).getNorm().getPartialDerivative(0, 1, 0), 0);
+        assertEquals(3.0 / r, createVector(1, 2, 3, 3).getNorm().getPartialDerivative(0, 0, 1), 0);
     }
 
     @Deprecated
@@ -284,38 +278,38 @@ class FieldVector3DTest {
     void testNorm2Sq() {
         assertEquals(0.0, createVector(0, 0, 0, 3).getNorm2Sq().getReal(), 0);
         assertEquals(14, createVector(1, 2, 3, 3).getNorm2Sq().getReal(), 1.0e-12);
-        assertEquals( 2, createVector(1, 2, 3, 3).getNorm2Sq().getPartialDerivative(1, 0, 0), 0);
-        assertEquals( 4, createVector(1, 2, 3, 3).getNorm2Sq().getPartialDerivative(0, 1, 0), 0);
-        assertEquals( 6, createVector(1, 2, 3, 3).getNorm2Sq().getPartialDerivative(0, 0, 1), 0);
+        assertEquals(2, createVector(1, 2, 3, 3).getNorm2Sq().getPartialDerivative(1, 0, 0), 0);
+        assertEquals(4, createVector(1, 2, 3, 3).getNorm2Sq().getPartialDerivative(0, 1, 0), 0);
+        assertEquals(6, createVector(1, 2, 3, 3).getNorm2Sq().getPartialDerivative(0, 0, 1), 0);
     }
 
     @Test
     void testNormInf() {
-        assertEquals( 0.0, createVector(0, 0, 0, 3).getNormInf().getReal(), 0);
-        assertEquals( 3.0, createVector(1, -2, 3, 3).getNormInf().getReal(), 0);
-        assertEquals( 0.0, createVector(1, -2, 3, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
-        assertEquals( 0.0, createVector(1, -2, 3, 3).getNormInf().getPartialDerivative(0, 1, 0), 0);
-        assertEquals( 1.0, createVector(1, -2, 3, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
-        assertEquals( 3.0, createVector(2, -1, 3, 3).getNormInf().getReal(), 0);
-        assertEquals( 0.0, createVector(2, -1, 3, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
-        assertEquals( 0.0, createVector(2, -1, 3, 3).getNormInf().getPartialDerivative(0, 1, 0), 0);
-        assertEquals( 1.0, createVector(2, -1, 3, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
-        assertEquals( 3.0, createVector(1, -3, 2, 3).getNormInf().getReal(), 0);
-        assertEquals( 0.0, createVector(1, -3, 2, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
+        assertEquals(0.0, createVector(0, 0, 0, 3).getNormInf().getReal(), 0);
+        assertEquals(3.0, createVector(1, -2, 3, 3).getNormInf().getReal(), 0);
+        assertEquals(0.0, createVector(1, -2, 3, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
+        assertEquals(0.0, createVector(1, -2, 3, 3).getNormInf().getPartialDerivative(0, 1, 0), 0);
+        assertEquals(1.0, createVector(1, -2, 3, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
+        assertEquals(3.0, createVector(2, -1, 3, 3).getNormInf().getReal(), 0);
+        assertEquals(0.0, createVector(2, -1, 3, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
+        assertEquals(0.0, createVector(2, -1, 3, 3).getNormInf().getPartialDerivative(0, 1, 0), 0);
+        assertEquals(1.0, createVector(2, -1, 3, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
+        assertEquals(3.0, createVector(1, -3, 2, 3).getNormInf().getReal(), 0);
+        assertEquals(0.0, createVector(1, -3, 2, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
         assertEquals(-1.0, createVector(1, -3, 2, 3).getNormInf().getPartialDerivative(0, 1, 0), 0);
-        assertEquals( 0.0, createVector(1, -3, 2, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
-        assertEquals( 3.0, createVector(2, -3, 1, 3).getNormInf().getReal(), 0);
-        assertEquals( 0.0, createVector(2, -3, 1, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
+        assertEquals(0.0, createVector(1, -3, 2, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
+        assertEquals(3.0, createVector(2, -3, 1, 3).getNormInf().getReal(), 0);
+        assertEquals(0.0, createVector(2, -3, 1, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
         assertEquals(-1.0, createVector(2, -3, 1, 3).getNormInf().getPartialDerivative(0, 1, 0), 0);
-        assertEquals( 0.0, createVector(2, -3, 1, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
-        assertEquals( 3.0, createVector(3, -1, 2, 3).getNormInf().getReal(), 0);
-        assertEquals( 1.0, createVector(3, -1, 2, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
-        assertEquals( 0.0, createVector(3, -1, 2, 3).getNormInf().getPartialDerivative(0, 1, 0), 0);
-        assertEquals( 0.0, createVector(3, -1, 2, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
-        assertEquals( 3.0, createVector(3, -2, 1, 3).getNormInf().getReal(), 0);
-        assertEquals( 1.0, createVector(3, -2, 1, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
-        assertEquals( 0.0, createVector(3, -2, 1, 3).getNormInf().getPartialDerivative(0, 1, 0), 0);
-        assertEquals( 0.0, createVector(3, -2, 1, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
+        assertEquals(0.0, createVector(2, -3, 1, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
+        assertEquals(3.0, createVector(3, -1, 2, 3).getNormInf().getReal(), 0);
+        assertEquals(1.0, createVector(3, -1, 2, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
+        assertEquals(0.0, createVector(3, -1, 2, 3).getNormInf().getPartialDerivative(0, 1, 0), 0);
+        assertEquals(0.0, createVector(3, -1, 2, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
+        assertEquals(3.0, createVector(3, -2, 1, 3).getNormInf().getReal(), 0);
+        assertEquals(1.0, createVector(3, -2, 1, 3).getNormInf().getPartialDerivative(1, 0, 0), 0);
+        assertEquals(0.0, createVector(3, -2, 1, 3).getNormInf().getPartialDerivative(0, 1, 0), 0);
+        assertEquals(0.0, createVector(3, -2, 1, 3).getNormInf().getPartialDerivative(0, 0, 1), 0);
     }
 
     @Test
@@ -330,14 +324,14 @@ class FieldVector3DTest {
         assertEquals(0, distance.getPartialDerivative(0, 0, 1), 1.0e-12);
         distance = FieldVector3D.distance1(v1, new Vector3D(-4, 2, 0));
         assertEquals(12.0, distance.getReal(), 1.0e-12);
-        assertEquals( 1, distance.getPartialDerivative(1, 0, 0), 1.0e-12);
+        assertEquals(1, distance.getPartialDerivative(1, 0, 0), 1.0e-12);
         assertEquals(-1, distance.getPartialDerivative(0, 1, 0), 1.0e-12);
-        assertEquals( 1, distance.getPartialDerivative(0, 0, 1), 1.0e-12);
+        assertEquals(1, distance.getPartialDerivative(0, 0, 1), 1.0e-12);
         distance = FieldVector3D.distance1(new Vector3D(-4, 2, 0), v1);
         assertEquals(12.0, distance.getReal(), 1.0e-12);
-        assertEquals( 1, distance.getPartialDerivative(1, 0, 0), 1.0e-12);
+        assertEquals(1, distance.getPartialDerivative(1, 0, 0), 1.0e-12);
         assertEquals(-1, distance.getPartialDerivative(0, 1, 0), 1.0e-12);
-        assertEquals( 1, distance.getPartialDerivative(0, 0, 1), 1.0e-12);
+        assertEquals(1, distance.getPartialDerivative(0, 0, 1), 1.0e-12);
     }
 
     @Test
@@ -352,14 +346,14 @@ class FieldVector3DTest {
         assertEquals(0, distance.getPartialDerivative(0, 0, 1), 1.0e-12);
         distance = FieldVector3D.distance(v1, new Vector3D(-4, 2, 0));
         assertEquals(FastMath.sqrt(50), distance.getReal(), 1.0e-12);
-        assertEquals( 5 / FastMath.sqrt(50), distance.getPartialDerivative(1, 0, 0), 1.0e-12);
+        assertEquals(5 / FastMath.sqrt(50), distance.getPartialDerivative(1, 0, 0), 1.0e-12);
         assertEquals(-4 / FastMath.sqrt(50), distance.getPartialDerivative(0, 1, 0), 1.0e-12);
-        assertEquals( 3 / FastMath.sqrt(50), distance.getPartialDerivative(0, 0, 1), 1.0e-12);
+        assertEquals(3 / FastMath.sqrt(50), distance.getPartialDerivative(0, 0, 1), 1.0e-12);
         distance = FieldVector3D.distance(new Vector3D(-4, 2, 0), v1);
         assertEquals(FastMath.sqrt(50), distance.getReal(), 1.0e-12);
-        assertEquals( 5 / FastMath.sqrt(50), distance.getPartialDerivative(1, 0, 0), 1.0e-12);
+        assertEquals(5 / FastMath.sqrt(50), distance.getPartialDerivative(1, 0, 0), 1.0e-12);
         assertEquals(-4 / FastMath.sqrt(50), distance.getPartialDerivative(0, 1, 0), 1.0e-12);
-        assertEquals( 3 / FastMath.sqrt(50), distance.getPartialDerivative(0, 0, 1), 1.0e-12);
+        assertEquals(3 / FastMath.sqrt(50), distance.getPartialDerivative(0, 0, 1), 1.0e-12);
     }
 
     @Test
@@ -376,13 +370,13 @@ class FieldVector3DTest {
         assertEquals(50.0, distanceSq.getReal(), 1.0e-12);
         assertEquals(10, distanceSq.getPartialDerivative(1, 0, 0), 1.0e-12);
         assertEquals(-8, distanceSq.getPartialDerivative(0, 1, 0), 1.0e-12);
-        assertEquals( 6, distanceSq.getPartialDerivative(0, 0, 1), 1.0e-12);
+        assertEquals(6, distanceSq.getPartialDerivative(0, 0, 1), 1.0e-12);
         distanceSq = FieldVector3D.distanceSq(new Vector3D(-4, 2, 0), v1);
         assertEquals(50.0, distanceSq.getReal(), 1.0e-12);
         assertEquals(10, distanceSq.getPartialDerivative(1, 0, 0), 1.0e-12);
         assertEquals(-8, distanceSq.getPartialDerivative(0, 1, 0), 1.0e-12);
-        assertEquals( 6, distanceSq.getPartialDerivative(0, 0, 1), 1.0e-12);
-  }
+        assertEquals(6, distanceSq.getPartialDerivative(0, 0, 1), 1.0e-12);
+    }
 
     @Test
     void testDistanceInf() {
@@ -407,42 +401,42 @@ class FieldVector3DTest {
         assertEquals(v1.subtract(v2).getNormInf().getReal(), FieldVector3D.distanceInf(v1, v2).getReal(), 1.0e-12);
 
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector( 1, -2, 3, 3), createVector(-4,  2, 0, 3)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(1, -2, 3, 3), createVector(-4, 2, 0, 3)).getReal(),
+                1.0e-12);
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector( 1, 3, -2, 3), createVector(-4, 0,  2, 3)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(1, 3, -2, 3), createVector(-4, 0, 2, 3)).getReal(),
+                1.0e-12);
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector(-2,  1, 3, 3), createVector( 2, -4, 0, 3)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(-2, 1, 3, 3), createVector(2, -4, 0, 3)).getReal(),
+                1.0e-12);
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector(-2, 3,  1, 3), createVector( 2, 0, -4, 3)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(-2, 3, 1, 3), createVector(2, 0, -4, 3)).getReal(),
+                1.0e-12);
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector(3, -2,  1, 3), createVector(0,  2, -4, 3)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(3, -2, 1, 3), createVector(0, 2, -4, 3)).getReal(),
+                1.0e-12);
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector(3,  1, -2, 3), createVector(0, -4,  2, 3)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(3, 1, -2, 3), createVector(0, -4, 2, 3)).getReal(),
+                1.0e-12);
 
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector( 1, -2, 3, 3), new Vector3D(-4,  2, 0)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(1, -2, 3, 3), new Vector3D(-4, 2, 0)).getReal(),
+                1.0e-12);
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector( 1, 3, -2, 3), new Vector3D(-4, 0,  2)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(1, 3, -2, 3), new Vector3D(-4, 0, 2)).getReal(),
+                1.0e-12);
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector(-2,  1, 3, 3), new Vector3D( 2, -4, 0)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(-2, 1, 3, 3), new Vector3D(2, -4, 0)).getReal(),
+                1.0e-12);
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector(-2, 3,  1, 3), new Vector3D( 2, 0, -4)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(-2, 3, 1, 3), new Vector3D(2, 0, -4)).getReal(),
+                1.0e-12);
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector(3, -2,  1, 3), new Vector3D(0,  2, -4)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(3, -2, 1, 3), new Vector3D(0, 2, -4)).getReal(),
+                1.0e-12);
         assertEquals(5.0,
-                            FieldVector3D.distanceInf(createVector(3,  1, -2, 3), new Vector3D(0, -4,  2)).getReal(),
-                            1.0e-12);
+                FieldVector3D.distanceInf(createVector(3, 1, -2, 3), new Vector3D(0, -4, 2)).getReal(),
+                1.0e-12);
 
     }
 
@@ -459,15 +453,15 @@ class FieldVector3DTest {
         checkVector(v2.subtract(3, new Vector3D(4, 4, 4)), -15, -14, -13, 1, 0, 0, 0, 1, 0, 0, 0, 1);
         DSFactory factory31 = new DSFactory(3, 1);
         checkVector(v2.subtract(factory31.variable(2, 3), new Vector3D(4, 4, 4)),
-                    -15, -14, -13, 1, 0, -4, 0, 1, -4, 0, 0, -3);
+                -15, -14, -13, 1, 0, -4, 0, 1, -4, 0, 0, -3);
 
         DSFactory factory41 = new DSFactory(4, 1);
         checkVector(createVector(1, 2, 3, 4).subtract(factory41.variable(3, 5.0),
-                                                      createVector(3, -2, 1, 4)),
-                    -14, 12, -2,
-                     -4,  0,  0, -3,
-                      0, -4,  0,  2,
-                      0,  0, -4, -1);
+                        createVector(3, -2, 1, 4)),
+                -14, 12, -2,
+                -4, 0, 0, -3,
+                0, -4, 0, 2,
+                0, 0, -4, -1);
 
     }
 
@@ -484,15 +478,15 @@ class FieldVector3DTest {
         checkVector(v2.add(3, new Vector3D(-2, 0, 2)), -9, -2, 5, 1, 0, 0, 0, 1, 0, 0, 0, 1);
         DSFactory factory31 = new DSFactory(3, 1);
         checkVector(v2.add(factory31.variable(2, 3), new Vector3D(-2, 0, 2)),
-                    -9, -2, 5, 1, 0, -2, 0, 1, 0, 0, 0, 3);
+                -9, -2, 5, 1, 0, -2, 0, 1, 0, 0, 0, 3);
 
         DSFactory factory41 = new DSFactory(4, 1);
         checkVector(createVector(1, 2, 3, 4).add(factory41.variable(3, 5.0),
-                                                 createVector(3, -2, 1, 4)),
-                    16, -8,  8,
-                     6,  0,  0,  3,
-                     0,  6,  0, -2,
-                     0,  0,  6,  1);
+                        createVector(3, -2, 1, 4)),
+                16, -8, 8,
+                6, 0, 0, 3,
+                0, 6, 0, -2,
+                0, 0, 6, 1);
 
     }
 
@@ -537,8 +531,8 @@ class FieldVector3DTest {
         FieldVector3D<DerivativeStructure> v2 = createVector(9070467123.0, 4535233561.0, 1, 3);
         checkVector(FieldVector3D.crossProduct(v1, v2), -1, 2, 1);
 
-        double scale    = FastMath.scalb(1.0, 100);
-        FieldVector3D<DerivativeStructure> big1   = new FieldVector3D<>(scale, v1);
+        double scale = FastMath.scalb(1.0, 100);
+        FieldVector3D<DerivativeStructure> big1 = new FieldVector3D<>(scale, v1);
         FieldVector3D<DerivativeStructure> small2 = new FieldVector3D<>(1 / scale, v2);
         checkVector(FieldVector3D.crossProduct(big1, small2), -1, 2, 1);
 
@@ -546,14 +540,14 @@ class FieldVector3DTest {
 
     @Test
     void testAngular() {
-        assertEquals(0,           createVector(1, 0, 0, 3).getAlpha().getReal(), 1.0e-10);
-        assertEquals(0,           createVector(1, 0, 0, 3).getDelta().getReal(), 1.0e-10);
+        assertEquals(0, createVector(1, 0, 0, 3).getAlpha().getReal(), 1.0e-10);
+        assertEquals(0, createVector(1, 0, 0, 3).getDelta().getReal(), 1.0e-10);
         assertEquals(FastMath.PI / 2, createVector(0, 1, 0, 3).getAlpha().getReal(), 1.0e-10);
-        assertEquals(0,           createVector(0, 1, 0, 3).getDelta().getReal(), 1.0e-10);
+        assertEquals(0, createVector(0, 1, 0, 3).getDelta().getReal(), 1.0e-10);
         assertEquals(FastMath.PI / 2, createVector(0, 0, 1, 3).getDelta().getReal(), 1.0e-10);
 
         FieldVector3D<DerivativeStructure> u = createVector(-1, 1, -1, 3);
-        assertEquals(3 * FastMath.PI /4, u.getAlpha().getReal(), 1.0e-10);
+        assertEquals(3 * FastMath.PI / 4, u.getAlpha().getReal(), 1.0e-10);
         assertEquals(-1.0 / FastMath.sqrt(3), u.getDelta().sin().getReal(), 1.0e-10);
     }
 
@@ -561,8 +555,8 @@ class FieldVector3DTest {
     void testAngularSeparation() throws MathRuntimeException {
         FieldVector3D<DerivativeStructure> v1 = createVector(2, -1, 4, 3);
 
-        FieldVector3D<DerivativeStructure>  k = v1.normalize();
-        FieldVector3D<DerivativeStructure>  i = k.orthogonal();
+        FieldVector3D<DerivativeStructure> k = v1.normalize();
+        FieldVector3D<DerivativeStructure> i = k.orthogonal();
         FieldVector3D<DerivativeStructure> v2 = k.scalarMultiply(FastMath.cos(1.2)).add(i.scalarMultiply(FastMath.sin(1.2)));
 
         assertTrue(FastMath.abs(FieldVector3D.angle(v1, v2).getReal() - 1.2) < 1.0e-12);
@@ -594,7 +588,7 @@ class FieldVector3DTest {
     @Test
     void testNegate() {
         checkVector(createVector(0.1, 2.5, 1.3, 3).negate(),
-                    -0.1, -2.5, -1.3, -1, 0, 0, 0, -1, 0, 0, 0, -1);
+                -0.1, -2.5, -1.3, -1, 0, 0, 0, -1, 0, 0, 0, -1);
     }
 
     @Test
@@ -618,14 +612,14 @@ class FieldVector3DTest {
     @Test
     void testAngle() throws MathRuntimeException {
         assertEquals(0.22572612855273393616,
-                            FieldVector3D.angle(createVector(1, 2, 3, 3), createVector(4, 5, 6, 3)).getReal(),
-                            1.0e-12);
+                FieldVector3D.angle(createVector(1, 2, 3, 3), createVector(4, 5, 6, 3)).getReal(),
+                1.0e-12);
         assertEquals(7.98595620686106654517199e-8,
-                            FieldVector3D.angle(createVector(1, 2, 3, 3), createVector(2, 4, 6.000001, 3)).getReal(),
-                            1.0e-12);
+                FieldVector3D.angle(createVector(1, 2, 3, 3), createVector(2, 4, 6.000001, 3)).getReal(),
+                1.0e-12);
         assertEquals(3.14159257373023116985197793156,
-                            FieldVector3D.angle(createVector(1, 2, 3, 3), createVector(-2, -4, -6.000001, 3)).getReal(),
-                            1.0e-12);
+                FieldVector3D.angle(createVector(1, 2, 3, 3), createVector(-2, -4, -6.000001, 3)).getReal(),
+                1.0e-12);
         try {
             FieldVector3D.angle(createVector(0, 0, 0, 3), createVector(1, 0, 0, 3));
             fail("an exception should have been thrown");
@@ -639,12 +633,12 @@ class FieldVector3DTest {
         // the following two vectors are nearly but not exactly orthogonal
         // naive dot product (i.e. computing u1.x * u2.x + u1.y * u2.y + u1.z * u2.z
         // leads to a result of 0.0, instead of the correct -1.855129...
-        FieldVector3D<DerivativeStructure> u1 = createVector(-1321008684645961.0 /  268435456.0,
-                                   -5774608829631843.0 /  268435456.0,
-                                   -7645843051051357.0 / 8589934592.0, 3);
-        FieldVector3D<DerivativeStructure> u2 = createVector(-5712344449280879.0 /    2097152.0,
-                                   -4550117129121957.0 /    2097152.0,
-                                    8846951984510141.0 /     131072.0, 3);
+        FieldVector3D<DerivativeStructure> u1 = createVector(-1321008684645961.0 / 268435456.0,
+                -5774608829631843.0 / 268435456.0,
+                -7645843051051357.0 / 8589934592.0, 3);
+        FieldVector3D<DerivativeStructure> u2 = createVector(-5712344449280879.0 / 2097152.0,
+                -4550117129121957.0 / 2097152.0,
+                8846951984510141.0 / 131072.0, 3);
         DerivativeStructure sNaive = u1.getX().multiply(u2.getX()).add(u1.getY().multiply(u2.getY())).add(u1.getZ().multiply(u2.getZ()));
         DerivativeStructure sAccurate = FieldVector3D.dotProduct(u1, u2);
         assertEquals(0.0, sNaive.getReal(), 1.0e-30);
@@ -691,18 +685,18 @@ class FieldVector3DTest {
         // computing u1.x * u2.x + u1.y * u2.y + u1.z * u2.z
         // leads to a result of   [0.0009765, -0.0001220, -0.0039062],
         // instead of the correct [0.0006913, -0.0001254, -0.0007909]
-        final FieldVector3D<DerivativeStructure> u1 = createVector(-1321008684645961.0 /   268435456.0,
-                                                                   -5774608829631843.0 /   268435456.0,
-                                                                   -7645843051051357.0 /  8589934592.0, 3);
-        final FieldVector3D<DerivativeStructure> u2 = createVector( 1796571811118507.0 /  2147483648.0,
-                                                                    7853468008299307.0 /  2147483648.0,
-                                                                    2599586637357461.0 / 17179869184.0, 3);
+        final FieldVector3D<DerivativeStructure> u1 = createVector(-1321008684645961.0 / 268435456.0,
+                -5774608829631843.0 / 268435456.0,
+                -7645843051051357.0 / 8589934592.0, 3);
+        final FieldVector3D<DerivativeStructure> u2 = createVector(1796571811118507.0 / 2147483648.0,
+                7853468008299307.0 / 2147483648.0,
+                2599586637357461.0 / 17179869184.0, 3);
         final FieldVector3D<DerivativeStructure> u3 = createVector(12753243807587107.0 / 18446744073709551616.0,
-                                                                   -2313766922703915.0 / 18446744073709551616.0,
-                                                                    -227970081415313.0 /   288230376151711744.0, 3);
+                -2313766922703915.0 / 18446744073709551616.0,
+                -227970081415313.0 / 288230376151711744.0, 3);
         FieldVector3D<DerivativeStructure> cNaive = new FieldVector3D<DerivativeStructure>(u1.getY().multiply(u2.getZ()).subtract(u1.getZ().multiply(u2.getY())),
-                                       u1.getZ().multiply(u2.getX()).subtract(u1.getX().multiply(u2.getZ())),
-                                       u1.getX().multiply(u2.getY()).subtract(u1.getY().multiply(u2.getX())));
+                u1.getZ().multiply(u2.getX()).subtract(u1.getX().multiply(u2.getZ())),
+                u1.getX().multiply(u2.getY()).subtract(u1.getY().multiply(u2.getX())));
         FieldVector3D<DerivativeStructure> cAccurate = FieldVector3D.crossProduct(u1, u2);
         assertTrue(FieldVector3D.distance(u3, cNaive).getReal() > 2.9 * u3.getNorm().getReal());
         assertEquals(0.0, FieldVector3D.distance(u3, cAccurate).getReal(), 1.0e-30 * cAccurate.getNorm().getReal());
@@ -727,22 +721,22 @@ class FieldVector3DTest {
             Vector3D v = new Vector3D(vx, vy, vz);
 
             checkVector(FieldVector3D.crossProduct(uds, vds),
-                        cNaive.getX(), cNaive.getY(), cNaive.getZ(),
-                        0, vz - uz, uy - vy,
-                        uz - vz, 0, vx - ux,
-                        vy - uy, ux - vx, 0);
+                    cNaive.getX(), cNaive.getY(), cNaive.getZ(),
+                    0, vz - uz, uy - vy,
+                    uz - vz, 0, vx - ux,
+                    vy - uy, ux - vx, 0);
 
             checkVector(FieldVector3D.crossProduct(uds, v),
-                        cNaive.getX(), cNaive.getY(), cNaive.getZ(),
-                          0,  vz, -vy,
-                        -vz,   0,  vx,
-                         vy, -vx,   0);
+                    cNaive.getX(), cNaive.getY(), cNaive.getZ(),
+                    0, vz, -vy,
+                    -vz, 0, vx,
+                    vy, -vx, 0);
 
         }
     }
 
     @Test
-    void testArithmeticalBlending(){
+    void testArithmeticalBlending() {
         // Given
         final FieldVector3D<Binary64> vector1 = new FieldVector3D<>(new Binary64(1), new Binary64(2), new Binary64(3));
         final FieldVector3D<Binary64> vector2 = new FieldVector3D<>(new Binary64(2), new Binary64(4), new Binary64(9));
@@ -754,15 +748,15 @@ class FieldVector3DTest {
 
         // Then
         assertEquals(1.65, blendedVector.getX().getReal(), 1.0e-15);
-        assertEquals(3.3 , blendedVector.getY().getReal(), 1.0e-15);
-        assertEquals(6.9 , blendedVector.getZ().getReal(), 1.0e-15);
+        assertEquals(3.3, blendedVector.getY().getReal(), 1.0e-15);
+        assertEquals(6.9, blendedVector.getZ().getReal(), 1.0e-15);
     }
 
     private FieldVector3D<DerivativeStructure> createVector(double x, double y, double z, int params) {
         DSFactory factory = new DSFactory(params, 1);
         return new FieldVector3D<>(factory.variable(0, x),
-                                   factory.variable(1, y),
-                                   factory.variable(2, z));
+                factory.variable(1, y),
+                factory.variable(2, z));
     }
 
     private void checkVector(FieldVector3D<DerivativeStructure> v, double x, double y, double z) {

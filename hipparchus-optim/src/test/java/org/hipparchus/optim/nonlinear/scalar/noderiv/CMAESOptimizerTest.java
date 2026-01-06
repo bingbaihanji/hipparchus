@@ -37,9 +37,7 @@ import org.junitpioneer.jupiter.RetryingTest;
 import java.util.Arrays;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for {@link CMAESOptimizer}.
@@ -47,7 +45,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class CMAESOptimizerTest {
 
     static final int DIM = 13;
-    static final int LAMBDA = 4 + (int)(3.*FastMath.log(DIM));
+    static final int LAMBDA = 4 + (int) (3. * FastMath.log(DIM));
+
+    private static double[] point(int n, double value) {
+        double[] ds = new double[n];
+        Arrays.fill(ds, value);
+        return ds;
+    }
+
+    private static double[][] boundaries(int dim,
+                                         double lower, double upper) {
+        double[][] boundaries = new double[2][dim];
+        for (int i = 0; i < dim; i++)
+            boundaries[0][i] = lower;
+        for (int i = 0; i < dim; i++)
+            boundaries[1][i] = upper;
+        return boundaries;
+    }
 
     @Test
     void testInitOutofbounds1() {
@@ -56,10 +70,10 @@ public class CMAESOptimizerTest {
             double[] insigma = point(DIM, 0.3);
             double[][] boundaries = boundaries(DIM, -1, 2);
             PointValuePair expected =
-                new PointValuePair(point(DIM, 1.0), 0.0);
+                    new PointValuePair(point(DIM, 1.0), 0.0);
             doTest(new Rosen(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
-                1e-13, 1e-6, 100000, expected);
+                    GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
+                    1e-13, 1e-6, 100000, expected);
         });
     }
 
@@ -70,10 +84,10 @@ public class CMAESOptimizerTest {
             double[] insigma = point(DIM, 0.3);
             double[][] boundaries = boundaries(DIM, -1, 2);
             PointValuePair expected =
-                new PointValuePair(point(DIM, 1.0), 0.0);
+                    new PointValuePair(point(DIM, 1.0), 0.0);
             doTest(new Rosen(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
-                1e-13, 1e-6, 100000, expected);
+                    GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
+                    1e-13, 1e-6, 100000, expected);
         });
     }
 
@@ -84,10 +98,10 @@ public class CMAESOptimizerTest {
             double[] insigma = point(DIM, 0.3);
             double[][] boundaries = boundaries(DIM + 1, -1, 2);
             PointValuePair expected =
-                new PointValuePair(point(DIM, 1.0), 0.0);
+                    new PointValuePair(point(DIM, 1.0), 0.0);
             doTest(new Rosen(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
-                1e-13, 1e-6, 100000, expected);
+                    GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
+                    1e-13, 1e-6, 100000, expected);
         });
     }
 
@@ -98,10 +112,10 @@ public class CMAESOptimizerTest {
             double[] insigma = point(DIM, -0.5);
             double[][] boundaries = null;
             PointValuePair expected =
-                new PointValuePair(point(DIM, 1.0), 0.0);
+                    new PointValuePair(point(DIM, 1.0), 0.0);
             doTest(new Rosen(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
-                1e-13, 1e-6, 100000, expected);
+                    GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
+                    1e-13, 1e-6, 100000, expected);
         });
     }
 
@@ -112,10 +126,10 @@ public class CMAESOptimizerTest {
             double[] insigma = point(DIM, 1.1);
             double[][] boundaries = boundaries(DIM, -0.5, 0.5);
             PointValuePair expected =
-                new PointValuePair(point(DIM, 1.0), 0.0);
+                    new PointValuePair(point(DIM, 1.0), 0.0);
             doTest(new Rosen(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
-                1e-13, 1e-6, 100000, expected);
+                    GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
+                    1e-13, 1e-6, 100000, expected);
         });
     }
 
@@ -126,20 +140,20 @@ public class CMAESOptimizerTest {
             double[] insigma = point(DIM + 1, 0.5);
             double[][] boundaries = null;
             PointValuePair expected =
-                new PointValuePair(point(DIM, 1.0), 0.0);
+                    new PointValuePair(point(DIM, 1.0), 0.0);
             doTest(new Rosen(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
-                1e-13, 1e-6, 100000, expected);
+                    GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
+                    1e-13, 1e-6, 100000, expected);
         });
     }
 
     @RetryingTest(3)
     public void testRosen() {
-        double[] startPoint = point(DIM,0.1);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 0.1);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,1.0),0.0);
+                new PointValuePair(point(DIM, 1.0), 0.0);
         doTest(new Rosen(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
                 1e-13, 1e-6, 100000, expected);
@@ -148,34 +162,33 @@ public class CMAESOptimizerTest {
                 1e-13, 1e-6, 100000, expected);
     }
 
-
     @RetryingTest(3)
     void testMaximize() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),1.0);
+                new PointValuePair(point(DIM, 0.0), 1.0);
         doTest(new MinusElli(), startPoint, insigma, boundaries,
-                GoalType.MAXIMIZE, LAMBDA, true, 0, 1.0-1e-13,
+                GoalType.MAXIMIZE, LAMBDA, true, 0, 1.0 - 1e-13,
                 2e-10, 5e-6, 100000, expected);
         doTest(new MinusElli(), startPoint, insigma, boundaries,
-                GoalType.MAXIMIZE, LAMBDA, false, 0, 1.0-1e-13,
+                GoalType.MAXIMIZE, LAMBDA, false, 0, 1.0 - 1e-13,
                 2e-10, 5e-6, 100000, expected);
-        boundaries = boundaries(DIM,-0.3,0.3);
-        startPoint = point(DIM,0.1);
+        boundaries = boundaries(DIM, -0.3, 0.3);
+        startPoint = point(DIM, 0.1);
         doTest(new MinusElli(), startPoint, insigma, boundaries,
-                GoalType.MAXIMIZE, LAMBDA, true, 0, 1.0-1e-13,
+                GoalType.MAXIMIZE, LAMBDA, true, 0, 1.0 - 1e-13,
                 2e-10, 5e-6, 100000, expected);
     }
 
     @Test
     void testEllipse() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Elli(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
                 1e-13, 1e-6, 100000, expected);
@@ -186,11 +199,11 @@ public class CMAESOptimizerTest {
 
     @Test
     void testElliRotated() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new ElliRotated(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
                 1e-13, 1e-6, 100000, expected);
@@ -201,11 +214,11 @@ public class CMAESOptimizerTest {
 
     @Test
     void testCigar() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Cigar(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
                 1e-13, 1e-6, 200000, expected);
@@ -216,11 +229,11 @@ public class CMAESOptimizerTest {
 
     @Test
     void testCigarWithBoundaries() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = boundaries(DIM, -1e100, Double.POSITIVE_INFINITY);
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Cigar(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
                 1e-13, 1e-6, 200000, expected);
@@ -231,26 +244,26 @@ public class CMAESOptimizerTest {
 
     @Test
     void testTwoAxes() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new TwoAxes(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, 2*LAMBDA, true, 0, 1e-13,
+                GoalType.MINIMIZE, 2 * LAMBDA, true, 0, 1e-13,
                 1e-13, 1e-6, 200000, expected);
         doTest(new TwoAxes(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, 2*LAMBDA, false, 0, 1e-13,
+                GoalType.MINIMIZE, 2 * LAMBDA, false, 0, 1e-13,
                 1e-8, 1e-3, 200000, expected);
     }
 
     @Test
     void testCigTab() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.3);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.3);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new CigTab(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
                 1e-13, 5e-5, 100000, expected);
@@ -261,11 +274,11 @@ public class CMAESOptimizerTest {
 
     @Test
     void testSphere() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Sphere(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
                 1e-13, 1e-6, 100000, expected);
@@ -276,11 +289,11 @@ public class CMAESOptimizerTest {
 
     @Test
     void testTablet() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Tablet(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, LAMBDA, true, 0, 1e-13,
                 1e-13, 1e-6, 100000, expected);
@@ -291,11 +304,11 @@ public class CMAESOptimizerTest {
 
     @Test
     void testDiffPow() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new DiffPow(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, 10, true, 0, 1e-13,
                 1e-8, 1e-1, 100000, expected);
@@ -306,11 +319,11 @@ public class CMAESOptimizerTest {
 
     @Test
     void testSsDiffPow() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new SsDiffPow(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, 10, true, 0, 1e-13,
                 1e-4, 1e-1, 200000, expected);
@@ -321,31 +334,31 @@ public class CMAESOptimizerTest {
 
     @Test
     void testAckley() {
-        double[] startPoint = point(DIM,1.0);
-        double[] insigma = point(DIM,1.0);
+        double[] startPoint = point(DIM, 1.0);
+        double[] insigma = point(DIM, 1.0);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Ackley(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, 2*LAMBDA, true, 0, 1e-13,
+                GoalType.MINIMIZE, 2 * LAMBDA, true, 0, 1e-13,
                 1e-9, 1e-5, 100000, expected);
         doTest(new Ackley(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, 2*LAMBDA, false, 0, 1e-13,
+                GoalType.MINIMIZE, 2 * LAMBDA, false, 0, 1e-13,
                 1e-9, 1e-5, 100000, expected);
     }
 
     @Test
     void testRastrigin() {
-        double[] startPoint = point(DIM,0.1);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 0.1);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Rastrigin(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, (int)(200*FastMath.sqrt(DIM)), true, 0, 1e-13,
+                GoalType.MINIMIZE, (int) (200 * FastMath.sqrt(DIM)), true, 0, 1e-13,
                 1e-13, 1e-6, 200000, expected);
         doTest(new Rastrigin(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, (int)(200*FastMath.sqrt(DIM)), false, 0, 1e-13,
+                GoalType.MINIMIZE, (int) (200 * FastMath.sqrt(DIM)), false, 0, 1e-13,
                 1e-13, 1e-6, 200000, expected);
     }
 
@@ -355,51 +368,51 @@ public class CMAESOptimizerTest {
         double[] insigma = point(DIM, 0.1);
         double[][] boundaries = boundaries(DIM, -1, 2);
         PointValuePair expected =
-            new PointValuePair(point(DIM,1.0),0.0);
+                new PointValuePair(point(DIM, 1.0), 0.0);
         doTest(new Rosen(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, 2*LAMBDA, true, 0, 1e-13,
+                GoalType.MINIMIZE, 2 * LAMBDA, true, 0, 1e-13,
                 1e-13, 1e-6, 100000, expected);
         doTest(new Rosen(), startPoint, insigma, boundaries,
-                GoalType.MINIMIZE, 2*LAMBDA, false, 0, 1e-13,
+                GoalType.MINIMIZE, 2 * LAMBDA, false, 0, 1e-13,
                 1e-13, 1e-6, 100000, expected);
     }
 
     @Test
     void testDiagonalRosen() {
-        double[] startPoint = point(DIM,0.1);
-        double[] insigma = point(DIM,0.1);
+        double[] startPoint = point(DIM, 0.1);
+        double[] insigma = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,1.0),0.0);
+                new PointValuePair(point(DIM, 1.0), 0.0);
         doTest(new Rosen(), startPoint, insigma, boundaries,
                 GoalType.MINIMIZE, LAMBDA, false, 1, 1e-13,
                 1e-10, 1e-4, 1000000, expected);
-     }
+    }
 
     @Test
     void testMath864() {
         final CMAESOptimizer optimizer
-            = new CMAESOptimizer(30000, 0, true, 10,
-                                 0, new MersenneTwister(), false, null);
+                = new CMAESOptimizer(30000, 0, true, 10,
+                0, new MersenneTwister(), false, null);
         final MultivariateFunction fitnessFunction = parameters -> {
             final double target = 1;
             final double error = target - parameters[0];
             return error * error;
         };
 
-        final double[] start = { 0 };
-        final double[] lower = { -1e6 };
-        final double[] upper = { 1.5 };
-        final double[] sigma = { 1e-1 };
+        final double[] start = {0};
+        final double[] lower = {-1e6};
+        final double[] upper = {1.5};
+        final double[] sigma = {1e-1};
         final double[] result = optimizer.optimize(new MaxEval(10000),
-                                                   new ObjectiveFunction(fitnessFunction),
-                                                   GoalType.MINIMIZE,
-                                                   new CMAESOptimizer.PopulationSize(5),
-                                                   new CMAESOptimizer.Sigma(sigma),
-                                                   new InitialGuess(start),
-                                                   new SimpleBounds(lower, upper)).getPoint();
+                new ObjectiveFunction(fitnessFunction),
+                GoalType.MINIMIZE,
+                new CMAESOptimizer.PopulationSize(5),
+                new CMAESOptimizer.Sigma(sigma),
+                new InitialGuess(start),
+                new SimpleBounds(lower, upper)).getPoint();
         assertTrue(result[0] <= upper[0],
-                          "Out of bounds (" + result[0] + " > " + upper[0] + ")");
+                "Out of bounds (" + result[0] + " > " + upper[0] + ")");
     }
 
     /**
@@ -408,49 +421,49 @@ public class CMAESOptimizerTest {
     @Test
     void testFitAccuracyDependsOnBoundary() {
         final CMAESOptimizer optimizer
-            = new CMAESOptimizer(30000, 0, true, 10,
-                                 0, new MersenneTwister(), false, null);
+                = new CMAESOptimizer(30000, 0, true, 10,
+                0, new MersenneTwister(), false, null);
         final MultivariateFunction fitnessFunction = parameters -> {
             final double target = 11.1;
             final double error = target - parameters[0];
             return error * error;
         };
 
-        final double[] start = { 1 };
+        final double[] start = {1};
 
         // No bounds.
         PointValuePair result = optimizer.optimize(new MaxEval(100000),
-                                                   new ObjectiveFunction(fitnessFunction),
-                                                   GoalType.MINIMIZE,
-                                                   SimpleBounds.unbounded(1),
-                                                   new CMAESOptimizer.PopulationSize(5),
-                                                   new CMAESOptimizer.Sigma(new double[] { 1e-1 }),
-                                                   new InitialGuess(start));
+                new ObjectiveFunction(fitnessFunction),
+                GoalType.MINIMIZE,
+                SimpleBounds.unbounded(1),
+                new CMAESOptimizer.PopulationSize(5),
+                new CMAESOptimizer.Sigma(new double[]{1e-1}),
+                new InitialGuess(start));
         final double resNoBound = result.getPoint()[0];
 
         // Optimum is near the lower bound.
-        final double[] lower = { -20 };
-        final double[] upper = { 5e16 };
-        final double[] sigma = { 10 };
+        final double[] lower = {-20};
+        final double[] upper = {5e16};
+        final double[] sigma = {10};
         result = optimizer.optimize(new MaxEval(100000),
-                                    new ObjectiveFunction(fitnessFunction),
-                                    GoalType.MINIMIZE,
-                                    new CMAESOptimizer.PopulationSize(5),
-                                    new CMAESOptimizer.Sigma(sigma),
-                                    new InitialGuess(start),
-                                    new SimpleBounds(lower, upper));
+                new ObjectiveFunction(fitnessFunction),
+                GoalType.MINIMIZE,
+                new CMAESOptimizer.PopulationSize(5),
+                new CMAESOptimizer.Sigma(sigma),
+                new InitialGuess(start),
+                new SimpleBounds(lower, upper));
         final double resNearLo = result.getPoint()[0];
 
         // Optimum is near the upper bound.
         lower[0] = -5e16;
         upper[0] = 20;
         result = optimizer.optimize(new MaxEval(100000),
-                                    new ObjectiveFunction(fitnessFunction),
-                                    GoalType.MINIMIZE,
-                                    new CMAESOptimizer.PopulationSize(5),
-                                    new CMAESOptimizer.Sigma(sigma),
-                                    new InitialGuess(start),
-                                    new SimpleBounds(lower, upper));
+                new ObjectiveFunction(fitnessFunction),
+                GoalType.MINIMIZE,
+                new CMAESOptimizer.PopulationSize(5),
+                new CMAESOptimizer.Sigma(sigma),
+                new InitialGuess(start),
+                new SimpleBounds(lower, upper));
         final double resNearHi = result.getPoint()[0];
 
         // System.out.println("resNoBound=" + resNoBound +
@@ -464,19 +477,19 @@ public class CMAESOptimizerTest {
     }
 
     /**
-     * @param func Function to optimize.
-     * @param startPoint Starting point.
-     * @param inSigma Individual input sigma.
-     * @param boundaries Upper / lower point limit.
-     * @param goal Minimization or maximization.
-     * @param lambda Population size used for offspring.
-     * @param isActive Covariance update mechanism.
-     * @param diagonalOnly Simplified covariance update.
-     * @param stopValue Termination criteria for optimization.
-     * @param fTol Tolerance relative error on the objective function.
-     * @param pointTol Tolerance for checking that the optimum is correct.
+     * @param func           Function to optimize.
+     * @param startPoint     Starting point.
+     * @param inSigma        Individual input sigma.
+     * @param boundaries     Upper / lower point limit.
+     * @param goal           Minimization or maximization.
+     * @param lambda         Population size used for offspring.
+     * @param isActive       Covariance update mechanism.
+     * @param diagonalOnly   Simplified covariance update.
+     * @param stopValue      Termination criteria for optimization.
+     * @param fTol           Tolerance relative error on the objective function.
+     * @param pointTol       Tolerance for checking that the optimum is correct.
      * @param maxEvaluations Maximum number of evaluations.
-     * @param expected Expected point / value.
+     * @param expected       Expected point / value.
      */
     private void doTest(MultivariateFunction func,
                         double[] startPoint,
@@ -494,23 +507,23 @@ public class CMAESOptimizerTest {
         int dim = startPoint.length;
         // test diagonalOnly = 0 - slow but normally fewer feval#
         CMAESOptimizer optim = new CMAESOptimizer(30000, stopValue, isActive, diagonalOnly,
-                                                  0, new MersenneTwister(), false, null);
+                0, new MersenneTwister(), false, null);
         PointValuePair result = boundaries == null ?
-            optim.optimize(new MaxEval(maxEvaluations),
-                           new ObjectiveFunction(func),
-                           goal,
-                           new InitialGuess(startPoint),
-                           SimpleBounds.unbounded(dim),
-                           new CMAESOptimizer.Sigma(inSigma),
-                           new CMAESOptimizer.PopulationSize(lambda)) :
-            optim.optimize(new MaxEval(maxEvaluations),
-                           new ObjectiveFunction(func),
-                           goal,
-                           new SimpleBounds(boundaries[0],
-                                            boundaries[1]),
-                           new InitialGuess(startPoint),
-                           new CMAESOptimizer.Sigma(inSigma),
-                           new CMAESOptimizer.PopulationSize(lambda));
+                optim.optimize(new MaxEval(maxEvaluations),
+                        new ObjectiveFunction(func),
+                        goal,
+                        new InitialGuess(startPoint),
+                        SimpleBounds.unbounded(dim),
+                        new CMAESOptimizer.Sigma(inSigma),
+                        new CMAESOptimizer.PopulationSize(lambda)) :
+                optim.optimize(new MaxEval(maxEvaluations),
+                        new ObjectiveFunction(func),
+                        goal,
+                        new SimpleBounds(boundaries[0],
+                                boundaries[1]),
+                        new InitialGuess(startPoint),
+                        new CMAESOptimizer.Sigma(inSigma),
+                        new CMAESOptimizer.PopulationSize(lambda));
 
         // System.out.println("sol=" + Arrays.toString(result.getPoint()));
         assertEquals(expected.getValue(), result.getValue(), fTol);
@@ -519,22 +532,6 @@ public class CMAESOptimizerTest {
         }
 
         assertTrue(optim.getIterations() > 0);
-    }
-
-    private static double[] point(int n, double value) {
-        double[] ds = new double[n];
-        Arrays.fill(ds, value);
-        return ds;
-    }
-
-    private static double[][] boundaries(int dim,
-            double lower, double upper) {
-        double[][] boundaries = new double[2][dim];
-        for (int i = 0; i < dim; i++)
-            boundaries[0][i] = lower;
-        for (int i = 0; i < dim; i++)
-            boundaries[1][i] = upper;
-        return boundaries;
     }
 
     private static class Sphere implements MultivariateFunction {
@@ -669,7 +666,7 @@ public class CMAESOptimizerTest {
     private static class MinusElli implements MultivariateFunction {
 
         public double value(double[] x) {
-            return 1.0-(new Elli().value(x));
+            return 1.0 - (new Elli().value(x));
         }
     }
 
@@ -698,7 +695,7 @@ public class CMAESOptimizerTest {
             double f = 0;
             for (int i = 0; i < x.length - 1; ++i)
                 f += 1e2 * (x[i] * x[i] - x[i + 1]) * (x[i] * x[i] - x[i + 1])
-                + (x[i] - 1.) * (x[i] - 1.);
+                        + (x[i] - 1.) * (x[i] - 1.);
             return f;
         }
     }
@@ -751,7 +748,7 @@ public class CMAESOptimizerTest {
                 if (i == 0 && x[i] < 0)
                     fac *= 1.;
                 f += fac * fac * x[i] * x[i] + amplitude
-                * (1. - FastMath.cos(2. * FastMath.PI * fac * x[i]));
+                        * (1. - FastMath.cos(2. * FastMath.PI * fac * x[i]));
             }
             return f;
         }

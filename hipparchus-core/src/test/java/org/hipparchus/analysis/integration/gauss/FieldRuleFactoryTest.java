@@ -28,12 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -50,16 +45,16 @@ class FieldRuleFactoryTest {
      */
     @Test
     void testConcurrentCreation() throws InterruptedException,
-        ExecutionException {
+            ExecutionException {
         // Number of times the same rule will be called.
         final int numTasks = 20;
 
         final ThreadPoolExecutor exec
-            = new ThreadPoolExecutor(3, numTasks, 1, TimeUnit.SECONDS,
-                                     new ArrayBlockingQueue<Runnable>(2));
+                = new ThreadPoolExecutor(3, numTasks, 1, TimeUnit.SECONDS,
+                new ArrayBlockingQueue<Runnable>(2));
 
         final List<Future<Pair<Binary64[], Binary64[]>>> results
-            = new ArrayList<Future<Pair<Binary64[], Binary64[]>>>();
+                = new ArrayList<Future<Pair<Binary64[], Binary64[]>>>();
         for (int i = 0; i < numTasks; i++) {
             results.add(exec.submit(new RuleBuilder()));
         }
@@ -77,21 +72,23 @@ class FieldRuleFactoryTest {
     private static class RuleBuilder implements Callable<Pair<Binary64[], Binary64[]>> {
         private static final DummyRuleFactory factory = new DummyRuleFactory();
 
+        public static int getNumberOfCalls() {
+            return factory.getNumberOfCalls();
+        }
+
         public Pair<Binary64[], Binary64[]> call() {
             final int dummy = 2; // Always request the same rule.
             return factory.getRule(dummy);
         }
-
-        public static int getNumberOfCalls() {
-            return factory.getNumberOfCalls();
-        }
     }
 
     private static class DummyRuleFactory extends FieldAbstractRuleFactory<Binary64> {
-        /** Rule computations counter. */
+        /**
+         * Rule computations counter.
+         */
         private static AtomicInteger nCalls = new AtomicInteger();
 
-        
+
         DummyRuleFactory() {
             super(Binary64Field.getInstance());
         }

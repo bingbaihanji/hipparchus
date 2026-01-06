@@ -25,11 +25,7 @@ package org.hipparchus.ode.sampling;
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.ode.FieldExpandableODE;
-import org.hipparchus.ode.FieldODEIntegrator;
-import org.hipparchus.ode.ODEIntegrator;
-import org.hipparchus.ode.TestFieldProblemAbstract;
-import org.hipparchus.ode.TestProblemAbstract;
+import org.hipparchus.ode.*;
 import org.hipparchus.util.FastMath;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,12 +36,12 @@ public class StepInterpolatorTestUtils {
                                                    final TestProblemAbstract problem,
                                                    final double finiteDifferencesRatio,
                                                    final double threshold)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         integrator.addStepHandler(interpolator -> {
 
             final double dt = interpolator.getCurrentState().getTime() - interpolator.getPreviousState().getTime();
-            final double h  = finiteDifferencesRatio * dt;
-            final double t  = interpolator.getCurrentState().getTime() - 0.3 * dt;
+            final double h = finiteDifferencesRatio * dt;
+            final double t = interpolator.getCurrentState().getTime() - 0.3 * dt;
 
             if (FastMath.abs(h) < 10 * FastMath.ulp(t)) {
                 return;
@@ -63,10 +59,10 @@ public class StepInterpolatorTestUtils {
             final double[] yDot = interpolator.getInterpolatedState(t).getPrimaryDerivative();
 
             for (int i = 0; i < yDot.length; ++i) {
-                final double approYDot = ( -3 * (yP4h[i] - yM4h[i]) +
-                                           32 * (yP3h[i] - yM3h[i]) +
-                                         -168 * (yP2h[i] - yM2h[i]) +
-                                          672 * (yP1h[i] - yM1h[i])) / (840 * h);
+                final double approYDot = (-3 * (yP4h[i] - yM4h[i]) +
+                        32 * (yP3h[i] - yM3h[i]) +
+                        -168 * (yP2h[i] - yM2h[i]) +
+                        672 * (yP1h[i] - yM1h[i])) / (840 * h);
                 assertEquals(approYDot, yDot[i], threshold, "" + (approYDot - yDot[i]));
             }
 
@@ -92,19 +88,19 @@ public class StepInterpolatorTestUtils {
             final T[] yM3h = interpolator.getInterpolatedState(t.add(h.multiply(-3))).getPrimaryState();
             final T[] yM2h = interpolator.getInterpolatedState(t.add(h.multiply(-2))).getPrimaryState();
             final T[] yM1h = interpolator.getInterpolatedState(t.add(h.multiply(-1))).getPrimaryState();
-            final T[] yP1h = interpolator.getInterpolatedState(t.add(h.multiply( 1))).getPrimaryState();
-            final T[] yP2h = interpolator.getInterpolatedState(t.add(h.multiply( 2))).getPrimaryState();
-            final T[] yP3h = interpolator.getInterpolatedState(t.add(h.multiply( 3))).getPrimaryState();
-            final T[] yP4h = interpolator.getInterpolatedState(t.add(h.multiply( 4))).getPrimaryState();
+            final T[] yP1h = interpolator.getInterpolatedState(t.add(h.multiply(1))).getPrimaryState();
+            final T[] yP2h = interpolator.getInterpolatedState(t.add(h.multiply(2))).getPrimaryState();
+            final T[] yP3h = interpolator.getInterpolatedState(t.add(h.multiply(3))).getPrimaryState();
+            final T[] yP4h = interpolator.getInterpolatedState(t.add(h.multiply(4))).getPrimaryState();
 
             final T[] yDot = interpolator.getInterpolatedState(t).getPrimaryDerivative();
 
             for (int i = 0; i < yDot.length; ++i) {
-                final T approYDot =     yP4h[i].subtract(yM4h[i]).multiply(  -3).
-                                    add(yP3h[i].subtract(yM3h[i]).multiply(  32)).
-                                    add(yP2h[i].subtract(yM2h[i]).multiply(-168)).
-                                    add(yP1h[i].subtract(yM1h[i]).multiply( 672)).
-                                    divide(h.multiply(840));
+                final T approYDot = yP4h[i].subtract(yM4h[i]).multiply(-3).
+                        add(yP3h[i].subtract(yM3h[i]).multiply(32)).
+                        add(yP2h[i].subtract(yM2h[i]).multiply(-168)).
+                        add(yP1h[i].subtract(yM1h[i]).multiply(672)).
+                        divide(h.multiply(840));
                 assertEquals(approYDot.getReal(), yDot[i].getReal(), threshold);
             }
 

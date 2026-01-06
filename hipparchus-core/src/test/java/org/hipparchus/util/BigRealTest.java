@@ -29,55 +29,51 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class BigRealTest {
 
     @Test
     void testConstructor() {
         assertEquals(1.625,
-                            new BigReal(new BigDecimal("1.625")).doubleValue(),
-                            1.0e-15);
+                new BigReal(new BigDecimal("1.625")).doubleValue(),
+                1.0e-15);
         assertEquals(-5.0,
-                            new BigReal(new BigInteger("-5")).doubleValue(),
-                            1.0e-15);
+                new BigReal(new BigInteger("-5")).doubleValue(),
+                1.0e-15);
         assertEquals(-5.0, new BigReal(new BigInteger("-5"),
-                                              MathContext.DECIMAL64)
-            .doubleValue(), 1.0e-15);
+                MathContext.DECIMAL64)
+                .doubleValue(), 1.0e-15);
         assertEquals(0.125,
-                          new BigReal(new BigInteger("125"), 3).doubleValue(),
-                          1.0e-15);
+                new BigReal(new BigInteger("125"), 3).doubleValue(),
+                1.0e-15);
         assertEquals(0.125, new BigReal(new BigInteger("125"), 3,
-                                               MathContext.DECIMAL64)
-            .doubleValue(), 1.0e-15);
-        assertEquals(1.625, new BigReal(new char[] {
-            '1', '.', '6', '2', '5'
+                MathContext.DECIMAL64)
+                .doubleValue(), 1.0e-15);
+        assertEquals(1.625, new BigReal(new char[]{
+                '1', '.', '6', '2', '5'
         }).doubleValue(), 1.0e-15);
-        assertEquals(1.625, new BigReal(new char[] {
-            'A', 'A', '1', '.', '6', '2', '5', '9'
+        assertEquals(1.625, new BigReal(new char[]{
+                'A', 'A', '1', '.', '6', '2', '5', '9'
         }, 2, 5).doubleValue(), 1.0e-15);
-        assertEquals(1.625, new BigReal(new char[] {
-            'A', 'A', '1', '.', '6', '2', '5', '9'
+        assertEquals(1.625, new BigReal(new char[]{
+                'A', 'A', '1', '.', '6', '2', '5', '9'
         }, 2, 5, MathContext.DECIMAL64).doubleValue(), 1.0e-15);
-        assertEquals(1.625, new BigReal(new char[] {
-            '1', '.', '6', '2', '5'
+        assertEquals(1.625, new BigReal(new char[]{
+                '1', '.', '6', '2', '5'
         }, MathContext.DECIMAL64).doubleValue(), 1.0e-15);
         assertEquals(1.625, new BigReal(1.625).doubleValue(), 1.0e-15);
         assertEquals(1.625, new BigReal(1.625, MathContext.DECIMAL64)
-            .doubleValue(), 1.0e-15);
+                .doubleValue(), 1.0e-15);
         assertEquals(-5.0, new BigReal(-5).doubleValue(), 1.0e-15);
         assertEquals(-5.0, new BigReal(-5, MathContext.DECIMAL64)
-            .doubleValue(), 1.0e-15);
+                .doubleValue(), 1.0e-15);
         assertEquals(-5.0, new BigReal(-5l).doubleValue(), 1.0e-15);
         assertEquals(-5.0, new BigReal(-5l, MathContext.DECIMAL64)
-            .doubleValue(), 1.0e-15);
+                .doubleValue(), 1.0e-15);
         assertEquals(1.625, new BigReal("1.625").doubleValue(), 1.0e-15);
         assertEquals(1.625, new BigReal("1.625", MathContext.DECIMAL64)
-            .doubleValue(), 1.0e-15);
+                .doubleValue(), 1.0e-15);
     }
 
     @Test
@@ -166,10 +162,10 @@ class BigRealTest {
     @Test
     void testBigDecimalValue() {
         BigDecimal pi = new BigDecimal(
-                                       "3.1415926535897932384626433832795028841971693993751");
+                "3.1415926535897932384626433832795028841971693993751");
         assertEquals(pi, new BigReal(pi).bigDecimalValue());
         assertEquals(new BigDecimal(0.5),
-                            new BigReal(1.0 / 2.0).bigDecimalValue());
+                new BigReal(1.0 / 2.0).bigDecimalValue());
     }
 
     @SuppressWarnings("unlikely-arg-type")
@@ -191,8 +187,8 @@ class BigRealTest {
     @Test
     void testSerial() {
         BigReal[] Reals = {
-            new BigReal(3.0), BigReal.ONE, BigReal.ZERO, new BigReal(17),
-            new BigReal(FastMath.PI), new BigReal(-2.5)
+                new BigReal(3.0), BigReal.ONE, BigReal.ZERO, new BigReal(17),
+                new BigReal(FastMath.PI), new BigReal(-2.5)
         };
         for (BigReal Real : Reals) {
             assertEquals(Real, UnitTestUtils.serializeAndRecover(Real));

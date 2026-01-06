@@ -25,14 +25,11 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the GTest class.
- *
+ * <p>
  * Data for the tests are from p64-69 in: McDonald, J.H. 2009. Handbook of
  * Biological Statistics (2nd ed.). Sparky House Publishing, Baltimore,
  * Maryland.
@@ -45,11 +42,11 @@ class GTestTest {
     @Test
     void testGTestGoodnesOfFit1() throws Exception {
         final double[] exp = new double[]{
-            3d, 1d
+                3d, 1d
         };
 
         final long[] obs = new long[]{
-            423, 133
+                423, 133
         };
 
         assertEquals(0.348721, testStatistic.g(exp, obs), 1E-6, "G test statistic");
@@ -62,11 +59,11 @@ class GTestTest {
     @Test
     void testGTestGoodnesOfFit2() throws Exception {
         final double[] exp = new double[]{
-            0.54d, 0.40d, 0.05d, 0.01d
+                0.54d, 0.40d, 0.05d, 0.01d
         };
 
         final long[] obs = new long[]{
-            70, 79, 3, 4
+                70, 79, 3, 4
         };
         assertEquals(13.144799, testStatistic.g(exp, obs), 1E-6, "G test statistic");
         final double p_gtgf = testStatistic.gTest(exp, obs);
@@ -78,11 +75,11 @@ class GTestTest {
     @Test
     void testGTestGoodnesOfFit3() throws Exception {
         final double[] exp = new double[]{
-            0.167d, 0.483d, 0.350d
+                0.167d, 0.483d, 0.350d
         };
 
         final long[] obs = new long[]{
-            14, 21, 25
+                14, 21, 25
         };
 
         assertEquals(4.5554, testStatistic.g(exp, obs), 1E-4, "G test statistic");
@@ -96,11 +93,11 @@ class GTestTest {
     @Test
     void testGTestIndependance1() throws Exception {
         final long[] obs1 = new long[]{
-            268, 199, 42
+                268, 199, 42
         };
 
         final long[] obs2 = new long[]{
-            807, 759, 184
+                807, 759, 184
         };
 
         final double g = testStatistic.gDataSetsComparison(obs1, obs2);
@@ -115,11 +112,11 @@ class GTestTest {
     @Test
     void testGTestIndependance2() throws Exception {
         final long[] obs1 = new long[]{
-            127, 99, 264
+                127, 99, 264
         };
 
         final long[] obs2 = new long[]{
-            116, 67, 161
+                116, 67, 161
         };
 
         final double g = testStatistic.gDataSetsComparison(obs1, obs2);
@@ -134,11 +131,11 @@ class GTestTest {
     @Test
     void testGTestIndependance3() throws Exception {
         final long[] obs1 = new long[]{
-            190, 149
+                190, 149
         };
 
         final long[] obs2 = new long[]{
-            42, 49
+                42, 49
         };
 
         final double g = testStatistic.gDataSetsComparison(obs1, obs2);
@@ -182,8 +179,8 @@ class GTestTest {
 
     @Test
     void testUnmatchedArrays() {
-        final long[] observed = { 0, 1, 2, 3 };
-        final double[] expected = { 1, 1, 2 };
+        final long[] observed = {0, 1, 2, 3};
+        final double[] expected = {1, 1, 2};
         final long[] observed2 = {3, 4};
         try {
             testStatistic.gTest(expected, observed);
@@ -201,8 +198,8 @@ class GTestTest {
 
     @Test
     void testNegativeObservedCounts() {
-        final long[] observed = { 0, 1, 2, -3 };
-        final double[] expected = { 1, 1, 2, 3};
+        final long[] observed = {0, 1, 2, -3};
+        final double[] expected = {1, 1, 2, 3};
         final long[] observed2 = {3, 4, 5, 0};
         try {
             testStatistic.gTest(expected, observed);
@@ -220,8 +217,8 @@ class GTestTest {
 
     @Test
     void testZeroExpectedCounts() {
-        final long[] observed = { 0, 1, 2, -3 };
-        final double[] expected = { 1, 0, 2, 3};
+        final long[] observed = {0, 1, 2, -3};
+        final double[] expected = {1, 0, 2, 3};
         try {
             testStatistic.gTest(expected, observed);
             fail("zero expected count, MathIllegalArgumentException expected");
@@ -232,9 +229,9 @@ class GTestTest {
 
     @Test
     void testBadAlpha() {
-        final long[] observed = { 0, 1, 2, 3 };
-        final double[] expected = { 1, 2, 2, 3};
-        final long[] observed2 = { 0, 2, 2, 3 };
+        final long[] observed = {0, 1, 2, 3};
+        final double[] expected = {1, 2, 2, 3};
+        final long[] observed2 = {0, 2, 2, 3};
         try {
             testStatistic.gTest(expected, observed, 0.8);
             fail("zero expected count, MathIllegalArgumentException expected");
@@ -251,19 +248,19 @@ class GTestTest {
 
     @Test
     void testScaling() {
-      final long[] observed = {9, 11, 10, 8, 12};
-      final double[] expected1 = {10, 10, 10, 10, 10};
-      final double[] expected2 = {1000, 1000, 1000, 1000, 1000};
-      final double[] expected3 = {1, 1, 1, 1, 1};
-      final double tol = 1E-15;
-      assertEquals(
-              testStatistic.gTest(expected1, observed),
-              testStatistic.gTest(expected2, observed),
-              tol);
-      assertEquals(
-              testStatistic.gTest(expected1, observed),
-              testStatistic.gTest(expected3, observed),
-              tol);
+        final long[] observed = {9, 11, 10, 8, 12};
+        final double[] expected1 = {10, 10, 10, 10, 10};
+        final double[] expected2 = {1000, 1000, 1000, 1000, 1000};
+        final double[] expected3 = {1, 1, 1, 1, 1};
+        final double tol = 1E-15;
+        assertEquals(
+                testStatistic.gTest(expected1, observed),
+                testStatistic.gTest(expected2, observed),
+                tol);
+        assertEquals(
+                testStatistic.gTest(expected1, observed),
+                testStatistic.gTest(expected3, observed),
+                tol);
     }
 
     @Test

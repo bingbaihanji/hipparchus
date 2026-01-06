@@ -22,14 +22,14 @@
 
 package org.hipparchus.linear;
 
-import java.util.function.Predicate;
-
 import org.hipparchus.Field;
 import org.hipparchus.FieldElement;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathArrays;
+
+import java.util.function.Predicate;
 
 /**
  * Calculates the LUP-decomposition of a square matrix.
@@ -56,28 +56,44 @@ import org.hipparchus.util.MathArrays;
  */
 public class FieldLUDecomposition<T extends FieldElement<T>> {
 
-    /** Field to which the elements belong. */
+    /**
+     * Field to which the elements belong.
+     */
     private final Field<T> field;
 
-    /** Entries of LU decomposition. */
+    /**
+     * Entries of LU decomposition.
+     */
     private T[][] lu;
 
-    /** Pivot permutation associated with LU decomposition. */
+    /**
+     * Pivot permutation associated with LU decomposition.
+     */
     private int[] pivot;
 
-    /** Parity of the permutation associated with the LU decomposition. */
+    /**
+     * Parity of the permutation associated with the LU decomposition.
+     */
     private boolean even;
 
-    /** Singularity indicator. */
+    /**
+     * Singularity indicator.
+     */
     private boolean singular;
 
-    /** Cached value of L. */
+    /**
+     * Cached value of L.
+     */
     private FieldMatrix<T> cachedL;
 
-    /** Cached value of U. */
+    /**
+     * Cached value of U.
+     */
     private FieldMatrix<T> cachedU;
 
-    /** Cached value of P. */
+    /**
+     * Cached value of P.
+     */
     private FieldMatrix<T> cachedP;
 
     /**
@@ -85,6 +101,7 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
      * <p>
      * By default, <code>numericPermutationChoice</code> is set to <code>true</code>.
      * </p>
+     *
      * @param matrix The matrix to decompose.
      * @throws MathIllegalArgumentException if matrix is not square
      * @see #FieldLUDecomposition(FieldMatrix, Predicate)
@@ -99,26 +116,28 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
      * <p>
      * By default, <code>numericPermutationChoice</code> is set to <code>true</code>.
      * </p>
-     * @param matrix The matrix to decompose.
+     *
+     * @param matrix      The matrix to decompose.
      * @param zeroChecker checker for zero elements
      * @throws MathIllegalArgumentException if matrix is not square
      * @see #FieldLUDecomposition(FieldMatrix, Predicate, boolean)
      */
-    public FieldLUDecomposition(FieldMatrix<T> matrix, final Predicate<T> zeroChecker ) {
+    public FieldLUDecomposition(FieldMatrix<T> matrix, final Predicate<T> zeroChecker) {
         this(matrix, zeroChecker, true);
     }
 
     /**
      * Calculates the LU-decomposition of the given matrix.
-     * @param matrix The matrix to decompose.
-     * @param zeroChecker checker for zero elements
+     *
+     * @param matrix                   The matrix to decompose.
+     * @param zeroChecker              checker for zero elements
      * @param numericPermutationChoice if <code>true</code> choose permutation index with numeric calculations, otherwise choose with <code>zeroChecker</code>
      * @throws MathIllegalArgumentException if matrix is not square
      */
     public FieldLUDecomposition(FieldMatrix<T> matrix, final Predicate<T> zeroChecker, boolean numericPermutationChoice) {
         if (!matrix.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   matrix.getRowDimension(), matrix.getColumnDimension());
+                    matrix.getRowDimension(), matrix.getColumnDimension());
         }
 
         final int m = matrix.getColumnDimension();
@@ -133,7 +152,7 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
         for (int row = 0; row < m; row++) {
             pivot[row] = row;
         }
-        even     = true;
+        even = true;
         singular = false;
 
         // Loop over columns
@@ -225,6 +244,7 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
     /**
      * Returns the matrix L of the decomposition.
      * <p>L is a lower-triangular matrix</p>
+     *
      * @return the L matrix (or null if decomposed matrix is singular)
      */
     public FieldMatrix<T> getL() {
@@ -245,6 +265,7 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
     /**
      * Returns the matrix U of the decomposition.
      * <p>U is an upper-triangular matrix</p>
+     *
      * @return the U matrix (or null if decomposed matrix is singular)
      */
     public FieldMatrix<T> getU() {
@@ -267,6 +288,7 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
      * each row and each column, all other elements being set to 0.0.</p>
      * <p>The positions of the 1 elements are given by the {@link #getPivot()
      * pivot permutation vector}.</p>
+     *
      * @return the P rows permutation matrix (or null if decomposed matrix is singular)
      * @see #getPivot()
      */
@@ -283,6 +305,7 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
 
     /**
      * Returns the pivot permutation vector.
+     *
      * @return the pivot permutation vector
      * @see #getP()
      */
@@ -292,6 +315,7 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
 
     /**
      * Return the determinant of the matrix.
+     *
      * @return determinant of the matrix
      */
     public T getDeterminant() {
@@ -309,23 +333,29 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
 
     /**
      * Get a solver for finding the A &times; X = B solution in exact linear sense.
+     *
      * @return a solver
      */
     public FieldDecompositionSolver<T> getSolver() {
         return new Solver();
     }
 
-    /** Specialized solver.
+    /**
+     * Specialized solver.
      */
     private class Solver implements FieldDecompositionSolver<T> {
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean isNonSingular() {
             return !singular;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public FieldVector<T> solve(FieldVector<T> b) {
             if (b instanceof ArrayFieldVector) {
@@ -335,7 +365,7 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
                 final int m = pivot.length;
                 if (b.getDimension() != m) {
                     throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                           b.getDimension(), m);
+                            b.getDimension(), m);
                 }
                 if (singular) {
                     throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
@@ -369,8 +399,10 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
             }
         }
 
-        /** Solve the linear equation A &times; X = B.
+        /**
+         * Solve the linear equation A &times; X = B.
          * <p>The A matrix is implicit here. It is </p>
+         *
          * @param b right-hand side of the equation A &times; X = B
          * @return a vector X such that A &times; X = B
          * @throws MathIllegalArgumentException if the matrices dimensions do not match.
@@ -381,7 +413,7 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
             final int length = b.getDimension();
             if (length != m) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                       length, m);
+                        length, m);
             }
             if (singular) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
@@ -413,13 +445,15 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
             return new ArrayFieldVector<>(bp, false);
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public FieldMatrix<T> solve(FieldMatrix<T> b) {
             final int m = pivot.length;
             if (b.getRowDimension() != m) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                       b.getRowDimension(), m);
+                        b.getRowDimension(), m);
             }
             if (singular) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
@@ -469,19 +503,25 @@ public class FieldLUDecomposition<T extends FieldElement<T>> {
 
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public FieldMatrix<T> getInverse() {
             return solve(MatrixUtils.createFieldIdentityMatrix(field, pivot.length));
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int getRowDimension() {
             return lu.length;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public int getColumnDimension() {
             return lu[0].length;

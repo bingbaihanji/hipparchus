@@ -21,11 +21,11 @@
  */
 package org.hipparchus.geometry.euclidean.twod.hull;
 
+import org.hipparchus.geometry.euclidean.twod.Vector2D;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-
-import org.hipparchus.geometry.euclidean.twod.Vector2D;
 
 /**
  * A simple heuristic to improve the performance of convex hull algorithms.
@@ -43,7 +43,9 @@ import org.hipparchus.geometry.euclidean.twod.Vector2D;
  */
 public final class AklToussaintHeuristic {
 
-    /** Hide utility constructor. */
+    /**
+     * Hide utility constructor.
+     */
     private AklToussaintHeuristic() {
     }
 
@@ -118,7 +120,8 @@ public final class AklToussaintHeuristic {
 
     /**
      * Checks if the given point is located within the convex quadrilateral.
-     * @param point the point to check
+     *
+     * @param point               the point to check
      * @param quadrilateralPoints the convex quadrilateral, represented by 4 points
      * @return {@code true} if the point is inside the quadrilateral, {@code false} otherwise
      */

@@ -18,11 +18,7 @@ import org.hipparchus.analysis.MultivariateMatrixFunction;
 import org.hipparchus.analysis.MultivariateVectorFunction;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.DiagonalMatrix;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresProblem.Evaluation;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Pair;
@@ -32,11 +28,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The only features tested here are utility methods defined
@@ -71,7 +63,7 @@ public class EvaluationTest {
         //setup
         RealVector point = new ArrayRealVector(2);
         Evaluation evaluation = new LeastSquaresBuilder()
-                .target(new ArrayRealVector(new double[]{3,-1}))
+                .target(new ArrayRealVector(new double[]{3, -1}))
                 .model(point1 -> new Pair<RealVector, RealMatrix>(
                         new ArrayRealVector(new double[]{1, 2}),
                         MatrixUtils.createRealIdentityMatrix(2)
@@ -82,9 +74,9 @@ public class EvaluationTest {
 
         //action + verify
         assertArrayEquals(
-            new double[]{2, -3},
-            evaluation.getResiduals().toArray(),
-            Precision.EPSILON);
+                new double[]{2, -3},
+                evaluation.getResiduals().toArray(),
+                Precision.EPSILON);
     }
 
     @Test
@@ -148,14 +140,14 @@ public class EvaluationTest {
         UnitTestUtils.customAssertEquals(
                 "jacobian",
                 jacobian,
-                MatrixUtils.createRealMatrix(new double[][]{{20, 24},{14, 16}}),
+                MatrixUtils.createRealMatrix(new double[][]{{20, 24}, {14, 16}}),
                 Precision.EPSILON);
     }
 
     @Test
     void testComputeCost() throws IOException {
         final StatisticalReferenceDataset dataset
-            = StatisticalReferenceDatasetFactory.createKirby2();
+                = StatisticalReferenceDatasetFactory.createKirby2();
 
         final LeastSquaresProblem lsp = builder(dataset).build();
 
@@ -168,12 +160,12 @@ public class EvaluationTest {
     @Test
     void testComputeRMS() throws IOException {
         final StatisticalReferenceDataset dataset
-            = StatisticalReferenceDatasetFactory.createKirby2();
+                = StatisticalReferenceDatasetFactory.createKirby2();
 
         final LeastSquaresProblem lsp = builder(dataset).build();
 
         final double expected = FastMath.sqrt(dataset.getResidualSumOfSquares() /
-                                              dataset.getNumObservations());
+                dataset.getNumObservations());
         final double actual = lsp.evaluate(lsp.getStart()).getRMS();
         assertEquals(expected, actual, 1e-11 * expected, dataset.getName());
     }
@@ -181,7 +173,7 @@ public class EvaluationTest {
     @Test
     void testComputeSigma() throws IOException {
         final StatisticalReferenceDataset dataset
-            = StatisticalReferenceDatasetFactory.createKirby2();
+                = StatisticalReferenceDatasetFactory.createKirby2();
 
         final LeastSquaresProblem lsp = builder(dataset).build();
 
@@ -216,11 +208,11 @@ public class EvaluationTest {
 
     @Test
     void testLazyEvaluation() {
-        final RealVector dummy = new ArrayRealVector(new double[] { 0 });
+        final RealVector dummy = new ArrayRealVector(new double[]{0});
 
         final LeastSquaresProblem p
-            = LeastSquaresFactory.create(LeastSquaresFactory.model(dummyModel(), dummyJacobian()),
-                                         dummy, dummy, null, null, 0, 0, true, null);
+                = LeastSquaresFactory.create(LeastSquaresFactory.model(dummyModel(), dummyJacobian()),
+                dummy, dummy, null, null, 0, 0, true, null);
 
         // Should not throw because actual evaluation is deferred.
         final Evaluation eval = p.evaluate(dummy);
@@ -245,7 +237,7 @@ public class EvaluationTest {
     // MATH-1151
     @Test
     void testLazyEvaluationPrecondition() {
-        final RealVector dummy = new ArrayRealVector(new double[] { 0 });
+        final RealVector dummy = new ArrayRealVector(new double[]{0});
 
         // "ValueAndJacobianFunction" is required but we implement only
         // "MultivariateJacobianFunction".
@@ -260,16 +252,18 @@ public class EvaluationTest {
         }
 
         final MultivariateJacobianFunction m2 = new ValueAndJacobianFunction() {
-                public Pair<RealVector, RealMatrix> value(RealVector notUsed) {
-                    return new Pair<RealVector, RealMatrix>(null, null);
-                }
-                public RealVector computeValue(final double[] params) {
-                    return null;
-                }
-                public RealMatrix computeJacobian(final double[] params) {
-                    return null;
-                }
-            };
+            public Pair<RealVector, RealMatrix> value(RealVector notUsed) {
+                return new Pair<RealVector, RealMatrix>(null, null);
+            }
+
+            public RealVector computeValue(final double[] params) {
+                return null;
+            }
+
+            public RealMatrix computeJacobian(final double[] params) {
+                return null;
+            }
+        };
 
         // Should pass.
         LeastSquaresFactory.create(m2, dummy, dummy, null, null, 0, 0, true, null);
@@ -277,11 +271,11 @@ public class EvaluationTest {
 
     @Test
     void testDirectEvaluation() {
-        final RealVector dummy = new ArrayRealVector(new double[] { 0 });
+        final RealVector dummy = new ArrayRealVector(new double[]{0});
 
         final LeastSquaresProblem p
-            = LeastSquaresFactory.create(LeastSquaresFactory.model(dummyModel(), dummyJacobian()),
-                                         dummy, dummy, null, null, 0, 0, false, null);
+                = LeastSquaresFactory.create(LeastSquaresFactory.model(dummyModel(), dummyJacobian()),
+                dummy, dummy, null, null, 0, 0, false, null);
 
         try {
             // Should throw.
@@ -292,18 +286,22 @@ public class EvaluationTest {
             // Whether it is model or Jacobian that caused it is not significant.
             final String msg = e.getMessage();
             assertTrue(msg.equals("dummyModel") ||
-                              msg.equals("dummyJacobian"));
+                    msg.equals("dummyJacobian"));
         }
     }
 
-    /** Used for testing direct vs lazy evaluation. */
+    /**
+     * Used for testing direct vs lazy evaluation.
+     */
     private MultivariateVectorFunction dummyModel() {
         return p -> {
             throw new RuntimeException("dummyModel");
         };
     }
 
-    /** Used for testing direct vs lazy evaluation. */
+    /**
+     * Used for testing direct vs lazy evaluation.
+     */
     private MultivariateMatrixFunction dummyJacobian() {
         return p -> {
             throw new RuntimeException("dummyJacobian");

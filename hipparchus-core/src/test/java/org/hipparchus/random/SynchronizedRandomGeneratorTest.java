@@ -25,11 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -41,7 +37,7 @@ class SynchronizedRandomGeneratorTest {
         final int seed = 12345;
         final RandomGenerator orig = new MersenneTwister(seed);
         final RandomGenerator wrap
-            = new SynchronizedRandomGenerator(new MersenneTwister(seed));
+                = new SynchronizedRandomGenerator(new MersenneTwister(seed));
 
         final int bSize = 67;
         final byte[] bOrig = new byte[bSize];
@@ -79,7 +75,7 @@ class SynchronizedRandomGeneratorTest {
             // a concurrency problem.
             for (int i = 0; i < 10; i++) {
                 doTestMath899(true, numberOfThreads, numberOfGenerators,
-                              numberOfSamples);
+                        numberOfSamples);
             }
         } catch (InterruptedException e) {
             fail(e.getMessage());
@@ -95,8 +91,8 @@ class SynchronizedRandomGeneratorTest {
                                    final int numThreads,
                                    final int numGenerators,
                                    final int numSamples)
-        throws InterruptedException,
-               ExecutionException {
+            throws InterruptedException,
+            ExecutionException {
         final RandomGenerator rng = new MersenneTwister();
         final RandomGenerator wrapper = sync ? new SynchronizedRandomGenerator(rng) : rng;
 

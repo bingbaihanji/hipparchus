@@ -45,115 +45,115 @@ If the output is not quite correct, check for invisible trailing spaces!
 -->
 
 <document>
-  <properties>
-    <title>Hipparchus FFT Release Notes</title>
-  </properties>
-  <body>
-    <release version="4.0.2" date="2025-09-08" description="This is a patch release.">
-      <action dev="bryan" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="4.0.1" date="2025-03-21" description="This is a patch release.">
-      <action dev="luc" type="fix" issue="issues/386">
-        Restores a Java 8 compatible mockito version, which is used only for tests purposes;
-        the library itself did not change.
-      </action>
-    </release>
-    <release version="4.0" date="2025-03-20" description="This is a major release.">
-      <action dev="vincent" type="update" issue="issues/285">
-        Migrated tests from JUnit 4 to JUnit 5
-      </action>
-    </release>
-    <release version="3.1" date="2024-04-05" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="3.0" date="2023-10-08" description="This is a major release.">
-      <action dev="bryan" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="2.3" date="2022-10-05" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="2.2" date="2022-08-10" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="2.1" date="2022-04-24" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="2.0" date="2021-08-07" description="This is a major release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.8" date="2020-12-05" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.7" date="2020-06-23" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.6" date="2019-11-01" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.5" date="2019-05-06" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.4" date="2018-11-17" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.3" date="2018-05-08" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.2" date="2017-10-25" description="This is a maintenance release.">
-       <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.1" date="2017-03-16" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.0" date="2016-06-23" description="This is the first release of the library">
-      <action dev="tn" type="update">
-        Modularized the library.
-      </action>
-    </release>
-  </body>
+    <properties>
+        <title>Hipparchus FFT Release Notes</title>
+    </properties>
+    <body>
+        <release version="4.0.2" date="2025-09-08" description="This is a patch release.">
+            <action dev="bryan" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="4.0.1" date="2025-03-21" description="This is a patch release.">
+            <action dev="luc" type="fix" issue="issues/386">
+                Restores a Java 8 compatible mockito version, which is used only for tests purposes;
+                the library itself did not change.
+            </action>
+        </release>
+        <release version="4.0" date="2025-03-20" description="This is a major release.">
+            <action dev="vincent" type="update" issue="issues/285">
+                Migrated tests from JUnit 4 to JUnit 5
+            </action>
+        </release>
+        <release version="3.1" date="2024-04-05" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="3.0" date="2023-10-08" description="This is a major release.">
+            <action dev="bryan" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="2.3" date="2022-10-05" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="2.2" date="2022-08-10" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="2.1" date="2022-04-24" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="2.0" date="2021-08-07" description="This is a major release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.8" date="2020-12-05" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.7" date="2020-06-23" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.6" date="2019-11-01" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.5" date="2019-05-06" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.4" date="2018-11-17" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.3" date="2018-05-08" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.2" date="2017-10-25" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.1" date="2017-03-16" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.0" date="2016-06-23" description="This is the first release of the library">
+            <action dev="tn" type="update">
+                Modularized the library.
+            </action>
+        </release>
+    </body>
 </document>

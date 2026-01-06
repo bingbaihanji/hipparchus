@@ -27,11 +27,7 @@ import org.hipparchus.analysis.solvers.BracketedUnivariateSolver;
 import org.hipparchus.analysis.solvers.BracketingNthOrderBrentSolver;
 import org.hipparchus.ode.ODEStateAndDerivative;
 import org.hipparchus.ode.OrdinaryDifferentialEquation;
-import org.hipparchus.ode.events.AbstractODEDetector;
-import org.hipparchus.ode.events.Action;
-import org.hipparchus.ode.events.AdaptableInterval;
-import org.hipparchus.ode.events.ODEEventDetector;
-import org.hipparchus.ode.events.ODEEventHandler;
+import org.hipparchus.ode.events.*;
 
 
 public class StepProblem extends AbstractODEDetector<StepProblem> implements OrdinaryDifferentialEquation {
@@ -44,7 +40,7 @@ public class StepProblem extends AbstractODEDetector<StepProblem> implements Ord
     public StepProblem(final AdaptableInterval maxCheck, final double threshold, final int maxIter,
                        double rateBefore, double rateAfter, double switchTime) {
         this(maxCheck, maxIter, new BracketingNthOrderBrentSolver(0, threshold, 0, 5),
-             new LocalHandler(), rateBefore, rateAfter, switchTime);
+                new LocalHandler(), rateBefore, rateAfter, switchTime);
     }
 
     private StepProblem(final AdaptableInterval maxCheck, final int maxIter,
@@ -54,7 +50,7 @@ public class StepProblem extends AbstractODEDetector<StepProblem> implements Ord
                         final double switchTime) {
         super(maxCheck, maxIter, solver, handler);
         this.rateBefore = rateBefore;
-        this.rateAfter  = rateAfter;
+        this.rateAfter = rateAfter;
         this.switchTime = switchTime;
         setRate(rateBefore);
     }
@@ -63,12 +59,12 @@ public class StepProblem extends AbstractODEDetector<StepProblem> implements Ord
                                  BracketedUnivariateSolver<UnivariateFunction> newSolver,
                                  ODEEventHandler newHandler) {
         return new StepProblem(newMaxCheck, newMaxIter, newSolver, newHandler,
-                               rateBefore, rateAfter, switchTime);
+                rateBefore, rateAfter, switchTime);
     }
 
     public double[] computeDerivatives(double t, double[] y) {
-        return new double[] {
-            rate
+        return new double[]{
+                rate
         };
     }
 
@@ -80,16 +76,16 @@ public class StepProblem extends AbstractODEDetector<StepProblem> implements Ord
         this.rate = rate;
     }
 
+    public double g(ODEStateAndDerivative s) {
+        return s.getTime() - switchTime;
+    }
+
     private static class LocalHandler implements ODEEventHandler {
         public Action eventOccurred(ODEStateAndDerivative state, ODEEventDetector detector, boolean increasing) {
             final StepProblem sp = (StepProblem) detector;
             sp.setRate(sp.rateAfter);
             return Action.RESET_DERIVATIVES;
         }
-    }
-
-    public double g(ODEStateAndDerivative s) {
-        return s.getTime() - switchTime;
     }
 
 }

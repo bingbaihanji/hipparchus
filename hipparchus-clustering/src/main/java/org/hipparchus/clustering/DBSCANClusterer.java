@@ -21,20 +21,14 @@
  */
 package org.hipparchus.clustering;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import org.hipparchus.clustering.distance.DistanceMeasure;
 import org.hipparchus.clustering.distance.EuclideanDistance;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.NullArgumentException;
 import org.hipparchus.util.MathUtils;
+
+import java.util.*;
 
 /**
  * DBSCAN (density-based spatial clustering of applications with noise) algorithm.
@@ -62,44 +56,40 @@ import org.hipparchus.util.MathUtils;
  */
 public class DBSCANClusterer<T extends Clusterable> extends Clusterer<T> {
 
-    /** Maximum radius of the neighborhood to be considered. */
-    private final double              eps;
+    /**
+     * Maximum radius of the neighborhood to be considered.
+     */
+    private final double eps;
 
-    /** Minimum number of points needed for a cluster. */
-    private final int                 minPts;
-
-    /** Status of a point during the clustering process. */
-    private enum PointStatus {
-        /** The point has is considered to be noise. */
-        NOISE,
-        /** The point is already part of a cluster. */
-        PART_OF_CLUSTER
-    }
+    /**
+     * Minimum number of points needed for a cluster.
+     */
+    private final int minPts;
 
     /**
      * Creates a new instance of a DBSCANClusterer.
      * <p>
      * The euclidean distance will be used as default distance measure.
      *
-     * @param eps maximum radius of the neighborhood to be considered
+     * @param eps    maximum radius of the neighborhood to be considered
      * @param minPts minimum number of points needed for a cluster
      * @throws MathIllegalArgumentException if {@code eps < 0.0} or {@code minPts < 0}
      */
     public DBSCANClusterer(final double eps, final int minPts)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(eps, minPts, new EuclideanDistance());
     }
 
     /**
      * Creates a new instance of a DBSCANClusterer.
      *
-     * @param eps maximum radius of the neighborhood to be considered
-     * @param minPts minimum number of points needed for a cluster
+     * @param eps     maximum radius of the neighborhood to be considered
+     * @param minPts  minimum number of points needed for a cluster
      * @param measure the distance measure to use
      * @throws MathIllegalArgumentException if {@code eps < 0.0} or {@code minPts < 0}
      */
     public DBSCANClusterer(final double eps, final int minPts, final DistanceMeasure measure)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(measure);
 
         if (eps < 0.0d) {
@@ -114,6 +104,7 @@ public class DBSCANClusterer<T extends Clusterable> extends Clusterer<T> {
 
     /**
      * Returns the maximum radius of the neighborhood to be considered.
+     *
      * @return maximum radius of the neighborhood
      */
     public double getEps() {
@@ -122,6 +113,7 @@ public class DBSCANClusterer<T extends Clusterable> extends Clusterer<T> {
 
     /**
      * Returns the minimum number of points needed for a cluster.
+     *
      * @return minimum number of points needed for a cluster
      */
     public int getMinPts() {
@@ -164,11 +156,11 @@ public class DBSCANClusterer<T extends Clusterable> extends Clusterer<T> {
     /**
      * Expands the cluster to include density-reachable items.
      *
-     * @param cluster Cluster to expand
-     * @param point Point to add to cluster
+     * @param cluster   Cluster to expand
+     * @param point     Point to add to cluster
      * @param neighbors List of neighbors
-     * @param points the data set
-     * @param visited the set of already visited points
+     * @param points    the data set
+     * @param visited   the set of already visited points
      * @return the expanded cluster
      */
     private Cluster<T> expandCluster(final Cluster<T> cluster,
@@ -205,7 +197,7 @@ public class DBSCANClusterer<T extends Clusterable> extends Clusterer<T> {
     /**
      * Returns a list of density-reachable neighbors of a {@code point}.
      *
-     * @param point the point to look for
+     * @param point  the point to look for
      * @param points possible neighbors
      * @return the List of neighbors
      */
@@ -234,5 +226,19 @@ public class DBSCANClusterer<T extends Clusterable> extends Clusterer<T> {
             }
         }
         return one;
+    }
+
+    /**
+     * Status of a point during the clustering process.
+     */
+    private enum PointStatus {
+        /**
+         * The point has is considered to be noise.
+         */
+        NOISE,
+        /**
+         * The point is already part of a cluster.
+         */
+        PART_OF_CLUSTER
     }
 }

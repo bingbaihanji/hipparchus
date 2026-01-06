@@ -27,7 +27,7 @@ package org.hipparchus.linear;
  *
  */
 public class UnmodifiableArrayRealVectorTest
-    extends UnmodifiableRealVectorAbstractTest {
+        extends UnmodifiableRealVectorAbstractTest {
     /**
      * Returns a random vector of type {@link ArrayRealVector}.
      *

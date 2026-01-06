@@ -15,115 +15,115 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 -->
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
-  <modelVersion>4.0.0</modelVersion>
+    <modelVersion>4.0.0</modelVersion>
 
-  <parent>
-    <groupId>org.hipparchus</groupId>
-    <artifactId>hipparchus</artifactId>
-    <version>4.1-SNAPSHOT</version>
-    <relativePath>../hipparchus-parent</relativePath>
-  </parent>
+    <parent>
+        <groupId>org.hipparchus</groupId>
+        <artifactId>hipparchus</artifactId>
+        <version>4.1-SNAPSHOT</version>
+        <relativePath>../hipparchus-parent</relativePath>
+    </parent>
 
-  <artifactId>hipparchus-clustering</artifactId>
-  <packaging>jar</packaging>
-  <name>Hipparchus::Cluster Algorithms</name>
-  <description>The Hipparchus clustering module</description>
+    <artifactId>hipparchus-clustering</artifactId>
+    <packaging>jar</packaging>
+    <name>Hipparchus::Cluster Algorithms</name>
+    <description>The Hipparchus clustering module</description>
 
-  <scm>
-    <!-- override the value from the parent pom with the *same*
-         to avoid maven adding the module name at the end of the URL -->
-    <connection>${project.parent.scm.connection}</connection>
-    <developerConnection>${project.parent.scm.developerConnection}</developerConnection>
-  </scm>
+    <scm>
+        <!-- override the value from the parent pom with the *same*
+             to avoid maven adding the module name at the end of the URL -->
+        <connection>${project.parent.scm.connection}</connection>
+        <developerConnection>${project.parent.scm.developerConnection}</developerConnection>
+    </scm>
 
-  <properties>
-    <hipparchusParentDir>${basedir}/..</hipparchusParentDir>
-  </properties>
+    <properties>
+        <hipparchusParentDir>${basedir}/..</hipparchusParentDir>
+    </properties>
 
-  <dependencies>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-core</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-stat</artifactId>
-    </dependency>
+    <dependencies>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-stat</artifactId>
+        </dependency>
 
-    <!-- Test dependencies -->
+        <!-- Test dependencies -->
 
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-core</artifactId>
-      <type>test-jar</type>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-core</artifactId>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 
-  <build>
-    <plugins>
-      <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-checkstyle-plugin</artifactId>
-          <dependencies>
-            <!-- dependencies are not inherited from parent pom so we have to repeat them here -->
-            <dependency>
-              <groupId>com.puppycrawl.tools</groupId>
-              <artifactId>checkstyle</artifactId>
-              <version>${hipparchus.checkstyle.version}</version>
-            </dependency>
-          </dependencies>
-      </plugin>
-    </plugins>
-  </build>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <dependencies>
+                    <!-- dependencies are not inherited from parent pom so we have to repeat them here -->
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>${hipparchus.checkstyle.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+        </plugins>
+    </build>
 
-  <reporting>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jxr-plugin</artifactId>
-        <version>${hipparchus.maven-jxr-plugin.version}</version>
-      </plugin>
-      <plugin>
-        <groupId>com.github.spotbugs</groupId>
-        <artifactId>spotbugs-maven-plugin</artifactId>
-        <version>${hipparchus.spotbugs-maven-plugin.version}</version>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-javadoc-plugin</artifactId>
-        <version>${hipparchus.maven-javadoc-plugin.version}</version>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-checkstyle-plugin</artifactId>
-        <version>${hipparchus.maven-checkstyle-plugin.version}</version>
-        <reportSets>
-          <reportSet>
-            <reports>
-              <report>checkstyle</report>
-            </reports>
-          </reportSet>
-        </reportSets>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-surefire-report-plugin</artifactId>
-        <version>${hipparchus.maven-surefire-report-plugin.version}</version>
-      </plugin>
-    </plugins>
-  </reporting>
+    <reporting>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jxr-plugin</artifactId>
+                <version>${hipparchus.maven-jxr-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>${hipparchus.spotbugs-maven-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${hipparchus.maven-javadoc-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>${hipparchus.maven-checkstyle-plugin.version}</version>
+                <reportSets>
+                    <reportSet>
+                        <reports>
+                            <report>checkstyle</report>
+                        </reports>
+                    </reportSet>
+                </reportSets>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-report-plugin</artifactId>
+                <version>${hipparchus.maven-surefire-report-plugin.version}</version>
+            </plugin>
+        </plugins>
+    </reporting>
 
-  <profiles>
-    <profile>
-      <id>release</id>
-    </profile>
-    <profile>
-      <id>eclipse</id>
-    </profile>
-  </profiles>
+    <profiles>
+        <profile>
+            <id>release</id>
+        </profile>
+        <profile>
+            <id>eclipse</id>
+        </profile>
+    </profiles>
 
 </project>

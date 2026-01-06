@@ -27,23 +27,14 @@ import org.hipparchus.stat.descriptive.rank.Percentile.EstimationType;
 import org.hipparchus.stat.ranking.NaNStrategy;
 import org.junit.jupiter.api.Test;
 
-import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.LEGACY;
-import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.R_1;
-import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.R_2;
-import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.R_3;
-import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.R_4;
-import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.R_5;
-import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.R_6;
-import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.R_7;
-import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.R_8;
-import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.R_9;
+import static org.hipparchus.stat.descriptive.rank.Percentile.EstimationType.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Test cases for the {@link Median} class.
  */
-public class MedianTest extends UnivariateStatisticAbstractTest{
+public class MedianTest extends UnivariateStatisticAbstractTest {
 
     /**
      * {@link Percentile.EstimationType type} to be used while calling
@@ -68,7 +59,7 @@ public class MedianTest extends UnivariateStatisticAbstractTest{
 
     @Test
     void testAllTechniquesSingleton() {
-        double[] singletonArray = new double[] { 1d };
+        double[] singletonArray = new double[]{1d};
         for (EstimationType e : EstimationType.values()) {
             UnivariateStatistic percentile = getTestMedian(e);
             assertEquals(1d, percentile.evaluate(singletonArray), 0);
@@ -79,17 +70,17 @@ public class MedianTest extends UnivariateStatisticAbstractTest{
 
     @Test
     void testAllTechniquesMedian() {
-        double[] d = new double[] { 1, 3, 2, 4 };
-        testAssertMappedValues(d, new Object[][] { { LEGACY, 2.5d },
-            { R_1, 2d }, { R_2, 2.5d }, { R_3, 2d }, { R_4, 2d }, { R_5, 2.5 },
-            { R_6, 2.5 },{ R_7, 2.5 },{ R_8, 2.5 }, { R_9 , 2.5 } },  1.0e-05);
+        double[] d = new double[]{1, 3, 2, 4};
+        testAssertMappedValues(d, new Object[][]{{LEGACY, 2.5d},
+                {R_1, 2d}, {R_2, 2.5d}, {R_3, 2d}, {R_4, 2d}, {R_5, 2.5},
+                {R_6, 2.5}, {R_7, 2.5}, {R_8, 2.5}, {R_9, 2.5}}, 1.0e-05);
     }
 
     /**
      * Simple test assertion utility method
      *
-     * @param d input data
-     * @param map of expected result against a {@link EstimationType}
+     * @param d         input data
+     * @param map       of expected result against a {@link EstimationType}
      * @param tolerance the tolerance of difference allowed
      */
     protected void testAssertMappedValues(double[] d, Object[][] map, Double tolerance) {
@@ -98,7 +89,7 @@ public class MedianTest extends UnivariateStatisticAbstractTest{
             double expected = (Double) o[1];
             double result = getTestMedian(e).evaluate(d);
             assertEquals(expected, result, tolerance, "expected[" + e + "] = " + expected +
-                         " but was = " + result);
+                    " but was = " + result);
         }
     }
 }

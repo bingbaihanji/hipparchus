@@ -14,15 +14,18 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Linear Algebra
+
 ## Overview
+
 Linear algebra support in Hipparchus provides operations on real matrices
 (both dense and sparse matrices are supported) and vectors. It features basic
 operations (addition, subtraction ...) and decomposition algorithms that can
 be used to solve linear systems either in exact sense and in least squares sense.
 
-
 ## Real matrices
+
 The [RealMatrix](../apidocs/org/hipparchus/linear/RealMatrix.html)
 interface represents a matrix with real numbers as entries.
 The following basic matrix operations are supported:
@@ -65,7 +68,7 @@ The three main implementations of the interface are
 
 The [RealVector](../apidocs/org/hipparchus/linear/RealVector.html)
 interface represents a vector with real numbers as
-entries.  The following basic matrix operations are supported:
+entries. The following basic matrix operations are supported:
 
 * Matrix addition, subtraction, multiplication
 * Scalar addition and multiplication
@@ -76,8 +79,8 @@ entries.  The following basic matrix operations are supported:
 The [RealVectorFormat](../apidocs/org/hipparchus/linear/RealVectorFormat.html)
 class handles input/output of vectors in a customizable textual format.
 
-
 ## Solving linear systems
+
 The `solve()` methods of the
 [DecompositionSolver](../apidocs/org.hipparchus/linear/DecompositionSolver.html)
 interface support solving linear systems of equations of the form AX=B, either
@@ -128,23 +131,22 @@ within the tolerance set at construction, an error will be triggered when
 the solve method will be called, both for algorithms that compute exact solutions
 and for algorithms that compute least square solutions.
 
-| <font size="+1">Decomposition algorithms</font> |
-| --- |
-| Name | coefficients matrix | problem type |
-| [LU](../apidocs/org/hipparchus/linear/LUDecomposition.html) | square | exact solution only |
-| [Cholesky](../apidocs/org/hipparchus/linear/CholeskyDecomposition.html) | symmetric positive definite | exact solution only |
-| [QR](../apidocs/org/hipparchus/linear/QRDecomposition.html) | any | least squares solution |
+| <font size="+1">Decomposition algorithms</font>                                 |
+|---------------------------------------------------------------------------------|
+| Name                                                                            | coefficients matrix | problem type |
+| [LU](../apidocs/org/hipparchus/linear/LUDecomposition.html)                     | square | exact solution only |
+| [Cholesky](../apidocs/org/hipparchus/linear/CholeskyDecomposition.html)         | symmetric positive definite | exact solution only |
+| [QR](../apidocs/org/hipparchus/linear/QRDecomposition.html)                     | any | least squares solution |
 | [eigen decomposition](../apidocs/org/hipparchus/linear/EigenDecomposition.html) | square | exact solution only |
-| [SVD](../apidocs/org/hipparchus/linear/SingularValueDecomposition.html) | any | least squares solution |
+| [SVD](../apidocs/org/hipparchus/linear/SingularValueDecomposition.html)         | any | least squares solution |
 
 It is possible to use a simple array of double instead of a `RealVector`.
 In this case, the solution will be provided also as an array of double.
 
 It is possible to solve multiple systems with the same coefficient matrix
-in one method call.  To do this, create a matrix whose column vectors correspond
+in one method call. To do this, create a matrix whose column vectors correspond
 to the constant vectors for the systems to be solved and use `solve(RealMatrix),`
 which returns a matrix with column vectors representing the solutions.
-
 
 ## Decomposition
 
@@ -161,7 +163,6 @@ The `getSingularValues()`, `getU()`, `getS()` and
 allow to solve singular values problems of the form AXi = lambda Yi where lambda is a
 real scalar, and where the Xi and Yi vectors form orthogonal bases of their respective
 vector spaces (which may have different dimensions).
-
 
 ## Non-real fields
 

@@ -23,9 +23,7 @@ import org.hipparchus.exception.NullArgumentException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class CalculusFieldElementTest {
 
@@ -420,7 +418,7 @@ class CalculusFieldElementTest {
     void testGetExponent() {
         // GIVEN
         final double value = 3.5;
-        final  TestCalculusFieldElement testElement = new TestCalculusFieldElement(value);
+        final TestCalculusFieldElement testElement = new TestCalculusFieldElement(value);
         // WHEN
         final int actualOperation = testElement.getExponent();
         // THEN
@@ -456,7 +454,7 @@ class CalculusFieldElementTest {
 
         private final double value;
 
-        TestCalculusFieldElement (double value) {
+        TestCalculusFieldElement(double value) {
             this.value = value;
         }
 

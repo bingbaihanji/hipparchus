@@ -24,48 +24,61 @@ package org.hipparchus.geometry.spherical.oned;
 import org.hipparchus.geometry.partitioning.AbstractSubHyperplane;
 import org.hipparchus.geometry.partitioning.Region;
 
-/** This class represents sub-hyperplane for {@link LimitAngle}.
+/**
+ * This class represents sub-hyperplane for {@link LimitAngle}.
  */
 public class SubLimitAngle
-    extends AbstractSubHyperplane<Sphere1D, S1Point, LimitAngle, SubLimitAngle, Sphere1D, S1Point, LimitAngle, SubLimitAngle> {
+        extends AbstractSubHyperplane<Sphere1D, S1Point, LimitAngle, SubLimitAngle, Sphere1D, S1Point, LimitAngle, SubLimitAngle> {
 
-    /** Simple constructor.
-     * @param hyperplane underlying hyperplane
+    /**
+     * Simple constructor.
+     *
+     * @param hyperplane      underlying hyperplane
      * @param remainingRegion remaining region of the hyperplane
      */
     public SubLimitAngle(final LimitAngle hyperplane, final Region<Sphere1D, S1Point, LimitAngle, SubLimitAngle> remainingRegion) {
         super(hyperplane, remainingRegion);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getSize() {
         return 0;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isEmpty() {
         return false;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected SubLimitAngle buildNew(final LimitAngle hyperplane, final Region<Sphere1D, S1Point, LimitAngle, SubLimitAngle> remainingRegion) {
         return new SubLimitAngle(hyperplane, remainingRegion);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public S1Point getInteriorPoint() {
         return getHyperplane().getLocation();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SplitSubHyperplane<Sphere1D, S1Point, LimitAngle, SubLimitAngle> split(final LimitAngle hyperplane) {
         final double global = hyperplane.getOffset(getHyperplane().getLocation());
-        if (global < -hyperplane.getTolerance())  {
+        if (global < -hyperplane.getTolerance()) {
             return new SplitSubHyperplane<>(null, this);
         } else if (global > hyperplane.getTolerance()) {
             return new SplitSubHyperplane<>(this, null);

@@ -35,11 +35,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class FieldGaussIntegratorTest {
     @Test
     void testGetWeights() {
-        final double[] points = { 0, 1.2, 3.4 };
-        final double[] weights = { 9.8, 7.6, 5.4 };
+        final double[] points = {0, 1.2, 3.4};
+        final double[] weights = {9.8, 7.6, 5.4};
 
         final FieldGaussIntegrator<Binary64> integrator
-            = new FieldGaussIntegrator<>(new Pair<>(toBinary64(points), toBinary64(weights)));
+                = new FieldGaussIntegrator<>(new Pair<>(toBinary64(points), toBinary64(weights)));
 
         assertEquals(weights.length, integrator.getNumberOfPoints());
 
@@ -50,11 +50,11 @@ class FieldGaussIntegratorTest {
 
     @Test
     void testGetPoints() {
-        final double[] points = { 0, 1.2, 3.4 };
-        final double[] weights = { 9.8, 7.6, 5.4 };
+        final double[] points = {0, 1.2, 3.4};
+        final double[] weights = {9.8, 7.6, 5.4};
 
         final FieldGaussIntegrator<Binary64> integrator
-        = new FieldGaussIntegrator<>(new Pair<>(toBinary64(points), toBinary64(weights)));
+                = new FieldGaussIntegrator<>(new Pair<>(toBinary64(points), toBinary64(weights)));
 
         assertEquals(points.length, integrator.getNumberOfPoints());
 
@@ -65,11 +65,11 @@ class FieldGaussIntegratorTest {
 
     @Test
     void testIntegrate() {
-        final double[] points = { 0, 1, 2, 3, 4, 5 };
-        final double[] weights = { 1, 1, 1, 1, 1, 1 };
+        final double[] points = {0, 1, 2, 3, 4, 5};
+        final double[] weights = {1, 1, 1, 1, 1, 1};
 
         final FieldGaussIntegrator<Binary64> integrator
-        = new FieldGaussIntegrator<>(new Pair<>(toBinary64(points), toBinary64(weights)));
+                = new FieldGaussIntegrator<>(new Pair<>(toBinary64(points), toBinary64(weights)));
 
         final Binary64 val = new Binary64(123.456);
         final CalculusFieldUnivariateFunction<Binary64> c = x -> val;

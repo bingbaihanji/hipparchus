@@ -44,32 +44,32 @@ class MultiStartMultivariateOptimizerTest {
     @Test
     void testCircleFitting() {
         CircleScalar circle = new CircleScalar();
-        circle.addPoint( 30.0,  68.0);
-        circle.addPoint( 50.0,  -6.0);
+        circle.addPoint(30.0, 68.0);
+        circle.addPoint(50.0, -6.0);
         circle.addPoint(110.0, -20.0);
-        circle.addPoint( 35.0,  15.0);
-        circle.addPoint( 45.0,  97.0);
+        circle.addPoint(35.0, 15.0);
+        circle.addPoint(45.0, 97.0);
         // TODO: the wrapper around NonLinearConjugateGradientOptimizer is a temporary hack for
         // version 3.1 of the library. It should be removed when NonLinearConjugateGradientOptimizer
         // will officially be declared as implementing MultivariateDifferentiableOptimizer
         GradientMultivariateOptimizer underlying
-            = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                      new SimpleValueChecker(1e-10, 1e-10));
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-10, 1e-10));
         JDKRandomGenerator g = new JDKRandomGenerator();
         g.setSeed(753289573253l);
         RandomVectorGenerator generator
-            = new UncorrelatedRandomVectorGenerator(new double[] { 50, 50 },
-                                                    new double[] { 10, 10 },
-                                                    new GaussianRandomGenerator(g));
+                = new UncorrelatedRandomVectorGenerator(new double[]{50, 50},
+                new double[]{10, 10},
+                new GaussianRandomGenerator(g));
         int nbStarts = 10;
         MultiStartMultivariateOptimizer optimizer
-            = new MultiStartMultivariateOptimizer(underlying, nbStarts, generator);
+                = new MultiStartMultivariateOptimizer(underlying, nbStarts, generator);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(1000),
-                                 circle.getObjectiveFunction(),
-                                 circle.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 98.680, 47.345 }));
+                = optimizer.optimize(new MaxEval(1000),
+                circle.getObjectiveFunction(),
+                circle.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{98.680, 47.345}));
         assertEquals(1000, optimizer.getMaxEvaluations());
         PointValuePair[] optima = optimizer.getOptima();
         assertEquals(nbStarts, optima.length);
@@ -94,25 +94,25 @@ class MultiStartMultivariateOptimizerTest {
     void testRosenbrock() {
         Rosenbrock rosenbrock = new Rosenbrock();
         SimplexOptimizer underlying
-            = new SimplexOptimizer(new SimpleValueChecker(-1, 1e-3));
-        NelderMeadSimplex simplex = new NelderMeadSimplex(new double[][] {
-                { -1.2,  1.0 },
-                { 0.9, 1.2 } ,
-                {  3.5, -2.3 }
-            });
+                = new SimplexOptimizer(new SimpleValueChecker(-1, 1e-3));
+        NelderMeadSimplex simplex = new NelderMeadSimplex(new double[][]{
+                {-1.2, 1.0},
+                {0.9, 1.2},
+                {3.5, -2.3}
+        });
         JDKRandomGenerator g = new JDKRandomGenerator();
         g.setSeed(16069223052l);
         RandomVectorGenerator generator
-            = new UncorrelatedRandomVectorGenerator(2, new GaussianRandomGenerator(g));
+                = new UncorrelatedRandomVectorGenerator(2, new GaussianRandomGenerator(g));
         int nbStarts = 10;
         MultiStartMultivariateOptimizer optimizer
-            = new MultiStartMultivariateOptimizer(underlying, nbStarts, generator);
+                = new MultiStartMultivariateOptimizer(underlying, nbStarts, generator);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(1100),
-                                 new ObjectiveFunction(rosenbrock),
-                                 GoalType.MINIMIZE,
-                                 simplex,
-                                 new InitialGuess(new double[] { -1.2, 1.0 }));
+                = optimizer.optimize(new MaxEval(1100),
+                new ObjectiveFunction(rosenbrock),
+                GoalType.MINIMIZE,
+                simplex,
+                new InitialGuess(new double[]{-1.2, 1.0}));
         assertEquals(nbStarts, optimizer.getOptima().length);
 
         assertEquals(rosenbrock.getCount(), optimizer.getEvaluations());

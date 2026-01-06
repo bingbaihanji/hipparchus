@@ -22,73 +22,96 @@ import org.hipparchus.linear.RealVector;
 
 /**
  * Container for {@link NonLinearProcess non-linear process} evolution data.
+ *
  * @see NonLinearProcess
  * @since 1.3
  */
 public class NonLinearEvolution {
 
-    /** Current time. */
+    /**
+     * Current time.
+     */
     private final double currentTime;
 
-    /** State vector at current time. */
+    /**
+     * State vector at current time.
+     */
     private final RealVector currentState;
 
-    /** State transition matrix between previous and current state. */
+    /**
+     * State transition matrix between previous and current state.
+     */
     private final RealMatrix stateTransitionMatrix;
 
-    /** Process noise matrix. */
+    /**
+     * Process noise matrix.
+     */
     private final RealMatrix processNoiseMatrix;
 
-    /** Jacobian of the measurement with respect to the state (may be null). */
+    /**
+     * Jacobian of the measurement with respect to the state (may be null).
+     */
     private final RealMatrix measurementJacobian;
 
-    /** Simple constructor.
-     * @param currentTime current time
-     * @param currentState state vector at current time
+    /**
+     * Simple constructor.
+     *
+     * @param currentTime           current time
+     * @param currentState          state vector at current time
      * @param stateTransitionMatrix state transition matrix between previous and current state
-     * @param processNoiseMatrix process noise
-     * @param measurementJacobian Jacobian of the measurement with respect to the state
-     * (may be null if measurement should be ignored)
+     * @param processNoiseMatrix    process noise
+     * @param measurementJacobian   Jacobian of the measurement with respect to the state
+     *                              (may be null if measurement should be ignored)
      */
     public NonLinearEvolution(final double currentTime, final RealVector currentState,
                               final RealMatrix stateTransitionMatrix, final RealMatrix processNoiseMatrix,
                               final RealMatrix measurementJacobian) {
-        this.currentTime           = currentTime;
-        this.currentState          = currentState;
+        this.currentTime = currentTime;
+        this.currentState = currentState;
         this.stateTransitionMatrix = stateTransitionMatrix;
-        this.processNoiseMatrix    = processNoiseMatrix;
-        this.measurementJacobian   = measurementJacobian;
+        this.processNoiseMatrix = processNoiseMatrix;
+        this.measurementJacobian = measurementJacobian;
     }
 
-    /** Get current time.
+    /**
+     * Get current time.
+     *
      * @return current time
      */
     public double getCurrentTime() {
         return currentTime;
     }
 
-    /** Get current state.
+    /**
+     * Get current state.
+     *
      * @return current state
      */
     public RealVector getCurrentState() {
         return currentState;
     }
 
-    /** Get state transition matrix between previous and current state.
+    /**
+     * Get state transition matrix between previous and current state.
+     *
      * @return state transition matrix between previous and current state
      */
     public RealMatrix getStateTransitionMatrix() {
         return stateTransitionMatrix;
     }
 
-    /** Get process noise.
+    /**
+     * Get process noise.
+     *
      * @return process noise
      */
     public RealMatrix getProcessNoiseMatrix() {
         return processNoiseMatrix;
     }
 
-    /** Get measurement Jacobian.
+    /**
+     * Get measurement Jacobian.
+     *
      * @return Jacobian of the measurement with respect to the state
      * (may be null if measurement should be ignored)
      */

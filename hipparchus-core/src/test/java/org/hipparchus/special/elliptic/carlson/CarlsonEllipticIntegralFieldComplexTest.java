@@ -38,7 +38,7 @@ public class CarlsonEllipticIntegralFieldComplexTest extends CarlsonEllipticInte
     }
 
     protected FieldComplex<Binary64> rJ(FieldComplex<Binary64> x, FieldComplex<Binary64> y,
-                                         FieldComplex<Binary64> z, FieldComplex<Binary64> p) {
+                                        FieldComplex<Binary64> z, FieldComplex<Binary64> p) {
         return CarlsonEllipticIntegral.rJ(x, y, z, p);
     }
 

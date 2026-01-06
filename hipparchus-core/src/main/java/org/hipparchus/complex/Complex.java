@@ -22,22 +22,15 @@
 
 package org.hipparchus.complex;
 
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.NullArgumentException;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.FieldSinCos;
-import org.hipparchus.util.FieldSinhCosh;
-import org.hipparchus.util.MathArrays;
-import org.hipparchus.util.MathUtils;
-import org.hipparchus.util.Precision;
-import org.hipparchus.util.SinCos;
-import org.hipparchus.util.SinhCosh;
+import org.hipparchus.util.*;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Representation of a Complex number, i.e. a number which has both a
@@ -57,48 +50,76 @@ import org.hipparchus.util.SinhCosh;
  * Note that this contradicts the IEEE-754 standard for floating
  * point numbers (according to which the test {@code x == x} must fail if
  * {@code x} is {@code NaN}). The method
- * {@link org.hipparchus.util.Precision#equals(double,double,int)
+ * {@link org.hipparchus.util.Precision#equals(double, double, int)
  * equals for primitive double} in {@link org.hipparchus.util.Precision}
  * conforms with IEEE-754 while this class conforms with the standard behavior
  * for Java object types.
  */
-public class Complex implements CalculusFieldElement<Complex>, Comparable<Complex>, Serializable  {
-    /** The square root of -1. A number representing "0.0 + 1.0i". */
+public class Complex implements CalculusFieldElement<Complex>, Comparable<Complex>, Serializable {
+    /**
+     * The square root of -1. A number representing "0.0 + 1.0i".
+     */
     public static final Complex I = new Complex(0.0, 1.0);
-    /** The square root of -1. A number representing "0.0 - 1.0i".
+    /**
+     * The square root of -1. A number representing "0.0 - 1.0i".
+     *
      * @since 1.7
      */
     public static final Complex MINUS_I = new Complex(0.0, -1.0);
     // CHECKSTYLE: stop ConstantName
-    /** A complex number representing "NaN + NaNi". */
+    /**
+     * A complex number representing "NaN + NaNi".
+     */
     public static final Complex NaN = new Complex(Double.NaN, Double.NaN);
     // CHECKSTYLE: resume ConstantName
-    /** A complex number representing "+INF + INFi" */
+    /**
+     * A complex number representing "+INF + INFi"
+     */
     public static final Complex INF = new Complex(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
-    /** A complex number representing "1.0 + 0.0i". */
+    /**
+     * A complex number representing "1.0 + 0.0i".
+     */
     public static final Complex ONE = new Complex(1.0, 0.0);
-    /** A complex number representing "-1.0 + 0.0i".
+    /**
+     * A complex number representing "-1.0 + 0.0i".
+     *
      * @since 1.7
      */
     public static final Complex MINUS_ONE = new Complex(-1.0, 0.0);
-    /** A complex number representing "0.0 + 0.0i". */
+    /**
+     * A complex number representing "0.0 + 0.0i".
+     */
     public static final Complex ZERO = new Complex(0.0, 0.0);
-    /** A complex number representing "π + 0.0i". */
-    public static final Complex PI   = new Complex(FastMath.PI, 0.0);
+    /**
+     * A complex number representing "π + 0.0i".
+     */
+    public static final Complex PI = new Complex(FastMath.PI, 0.0);
 
-    /** A real number representing log(10). */
+    /**
+     * A real number representing log(10).
+     */
     private static final double LOG10 = 2.302585092994045684;
 
-    /** Serializable version identifier */
+    /**
+     * Serializable version identifier
+     */
     private static final long serialVersionUID = 20160305L;
 
-    /** The imaginary part. */
+    /**
+     * The imaginary part.
+     */
     private final double imaginary;
-    /** The real part. */
+    /**
+     * The real part.
+     */
     private final double real;
-    /** Record whether this complex number is equal to NaN. */
+    /**
+     * Record whether this complex number is equal to NaN.
+     */
     private final transient boolean isNaN;
-    /** Record whether this complex number is infinite. */
+    /**
+     * Record whether this complex number is infinite.
+     */
     private final transient boolean isInfinite;
 
     /**
@@ -113,7 +134,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
     /**
      * Create a complex number given the real and imaginary parts.
      *
-     * @param real Real part.
+     * @param real      Real part.
      * @param imaginary Imaginary part.
      */
     public Complex(double real, double imaginary) {
@@ -122,7 +143,106 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
 
         isNaN = Double.isNaN(real) || Double.isNaN(imaginary);
         isInfinite = !isNaN &&
-            (Double.isInfinite(real) || Double.isInfinite(imaginary));
+                (Double.isInfinite(real) || Double.isInfinite(imaginary));
+    }
+
+    /**
+     * Test for the floating-point equality between Complex objects.
+     * It returns {@code true} if both arguments are equal or within the
+     * range of allowed error (inclusive).
+     *
+     * @param x       First value (cannot be {@code null}).
+     * @param y       Second value (cannot be {@code null}).
+     * @param maxUlps {@code (maxUlps - 1)} is the number of floating point
+     *                values between the real (resp. imaginary) parts of {@code x} and
+     *                {@code y}.
+     * @return {@code true} if there are fewer than {@code maxUlps} floating
+     * point values between the real (resp. imaginary) parts of {@code x}
+     * and {@code y}.
+     * @see Precision#equals(double, double, int)
+     */
+    public static boolean equals(Complex x, Complex y, int maxUlps) {
+        return Precision.equals(x.real, y.real, maxUlps) &&
+                Precision.equals(x.imaginary, y.imaginary, maxUlps);
+    }
+
+    /**
+     * Returns {@code true} iff the values are equal as defined by
+     * {@link #equals(Complex, Complex, int) equals(x, y, 1)}.
+     *
+     * @param x First value (cannot be {@code null}).
+     * @param y Second value (cannot be {@code null}).
+     * @return {@code true} if the values are equal.
+     */
+    public static boolean equals(Complex x, Complex y) {
+        return equals(x, y, 1);
+    }
+
+    /**
+     * Returns {@code true} if, both for the real part and for the imaginary
+     * part, there is no double value strictly between the arguments or the
+     * difference between them is within the range of allowed error
+     * (inclusive).  Returns {@code false} if either of the arguments is NaN.
+     *
+     * @param x   First value (cannot be {@code null}).
+     * @param y   Second value (cannot be {@code null}).
+     * @param eps Amount of allowed absolute error.
+     * @return {@code true} if the values are two adjacent floating point
+     * numbers or they are within range of each other.
+     * @see Precision#equals(double, double, double)
+     */
+    public static boolean equals(Complex x, Complex y, double eps) {
+        return Precision.equals(x.real, y.real, eps) &&
+                Precision.equals(x.imaginary, y.imaginary, eps);
+    }
+
+    /**
+     * Returns {@code true} if, both for the real part and for the imaginary
+     * part, there is no double value strictly between the arguments or the
+     * relative difference between them is smaller or equal to the given
+     * tolerance. Returns {@code false} if either of the arguments is NaN.
+     *
+     * @param x   First value (cannot be {@code null}).
+     * @param y   Second value (cannot be {@code null}).
+     * @param eps Amount of allowed relative error.
+     * @return {@code true} if the values are two adjacent floating point
+     * numbers or they are within range of each other.
+     * @see Precision#equalsWithRelativeTolerance(double, double, double)
+     */
+    public static boolean equalsWithRelativeTolerance(Complex x,
+                                                      Complex y,
+                                                      double eps) {
+        return Precision.equalsWithRelativeTolerance(x.real, y.real, eps) &&
+                Precision.equalsWithRelativeTolerance(x.imaginary, y.imaginary, eps);
+    }
+
+    /**
+     * Create a complex number given the real and imaginary parts.
+     *
+     * @param realPart      Real part.
+     * @param imaginaryPart Imaginary part.
+     * @return a Complex instance.
+     */
+    public static Complex valueOf(double realPart,
+                                  double imaginaryPart) {
+        if (Double.isNaN(realPart) ||
+                Double.isNaN(imaginaryPart)) {
+            return NaN;
+        }
+        return new Complex(realPart, imaginaryPart);
+    }
+
+    /**
+     * Create a complex number given only the real part.
+     *
+     * @param realPart Real part.
+     * @return a Complex instance.
+     */
+    public static Complex valueOf(double realPart) {
+        if (Double.isNaN(realPart)) {
+            return NaN;
+        }
+        return new Complex(realPart);
     }
 
     /**
@@ -140,7 +260,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return isNaN ? NaN : createComplex(FastMath.hypot(real, imaginary), 0.0);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double norm() {
         // we check NaN here because FastMath.hypot checks it after infinity
@@ -152,14 +274,14 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * {@code (this + addend)}.
      * Uses the definitional formula
      * <p>
-     *   {@code (a + bi) + (c + di) = (a+c) + (b+d)i}
+     * {@code (a + bi) + (c + di) = (a+c) + (b+d)i}
      * </p>
      * If either {@code this} or {@code addend} has a {@code NaN} value in
      * either part, {@link #NaN} is returned; otherwise {@code Infinite}
      * and {@code NaN} values are returned in the parts of the result
      * according to the rules for {@link java.lang.Double} arithmetic.
      *
-     * @param  addend Value to be added to this {@code Complex}.
+     * @param addend Value to be added to this {@code Complex}.
      * @return {@code this + addend}.
      * @throws NullArgumentException if {@code addend} is {@code null}.
      */
@@ -171,7 +293,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         }
 
         return createComplex(real + addend.getRealPart(),
-                             imaginary + addend.getImaginaryPart());
+                imaginary + addend.getImaginaryPart());
     }
 
     /**
@@ -191,7 +313,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(real + addend, imaginary);
     }
 
-     /**
+    /**
      * Returns the conjugate of this complex number.
      * The conjugate of {@code a + bi} is {@code a - bi}.
      * <p>
@@ -203,6 +325,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * of the opposite sign, e.g. the conjugate of
      * {@code 1 + POSITIVE_INFINITY i} is {@code 1 - NEGATIVE_INFINITY i}.
      * </p>
+     *
      * @return the conjugate of this Complex object.
      */
     public Complex conjugate() {
@@ -257,7 +380,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      */
     @Override
     public Complex divide(Complex divisor)
-        throws NullArgumentException {
+            throws NullArgumentException {
         MathUtils.checkNotNull(divisor);
         if (isNaN || divisor.isNaN) {
             return NaN;
@@ -277,12 +400,12 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
             double q = c / d;
             double denominator = c * q + d;
             return createComplex((real * q + imaginary) / denominator,
-                                 (imaginary * q - real) / denominator);
+                    (imaginary * q - real) / denominator);
         } else {
             double q = d / c;
             double denominator = d * q + c;
             return createComplex((imaginary * q + real) / denominator,
-                                 (imaginary - real * q) / denominator);
+                    (imaginary - real * q) / denominator);
         }
     }
 
@@ -290,7 +413,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * Returns a {@code Complex} whose value is {@code (this / divisor)},
      * with {@code divisor} interpreted as a real number.
      *
-     * @param  divisor Value by which this {@code Complex} is to be divided.
+     * @param divisor Value by which this {@code Complex} is to be divided.
      * @return {@code this / divisor}.
      * @see #divide(Complex)
      */
@@ -306,10 +429,12 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
             return !isInfinite() ? ZERO : NaN;
         }
         return createComplex(real / divisor,
-                             imaginary  / divisor);
+                imaginary / divisor);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Complex reciprocal() {
         if (isNaN) {
@@ -364,89 +489,16 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         if (this == other) {
             return true;
         }
-        if (other instanceof Complex){
+        if (other instanceof Complex) {
             Complex c = (Complex) other;
             if (c.isNaN) {
                 return isNaN;
             } else {
                 return MathUtils.equals(real, c.real) &&
-                       MathUtils.equals(imaginary, c.imaginary);
+                        MathUtils.equals(imaginary, c.imaginary);
             }
         }
         return false;
-    }
-
-    /**
-     * Test for the floating-point equality between Complex objects.
-     * It returns {@code true} if both arguments are equal or within the
-     * range of allowed error (inclusive).
-     *
-     * @param x First value (cannot be {@code null}).
-     * @param y Second value (cannot be {@code null}).
-     * @param maxUlps {@code (maxUlps - 1)} is the number of floating point
-     * values between the real (resp. imaginary) parts of {@code x} and
-     * {@code y}.
-     * @return {@code true} if there are fewer than {@code maxUlps} floating
-     * point values between the real (resp. imaginary) parts of {@code x}
-     * and {@code y}.
-     *
-     * @see Precision#equals(double,double,int)
-     */
-    public static boolean equals(Complex x, Complex y, int maxUlps) {
-        return Precision.equals(x.real, y.real, maxUlps) &&
-               Precision.equals(x.imaginary, y.imaginary, maxUlps);
-    }
-
-    /**
-     * Returns {@code true} iff the values are equal as defined by
-     * {@link #equals(Complex,Complex,int) equals(x, y, 1)}.
-     *
-     * @param x First value (cannot be {@code null}).
-     * @param y Second value (cannot be {@code null}).
-     * @return {@code true} if the values are equal.
-     */
-    public static boolean equals(Complex x, Complex y) {
-        return equals(x, y, 1);
-    }
-
-    /**
-     * Returns {@code true} if, both for the real part and for the imaginary
-     * part, there is no double value strictly between the arguments or the
-     * difference between them is within the range of allowed error
-     * (inclusive).  Returns {@code false} if either of the arguments is NaN.
-     *
-     * @param x First value (cannot be {@code null}).
-     * @param y Second value (cannot be {@code null}).
-     * @param eps Amount of allowed absolute error.
-     * @return {@code true} if the values are two adjacent floating point
-     * numbers or they are within range of each other.
-     *
-     * @see Precision#equals(double,double,double)
-     */
-    public static boolean equals(Complex x, Complex y, double eps) {
-        return Precision.equals(x.real, y.real, eps) &&
-               Precision.equals(x.imaginary, y.imaginary, eps);
-    }
-
-    /**
-     * Returns {@code true} if, both for the real part and for the imaginary
-     * part, there is no double value strictly between the arguments or the
-     * relative difference between them is smaller or equal to the given
-     * tolerance. Returns {@code false} if either of the arguments is NaN.
-     *
-     * @param x First value (cannot be {@code null}).
-     * @param y Second value (cannot be {@code null}).
-     * @param eps Amount of allowed relative error.
-     * @return {@code true} if the values are two adjacent floating point
-     * numbers or they are within range of each other.
-     *
-     * @see Precision#equalsWithRelativeTolerance(double,double,double)
-     */
-    public static boolean equalsWithRelativeTolerance(Complex x,
-                                                      Complex y,
-                                                      double eps) {
-        return Precision.equalsWithRelativeTolerance(x.real, y.real, eps) &&
-               Precision.equalsWithRelativeTolerance(x.imaginary, y.imaginary, eps);
     }
 
     /**
@@ -462,14 +514,16 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
             return 7;
         }
         return 37 * (17 * MathUtils.hash(imaginary) +
-            MathUtils.hash(real));
+                MathUtils.hash(real));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * This implementation considers +0.0 and -0.0 to be equal for both
      * real and imaginary components.
      * </p>
+     *
      * @since 1.8
      */
     @Override
@@ -506,7 +560,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return real;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Complex getAddendum() {
         return new Complex(0, imaginary);
@@ -534,7 +590,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return isNaN;
     }
 
-    /** Check whether the instance is real (i.e. imaginary part is zero).
+    /**
+     * Check whether the instance is real (i.e. imaginary part is zero).
+     *
      * @return true if imaginary part is zero
      * @since 1.7
      */
@@ -542,7 +600,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return imaginary == 0.0;
     }
 
-    /** Check whether the instance is an integer (i.e. imaginary part is zero and real part has no fractional part).
+    /**
+     * Check whether the instance is an integer (i.e. imaginary part is zero and real part has no fractional part).
+     *
      * @return true if imaginary part is zero and real part has no fractional part
      * @since 1.7
      */
@@ -569,7 +629,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * Implements preliminary checks for {@code NaN} and infinity followed by
      * the definitional formula:
      * <p>
-     *   {@code (a + bi)(c + di) = (ac - bd) + (ad + bc)i}
+     * {@code (a + bi)(c + di) = (ac - bd) + (ad + bc)i}
      * </p>
      * Returns {@link #NaN} if either {@code this} or {@code factor} has one or
      * more {@code NaN} parts.
@@ -582,33 +642,33 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * Returns finite values in components of the result per the definitional
      * formula in all remaining cases.</p>
      *
-     * @param  factor value to be multiplied by this {@code Complex}.
+     * @param factor value to be multiplied by this {@code Complex}.
      * @return {@code this * factor}.
      * @throws NullArgumentException if {@code factor} is {@code null}.
      */
     @Override
     public Complex multiply(Complex factor)
-        throws NullArgumentException {
+            throws NullArgumentException {
         MathUtils.checkNotNull(factor);
         if (isNaN || factor.isNaN) {
             return NaN;
         }
         if (Double.isInfinite(real) ||
-            Double.isInfinite(imaginary) ||
-            Double.isInfinite(factor.real) ||
-            Double.isInfinite(factor.imaginary)) {
+                Double.isInfinite(imaginary) ||
+                Double.isInfinite(factor.real) ||
+                Double.isInfinite(factor.imaginary)) {
             // we don't use isInfinite() to avoid testing for NaN again
             return INF;
         }
         return createComplex(MathArrays.linearCombination(real, factor.real, -imaginary, factor.imaginary),
-                             MathArrays.linearCombination(real, factor.imaginary, imaginary, factor.real));
+                MathArrays.linearCombination(real, factor.imaginary, imaginary, factor.real));
     }
 
     /**
      * Returns a {@code Complex} whose value is {@code this * factor}, with {@code factor}
      * interpreted as a integer number.
      *
-     * @param  factor value to be multiplied by this {@code Complex}.
+     * @param factor value to be multiplied by this {@code Complex}.
      * @return {@code this * factor}.
      * @see #multiply(Complex)
      */
@@ -618,7 +678,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
             return NaN;
         }
         if (Double.isInfinite(real) ||
-            Double.isInfinite(imaginary)) {
+                Double.isInfinite(imaginary)) {
             return INF;
         }
         return createComplex(real * factor, imaginary * factor);
@@ -628,7 +688,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * Returns a {@code Complex} whose value is {@code this * factor}, with {@code factor}
      * interpreted as a real number.
      *
-     * @param  factor value to be multiplied by this {@code Complex}.
+     * @param factor value to be multiplied by this {@code Complex}.
      * @return {@code this * factor}.
      * @see #multiply(Complex)
      */
@@ -638,15 +698,17 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
             return NaN;
         }
         if (Double.isInfinite(real) ||
-            Double.isInfinite(imaginary) ||
-            Double.isInfinite(factor)) {
+                Double.isInfinite(imaginary) ||
+                Double.isInfinite(factor)) {
             // we don't use isInfinite() to avoid testing for NaN again
             return INF;
         }
         return createComplex(real * factor, imaginary * factor);
     }
 
-    /** Compute this * i.
+    /**
+     * Compute this * i.
+     *
      * @return this * i
      * @since 2.0
      */
@@ -654,7 +716,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(-imaginary, real);
     }
 
-    /** Compute this *- -i.
+    /**
+     * Compute this *- -i.
+     *
      * @return this * i
      * @since 2.0
      */
@@ -662,7 +726,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(imaginary, -real);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Complex square() {
         return multiply(this);
@@ -689,34 +755,34 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * {@code (this - subtrahend)}.
      * Uses the definitional formula
      * <p>
-     *  {@code (a + bi) - (c + di) = (a-c) + (b-d)i}
+     * {@code (a + bi) - (c + di) = (a-c) + (b-d)i}
      * </p>
      * If either {@code this} or {@code subtrahend} has a {@code NaN]} value in either part,
      * {@link #NaN} is returned; otherwise infinite and {@code NaN} values are
      * returned in the parts of the result according to the rules for
      * {@link java.lang.Double} arithmetic.
      *
-     * @param  subtrahend value to be subtracted from this {@code Complex}.
+     * @param subtrahend value to be subtracted from this {@code Complex}.
      * @return {@code this - subtrahend}.
      * @throws NullArgumentException if {@code subtrahend} is {@code null}.
      */
     @Override
     public Complex subtract(Complex subtrahend)
-        throws NullArgumentException {
+            throws NullArgumentException {
         MathUtils.checkNotNull(subtrahend);
         if (isNaN || subtrahend.isNaN) {
             return NaN;
         }
 
         return createComplex(real - subtrahend.getRealPart(),
-                             imaginary - subtrahend.getImaginaryPart());
+                imaginary - subtrahend.getImaginaryPart());
     }
 
     /**
      * Returns a {@code Complex} whose value is
      * {@code (this - subtrahend)}.
      *
-     * @param  subtrahend value to be subtracted from this {@code Complex}.
+     * @param subtrahend value to be subtracted from this {@code Complex}.
      * @return {@code this - subtrahend}.
      * @see #subtract(Complex)
      */
@@ -734,7 +800,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * inverse cosine</a> of this complex number.
      * Implements the formula:
      * <p>
-     *  {@code acos(z) = -i (log(z + i (sqrt(1 - z<sup>2</sup>))))}
+     * {@code acos(z) = -i (log(z + i (sqrt(1 - z<sup>2</sup>))))}
      * </p>
      * Returns {@link Complex#NaN} if either real or imaginary part of the
      * input argument is {@code NaN} or infinite.
@@ -756,7 +822,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * inverse sine</a> of this complex number.
      * Implements the formula:
      * <p>
-     *  {@code asin(z) = -i (log(sqrt(1 - z<sup>2</sup>) + iz))}
+     * {@code asin(z) = -i (log(sqrt(1 - z<sup>2</sup>) + iz))}
      * </p><p>
      * Returns {@link Complex#NaN} if either real or imaginary part of the
      * input argument is {@code NaN} or infinite.</p>
@@ -808,7 +874,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         } else {
             // regular formula
             final Complex n = createComplex(1 + imaginary, -real);
-            final Complex d = createComplex(1 - imaginary,  real);
+            final Complex d = createComplex(1 - imaginary, real);
             return n.divide(d).log().multiplyPlusI().multiply(0.5);
         }
 
@@ -820,7 +886,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * cosine</a> of this complex number.
      * Implements the formula:
      * <p>
-     *  {@code cos(a + bi) = cos(a)cosh(b) - sin(a)sinh(b)i}
+     * {@code cos(a + bi) = cos(a)cosh(b) - sin(a)sinh(b)i}
      * </p><p>
      * where the (real) functions on the right-hand side are
      * {@link FastMath#sin}, {@link FastMath#cos},
@@ -848,7 +914,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
             return NaN;
         }
 
-        final SinCos   scr  = FastMath.sinCos(real);
+        final SinCos scr = FastMath.sinCos(real);
         final SinhCosh schi = FastMath.sinhCosh(imaginary);
         return createComplex(scr.cos() * schi.cosh(), -scr.sin() * schi.sinh());
     }
@@ -890,7 +956,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         }
 
         final SinhCosh schr = FastMath.sinhCosh(real);
-        final SinCos   sci  = FastMath.sinCos(imaginary);
+        final SinCos sci = FastMath.sinCos(imaginary);
         return createComplex(schr.cosh() * sci.cos(), schr.sinh() * sci.sin());
     }
 
@@ -932,11 +998,13 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         }
 
         final double expReal = FastMath.exp(real);
-        final SinCos sc      = FastMath.sinCos(imaginary);
+        final SinCos sc = FastMath.sinCos(imaginary);
         return createComplex(expReal * sc.cos(), expReal * sc.sin());
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -946,7 +1014,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         }
 
         final double expm1Real = FastMath.expm1(real);
-        final SinCos sc        = FastMath.sinCos(imaginary);
+        final SinCos sc = FastMath.sinCos(imaginary);
         return createComplex(expm1Real * sc.cos(), expm1Real * sc.sin());
     }
 
@@ -991,10 +1059,12 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         }
 
         return createComplex(FastMath.log(FastMath.hypot(real, imaginary)),
-                             FastMath.atan2(imaginary, real));
+                FastMath.atan2(imaginary, real));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1002,7 +1072,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return add(1.0).log();
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1021,13 +1093,13 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * In all other cases real cases, implements y<sup>x</sup> = exp(x&middot;log(y)).
      * </p>
      *
-     * @param  x exponent to which this {@code Complex} is to be raised.
+     * @param x exponent to which this {@code Complex} is to be raised.
      * @return <code> this<sup>x</sup></code>.
      * @throws NullArgumentException if x is {@code null}.
      */
     @Override
     public Complex pow(Complex x)
-        throws NullArgumentException {
+            throws NullArgumentException {
 
         MathUtils.checkNotNull(x);
 
@@ -1050,7 +1122,6 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
 
     }
 
-
     /**
      * Returns of value of this complex number raised to the power of {@code x}.
      * <p>
@@ -1062,7 +1133,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
      * In all other cases real cases, implements y<sup>x</sup> = exp(x&middot;log(y)).
      * </p>
      *
-     * @param  x exponent to which this {@code Complex} is to be raised.
+     * @param x exponent to which this {@code Complex} is to be raised.
      * @return <code> this<sup>x</sup></code>.
      */
     @Override
@@ -1085,9 +1156,11 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
 
     }
 
-     /** {@inheritDoc}
-      * @since 1.7
-      */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.7
+     */
     @Override
     public Complex pow(final int n) {
 
@@ -1115,8 +1188,8 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
 
     }
 
-     /**
-      * Compute the
+    /**
+     * Compute the
      * <a href="http://mathworld.wolfram.com/Sine.html" TARGET="_top">
      * sine</a>
      * of this complex number.
@@ -1152,13 +1225,14 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
             return NaN;
         }
 
-        final SinCos   scr  = FastMath.sinCos(real);
+        final SinCos scr = FastMath.sinCos(real);
         final SinhCosh schi = FastMath.sinhCosh(imaginary);
         return createComplex(scr.sin() * schi.cosh(), scr.cos() * schi.sinh());
 
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldSinCos<Complex> sinCos() {
@@ -1168,11 +1242,13 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
 
         final SinCos scr = FastMath.sinCos(real);
         final SinhCosh schi = FastMath.sinhCosh(imaginary);
-        return new FieldSinCos<>(createComplex(scr.sin() * schi.cosh(),  scr.cos() * schi.sinh()),
-                                 createComplex(scr.cos() * schi.cosh(), -scr.sin() * schi.sinh()));
+        return new FieldSinCos<>(createComplex(scr.sin() * schi.cosh(), scr.cos() * schi.sinh()),
+                createComplex(scr.cos() * schi.cosh(), -scr.sin() * schi.sinh()));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1190,23 +1266,27 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         }
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * Branch cuts are on the real axis, below +1.
      * </p>
+     *
      * @since 1.7
      */
     @Override
     public Complex acosh() {
-        final Complex sqrtPlus  = add(1).sqrt();
+        final Complex sqrtPlus = add(1).sqrt();
         final Complex sqrtMinus = subtract(1).sqrt();
         return add(sqrtPlus.multiply(sqrtMinus)).log();
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * Branch cuts are on the imaginary axis, above +i and below -i.
      * </p>
+     *
      * @since 1.7
      */
     @Override
@@ -1214,15 +1294,17 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return add(multiply(this).add(1.0).sqrt()).log();
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * Branch cuts are on the real axis, above +1 and below -1.
      * </p>
+     *
      * @since 1.7
      */
     @Override
     public Complex atanh() {
-        final Complex logPlus  = add(1).log();
+        final Complex logPlus = add(1).log();
         final Complex logMinus = createComplex(1 - real, -imaginary).log();
         return logPlus.subtract(logMinus).multiply(0.5);
     }
@@ -1264,11 +1346,12 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         }
 
         final SinhCosh schr = FastMath.sinhCosh(real);
-        final SinCos   sci  = FastMath.sinCos(imaginary);
+        final SinCos sci = FastMath.sinCos(imaginary);
         return createComplex(schr.sinh() * sci.cos(), schr.cosh() * sci.sin());
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldSinhCosh<Complex> sinhCosh() {
@@ -1277,9 +1360,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         }
 
         final SinhCosh schr = FastMath.sinhCosh(real);
-        final SinCos   sci  = FastMath.sinCos(imaginary);
+        final SinCos sci = FastMath.sinCos(imaginary);
         return new FieldSinhCosh<>(createComplex(schr.sinh() * sci.cos(), schr.cosh() * sci.sin()),
-                                   createComplex(schr.cosh() * sci.cos(), schr.sinh() * sci.sin()));
+                createComplex(schr.cosh() * sci.cos(), schr.sinh() * sci.sin()));
     }
 
     /**
@@ -1333,7 +1416,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
             return createComplex(t, imaginary / (2.0 * t));
         } else {
             return createComplex(FastMath.abs(imaginary) / (2.0 * t),
-                                 FastMath.copySign(t, imaginary));
+                    FastMath.copySign(t, imaginary));
         }
     }
 
@@ -1358,29 +1441,33 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(1 - t2.real, -t2.imaginary).sqrt();
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * This implementation compute the principal cube root by using a branch cut along real negative axis.
      * </p>
+     *
      * @since 1.7
      */
     @Override
     public Complex cbrt() {
         final double magnitude = FastMath.cbrt(norm());
-        final SinCos sc        = FastMath.sinCos(getArgument() / 3);
+        final SinCos sc = FastMath.sinCos(getArgument() / 3);
         return createComplex(magnitude * sc.cos(), magnitude * sc.sin());
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * This implementation compute the principal n<sup>th</sup> root by using a branch cut along real negative axis.
      * </p>
+     *
      * @since 1.7
      */
     @Override
     public Complex rootN(int n) {
         final double magnitude = FastMath.pow(norm(), 1.0 / n);
-        final SinCos sc        = FastMath.sinCos(getArgument() / n);
+        final SinCos sc = FastMath.sinCos(getArgument() / n);
         return createComplex(magnitude * sc.cos(), magnitude * sc.sin());
     }
 
@@ -1484,8 +1571,6 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(FastMath.sinh(real2) / d, sc2i.sin() / d);
     }
 
-
-
     /**
      * Compute the argument of this complex number.
      * The argument is the angle phi between the positive real axis and
@@ -1532,7 +1617,7 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
 
         if (n <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.CANNOT_COMPUTE_NTH_ROOT_FOR_NEGATIVE_N,
-                                                   n);
+                    n);
         }
 
         final List<Complex> result = new ArrayList<>();
@@ -1553,11 +1638,11 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         final double nthPhi = getArgument() / n;
         final double slice = 2 * FastMath.PI / n;
         double innerPart = nthPhi;
-        for (int k = 0; k < n ; k++) {
+        for (int k = 0; k < n; k++) {
             // inner part
             final SinCos scInner = FastMath.sinCos(innerPart);
-            final double realPart = nthRootOfAbs *  scInner.cos();
-            final double imaginaryPart = nthRootOfAbs *  scInner.sin();
+            final double realPart = nthRootOfAbs * scInner.cos();
+            final double imaginaryPart = nthRootOfAbs * scInner.sin();
             result.add(createComplex(realPart, imaginaryPart));
             innerPart += slice;
         }
@@ -1568,10 +1653,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
     /**
      * Create a complex number given the real and imaginary parts.
      *
-     * @param realPart Real part.
+     * @param realPart      Real part.
      * @param imaginaryPart Imaginary part.
      * @return a new complex number instance.
-     *
      * @see #valueOf(double, double)
      */
     protected Complex createComplex(double realPart,
@@ -1580,35 +1664,8 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
     }
 
     /**
-     * Create a complex number given the real and imaginary parts.
-     *
-     * @param realPart Real part.
-     * @param imaginaryPart Imaginary part.
-     * @return a Complex instance.
+     * {@inheritDoc}
      */
-    public static Complex valueOf(double realPart,
-                                  double imaginaryPart) {
-        if (Double.isNaN(realPart) ||
-            Double.isNaN(imaginaryPart)) {
-            return NaN;
-        }
-        return new Complex(realPart, imaginaryPart);
-    }
-
-    /**
-     * Create a complex number given only the real part.
-     *
-     * @param realPart Real part.
-     * @return a Complex instance.
-     */
-    public static Complex valueOf(double realPart) {
-        if (Double.isNaN(realPart)) {
-            return NaN;
-        }
-        return new Complex(realPart);
-    }
-
-    /** {@inheritDoc} */
     @Override
     public Complex newInstance(double realPart) {
         return valueOf(realPart);
@@ -1625,19 +1682,25 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(real, imaginary);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ComplexField getField() {
         return ComplexField.getInstance();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String toString() {
         return "(" + real + ", " + imaginary + ")";
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1645,14 +1708,17 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(FastMath.scalb(real, n), FastMath.scalb(imaginary, n));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public Complex ulp() {
         return createComplex(FastMath.ulp(real), FastMath.ulp(imaginary));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1666,100 +1732,114 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         }
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
     public Complex linearCombination(final Complex[] a, final Complex[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         final int n = 2 * a.length;
-        final double[] realA      = new double[n];
-        final double[] realB      = new double[n];
+        final double[] realA = new double[n];
+        final double[] realB = new double[n];
         final double[] imaginaryA = new double[n];
         final double[] imaginaryB = new double[n];
-        for (int i = 0; i < a.length; ++i)  {
+        for (int i = 0; i < a.length; ++i) {
             final Complex ai = a[i];
             final Complex bi = b[i];
-            realA[2 * i    ]      = +ai.real;
-            realA[2 * i + 1]      = -ai.imaginary;
-            realB[2 * i    ]      = +bi.real;
-            realB[2 * i + 1]      = +bi.imaginary;
-            imaginaryA[2 * i    ] = +ai.real;
+            realA[2 * i] = +ai.real;
+            realA[2 * i + 1] = -ai.imaginary;
+            realB[2 * i] = +bi.real;
+            realB[2 * i + 1] = +bi.imaginary;
+            imaginaryA[2 * i] = +ai.real;
             imaginaryA[2 * i + 1] = +ai.imaginary;
-            imaginaryB[2 * i    ] = +bi.imaginary;
+            imaginaryB[2 * i] = +bi.imaginary;
             imaginaryB[2 * i + 1] = +bi.real;
         }
-        return createComplex(MathArrays.linearCombination(realA,  realB),
-                             MathArrays.linearCombination(imaginaryA, imaginaryB));
+        return createComplex(MathArrays.linearCombination(realA, realB),
+                MathArrays.linearCombination(imaginaryA, imaginaryB));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
     public Complex linearCombination(final double[] a, final Complex[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         final int n = a.length;
-        final double[] realB      = new double[n];
+        final double[] realB = new double[n];
         final double[] imaginaryB = new double[n];
-        for (int i = 0; i < a.length; ++i)  {
+        for (int i = 0; i < a.length; ++i) {
             final Complex bi = b[i];
-            realB[i]      = +bi.real;
+            realB[i] = +bi.real;
             imaginaryB[i] = +bi.imaginary;
         }
-        return createComplex(MathArrays.linearCombination(a,  realB),
-                             MathArrays.linearCombination(a, imaginaryB));
+        return createComplex(MathArrays.linearCombination(a, realB),
+                MathArrays.linearCombination(a, imaginaryB));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
     public Complex linearCombination(final Complex a1, final Complex b1, final Complex a2, final Complex b2) {
         return createComplex(MathArrays.linearCombination(+a1.real, b1.real,
-                                                          -a1.imaginary, b1.imaginary,
-                                                          +a2.real, b2.real,
-                                                          -a2.imaginary, b2.imaginary),
-                             MathArrays.linearCombination(+a1.real, b1.imaginary,
-                                                          +a1.imaginary, b1.real,
-                                                          +a2.real, b2.imaginary,
-                                                          +a2.imaginary, b2.real));
+                        -a1.imaginary, b1.imaginary,
+                        +a2.real, b2.real,
+                        -a2.imaginary, b2.imaginary),
+                MathArrays.linearCombination(+a1.real, b1.imaginary,
+                        +a1.imaginary, b1.real,
+                        +a2.real, b2.imaginary,
+                        +a2.imaginary, b2.real));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
     public Complex linearCombination(final double a1, final Complex b1, final double a2, final Complex b2) {
         return createComplex(MathArrays.linearCombination(a1, b1.real,
-                                                          a2, b2.real),
-                             MathArrays.linearCombination(a1, b1.imaginary,
-                                                          a2, b2.imaginary));
+                        a2, b2.real),
+                MathArrays.linearCombination(a1, b1.imaginary,
+                        a2, b2.imaginary));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
     public Complex linearCombination(final Complex a1, final Complex b1,
                                      final Complex a2, final Complex b2,
                                      final Complex a3, final Complex b3) {
-        return linearCombination(new Complex[] { a1, a2, a3 },
-                                 new Complex[] { b1, b2, b3 });
+        return linearCombination(new Complex[]{a1, a2, a3},
+                new Complex[]{b1, b2, b3});
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
     public Complex linearCombination(final double a1, final Complex b1,
                                      final double a2, final Complex b2,
                                      final double a3, final Complex b3) {
-        return linearCombination(new double[]  { a1, a2, a3 },
-                                 new Complex[] { b1, b2, b3 });
+        return linearCombination(new double[]{a1, a2, a3},
+                new Complex[]{b1, b2, b3});
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1767,11 +1847,13 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
                                      final Complex a2, final Complex b2,
                                      final Complex a3, final Complex b3,
                                      final Complex a4, final Complex b4) {
-        return linearCombination(new Complex[] { a1, a2, a3, a4 },
-                                 new Complex[] { b1, b2, b3, b4 });
+        return linearCombination(new Complex[]{a1, a2, a3, a4},
+                new Complex[]{b1, b2, b3, b4});
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1779,17 +1861,21 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
                                      final double a2, final Complex b2,
                                      final double a3, final Complex b3,
                                      final double a4, final Complex b4) {
-        return linearCombination(new double[]  { a1, a2, a3, a4 },
-                                 new Complex[] { b1, b2, b3, b4 });
+        return linearCombination(new double[]{a1, a2, a3, a4},
+                new Complex[]{b1, b2, b3, b4});
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Complex getPi() {
         return PI;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1797,7 +1883,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(FastMath.ceil(getRealPart()), FastMath.ceil(getImaginaryPart()));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1805,7 +1893,9 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(FastMath.floor(getRealPart()), FastMath.floor(getImaginaryPart()));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1813,11 +1903,13 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(FastMath.rint(getRealPart()), FastMath.rint(getImaginaryPart()));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * for complex numbers, the integer n corresponding to {@code this.subtract(remainder(a)).divide(a)}
      * is a <a href="https://en.wikipedia.org/wiki/Gaussian_integer">Wikipedia - Gaussian integer</a>.
      * </p>
+     *
      * @since 1.7
      */
     @Override
@@ -1825,23 +1917,27 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(FastMath.IEEEremainder(getRealPart(), a), FastMath.IEEEremainder(getImaginaryPart(), a));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * for complex numbers, the integer n corresponding to {@code this.subtract(remainder(a)).divide(a)}
      * is a <a href="https://en.wikipedia.org/wiki/Gaussian_integer">Wikipedia - Gaussian integer</a>.
      * </p>
+     *
      * @since 1.7
      */
     @Override
     public Complex remainder(final Complex a) {
         final Complex complexQuotient = divide(a);
-        final double  qRInt           = FastMath.rint(complexQuotient.real);
-        final double  qIInt           = FastMath.rint(complexQuotient.imaginary);
+        final double qRInt = FastMath.rint(complexQuotient.real);
+        final double qIInt = FastMath.rint(complexQuotient.imaginary);
         return createComplex(real - qRInt * a.real + qIInt * a.imaginary,
-                             imaginary - qRInt * a.imaginary - qIInt * a.real);
+                imaginary - qRInt * a.imaginary - qIInt * a.real);
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 2.0
      */
     @Override
@@ -1853,19 +1949,23 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         }
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * The signs of real and imaginary parts are copied independently.
      * </p>
+     *
      * @since 1.7
      */
     @Override
     public Complex copySign(final Complex z) {
         return createComplex(FastMath.copySign(getRealPart(), z.getRealPart()),
-                             FastMath.copySign(getImaginaryPart(), z.getImaginaryPart()));
+                FastMath.copySign(getImaginaryPart(), z.getImaginaryPart()));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @since 1.7
      */
     @Override
@@ -1873,37 +1973,45 @@ public class Complex implements CalculusFieldElement<Complex>, Comparable<Comple
         return createComplex(FastMath.copySign(getRealPart(), r), FastMath.copySign(getImaginaryPart(), r));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Complex toDegrees() {
         return createComplex(FastMath.toDegrees(getRealPart()), FastMath.toDegrees(getImaginaryPart()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Complex toRadians() {
         return createComplex(FastMath.toRadians(getRealPart()), FastMath.toRadians(getImaginaryPart()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isSmall(final Complex base, final double relativeThreshold) {
-        return FastMath.abs(getRealPart())      <= FastMath.abs(base.getRealPart()      * relativeThreshold) &&
-               FastMath.abs(getImaginaryPart()) <= FastMath.abs(base.getImaginaryPart() * relativeThreshold);
+        return FastMath.abs(getRealPart()) <= FastMath.abs(base.getRealPart() * relativeThreshold) &&
+                FastMath.abs(getImaginaryPart()) <= FastMath.abs(base.getImaginaryPart() * relativeThreshold);
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * Comparison us performed using real ordering as the primary sort order and
      * imaginary ordering as the secondary sort order.
      * </p>
+     *
      * @since 3.0
      */
     @Override
     public int compareTo(final Complex o) {
         final int cR = Double.compare(getReal(), o.getReal());
         if (cR == 0) {
-            return Double.compare(getImaginary(),o.getImaginary());
+            return Double.compare(getImaginary(), o.getImaginary());
         } else {
             return cR;
         }

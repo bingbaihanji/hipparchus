@@ -24,7 +24,8 @@ package org.hipparchus.geometry.partitioning;
 import org.hipparchus.geometry.Point;
 import org.hipparchus.geometry.Space;
 
-/** Class holding boundary attributes.
+/**
+ * Class holding boundary attributes.
  * <p>This class is used for the attributes associated with the
  * nodes of region boundary shell trees returned by the {@link
  * Region#getTree(boolean) Region.getTree(includeBoundaryAttributes)}
@@ -33,6 +34,7 @@ import org.hipparchus.geometry.Space;
  * sub-hyperplane that belong to the boundary.</p>
  * <p>This class is a simple placeholder, it does not provide any
  * processing methods.</p>
+ *
  * @param <S> Type of the space.
  * @param <P> Type of the points in space.
  * @param <H> Type of the hyperplane.
@@ -40,46 +42,54 @@ import org.hipparchus.geometry.Space;
  * @see Region#getTree
  */
 public class BoundaryAttribute<S extends Space,
-                               P extends Point<S, P>,
-                               H extends Hyperplane<S, P, H, I>,
-                               I extends SubHyperplane<S, P, H, I>> {
+        P extends Point<S, P>,
+        H extends Hyperplane<S, P, H, I>,
+        I extends SubHyperplane<S, P, H, I>> {
 
-    /** Part of the node cut sub-hyperplane that belongs to the
+    /**
+     * Part of the node cut sub-hyperplane that belongs to the
      * boundary and has the outside of the region on the plus side of
      * its underlying hyperplane (may be null).
      */
     private final I plusOutside;
 
-    /** Part of the node cut sub-hyperplane that belongs to the
+    /**
+     * Part of the node cut sub-hyperplane that belongs to the
      * boundary and has the inside of the region on the plus side of
      * its underlying hyperplane (may be null).
      */
     private final I plusInside;
 
-    /** Sub-hyperplanes that were used to split the boundary part. */
+    /**
+     * Sub-hyperplanes that were used to split the boundary part.
+     */
     private final NodesSet<S, P, H, I> splitters;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param plusOutside part of the node cut sub-hyperplane that
-     * belongs to the boundary and has the outside of the region on
-     * the plus side of its underlying hyperplane (may be null)
-     * @param plusInside part of the node cut sub-hyperplane that
-     * belongs to the boundary and has the inside of the region on the
-     * plus side of its underlying hyperplane (may be null)
-     * @param splitters sub-hyperplanes that were used to
-     * split the boundary part (may be null)
+     *                    belongs to the boundary and has the outside of the region on
+     *                    the plus side of its underlying hyperplane (may be null)
+     * @param plusInside  part of the node cut sub-hyperplane that
+     *                    belongs to the boundary and has the inside of the region on the
+     *                    plus side of its underlying hyperplane (may be null)
+     * @param splitters   sub-hyperplanes that were used to
+     *                    split the boundary part (may be null)
      */
     BoundaryAttribute(final I plusOutside,
                       final I plusInside,
                       final NodesSet<S, P, H, I> splitters) {
         this.plusOutside = plusOutside;
-        this.plusInside  = plusInside;
-        this.splitters   = splitters;
+        this.plusInside = plusInside;
+        this.splitters = splitters;
     }
 
-    /** Get the part of the node cut sub-hyperplane that belongs to the
+    /**
+     * Get the part of the node cut sub-hyperplane that belongs to the
      * boundary and has the outside of the region on the plus side of
      * its underlying hyperplane.
+     *
      * @return part of the node cut sub-hyperplane that belongs to the
      * boundary and has the outside of the region on the plus side of
      * its underlying hyperplane
@@ -88,9 +98,11 @@ public class BoundaryAttribute<S extends Space,
         return plusOutside;
     }
 
-    /** Get the part of the node cut sub-hyperplane that belongs to the
+    /**
+     * Get the part of the node cut sub-hyperplane that belongs to the
      * boundary and has the inside of the region on the plus side of
      * its underlying hyperplane.
+     *
      * @return part of the node cut sub-hyperplane that belongs to the
      * boundary and has the inside of the region on the plus side of
      * its underlying hyperplane
@@ -99,7 +111,9 @@ public class BoundaryAttribute<S extends Space,
         return plusInside;
     }
 
-    /** Get the sub-hyperplanes that were used to split the boundary part.
+    /**
+     * Get the sub-hyperplanes that were used to split the boundary part.
+     *
      * @return sub-hyperplanes that were used to split the boundary part
      */
     public NodesSet<S, P, H, I> getSplitters() {

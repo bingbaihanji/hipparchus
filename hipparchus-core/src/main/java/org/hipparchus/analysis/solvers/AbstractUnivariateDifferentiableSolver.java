@@ -32,10 +32,12 @@ import org.hipparchus.exception.MathIllegalStateException;
  *
  */
 public abstract class AbstractUnivariateDifferentiableSolver
-    extends BaseAbstractUnivariateSolver<UnivariateDifferentiableFunction>
-    implements UnivariateDifferentiableSolver {
+        extends BaseAbstractUnivariateSolver<UnivariateDifferentiableFunction>
+        implements UnivariateDifferentiableSolver {
 
-    /** Function to solve. */
+    /**
+     * Function to solve.
+     */
     private UnivariateDifferentiableFunction function;
 
     /**
@@ -50,8 +52,8 @@ public abstract class AbstractUnivariateDifferentiableSolver
     /**
      * Construct a solver with given accuracies.
      *
-     * @param relativeAccuracy Maximum relative error.
-     * @param absoluteAccuracy Maximum absolute error.
+     * @param relativeAccuracy      Maximum relative error.
+     * @param absoluteAccuracy      Maximum absolute error.
      * @param functionValueAccuracy Maximum function value error.
      */
     protected AbstractUnivariateDifferentiableSolver(final double relativeAccuracy,
@@ -65,11 +67,10 @@ public abstract class AbstractUnivariateDifferentiableSolver
      *
      * @param point Point at which the objective function must be evaluated.
      * @return the objective function value and derivative at specified point.
-     * @throws MathIllegalStateException
-     * if the maximal number of evaluations is exceeded.
+     * @throws MathIllegalStateException if the maximal number of evaluations is exceeded.
      */
     protected UnivariateDerivative1 computeObjectiveValueAndDerivative(double point)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
         incrementEvaluationCount();
         return function.value(new UnivariateDerivative1(point, 1.));
     }

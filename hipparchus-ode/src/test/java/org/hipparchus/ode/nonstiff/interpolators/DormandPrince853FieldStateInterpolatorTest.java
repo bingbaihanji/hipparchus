@@ -36,9 +36,9 @@ class DormandPrince853FieldStateInterpolatorTest extends RungeKuttaFieldStateInt
                        FieldODEStateAndDerivative<T> softCurrentState,
                        FieldEquationsMapper<T> mapper) {
         return new DormandPrince853FieldStateInterpolator<T>(field, forward, yDotK,
-                                                             globalPreviousState, globalCurrentState,
-                                                             softPreviousState, softCurrentState,
-                                                             mapper);
+                globalPreviousState, globalCurrentState,
+                softPreviousState, softCurrentState,
+                mapper);
     }
 
     protected <T extends CalculusFieldElement<T>> FieldButcherArrayProvider<T>

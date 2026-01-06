@@ -22,11 +22,11 @@
 
 package org.hipparchus.optim.nonlinear.scalar.gradient;
 
-import java.util.ArrayList;
-
 import org.hipparchus.geometry.euclidean.twod.Vector2D;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunctionGradient;
+
+import java.util.ArrayList;
 
 /**
  * Class used in the tests.
@@ -35,7 +35,7 @@ public class CircleScalar {
     private ArrayList<Vector2D> points;
 
     public CircleScalar() {
-        points  = new ArrayList<Vector2D>();
+        points = new ArrayList<Vector2D>();
     }
 
     public void addPoint(double px, double py) {
@@ -78,7 +78,7 @@ public class CircleScalar {
             dJdX *= 2;
             dJdY *= 2;
 
-            return new double[] { dJdX, dJdY };
+            return new double[]{dJdX, dJdY};
         });
     }
 }

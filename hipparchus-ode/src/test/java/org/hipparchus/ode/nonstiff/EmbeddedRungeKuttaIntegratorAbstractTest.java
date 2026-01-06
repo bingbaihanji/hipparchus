@@ -24,27 +24,8 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.geometry.euclidean.threed.Rotation;
 import org.hipparchus.geometry.euclidean.threed.Vector3D;
-import org.hipparchus.ode.ExpandableODE;
-import org.hipparchus.ode.LocalizedODEFormats;
-import org.hipparchus.ode.ODEIntegrator;
-import org.hipparchus.ode.ODEJacobiansProvider;
-import org.hipparchus.ode.ODEState;
-import org.hipparchus.ode.ODEStateAndDerivative;
-import org.hipparchus.ode.OrdinaryDifferentialEquation;
-import org.hipparchus.ode.SecondaryODE;
-import org.hipparchus.ode.TestProblem1;
-import org.hipparchus.ode.TestProblem3;
-import org.hipparchus.ode.TestProblem4;
-import org.hipparchus.ode.TestProblem5;
-import org.hipparchus.ode.TestProblem7;
-import org.hipparchus.ode.TestProblem8;
-import org.hipparchus.ode.TestProblemHandler;
-import org.hipparchus.ode.VariationalEquation;
-import org.hipparchus.ode.events.Action;
-import org.hipparchus.ode.events.AdaptableInterval;
-import org.hipparchus.ode.events.ODEEventDetector;
-import org.hipparchus.ode.events.ODEEventHandler;
-import org.hipparchus.ode.events.ODEStepEndHandler;
+import org.hipparchus.ode.*;
+import org.hipparchus.ode.events.*;
 import org.hipparchus.ode.sampling.ODEStateInterpolator;
 import org.hipparchus.ode.sampling.ODEStepHandler;
 import org.hipparchus.util.CombinatoricsUtils;
@@ -59,22 +40,18 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
     protected abstract EmbeddedRungeKuttaIntegrator
     createIntegrator(final double minStep, final double maxStep,
-            final double scalAbsoluteTolerance, final double scalRelativeTolerance);
+                     final double scalAbsoluteTolerance, final double scalRelativeTolerance);
 
     protected abstract EmbeddedRungeKuttaIntegrator
     createIntegrator(final double minStep, final double maxStep,
-            final double[] vecAbsoluteTolerance, final double[] vecRelativeTolerance);
+                     final double[] vecAbsoluteTolerance, final double[] vecRelativeTolerance);
 
     @Test
     public abstract void testForwardBackwardExceptions();
@@ -97,27 +74,23 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
         EmbeddedRungeKuttaIntegrator integrator = createIntegrator(0.0, 1.0, 1.0e-10, 1.0e-10);
 
-        try  {
+        try {
             integrator.integrate(new ExpandableODE(equations),
                     new ODEState(-1, new double[1]),
                     0);
             fail("an exception should have been thrown");
-        } catch(LocalException de) {
+        } catch (LocalException de) {
             // expected behavior
         }
 
-        try  {
+        try {
             integrator.integrate(new ExpandableODE(equations),
                     new ODEState(0, new double[1]),
                     1);
             fail("an exception should have been thrown");
-        } catch(RuntimeException de) {
+        } catch (RuntimeException de) {
             // expected behavior
         }
-    }
-
-    protected static class LocalException extends RuntimeException {
-        private static final long serialVersionUID = 20151208L;
     }
 
     @Test
@@ -126,8 +99,8 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
             TestProblem1 pb = new TestProblem1();
             double minStep = 0.1 * (pb.getFinalTime() - pb.getInitialState().getTime());
             double maxStep = pb.getFinalTime() - pb.getInitialState().getTime();
-            double[] vecAbsoluteTolerance = { 1.0e-15, 1.0e-16 };
-            double[] vecRelativeTolerance = { 1.0e-15, 1.0e-16 };
+            double[] vecAbsoluteTolerance = {1.0e-15, 1.0e-16};
+            double[] vecRelativeTolerance = {1.0e-15, 1.0e-16};
 
             ODEIntegrator integ = createIntegrator(minStep, maxStep,
                     vecAbsoluteTolerance, vecRelativeTolerance);
@@ -184,33 +157,33 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         double scalAbsoluteTolerance = 1.0e-8;
         double scalRelativeTolerance = 0.01 * scalAbsoluteTolerance;
 
-      ODEIntegrator integ = createIntegrator(minStep, maxStep,
-                                                            scalAbsoluteTolerance, scalRelativeTolerance);
-      TestProblemHandler handler = new TestProblemHandler(pb, integ);
-      integ.addStepHandler(handler);
-      double convergence = 1.0e-8 * maxStep;
-      ODEEventDetector[] functions = pb.getEventDetectors(Double.POSITIVE_INFINITY, convergence, 1000);
-      for (int l = 0; l < functions.length; ++l) {
-          integ.addEventDetector(functions[l]);
-      }
-      List<ODEEventDetector> detectors = new ArrayList<>(integ.getEventDetectors());
-      assertEquals(functions.length, detectors.size());
+        ODEIntegrator integ = createIntegrator(minStep, maxStep,
+                scalAbsoluteTolerance, scalRelativeTolerance);
+        TestProblemHandler handler = new TestProblemHandler(pb, integ);
+        integ.addStepHandler(handler);
+        double convergence = 1.0e-8 * maxStep;
+        ODEEventDetector[] functions = pb.getEventDetectors(Double.POSITIVE_INFINITY, convergence, 1000);
+        for (int l = 0; l < functions.length; ++l) {
+            integ.addEventDetector(functions[l]);
+        }
+        List<ODEEventDetector> detectors = new ArrayList<>(integ.getEventDetectors());
+        assertEquals(functions.length, detectors.size());
 
-      for (int i = 0; i < detectors.size(); ++i) {
-          assertSame(functions[i], detectors.get(i).getHandler());
-          assertEquals(Double.POSITIVE_INFINITY, detectors.get(i).getMaxCheckInterval().currentInterval(null, true), 1.0);
-          assertEquals(convergence, detectors.get(i).getSolver().getAbsoluteAccuracy(), 1.0e-15 * convergence);
-          assertEquals(1000, detectors.get(i).getMaxIterationCount());
-      }
+        for (int i = 0; i < detectors.size(); ++i) {
+            assertSame(functions[i], detectors.get(i).getHandler());
+            assertEquals(Double.POSITIVE_INFINITY, detectors.get(i).getMaxCheckInterval().currentInterval(null, true), 1.0);
+            assertEquals(convergence, detectors.get(i).getSolver().getAbsoluteAccuracy(), 1.0e-15 * convergence);
+            assertEquals(1000, detectors.get(i).getMaxIterationCount());
+        }
 
         integ.integrate(new ExpandableODE(pb), pb.getInitialState(), pb.getFinalTime());
 
-      assertEquals(0, handler.getMaximalValueError(), epsilonMaxValue);
-      assertEquals(0, handler.getMaximalTimeError(), convergence);
-      assertEquals(12.0, handler.getLastTime(), convergence);
-      assertEquals(name, integ.getName());
-      integ.clearEventDetectors();
-      assertEquals(0, integ.getEventDetectors().size());
+        assertEquals(0, handler.getMaximalValueError(), epsilonMaxValue);
+        assertEquals(0, handler.getMaximalTimeError(), convergence);
+        assertEquals(12.0, handler.getLastTime(), convergence);
+        assertEquals(name, integ.getName());
+        integ.clearEventDetectors();
+        assertEquals(0, integ.getEventDetectors().size());
 
     }
 
@@ -329,24 +302,6 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
     }
 
-    private static class StepCounter implements ODEStepEndHandler {
-        final int    max;
-        final Action actionAtMax;
-        int          count;
-        StepCounter(final int max, final Action actionAtMax) {
-            this.max         = max;
-            this.actionAtMax = actionAtMax;
-            this.count       = 0;
-        }
-        public Action stepEndOccurred(final ODEStateAndDerivative state, final boolean forward) {
-            return ++count == max ? actionAtMax : Action.CONTINUE;
-        }
-        public ODEState resetState(ODEStateAndDerivative state) {
-            return new ODEState(state.getTime(),
-                                new double[state.getPrimaryStateDimension()]);
-        }
-    }
-
     @Test
     public void testEventsErrors() {
         try {
@@ -362,17 +317,21 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
             integ.addEventDetector(new ODEEventDetector() {
                 public AdaptableInterval getMaxCheckInterval() {
-                    return (s, isForward)-> Double.POSITIVE_INFINITY;
+                    return (s, isForward) -> Double.POSITIVE_INFINITY;
                 }
+
                 public int getMaxIterationCount() {
                     return 1000;
                 }
+
                 public BracketedUnivariateSolver<UnivariateFunction> getSolver() {
                     return new BracketingNthOrderBrentSolver(0, 1.0e-8 * maxStep, 0, 5);
                 }
+
                 public ODEEventHandler getHandler() {
                     return (state, detector, increasing) -> Action.CONTINUE;
                 }
+
                 public double g(ODEStateAndDerivative state) {
                     double middle = 0.5 * (pb.getInitialState().getTime() + pb.getFinalTime());
                     double offset = state.getTime() - middle;
@@ -405,17 +364,21 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
         integ.addEventDetector(new ODEEventDetector() {
             public AdaptableInterval getMaxCheckInterval() {
-                return (s, isForward)-> Double.POSITIVE_INFINITY;
+                return (s, isForward) -> Double.POSITIVE_INFINITY;
             }
+
             public int getMaxIterationCount() {
                 return 3;
             }
+
             public BracketedUnivariateSolver<UnivariateFunction> getSolver() {
                 return new BracketingNthOrderBrentSolver(0, 1.0e-8 * maxStep, 0, 5);
             }
+
             public ODEEventHandler getHandler() {
                 return (state, detector, increasing) -> Action.CONTINUE;
             }
+
             public double g(ODEStateAndDerivative state) {
                 double middle = 0.5 * (pb.getInitialState().getTime() + pb.getFinalTime());
                 double offset = state.getTime() - middle;
@@ -435,7 +398,7 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
     @Test
     public void testSanityChecks() {
         TestProblem3 pb = new TestProblem3();
-        try  {
+        try {
             EmbeddedRungeKuttaIntegrator integrator = createIntegrator(0,
                     pb.getFinalTime() - pb.getInitialState().getTime(),
                     new double[4], new double[4]);
@@ -443,25 +406,25 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
                     new ODEState(pb.getInitialState().getTime(), new double[6]),
                     pb.getFinalTime());
             fail("an exception should have been thrown");
-        } catch(MathIllegalArgumentException ie) {
+        } catch (MathIllegalArgumentException ie) {
         }
-        try  {
+        try {
             EmbeddedRungeKuttaIntegrator integrator =
                     createIntegrator(0,
                             pb.getFinalTime() - pb.getInitialState().getTime(),
                             new double[2], new double[4]);
             integrator.integrate(new ExpandableODE(pb), pb.getInitialState(), pb.getFinalTime());
             fail("an exception should have been thrown");
-        } catch(MathIllegalArgumentException ie) {
+        } catch (MathIllegalArgumentException ie) {
         }
-        try  {
+        try {
             EmbeddedRungeKuttaIntegrator integrator =
                     createIntegrator(0,
                             pb.getFinalTime() - pb.getInitialState().getTime(),
                             new double[4], new double[4]);
             integrator.integrate(new ExpandableODE(pb), pb.getInitialState(), pb.getInitialState().getTime());
             fail("an exception should have been thrown");
-        } catch(MathIllegalArgumentException ie) {
+        } catch (MathIllegalArgumentException ie) {
         }
     }
 
@@ -485,8 +448,8 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
     public abstract void testBackward();
 
     protected void doTestBackward(final double epsilonLast, final double epsilonMaxValue,
-            final double epsilonMaxTime, final String name)
-                    throws MathIllegalArgumentException, MathIllegalStateException {
+                                  final double epsilonMaxTime, final String name)
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         TestProblem5 pb = new TestProblem5();
         double minStep = 0;
@@ -501,9 +464,9 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         integ.addStepHandler(handler);
         integ.integrate(new ExpandableODE(pb), pb.getInitialState(), pb.getFinalTime());
 
-        assertEquals(0, handler.getLastError(),         epsilonLast);
+        assertEquals(0, handler.getLastError(), epsilonLast);
         assertEquals(0, handler.getMaximalValueError(), epsilonMaxValue);
-        assertEquals(0, handler.getMaximalTimeError(),  epsilonMaxTime);
+        assertEquals(0, handler.getMaximalTimeError(), epsilonMaxTime);
         assertEquals(name, integ.getName());
 
     }
@@ -513,11 +476,11 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
     protected void doTestKepler(double epsilon) {
 
-        final TestProblem3 pb  = new TestProblem3(0.9);
+        final TestProblem3 pb = new TestProblem3(0.9);
         double minStep = 1.0e-10;
         double maxStep = pb.getFinalTime() - pb.getInitialState().getTime();
-        double[] vecAbsoluteTolerance = { 1.0e-8, 1.0e-8, 1.0e-10, 1.0e-10 };
-        double[] vecRelativeTolerance = { 1.0e-10, 1.0e-10, 1.0e-8, 1.0e-8 };
+        double[] vecAbsoluteTolerance = {1.0e-8, 1.0e-8, 1.0e-10, 1.0e-10};
+        double[] vecRelativeTolerance = {1.0e-10, 1.0e-10, 1.0e-8, 1.0e-8};
 
         AdaptiveStepsizeIntegrator integ = createIntegrator(minStep, maxStep, vecAbsoluteTolerance, vecRelativeTolerance);
 
@@ -529,7 +492,8 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
             assertEquals(-1.0, helper.getInitialStep(), 1.0e-10);
             integ.setInitialStepSize(+999);
             assertEquals(-1.0, helper.getInitialStep(), 1.0e-10);
-        } catch (NoSuchMethodException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
+        } catch (NoSuchMethodException | IllegalAccessException | IllegalArgumentException |
+                 InvocationTargetException e) {
             fail(e.getLocalizedMessage());
         }
 
@@ -537,77 +501,20 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         integ.integrate(new ExpandableODE(pb), pb.getInitialState(), pb.getFinalTime());
     }
 
-    private static class KeplerHandler implements ODEStepHandler {
-        private double maxError;
-        private final TestProblem3 pb;
-        private final double epsilon;
-        public KeplerHandler(TestProblem3 pb, double epsilon) {
-            this.pb      = pb;
-            this.epsilon = epsilon;
-            maxError     = 0;
-        }
-        public void init(ODEStateAndDerivative state0, double t) {
-            maxError = 0;
-        }
-        public void handleStep(ODEStateInterpolator interpolator) {
-
-            ODEStateAndDerivative current = interpolator.getCurrentState();
-            double[] theoreticalY  = pb.computeTheoreticalState(current.getTime());
-            double dx = current.getPrimaryState()[0] - theoreticalY[0];
-            double dy = current.getPrimaryState()[1] - theoreticalY[1];
-            double error = dx * dx + dy * dy;
-            if (error > maxError) {
-                maxError = error;
-            }
-        }
-        public void finish(ODEStateAndDerivative finalState) {
-            assertEquals(0.0, maxError, epsilon);
-        }
-    }
-
     @Test
     public abstract void testTorqueFreeMotionOmegaOnly();
 
     protected void doTestTorqueFreeMotionOmegaOnly(double epsilon) {
 
-        final TestProblem7 pb  = new TestProblem7();
+        final TestProblem7 pb = new TestProblem7();
         double minStep = 1.0e-10;
         double maxStep = pb.getFinalTime() - pb.getInitialState().getTime();
-        double[] vecAbsoluteTolerance = { 1.0e-8, 1.0e-8, 1.0e-8 };
-        double[] vecRelativeTolerance = { 1.0e-10, 1.0e-10, 1.0e-10 };
+        double[] vecAbsoluteTolerance = {1.0e-8, 1.0e-8, 1.0e-8};
+        double[] vecRelativeTolerance = {1.0e-10, 1.0e-10, 1.0e-10};
 
         EmbeddedRungeKuttaIntegrator integ = createIntegrator(minStep, maxStep, vecAbsoluteTolerance, vecRelativeTolerance);
         integ.addStepHandler(new TorqueFreeOmegaOnlyHandler(pb, epsilon));
         integ.integrate(new ExpandableODE(pb), pb.getInitialState(), pb.getFinalTime());
-    }
-
-    private static class TorqueFreeOmegaOnlyHandler implements ODEStepHandler {
-        private double maxError;
-        private final TestProblem7 pb;
-        private final double epsilon;
-        public TorqueFreeOmegaOnlyHandler(TestProblem7 pb, double epsilon) {
-            this.pb      = pb;
-            this.epsilon = epsilon;
-            maxError     = 0;
-        }
-        public void init(ODEStateAndDerivative state0, double t) {
-            maxError = 0;
-        }
-        public void handleStep(ODEStateInterpolator interpolator) {
-
-            ODEStateAndDerivative current = interpolator.getCurrentState();
-            double[] theoreticalY  = pb.computeTheoreticalState(current.getTime());
-            double do1   = current.getPrimaryState()[0] - theoreticalY[0];
-            double do2   = current.getPrimaryState()[1] - theoreticalY[1];
-            double do3   = current.getPrimaryState()[2] - theoreticalY[2];
-            double error = do1 * do1 + do2 * do2 + do3 * do3;
-            if (error > maxError) {
-                maxError = error;
-            }
-        }
-        public void finish(ODEStateAndDerivative finalState) {
-            assertEquals(0.0, maxError, epsilon);
-        }
     }
 
     @Test
@@ -618,45 +525,45 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
     protected void doTestTorqueFreeMotion(double epsilonOmega, double epsilonQ) {
 
-        final double   t0          =  0.0;
-        final double   t1          = 20.0;
-        final Vector3D omegaBase   = new Vector3D(5.0, 0.0, 4.0);
-        final Rotation rBase       = new Rotation(0.9, 0.437, 0.0, 0.0, true);
+        final double t0 = 0.0;
+        final double t1 = 20.0;
+        final Vector3D omegaBase = new Vector3D(5.0, 0.0, 4.0);
+        final Rotation rBase = new Rotation(0.9, 0.437, 0.0, 0.0, true);
         final List<Double> inertiaBase = Arrays.asList(3.0 / 8.0, 1.0 / 2.0, 5.0 / 8.0);
         double minStep = 1.0e-10;
         double maxStep = t1 - t0;
-        double[] vecAbsoluteTolerance = { 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14 };
-        double[] vecRelativeTolerance = { 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14 };
+        double[] vecAbsoluteTolerance = {1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14};
+        double[] vecRelativeTolerance = {1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14};
 
         // prepare a stream of problems to integrate
         Stream<TestProblem8> problems = Stream.empty();
 
         // add all possible permutations of the base rotation rate
         problems = Stream.concat(problems,
-                                 permute(omegaBase).
-                                 map(omega -> new TestProblem8(t0, t1, omega, rBase,
-                                                               inertiaBase.get(0), Vector3D.PLUS_I,
-                                                               inertiaBase.get(1), Vector3D.PLUS_J,
-                                                               inertiaBase.get(2), Vector3D.PLUS_K)));
+                permute(omegaBase).
+                        map(omega -> new TestProblem8(t0, t1, omega, rBase,
+                                inertiaBase.get(0), Vector3D.PLUS_I,
+                                inertiaBase.get(1), Vector3D.PLUS_J,
+                                inertiaBase.get(2), Vector3D.PLUS_K)));
 
         // add all possible permutations of the base rotation
         problems = Stream.concat(problems,
-                                 permute(rBase).
-                                 map(r -> new TestProblem8(t0, t1, omegaBase, r,
-                                                           inertiaBase.get(0), Vector3D.PLUS_I,
-                                                           inertiaBase.get(1), Vector3D.PLUS_J,
-                                                           inertiaBase.get(2), Vector3D.PLUS_K)));
+                permute(rBase).
+                        map(r -> new TestProblem8(t0, t1, omegaBase, r,
+                                inertiaBase.get(0), Vector3D.PLUS_I,
+                                inertiaBase.get(1), Vector3D.PLUS_J,
+                                inertiaBase.get(2), Vector3D.PLUS_K)));
 
         // add all possible permutations of the base inertia
         problems = Stream.concat(problems,
-                                 permute(inertiaBase).
-                                 map(inertia -> new TestProblem8(t0, t1, omegaBase, rBase,
-                                                                 inertia.get(0), Vector3D.PLUS_I,
-                                                                 inertia.get(1), Vector3D.PLUS_J,
-                                                                 inertia.get(2), Vector3D.PLUS_K)));
+                permute(inertiaBase).
+                        map(inertia -> new TestProblem8(t0, t1, omegaBase, rBase,
+                                inertia.get(0), Vector3D.PLUS_I,
+                                inertia.get(1), Vector3D.PLUS_J,
+                                inertia.get(2), Vector3D.PLUS_K)));
 
         problems.forEach(problem -> {
-            EmbeddedRungeKuttaIntegrator integ = createIntegrator(minStep, maxStep, vecAbsoluteTolerance, vecRelativeTolerance);   
+            EmbeddedRungeKuttaIntegrator integ = createIntegrator(minStep, maxStep, vecAbsoluteTolerance, vecRelativeTolerance);
             integ.addStepHandler(new TorqueFreeHandler(problem, epsilonOmega, epsilonQ));
             integ.integrate(new ExpandableODE(problem), problem.getInitialState(), problem.getFinalTime());
         });
@@ -668,34 +575,34 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
     protected void doTestTorqueFreeMotionIssue230(double epsilonOmega, double epsilonQ) {
 
-        double i1   = 3.0 / 8.0;
+        double i1 = 3.0 / 8.0;
         Vector3D a1 = Vector3D.PLUS_I;
-        double i2   = 5.0 / 8.0;
+        double i2 = 5.0 / 8.0;
         Vector3D a2 = Vector3D.PLUS_K;
-        double i3   = 1.0 / 2.0;
+        double i3 = 1.0 / 2.0;
         Vector3D a3 = Vector3D.PLUS_J;
         Vector3D o0 = new Vector3D(5.0, 0.0, 4.0);
-        double o1   = Vector3D.dotProduct(o0, a1);
-        double o2   = Vector3D.dotProduct(o0, a2);
-        double o3   = Vector3D.dotProduct(o0, a3);
-        double e    = 0.5 * (i1 * o1 * o1 + i2 * o2 * o2 + i3 * o3 * o3);
-        double r1   = FastMath.sqrt(2 * e * i1);
-        double r3   = FastMath.sqrt(2 * e * i3);
+        double o1 = Vector3D.dotProduct(o0, a1);
+        double o2 = Vector3D.dotProduct(o0, a2);
+        double o3 = Vector3D.dotProduct(o0, a3);
+        double e = 0.5 * (i1 * o1 * o1 + i2 * o2 * o2 + i3 * o3 * o3);
+        double r1 = FastMath.sqrt(2 * e * i1);
+        double r3 = FastMath.sqrt(2 * e * i3);
         int n = 50;
         for (int i = 0; i < n; ++i) {
             SinCos sc = FastMath.sinCos(-0.5 * FastMath.PI * (i + 50) / 200);
             Vector3D om = new Vector3D(r1 * sc.cos() / i1, a1, r3 * sc.sin() / i3, a3);
             TestProblem8 problem = new TestProblem8(0, 20,
-                                                    om,
-                                                    new Rotation(0.9, 0.437, 0.0, 0.0, true),
-                                                    i1, a1,
-                                                    i2, a2,
-                                                    i3, a3);
+                    om,
+                    new Rotation(0.9, 0.437, 0.0, 0.0, true),
+                    i1, a1,
+                    i2, a2,
+                    i3, a3);
 
             double minStep = 1.0e-10;
             double maxStep = problem.getFinalTime() - problem.getInitialTime();
-            double[] vecAbsoluteTolerance = { 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14 };
-            double[] vecRelativeTolerance = { 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14 };
+            double[] vecAbsoluteTolerance = {1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14};
+            double[] vecRelativeTolerance = {1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14, 1.0e-14};
 
             EmbeddedRungeKuttaIntegrator integ = createIntegrator(minStep, maxStep, vecAbsoluteTolerance, vecRelativeTolerance);
             integ.addStepHandler(new TorqueFreeHandler(problem, epsilonOmega, epsilonQ));
@@ -705,27 +612,33 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
     }
 
-    /** Generate all permutations of vector coordinates.
+    /**
+     * Generate all permutations of vector coordinates.
+     *
      * @param v vector to permute
      * @return permuted vector
      */
     private Stream<Vector3D> permute(final Vector3D v) {
         return CombinatoricsUtils.
-                        permutations(Arrays.asList(v.getX(), v.getY(), v.getZ())).
-                        map(a -> new Vector3D(a.get(0), a.get(1), a.get(2)));
+                permutations(Arrays.asList(v.getX(), v.getY(), v.getZ())).
+                map(a -> new Vector3D(a.get(0), a.get(1), a.get(2)));
     }
 
-    /** Generate all permutations of rotation coordinates.
+    /**
+     * Generate all permutations of rotation coordinates.
+     *
      * @param r rotation to permute
      * @return permuted rotation
      */
     private Stream<Rotation> permute(final Rotation r) {
         return CombinatoricsUtils.
-                        permutations(Arrays.asList(r.getQ0(), r.getQ1(), r.getQ2(), r.getQ3())).
-                        map(a -> new Rotation(a.get(0), a.get(1), a.get(2), a.get(3), false));
+                permutations(Arrays.asList(r.getQ0(), r.getQ1(), r.getQ2(), r.getQ3())).
+                map(a -> new Rotation(a.get(0), a.get(1), a.get(2), a.get(3), false));
     }
 
-    /** Generate all permutations of a list.
+    /**
+     * Generate all permutations of a list.
+     *
      * @param list list to permute
      * @return permuted list
      */
@@ -733,75 +646,13 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         return CombinatoricsUtils.permutations(list);
     }
 
-    private static class TorqueFreeHandler implements ODEStepHandler {
-        private double maxErrorOmega;
-        private double maxErrorQ;
-        private final TestProblem8 pb;
-        private final double epsilonOmega;
-        private final double epsilonQ;
-        private double outputStep;
-        private double current;
-
-        public TorqueFreeHandler(TestProblem8 pb, double epsilonOmega, double epsilonQ) {
-            this.pb           = pb;
-            this.epsilonOmega = epsilonOmega;
-            this.epsilonQ     = epsilonQ;
-            maxErrorOmega     = 0;
-            maxErrorQ         = 0;
-            outputStep        = 0.01;
-        }
-
-        public void init(ODEStateAndDerivative state0, double t) {
-            maxErrorOmega = 0;
-            maxErrorQ     = 0;
-            current       = state0.getTime() - outputStep;
-        }
-
-        public void handleStep(ODEStateInterpolator interpolator) {
-
-            current += outputStep;
-            while (interpolator.getPreviousState().getTime() <= current &&
-                   interpolator.getCurrentState().getTime() > current) {
-                ODEStateAndDerivative state = interpolator.getInterpolatedState(current);
-                final double[] theoretical  = pb.computeTheoreticalState(state.getTime());
-                final double errorOmega = Vector3D.distance(new Vector3D(state.getPrimaryState()[0],
-                                                                         state.getPrimaryState()[1],
-                                                                         state.getPrimaryState()[2]),
-                                                            new Vector3D(theoretical[0],
-                                                                         theoretical[1],
-                                                                         theoretical[2]));
-                maxErrorOmega = FastMath.max(maxErrorOmega, errorOmega);
-                final double errorQ = Rotation.distance(new Rotation(state.getPrimaryState()[3],
-                                                                     state.getPrimaryState()[4],
-                                                                     state.getPrimaryState()[5],
-                                                                     state.getPrimaryState()[6],
-                                                                     true),
-                                                        new Rotation(theoretical[3],
-                                                                     theoretical[4],
-                                                                     theoretical[5],
-                                                                     theoretical[6],
-                                                                     true));
-                maxErrorQ = FastMath.max(maxErrorQ, errorQ);
-                current += outputStep;
-
-            }
-        }
-
-        public void finish(ODEStateAndDerivative finalState) {
-            assertEquals(0.0, maxErrorOmega, epsilonOmega);
-            assertEquals(0.0, maxErrorQ,     epsilonQ);
-        }
-
-    }
-
-
     @Test
     public abstract void testMissedEndEvent();
 
     protected void doTestMissedEndEvent(final double epsilonY, final double epsilonT) {
-        final double   t0     = 1878250320.0000029;
-        final double   tEvent = 1878250379.9999986;
-        final double[] k  = { 1.0e-4, 1.0e-5, 1.0e-6 };
+        final double t0 = 1878250320.0000029;
+        final double tEvent = 1878250379.9999986;
+        final double[] k = {1.0e-4, 1.0e-5, 1.0e-6};
         OrdinaryDifferentialEquation ode = new OrdinaryDifferentialEquation() {
 
             public int getDimension() {
@@ -819,7 +670,7 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
         EmbeddedRungeKuttaIntegrator integrator = createIntegrator(0.0, 100.0, 1.0e-10, 1.0e-10);
 
-        double[] y0   = new double[k.length];
+        double[] y0 = new double[k.length];
         for (int i = 0; i < y0.length; ++i) {
             y0[i] = i + 1;
         }
@@ -835,17 +686,21 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         integrator.setInitialStepSize(60.0);
         integrator.addEventDetector(new ODEEventDetector() {
             public AdaptableInterval getMaxCheckInterval() {
-                return (s, isForward)-> Double.POSITIVE_INFINITY;
+                return (s, isForward) -> Double.POSITIVE_INFINITY;
             }
+
             public int getMaxIterationCount() {
                 return 100;
             }
+
             public BracketedUnivariateSolver<UnivariateFunction> getSolver() {
                 return new BracketingNthOrderBrentSolver(0, 1.0e-20, 0, 5);
             }
+
             public ODEEventHandler getHandler() {
                 return (state, detector, increasing) -> Action.CONTINUE;
             }
+
             public double g(ODEStateAndDerivative s) {
                 return s.getTime() - tEvent;
             }
@@ -865,7 +720,7 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         AdaptiveStepsizeIntegrator integ =
                 createIntegrator(0, Double.POSITIVE_INFINITY, Double.NaN, Double.NaN);
         final double start = 0.0;
-        final double end   = 0.001;
+        final double end = 0.001;
         OrdinaryDifferentialEquation equations = new OrdinaryDifferentialEquation() {
 
             public int getDimension() {
@@ -874,14 +729,14 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
             public double[] computeDerivatives(double t, double[] y) {
                 assertTrue(t >= FastMath.nextAfter(start, Double.NEGATIVE_INFINITY));
-                assertTrue(t <= FastMath.nextAfter(end,   Double.POSITIVE_INFINITY));
-                return new double[] { -100.0 * y[0] };
+                assertTrue(t <= FastMath.nextAfter(end, Double.POSITIVE_INFINITY));
+                return new double[]{-100.0 * y[0]};
             }
 
         };
 
         integ.setStepSizeControl(0, 1.0, 1.0e-6, 1.0e-8);
-        integ.integrate(equations, new ODEState(start, new double[] { 1.0 }), end);
+        integ.integrate(equations, new ODEState(start, new double[]{1.0}), end);
 
     }
 
@@ -890,7 +745,7 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
     protected void doTestVariableSteps(final double min, final double max) {
 
-        final TestProblem3 pb  = new TestProblem3(0.9);
+        final TestProblem3 pb = new TestProblem3(0.9);
         double minStep = 0;
         double maxStep = pb.getFinalTime() - pb.getInitialTime();
         double scalAbsoluteTolerance = 1.0e-8;
@@ -909,17 +764,17 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
     protected void doTestUnstableDerivative(final double epsilon) {
         final StepProblem stepProblem = new StepProblem((s, isForward) -> 999.0, 1.0e+12, 1000000, 0.0, 1.0, 2.0).
-                        withMaxCheck(1.0).
-                        withMaxIter(1000).
-                        withThreshold(1.0e-12);
-        assertEquals(1.0,     stepProblem.getMaxCheckInterval().currentInterval(null, true), 1.0e-15);
-        assertEquals(1000,    stepProblem.getMaxIterationCount());
+                withMaxCheck(1.0).
+                withMaxIter(1000).
+                withThreshold(1.0e-12);
+        assertEquals(1.0, stepProblem.getMaxCheckInterval().currentInterval(null, true), 1.0e-15);
+        assertEquals(1000, stepProblem.getMaxIterationCount());
         assertEquals(1.0e-12, stepProblem.getSolver().getAbsoluteAccuracy(), 1.0e-25);
         assertNotNull(stepProblem.getHandler());
         ODEIntegrator integ = createIntegrator(0.1, 10, 1.0e-12, 0.0);
         integ.addEventDetector(stepProblem);
         final ODEStateAndDerivative finalState =
-                integ.integrate(stepProblem, new ODEState(0.0, new double[] { 0.0 }), 10.0);
+                integ.integrate(stepProblem, new ODEState(0.0, new double[]{0.0}), 10.0);
         assertEquals(8.0, finalState.getPrimaryState()[0], epsilon);
     }
 
@@ -933,7 +788,7 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
             }
 
             public double[] computeDerivatives(double t, double[] y) {
-                return new double[] { y[1], -y[0] };
+                return new double[]{y[1], -y[0]};
             }
 
         };
@@ -946,10 +801,367 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         integ.addStepHandler(sinChecker);
         integ.addEventDetector(cosChecker);
         integ.addStepHandler(cosChecker);
-        double   t0 = 0.5;
-        double[] y0 = new double[] { FastMath.sin(t0), FastMath.cos(t0) };
-        double   t  = 10.0;
+        double t0 = 0.5;
+        double[] y0 = new double[]{FastMath.sin(t0), FastMath.cos(t0)};
+        double t = 10.0;
         integ.integrate(sincos, new ODEState(t0, y0), t);
+
+    }
+
+    @Test
+    public void testWrongDerivative() {
+        EmbeddedRungeKuttaIntegrator integrator =
+                createIntegrator(0.0, 1.0, 1.0e-10, 1.0e-10);
+        OrdinaryDifferentialEquation equations =
+                new OrdinaryDifferentialEquation() {
+                    public double[] computeDerivatives(double t, double[] y) {
+                        if (t < -0.5) {
+                            throw new LocalException();
+                        } else {
+                            throw new RuntimeException("oops");
+                        }
+                    }
+
+                    public int getDimension() {
+                        return 1;
+                    }
+                };
+
+        try {
+            integrator.integrate(equations, new ODEState(-1.0, new double[1]), 0.0);
+            fail("an exception should have been thrown");
+        } catch (LocalException de) {
+            // expected behavior
+        }
+
+        try {
+            integrator.integrate(equations, new ODEState(0.0, new double[1]), 1.0);
+            fail("an exception should have been thrown");
+        } catch (RuntimeException de) {
+            // expected behavior
+        }
+
+    }
+
+    @Test
+    public abstract void testPartialDerivatives();
+
+    protected void doTestPartialDerivatives(final double epsilonY,
+                                            final double epsilonPartials) {
+
+        double omega = 1.3;
+        double t0 = 1.3;
+        double[] y0 = new double[]{3.0, 4.0};
+        double t = 6.0;
+        SinCosJacobiansProvider sinCos = new SinCosJacobiansProvider(omega);
+
+        ExpandableODE expandable = new ExpandableODE(sinCos);
+        VariationalEquation ve = new VariationalEquation(expandable, sinCos);
+        ODEState initialState = ve.setUpInitialState(new ODEState(t0, y0));
+
+        EmbeddedRungeKuttaIntegrator integrator =
+                createIntegrator(0.001 * (t - t0), t - t0, 1.0e-12, 1.0e-12);
+        ODEStateAndDerivative finalState = integrator.integrate(expandable, initialState, t);
+
+        // check that the final state contains both the state vector and its partial derivatives
+        int n = sinCos.getDimension();
+        int p = sinCos.getParametersNames().size();
+        assertEquals(n, finalState.getPrimaryStateDimension());
+        assertEquals(n + n * (n + p), finalState.getCompleteStateDimension());
+
+        // check values
+        for (int i = 0; i < sinCos.getDimension(); ++i) {
+            assertEquals(sinCos.theoreticalY(t)[i], finalState.getPrimaryState()[i], epsilonY);
+        }
+
+        // check derivatives
+        double[][] dydy0 = ve.extractMainSetJacobian(finalState);
+        for (int i = 0; i < dydy0.length; ++i) {
+            for (int j = 0; j < dydy0[i].length; ++j) {
+                assertEquals(sinCos.exactDyDy0(t)[i][j], dydy0[i][j], epsilonPartials);
+            }
+        }
+
+        double[] dydp0 = ve.extractParameterJacobian(finalState, SinCosJacobiansProvider.OMEGA_PARAMETER);
+        for (int i = 0; i < dydp0.length; ++i) {
+            assertEquals(sinCos.exactDyDomega(t)[i], dydp0[i], epsilonPartials);
+        }
+
+    }
+
+    @Test
+    public abstract void testSecondaryEquations();
+
+    protected void doTestSecondaryEquations(final double epsilonSinCos,
+                                            final double epsilonLinear) {
+        OrdinaryDifferentialEquation sinCos = new OrdinaryDifferentialEquation() {
+
+            @Override
+            public int getDimension() {
+                return 2;
+            }
+
+            @Override
+            public double[] computeDerivatives(double t, double[] y) {
+                return new double[]{y[1], -y[0]};
+            }
+
+        };
+
+        SecondaryODE linear = new SecondaryODE() {
+
+            @Override
+            public int getDimension() {
+                return 1;
+            }
+
+            @Override
+            public double[] computeDerivatives(double t, double[] primary, double[] primaryDot, double[] secondary) {
+                return new double[]{-1};
+            }
+
+        };
+
+        ExpandableODE expandable = new ExpandableODE(sinCos);
+        expandable.addSecondaryEquations(linear);
+
+        ODEIntegrator integrator = createIntegrator(0.001, 1.0, 1.0e-12, 1.0e-12);
+        final double[] max = new double[2];
+        integrator.addStepHandler(interpolator -> {
+            for (int i = 0; i <= 10; ++i) {
+                double tPrev = interpolator.getPreviousState().getTime();
+                double tCurr = interpolator.getCurrentState().getTime();
+                double t = (tPrev * (10 - i) + tCurr * i) / 10;
+                ODEStateAndDerivative state = interpolator.getInterpolatedState(t);
+                assertEquals(2, state.getPrimaryStateDimension());
+                assertEquals(1, state.getNumberOfSecondaryStates());
+                assertEquals(2, state.getSecondaryStateDimension(0));
+                assertEquals(1, state.getSecondaryStateDimension(1));
+                assertEquals(3, state.getCompleteStateDimension());
+                max[0] = FastMath.max(max[0],
+                        FastMath.abs(FastMath.sin(t) - state.getPrimaryState()[0]));
+                max[0] = FastMath.max(max[0],
+                        FastMath.abs(FastMath.cos(t) - state.getPrimaryState()[1]));
+                max[1] = FastMath.max(max[1],
+                        FastMath.abs(1 - t - state.getSecondaryState(1)[0]));
+            }
+        });
+
+        double[] primary0 = new double[]{0.0, 1.0};
+        double[][] secondary0 = new double[][]{{1.0}};
+        ODEState initialState = new ODEState(0.0, primary0, secondary0);
+
+        ODEStateAndDerivative finalState =
+                integrator.integrate(expandable, initialState, 10.0);
+        assertEquals(10.0, finalState.getTime(), 1.0e-12);
+        assertEquals(0, max[0], epsilonSinCos);
+        assertEquals(0, max[1], epsilonLinear);
+
+    }
+
+    @Test
+    public void testNaNAppearing() {
+        try {
+            ODEIntegrator integ = createIntegrator(0.01, 1.0, 0.1, 0.1);
+            integ.integrate(new OrdinaryDifferentialEquation() {
+                public int getDimension() {
+                    return 1;
+                }
+
+                public double[] computeDerivatives(double t, double[] y) {
+                    return new double[]{FastMath.log(t)};
+                }
+            }, new ODEState(1.0, new double[]{1.0}), -1.0);
+            fail("an exception should have been thrown");
+        } catch (MathIllegalStateException mise) {
+            assertEquals(LocalizedODEFormats.NAN_APPEARING_DURING_INTEGRATION, mise.getSpecifier());
+            assertTrue(((Double) mise.getParts()[0]).doubleValue() <= 0.0);
+        }
+    }
+
+    @Test
+    public void testInfiniteIntegration() {
+        ODEIntegrator integ = createIntegrator(0.01, 1.0, 0.1, 0.1);
+        TestProblem1 pb = new TestProblem1();
+        double convergence = 1e-6;
+        integ.addEventDetector(new ODEEventDetector() {
+            @Override
+            public AdaptableInterval getMaxCheckInterval() {
+                return (s, isForward) -> Double.POSITIVE_INFINITY;
+            }
+
+            @Override
+            public int getMaxIterationCount() {
+                return 1000;
+            }
+
+            @Override
+            public BracketedUnivariateSolver<UnivariateFunction> getSolver() {
+                return new BracketingNthOrderBrentSolver(0, convergence, 0, 5);
+            }
+
+            @Override
+            public double g(ODEStateAndDerivative state) {
+                return state.getTime() - pb.getFinalTime();
+            }
+
+            @Override
+            public ODEEventHandler getHandler() {
+                return (state, detector, increasing) -> Action.STOP;
+            }
+        });
+        ODEStateAndDerivative finalState = integ.integrate(pb, pb.getInitialState(), Double.POSITIVE_INFINITY);
+        assertEquals(pb.getFinalTime(), finalState.getTime(), convergence);
+    }
+
+    protected static class LocalException extends RuntimeException {
+        private static final long serialVersionUID = 20151208L;
+    }
+
+    private static class StepCounter implements ODEStepEndHandler {
+        final int max;
+        final Action actionAtMax;
+        int count;
+
+        StepCounter(final int max, final Action actionAtMax) {
+            this.max = max;
+            this.actionAtMax = actionAtMax;
+            this.count = 0;
+        }
+
+        public Action stepEndOccurred(final ODEStateAndDerivative state, final boolean forward) {
+            return ++count == max ? actionAtMax : Action.CONTINUE;
+        }
+
+        public ODEState resetState(ODEStateAndDerivative state) {
+            return new ODEState(state.getTime(),
+                    new double[state.getPrimaryStateDimension()]);
+        }
+    }
+
+    private static class KeplerHandler implements ODEStepHandler {
+        private final TestProblem3 pb;
+        private final double epsilon;
+        private double maxError;
+
+        public KeplerHandler(TestProblem3 pb, double epsilon) {
+            this.pb = pb;
+            this.epsilon = epsilon;
+            maxError = 0;
+        }
+
+        public void init(ODEStateAndDerivative state0, double t) {
+            maxError = 0;
+        }
+
+        public void handleStep(ODEStateInterpolator interpolator) {
+
+            ODEStateAndDerivative current = interpolator.getCurrentState();
+            double[] theoreticalY = pb.computeTheoreticalState(current.getTime());
+            double dx = current.getPrimaryState()[0] - theoreticalY[0];
+            double dy = current.getPrimaryState()[1] - theoreticalY[1];
+            double error = dx * dx + dy * dy;
+            if (error > maxError) {
+                maxError = error;
+            }
+        }
+
+        public void finish(ODEStateAndDerivative finalState) {
+            assertEquals(0.0, maxError, epsilon);
+        }
+    }
+
+    private static class TorqueFreeOmegaOnlyHandler implements ODEStepHandler {
+        private final TestProblem7 pb;
+        private final double epsilon;
+        private double maxError;
+
+        public TorqueFreeOmegaOnlyHandler(TestProblem7 pb, double epsilon) {
+            this.pb = pb;
+            this.epsilon = epsilon;
+            maxError = 0;
+        }
+
+        public void init(ODEStateAndDerivative state0, double t) {
+            maxError = 0;
+        }
+
+        public void handleStep(ODEStateInterpolator interpolator) {
+
+            ODEStateAndDerivative current = interpolator.getCurrentState();
+            double[] theoreticalY = pb.computeTheoreticalState(current.getTime());
+            double do1 = current.getPrimaryState()[0] - theoreticalY[0];
+            double do2 = current.getPrimaryState()[1] - theoreticalY[1];
+            double do3 = current.getPrimaryState()[2] - theoreticalY[2];
+            double error = do1 * do1 + do2 * do2 + do3 * do3;
+            if (error > maxError) {
+                maxError = error;
+            }
+        }
+
+        public void finish(ODEStateAndDerivative finalState) {
+            assertEquals(0.0, maxError, epsilon);
+        }
+    }
+
+    private static class TorqueFreeHandler implements ODEStepHandler {
+        private final TestProblem8 pb;
+        private final double epsilonOmega;
+        private final double epsilonQ;
+        private double maxErrorOmega;
+        private double maxErrorQ;
+        private double outputStep;
+        private double current;
+
+        public TorqueFreeHandler(TestProblem8 pb, double epsilonOmega, double epsilonQ) {
+            this.pb = pb;
+            this.epsilonOmega = epsilonOmega;
+            this.epsilonQ = epsilonQ;
+            maxErrorOmega = 0;
+            maxErrorQ = 0;
+            outputStep = 0.01;
+        }
+
+        public void init(ODEStateAndDerivative state0, double t) {
+            maxErrorOmega = 0;
+            maxErrorQ = 0;
+            current = state0.getTime() - outputStep;
+        }
+
+        public void handleStep(ODEStateInterpolator interpolator) {
+
+            current += outputStep;
+            while (interpolator.getPreviousState().getTime() <= current &&
+                    interpolator.getCurrentState().getTime() > current) {
+                ODEStateAndDerivative state = interpolator.getInterpolatedState(current);
+                final double[] theoretical = pb.computeTheoreticalState(state.getTime());
+                final double errorOmega = Vector3D.distance(new Vector3D(state.getPrimaryState()[0],
+                                state.getPrimaryState()[1],
+                                state.getPrimaryState()[2]),
+                        new Vector3D(theoretical[0],
+                                theoretical[1],
+                                theoretical[2]));
+                maxErrorOmega = FastMath.max(maxErrorOmega, errorOmega);
+                final double errorQ = Rotation.distance(new Rotation(state.getPrimaryState()[3],
+                                state.getPrimaryState()[4],
+                                state.getPrimaryState()[5],
+                                state.getPrimaryState()[6],
+                                true),
+                        new Rotation(theoretical[3],
+                                theoretical[4],
+                                theoretical[5],
+                                theoretical[6],
+                                true));
+                maxErrorQ = FastMath.max(maxErrorQ, errorQ);
+                current += outputStep;
+
+            }
+        }
+
+        public void finish(ODEStateAndDerivative finalState) {
+            assertEquals(0.0, maxErrorOmega, epsilonOmega);
+            assertEquals(0.0, maxErrorQ, epsilonQ);
+        }
 
     }
 
@@ -963,7 +1175,7 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         }
 
         public AdaptableInterval getMaxCheckInterval() {
-            return (s, isForward)-> 0.01;
+            return (s, isForward) -> 0.01;
         }
 
         public int getMaxIterationCount() {
@@ -1007,25 +1219,31 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
     private static class VariableHandler implements ODEStepHandler {
         final double min;
         final double max;
+        private boolean firstTime = true;
+        private double minStep = 0;
+        private double maxStep = 0;
+
         public VariableHandler(final double min, final double max) {
-            this.min  = min;
-            this.max  = max;
+            this.min = min;
+            this.max = max;
             firstTime = true;
-            minStep   = 0;
-            maxStep   = 0;
+            minStep = 0;
+            maxStep = 0;
         }
+
         public void init(ODEStateAndDerivative s0, double t) {
             firstTime = true;
             minStep = 0;
             maxStep = 0;
         }
+
         public void handleStep(ODEStateInterpolator interpolator) {
 
             double step = FastMath.abs(interpolator.getCurrentState().getTime() -
                     interpolator.getPreviousState().getTime());
             if (firstTime) {
-                minStep   = FastMath.abs(step);
-                maxStep   = minStep;
+                minStep = FastMath.abs(step);
+                maxStep = minStep;
                 firstTime = false;
             } else {
                 if (step < minStep) {
@@ -1036,213 +1254,11 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
                 }
             }
         }
+
         public void finish(ODEStateAndDerivative finalState) {
             assertEquals(min, minStep, 0.01 * min);
             assertEquals(max, maxStep, 0.01 * max);
         }
-        private boolean firstTime = true;
-        private double  minStep = 0;
-        private double  maxStep = 0;
-    }
-
-    @Test
-    public void testWrongDerivative() {
-        EmbeddedRungeKuttaIntegrator integrator =
-                createIntegrator(0.0, 1.0, 1.0e-10, 1.0e-10);
-        OrdinaryDifferentialEquation equations =
-                new OrdinaryDifferentialEquation() {
-            public double[] computeDerivatives(double t, double[] y) {
-                if (t < -0.5) {
-                    throw new LocalException();
-                } else {
-                    throw new RuntimeException("oops");
-                }
-            }
-            public int getDimension() {
-                return 1;
-            }
-        };
-
-        try  {
-            integrator.integrate(equations, new ODEState(-1.0, new double[1]), 0.0);
-            fail("an exception should have been thrown");
-        } catch(LocalException de) {
-            // expected behavior
-        }
-
-        try  {
-            integrator.integrate(equations, new ODEState(0.0, new double[1]), 1.0);
-            fail("an exception should have been thrown");
-        } catch(RuntimeException de) {
-            // expected behavior
-        }
-
-    }
-
-    @Test
-    public abstract void testPartialDerivatives();
-
-    protected void doTestPartialDerivatives(final double epsilonY,
-            final double epsilonPartials) {
-
-        double omega = 1.3;
-        double t0    = 1.3;
-        double[] y0  = new double[] { 3.0, 4.0 };
-        double t     = 6.0;
-        SinCosJacobiansProvider sinCos = new SinCosJacobiansProvider(omega);
-
-        ExpandableODE       expandable   = new ExpandableODE(sinCos);
-        VariationalEquation ve           = new VariationalEquation(expandable, sinCos);
-        ODEState            initialState = ve.setUpInitialState(new ODEState(t0, y0));
-
-        EmbeddedRungeKuttaIntegrator integrator =
-                createIntegrator(0.001 * (t - t0), t - t0, 1.0e-12, 1.0e-12);
-        ODEStateAndDerivative finalState = integrator.integrate(expandable, initialState, t);
-
-        // check that the final state contains both the state vector and its partial derivatives
-        int n = sinCos.getDimension();
-        int p = sinCos.getParametersNames().size();
-        assertEquals(n,               finalState.getPrimaryStateDimension());
-        assertEquals(n + n * (n + p), finalState.getCompleteStateDimension());
-
-        // check values
-        for (int i = 0; i < sinCos.getDimension(); ++i) {
-            assertEquals(sinCos.theoreticalY(t)[i], finalState.getPrimaryState()[i], epsilonY);
-        }
-
-        // check derivatives
-        double[][] dydy0 = ve.extractMainSetJacobian(finalState);
-        for (int i = 0; i < dydy0.length; ++i) {
-            for (int j = 0; j < dydy0[i].length; ++j) {
-                assertEquals(sinCos.exactDyDy0(t)[i][j], dydy0[i][j], epsilonPartials);
-            }
-        }
-
-        double[] dydp0 = ve.extractParameterJacobian(finalState, SinCosJacobiansProvider.OMEGA_PARAMETER);
-        for (int i = 0; i < dydp0.length; ++i) {
-            assertEquals(sinCos.exactDyDomega(t)[i], dydp0[i], epsilonPartials);
-        }
-
-    }
-
-    @Test
-    public abstract void testSecondaryEquations();
-
-    protected void doTestSecondaryEquations(final double epsilonSinCos,
-            final double epsilonLinear) {
-        OrdinaryDifferentialEquation sinCos = new OrdinaryDifferentialEquation() {
-
-            @Override
-            public int getDimension() {
-                return 2;
-            }
-
-            @Override
-            public double[] computeDerivatives(double t, double[] y) {
-                return new double[] { y[1], -y[0] };
-            }
-
-        };
-
-        SecondaryODE linear = new SecondaryODE() {
-
-            @Override
-            public int getDimension() {
-                return 1;
-            }
-
-            @Override
-            public double[] computeDerivatives(double t, double[] primary, double[] primaryDot, double[] secondary) {
-                return new double[] { -1 };
-            }
-
-        };
-
-        ExpandableODE expandable = new ExpandableODE(sinCos);
-        expandable.addSecondaryEquations(linear);
-
-        ODEIntegrator integrator = createIntegrator(0.001, 1.0, 1.0e-12, 1.0e-12);
-        final double[] max = new double[2];
-        integrator.addStepHandler(interpolator -> {
-            for (int i = 0; i <= 10; ++i) {
-                double tPrev = interpolator.getPreviousState().getTime();
-                double tCurr = interpolator.getCurrentState().getTime();
-                double t     = (tPrev * (10 - i) + tCurr * i) / 10;
-                ODEStateAndDerivative state = interpolator.getInterpolatedState(t);
-                assertEquals(2, state.getPrimaryStateDimension());
-                assertEquals(1, state.getNumberOfSecondaryStates());
-                assertEquals(2, state.getSecondaryStateDimension(0));
-                assertEquals(1, state.getSecondaryStateDimension(1));
-                assertEquals(3, state.getCompleteStateDimension());
-                max[0] = FastMath.max(max[0],
-                        FastMath.abs(FastMath.sin(t) - state.getPrimaryState()[0]));
-                max[0] = FastMath.max(max[0],
-                        FastMath.abs(FastMath.cos(t) - state.getPrimaryState()[1]));
-                max[1] = FastMath.max(max[1],
-                        FastMath.abs(1 - t - state.getSecondaryState(1)[0]));
-            }
-        });
-
-        double[] primary0 = new double[] { 0.0, 1.0 };
-        double[][] secondary0 =  new double[][] { { 1.0 } };
-        ODEState initialState = new ODEState(0.0, primary0, secondary0);
-
-        ODEStateAndDerivative finalState =
-                integrator.integrate(expandable, initialState, 10.0);
-        assertEquals(10.0, finalState.getTime(), 1.0e-12);
-        assertEquals(0, max[0], epsilonSinCos);
-        assertEquals(0, max[1], epsilonLinear);
-
-    }
-
-    @Test
-    public void testNaNAppearing() {
-        try {
-            ODEIntegrator integ = createIntegrator(0.01, 1.0, 0.1, 0.1);
-            integ.integrate(new OrdinaryDifferentialEquation() {
-                public int getDimension() {
-                    return 1;
-                }
-                public double[] computeDerivatives(double t, double[] y) {
-                    return new double[] { FastMath.log(t) };
-                }
-            }, new ODEState(1.0, new double[] { 1.0 }), -1.0);
-            fail("an exception should have been thrown");
-        } catch (MathIllegalStateException mise) {
-            assertEquals(LocalizedODEFormats.NAN_APPEARING_DURING_INTEGRATION, mise.getSpecifier());
-            assertTrue(((Double) mise.getParts()[0]).doubleValue() <= 0.0);
-        }
-    }
-
-    @Test
-    public void testInfiniteIntegration() {
-        ODEIntegrator integ = createIntegrator(0.01, 1.0, 0.1, 0.1);
-        TestProblem1 pb = new TestProblem1();
-        double convergence = 1e-6;
-        integ.addEventDetector(new ODEEventDetector() {
-            @Override
-            public AdaptableInterval getMaxCheckInterval() {
-                return (s, isForward)-> Double.POSITIVE_INFINITY;
-            }
-            @Override
-            public int getMaxIterationCount() {
-                return 1000;
-            }
-            @Override
-            public BracketedUnivariateSolver<UnivariateFunction> getSolver() {
-                return new BracketingNthOrderBrentSolver(0, convergence, 0, 5);
-            }
-            @Override
-            public double g(ODEStateAndDerivative state) {
-                return state.getTime() - pb.getFinalTime();
-            }
-            @Override
-            public ODEEventHandler getHandler() {
-                return (state, detector, increasing) -> Action.STOP;
-            }
-        });
-        ODEStateAndDerivative finalState = integ.integrate(pb, pb.getInitialState(), Double.POSITIVE_INFINITY);
-        assertEquals(pb.getFinalTime(), finalState.getTime(), convergence);
     }
 
     private static class SinCosJacobiansProvider implements ODEJacobiansProvider {
@@ -1250,8 +1266,8 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         public static String OMEGA_PARAMETER = "omega";
 
         private final double omega;
-        private       double r;
-        private       double alpha;
+        private double r;
+        private double alpha;
 
         private double dRdY00;
         private double dRdY01;
@@ -1268,27 +1284,27 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         }
 
         public void init(final double t0, final double[] y0,
-                final double finalTime) {
+                         final double finalTime) {
 
             // theoretical solution is y(t) = { r * sin(omega * t + alpha), r * cos(omega * t + alpha) }
             // so we retrieve alpha by identification from the initial state
             final double r2 = y0[0] * y0[0] + y0[1] * y0[1];
 
-            this.r            = FastMath.sqrt(r2);
-            this.dRdY00       = y0[0] / r;
-            this.dRdY01       = y0[1] / r;
+            this.r = FastMath.sqrt(r2);
+            this.dRdY00 = y0[0] / r;
+            this.dRdY01 = y0[1] / r;
 
-            this.alpha        = FastMath.atan2(y0[0], y0[1]) - t0 * omega;
+            this.alpha = FastMath.atan2(y0[0], y0[1]) - t0 * omega;
             this.dAlphadOmega = -t0;
-            this.dAlphadY00   =  y0[1] / r2;
-            this.dAlphadY01   = -y0[0] / r2;
+            this.dAlphadY00 = y0[1] / r2;
+            this.dAlphadY01 = -y0[0] / r2;
 
         }
 
         @Override
         public double[] computeDerivatives(final double t, final double[] y) {
-            return new double[] {
-                    omega *  y[1],
+            return new double[]{
+                    omega * y[1],
                     omega * -y[0]
             };
         }
@@ -1296,21 +1312,21 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         @Override
         public double[][] computeMainStateJacobian(final double t, final double[] y, final double[] yDot) {
             // this is the Jacobian of dYdot/dY
-            return new double[][] {
-                {   0.0,  omega },
-                { -omega,  0.0  }
+            return new double[][]{
+                    {0.0, omega},
+                    {-omega, 0.0}
             };
         }
 
         @Override
         public double[] computeParameterJacobian(final double t, final double[] y, final double[] yDot,
-                final String paramName)
-                        throws MathIllegalArgumentException, MathIllegalStateException {
+                                                 final String paramName)
+                throws MathIllegalArgumentException, MathIllegalStateException {
             if (!isSupported(paramName)) {
                 throw new MathIllegalArgumentException(LocalizedODEFormats.UNKNOWN_PARAMETER, paramName);
             }
             // this is the Jacobian of dYdot/dOmega
-            return new double[] {
+            return new double[]{
                     y[1],
                     -y[0]
             };
@@ -1318,7 +1334,7 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
 
         public double[] theoreticalY(final double t) {
             final double theta = omega * t + alpha;
-            return new double[] {
+            return new double[]{
                     r * FastMath.sin(theta), r * FastMath.cos(theta)
             };
         }
@@ -1326,15 +1342,15 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         public double[][] exactDyDy0(final double t) {
 
             // intermediate angle and state
-            final double theta        = omega * t + alpha;
-            final double sin          = FastMath.sin(theta);
-            final double cos          = FastMath.cos(theta);
-            final double y0           = r * sin;
-            final double y1           = r * cos;
+            final double theta = omega * t + alpha;
+            final double sin = FastMath.sin(theta);
+            final double cos = FastMath.cos(theta);
+            final double y0 = r * sin;
+            final double y1 = r * cos;
 
-            return new double[][] {
-                { dRdY00 * sin + y1 * dAlphadY00, dRdY01 * sin + y1 * dAlphadY01 },
-                { dRdY00 * cos - y0 * dAlphadY00, dRdY01 * cos - y0 * dAlphadY01 }
+            return new double[][]{
+                    {dRdY00 * sin + y1 * dAlphadY00, dRdY01 * sin + y1 * dAlphadY01},
+                    {dRdY00 * cos - y0 * dAlphadY00, dRdY01 * cos - y0 * dAlphadY01}
             };
 
         }
@@ -1342,13 +1358,13 @@ public abstract class EmbeddedRungeKuttaIntegratorAbstractTest {
         public double[] exactDyDomega(final double t) {
 
             // intermediate angle and state
-            final double theta        = omega * t + alpha;
-            final double sin          = FastMath.sin(theta);
-            final double cos          = FastMath.cos(theta);
-            final double y0           = r * sin;
-            final double y1           = r * cos;
+            final double theta = omega * t + alpha;
+            final double sin = FastMath.sin(theta);
+            final double cos = FastMath.cos(theta);
+            final double y0 = r * sin;
+            final double y1 = r * cos;
 
-            return new double[] {
+            return new double[]{
                     y1 * (t + dAlphadOmega),
                     -y0 * (t + dAlphadOmega)
             };

@@ -30,11 +30,7 @@ import org.hipparchus.random.Well1024a;
 import org.hipparchus.util.Precision;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link DiagonalMatrix} class.
@@ -50,7 +46,7 @@ class DiagonalMatrixTest {
 
     @Test
     void testConstructor2() {
-        final double[] d = { -1.2, 3.4, 5 };
+        final double[] d = {-1.2, 3.4, 5};
         final DiagonalMatrix m = new DiagonalMatrix(d);
         for (int i = 0; i < m.getRowDimension(); i++) {
             for (int j = 0; j < m.getRowDimension(); j++) {
@@ -69,7 +65,7 @@ class DiagonalMatrixTest {
 
     @Test
     void testConstructor3() {
-        final double[] d = { -1.2, 3.4, 5 };
+        final double[] d = {-1.2, 3.4, 5};
         final DiagonalMatrix m = new DiagonalMatrix(d, false);
         for (int i = 0; i < m.getRowDimension(); i++) {
             for (int j = 0; j < m.getRowDimension(); j++) {
@@ -98,7 +94,7 @@ class DiagonalMatrixTest {
 
     @Test
     void testCreate() {
-        final double[] d = { -1.2, 3.4, 5 };
+        final double[] d = {-1.2, 3.4, 5};
         final DiagonalMatrix m = new DiagonalMatrix(d, false);
         final RealMatrix p = m.createMatrix(5, 5);
         assertInstanceOf(DiagonalMatrix.class, p);
@@ -108,7 +104,7 @@ class DiagonalMatrixTest {
 
     @Test
     void testCopy() {
-        final double[] d = { -1.2, 3.4, 5 };
+        final double[] d = {-1.2, 3.4, 5};
         final DiagonalMatrix m = new DiagonalMatrix(d, false);
         final DiagonalMatrix p = (DiagonalMatrix) m.copy();
         for (int i = 0; i < m.getRowDimension(); ++i) {
@@ -118,7 +114,7 @@ class DiagonalMatrixTest {
 
     @Test
     void testGetData() {
-        final double[] data = { -1.2, 3.4, 5 };
+        final double[] data = {-1.2, 3.4, 5};
         final int dim = 3;
         final DiagonalMatrix m = new DiagonalMatrix(dim);
         for (int i = 0; i < dim; i++) {
@@ -141,10 +137,10 @@ class DiagonalMatrixTest {
 
     @Test
     void testAdd() {
-        final double[] data1 = { -1.2, 3.4, 5 };
+        final double[] data1 = {-1.2, 3.4, 5};
         final DiagonalMatrix m1 = new DiagonalMatrix(data1);
 
-        final double[] data2 = { 10.1, 2.3, 45 };
+        final double[] data2 = {10.1, 2.3, 45};
         final DiagonalMatrix m2 = new DiagonalMatrix(data2);
 
         final DiagonalMatrix result = m1.add(m2);
@@ -162,10 +158,10 @@ class DiagonalMatrixTest {
 
     @Test
     void testSubtract() {
-        final double[] data1 = { -1.2, 3.4, 5 };
+        final double[] data1 = {-1.2, 3.4, 5};
         final DiagonalMatrix m1 = new DiagonalMatrix(data1);
 
-        final double[] data2 = { 10.1, 2.3, 45 };
+        final double[] data2 = {10.1, 2.3, 45};
         final DiagonalMatrix m2 = new DiagonalMatrix(data2);
 
         final DiagonalMatrix result = m1.subtract(m2);
@@ -183,7 +179,7 @@ class DiagonalMatrixTest {
 
     @Test
     void testAddToEntry() {
-        final double[] data = { -1.2, 3.4, 5 };
+        final double[] data = {-1.2, 3.4, 5};
         final DiagonalMatrix m = new DiagonalMatrix(data);
 
         for (int i = 0; i < m.getRowDimension(); i++) {
@@ -194,7 +190,7 @@ class DiagonalMatrixTest {
 
     @Test
     void testMultiplyEntry() {
-        final double[] data = { -1.2, 3.4, 5 };
+        final double[] data = {-1.2, 3.4, 5};
         final DiagonalMatrix m = new DiagonalMatrix(data);
 
         for (int i = 0; i < m.getRowDimension(); i++) {
@@ -205,9 +201,9 @@ class DiagonalMatrixTest {
 
     @Test
     void testMultiply1() {
-        final double[] data1 = { -1.2, 3.4, 5 };
+        final double[] data1 = {-1.2, 3.4, 5};
         final DiagonalMatrix m1 = new DiagonalMatrix(data1);
-        final double[] data2 = { 10.1, 2.3, 45 };
+        final double[] data2 = {10.1, 2.3, 45};
         final DiagonalMatrix m2 = new DiagonalMatrix(data2);
 
         final DiagonalMatrix result = (DiagonalMatrix) m1.multiply((RealMatrix) m2);
@@ -225,12 +221,12 @@ class DiagonalMatrixTest {
 
     @Test
     void testMultiply2() {
-        final double[] data1 = { -1.2, 3.4, 5 };
+        final double[] data1 = {-1.2, 3.4, 5};
         final DiagonalMatrix diag1 = new DiagonalMatrix(data1);
 
-        final double[][] data2 = { { -1.2, 3.4 },
-                                   { -5.6, 7.8 },
-                                   {  9.1, 2.3 } };
+        final double[][] data2 = {{-1.2, 3.4},
+                {-5.6, 7.8},
+                {9.1, 2.3}};
         final RealMatrix dense2 = new Array2DRowRealMatrix(data2);
         final RealMatrix dense1 = new Array2DRowRealMatrix(diag1.getData());
 
@@ -240,7 +236,7 @@ class DiagonalMatrixTest {
         for (int i = 0; i < dense1.getRowDimension(); i++) {
             for (int j = 0; j < dense2.getColumnDimension(); j++) {
                 assertEquals(denseResult.getEntry(i, j),
-                                    diagResult.getEntry(i, j), 0d);
+                        diagResult.getEntry(i, j), 0d);
             }
         }
     }
@@ -258,8 +254,8 @@ class DiagonalMatrixTest {
                 b.setEntry(i, i, randomGenerator.nextDouble());
             }
             assertEquals(0.0,
-                                a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).getNorm1(),
-                                1.0e-15);
+                    a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).getNorm1(),
+                    1.0e-15);
         }
     }
 
@@ -280,8 +276,8 @@ class DiagonalMatrixTest {
                 final Array2DRowRealMatrix b = new Array2DRowRealMatrix(interm, rows);
                 b.walkInOptimizedOrder(randomSetter);
                 assertEquals(0.0,
-                                    a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).getNorm1(),
-                                    1.0e-15);
+                        a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).getNorm1(),
+                        1.0e-15);
             }
         }
     }
@@ -311,8 +307,8 @@ class DiagonalMatrixTest {
                 b.setEntry(i, i, randomGenerator.nextDouble());
             }
             assertEquals(0.0,
-                                a.transposeMultiply(b).subtract(a.transpose().multiply(b)).getNorm1(),
-                                1.0e-15);
+                    a.transposeMultiply(b).subtract(a.transpose().multiply(b)).getNorm1(),
+                    1.0e-15);
         }
     }
 
@@ -333,8 +329,8 @@ class DiagonalMatrixTest {
                 final Array2DRowRealMatrix b = new Array2DRowRealMatrix(rows, interm);
                 b.walkInOptimizedOrder(randomSetter);
                 assertEquals(0.0,
-                                    a.transposeMultiply(b).subtract(a.transpose().multiply(b)).getNorm1(),
-                                    1.0e-15);
+                        a.transposeMultiply(b).subtract(a.transpose().multiply(b)).getNorm1(),
+                        1.0e-15);
             }
         }
     }
@@ -353,11 +349,11 @@ class DiagonalMatrixTest {
 
     @Test
     void testOperate() {
-        final double[] data = { -1.2, 3.4, 5 };
+        final double[] data = {-1.2, 3.4, 5};
         final DiagonalMatrix diag = new DiagonalMatrix(data);
         final RealMatrix dense = new Array2DRowRealMatrix(diag.getData());
 
-        final double[] v = { 6.7, 890.1, 23.4 };
+        final double[] v = {6.7, 890.1, 23.4};
         final double[] diagResult = diag.operate(v);
         final double[] denseResult = dense.operate(v);
 
@@ -366,11 +362,11 @@ class DiagonalMatrixTest {
 
     @Test
     void testPreMultiply() {
-        final double[] data = { -1.2, 3.4, 5 };
+        final double[] data = {-1.2, 3.4, 5};
         final DiagonalMatrix diag = new DiagonalMatrix(data);
         final RealMatrix dense = new Array2DRowRealMatrix(diag.getData());
 
-        final double[] v = { 6.7, 890.1, 23.4 };
+        final double[] v = {6.7, 890.1, 23.4};
         final double[] diagResult = diag.preMultiply(v);
         final double[] denseResult = dense.preMultiply(v);
 
@@ -379,11 +375,11 @@ class DiagonalMatrixTest {
 
     @Test
     void testPreMultiplyVector() {
-        final double[] data = { -1.2, 3.4, 5 };
+        final double[] data = {-1.2, 3.4, 5};
         final DiagonalMatrix diag = new DiagonalMatrix(data);
         final RealMatrix dense = new Array2DRowRealMatrix(diag.getData());
 
-        final double[] v = { 6.7, 890.1, 23.4 };
+        final double[] v = {6.7, 890.1, 23.4};
         final RealVector vector = MatrixUtils.createRealVector(v);
         final RealVector diagResult = diag.preMultiply(vector);
         final RealVector denseResult = dense.preMultiply(vector);
@@ -459,12 +455,12 @@ class DiagonalMatrixTest {
 
     @Test
     void testSetSubMatrix() {
-        final double[] data = { -1.2, 3.4, 5 };
+        final double[] data = {-1.2, 3.4, 5};
         final DiagonalMatrix diag = new DiagonalMatrix(data);
-        diag.setSubMatrix(new double[][] { {0.0, 5.0, 0.0}, {0.0, 0.0, 6.0}}, 1, 0);
+        diag.setSubMatrix(new double[][]{{0.0, 5.0, 0.0}, {0.0, 0.0, 6.0}}, 1, 0);
         assertEquals(-1.2, diag.getEntry(0, 0), 1.0e-20);
-        assertEquals( 5.0, diag.getEntry(1, 1), 1.0e-20);
-        assertEquals( 6.0, diag.getEntry(2, 2), 1.0e-20);
+        assertEquals(5.0, diag.getEntry(1, 1), 1.0e-20);
+        assertEquals(6.0, diag.getEntry(2, 2), 1.0e-20);
     }
 
     @Test
@@ -487,13 +483,13 @@ class DiagonalMatrixTest {
 
     @Test
     void testInverse() {
-        final double[] data = { 1, 2, 3 };
+        final double[] data = {1, 2, 3};
         final DiagonalMatrix m = new DiagonalMatrix(data);
         final DiagonalMatrix inverse = m.inverse();
 
         final DiagonalMatrix result = m.multiply(inverse);
         UnitTestUtils.customAssertEquals("DiagonalMatrix.inverse() returns wrong result",
-                                         MatrixUtils.createRealIdentityMatrix(data.length), result, Math.ulp(1d));
+                MatrixUtils.createRealIdentityMatrix(data.length), result, Math.ulp(1d));
     }
 
 }

@@ -27,19 +27,17 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FastMathCalcTest {
 
     @Test
     void testExpIntTables() {
 
-        final double[] fmTableA   = getD1("ExpIntTable", "EXP_INT_TABLE_A");
-        final double[] fmTableB   = getD1("ExpIntTable", "EXP_INT_TABLE_B");
-        final int      len        = getInt("EXP_INT_TABLE_LEN");
-        final int      max        = getInt("EXP_INT_TABLE_MAX_INDEX");
+        final double[] fmTableA = getD1("ExpIntTable", "EXP_INT_TABLE_A");
+        final double[] fmTableB = getD1("ExpIntTable", "EXP_INT_TABLE_B");
+        final int len = getInt("EXP_INT_TABLE_LEN");
+        final int max = getInt("EXP_INT_TABLE_MAX_INDEX");
         assertEquals(len, fmTableA.length);
         assertEquals(len, fmTableB.length);
 
@@ -49,19 +47,19 @@ class FastMathCalcTest {
             FastMathCalc.expint(i, tmp);
             if (i == 0) {
                 if (Double.isNaN(FastMath.ulp(fmTableA[i])) ||
-                                Double.isNaN(FastMath.ulp(fmTableB[i]))) {
+                        Double.isNaN(FastMath.ulp(fmTableB[i]))) {
                     assertEquals(fmTableA[max], tmp[0]);
                     assertEquals(fmTableB[max], tmp[1]);
                 } else {
                     assertEquals(fmTableA[max], tmp[0],
-                                            FastMath.ulp(fmTableA[i]));
+                            FastMath.ulp(fmTableA[i]));
                     assertEquals(fmTableB[max], tmp[1],
-                                            FastMath.ulp(fmTableB[i]));
+                            FastMath.ulp(fmTableB[i]));
                 }
             } else {
                 FastMathCalc.splitReciprocal(tmp, recip);
                 if (Double.isNaN(FastMath.ulp(fmTableA[i])) ||
-                                Double.isNaN(FastMath.ulp(fmTableB[i]))) {
+                        Double.isNaN(FastMath.ulp(fmTableB[i]))) {
                     assertEquals(fmTableA[max - i], recip[0]);
                     assertEquals(fmTableB[max - i], recip[1]);
                 } else {
@@ -76,9 +74,9 @@ class FastMathCalcTest {
     @Test
     void testExpFracTables() {
 
-        final double[] fmTableA   = getD1("ExpFracTable", "EXP_FRAC_TABLE_A");
-        final double[] fmTableB   = getD1("ExpFracTable", "EXP_FRAC_TABLE_B");
-        final int      len        = getInt("EXP_FRAC_TABLE_LEN");
+        final double[] fmTableA = getD1("ExpFracTable", "EXP_FRAC_TABLE_A");
+        final double[] fmTableB = getD1("ExpFracTable", "EXP_FRAC_TABLE_B");
+        final int len = getInt("EXP_FRAC_TABLE_LEN");
         assertEquals(len, fmTableA.length);
         assertEquals(len, fmTableB.length);
 
@@ -94,12 +92,12 @@ class FastMathCalcTest {
 
     @Test
     void testLnMantTables() {
-        final double[][] fmTable  = getD2("lnMant", "LN_MANT");
-        final int      len        = getInt("LN_MANT_LEN");
+        final double[][] fmTable = getD2("lnMant", "LN_MANT");
+        final int len = getInt("LN_MANT_LEN");
         assertEquals(len, fmTable.length);
 
         for (int i = 0; i < len; i++) {
-            final double d = Double.longBitsToDouble( (((long) i) << 42) | 0x3ff0000000000000L );
+            final double d = Double.longBitsToDouble((((long) i) << 42) | 0x3ff0000000000000L);
             final double[] tmp = FastMathCalc.slowLog(d);
             assertEquals(fmTable[i].length, tmp.length);
             for (int j = 0; j < fmTable[i].length; ++j) {
@@ -123,12 +121,12 @@ class FastMathCalcTest {
         try {
             Method split = FastMathCalc.class.getDeclaredMethod("split", Double.TYPE, double[].class);
             split.setAccessible(true);
-            double   d      = Double.longBitsToDouble(bits);
+            double d = Double.longBitsToDouble(bits);
             double[] result = new double[2];
             split.invoke(null, d, result);
             assertEquals(bits, Double.doubleToRawLongBits(result[0] + result[1]));
             assertEquals(high, Double.doubleToRawLongBits(result[0]));
-            assertEquals(low,  Double.doubleToRawLongBits(result[1]));
+            assertEquals(low, Double.doubleToRawLongBits(result[1]));
 
         } catch (NoSuchMethodException | SecurityException | IllegalArgumentException |
                  IllegalAccessException | InvocationTargetException e) {
@@ -146,9 +144,9 @@ class FastMathCalcTest {
             final double[] tanA = getFastMathTable("TANGENT_TABLE_A");
             final double[] tanB = getFastMathTable("TANGENT_TABLE_B");
             Method buildSinCosTables = FastMathCalc.class.getDeclaredMethod("buildSinCosTables",
-                                                                            double[].class, double[].class, double[].class, double[].class,
-                                                                            Integer.TYPE,
-                                                                            double[].class, double[].class);
+                    double[].class, double[].class, double[].class, double[].class,
+                    Integer.TYPE,
+                    double[].class, double[].class);
             buildSinCosTables.setAccessible(true);
             final double[] calcSinA = new double[sinA.length];
             final double[] calcSinB = new double[sinB.length];
@@ -194,15 +192,15 @@ class FastMathCalcTest {
         try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
              PrintStream ps = new PrintStream(bos, true, StandardCharsets.UTF_8.name())) {
             Method printArray = FastMathCalc.class.getDeclaredMethod("printarray", PrintStream.class,
-                                                                     String.class, Integer.TYPE, double[].class);
+                    String.class, Integer.TYPE, double[].class);
             printArray.setAccessible(true);
-            printArray.invoke(null, ps, "name", 2, new double[] { 1.25, -0.5 });
+            printArray.invoke(null, ps, "name", 2, new double[]{1.25, -0.5});
             assertEquals(String.format("name=%n" +
-                                              "    {%n" +
-                                              "        +1.25d,%n" +
-                                              "        -0.5d,%n" +
-                                              "    };%n"),
-                                bos.toString(StandardCharsets.UTF_8.name()));
+                            "    {%n" +
+                            "        +1.25d,%n" +
+                            "        -0.5d,%n" +
+                            "    };%n"),
+                    bos.toString(StandardCharsets.UTF_8.name()));
         } catch (IOException | NoSuchMethodException | IllegalAccessException |
                  IllegalArgumentException | InvocationTargetException e) {
             e.printStackTrace();
@@ -215,15 +213,15 @@ class FastMathCalcTest {
         try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
              PrintStream ps = new PrintStream(bos, true, StandardCharsets.UTF_8.name())) {
             Method printArray = FastMathCalc.class.getDeclaredMethod("printarray", PrintStream.class,
-                                                                     String.class, Integer.TYPE, double[][].class);
+                    String.class, Integer.TYPE, double[][].class);
             printArray.setAccessible(true);
-            printArray.invoke(null, ps, "name", 2, new double[][] { { 1.25, -0.5 }, { 0.0, 3.0 } });
-            assertEquals(String.format("name%n" + 
-                                              "    { %n" + 
-                                              "        {+1.25d,                  -0.5d,                   }, // 0%n" +
-                                              "        {+0.0d,                   +3.0d,                   }, // 1%n" +
-                                              "    };%n"),
-                                bos.toString(StandardCharsets.UTF_8.name()));
+            printArray.invoke(null, ps, "name", 2, new double[][]{{1.25, -0.5}, {0.0, 3.0}});
+            assertEquals(String.format("name%n" +
+                            "    { %n" +
+                            "        {+1.25d,                  -0.5d,                   }, // 0%n" +
+                            "        {+0.0d,                   +3.0d,                   }, // 1%n" +
+                            "    };%n"),
+                    bos.toString(StandardCharsets.UTF_8.name()));
         } catch (IOException | NoSuchMethodException | IllegalAccessException |
                  IllegalArgumentException | InvocationTargetException e) {
             e.printStackTrace();
@@ -235,9 +233,9 @@ class FastMathCalcTest {
         try {
 
             final Class<?> inerClass = Arrays.stream(FastMath.class.getDeclaredClasses()).
-                                                     filter(c -> c.getName().endsWith("$" + innerClassName)).
-                                                     findFirst().
-                                                     get();
+                    filter(c -> c.getName().endsWith("$" + innerClassName)).
+                    findFirst().
+                    get();
             final Field fmTableField = inerClass.getDeclaredField(tableName);
             fmTableField.setAccessible(true);
             return (double[]) fmTableField.get(null);
@@ -252,9 +250,9 @@ class FastMathCalcTest {
         try {
 
             final Class<?> inerClass = Arrays.stream(FastMath.class.getDeclaredClasses()).
-                                                     filter(c -> c.getName().endsWith("$" + innerClassName)).
-                                                     findFirst().
-                                                     get();
+                    filter(c -> c.getName().endsWith("$" + innerClassName)).
+                    findFirst().
+                    get();
             final Field fmTableField = inerClass.getDeclaredField(tableName);
             fmTableField.setAccessible(true);
             return (double[][]) fmTableField.get(null);

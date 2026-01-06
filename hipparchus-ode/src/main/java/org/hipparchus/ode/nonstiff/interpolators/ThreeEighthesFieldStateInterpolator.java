@@ -58,22 +58,24 @@ import org.hipparchus.ode.nonstiff.ThreeEighthesFieldIntegrator;
  * evaluations of the derivatives already computed during the
  * step.</p>
  *
- * @see ThreeEighthesFieldIntegrator
  * @param <T> the type of the field elements
+ * @see ThreeEighthesFieldIntegrator
  */
 
 public class ThreeEighthesFieldStateInterpolator<T extends CalculusFieldElement<T>>
-      extends RungeKuttaFieldStateInterpolator<T> {
+        extends RungeKuttaFieldStateInterpolator<T> {
 
-    /** Simple constructor.
-     * @param field field to which the time and state vector elements belong
-     * @param forward integration direction indicator
-     * @param yDotK slopes at the intermediate points
+    /**
+     * Simple constructor.
+     *
+     * @param field               field to which the time and state vector elements belong
+     * @param forward             integration direction indicator
+     * @param yDotK               slopes at the intermediate points
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param softPreviousState start of the restricted step
-     * @param softCurrentState end of the restricted step
-     * @param mapper equations mapper for the all equations
+     * @param globalCurrentState  end of the global step
+     * @param softPreviousState   start of the restricted step
+     * @param softCurrentState    end of the restricted step
+     * @param mapper              equations mapper for the all equations
      */
     public ThreeEighthesFieldStateInterpolator(final Field<T> field, final boolean forward,
                                                final T[][] yDotK,
@@ -86,7 +88,9 @@ public class ThreeEighthesFieldStateInterpolator<T extends CalculusFieldElement<
                 mapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected ThreeEighthesFieldStateInterpolator<T> create(final Field<T> newField, final boolean newForward, final T[][] newYDotK,
                                                             final FieldODEStateAndDerivative<T> newGlobalPreviousState,
@@ -95,43 +99,45 @@ public class ThreeEighthesFieldStateInterpolator<T extends CalculusFieldElement<
                                                             final FieldODEStateAndDerivative<T> newSoftCurrentState,
                                                             final FieldEquationsMapper<T> newMapper) {
         return new ThreeEighthesFieldStateInterpolator<>(newField, newForward, newYDotK,
-                                                          newGlobalPreviousState, newGlobalCurrentState,
-                                                          newSoftPreviousState, newSoftCurrentState,
-                                                          newMapper);
+                newGlobalPreviousState, newGlobalCurrentState,
+                newSoftPreviousState, newSoftCurrentState,
+                newMapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @SuppressWarnings("unchecked")
     @Override
     protected FieldODEStateAndDerivative<T> computeInterpolatedStateAndDerivatives(final FieldEquationsMapper<T> mapper,
                                                                                    final T time, final T theta,
                                                                                    final T thetaH, final T oneMinusThetaH) {
 
-        final T coeffDot3  = theta.multiply(0.75);
-        final T coeffDot1  = coeffDot3.multiply(theta.multiply(4).subtract(5)).add(1);
-        final T coeffDot2  = coeffDot3.multiply(theta.multiply(-6).add(5));
-        final T coeffDot4  = coeffDot3.multiply(theta.twice().subtract(1));
+        final T coeffDot3 = theta.multiply(0.75);
+        final T coeffDot1 = coeffDot3.multiply(theta.multiply(4).subtract(5)).add(1);
+        final T coeffDot2 = coeffDot3.multiply(theta.multiply(-6).add(5));
+        final T coeffDot4 = coeffDot3.multiply(theta.twice().subtract(1));
         final T[] interpolatedState;
         final T[] interpolatedDerivatives;
 
         if (getGlobalPreviousState() != null && theta.getReal() <= 0.5) {
-            final T s          = thetaH.divide(8);
+            final T s = thetaH.divide(8);
             final T fourTheta2 = theta.multiply(theta).multiply(4);
-            final T coeff1     = s.multiply(fourTheta2.twice().subtract(theta.multiply(15)).add(8));
-            final T coeff2     = s.multiply(theta.multiply(5).subtract(fourTheta2)).multiply(3);
-            final T coeff3     = s.multiply(theta).multiply(3);
-            final T coeff4     = s.multiply(fourTheta2.subtract(theta.multiply(3)));
-            interpolatedState       = previousStateLinearCombination(coeff1, coeff2, coeff3, coeff4);
+            final T coeff1 = s.multiply(fourTheta2.twice().subtract(theta.multiply(15)).add(8));
+            final T coeff2 = s.multiply(theta.multiply(5).subtract(fourTheta2)).multiply(3);
+            final T coeff3 = s.multiply(theta).multiply(3);
+            final T coeff4 = s.multiply(fourTheta2.subtract(theta.multiply(3)));
+            interpolatedState = previousStateLinearCombination(coeff1, coeff2, coeff3, coeff4);
             interpolatedDerivatives = derivativeLinearCombination(coeffDot1, coeffDot2, coeffDot3, coeffDot4);
         } else {
-            final T s          = oneMinusThetaH.divide(-8);
+            final T s = oneMinusThetaH.divide(-8);
             final T fourTheta2 = theta.multiply(theta).multiply(4);
             final T thetaPlus1 = theta.add(1);
-            final T coeff1     = s.multiply(fourTheta2.twice().subtract(theta.multiply(7)).add(1));
-            final T coeff2     = s.multiply(thetaPlus1.subtract(fourTheta2)).multiply(3);
-            final T coeff3     = s.multiply(thetaPlus1).multiply(3);
-            final T coeff4     = s.multiply(thetaPlus1.add(fourTheta2));
-            interpolatedState       = currentStateLinearCombination(coeff1, coeff2, coeff3, coeff4);
+            final T coeff1 = s.multiply(fourTheta2.twice().subtract(theta.multiply(7)).add(1));
+            final T coeff2 = s.multiply(thetaPlus1.subtract(fourTheta2)).multiply(3);
+            final T coeff3 = s.multiply(thetaPlus1).multiply(3);
+            final T coeff4 = s.multiply(thetaPlus1.add(fourTheta2));
+            interpolatedState = currentStateLinearCombination(coeff1, coeff2, coeff3, coeff4);
             interpolatedDerivatives = derivativeLinearCombination(coeffDot1, coeffDot2, coeffDot3, coeffDot4);
         }
 

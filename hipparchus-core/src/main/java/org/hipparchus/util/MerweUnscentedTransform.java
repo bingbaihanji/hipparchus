@@ -28,28 +28,41 @@ import org.hipparchus.linear.RealVector;
  * kappa is a secondary scaling parameter, and beta is used to incorporate
  * prior knowledge of the distribution of the process state.
  * </p>
+ *
  * @see "E. A. Wan and R. Van der Merwe, The unscented Kalman filter for nonlinear estimation,
- *       in Proc. Symp. Adaptive Syst. Signal Process., Commun. Contr., Lake Louise, AB, Canada, Oct. 2000."
+ * in Proc. Symp. Adaptive Syst. Signal Process., Commun. Contr., Lake Louise, AB, Canada, Oct. 2000."
  * @since 2.2
  */
 public class MerweUnscentedTransform extends AbstractUnscentedTransform {
 
-    /** Default value for alpha (0.5, see reference). */
+    /**
+     * Default value for alpha (0.5, see reference).
+     */
     public static final double DEFAULT_ALPHA = 0.5;
 
-    /** Default value for beta (2.0, see reference). */
+    /**
+     * Default value for beta (2.0, see reference).
+     */
     public static final double DEFAULT_BETA = 2.0;
 
-    /** Default value for kappa, (0.0, see reference). */
+    /**
+     * Default value for kappa, (0.0, see reference).
+     */
     public static final double DEFAULT_KAPPA = 0.0;
 
-    /** Weights for covariance matrix. */
+    /**
+     * Weights for covariance matrix.
+     */
     private final RealVector wc;
 
-    /** Weights for mean state. */
+    /**
+     * Weights for mean state.
+     */
     private final RealVector wm;
 
-    /** Factor applied to the covariance matrix during the unscented transform (lambda + process state size). */
+    /**
+     * Factor applied to the covariance matrix during the unscented transform (lambda + process state size).
+     */
     private final double factor;
 
     /**
@@ -57,6 +70,7 @@ public class MerweUnscentedTransform extends AbstractUnscentedTransform {
      * <p>
      * This constructor uses default values for alpha, beta, and kappa.
      * </p>
+     *
      * @param stateDim the dimension of the state
      * @see #DEFAULT_ALPHA
      * @see #DEFAULT_BETA
@@ -69,13 +83,14 @@ public class MerweUnscentedTransform extends AbstractUnscentedTransform {
 
     /**
      * Simple constructor.
+     *
      * @param stateDim the dimension of the state
-     * @param alpha scaling control parameter
-     *        (determines the spread of the sigma points around the process state)
-     * @param beta free parameter
-     *        (used to incorporate prior knowledge of the distribution of the process state)
-     * @param kappa secondary scaling factor
-     *        (usually set to 0.0)
+     * @param alpha    scaling control parameter
+     *                 (determines the spread of the sigma points around the process state)
+     * @param beta     free parameter
+     *                 (used to incorporate prior knowledge of the distribution of the process state)
+     * @param kappa    secondary scaling factor
+     *                 (usually set to 0.0)
      */
     public MerweUnscentedTransform(final int stateDim, final double alpha,
                                    final double beta, final double kappa) {
@@ -104,19 +119,25 @@ public class MerweUnscentedTransform extends AbstractUnscentedTransform {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealVector getWc() {
         return wc;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealVector getWm() {
         return wm;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected double getMultiplicationFactor() {
         return factor;

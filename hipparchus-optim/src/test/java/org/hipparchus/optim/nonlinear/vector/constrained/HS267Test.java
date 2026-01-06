@@ -22,10 +22,36 @@ import org.hipparchus.linear.RealVector;
 import org.hipparchus.optim.InitialGuess;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.util.FastMath;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class HS267Test {
+
+    @Test
+    public void testHS267() {
+        SQPOption sqpOption = new SQPOption();
+        sqpOption.setMaxLineSearchIteration(50);
+        sqpOption.setB(0.5);
+        sqpOption.setMu(1.0e-4);
+        sqpOption.setEps(1e-11);
+
+        InitialGuess guess = new InitialGuess(new double[]{2.0, 2.0, 2.0, 2.0, 2.0});
+
+        SQPOptimizerS2 optimizer = new SQPOptimizerS2();
+        optimizer.setDebugPrinter(s -> {
+        });
+
+        double val = 0.0;
+        LagrangeSolution sol = optimizer.optimize(
+                sqpOption,
+                guess,
+                new ObjectiveFunction(new HS267Obj()),
+                new HS267Ineq()
+        );
+
+        assertEquals(val, sol.getValue(), 1e-6);
+    }
 
     private static class HS267Obj extends TwiceDifferentiableFunction {
         @Override
@@ -39,16 +65,23 @@ public class HS267Test {
             for (int i = 1; i <= 11; i++) {
                 double h = 0.1 * i;
                 double fi = x.getEntry(2) * FastMath.exp(-x.getEntry(0) * h)
-                          - x.getEntry(3) * FastMath.exp(-x.getEntry(1) * h)
-                          + 3.0 * FastMath.exp(-x.getEntry(4) * h)
-                          - (FastMath.exp(-h) - 5.0 * FastMath.exp(-10.0 * h) + 3.0 * FastMath.exp(-4.0 * h));
+                        - x.getEntry(3) * FastMath.exp(-x.getEntry(1) * h)
+                        + 3.0 * FastMath.exp(-x.getEntry(4) * h)
+                        - (FastMath.exp(-h) - 5.0 * FastMath.exp(-10.0 * h) + 3.0 * FastMath.exp(-4.0 * h));
                 fx += fi * fi;
             }
             return fx;
         }
 
-        @Override public RealVector gradient(RealVector x) { throw new UnsupportedOperationException(); }
-        @Override public RealMatrix hessian(RealVector x) { return null; }
+        @Override
+        public RealVector gradient(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public RealMatrix hessian(RealVector x) {
+            return null;
+        }
     }
 
     private static class HS267Ineq extends InequalityConstraint {
@@ -75,31 +108,14 @@ public class HS267Test {
             return new ArrayRealVector(c, false);
         }
 
-        @Override public RealMatrix jacobian(RealVector x) { throw new UnsupportedOperationException(); }
-        @Override public int dim() { return 5; }
-    }
+        @Override
+        public RealMatrix jacobian(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
 
-    @Test
-    public void testHS267() {
-        SQPOption sqpOption = new SQPOption();
-        sqpOption.setMaxLineSearchIteration(50);
-        sqpOption.setB(0.5);
-        sqpOption.setMu(1.0e-4);
-        sqpOption.setEps(1e-11);
-
-        InitialGuess guess = new InitialGuess(new double[]{2.0, 2.0, 2.0, 2.0, 2.0});
-
-        SQPOptimizerS2 optimizer = new SQPOptimizerS2();
-        optimizer.setDebugPrinter(s -> {});
-
-        double val = 0.0;
-        LagrangeSolution sol = optimizer.optimize(
-            sqpOption,
-            guess,
-            new ObjectiveFunction(new HS267Obj()),
-            new HS267Ineq()
-        );
-
-        assertEquals(val, sol.getValue(), 1e-6);
+        @Override
+        public int dim() {
+            return 5;
+        }
     }
 }

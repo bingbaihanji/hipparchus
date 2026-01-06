@@ -33,13 +33,13 @@ import org.hipparchus.exception.MathIllegalArgumentException;
  * <a href="#BARR1994">Barrett et al. (1994)</a>:
  * </p>
  * <blockquote>
- *  We restrict ourselves to iterative methods, which work by repeatedly
- *  improving an approximate solution until it is accurate enough. These
- *  methods access the coefficient matrix A of the linear system only via the
- *  matrix-vector product y = A &middot; x
- *  (and perhaps z = A<sup>T</sup> &middot; x). Thus the user need only
- *  supply a subroutine for computing y (and perhaps z) given x, which permits
- *  full exploitation of the sparsity or other special structure of A.
+ * We restrict ourselves to iterative methods, which work by repeatedly
+ * improving an approximate solution until it is accurate enough. These
+ * methods access the coefficient matrix A of the linear system only via the
+ * matrix-vector product y = A &middot; x
+ * (and perhaps z = A<sup>T</sup> &middot; x). Thus the user need only
+ * supply a subroutine for computing y (and perhaps z) given x, which permits
+ * full exploitation of the sparsity or other special structure of A.
  * </blockquote>
  * <dl>
  *  <dt>Barret et al. (1994)</dt>
@@ -72,10 +72,10 @@ public interface RealLinearOperator {
      * @param x the vector to operate on
      * @return the product of {@code this} instance with {@code x}
      * @throws MathIllegalArgumentException if the column dimension does not match
-     * the size of {@code x}
+     *                                      the size of {@code x}
      */
     RealVector operate(RealVector x)
-        throws MathIllegalArgumentException;
+            throws MathIllegalArgumentException;
 
     /**
      * Returns the result of multiplying the transpose of {@code this} operator
@@ -86,13 +86,13 @@ public interface RealLinearOperator {
      *
      * @param x the vector to operate on
      * @return the product of the transpose of {@code this} instance with {@code x}
-     * @throws MathIllegalArgumentException if the row dimension does not match the
-     * size of {@code x}
+     * @throws MathIllegalArgumentException  if the row dimension does not match the
+     *                                       size of {@code x}
      * @throws UnsupportedOperationException if this operation is not supported
-     * by {@code this} operator
+     *                                       by {@code this} operator
      */
     default RealVector operateTranspose(final RealVector x)
-        throws MathIllegalArgumentException, UnsupportedOperationException {
+            throws MathIllegalArgumentException, UnsupportedOperationException {
         throw new UnsupportedOperationException();
     }
 

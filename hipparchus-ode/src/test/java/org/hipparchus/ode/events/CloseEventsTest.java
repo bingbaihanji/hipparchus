@@ -34,11 +34,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Check events are detected correctly when the event times are close.
@@ -213,14 +209,14 @@ class CloseEventsTest {
         integrator.integrate(new Equation(), new ODEState(0, new double[]{-1e100, 0}), 10);
 
         // verify
-        assertEquals(t, events.get(0).getT(),  tol);
+        assertEquals(t, events.get(0).getT(), tol);
         assertTrue(events.get(0).isIncreasing());
         assertEquals(resetDetector, events.get(0).getDetector());
         // next two events can occur in either order
-        assertEquals(t, events.get(1).getT(),  tol);
+        assertEquals(t, events.get(1).getT(), tol);
         assertTrue(events.get(1).isIncreasing());
         assertEquals(detectors.get(0), events.get(1).getDetector());
-        assertEquals(t, events.get(2).getT(),  tol);
+        assertEquals(t, events.get(2).getT(), tol);
         assertTrue(events.get(2).isIncreasing());
         assertEquals(detectors.get(1), events.get(2).getDetector());
         assertEquals(3, events.size());
@@ -252,7 +248,9 @@ class CloseEventsTest {
         assertTrue(events1.get(0).isIncreasing());
     }
 
-    /** "A Tricky Problem" from bug #239. */
+    /**
+     * "A Tricky Problem" from bug #239.
+     */
     @Test
     void testTrickyCaseLower() {
         // setup
@@ -300,9 +298,9 @@ class CloseEventsTest {
         //setup
         double maxCheck = 10;
         double t2 = 11, t3 = t2 + 1e-5;
-        List<Event>   events     = new ArrayList<>();
-        TimeDetector  detectorA  = new TimeDetector(maxCheck, 1e-6, 100, events, t2);
-        TimeDetector  detectorB  = new FlatDetector(maxCheck, 0.5, 100, events, t3);
+        List<Event> events = new ArrayList<>();
+        TimeDetector detectorA = new TimeDetector(maxCheck, 1e-6, 100, events, t2);
+        TimeDetector detectorB = new FlatDetector(maxCheck, 0.5, 100, events, t3);
         ODEIntegrator integrator = new DormandPrince853Integrator(10, 10, 1e-7, 1e-7);
         integrator.addEventDetector(detectorA);
         integrator.addEventDetector(detectorB);
@@ -325,7 +323,9 @@ class CloseEventsTest {
         assertTrue(events.get(1).isIncreasing());
     }
 
-    /** check when g(t < root) < 0,  g(root + convergence) < 0. */
+    /**
+     * check when g(t < root) < 0,  g(root + convergence) < 0.
+     */
     @Test
     void testRootPlusToleranceHasWrongSign() {
         // setup
@@ -334,9 +334,9 @@ class CloseEventsTest {
         final double toleranceB = 0.3;
         double t1 = 11, t2 = 11.1, t3 = 11.2;
         // shared event list so we know the order in which they occurred
-        List<Event>   events     = new ArrayList<>();
-        TimeDetector  detectorA  = new TimeDetector(maxCheck, 1e-6, 100, events, t2);
-        TimeDetector  detectorB  = new TimeDetector(maxCheck, toleranceB, 100, events, t1, t3);
+        List<Event> events = new ArrayList<>();
+        TimeDetector detectorA = new TimeDetector(maxCheck, 1e-6, 100, events, t2);
+        TimeDetector detectorB = new TimeDetector(maxCheck, toleranceB, 100, events, t1, t3);
         ODEIntegrator integrator = new DormandPrince853Integrator(10, 10, 1e-7, 1e-7);
         integrator.addEventDetector(detectorA);
         integrator.addEventDetector(detectorB);
@@ -362,7 +362,9 @@ class CloseEventsTest {
         }
     }
 
-    /** check when g(t < root) < 0,  g(root + convergence) < 0. */
+    /**
+     * check when g(t < root) < 0,  g(root + convergence) < 0.
+     */
     @Test
     void testRootPlusToleranceHasWrongSignAndLessThanTb() {
         // setup
@@ -371,8 +373,8 @@ class CloseEventsTest {
         double tolerance = 0.5;
         double t1 = 11, t2 = 11.4, t3 = 12.0;
         // shared event list so we know the order in which they occurred
-        List<Event>   events     = new ArrayList<>();
-        TimeDetector  detectorB  = new FlatDetector(maxCheck, tolerance, 100, events, t1, t2, t3);
+        List<Event> events = new ArrayList<>();
+        TimeDetector detectorB = new FlatDetector(maxCheck, tolerance, 100, events, t1, t2, t3);
         ODEIntegrator integrator = new DormandPrince853Integrator(10, 10, 1e-7, 1e-7);
         integrator.addEventDetector(detectorB);
 
@@ -398,9 +400,9 @@ class CloseEventsTest {
         double tolerance = 1e-6;
         double t1 = 11;
         // shared event list so we know the order in which they occurred
-        List<Event>   events     = new ArrayList<>();
-        TimeDetector  detectorA  = new TimeDetector(maxCheck, tolerance, 100, events, t1);
-        TimeDetector  detectorB  = new TimeDetector(maxCheck, tolerance, 100, events, t1, t1);
+        List<Event> events = new ArrayList<>();
+        TimeDetector detectorA = new TimeDetector(maxCheck, tolerance, 100, events, t1);
+        TimeDetector detectorB = new TimeDetector(maxCheck, tolerance, 100, events, t1, t1);
         ODEIntegrator integrator = new DormandPrince853Integrator(10, 10, 1e-7, 1e-7);
         integrator.addEventDetector(detectorA);
         integrator.addEventDetector(detectorB);
@@ -452,7 +454,9 @@ class CloseEventsTest {
         assertTrue(detectorB.g(state(t1 + 1e-6)) > 0);
     }
 
-    /** check root finding when zero at both ends. */
+    /**
+     * check root finding when zero at both ends.
+     */
     @Test
     void testZeroAtBeginningAndEndOfInterval() {
         // setup
@@ -479,7 +483,9 @@ class CloseEventsTest {
         assertSame(detectorA, events.get(1).getDetector());
     }
 
-    /** check root finding when zero at both ends. */
+    /**
+     * check root finding when zero at both ends.
+     */
     @Test
     void testZeroAtBeginningAndEndOfIntervalOppositeSign() {
         // setup
@@ -506,7 +512,9 @@ class CloseEventsTest {
         assertSame(detectorA, events.get(1).getDetector());
     }
 
-    /** Test where an event detector has to back up multiple times. */
+    /**
+     * Test where an event detector has to back up multiple times.
+     */
     @Test
     void testMultipleBackups() {
         // setup
@@ -558,7 +566,9 @@ class CloseEventsTest {
         assertEquals(detectorB, events.get(4).getDetector());
     }
 
-    /** Test a reset event triggering another event at the same time. */
+    /**
+     * Test a reset event triggering another event at the same time.
+     */
     @Test
     void testEventCausedByStateReset() {
         // setup
@@ -593,7 +603,9 @@ class CloseEventsTest {
         assertEquals(detectorB, events.get(2).getDetector());
     }
 
-    /** check when t + tolerance == t. */
+    /**
+     * check when t + tolerance == t.
+     */
     @Test
     void testConvergenceTooTight() {
         // setup
@@ -617,7 +629,9 @@ class CloseEventsTest {
         assertSame(detectorA, events.get(0).getDetector());
     }
 
-    /** check when root finding tolerance > event finding tolerance. */
+    /**
+     * check when root finding tolerance > event finding tolerance.
+     */
     @Test
     void testToleranceMismatch() {
         // setup
@@ -715,15 +729,15 @@ class CloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public ODEEventHandler getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public ODEEventHandler getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
 
@@ -768,15 +782,15 @@ class CloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public ODEEventHandler getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public ODEEventHandler getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         final TimeDetector detectorD = new ContinuousDetector(maxCheck, tolerance, 100, events, t3);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
@@ -825,15 +839,15 @@ class CloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public ODEEventHandler getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public ODEEventHandler getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         final TimeDetector detectorD = new ContinuousDetector(maxCheck, tolerance, 100, events, t3);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
@@ -866,7 +880,9 @@ class CloseEventsTest {
         assertSame(detectorC, events.get(1).getDetector());
     }
 
-    /** check when root finding tolerance > event finding tolerance. */
+    /**
+     * check when root finding tolerance > event finding tolerance.
+     */
     @Test
     void testToleranceStop() {
         // setup
@@ -980,7 +996,9 @@ class CloseEventsTest {
         assertSame(detectorA, events.get(2).getDetector());
     }
 
-    /** Check that steps are restricted correctly with a continue event. */
+    /**
+     * Check that steps are restricted correctly with a continue event.
+     */
     @Test
     void testEventStepHandler() {
         // setup
@@ -1015,7 +1033,9 @@ class CloseEventsTest {
         assertEquals(2, stepHandler.interpolators.size());
     }
 
-    /** Test resetState(...) returns {@code null}. */
+    /**
+     * Test resetState(...) returns {@code null}.
+     */
     @Test
     void testEventCausedByDerivativesReset() {
         // setup
@@ -1027,6 +1047,7 @@ class CloseEventsTest {
                     public Action eventOccurred(ODEStateAndDerivative state, ODEEventDetector detector, boolean increasing) {
                         return Action.RESET_STATE;
                     }
+
                     @Override
                     public ODEState resetState(ODEEventDetector detector, ODEStateAndDerivative state) {
                         return null;
@@ -1049,8 +1070,13 @@ class CloseEventsTest {
     @Test
     void testResetChangesSign() {
         OrdinaryDifferentialEquation equation = new OrdinaryDifferentialEquation() {
-            public int getDimension() { return 1; }
-            public double[] computeDerivatives(double t, double[] y) { return new double[] { 1.0 }; }
+            public int getDimension() {
+                return 1;
+            }
+
+            public double[] computeDerivatives(double t, double[] y) {
+                return new double[]{1.0};
+            }
         };
 
         LutherIntegrator integrator = new LutherIntegrator(20.0);
@@ -1058,9 +1084,9 @@ class CloseEventsTest {
         ResetChangesSignGenerator eventsGenerator = new ResetChangesSignGenerator(6.0, 9.0, -0.5 * small, 8.0, small, 1000);
         integrator.addEventDetector(eventsGenerator);
         final ODEStateAndDerivative end = integrator.integrate(equation, new ODEState(0.0, new double[1]), 100.0);
-        assertEquals(2,                 eventsGenerator.getCount());
-        assertEquals(9.0,               end.getCompleteState()[0], 1.0e-12);
-        assertEquals(9.0 + 0.5 * small, end.getTime(),             1.0e-12);
+        assertEquals(2, eventsGenerator.getCount());
+        assertEquals(9.0, end.getCompleteState()[0], 1.0e-12);
+        assertEquals(9.0 + 0.5 * small, end.getTime(), 1.0e-12);
     }
 
     /* The following tests are copies of the above tests, except that they propagate in
@@ -1227,14 +1253,14 @@ class CloseEventsTest {
         integrator.integrate(new Equation(), new ODEState(0, new double[]{-1e100, 0}), -10);
 
         // verify
-        assertEquals(t, events.get(0).getT(),  tol);
+        assertEquals(t, events.get(0).getT(), tol);
         assertTrue(events.get(0).isIncreasing());
         assertEquals(resetDetector, events.get(0).getDetector());
         // next two events can occur in either order
-        assertEquals(t, events.get(1).getT(),  tol);
+        assertEquals(t, events.get(1).getT(), tol);
         assertFalse(events.get(1).isIncreasing());
         assertEquals(detectors.get(0), events.get(1).getDetector());
-        assertEquals(t, events.get(2).getT(),  tol);
+        assertEquals(t, events.get(2).getT(), tol);
         assertFalse(events.get(2).isIncreasing());
         assertEquals(detectors.get(1), events.get(2).getDetector());
         assertEquals(3, events.size());
@@ -1266,7 +1292,9 @@ class CloseEventsTest {
         assertTrue(events1.get(0).isIncreasing());
     }
 
-    /** "A Tricky Problem" from bug #239. */
+    /**
+     * "A Tricky Problem" from bug #239.
+     */
     @Test
     void testTrickyCaseLowerReverse() {
         // setup
@@ -1340,7 +1368,9 @@ class CloseEventsTest {
         assertTrue(events.get(1).isIncreasing());
     }
 
-    /** check when g(t < root) < 0,  g(root + convergence) < 0. */
+    /**
+     * check when g(t < root) < 0,  g(root + convergence) < 0.
+     */
     @Test
     void testRootPlusToleranceHasWrongSignReverse() {
         // setup
@@ -1350,7 +1380,7 @@ class CloseEventsTest {
         double t1 = -11, t2 = -11.1, t3 = -11.2;
         // shared event list so we know the order in which they occurred
         List<Event> events = new ArrayList<>();
-        TimeDetector detectorA = new TimeDetector(maxCheck, tolerance,  100, events, t2);
+        TimeDetector detectorA = new TimeDetector(maxCheck, tolerance, 100, events, t2);
         TimeDetector detectorB = new TimeDetector(maxCheck, toleranceB, 100, events, -50, t1, t3);
         ODEIntegrator integrator =
                 new DormandPrince853Integrator(10, 10, 1e-7, 1e-7);
@@ -1377,7 +1407,9 @@ class CloseEventsTest {
         assertTrue(events.get(1).getT() >= events.get(2).getT());
     }
 
-    /** check when g(t < root) < 0,  g(root + convergence) < 0. */
+    /**
+     * check when g(t < root) < 0,  g(root + convergence) < 0.
+     */
     @Test
     void testRootPlusToleranceHasWrongSignAndLessThanTbReverse() {
         // setup
@@ -1470,7 +1502,9 @@ class CloseEventsTest {
         assertTrue(detectorB.g(state(t1 - 1e-6)) > 0);
     }
 
-    /** check root finding when zero at both ends. */
+    /**
+     * check root finding when zero at both ends.
+     */
     @Test
     void testZeroAtBeginningAndEndOfIntervalReverse() {
         // setup
@@ -1497,7 +1531,9 @@ class CloseEventsTest {
         assertSame(detectorA, events.get(1).getDetector());
     }
 
-    /** check root finding when zero at both ends. */
+    /**
+     * check root finding when zero at both ends.
+     */
     @Test
     void testZeroAtBeginningAndEndOfIntervalOppositeSignReverse() {
         // setup
@@ -1524,7 +1560,9 @@ class CloseEventsTest {
         assertSame(detectorA, events.get(1).getDetector());
     }
 
-    /** Test where an event detector has to back up multiple times. */
+    /**
+     * Test where an event detector has to back up multiple times.
+     */
     @Test
     void testMultipleBackupsReverse() {
         // setup
@@ -1576,7 +1614,9 @@ class CloseEventsTest {
         assertEquals(detectorB, events.get(4).getDetector());
     }
 
-    /** Test a reset event triggering another event at the same time. */
+    /**
+     * Test a reset event triggering another event at the same time.
+     */
     @Test
     void testEventCausedByStateResetReverse() {
         // setup
@@ -1611,7 +1651,9 @@ class CloseEventsTest {
         assertEquals(detectorB, events.get(2).getDetector());
     }
 
-    /** check when t + tolerance == t. */
+    /**
+     * check when t + tolerance == t.
+     */
     @Test
     void testConvergenceTooTightReverse() {
         // setup
@@ -1635,7 +1677,9 @@ class CloseEventsTest {
         assertSame(detectorA, events.get(0).getDetector());
     }
 
-    /** check when root finding tolerance > event finding tolerance. */
+    /**
+     * check when root finding tolerance > event finding tolerance.
+     */
     @Test
     void testToleranceMismatchReverse() {
         // setup
@@ -1732,15 +1776,15 @@ class CloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public ODEEventHandler getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public ODEEventHandler getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
 
@@ -1786,15 +1830,15 @@ class CloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public ODEEventHandler getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public ODEEventHandler getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         final TimeDetector detectorD = new ContinuousDetector(maxCheck, tolerance, 100, events, t3);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
@@ -1843,15 +1887,15 @@ class CloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public ODEEventHandler getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public ODEEventHandler getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         final TimeDetector detectorD = new ContinuousDetector(maxCheck, tolerance, 100, events, t3);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
@@ -1884,7 +1928,9 @@ class CloseEventsTest {
         assertSame(detectorC, events.get(1).getDetector());
     }
 
-    /** check when root finding tolerance > event finding tolerance. */
+    /**
+     * check when root finding tolerance > event finding tolerance.
+     */
     @Test
     void testToleranceStopReverse() {
         // setup
@@ -1998,7 +2044,9 @@ class CloseEventsTest {
         assertSame(detectorA, events.get(2).getDetector());
     }
 
-    /** Check that steps are restricted correctly with a continue event. */
+    /**
+     * Check that steps are restricted correctly with a continue event.
+     */
     @Test
     void testEventStepHandlerReverse() {
         // setup
@@ -2033,7 +2081,9 @@ class CloseEventsTest {
         assertEquals(2, stepHandler.interpolators.size());
     }
 
-    /** Test resetState(...) returns {@code null}. */
+    /**
+     * Test resetState(...) returns {@code null}.
+     */
     @Test
     void testEventCausedByDerivativesResetReverse() {
         // setup
@@ -2046,6 +2096,7 @@ class CloseEventsTest {
                                                 ODEEventDetector detector, boolean increasing) {
                         return Action.RESET_STATE;
                     }
+
                     @Override
                     public ODEState resetState(ODEEventDetector detector, ODEStateAndDerivative state) {
                         return null;
@@ -2068,8 +2119,13 @@ class CloseEventsTest {
     @Test
     void testResetChangesSignReverse() {
         OrdinaryDifferentialEquation equation = new OrdinaryDifferentialEquation() {
-            public int getDimension() { return 1; }
-            public double[] computeDerivatives(double t, double[] y) { return new double[] { 1.0 }; }
+            public int getDimension() {
+                return 1;
+            }
+
+            public double[] computeDerivatives(double t, double[] y) {
+                return new double[]{1.0};
+            }
         };
 
         LutherIntegrator integrator = new LutherIntegrator(20.0);
@@ -2077,9 +2133,9 @@ class CloseEventsTest {
         ResetChangesSignGenerator eventsGenerator = new ResetChangesSignGenerator(-6.0, -9.0, +0.5 * small, 8.0, small, 1000);
         integrator.addEventDetector(eventsGenerator);
         final ODEStateAndDerivative end = integrator.integrate(equation, new ODEState(0.0, new double[1]), -100.0);
-        assertEquals(2,                  eventsGenerator.getCount());
-        assertEquals(-9.0,               end.getCompleteState()[0], 1.0e-12);
-        assertEquals(-9.0 - 0.5 * small, end.getTime(),             1.0e-12);
+        assertEquals(2, eventsGenerator.getCount());
+        assertEquals(-9.0, end.getCompleteState()[0], 1.0e-12);
+        assertEquals(-9.0 - 0.5 * small, end.getTime(), 1.0e-12);
     }
 
     /* utility classes and methods */
@@ -2094,24 +2150,27 @@ class CloseEventsTest {
         return new ODEStateAndDerivative(t, new double[0], new double[0]);
     }
 
-    /** Base class to record events that occurred. */
+    /**
+     * Base class to record events that occurred.
+     */
     private static abstract class BaseDetector implements ODEEventDetector {
 
-        private final AdaptableInterval             maxCheck;
-        private final int                           maxIter;
+        protected final Action action;
+        private final AdaptableInterval maxCheck;
+        private final int maxIter;
         private final BracketingNthOrderBrentSolver solver;
-        protected final Action                      action;
-
-        /** times the event was actually triggered. */
+        /**
+         * times the event was actually triggered.
+         */
         private final List<Event> events;
 
         public BaseDetector(final double maxCheck, final double threshold, final int maxIter,
                             Action action, List<Event> events) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
-            this.action    = action;
-            this.events    = events;
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.action = action;
+            this.events = events;
         }
 
         public AdaptableInterval getMaxCheckInterval() {
@@ -2145,13 +2204,19 @@ class CloseEventsTest {
 
     }
 
-    /** Trigger an event at a given time interval. */
+    /**
+     * Trigger an event at a given time interval.
+     */
     private static class IntervalDetector extends BaseDetector implements ODEEventDetector {
 
-        /** Interval start. */
+        /**
+         * Interval start.
+         */
         protected final double start;
 
-        /** Interval end. */
+        /**
+         * Interval end.
+         */
         protected final double end;
 
         public IntervalDetector(final double maxCheck, final double threshold, final int maxIter,
@@ -2169,10 +2234,14 @@ class CloseEventsTest {
 
     }
 
-    /** Trigger an event at a particular time. */
+    /**
+     * Trigger an event at a particular time.
+     */
     private static class TimeDetector extends BaseDetector implements ODEEventDetector {
 
-        /** time of the event to trigger. */
+        /**
+         * time of the event to trigger.
+         */
         protected final double[] eventTs;
 
         /**
@@ -2228,8 +2297,8 @@ class CloseEventsTest {
 
         public Event(ODEStateAndDerivative state, ODEEventDetector detector, boolean increasing) {
             this.increasing = increasing;
-            this.state      = state;
-            this.detector   = detector;
+            this.state = state;
+            this.detector = detector;
         }
 
         public boolean isIncreasing() {
@@ -2283,7 +2352,9 @@ class CloseEventsTest {
 
     }
 
-    /** Linear on both ends, parabolic in the middle. */
+    /**
+     * Linear on both ends, parabolic in the middle.
+     */
     private static class ContinuousDetector extends TimeDetector {
 
         public ContinuousDetector(double maxCheck, double threshold, int maxIter,
@@ -2316,7 +2387,9 @@ class CloseEventsTest {
         }
     }
 
-    /** Reset the state at a particular time. */
+    /**
+     * Reset the state at a particular time.
+     */
     private static class ResetDetector extends TimeDetector {
 
         private final ODEState resetState;
@@ -2335,6 +2408,7 @@ class CloseEventsTest {
                                             ODEEventDetector detector, boolean increasing) {
                     return ResetDetector.super.getHandler().eventOccurred(state, detector, increasing);
                 }
+
                 @Override
                 public ODEState resetState(ODEEventDetector detector, ODEStateAndDerivative state) {
                     assertEquals(eventTs[0], state.getTime(), 0);
@@ -2345,7 +2419,9 @@ class CloseEventsTest {
 
     }
 
-    /** Switching function based on the first primary state. */
+    /**
+     * Switching function based on the first primary state.
+     */
     private static class StateDetector extends BaseDetector {
 
         private final double triggerState;
@@ -2362,7 +2438,9 @@ class CloseEventsTest {
         }
     }
 
-    /** Some basic equations to integrate. */
+    /**
+     * Some basic equations to integrate.
+     */
     public static class Equation implements OrdinaryDifferentialEquation {
 
         public int getDimension() {
@@ -2401,23 +2479,23 @@ class CloseEventsTest {
 
     private class ResetChangesSignGenerator implements ODEEventDetector {
 
-        private final AdaptableInterval             maxCheck;
-        private final int                           maxIter;
+        final double y1;
+        final double y2;
+        final double change;
+        private final AdaptableInterval maxCheck;
+        private final int maxIter;
         private final BracketingNthOrderBrentSolver solver;
-        final double                                y1;
-        final double                                y2;
-        final double                                change;
-        int                                         count;
+        int count;
 
         public ResetChangesSignGenerator(final double y1, final double y2, final double change,
                                          final double maxCheck, final double threshold, final int maxIter) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
-            this.y1        = y1;
-            this.y2        = y2;
-            this.change    = change;
-            this.count     = 0;
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.y1 = y1;
+            this.y2 = y2;
+            this.change = change;
+            this.count = 0;
         }
 
         public AdaptableInterval getMaxCheckInterval() {
@@ -2439,7 +2517,7 @@ class CloseEventsTest {
                 }
 
                 public ODEState resetState(ODEEventDetector detector, ODEStateAndDerivative s) {
-                    return new ODEState(s.getTime(), new double[] { s.getCompleteState()[0] + change });
+                    return new ODEState(s.getTime(), new double[]{s.getCompleteState()[0] + change});
                 }
             };
         }

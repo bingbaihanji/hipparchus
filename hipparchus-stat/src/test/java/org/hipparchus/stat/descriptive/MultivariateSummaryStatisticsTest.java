@@ -28,11 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link MultivariateSummaryStatistics} class.
@@ -46,23 +42,23 @@ class MultivariateSummaryStatisticsTest {
     @Test
     void testToString() {
         MultivariateSummaryStatistics stats = createMultivariateSummaryStatistics(2, true);
-        stats.addValue(new double[] {1, 3});
-        stats.addValue(new double[] {2, 2});
-        stats.addValue(new double[] {3, 1});
+        stats.addValue(new double[]{1, 3});
+        stats.addValue(new double[]{2, 2});
+        stats.addValue(new double[]{3, 1});
         Locale d = Locale.getDefault();
         Locale.setDefault(Locale.US);
         final String suffix = System.getProperty("line.separator");
-        assertEquals("MultivariateSummaryStatistics:" + suffix+
-                     "n: 3" +suffix+
-                     "min: 1.0, 1.0" +suffix+
-                     "max: 3.0, 3.0" +suffix+
-                     "mean: 2.0, 2.0" +suffix+
-                     "geometric mean: 1.817..., 1.817..." +suffix+
-                     "sum of squares: 14.0, 14.0" +suffix+
-                     "sum of logarithms: 1.791..., 1.791..." +suffix+
-                     "standard deviation: 1.0, 1.0" +suffix+
-                     "covariance: Array2DRowRealMatrix{{1.0,-1.0},{-1.0,1.0}}" +suffix,
-                     stats.toString().replaceAll("([0-9]+\\.[0-9][0-9][0-9])[0-9]+", "$1..."));
+        assertEquals("MultivariateSummaryStatistics:" + suffix +
+                        "n: 3" + suffix +
+                        "min: 1.0, 1.0" + suffix +
+                        "max: 3.0, 3.0" + suffix +
+                        "mean: 2.0, 2.0" + suffix +
+                        "geometric mean: 1.817..., 1.817..." + suffix +
+                        "sum of squares: 14.0, 14.0" + suffix +
+                        "sum of logarithms: 1.791..., 1.791..." + suffix +
+                        "standard deviation: 1.0, 1.0" + suffix +
+                        "covariance: Array2DRowRealMatrix{{1.0,-1.0},{-1.0,1.0}}" + suffix,
+                stats.toString().replaceAll("([0-9]+\\.[0-9][0-9][0-9])[0-9]+", "$1..."));
         Locale.setDefault(d);
     }
 
@@ -76,30 +72,32 @@ class MultivariateSummaryStatisticsTest {
         }
     }
 
-    /** test stats */
+    /**
+     * test stats
+     */
     @Test
     void testStats() {
         MultivariateSummaryStatistics u = createMultivariateSummaryStatistics(2, true);
         assertEquals(0, u.getN());
-        u.addValue(new double[] { 1, 2 });
-        u.addValue(new double[] { 2, 3 });
-        u.addValue(new double[] { 2, 3 });
-        u.addValue(new double[] { 3, 4 });
-        assertEquals( 4, u.getN());
-        assertEquals( 8, u.getSum()[0], 1.0e-10);
+        u.addValue(new double[]{1, 2});
+        u.addValue(new double[]{2, 3});
+        u.addValue(new double[]{2, 3});
+        u.addValue(new double[]{3, 4});
+        assertEquals(4, u.getN());
+        assertEquals(8, u.getSum()[0], 1.0e-10);
         assertEquals(12, u.getSum()[1], 1.0e-10);
         assertEquals(18, u.getSumSq()[0], 1.0e-10);
         assertEquals(38, u.getSumSq()[1], 1.0e-10);
-        assertEquals( 1, u.getMin()[0], 1.0e-10);
-        assertEquals( 2, u.getMin()[1], 1.0e-10);
-        assertEquals( 3, u.getMax()[0], 1.0e-10);
-        assertEquals( 4, u.getMax()[1], 1.0e-10);
+        assertEquals(1, u.getMin()[0], 1.0e-10);
+        assertEquals(2, u.getMin()[1], 1.0e-10);
+        assertEquals(3, u.getMax()[0], 1.0e-10);
+        assertEquals(4, u.getMax()[1], 1.0e-10);
         assertEquals(2.4849066497880003102, u.getSumLog()[0], 1.0e-10);
-        assertEquals( 4.276666119016055311, u.getSumLog()[1], 1.0e-10);
-        assertEquals( 1.8612097182041991979, u.getGeometricMean()[0], 1.0e-10);
-        assertEquals( 2.9129506302439405217, u.getGeometricMean()[1], 1.0e-10);
-        assertEquals( 2, u.getMean()[0], 1.0e-10);
-        assertEquals( 3, u.getMean()[1], 1.0e-10);
+        assertEquals(4.276666119016055311, u.getSumLog()[1], 1.0e-10);
+        assertEquals(1.8612097182041991979, u.getGeometricMean()[0], 1.0e-10);
+        assertEquals(2.9129506302439405217, u.getGeometricMean()[1], 1.0e-10);
+        assertEquals(2, u.getMean()[0], 1.0e-10);
+        assertEquals(3, u.getMean()[1], 1.0e-10);
         assertEquals(FastMath.sqrt(2.0 / 3.0), u.getStandardDeviation()[0], 1.0e-10);
         assertEquals(FastMath.sqrt(2.0 / 3.0), u.getStandardDeviation()[1], 1.0e-10);
         assertEquals(2.0 / 3.0, u.getCovariance().getEntry(0, 0), 1.0e-10);
@@ -117,13 +115,13 @@ class MultivariateSummaryStatisticsTest {
         assertTrue(Double.isNaN(u.getStandardDeviation()[0]));
 
         /* n=1 */
-        u.addValue(new double[] { 1 });
+        u.addValue(new double[]{1});
         assertEquals(1.0, u.getMean()[0], 1.0e-10);
         assertEquals(1.0, u.getGeometricMean()[0], 1.0e-10);
         assertEquals(0.0, u.getStandardDeviation()[0], 1.0e-10);
 
         /* n=2 */
-        u.addValue(new double[] { 2 });
+        u.addValue(new double[]{2});
         assertTrue(u.getStandardDeviation()[0] > 0);
 
     }
@@ -136,7 +134,7 @@ class MultivariateSummaryStatisticsTest {
         assertTrue(Double.isNaN(u.getStandardDeviation()[0]));
         assertTrue(Double.isNaN(u.getGeometricMean()[0]));
 
-        u.addValue(new double[] { 1.0 });
+        u.addValue(new double[]{1.0});
         assertFalse(Double.isNaN(u.getMean()[0]));
         assertFalse(Double.isNaN(u.getMin()[0]));
         assertFalse(Double.isNaN(u.getStandardDeviation()[0]));
@@ -153,11 +151,11 @@ class MultivariateSummaryStatisticsTest {
         assertEquals(u, s);
 
         // Add some data
-        u.addValue(new double[] { 2d, 1d });
-        u.addValue(new double[] { 1d, 1d });
-        u.addValue(new double[] { 3d, 1d });
-        u.addValue(new double[] { 4d, 1d });
-        u.addValue(new double[] { 5d, 1d });
+        u.addValue(new double[]{2d, 1d});
+        u.addValue(new double[]{1d, 1d});
+        u.addValue(new double[]{3d, 1d});
+        u.addValue(new double[]{4d, 1d});
+        u.addValue(new double[]{5d, 1d});
 
         // Test again
         UnitTestUtils.checkSerializedEquality(u);
@@ -181,21 +179,21 @@ class MultivariateSummaryStatisticsTest {
         assertEquals(emptyHash, t.hashCode());
 
         // Add some data to u
-        u.addValue(new double[] { 2d, 1d });
-        u.addValue(new double[] { 1d, 1d });
-        u.addValue(new double[] { 3d, 1d });
-        u.addValue(new double[] { 4d, 1d });
-        u.addValue(new double[] { 5d, 1d });
+        u.addValue(new double[]{2d, 1d});
+        u.addValue(new double[]{1d, 1d});
+        u.addValue(new double[]{3d, 1d});
+        u.addValue(new double[]{4d, 1d});
+        u.addValue(new double[]{5d, 1d});
         assertNotEquals(t, u);
         assertNotEquals(u, t);
         assertTrue(u.hashCode() != t.hashCode());
 
         //Add data in same order to t
-        t.addValue(new double[] { 2d, 1d });
-        t.addValue(new double[] { 1d, 1d });
-        t.addValue(new double[] { 3d, 1d });
-        t.addValue(new double[] { 4d, 1d });
-        t.addValue(new double[] { 5d, 1d });
+        t.addValue(new double[]{2d, 1d});
+        t.addValue(new double[]{1d, 1d});
+        t.addValue(new double[]{3d, 1d});
+        t.addValue(new double[]{4d, 1d});
+        t.addValue(new double[]{5d, 1d});
         assertEquals(t, u);
         assertEquals(u, t);
         assertEquals(u.hashCode(), t.hashCode());

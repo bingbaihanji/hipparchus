@@ -35,17 +35,26 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for the {@link MicrosphereProjectionInterpolator
  * "microsphere projection"} interpolator.
  */
 final class MicrosphereProjectionInterpolatorTest {
+    /**
+     * @param min   Minimum of the coordinate range.
+     * @param range Extent of the coordinate interval.
+     * @param res   Number of pixels.
+     * @param pixel Pixel index.
+     */
+    private static double toCoordinate(double min,
+                                       double range,
+                                       int res,
+                                       int pixel) {
+        return pixel * range / (res - 1) + min;
+    }
+
     /**
      * Test of interpolator for a plane.
      * <p>
@@ -70,24 +79,24 @@ final class MicrosphereProjectionInterpolatorTest {
 
         // N-dimensional interpolator.
         final MultivariateInterpolator interpolator
-            = new MicrosphereProjectionInterpolator(new InterpolatingMicrosphere(2, 500,
-                                                    darkFraction,
-                                                    darkThreshold,
-                                                    background,
-                                                    new UnitSphereRandomVectorGenerator(2, random)),
-                                                    exponent,
-                                                    shareSphere,
-                                                    noInterpolationTolerance);
+                = new MicrosphereProjectionInterpolator(new InterpolatingMicrosphere(2, 500,
+                darkFraction,
+                darkThreshold,
+                background,
+                new UnitSphereRandomVectorGenerator(2, random)),
+                exponent,
+                shareSphere,
+                noInterpolationTolerance);
 
         // 2D interpolator.
         final MultivariateInterpolator interpolator2D
-            = new MicrosphereProjectionInterpolator(new InterpolatingMicrosphere2D(16,
-                                                                                   darkFraction,
-                                                                                   darkThreshold,
-                                                                                   background),
-                                                    exponent,
-                                                    shareSphere,
-                                                    noInterpolationTolerance);
+                = new MicrosphereProjectionInterpolator(new InterpolatingMicrosphere2D(16,
+                darkFraction,
+                darkThreshold,
+                background),
+                exponent,
+                shareSphere,
+                noInterpolationTolerance);
 
         final double min = -1;
         final double max = 1;
@@ -156,11 +165,11 @@ final class MicrosphereProjectionInterpolatorTest {
     @Test
     void testWrongDimensions() {
         checkWrongArguments(0, 1, 0.5, 0.0, 0.0,
-                            LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED);
+                LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED);
         checkWrongArguments(1, 0, 0.5, 0.0, 0.0,
-                            LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED);
+                LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED);
         checkWrongArguments(1, 1, 0.5, -1.0, 0.0,
-                            LocalizedCoreFormats.NUMBER_TOO_SMALL);
+                LocalizedCoreFormats.NUMBER_TOO_SMALL);
     }
 
     private void checkWrongArguments(int dimension,
@@ -180,18 +189,18 @@ final class MicrosphereProjectionInterpolatorTest {
     @Test
     void testCopy() {
         UnitSphereRandomVectorGenerator random =
-                        new UnitSphereRandomVectorGenerator(3, new Well19937a(0x265318ael));
+                new UnitSphereRandomVectorGenerator(3, new Well19937a(0x265318ael));
         InterpolatingMicrosphere original = new InterpolatingMicrosphere(3, 30, 0.5, 0.2, 0.0, random);
-        InterpolatingMicrosphere copy     = original.copy();
+        InterpolatingMicrosphere copy = original.copy();
         assertNotSame(original, copy);
         assertEquals(original.getDimension(), copy.getDimension());
-        assertEquals(original.getSize(),      copy.getSize());
+        assertEquals(original.getSize(), copy.getSize());
     }
 
     @Test
     void testSizeLimit() {
         UnitSphereRandomVectorGenerator random =
-                        new UnitSphereRandomVectorGenerator(3, new Well19937a(0x453l));
+                new UnitSphereRandomVectorGenerator(3, new Well19937a(0x453l));
         InterpolatingMicrosphere ims = new InterpolatingMicrosphere(3, 30, 0.5, 0.2, 0.0, random);
         try {
             Method add = InterpolatingMicrosphere.class.getDeclaredMethod("add", double[].class, Boolean.TYPE);
@@ -214,7 +223,7 @@ final class MicrosphereProjectionInterpolatorTest {
         final int d2 = 3;
         try {
             UnitSphereRandomVectorGenerator random =
-                            new UnitSphereRandomVectorGenerator(d1, new Well19937a(0x1l));
+                    new UnitSphereRandomVectorGenerator(d1, new Well19937a(0x1l));
             new InterpolatingMicrosphere(d2, 30, 0.5, 0.2, 0.0, random);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
@@ -222,18 +231,5 @@ final class MicrosphereProjectionInterpolatorTest {
             assertEquals(d1, ((Integer) miae.getParts()[0]).intValue());
             assertEquals(d2, ((Integer) miae.getParts()[1]).intValue());
         }
-    }
-
-    /**
-     * @param min Minimum of the coordinate range.
-     * @param range Extent of the coordinate interval.
-     * @param res Number of pixels.
-     * @param pixel Pixel index.
-     */
-    private static double toCoordinate(double min,
-                                       double range,
-                                       int res,
-                                       int pixel) {
-        return pixel * range / (res - 1) + min;
     }
 }

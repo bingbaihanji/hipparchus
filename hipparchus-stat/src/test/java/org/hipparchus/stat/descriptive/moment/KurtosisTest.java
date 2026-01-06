@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Test cases for the {@link Kurtosis} class.
  */
-public class KurtosisTest extends StorelessUnivariateStatisticAbstractTest{
+public class KurtosisTest extends StorelessUnivariateStatisticAbstractTest {
 
     @Override
     public Kurtosis getUnivariateStatistic() {

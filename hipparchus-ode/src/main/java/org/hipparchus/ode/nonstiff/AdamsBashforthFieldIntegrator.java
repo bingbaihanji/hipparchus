@@ -22,8 +22,8 @@
 
 package org.hipparchus.ode.nonstiff;
 
-import org.hipparchus.Field;
 import org.hipparchus.CalculusFieldElement;
+import org.hipparchus.Field;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.linear.Array2DRowFieldMatrix;
 import org.hipparchus.linear.FieldMatrix;
@@ -160,56 +160,62 @@ import org.hipparchus.util.FastMath;
  */
 public class AdamsBashforthFieldIntegrator<T extends CalculusFieldElement<T>> extends AdamsFieldIntegrator<T> {
 
-    /** Name of integration scheme. */
+    /**
+     * Name of integration scheme.
+     */
     public static final String METHOD_NAME = AdamsBashforthIntegrator.METHOD_NAME;
 
     /**
      * Build an Adams-Bashforth integrator with the given order and step control parameters.
-     * @param field field to which the time and state vector elements belong
-     * @param nSteps number of steps of the method excluding the one being computed
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param field                 field to which the time and state vector elements belong
+     * @param nSteps                number of steps of the method excluding the one being computed
+     * @param minStep               minimal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
+     * @param maxStep               maximal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
      * @param scalAbsoluteTolerance allowed absolute error
      * @param scalRelativeTolerance allowed relative error
-     * @exception MathIllegalArgumentException if order is 1 or less
+     * @throws MathIllegalArgumentException if order is 1 or less
      */
     public AdamsBashforthFieldIntegrator(final Field<T> field, final int nSteps,
                                          final double minStep, final double maxStep,
                                          final double scalAbsoluteTolerance,
                                          final double scalRelativeTolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(field, METHOD_NAME, nSteps, nSteps, minStep, maxStep,
-              scalAbsoluteTolerance, scalRelativeTolerance);
+                scalAbsoluteTolerance, scalRelativeTolerance);
     }
 
     /**
      * Build an Adams-Bashforth integrator with the given order and step control parameters.
-     * @param field field to which the time and state vector elements belong
-     * @param nSteps number of steps of the method excluding the one being computed
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param field                field to which the time and state vector elements belong
+     * @param nSteps               number of steps of the method excluding the one being computed
+     * @param minStep              minimal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
+     * @param maxStep              maximal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
      * @param vecAbsoluteTolerance allowed absolute error
      * @param vecRelativeTolerance allowed relative error
-     * @exception IllegalArgumentException if order is 1 or less
+     * @throws IllegalArgumentException if order is 1 or less
      */
     public AdamsBashforthFieldIntegrator(final Field<T> field, final int nSteps,
                                          final double minStep, final double maxStep,
                                          final double[] vecAbsoluteTolerance,
                                          final double[] vecRelativeTolerance)
-        throws IllegalArgumentException {
+            throws IllegalArgumentException {
         super(field, METHOD_NAME, nSteps, nSteps, minStep, maxStep,
-              vecAbsoluteTolerance, vecRelativeTolerance);
+                vecAbsoluteTolerance, vecRelativeTolerance);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected double errorEstimation(final T[] previousState, final T predictedTime,
                                      final T[] predictedState, final T[] predictedScaled,
@@ -226,12 +232,12 @@ public class AdamsBashforthFieldIntegrator<T extends CalculusFieldElement<T>> ex
             int sign = predictedNordsieck.getRowDimension() % 2 == 0 ? -1 : 1;
             for (int k = predictedNordsieck.getRowDimension() - 1; k >= 0; --k) {
                 variation += sign * predictedNordsieck.getEntry(k, i).getReal();
-                sign       = -sign;
+                sign = -sign;
             }
             variation -= predictedScaled[i].getReal();
 
-            final double ratio  = (predictedState[i].getReal() - previousState[i].getReal() + variation) / tol;
-            error              += ratio * ratio;
+            final double ratio = (predictedState[i].getReal() - previousState[i].getReal() + variation) / tol;
+            error += ratio * ratio;
 
         }
 
@@ -239,7 +245,9 @@ public class AdamsBashforthFieldIntegrator<T extends CalculusFieldElement<T>> ex
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected AdamsFieldStateInterpolator<T> finalizeStep(final T stepSize, final T[] predictedY,
                                                           final T[] predictedScaled, final Array2DRowFieldMatrix<T> predictedNordsieck,
@@ -248,8 +256,8 @@ public class AdamsBashforthFieldIntegrator<T extends CalculusFieldElement<T>> ex
                                                           final FieldODEStateAndDerivative<T> globalCurrentState,
                                                           final FieldEquationsMapper<T> equationsMapper) {
         return new AdamsFieldStateInterpolator<>(getStepSize(), globalCurrentState,
-                                                 predictedScaled, predictedNordsieck, isForward,
-                                                 getStepStart(), globalCurrentState, equationsMapper);
+                predictedScaled, predictedNordsieck, isForward,
+                getStepStart(), globalCurrentState, equationsMapper);
     }
 
 }

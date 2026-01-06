@@ -22,9 +22,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class TupleTest extends CalculusFieldElementAbstractTest<Tuple> {
     public static final double X = 1.2345;
@@ -59,7 +57,7 @@ public class TupleTest extends CalculusFieldElementAbstractTest<Tuple> {
         assertEquals(2, PLUS_ZERO.getDimension());
         final Tuple oneToFive = new Tuple(1, 2, 3, 4, 5);
         assertEquals(5, oneToFive.getDimension());
-        assertArrayEquals(new double[] { 1,  2,  3, 4, 5 }, oneToFive.getComponents(), 1.0e-10);
+        assertArrayEquals(new double[]{1, 2, 3, 4, 5}, oneToFive.getComponents(), 1.0e-10);
         assertEquals(1, oneToFive.getComponent(0), 1.0e-10);
         assertEquals(2, oneToFive.getComponent(1), 1.0e-10);
         assertEquals(3, oneToFive.getComponent(2), 1.0e-10);
@@ -71,12 +69,12 @@ public class TupleTest extends CalculusFieldElementAbstractTest<Tuple> {
     void testEquals() {
         assertNotEquals(PLUS_ZERO, null);
         assertEquals(PLUS_ZERO, PLUS_ZERO);
-        assertEquals(PLUS_X,    PLUS_X);
-        assertEquals(PLUS_Y,    PLUS_Y);
-        assertEquals(MINUS_X,   MINUS_X);
-        assertEquals(MINUS_Y,   MINUS_Y);
-        assertNotEquals(PLUS_X,  new Tuple(1, 2, 3, 4, 5));
-        assertNotEquals(PLUS_X,  new Tuple(PLUS_X.getComponent(0), 999.999));
+        assertEquals(PLUS_X, PLUS_X);
+        assertEquals(PLUS_Y, PLUS_Y);
+        assertEquals(MINUS_X, MINUS_X);
+        assertEquals(MINUS_Y, MINUS_Y);
+        assertNotEquals(PLUS_X, new Tuple(1, 2, 3, 4, 5));
+        assertNotEquals(PLUS_X, new Tuple(PLUS_X.getComponent(0), 999.999));
         assertNotEquals(null, PLUS_ZERO.getField());
         assertNotEquals(PLUS_X.getField(), new Tuple(1, 2, 3, 4, 5).getField());
         assertEquals(PLUS_ZERO.getField(), MINUS_Y.getField());

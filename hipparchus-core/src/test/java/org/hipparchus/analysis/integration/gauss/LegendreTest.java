@@ -47,7 +47,7 @@ class LegendreTest {
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.NUMBER_TOO_LARGE, miae.getSpecifier());
             assertEquals(10000, ((Integer) miae.getParts()[0]).intValue());
-            assertEquals(1000,  ((Integer) miae.getParts()[1]).intValue());
+            assertEquals(1000, ((Integer) miae.getParts()[1]).intValue());
         }
     }
 

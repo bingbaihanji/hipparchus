@@ -17,24 +17,31 @@
 
 package org.hipparchus.linear;
 
-/** Matrix decomposer using QR-decomposition.
+/**
+ * Matrix decomposer using QR-decomposition.
+ *
  * @since 1.3
  */
 public class QRDecomposer implements MatrixDecomposer {
 
-    /** Threshold under which a matrix is considered singular. */
+    /**
+     * Threshold under which a matrix is considered singular.
+     */
     private final double singularityThreshold;
 
     /**
      * Creates a QR decomposer with specify threshold for several matrices.
+     *
      * @param singularityThreshold threshold (based on partial row norm)
-     * under which a matrix is considered singular
+     *                             under which a matrix is considered singular
      */
     public QRDecomposer(final double singularityThreshold) {
         this.singularityThreshold = singularityThreshold;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DecompositionSolver decompose(final RealMatrix a) {
         return new QRDecomposition(a, singularityThreshold).getSolver();

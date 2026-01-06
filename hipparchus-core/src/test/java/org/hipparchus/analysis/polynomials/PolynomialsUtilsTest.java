@@ -28,9 +28,7 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests the PolynomialsUtils class.
@@ -70,9 +68,9 @@ class PolynomialsUtilsTest {
             PolynomialFunction Tk1 = Tk0.polynomialDerivative();
             PolynomialFunction Tk2 = Tk1.polynomialDerivative();
 
-            PolynomialFunction g0 = new PolynomialFunction(new double[] { k * k });
-            PolynomialFunction g1 = new PolynomialFunction(new double[] { 0, -1});
-            PolynomialFunction g2 = new PolynomialFunction(new double[] { 1, 0, -1 });
+            PolynomialFunction g0 = new PolynomialFunction(new double[]{k * k});
+            PolynomialFunction g1 = new PolynomialFunction(new double[]{0, -1});
+            PolynomialFunction g2 = new PolynomialFunction(new double[]{1, 0, -1});
 
             PolynomialFunction Tk0g0 = Tk0.multiply(g0);
             PolynomialFunction Tk1g1 = Tk1.multiply(g1);
@@ -117,9 +115,9 @@ class PolynomialsUtilsTest {
             PolynomialFunction Hk1 = Hk0.polynomialDerivative();
             PolynomialFunction Hk2 = Hk1.polynomialDerivative();
 
-            PolynomialFunction g0 = new PolynomialFunction(new double[] { 2 * k });
-            PolynomialFunction g1 = new PolynomialFunction(new double[] { 0, -2 });
-            PolynomialFunction g2 = new PolynomialFunction(new double[] { 1 });
+            PolynomialFunction g0 = new PolynomialFunction(new double[]{2 * k});
+            PolynomialFunction g1 = new PolynomialFunction(new double[]{0, -2});
+            PolynomialFunction g2 = new PolynomialFunction(new double[]{1});
 
             PolynomialFunction Hk0g0 = Hk0.multiply(g0);
             PolynomialFunction Hk1g1 = Hk1.multiply(g1);
@@ -151,14 +149,14 @@ class PolynomialsUtilsTest {
 
         checkPolynomial(PolynomialsUtils.createLaguerrePolynomial(7), 5040l,
                 "5040 - 35280 x + 52920 x^2 - 29400 x^3"
-                + " + 7350 x^4 - 882 x^5 + 49 x^6 - x^7");
-        checkPolynomial(PolynomialsUtils.createLaguerrePolynomial(6),  720l,
+                        + " + 7350 x^4 - 882 x^5 + 49 x^6 - x^7");
+        checkPolynomial(PolynomialsUtils.createLaguerrePolynomial(6), 720l,
                 "720 - 4320 x + 5400 x^2 - 2400 x^3 + 450 x^4"
-                + " - 36 x^5 + x^6");
-        checkPolynomial(PolynomialsUtils.createLaguerrePolynomial(5),  120l,
-        "120 - 600 x + 600 x^2 - 200 x^3 + 25 x^4 - x^5");
-        checkPolynomial(PolynomialsUtils.createLaguerrePolynomial(4),   24l,
-        "24 - 96 x + 72 x^2 - 16 x^3 + x^4");
+                        + " - 36 x^5 + x^6");
+        checkPolynomial(PolynomialsUtils.createLaguerrePolynomial(5), 120l,
+                "120 - 600 x + 600 x^2 - 200 x^3 + 25 x^4 - x^5");
+        checkPolynomial(PolynomialsUtils.createLaguerrePolynomial(4), 24l,
+                "24 - 96 x + 72 x^2 - 16 x^3 + x^4");
 
     }
 
@@ -170,9 +168,9 @@ class PolynomialsUtilsTest {
             PolynomialFunction Lk1 = Lk0.polynomialDerivative();
             PolynomialFunction Lk2 = Lk1.polynomialDerivative();
 
-            PolynomialFunction g0 = new PolynomialFunction(new double[] { k });
-            PolynomialFunction g1 = new PolynomialFunction(new double[] { 1, -1 });
-            PolynomialFunction g2 = new PolynomialFunction(new double[] { 0, 1 });
+            PolynomialFunction g0 = new PolynomialFunction(new double[]{k});
+            PolynomialFunction g1 = new PolynomialFunction(new double[]{1, -1});
+            PolynomialFunction g2 = new PolynomialFunction(new double[]{0, 1});
 
             PolynomialFunction Lk0g0 = Lk0.multiply(g0);
             PolynomialFunction Lk1g1 = Lk1.multiply(g1);
@@ -197,15 +195,15 @@ class PolynomialsUtilsTest {
 
     @Test
     void testFirstLegendrePolynomials() {
-        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(3),  2l, "-3 x + 5 x^3");
-        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(2),  2l, "-1 + 3 x^2");
-        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(1),  1l, "x");
-        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(0),  1l, "1");
+        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(3), 2l, "-3 x + 5 x^3");
+        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(2), 2l, "-1 + 3 x^2");
+        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(1), 1l, "x");
+        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(0), 1l, "1");
 
         checkPolynomial(PolynomialsUtils.createLegendrePolynomial(7), 16l, "-35 x + 315 x^3 - 693 x^5 + 429 x^7");
         checkPolynomial(PolynomialsUtils.createLegendrePolynomial(6), 16l, "-5 + 105 x^2 - 315 x^4 + 231 x^6");
-        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(5),  8l, "15 x - 70 x^3 + 63 x^5");
-        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(4),  8l, "3 - 30 x^2 + 35 x^4");
+        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(5), 8l, "15 x - 70 x^3 + 63 x^5");
+        checkPolynomial(PolynomialsUtils.createLegendrePolynomial(4), 8l, "3 - 30 x^2 + 35 x^4");
 
     }
 
@@ -217,9 +215,9 @@ class PolynomialsUtilsTest {
             PolynomialFunction Pk1 = Pk0.polynomialDerivative();
             PolynomialFunction Pk2 = Pk1.polynomialDerivative();
 
-            PolynomialFunction g0 = new PolynomialFunction(new double[] { k * (k + 1) });
-            PolynomialFunction g1 = new PolynomialFunction(new double[] { 0, -2 });
-            PolynomialFunction g2 = new PolynomialFunction(new double[] { 1, 0, -1 });
+            PolynomialFunction g0 = new PolynomialFunction(new double[]{k * (k + 1)});
+            PolynomialFunction g1 = new PolynomialFunction(new double[]{0, -2});
+            PolynomialFunction g2 = new PolynomialFunction(new double[]{1, 0, -1});
 
             PolynomialFunction Pk0g0 = Pk0.multiply(g0);
             PolynomialFunction Pk1g1 = Pk1.multiply(g1);
@@ -247,13 +245,13 @@ class PolynomialsUtilsTest {
         PolynomialsUtils.createLegendrePolynomial(40);
         double[] l40 = PolynomialsUtils.createLegendrePolynomial(40).getCoefficients();
         double denominator = 274877906944d;
-        double[] numerators = new double[] {
-                          +34461632205d,            -28258538408100d,          +3847870979902950d,        -207785032914759300d,
-                  +5929294332103310025d,     -103301483474866556880d,    +1197358103913226000200d,    -9763073770369381232400d,
-              +58171647881784229843050d,  -260061484647976556945400d,  +888315281771246239250340d, -2345767627188139419665400d,
-            +4819022625419112503443050d, -7710436200670580005508880d, +9566652323054238154983240d, -9104813935044723209570256d,
-            +6516550296251767619752905d, -3391858621221953912598660d, +1211378079007840683070950d,  -265365894974690562152100d,
-              +26876802183334044115405d
+        double[] numerators = new double[]{
+                +34461632205d, -28258538408100d, +3847870979902950d, -207785032914759300d,
+                +5929294332103310025d, -103301483474866556880d, +1197358103913226000200d, -9763073770369381232400d,
+                +58171647881784229843050d, -260061484647976556945400d, +888315281771246239250340d, -2345767627188139419665400d,
+                +4819022625419112503443050d, -7710436200670580005508880d, +9566652323054238154983240d, -9104813935044723209570256d,
+                +6516550296251767619752905d, -3391858621221953912598660d, +1211378079007840683070950d, -265365894974690562152100d,
+                +26876802183334044115405d
         };
         for (int i = 0; i < l40.length; ++i) {
             if (i % 2 == 0) {
@@ -269,7 +267,7 @@ class PolynomialsUtilsTest {
     void testJacobiLegendre() {
         for (int i = 0; i < 10; ++i) {
             PolynomialFunction legendre = PolynomialsUtils.createLegendrePolynomial(i);
-            PolynomialFunction jacobi   = PolynomialsUtils.createJacobiPolynomial(i, 0, 0);
+            PolynomialFunction jacobi = PolynomialsUtils.createJacobiPolynomial(i, 0, 0);
             checkNullPolynomial(legendre.subtract(jacobi));
         }
     }
@@ -305,12 +303,14 @@ class PolynomialsUtilsTest {
         }
     }
 
-    /** {@link JacobiKey} coverage tests.
+    /**
+     * {@link JacobiKey} coverage tests.
+     *
      * @since 3.1
      */
     @Test
     void testJacobiKeyCoverage() {
-        
+
         final JacobiKey key = new JacobiKey(3, 4);
 
         assertNotEquals(null, key);
@@ -324,35 +324,35 @@ class PolynomialsUtilsTest {
     @Test
     void testShift() {
         // f1(x) = 1 + x + 2 x^2
-        PolynomialFunction f1x = new PolynomialFunction(new double[] { 1, 1, 2 });
+        PolynomialFunction f1x = new PolynomialFunction(new double[]{1, 1, 2});
 
         PolynomialFunction f1x1
-            = new PolynomialFunction(PolynomialsUtils.shift(f1x.getCoefficients(), 1));
+                = new PolynomialFunction(PolynomialsUtils.shift(f1x.getCoefficients(), 1));
         checkPolynomial(f1x1, "4 + 5 x + 2 x^2");
 
         PolynomialFunction f1xM1
-            = new PolynomialFunction(PolynomialsUtils.shift(f1x.getCoefficients(), -1));
+                = new PolynomialFunction(PolynomialsUtils.shift(f1x.getCoefficients(), -1));
         checkPolynomial(f1xM1, "2 - 3 x + 2 x^2");
 
         PolynomialFunction f1x3
-            = new PolynomialFunction(PolynomialsUtils.shift(f1x.getCoefficients(), 3));
+                = new PolynomialFunction(PolynomialsUtils.shift(f1x.getCoefficients(), 3));
         checkPolynomial(f1x3, "22 + 13 x + 2 x^2");
 
         // f2(x) = 2 + 3 x^2 + 8 x^3 + 121 x^5
         PolynomialFunction f2x = new PolynomialFunction(new double[]{2, 0, 3, 8, 0, 121});
 
         PolynomialFunction f2x1
-            = new PolynomialFunction(PolynomialsUtils.shift(f2x.getCoefficients(), 1));
+                = new PolynomialFunction(PolynomialsUtils.shift(f2x.getCoefficients(), 1));
         checkPolynomial(f2x1, "134 + 635 x + 1237 x^2 + 1218 x^3 + 605 x^4 + 121 x^5");
 
         PolynomialFunction f2x3
-            = new PolynomialFunction(PolynomialsUtils.shift(f2x.getCoefficients(), 3));
+                = new PolynomialFunction(PolynomialsUtils.shift(f2x.getCoefficients(), 3));
         checkPolynomial(f2x3, "29648 + 49239 x + 32745 x^2 + 10898 x^3 + 1815 x^4 + 121 x^5");
     }
 
 
     private void checkPolynomial(PolynomialFunction p, long denominator, String reference) {
-        PolynomialFunction q = new PolynomialFunction(new double[] { denominator});
+        PolynomialFunction q = new PolynomialFunction(new double[]{denominator});
         assertEquals(reference, p.multiply(q).toString());
     }
 
@@ -378,10 +378,10 @@ class PolynomialsUtilsTest {
         if (p1.degree() == p2.degree()) {
             // integral should be non-zero
             assertTrue(FastMath.abs(dotProduct) > nonZeroThreshold,
-                              "I(" + p1.degree() + ", " + p2.degree() + ") = "+ dotProduct);
+                    "I(" + p1.degree() + ", " + p2.degree() + ") = " + dotProduct);
         } else {
             // integral should be zero
-            assertEquals(0.0, FastMath.abs(dotProduct), zeroThreshold, "I(" + p1.degree() + ", " + p2.degree() + ") = "+ dotProduct);
+            assertEquals(0.0, FastMath.abs(dotProduct), zeroThreshold, "I(" + p1.degree() + ", " + p2.degree() + ") = " + dotProduct);
         }
     }
 }

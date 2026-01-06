@@ -26,9 +26,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for CauchyDistribution.
@@ -47,35 +45,43 @@ public class CauchyDistributionTest extends RealDistributionAbstractTest {
 
     //-------------- Implementations for abstract methods -----------------------
 
-    /** Creates the default continuous distribution instance to use in tests. */
+    /**
+     * Creates the default continuous distribution instance to use in tests.
+     */
     @Override
     public CauchyDistribution makeDistribution() {
         return new CauchyDistribution(1.2, 2.1);
     }
 
-    /** Creates the default cumulative probability distribution test input values */
+    /**
+     * Creates the default cumulative probability distribution test input values
+     */
     @Override
     public double[] makeCumulativeTestPoints() {
         // quantiles computed using R 2.9.2
-        return new double[] {-667.24856187, -65.6230835029, -25.4830299460, -12.0588781808,
+        return new double[]{-667.24856187, -65.6230835029, -25.4830299460, -12.0588781808,
                 -5.26313542807, 669.64856187, 68.0230835029, 27.8830299460, 14.4588781808, 7.66313542807};
     }
 
-    /** Creates the default cumulative probability density test expected values */
+    /**
+     * Creates the default cumulative probability density test expected values
+     */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] {0.001, 0.01, 0.025, 0.05, 0.1, 0.999,
+        return new double[]{0.001, 0.01, 0.025, 0.05, 0.1, 0.999,
                 0.990, 0.975, 0.950, 0.900};
     }
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     @Override
     public double[] makeDensityTestValues() {
-        return new double[] {
-            1.49599158008e-06, 0.000149550440335, 0.000933076881878,
-            0.00370933207799,  0.0144742330437,   1.49599158008e-06,
-            0.000149550440335, 0.000933076881878, 0.00370933207799,
-            0.0144742330437
+        return new double[]{
+                1.49599158008e-06, 0.000149550440335, 0.000933076881878,
+                0.00370933207799, 0.0144742330437, 1.49599158008e-06,
+                0.000149550440335, 0.000933076881878, 0.00370933207799,
+                0.0144742330437
         };
     }
 
@@ -83,9 +89,9 @@ public class CauchyDistributionTest extends RealDistributionAbstractTest {
 
     @Test
     void testInverseCumulativeProbabilityExtremes() {
-        setInverseCumulativeTestPoints(new double[] {0.0, 1.0});
+        setInverseCumulativeTestPoints(new double[]{0.0, 1.0});
         setInverseCumulativeTestValues(
-                new double[] {Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY});
+                new double[]{Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY});
         verifyInverseCumulativeProbabilities();
     }
 

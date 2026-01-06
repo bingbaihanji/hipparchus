@@ -14,12 +14,16 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Fractions
+
 ## Overview
+
 The fraction packages provides a fraction number type as well as
 fraction number formatting.
 
 ## Fraction Numbers
+
 [Fraction](../apidocs/org/hipparchus/fraction/Fraction.html)
 and [BigFraction](../apidocs/org/hipparchus/fraction/BigFraction.html)
 provide fraction number type that forms the basis for
@@ -38,7 +42,7 @@ and denominator or from a double which will be approximated:
 Of special note with fraction construction, when a fraction is created it is always reduced to lowest terms.
 
 The `Fraction` class provides many unary and binary
-fraction operations.  These operations provide the means to add,
+fraction operations. These operations provide the means to add,
 subtract, multiple and, divide fractions along with other functions similar to the real number functions found in
 `java.math.BigDecimal`:
 
@@ -53,6 +57,7 @@ subtract, multiple and, divide fractions along with other functions similar to t
 Like fraction construction, for each of the fraction functions, the resulting fraction is reduced to lowest terms.
 
 ## Fraction Formatting and Parsing
+
 `Fraction` instances can be converted to and from strings using the
 [FractionFormat](../apidocs/org/hipparchus/fraction/FractionFormat.html) class.
 `FractionFormat` is a `java.text.Format` extension and, as such,
@@ -64,7 +69,7 @@ is used like other formatting objects (e.g. `java.text.SimpleDateFormat`):
 
 To customize the formatting output, one or two
 `java.text.NumberFormat` instances can be used to construct
-a `FractionFormat`.  These number formats control the
+a `FractionFormat`. These number formats control the
 formatting of the numerator and denominator of the fraction:
 
     NumberFormat nf = NumberFormat.getInstance(Locale.FRANCE);
@@ -81,7 +86,7 @@ formatting of the numerator and denominator of the fraction:
     s = format.format(f); // s contains "2.000 / 3,333"
 
 Formatting's inverse operation, parsing, can also be performed by
-`FractionFormat`.  To parse a fraction from a string,
+`FractionFormat`. To parse a fraction from a string,
 simply call the `parse` method:
 
     FractionFormat ff = new FractionFormat();

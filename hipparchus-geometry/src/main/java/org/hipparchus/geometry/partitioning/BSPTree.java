@@ -21,31 +21,32 @@
  */
 package org.hipparchus.geometry.partitioning;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hipparchus.exception.MathRuntimeException;
 import org.hipparchus.geometry.Geometry;
 import org.hipparchus.geometry.Point;
 import org.hipparchus.geometry.Space;
 import org.hipparchus.util.FastMath;
 
-/** This class represent a Binary Space Partition tree.
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * This class represent a Binary Space Partition tree.
+ *
  * <p>BSP trees are an efficient way to represent space partitions and
  * to associate attributes with each cell. Each node in a BSP tree
  * represents a convex region which is partitioned in two convex
  * sub-regions at each side of a cut hyperplane. The root tree
  * contains the complete space.</p>
-
+ *
  * <p>The main use of such partitions is to use a boolean attribute to
  * define an inside/outside property, hence representing arbitrary
  * polytopes (line segments in 1D, polygons in 2D and polyhedrons in
  * 3D) and to operate on them.</p>
-
+ *
  * <p>Another example would be to represent Voronoi tesselations, the
  * attribute of each cell holding the defining point of the cell.</p>
-
+ *
  * <p>The application-defined attributes are shared among copied
  * instances and propagated to split parts. These attributes are not
  * used by the BSP-tree algorithms themselves, so the application can
@@ -56,86 +57,101 @@ import org.hipparchus.util.FastMath;
  * tree is modified in any way after attributes have been set, some
  * internal nodes may become leaf nodes and some leaf nodes may become
  * internal nodes.</p>
-
+ *
  * <p>One of the main sources for the development of this package was
  * Bruce Naylor, John Amanatides and William Thibault paper <a
  * href="http://www.cs.yorku.ca/~amana/research/bsptSetOp.pdf">Merging
  * BSP Trees Yields Polyhedral Set Operations</a> Proc. Siggraph '90,
  * Computer Graphics 24(4), August 1990, pp 115-124, published by the
  * Association for Computing Machinery (ACM).</p>
-
+ *
  * @param <S> Type of the space.
  * @param <P> Type of the points in space.
  * @param <H> Type of the hyperplane.
  * @param <I> Type of the sub-hyperplane.
-
  */
 public class BSPTree<S extends Space,
-                     P extends Point<S, P>,
-                     H extends Hyperplane<S, P, H, I>,
-                     I extends SubHyperplane<S, P, H, I>> {
+        P extends Point<S, P>,
+        H extends Hyperplane<S, P, H, I>,
+        I extends SubHyperplane<S, P, H, I>> {
 
-    /** Cut sub-hyperplane. */
+    /**
+     * Cut sub-hyperplane.
+     */
     private I cut;
 
-    /** Tree at the plus side of the cut hyperplane. */
+    /**
+     * Tree at the plus side of the cut hyperplane.
+     */
     private BSPTree<S, P, H, I> plus;
 
-    /** Tree at the minus side of the cut hyperplane. */
+    /**
+     * Tree at the minus side of the cut hyperplane.
+     */
     private BSPTree<S, P, H, I> minus;
 
-    /** Parent tree. */
+    /**
+     * Parent tree.
+     */
     private BSPTree<S, P, H, I> parent;
 
-    /** Application-defined attribute. */
+    /**
+     * Application-defined attribute.
+     */
     private Object attribute;
 
-    /** Build a tree having only one root cell representing the whole space.
+    /**
+     * Build a tree having only one root cell representing the whole space.
      */
     public BSPTree() {
-        cut       = null;
-        plus      = null;
-        minus     = null;
-        parent    = null;
+        cut = null;
+        plus = null;
+        minus = null;
+        parent = null;
         attribute = null;
     }
 
-    /** Build a tree having only one root cell representing the whole space.
+    /**
+     * Build a tree having only one root cell representing the whole space.
+     *
      * @param attribute attribute of the tree (may be null)
      */
     public BSPTree(final Object attribute) {
-        cut    = null;
-        plus   = null;
-        minus  = null;
+        cut = null;
+        plus = null;
+        minus = null;
         parent = null;
         this.attribute = attribute;
     }
 
-    /** Build a BSPTree from its underlying elements.
+    /**
+     * Build a BSPTree from its underlying elements.
      * <p>This method does <em>not</em> perform any verification on
      * consistency of its arguments, it should therefore be used only
      * when then caller knows what it is doing.</p>
      * <p>This method is mainly useful to build trees
      * bottom-up. Building trees top-down is realized with the help of
      * method {@link #insertCut insertCut}.</p>
-     * @param cut cut sub-hyperplane for the tree
-     * @param plus plus side sub-tree
-     * @param minus minus side sub-tree
+     *
+     * @param cut       cut sub-hyperplane for the tree
+     * @param plus      plus side sub-tree
+     * @param minus     minus side sub-tree
      * @param attribute attribute associated with the node (may be null)
      * @see #insertCut
      */
     public BSPTree(final I cut, final BSPTree<S, P, H, I> plus, final BSPTree<S, P, H, I> minus,
                    final Object attribute) {
-        this.cut       = cut;
-        this.plus      = plus;
-        this.minus     = minus;
-        this.parent    = null;
+        this.cut = cut;
+        this.plus = plus;
+        this.minus = minus;
+        this.parent = null;
         this.attribute = attribute;
-        plus.parent    = this;
-        minus.parent   = this;
+        plus.parent = this;
+        minus.parent = this;
     }
 
-    /** Insert a cut sub-hyperplane in a node.
+    /**
+     * Insert a cut sub-hyperplane in a node.
      * <p>The sub-tree starting at this node will be completely
      * overwritten. The new cut sub-hyperplane will be built from the
      * intersection of the provided hyperplane with the cell. If the
@@ -151,9 +167,10 @@ public class BSPTree<S extends Space,
      * tree top-down (whereas the {@link #BSPTree(SubHyperplane,
      * BSPTree, BSPTree, Object) 4 arguments constructor} is devoted to
      * build trees bottom-up).</p>
+     *
      * @param hyperplane hyperplane to insert, it will be chopped in
-     * order to fit in the cell defined by the parent nodes of the
-     * instance
+     *                   order to fit in the cell defined by the parent nodes of the
+     *                   instance
      * @return true if a cut sub-hyperplane has been inserted (i.e. if
      * the cell now has two leaf child nodes)
      * @see #BSPTree(SubHyperplane, BSPTree, BSPTree, Object)
@@ -161,32 +178,34 @@ public class BSPTree<S extends Space,
     public boolean insertCut(final H hyperplane) {
 
         if (cut != null) {
-            plus.parent  = null;
+            plus.parent = null;
             minus.parent = null;
         }
 
         final I chopped = fitToCell(hyperplane.wholeHyperplane(), null);
         if (chopped == null || chopped.isEmpty()) {
-            cut          = null;
-            plus         = null;
-            minus        = null;
+            cut = null;
+            plus = null;
+            minus = null;
             return false;
         }
 
-        cut          = chopped;
-        plus         = new BSPTree<>();
-        plus.parent  = this;
-        minus        = new BSPTree<>();
+        cut = chopped;
+        plus = new BSPTree<>();
+        plus.parent = this;
+        minus = new BSPTree<>();
         minus.parent = this;
         return true;
 
     }
 
-    /** Copy the instance.
+    /**
+     * Copy the instance.
      * <p>The instance created is completely independent of the original
      * one. A deep copy is used, none of the underlying objects are
      * shared (except for the nodes attributes and immutable
      * objects).</p>
+     *
      * @return a new tree, copy of the instance
      */
     public BSPTree<S, P, H, I> copySelf() {
@@ -199,14 +218,18 @@ public class BSPTree<S extends Space,
 
     }
 
-    /** Get the cut sub-hyperplane.
+    /**
+     * Get the cut sub-hyperplane.
+     *
      * @return cut sub-hyperplane, null if this is a leaf tree
      */
     public I getCut() {
         return cut;
     }
 
-    /** Get the tree on the plus side of the cut hyperplane.
+    /**
+     * Get the tree on the plus side of the cut hyperplane.
+     *
      * @return tree on the plus side of the cut hyperplane, null if this
      * is a leaf tree
      */
@@ -214,7 +237,9 @@ public class BSPTree<S extends Space,
         return plus;
     }
 
-    /** Get the tree on the minus side of the cut hyperplane.
+    /**
+     * Get the tree on the minus side of the cut hyperplane.
+     *
      * @return tree on the minus side of the cut hyperplane, null if this
      * is a leaf tree
      */
@@ -222,22 +247,18 @@ public class BSPTree<S extends Space,
         return minus;
     }
 
-    /** Get the parent node.
+    /**
+     * Get the parent node.
+     *
      * @return parent node, null if the node has no parents
      */
     public BSPTree<S, P, H, I> getParent() {
         return parent;
     }
 
-    /** Associate an attribute with the instance.
-     * @param attribute attribute to associate with the node
-     * @see #getAttribute
-     */
-    public void setAttribute(final Object attribute) {
-        this.attribute = attribute;
-    }
-
-    /** Get the attribute associated with the instance.
+    /**
+     * Get the attribute associated with the instance.
+     *
      * @return attribute associated with the node or null if no
      * attribute has been explicitly set using the {@link #setAttribute
      * setAttribute} method
@@ -247,7 +268,19 @@ public class BSPTree<S extends Space,
         return attribute;
     }
 
-    /** Visit the BSP tree nodes.
+    /**
+     * Associate an attribute with the instance.
+     *
+     * @param attribute attribute to associate with the node
+     * @see #getAttribute
+     */
+    public void setAttribute(final Object attribute) {
+        this.attribute = attribute;
+    }
+
+    /**
+     * Visit the BSP tree nodes.
+     *
      * @param visitor object visiting the tree nodes
      */
     public void visit(final BSPTreeVisitor<S, P, H, I> visitor) {
@@ -255,48 +288,50 @@ public class BSPTree<S extends Space,
             visitor.visitLeafNode(this);
         } else {
             switch (visitor.visitOrder(this)) {
-            case PLUS_MINUS_SUB:
-                plus.visit(visitor);
-                minus.visit(visitor);
-                visitor.visitInternalNode(this);
-                break;
-            case PLUS_SUB_MINUS:
-                plus.visit(visitor);
-                visitor.visitInternalNode(this);
-                minus.visit(visitor);
-                break;
-            case MINUS_PLUS_SUB:
-                minus.visit(visitor);
-                plus.visit(visitor);
-                visitor.visitInternalNode(this);
-                break;
-            case MINUS_SUB_PLUS:
-                minus.visit(visitor);
-                visitor.visitInternalNode(this);
-                plus.visit(visitor);
-                break;
-            case SUB_PLUS_MINUS:
-                visitor.visitInternalNode(this);
-                plus.visit(visitor);
-                minus.visit(visitor);
-                break;
-            case SUB_MINUS_PLUS:
-                visitor.visitInternalNode(this);
-                minus.visit(visitor);
-                plus.visit(visitor);
-                break;
-            default:
-                throw MathRuntimeException.createInternalError();
+                case PLUS_MINUS_SUB:
+                    plus.visit(visitor);
+                    minus.visit(visitor);
+                    visitor.visitInternalNode(this);
+                    break;
+                case PLUS_SUB_MINUS:
+                    plus.visit(visitor);
+                    visitor.visitInternalNode(this);
+                    minus.visit(visitor);
+                    break;
+                case MINUS_PLUS_SUB:
+                    minus.visit(visitor);
+                    plus.visit(visitor);
+                    visitor.visitInternalNode(this);
+                    break;
+                case MINUS_SUB_PLUS:
+                    minus.visit(visitor);
+                    visitor.visitInternalNode(this);
+                    plus.visit(visitor);
+                    break;
+                case SUB_PLUS_MINUS:
+                    visitor.visitInternalNode(this);
+                    plus.visit(visitor);
+                    minus.visit(visitor);
+                    break;
+                case SUB_MINUS_PLUS:
+                    visitor.visitInternalNode(this);
+                    minus.visit(visitor);
+                    plus.visit(visitor);
+                    break;
+                default:
+                    throw MathRuntimeException.createInternalError();
             }
 
         }
     }
 
-    /** Fit a sub-hyperplane inside the cell defined by the instance.
+    /**
+     * Fit a sub-hyperplane inside the cell defined by the instance.
      * <p>Fitting is done by chopping off the parts of the
      * sub-hyperplane that lie outside the cell using the
      * cut-hyperplanes of the parent nodes of the instance.</p>
-     * @param sub sub-hyperplane to fit
+     *
+     * @param sub     sub-hyperplane to fit
      * @param ignored tree node to ignore (null if all nodes should be considered)
      * @return a new sub-hyperplane, guaranteed to have no part outside
      * of the instance cell
@@ -307,8 +342,7 @@ public class BSPTree<S extends Space,
             if (tree.parent != ignored) {
                 if (tree == tree.parent.plus) {
                     s = s.split(tree.parent.cut.getHyperplane()).getPlus();
-                }
-                else {
+                } else {
                     s = s.split(tree.parent.cut.getHyperplane()).getMinus();
                 }
             }
@@ -316,7 +350,9 @@ public class BSPTree<S extends Space,
         return s;
     }
 
-    /** Get a point that is interior to the cell.
+    /**
+     * Get a point that is interior to the cell.
+     *
      * @param defaultPoint default point to return if tree is empty
      * @return point that is interior to the cell
      * @since 4.0
@@ -354,13 +390,15 @@ public class BSPTree<S extends Space,
 
     }
 
-    /** Get the cell to which a point belongs.
+    /**
+     * Get the cell to which a point belongs.
      * <p>If the returned cell is a leaf node the points belongs to the
      * interior of the node, if the cell is an internal node the points
      * belongs to the node cut sub-hyperplane.</p>
-     * @param point point to check
+     *
+     * @param point     point to check
      * @param tolerance tolerance below which points close to a cut hyperplane
-     * are considered to belong to the hyperplane itself
+     *                  are considered to belong to the hyperplane itself
      * @return the tree cell to which the point belongs
      */
     public BSPTree<S, P, H, I> getCell(final P point, final double tolerance) {
@@ -384,22 +422,24 @@ public class BSPTree<S extends Space,
 
     }
 
-    /** Perform condensation on a tree.
+    /**
+     * Perform condensation on a tree.
      * <p>The condensation operation is not recursive, it must be called
      * explicitly from leaves to root.</p>
      */
     private void condense() {
         if ((cut != null) && (plus.cut == null) && (minus.cut == null) &&
-            (((plus.attribute == null) && (minus.attribute == null)) ||
-             ((plus.attribute != null) && plus.attribute.equals(minus.attribute)))) {
+                (((plus.attribute == null) && (minus.attribute == null)) ||
+                        ((plus.attribute != null) && plus.attribute.equals(minus.attribute)))) {
             attribute = (plus.attribute == null) ? minus.attribute : plus.attribute;
-            cut       = null;
-            plus      = null;
-            minus     = null;
+            cut = null;
+            plus = null;
+            minus = null;
         }
     }
 
-    /** Merge a BSP tree with the instance.
+    /**
+     * Merge a BSP tree with the instance.
      * <p>All trees are modified (parts of them are reused in the new
      * tree), it is the responsibility of the caller to ensure a copy
      * has been done before if any of the former tree should be
@@ -407,12 +447,13 @@ public class BSPTree<S extends Space,
      * <p>The algorithm used here is directly derived from the one
      * described in the Naylor, Amanatides and Thibault paper (section
      * III, Binary Partitioning of a BSP Tree).</p>
-     * @param tree other tree to merge with the instance (will be
-     * <em>unusable</em> after the operation, as well as the
-     * instance itself)
+     *
+     * @param tree       other tree to merge with the instance (will be
+     *                   <em>unusable</em> after the operation, as well as the
+     *                   instance itself)
      * @param leafMerger object implementing the final merging phase
-     * (this is where the semantic of the operation occurs, generally
-     * depending on the attribute of the leaf node)
+     *                   (this is where the semantic of the operation occurs, generally
+     *                   depending on the attribute of the leaf node)
      * @return a new tree, result of <code>instance &lt;op&gt;
      * tree</code>, this value can be ignored if parentTree is not null
      * since all connections have already been established
@@ -423,17 +464,19 @@ public class BSPTree<S extends Space,
         return merged;
     }
 
-    /** Merge a BSP tree with the instance.
-     * @param tree other tree to merge with the instance (will be
-     * <em>unusable</em> after the operation, as well as the
-     * instance itself)
-     * @param leafMerger object implementing the final merging phase
-     * (this is where the semantic of the operation occurs, generally
-     * depending on the attribute of the leaf node)
-     * @param parentTree parent tree to connect to (may be null)
+    /**
+     * Merge a BSP tree with the instance.
+     *
+     * @param tree        other tree to merge with the instance (will be
+     *                    <em>unusable</em> after the operation, as well as the
+     *                    instance itself)
+     * @param leafMerger  object implementing the final merging phase
+     *                    (this is where the semantic of the operation occurs, generally
+     *                    depending on the attribute of the leaf node)
+     * @param parentTree  parent tree to connect to (may be null)
      * @param isPlusChild if true and if parentTree is not null, the
-     * resulting tree should be the plus child of its parent, ignored if
-     * parentTree is null
+     *                    resulting tree should be the plus child of its parent, ignored if
+     *                    parentTree is null
      * @return a new tree, result of <code>instance &lt;op&gt;
      * tree</code>, this value can be ignored if parentTree is not null
      * since all connections have already been established
@@ -471,7 +514,8 @@ public class BSPTree<S extends Space,
         }
     }
 
-    /** Fix cut sub-hyperplanes.
+    /**
+     * Fix cut sub-hyperplanes.
      * <p>
      * In some cases, cut sub-hyperplanes boundaries in a tree may be inconsistent.
      * One cause can be merge operations, where some cuts are inherited from one of
@@ -496,92 +540,8 @@ public class BSPTree<S extends Space,
         }
     }
 
-    /** This interface gather the merging operations between a BSP tree
-     * leaf and another BSP tree.
-     * <p>As explained in Bruce Naylor, John Amanatides and William
-     * Thibault paper <a
-     * href="http://www.cs.yorku.ca/~amana/research/bsptSetOp.pdf">Merging
-     * BSP Trees Yields Polyhedral Set Operations</a>,
-     * the operations on {@link BSPTree BSP trees} can be expressed as a
-     * generic recursive merging operation where only the final part,
-     * when one of the operand is a leaf, is specific to the real
-     * operation semantics. For example, a tree representing a region
-     * using a boolean attribute to identify inside cells and outside
-     * cells would use four different objects to implement the final
-     * merging phase of the four set operations union, intersection,
-     * difference and symmetric difference (exclusive or).</p>
-     * @param <S> Type of the space.
-     * @param <P> Type of the points in space.
-     * @param <H> Type of the hyperplane.
-     * @param <I> Type of the sub-hyperplane.
-     */
-    public interface LeafMerger<S extends Space,
-                                P extends Point<S, P>,
-                                H extends Hyperplane<S, P, H, I>,
-                                I extends SubHyperplane<S, P, H, I>> {
-
-        /** Merge a leaf node and a tree node.
-         * <p>This method is called at the end of a recursive merging
-         * resulting from a {@code tree1.merge(tree2, leafMerger)}
-         * call, when one of the sub-trees involved is a leaf (i.e. when
-         * its cut-hyperplane is null). This is the only place where the
-         * precise semantics of the operation are required. For all upper
-         * level nodes in the tree, the merging operation is only a
-         * generic partitioning algorithm.</p>
-         * <p>Since the final operation may be non-commutative, it is
-         * important to know if the leaf node comes from the instance tree
-         * ({@code tree1}) or the argument tree
-         * ({@code tree2}). The third argument of the method is
-         * devoted to this. It can be ignored for commutative
-         * operations.</p>
-         * <p>The {@link BSPTree#insertInTree BSPTree.insertInTree} method
-         * may be useful to implement this method.</p>
-         * @param leaf leaf node (its cut hyperplane is guaranteed to be
-         * null)
-         * @param tree tree node (its cut hyperplane may be null or not)
-         * @param parentTree parent tree to connect to (may be null)
-         * @param isPlusChild if true and if parentTree is not null, the
-         * resulting tree should be the plus child of its parent, ignored if
-         * parentTree is null
-         * @param leafFromInstance if true, the leaf node comes from the
-         * instance tree ({@code tree1}) and the tree node comes from
-         * the argument tree ({@code tree2})
-         * @return the BSP tree resulting from the merging (may be one of
-         * the arguments)
-         */
-        BSPTree<S, P, H, I> merge(BSPTree<S, P, H, I> leaf, BSPTree<S, P, H, I> tree,
-                                  BSPTree<S, P, H, I> parentTree, boolean isPlusChild, boolean leafFromInstance);
-
-    }
-
-    /** This interface handles the corner cases when an internal node cut sub-hyperplane vanishes.
-     * <p>
-     * Such cases happens for example when a cut sub-hyperplane is inserted into
-     * another tree (during a merge operation), and is split in several parts,
-     * some of which becomes smaller than the tolerance. The corresponding node
-     * as then no cut sub-hyperplane anymore, but does have children. This interface
-     * specifies how to handle this situation.
-     * setting
-     * </p>
-     * @param <S> Type of the space.
-     * @param <P> Type of the points in space.
-     * @param <H> Type of the hyperplane.
-     * @param <I> Type of the sub-hyperplane.
-     */
-    public interface VanishingCutHandler<S extends Space,
-                                         P extends Point<S, P>,
-                                         H extends Hyperplane<S, P, H, I>,
-                                         I extends SubHyperplane<S, P, H, I>> {
-
-        /** Fix a node with both vanished cut and children.
-         * @param node node to fix
-         * @return fixed node
-         */
-        BSPTree<S, P, H, I> fixNode(BSPTree<S, P, H, I> node);
-
-    }
-
-    /** Split a BSP tree by an external sub-hyperplane.
+    /**
+     * Split a BSP tree by an external sub-hyperplane.
      * <p>Split a tree in two halves, on each side of the
      * sub-hyperplane. The instance is not modified.</p>
      * <p>The tree returned is not upward-consistent: despite all of its
@@ -592,9 +552,10 @@ public class BSPTree<S extends Space,
      * <p>The algorithm used here is the one given in Naylor, Amanatides
      * and Thibault paper (section III, Binary Partitioning of a BSP
      * Tree).</p>
+     *
      * @param sub partitioning sub-hyperplane, must be already clipped
-     * to the convex region represented by the instance, will be used as
-     * the cut sub-hyperplane of the returned tree
+     *            to the convex region represented by the instance, will be used as
+     *            the cut sub-hyperplane of the returned tree
      * @return a tree having the specified sub-hyperplane as its cut
      * sub-hyperplane, the two parts of the split instance as its two
      * sub-trees and a null parent
@@ -609,78 +570,77 @@ public class BSPTree<S extends Space,
         final H sHyperplane = sub.getHyperplane();
         final SubHyperplane.SplitSubHyperplane<S, P, H, I> subParts = sub.split(cHyperplane);
         switch (subParts.getSide()) {
-        case PLUS :
-        { // the partitioning sub-hyperplane is entirely in the plus sub-tree
-            final BSPTree<S, P, H, I> split = plus.split(sub);
-            if (cut.split(sHyperplane).getSide() == Side.PLUS) {
-                split.plus = new BSPTree<>(cut.copySelf(), split.plus, minus.copySelf(), attribute);
+            case PLUS: { // the partitioning sub-hyperplane is entirely in the plus sub-tree
+                final BSPTree<S, P, H, I> split = plus.split(sub);
+                if (cut.split(sHyperplane).getSide() == Side.PLUS) {
+                    split.plus = new BSPTree<>(cut.copySelf(), split.plus, minus.copySelf(), attribute);
+                    split.plus.condense();
+                    split.plus.parent = split;
+                } else {
+                    split.minus = new BSPTree<>(cut.copySelf(), split.minus, minus.copySelf(), attribute);
+                    split.minus.condense();
+                    split.minus.parent = split;
+                }
+                return split;
+            }
+            case MINUS: { // the partitioning sub-hyperplane is entirely in the minus sub-tree
+                final BSPTree<S, P, H, I> split = minus.split(sub);
+                if (cut.split(sHyperplane).getSide() == Side.PLUS) {
+                    split.plus = new BSPTree<>(cut.copySelf(), plus.copySelf(), split.plus, attribute);
+                    split.plus.condense();
+                    split.plus.parent = split;
+                } else {
+                    split.minus = new BSPTree<>(cut.copySelf(), plus.copySelf(), split.minus, attribute);
+                    split.minus.condense();
+                    split.minus.parent = split;
+                }
+                return split;
+            }
+            case BOTH: {
+                final SubHyperplane.SplitSubHyperplane<S, P, H, I> cutParts = cut.split(sHyperplane);
+                final BSPTree<S, P, H, I> split = new BSPTree<>(sub,
+                        plus.split(subParts.getPlus()),
+                        minus.split(subParts.getMinus()),
+                        null);
+                final BSPTree<S, P, H, I> tmp = split.plus.minus;
+                split.plus.minus = split.minus.plus;
+                split.plus.minus.parent = split.plus;
+                split.minus.plus = tmp;
+                split.minus.plus.parent = split.minus;
+                if (cutParts.getPlus() == null) {
+                    split.plus.cut = cut.getHyperplane().emptyHyperplane();
+                } else {
+                    split.plus.cut = cutParts.getPlus();
+                }
+                if (cutParts.getMinus() == null) {
+                    split.minus.cut = cut.getHyperplane().emptyHyperplane();
+                } else {
+                    split.minus.cut = cutParts.getMinus();
+                }
                 split.plus.condense();
-                split.plus.parent = split;
-            } else {
-                split.minus = new BSPTree<>(cut.copySelf(), split.minus, minus.copySelf(), attribute);
                 split.minus.condense();
-                split.minus.parent = split;
-            }
-            return split;
-        }
-        case MINUS :
-        { // the partitioning sub-hyperplane is entirely in the minus sub-tree
-            final BSPTree<S, P, H, I> split = minus.split(sub);
-            if (cut.split(sHyperplane).getSide() == Side.PLUS) {
-                split.plus = new BSPTree<>(cut.copySelf(), plus.copySelf(), split.plus, attribute);
-                split.plus.condense();
-                split.plus.parent = split;
-            } else {
-                split.minus = new BSPTree<>(cut.copySelf(), plus.copySelf(), split.minus, attribute);
-                split.minus.condense();
-                split.minus.parent = split;
-            }
-            return split;
-        }
-        case BOTH :
-        {
-            final SubHyperplane.SplitSubHyperplane<S, P, H, I> cutParts = cut.split(sHyperplane);
-            final BSPTree<S, P, H, I> split = new BSPTree<>(sub,
-                                                            plus.split(subParts.getPlus()),
-                                                            minus.split(subParts.getMinus()),
-                                                            null);
-            final BSPTree<S, P, H, I> tmp    = split.plus.minus;
-            split.plus.minus        = split.minus.plus;
-            split.plus.minus.parent = split.plus;
-            split.minus.plus        = tmp;
-            split.minus.plus.parent = split.minus;
-            if (cutParts.getPlus() == null) {
-                split.plus.cut = cut.getHyperplane().emptyHyperplane();
-            } else {
-                split.plus.cut = cutParts.getPlus();
-            }
-            if (cutParts.getMinus() == null) {
-                split.minus.cut = cut.getHyperplane().emptyHyperplane();
-            } else {
-                split.minus.cut = cutParts.getMinus();
-            }
-            split.plus.condense();
-            split.minus.condense();
-            return split;
+                return split;
 
-        }
-        default :
-            return cHyperplane.sameOrientationAs(sHyperplane) ?
-                   new BSPTree<>(sub, plus.copySelf(),  minus.copySelf(), attribute) :
-                   new BSPTree<>(sub, minus.copySelf(), plus.copySelf(),  attribute);
+            }
+            default:
+                return cHyperplane.sameOrientationAs(sHyperplane) ?
+                        new BSPTree<>(sub, plus.copySelf(), minus.copySelf(), attribute) :
+                        new BSPTree<>(sub, minus.copySelf(), plus.copySelf(), attribute);
         }
 
     }
 
-    /** Insert the instance into another tree.
+    /**
+     * Insert the instance into another tree.
      * <p>The instance itself is modified so its former parent should
      * not be used anymore.</p>
-     * @param parentTree parent tree to connect to (may be null)
-     * @param isPlusChild if true and if parentTree is not null, the
-     * resulting tree should be the plus child of its parent, ignored if
-     * parentTree is null
+     *
+     * @param parentTree       parent tree to connect to (may be null)
+     * @param isPlusChild      if true and if parentTree is not null, the
+     *                         resulting tree should be the plus child of its parent, ignored if
+     *                         parentTree is null
      * @param vanishingHandler handler to use for handling very rare corner
-     * cases of vanishing cut sub-hyperplanes in internal nodes during merging
+     *                         cases of vanishing cut sub-hyperplanes in internal nodes during merging
      * @see LeafMerger
      */
     public void insertInTree(final BSPTree<S, P, H, I> parentTree, final boolean isPlusChild,
@@ -734,7 +694,8 @@ public class BSPTree<S extends Space,
 
     }
 
-    /** Prune a tree around a cell.
+    /**
+     * Prune a tree around a cell.
      * <p>
      * This method can be used to extract a convex cell from a tree.
      * The original cell may either be a leaf node or an internal node.
@@ -743,11 +704,12 @@ public class BSPTree<S extends Space,
      * tree to which the original cell belongs is not touched at all,
      * a new independent tree will be built.
      * </p>
-     * @param cellAttribute attribute to set for the leaf node
-     * corresponding to the initial instance cell
+     *
+     * @param cellAttribute        attribute to set for the leaf node
+     *                             corresponding to the initial instance cell
      * @param otherLeafsAttributes attribute to set for the other leaf
-     * nodes
-     * @param internalAttributes attribute to set for the internal nodes
+     *                             nodes
+     * @param internalAttributes   attribute to set for the internal nodes
      * @return a new tree (the original tree is left untouched) containing
      * a single branch with the cell as a leaf node, and other leaf nodes
      * as the remnants of the pruned branches
@@ -762,7 +724,7 @@ public class BSPTree<S extends Space,
         // build the pruned tree bottom-up
         for (BSPTree<S, P, H, I> current = this; current.parent != null; current = current.parent) {
             final I parentCut = current.parent.cut.copySelf();
-            final BSPTree<S, P, H, I> sibling   = new BSPTree<>(otherLeafsAttributes);
+            final BSPTree<S, P, H, I> sibling = new BSPTree<>(otherLeafsAttributes);
             if (current == current.parent.plus) {
                 tree = new BSPTree<>(parentCut, tree, sibling, internalAttributes);
             } else {
@@ -777,13 +739,15 @@ public class BSPTree<S extends Space,
 
     }
 
-    /** Chop off parts of the tree.
+    /**
+     * Chop off parts of the tree.
      * <p>The instance is modified in place, all the parts that are on
      * the minus side of the chopping hyperplane are discarded, only the
      * parts on the plus side remain.</p>
-     * @param hyperplane chopping hyperplane
+     *
+     * @param hyperplane       chopping hyperplane
      * @param vanishingHandler handler to use for handling very rare corner
-     * cases of vanishing cut sub-hyperplanes in internal nodes during merging
+     *                         cases of vanishing cut sub-hyperplanes in internal nodes during merging
      */
     private void chopOffMinus(final H hyperplane, final VanishingCutHandler<S, P, H, I> vanishingHandler) {
         if (cut != null) {
@@ -797,13 +761,15 @@ public class BSPTree<S extends Space,
         }
     }
 
-    /** Chop off parts of the tree.
+    /**
+     * Chop off parts of the tree.
      * <p>The instance is modified in place, all the parts that are on
      * the plus side of the chopping hyperplane are discarded, only the
      * parts on the minus side remain.</p>
-     * @param hyperplane chopping hyperplane
+     *
+     * @param hyperplane       chopping hyperplane
      * @param vanishingHandler handler to use for handling very rare corner
-     * cases of vanishing cut sub-hyperplanes in internal nodes during merging
+     *                         cases of vanishing cut sub-hyperplanes in internal nodes during merging
      */
     private void chopOffPlus(final H hyperplane, final VanishingCutHandler<S, P, H, I> vanishingHandler) {
         if (cut != null) {
@@ -817,50 +783,157 @@ public class BSPTree<S extends Space,
         }
     }
 
-    /** Fix vanishing cut.
+    /**
+     * Fix vanishing cut.
+     *
      * @param vanishingHandler handler to use for handling very rare corner
      */
     private void fixVanishingCut(final VanishingCutHandler<S, P, H, I> vanishingHandler) {
         if (cut == null) {
             // the cut sub-hyperplane has vanished
             final BSPTree<S, P, H, I> fixed = vanishingHandler.fixNode(this);
-            cut       = fixed.cut;
-            plus      = fixed.plus;
-            minus     = fixed.minus;
+            cut = fixed.cut;
+            plus = fixed.plus;
+            minus = fixed.minus;
             attribute = fixed.attribute;
         }
     }
 
-    /** Container for cell interior points.
+    /**
+     * This interface gather the merging operations between a BSP tree
+     * leaf and another BSP tree.
+     * <p>As explained in Bruce Naylor, John Amanatides and William
+     * Thibault paper <a
+     * href="http://www.cs.yorku.ca/~amana/research/bsptSetOp.pdf">Merging
+     * BSP Trees Yields Polyhedral Set Operations</a>,
+     * the operations on {@link BSPTree BSP trees} can be expressed as a
+     * generic recursive merging operation where only the final part,
+     * when one of the operand is a leaf, is specific to the real
+     * operation semantics. For example, a tree representing a region
+     * using a boolean attribute to identify inside cells and outside
+     * cells would use four different objects to implement the final
+     * merging phase of the four set operations union, intersection,
+     * difference and symmetric difference (exclusive or).</p>
+     *
+     * @param <S> Type of the space.
+     * @param <P> Type of the points in space.
+     * @param <H> Type of the hyperplane.
+     * @param <I> Type of the sub-hyperplane.
+     */
+    public interface LeafMerger<S extends Space,
+            P extends Point<S, P>,
+            H extends Hyperplane<S, P, H, I>,
+            I extends SubHyperplane<S, P, H, I>> {
+
+        /**
+         * Merge a leaf node and a tree node.
+         * <p>This method is called at the end of a recursive merging
+         * resulting from a {@code tree1.merge(tree2, leafMerger)}
+         * call, when one of the sub-trees involved is a leaf (i.e. when
+         * its cut-hyperplane is null). This is the only place where the
+         * precise semantics of the operation are required. For all upper
+         * level nodes in the tree, the merging operation is only a
+         * generic partitioning algorithm.</p>
+         * <p>Since the final operation may be non-commutative, it is
+         * important to know if the leaf node comes from the instance tree
+         * ({@code tree1}) or the argument tree
+         * ({@code tree2}). The third argument of the method is
+         * devoted to this. It can be ignored for commutative
+         * operations.</p>
+         * <p>The {@link BSPTree#insertInTree BSPTree.insertInTree} method
+         * may be useful to implement this method.</p>
+         *
+         * @param leaf             leaf node (its cut hyperplane is guaranteed to be
+         *                         null)
+         * @param tree             tree node (its cut hyperplane may be null or not)
+         * @param parentTree       parent tree to connect to (may be null)
+         * @param isPlusChild      if true and if parentTree is not null, the
+         *                         resulting tree should be the plus child of its parent, ignored if
+         *                         parentTree is null
+         * @param leafFromInstance if true, the leaf node comes from the
+         *                         instance tree ({@code tree1}) and the tree node comes from
+         *                         the argument tree ({@code tree2})
+         * @return the BSP tree resulting from the merging (may be one of
+         * the arguments)
+         */
+        BSPTree<S, P, H, I> merge(BSPTree<S, P, H, I> leaf, BSPTree<S, P, H, I> tree,
+                                  BSPTree<S, P, H, I> parentTree, boolean isPlusChild, boolean leafFromInstance);
+
+    }
+
+    /**
+     * This interface handles the corner cases when an internal node cut sub-hyperplane vanishes.
+     * <p>
+     * Such cases happens for example when a cut sub-hyperplane is inserted into
+     * another tree (during a merge operation), and is split in several parts,
+     * some of which becomes smaller than the tolerance. The corresponding node
+     * as then no cut sub-hyperplane anymore, but does have children. This interface
+     * specifies how to handle this situation.
+     * setting
+     * </p>
+     *
+     * @param <S> Type of the space.
+     * @param <P> Type of the points in space.
+     * @param <H> Type of the hyperplane.
+     * @param <I> Type of the sub-hyperplane.
+     */
+    public interface VanishingCutHandler<S extends Space,
+            P extends Point<S, P>,
+            H extends Hyperplane<S, P, H, I>,
+            I extends SubHyperplane<S, P, H, I>> {
+
+        /**
+         * Fix a node with both vanished cut and children.
+         *
+         * @param node node to fix
+         * @return fixed node
+         */
+        BSPTree<S, P, H, I> fixNode(BSPTree<S, P, H, I> node);
+
+    }
+
+    /**
+     * Container for cell interior points.
+     *
      * @param <S> Type of the space.
      * @param <P> Type of the points in space.
      * @since 4.0
      */
-    public static final class InteriorPoint <S extends Space, P extends Point<S, P>> {
+    public static final class InteriorPoint<S extends Space, P extends Point<S, P>> {
 
-        /** Point. */
+        /**
+         * Point.
+         */
         private final P point;
 
-        /** Distance to the closest edge/facet. */
+        /**
+         * Distance to the closest edge/facet.
+         */
         private final double distance;
 
-        /** Simple constructor.
-         * @param point point
+        /**
+         * Simple constructor.
+         *
+         * @param point    point
          * @param distance d
          */
         InteriorPoint(final P point, final double distance) {
-            this.point    = point;
+            this.point = point;
             this.distance = distance;
         }
 
-        /** Get the interior point.
+        /**
+         * Get the interior point.
+         *
          * @return interior point
          */
         public P getPoint() {
             return point;
         }
 
-        /** Get the distance to the closest edge/facet.
+        /**
+         * Get the distance to the closest edge/facet.
+         *
          * @return distance to the closest edge/facet.
          */
         public double getDistance() {

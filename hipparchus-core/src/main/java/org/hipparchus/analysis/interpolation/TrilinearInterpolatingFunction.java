@@ -28,6 +28,7 @@ import java.io.Serializable;
  * <p>
  * This interpolator is thread-safe.
  * </p>
+ *
  * @since 4.1
  */
 public class TrilinearInterpolatingFunction implements TrivariateFunction, FieldTrivariateFunction, Serializable {
@@ -142,7 +143,9 @@ public class TrilinearInterpolatingFunction implements TrivariateFunction, Field
     }
 
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double value(final double x, final double y, final double z) {
 
@@ -168,17 +171,17 @@ public class TrilinearInterpolatingFunction implements TrivariateFunction, Field
         final double c111 = fVal[i + 1][j + 1][k + 1];
 
         // bilinear interpolations on (x, y)
-        final double dx0  = x  - x0;
-        final double dx1  = x1 - x;
+        final double dx0 = x - x0;
+        final double dx1 = x1 - x;
         final double dx10 = x1 - x0;
-        final double dy0  = y  - y0;
-        final double dy1  = y1 - y;
+        final double dy0 = y - y0;
+        final double dy1 = y1 - y;
         final double dy10 = y1 - y0;
         final double c0 = (dx0 * (dy0 * c110 + dy1 * c100) + dx1 * (dy0 * c010 + dy1 * c000)) / (dx10 * dy10);
         final double c1 = (dx0 * (dy0 * c111 + dy1 * c101) + dx1 * (dy0 * c011 + dy1 * c001)) / (dx10 * dy10);
 
         // interpolate along z
-        final double t = (z  - z0) / (z1 - z0);
+        final double t = (z - z0) / (z1 - z0);
         return c0 + t * (c1 - c0);
     }
 
@@ -212,11 +215,11 @@ public class TrilinearInterpolatingFunction implements TrivariateFunction, Field
         final double c111 = fVal[i + 1][j + 1][k + 1];
 
         // interpolate
-        final T      dx0  = x.subtract(x0);
-        final T      mdx1 = x.subtract(x1);
+        final T dx0 = x.subtract(x0);
+        final T mdx1 = x.subtract(x1);
         final double dx10 = x1 - x0;
-        final T      dy0  = y.subtract(y0);
-        final T      mdy1 = y.subtract(y1);
+        final T dy0 = y.subtract(y0);
+        final T mdy1 = y.subtract(y1);
         final double dy10 = y1 - y0;
         final T c0 = dy0.multiply(c110).subtract(mdy1.multiply(c100)).multiply(dx0).
                 subtract(dy0.multiply(c010).subtract(mdy1.multiply(c000)).multiply(mdx1)).

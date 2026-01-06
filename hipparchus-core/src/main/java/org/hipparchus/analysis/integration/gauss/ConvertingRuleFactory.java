@@ -23,26 +23,33 @@ import org.hipparchus.util.Pair;
 
 /**
  * Factory converting {@link CalculusFieldElement field-based} {@link FieldRuleFactory} into {@link RuleFactory}.
+ *
  * @param <T> Type of the number used to represent the points and weights of
- * the quadrature rules.
+ *            the quadrature rules.
  * @since 2.0
  */
 public class ConvertingRuleFactory<T extends FieldElement<T>> extends AbstractRuleFactory {
 
-    /** Underlying field-based factory. */
+    /**
+     * Underlying field-based factory.
+     */
     private final FieldRuleFactory<T> fieldFactory;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param fieldFactory field-based factory to convert
      */
     public ConvertingRuleFactory(final FieldRuleFactory<T> fieldFactory) {
         this.fieldFactory = fieldFactory;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected Pair<double[], double[]> computeRule(final int numberOfPoints)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // get the field-based rule
         Pair<T[], T[]> rule = fieldFactory.getRule(numberOfPoints);

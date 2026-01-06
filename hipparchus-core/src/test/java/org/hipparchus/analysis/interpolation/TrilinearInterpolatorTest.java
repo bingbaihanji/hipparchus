@@ -17,10 +17,14 @@
 package org.hipparchus.analysis.interpolation;
 
 import org.hipparchus.CalculusFieldElement;
-import org.hipparchus.analysis.*;
+import org.hipparchus.analysis.CalculusFieldTrivariateFunction;
+import org.hipparchus.analysis.FieldTrivariateFunction;
+import org.hipparchus.analysis.TrivariateFunction;
 import org.hipparchus.random.RandomVectorGenerator;
 import org.hipparchus.random.SobolSequenceGenerator;
-import org.hipparchus.util.*;
+import org.hipparchus.util.Binary64;
+import org.hipparchus.util.Binary64Field;
+import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,17 +36,17 @@ class TrilinearInterpolatorTest {
 
         final double xMin = 0.0;
         final double xMax = 7.0;
-        final int    nx   = 15;
+        final int nx = 15;
         final double[] xVal = createLinearGrid(xMin, xMax, nx);
 
         final double yMin = -5.0;
         final double yMax = +5.0;
-        final int    ny   = 11;
+        final int ny = 11;
         final double[] yVal = createLinearGrid(yMin, yMax, ny);
 
         final double zMin = -2.0;
         final double zMax = 6.0;
-        final int    nz   = 19;
+        final int nz = 19;
         final double[] zVal = createLinearGrid(zMin, zMax, nz);
 
         final TrivariateFunction f = (x, y, z) -> 3.5;
@@ -67,17 +71,17 @@ class TrilinearInterpolatorTest {
 
         final double xMin = -5.0;
         final double xMax = +5.0;
-        final int    nx   = 11;
+        final int nx = 11;
         final double[] xVal = createLinearGrid(xMin, xMax, nx);
 
         final double yMin = 0.0;
         final double yMax = 7.0;
-        final int    ny   = 15;
+        final int ny = 15;
         final double[] yVal = createLinearGrid(yMin, yMax, ny);
 
         final double zMin = -2.0;
         final double zMax = 6.0;
-        final int    nz   = 19;
+        final int nz = 19;
         final double[] zVal = createLinearGrid(zMin, zMax, nz);
 
 
@@ -108,17 +112,17 @@ class TrilinearInterpolatorTest {
 
         final double xMin = -5.0;
         final double xMax = +5.0;
-        final int    nx   = 11;
+        final int nx = 11;
         final double[] xVal = createLinearGrid(xMin, xMax, nx);
 
         final double yMin = 0.0;
         final double yMax = 7.0;
-        final int    ny   = 15;
+        final int ny = 15;
         final double[] yVal = createLinearGrid(yMin, yMax, ny);
 
         final double zMin = -2.0;
         final double zMax = 6.0;
-        final int    nz   = 19;
+        final int nz = 19;
         final double[] zVal = createLinearGrid(zMin, zMax, nz);
 
         final TrivariateFunction f = (x, y, z) -> (3 * x - 2) * (6 - 0.5 * y) * (1 - 2 * z);
@@ -141,8 +145,8 @@ class TrilinearInterpolatorTest {
 
     @Test
     void testSinCos() {
-        doTestSinCos(  10,   10, 10,1.2e-2);
-        doTestSinCos( 100,  100, 100, 1.2e-4);
+        doTestSinCos(10, 10, 10, 1.2e-2);
+        doTestSinCos(100, 100, 100, 1.2e-4);
     }
 
     private void doTestSinCos(final int nx, final int ny, final int nz, final double tol) {
@@ -158,7 +162,7 @@ class TrilinearInterpolatorTest {
         final double zMax = 1.0;
         final double[] zVal = createLinearGrid(zMin, zMax, nz);
 
-        TrivariateFunction f = (x, y, z) -> FastMath.sin(x) * FastMath.cos(y) * FastMath.sin(0.5*z);
+        TrivariateFunction f = (x, y, z) -> FastMath.sin(x) * FastMath.cos(y) * FastMath.sin(0.5 * z);
         CalculusFieldTrivariateFunction<Binary64> fT = (x, y, z) -> x.sin().multiply(y.cos()).multiply(z.half().sin());
         TrilinearInterpolatingFunction bif = createInterpolatingFunction(xVal, yVal, zVal, f);
 
@@ -183,7 +187,7 @@ class TrilinearInterpolatorTest {
     }
 
     private TrilinearInterpolatingFunction createInterpolatingFunction(double[] xVal, double[] yVal, double[] zVal,
-                                                                      TrivariateFunction f) {
+                                                                       TrivariateFunction f) {
         final double[][][] fVal = new double[xVal.length][yVal.length][zVal.length];
         for (int i = 0; i < xVal.length; ++i) {
             for (int j = 0; j < yVal.length; ++j) {
@@ -239,7 +243,7 @@ class TrilinearInterpolatorTest {
             final Binary64 x64 = new Binary64(x);
             final Binary64 y64 = new Binary64(y);
             final Binary64 z64 = new Binary64(z);
-            maxError = FastMath.max(maxError, FastMath.abs(fT.value(x64, y64, z64).getReal()- bif.value(x64, y64, z64).getReal()));
+            maxError = FastMath.max(maxError, FastMath.abs(fT.value(x64, y64, z64).getReal() - bif.value(x64, y64, z64).getReal()));
         }
 
         assertEquals(0.0, maxError, tol);

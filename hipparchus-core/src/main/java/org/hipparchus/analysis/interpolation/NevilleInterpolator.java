@@ -21,10 +21,10 @@
  */
 package org.hipparchus.analysis.interpolation;
 
-import java.io.Serializable;
-
 import org.hipparchus.analysis.polynomials.PolynomialFunctionLagrangeForm;
 import org.hipparchus.exception.MathIllegalArgumentException;
+
+import java.io.Serializable;
 
 /**
  * Implements the <a href="http://mathworld.wolfram.com/NevillesAlgorithm.html">
@@ -37,16 +37,20 @@ import org.hipparchus.exception.MathIllegalArgumentException;
  *
  */
 public class NevilleInterpolator implements UnivariateInterpolator,
-    Serializable {
+        Serializable {
 
-    /** serializable version identifier */
+    /**
+     * serializable version identifier
+     */
     static final long serialVersionUID = 3003707660147873733L;
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public NevilleInterpolator() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
@@ -62,11 +66,11 @@ public class NevilleInterpolator implements UnivariateInterpolator,
      * @throws MathIllegalArgumentException if the array lengths are different.
      * @throws MathIllegalArgumentException if the number of points is less than 2.
      * @throws MathIllegalArgumentException if two abscissae have the same
-     * value.
+     *                                      value.
      */
     @Override
     public PolynomialFunctionLagrangeForm interpolate(double[] x, double[] y)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return new PolynomialFunctionLagrangeForm(x, y);
     }
 

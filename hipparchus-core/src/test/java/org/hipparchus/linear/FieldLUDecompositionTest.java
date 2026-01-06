@@ -35,47 +35,44 @@ import org.hipparchus.util.Binary64Field;
 import org.hipparchus.util.MathArrays;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FieldLUDecompositionTest {
     private Fraction[][] testData = {
-            { new Fraction(1), new Fraction(2), new Fraction(3)},
-            { new Fraction(2), new Fraction(5), new Fraction(3)},
-            { new Fraction(1), new Fraction(0), new Fraction(8)}
+            {new Fraction(1), new Fraction(2), new Fraction(3)},
+            {new Fraction(2), new Fraction(5), new Fraction(3)},
+            {new Fraction(1), new Fraction(0), new Fraction(8)}
     };
     private Fraction[][] testDataMinus = {
-            { new Fraction(-1), new Fraction(-2), new Fraction(-3)},
-            { new Fraction(-2), new Fraction(-5), new Fraction(-3)},
-            { new Fraction(-1),  new Fraction(0), new Fraction(-8)}
+            {new Fraction(-1), new Fraction(-2), new Fraction(-3)},
+            {new Fraction(-2), new Fraction(-5), new Fraction(-3)},
+            {new Fraction(-1), new Fraction(0), new Fraction(-8)}
     };
     private Fraction[][] luData = {
-            { new Fraction(2), new Fraction(3), new Fraction(3) },
-            { new Fraction(0), new Fraction(5), new Fraction(7) },
-            { new Fraction(6), new Fraction(9), new Fraction(8) }
+            {new Fraction(2), new Fraction(3), new Fraction(3)},
+            {new Fraction(0), new Fraction(5), new Fraction(7)},
+            {new Fraction(6), new Fraction(9), new Fraction(8)}
     };
 
     // singular matrices
     private Fraction[][] singular = {
-            { new Fraction(2), new Fraction(3) },
-            { new Fraction(2), new Fraction(3) }
+            {new Fraction(2), new Fraction(3)},
+            {new Fraction(2), new Fraction(3)}
     };
     private Fraction[][] bigSingular = {
-            { new Fraction(1), new Fraction(2),   new Fraction(3),    new Fraction(4) },
-            { new Fraction(2), new Fraction(5),   new Fraction(3),    new Fraction(4) },
-            { new Fraction(7), new Fraction(3), new Fraction(256), new Fraction(1930) },
-            { new Fraction(3), new Fraction(7),   new Fraction(6),    new Fraction(8) }
+            {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)},
+            {new Fraction(2), new Fraction(5), new Fraction(3), new Fraction(4)},
+            {new Fraction(7), new Fraction(3), new Fraction(256), new Fraction(1930)},
+            {new Fraction(3), new Fraction(7), new Fraction(6), new Fraction(8)}
     }; // 4th row = 1st + 2nd
 
-    /** test dimensions */
+    /**
+     * test dimensions
+     */
     @Test
     void testDimensions() {
         FieldMatrix<Fraction> matrix =
-            new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), testData);
+                new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), testData);
         FieldLUDecomposition<Fraction> LU = new FieldLUDecomposition<Fraction>(matrix);
         assertEquals(testData.length, LU.getL().getRowDimension());
         assertEquals(testData.length, LU.getL().getColumnDimension());
@@ -86,15 +83,17 @@ class FieldLUDecompositionTest {
 
     }
 
-    /** test non-square matrix */
+    /**
+     * test non-square matrix
+     */
     @Test
     void testNonSquare() {
         try {
             // we don't use FractionField.getInstance() for testing purposes
-            new FieldLUDecomposition<Fraction>(new Array2DRowFieldMatrix<Fraction>(new Fraction[][] {
-                    { Fraction.ZERO, Fraction.ZERO },
-                    { Fraction.ZERO, Fraction.ZERO },
-                    { Fraction.ZERO, Fraction.ZERO }
+            new FieldLUDecomposition<Fraction>(new Array2DRowFieldMatrix<Fraction>(new Fraction[][]{
+                    {Fraction.ZERO, Fraction.ZERO},
+                    {Fraction.ZERO, Fraction.ZERO},
+                    {Fraction.ZERO, Fraction.ZERO}
             }));
             fail("Expected MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ime) {
@@ -102,7 +101,9 @@ class FieldLUDecompositionTest {
         }
     }
 
-    /** test PA = LU */
+    /**
+     * test PA = LU
+     */
     @Test
     void testPAEqualLU() {
         FieldMatrix<Fraction> matrix = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), testData);
@@ -145,7 +146,9 @@ class FieldLUDecompositionTest {
 
     }
 
-    /** test that L is lower triangular with unit diagonal */
+    /**
+     * test that L is lower triangular with unit diagonal
+     */
     @Test
     void testLLowerTriangular() {
         FieldMatrix<Fraction> matrix = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), testData);
@@ -158,7 +161,9 @@ class FieldLUDecompositionTest {
         }
     }
 
-    /** test that U is upper triangular */
+    /**
+     * test that U is upper triangular
+     */
     @Test
     void testUUpperTriangular() {
         FieldMatrix<Fraction> matrix = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), testData);
@@ -170,24 +175,26 @@ class FieldLUDecompositionTest {
         }
     }
 
-    /** test that P is a permutation matrix */
+    /**
+     * test that P is a permutation matrix
+     */
     @Test
     void testPPermutation() {
         FieldMatrix<Fraction> matrix = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), testData);
-        FieldMatrix<Fraction> p   = new FieldLUDecomposition<Fraction>(matrix).getP();
+        FieldMatrix<Fraction> p = new FieldLUDecomposition<Fraction>(matrix).getP();
 
         FieldMatrix<Fraction> ppT = p.multiply(p.transpose());
-        FieldMatrix<Fraction> id  =
-            new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(),
-                                          p.getRowDimension(), p.getRowDimension());
+        FieldMatrix<Fraction> id =
+                new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(),
+                        p.getRowDimension(), p.getRowDimension());
         for (int i = 0; i < id.getRowDimension(); ++i) {
             id.setEntry(i, i, Fraction.ONE);
         }
         UnitTestUtils.customAssertEquals(id, ppT);
 
         for (int i = 0; i < p.getRowDimension(); i++) {
-            int zeroCount  = 0;
-            int oneCount   = 0;
+            int zeroCount = 0;
+            int oneCount = 0;
             int otherCount = 0;
             for (int j = 0; j < p.getColumnDimension(); j++) {
                 final Fraction e = p.getEntry(i, j);
@@ -205,8 +212,8 @@ class FieldLUDecompositionTest {
         }
 
         for (int j = 0; j < p.getColumnDimension(); j++) {
-            int zeroCount  = 0;
-            int oneCount   = 0;
+            int zeroCount = 0;
+            int oneCount = 0;
             int otherCount = 0;
             for (int i = 0; i < p.getRowDimension(); i++) {
                 final Fraction e = p.getEntry(i, j);
@@ -226,7 +233,9 @@ class FieldLUDecompositionTest {
     }
 
 
-    /** test singular */
+    /**
+     * test singular
+     */
     @Test
     void testSingular() {
         final FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), testData);
@@ -243,34 +252,36 @@ class FieldLUDecompositionTest {
         assertFalse(lu.getSolver().isNonSingular());
         assertEquals(new Fraction(0, 1), lu.getDeterminant());
         try {
-            lu.getSolver().solve(new ArrayFieldVector<>(new Fraction[] { Fraction.ONE, Fraction.ONE, Fraction.ONE, Fraction.ONE }));
+            lu.getSolver().solve(new ArrayFieldVector<>(new Fraction[]{Fraction.ONE, Fraction.ONE, Fraction.ONE, Fraction.ONE}));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.SINGULAR_MATRIX, miae.getSpecifier());
         }
     }
 
-    /** test matrices values */
+    /**
+     * test matrices values
+     */
     @Test
     void testMatricesValues1() {
-       FieldLUDecomposition<Fraction> lu =
-            new FieldLUDecomposition<Fraction>(new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), testData));
-        FieldMatrix<Fraction> lRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][] {
-                { new Fraction(1),   new Fraction(0),   new Fraction(0) },
-                { new Fraction(0.5), new Fraction(1),   new Fraction(0) },
-                { new Fraction(0.5), new Fraction(0.2), new Fraction(1) }
+        FieldLUDecomposition<Fraction> lu =
+                new FieldLUDecomposition<Fraction>(new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), testData));
+        FieldMatrix<Fraction> lRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][]{
+                {new Fraction(1), new Fraction(0), new Fraction(0)},
+                {new Fraction(0.5), new Fraction(1), new Fraction(0)},
+                {new Fraction(0.5), new Fraction(0.2), new Fraction(1)}
         });
-        FieldMatrix<Fraction> uRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][] {
-                { new Fraction(2), new Fraction(5),    new Fraction(3)   },
-                { new Fraction(0), new Fraction(-2.5), new Fraction(6.5) },
-                { new Fraction(0), new Fraction(0),    new Fraction(0.2) }
+        FieldMatrix<Fraction> uRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][]{
+                {new Fraction(2), new Fraction(5), new Fraction(3)},
+                {new Fraction(0), new Fraction(-2.5), new Fraction(6.5)},
+                {new Fraction(0), new Fraction(0), new Fraction(0.2)}
         });
-        FieldMatrix<Fraction> pRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][] {
-                { new Fraction(0), new Fraction(1), new Fraction(0) },
-                { new Fraction(0), new Fraction(0), new Fraction(1) },
-                { new Fraction(1), new Fraction(0), new Fraction(0) }
+        FieldMatrix<Fraction> pRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][]{
+                {new Fraction(0), new Fraction(1), new Fraction(0)},
+                {new Fraction(0), new Fraction(0), new Fraction(1)},
+                {new Fraction(1), new Fraction(0), new Fraction(0)}
         });
-        int[] pivotRef = { 1, 2, 0 };
+        int[] pivotRef = {1, 2, 0};
 
         // check values against known references
         FieldMatrix<Fraction> l = lu.getL();
@@ -291,27 +302,29 @@ class FieldLUDecompositionTest {
 
     }
 
-    /** test matrices values */
+    /**
+     * test matrices values
+     */
     @Test
     void testMatricesValues2() {
-       FieldLUDecomposition<Fraction> lu =
-            new FieldLUDecomposition<Fraction>(new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), luData));
-        FieldMatrix<Fraction> lRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][] {
-                { new Fraction(1),         new Fraction(0), new Fraction(0) },
-                { new Fraction(0),         new Fraction(1), new Fraction(0) },
-                { new Fraction(1.0 / 3.0), new Fraction(0), new Fraction(1) }
+        FieldLUDecomposition<Fraction> lu =
+                new FieldLUDecomposition<Fraction>(new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), luData));
+        FieldMatrix<Fraction> lRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][]{
+                {new Fraction(1), new Fraction(0), new Fraction(0)},
+                {new Fraction(0), new Fraction(1), new Fraction(0)},
+                {new Fraction(1.0 / 3.0), new Fraction(0), new Fraction(1)}
         });
-        FieldMatrix<Fraction> uRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][] {
-                { new Fraction(6), new Fraction(9), new Fraction(8)         },
-                { new Fraction(0), new Fraction(5), new Fraction(7)         },
-                { new Fraction(0), new Fraction(0), new Fraction(1.0 / 3.0) }
+        FieldMatrix<Fraction> uRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][]{
+                {new Fraction(6), new Fraction(9), new Fraction(8)},
+                {new Fraction(0), new Fraction(5), new Fraction(7)},
+                {new Fraction(0), new Fraction(0), new Fraction(1.0 / 3.0)}
         });
-        FieldMatrix<Fraction> pRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][] {
-                { new Fraction(0), new Fraction(0), new Fraction(1) },
-                { new Fraction(0), new Fraction(1), new Fraction(0) },
-                { new Fraction(1), new Fraction(0), new Fraction(0) }
+        FieldMatrix<Fraction> pRef = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), new Fraction[][]{
+                {new Fraction(0), new Fraction(0), new Fraction(1)},
+                {new Fraction(0), new Fraction(1), new Fraction(0)},
+                {new Fraction(1), new Fraction(0), new Fraction(0)}
         });
-        int[] pivotRef = { 2, 1, 0 };
+        int[] pivotRef = {2, 1, 0};
 
         // check values against known references
         FieldMatrix<Fraction> l = lu.getL();
@@ -333,13 +346,13 @@ class FieldLUDecompositionTest {
 
     @Test
     void testSignedZeroPivot() {
-        FieldMatrix<Complex> m = new Array2DRowFieldMatrix<>(new Complex[][] {
-            { new Complex(-0.0, 0.0), Complex.ONE },
-            { Complex.ONE, Complex.ZERO }
+        FieldMatrix<Complex> m = new Array2DRowFieldMatrix<>(new Complex[][]{
+                {new Complex(-0.0, 0.0), Complex.ONE},
+                {Complex.ONE, Complex.ZERO}
         });
-        FieldVector<Complex> v = new ArrayFieldVector<>(new Complex[] {
-            new Complex(2, 0),
-            new Complex(0, 2)
+        FieldVector<Complex> v = new ArrayFieldVector<>(new Complex[]{
+                new Complex(2, 0),
+                new Complex(0, 2)
         });
         FieldDecompositionSolver<Complex> solver = new FieldLUDecomposition<>(m).getSolver();
         FieldVector<Complex> u = solver.solve(v);
@@ -350,20 +363,20 @@ class FieldLUDecompositionTest {
     @Test
     void testSolve() {
         FieldDecompositionSolver<Fraction> solver =
-                        new FieldLUDecomposer<Fraction>(FieldElement::isZero).
+                new FieldLUDecomposer<Fraction>(FieldElement::isZero).
                         decompose(new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(),
-                                                                      testData));
-        FieldVector<Fraction> solution = solver.solve(new ArrayFieldVector<>(new Fraction[] {
-            new Fraction(1, 2), new Fraction(2, 3), new Fraction(3,4)
+                                testData));
+        FieldVector<Fraction> solution = solver.solve(new ArrayFieldVector<>(new Fraction[]{
+                new Fraction(1, 2), new Fraction(2, 3), new Fraction(3, 4)
         }));
         assertEquals(testData.length, solution.getDimension());
         assertEquals(new Fraction(-31, 12), solution.getEntry(0));
-        assertEquals(new Fraction( 11, 12), solution.getEntry(1));
-        assertEquals(new Fraction(  5, 12), solution.getEntry(2));
-        assertEquals(testData.length,    solver.getRowDimension());
+        assertEquals(new Fraction(11, 12), solution.getEntry(1));
+        assertEquals(new Fraction(5, 12), solution.getEntry(2));
+        assertEquals(testData.length, solver.getRowDimension());
         assertEquals(testData[0].length, solver.getColumnDimension());
         try {
-            solver.solve(new ArrayFieldVector<>(new Fraction[] { Fraction.ONE, Fraction.ONE }));
+            solver.solve(new ArrayFieldVector<>(new Fraction[]{Fraction.ONE, Fraction.ONE}));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, miae.getSpecifier());
@@ -381,13 +394,13 @@ class FieldLUDecompositionTest {
         // Test with a real version
         ////////////
 
-        final double[][] jacobianReal = new double[][] {
-            {-1.8079069467383695, -0.5276841137999425, -0.06927544502469293, 575.7094908176842, -1864.684268657213, -820.8524955582242},
-            {1.121475385353888E-7, 4.3674817490819154E-8, 9.740062323061996E-9, -6.304893098996501E-5, 2.48921714502984E-4, 1.083365579991483E-4},
-            {4.395254068576291E-8, -1.0258110498819202E-7, -5.5724863389796155E-8, -1.4063182668276462E-4, -1.609675082956865E-5, 6.006390276284299E-6},
-            {-8.949490536614748E-10, 4.4866323700855295E-9, -1.0819706965376411E-8, -1.09340948914072E-5, 5.481570585126429E-5, -1.32190432709699E-4},
-            {2.423811020572752E-8, -1.2151249212880152E-7, 2.9303260196492917E-7, -2.6617404304907148E-6, 1.334405654416438E-5, -3.2179766387795136E-5},
-            {-5.564319851994915E-8, 2.1983585343061848E-7, -2.2238994423695564E-7, 2.768985626446657E-4, 6.781392777371218E-5, 4.0155285354156046E-5}
+        final double[][] jacobianReal = new double[][]{
+                {-1.8079069467383695, -0.5276841137999425, -0.06927544502469293, 575.7094908176842, -1864.684268657213, -820.8524955582242},
+                {1.121475385353888E-7, 4.3674817490819154E-8, 9.740062323061996E-9, -6.304893098996501E-5, 2.48921714502984E-4, 1.083365579991483E-4},
+                {4.395254068576291E-8, -1.0258110498819202E-7, -5.5724863389796155E-8, -1.4063182668276462E-4, -1.609675082956865E-5, 6.006390276284299E-6},
+                {-8.949490536614748E-10, 4.4866323700855295E-9, -1.0819706965376411E-8, -1.09340948914072E-5, 5.481570585126429E-5, -1.32190432709699E-4},
+                {2.423811020572752E-8, -1.2151249212880152E-7, 2.9303260196492917E-7, -2.6617404304907148E-6, 1.334405654416438E-5, -3.2179766387795136E-5},
+                {-5.564319851994915E-8, 2.1983585343061848E-7, -2.2238994423695564E-7, 2.768985626446657E-4, 6.781392777371218E-5, 4.0155285354156046E-5}
         };
 
         final RealMatrix matrixReal = MatrixUtils.createRealMatrix(jacobianReal);
@@ -414,7 +427,7 @@ class FieldLUDecompositionTest {
         // Verify
         for (int row = 0; row < inverseReal.getRowDimension(); row++) {
             for (int column = 0; column < inverseReal.getColumnDimension(); column++) {
-               assertEquals(inverseReal.getEntry(row, column), inverseField.getEntry(row, column).getReal(), 1.0e-15); 
+                assertEquals(inverseReal.getEntry(row, column), inverseField.getEntry(row, column).getReal(), 1.0e-15);
             }
         }
 

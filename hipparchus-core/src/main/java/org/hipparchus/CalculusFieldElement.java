@@ -30,13 +30,15 @@ import org.hipparchus.util.MathArrays;
 /**
  * Interface representing a <a href="http://mathworld.wolfram.com/Field.html">field</a>
  * with calculus capabilities (sin, cos, ...).
+ *
  * @param <T> the type of the field elements
  * @see FieldElement
  * @since 1.7
  */
 public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldElement<T> {
 
-    /** Get the addendum to the real value of the number.
+    /**
+     * Get the addendum to the real value of the number.
      * <p>
      * The addendum is considered to be the part that when added back to
      * the {@link #getReal() real part} recovers the instance. This means
@@ -51,15 +53,18 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
      * the subtraction), generally doesn't hold for non-finite numbers, because
      * the subtraction generates NaNs.
      * </p>
+     *
      * @return real value
      * @since 4.0
      */
     T getAddendum();
 
-    /** Get the Archimedes constant π.
+    /**
+     * Get the Archimedes constant π.
      * <p>
      * Archimedes constant is the ratio of a circle's circumference to its diameter.
      * </p>
+     *
      * @return Archimedes constant π
      * @since 2.0
      */
@@ -67,13 +72,17 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return newInstance(FastMath.PI);
     }
 
-    /** Create an instance corresponding to a constant real value.
+    /**
+     * Create an instance corresponding to a constant real value.
+     *
      * @param value constant real value
      * @return instance corresponding to a constant real value
      */
     T newInstance(double value);
 
-    /** '+' operator.
+    /**
+     * '+' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this+a
      */
@@ -81,7 +90,9 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return add(newInstance(a));
     }
 
-    /** '-' operator.
+    /**
+     * '-' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this-a
      */
@@ -89,13 +100,17 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return subtract(newInstance(a));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T subtract(T a) {
         return add(a.negate());
     }
 
-    /** '&times;' operator.
+    /**
+     * '&times;' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this&times;a
      */
@@ -103,13 +118,17 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return multiply(newInstance(a));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T multiply(int n) {
         return multiply((double) n);
     }
 
-    /** '&divide;' operator.
+    /**
+     * '&divide;' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this&divide;a
      */
@@ -123,6 +142,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
      * For double numbers of the form 2<sup>x</sup>, the unbiased
      * exponent is exactly x.
      * </p>
+     *
      * @return exponent for the instance, without bias
      */
     default int getExponent() {
@@ -131,6 +151,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Multiply the instance by a power of 2.
+     *
      * @param n power of 2
      * @return this &times; 2<sup>n</sup>
      */
@@ -138,6 +159,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Compute least significant bit (Unit in Last Position) for a number.
+     *
      * @return ulp(this)
      * @since 2.0
      */
@@ -157,12 +179,14 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
      *
      * @param y a value
      * @return sqrt(<i>this</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
-     * @exception MathIllegalArgumentException if number of free parameters or orders are inconsistent
+     * @throws MathIllegalArgumentException if number of free parameters or orders are inconsistent
      */
     T hypot(T y)
-        throws MathIllegalArgumentException;
+            throws MathIllegalArgumentException;
 
-    /** Compute this divided by two.
+    /**
+     * Compute this divided by two.
+     *
      * @return a new element representing it halved
      * @since 4.1
      */
@@ -170,7 +194,9 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return divide(2);
     }
 
-    /** Compute this &times; two.
+    /**
+     * Compute this &times; two.
+     *
      * @return a new element representing it doubled
      * @since 4.1
      */
@@ -178,27 +204,35 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return multiply(2);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     default T divide(T a) {
         return multiply(a.reciprocal());
     }
 
-    /** Square root.
+    /**
+     * Square root.
+     *
      * @return square root of the instance
      */
     default T sqrt() {
         return rootN(2);
     }
 
-    /** Cubic root.
+    /**
+     * Cubic root.
+     *
      * @return cubic root of the instance
      */
     default T cbrt() {
         return rootN(3);
     }
 
-    /** N<sup>th</sup> root.
+    /**
+     * N<sup>th</sup> root.
+     *
      * @param n order of the root
      * @return n<sup>th</sup> root of the instance
      */
@@ -206,7 +240,9 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return pow(1. / n);
     }
 
-    /** Compute this &times; this.
+    /**
+     * Compute this &times; this.
+     *
      * @return a new element representing this &times; this
      * @since 3.1
      */
@@ -214,7 +250,9 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return pow(2);
     }
 
-    /** Power operation.
+    /**
+     * Power operation.
+     *
      * @param p power to apply
      * @return this<sup>p</sup>
      */
@@ -222,7 +260,9 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return pow(newInstance(p));
     }
 
-    /** Integer power operation.
+    /**
+     * Integer power operation.
+     *
      * @param n power to apply
      * @return this<sup>n</sup>
      */
@@ -230,50 +270,68 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return pow((double) n);
     }
 
-    /** Power operation.
+    /**
+     * Power operation.
+     *
      * @param e exponent
      * @return this<sup>e</sup>
-     * @exception MathIllegalArgumentException if number of free parameters or orders are inconsistent
+     * @throws MathIllegalArgumentException if number of free parameters or orders are inconsistent
      */
     T pow(T e)
-        throws MathIllegalArgumentException;
+            throws MathIllegalArgumentException;
 
-    /** Exponential.
+    /**
+     * Exponential.
+     *
      * @return exponential of the instance
      */
     T exp();
 
-    /** Exponential minus 1.
+    /**
+     * Exponential minus 1.
+     *
      * @return exponential minus one of the instance
      */
     T expm1();
 
-    /** Natural logarithm.
+    /**
+     * Natural logarithm.
+     *
      * @return logarithm of the instance
      */
     T log();
 
-    /** Shifted natural logarithm.
+    /**
+     * Shifted natural logarithm.
+     *
      * @return logarithm of one plus the instance
      */
     T log1p();
 
-    /** Base 10 logarithm.
+    /**
+     * Base 10 logarithm.
+     *
      * @return base 10 logarithm of the instance
      */
     T log10();
 
-    /** Cosine operation.
+    /**
+     * Cosine operation.
+     *
      * @return cos(this)
      */
     T cos();
 
-    /** Sine operation.
+    /**
+     * Sine operation.
+     *
      * @return sin(this)
      */
     T sin();
 
-    /** Combined Sine and Cosine operation.
+    /**
+     * Combined Sine and Cosine operation.
+     *
      * @return [sin(this), cos(this)]
      * @since 1.4
      */
@@ -281,29 +339,38 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return new FieldSinCos<>(sin(), cos());
     }
 
-    /** Tangent operation.
+    /**
+     * Tangent operation.
+     *
      * @return tan(this)
      */
     default T tan() {
         return sin().divide(cos());
     }
 
-    /** Arc cosine operation.
+    /**
+     * Arc cosine operation.
+     *
      * @return acos(this)
      */
     T acos();
 
-    /** Arc sine operation.
+    /**
+     * Arc sine operation.
+     *
      * @return asin(this)
      */
     T asin();
 
-    /** Arc tangent operation.
+    /**
+     * Arc tangent operation.
+     *
      * @return atan(this)
      */
     T atan();
 
-    /** Two arguments arc tangent operation.
+    /**
+     * Two arguments arc tangent operation.
      * <p>
      * Beware of the order or arguments! As this is based on a
      * two-arguments functions, in order to be consistent with
@@ -317,24 +384,31 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
      * with programming languages {@code atan2} two-arguments arc tangent
      * and puts {@code x} as its first argument.
      * </p>
+     *
      * @param x second argument of the arc tangent
      * @return atan2(this, x)
-     * @exception MathIllegalArgumentException if number of free parameters or orders are inconsistent
+     * @throws MathIllegalArgumentException if number of free parameters or orders are inconsistent
      */
     T atan2(T x)
-        throws MathIllegalArgumentException;
+            throws MathIllegalArgumentException;
 
-    /** Hyperbolic cosine operation.
+    /**
+     * Hyperbolic cosine operation.
+     *
      * @return cosh(this)
      */
     T cosh();
 
-    /** Hyperbolic sine operation.
+    /**
+     * Hyperbolic sine operation.
+     *
      * @return sinh(this)
      */
     T sinh();
 
-    /** Combined hyperbolic sine and cosine operation.
+    /**
+     * Combined hyperbolic sine and cosine operation.
+     *
      * @return [sinh(this), cosh(this)]
      * @since 2.0
      */
@@ -342,37 +416,49 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return new FieldSinhCosh<>(sinh(), cosh());
     }
 
-    /** Hyperbolic tangent operation.
+    /**
+     * Hyperbolic tangent operation.
+     *
      * @return tanh(this)
      */
     default T tanh() {
         return sinh().divide(cosh());
     }
 
-    /** Inverse hyperbolic cosine operation.
+    /**
+     * Inverse hyperbolic cosine operation.
+     *
      * @return acosh(this)
      */
     T acosh();
 
-    /** Inverse hyperbolic sine operation.
+    /**
+     * Inverse hyperbolic sine operation.
+     *
      * @return asin(this)
      */
     T asinh();
 
-    /** Inverse hyperbolic  tangent operation.
+    /**
+     * Inverse hyperbolic  tangent operation.
+     *
      * @return atanh(this)
      */
     T atanh();
 
-    /** Convert radians to degrees, with error of less than 0.5 ULP
-     *  @return instance converted into degrees
+    /**
+     * Convert radians to degrees, with error of less than 0.5 ULP
+     *
+     * @return instance converted into degrees
      */
     default T toDegrees() {
         return multiply(FastMath.toDegrees(1.));
     }
 
-    /** Convert degrees to radians, with error of less than 0.5 ULP
-     *  @return instance converted into radians
+    /**
+     * Convert degrees to radians, with error of less than 0.5 ULP
+     *
+     * @return instance converted into radians
      */
     default T toRadians() {
         return multiply(FastMath.toRadians(1.));
@@ -380,16 +466,18 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Compute a linear combination.
+     *
      * @param a Factors.
      * @param b Factors.
      * @return <code>&Sigma;<sub>i</sub> a<sub>i</sub> b<sub>i</sub></code>.
      * @throws MathIllegalArgumentException if arrays dimensions don't match
      */
     T linearCombination(T[] a, T[] b)
-        throws MathIllegalArgumentException;
+            throws MathIllegalArgumentException;
 
     /**
      * Compute a linear combination.
+     *
      * @param a Factors.
      * @param b Factors.
      * @return <code>&Sigma;<sub>i</sub> a<sub>i</sub> b<sub>i</sub></code>.
@@ -405,6 +493,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
@@ -418,6 +507,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
@@ -433,6 +523,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
@@ -448,6 +539,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
@@ -465,6 +557,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
@@ -483,6 +576,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
@@ -502,43 +596,55 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
                 newInstance(a4), b4);
     }
 
-    /** Get the smallest whole number larger than instance.
+    /**
+     * Get the smallest whole number larger than instance.
+     *
      * @return ceil(this)
      */
     default T ceil() {
         return newInstance(FastMath.ceil(getReal()));
     }
 
-    /** Get the largest whole number smaller than instance.
+    /**
+     * Get the largest whole number smaller than instance.
+     *
      * @return floor(this)
      */
     default T floor() {
         return newInstance(FastMath.floor(getReal()));
     }
 
-    /** Get the whole number that is the nearest to the instance, or the even one if x is exactly half way between two integers.
+    /**
+     * Get the whole number that is the nearest to the instance, or the even one if x is exactly half way between two integers.
+     *
      * @return a double number r such that r is an integer r - 0.5 &le; this &le; r + 0.5
      */
     default T rint() {
         return newInstance(FastMath.rint(getReal()));
     }
 
-    /** IEEE remainder operator.
+    /**
+     * IEEE remainder operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this - n &times; a where n is the closest integer to this/a
      */
     T remainder(double a);
 
-    /** IEEE remainder operator.
+    /**
+     * IEEE remainder operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this - n &times; a where n is the closest integer to this/a
      */
     T remainder(T a);
 
-    /** Compute the sign of the instance.
+    /**
+     * Compute the sign of the instance.
      * The sign is -1 for negative numbers, +1 for positive numbers and 0 otherwise,
      * for Complex number, it is extended on the unit circle (equivalent to z/|z|,
      * with special handling for 0 and NaN)
+     *
      * @return -1.0, -0.0, +0.0, +1.0 or NaN depending on sign of a
      */
     default T sign() {
@@ -567,6 +673,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Check if the instance is infinite.
+     *
      * @return true if the instance is infinite
      */
     default boolean isInfinite() {
@@ -575,6 +682,7 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Check if the instance is finite (neither infinite nor NaN).
+     *
      * @return true if the instance is finite (neither infinite nor NaN)
      * @since 2.0
      */
@@ -584,13 +692,16 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
 
     /**
      * Check if the instance is Not a Number.
+     *
      * @return true if the instance is Not a Number
      */
     default boolean isNaN() {
         return Double.isNaN(getReal());
     }
 
-    /** norm.
+    /**
+     * norm.
+     *
      * @return norm(this)
      * @since 2.0
      */
@@ -598,14 +709,16 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return abs().getReal();
     }
 
-    /** Check if instance is small with respect to reference.
+    /**
+     * Check if instance is small with respect to reference.
      * <p>
      * This check is mainly intended for checking convergence of iterative
      * algorithms. The idea is that {@code this + base} is <em>close enough</em>
      * to {@code base}, using a relative threshold. The default implementation
      * uses only the relative threshold with respect to he {@link #getReal()} part.
      * </p>
-     * @param base base value to compare against
+     *
+     * @param base              base value to compare against
      * @param relativeThreshold relative threshold
      * @return true if instance is small with respect to reference
      * @since 5.0
@@ -614,12 +727,16 @@ public interface CalculusFieldElement<T extends FieldElement<T>> extends FieldEl
         return FastMath.abs(getReal()) <= FastMath.abs(base.getReal() * relativeThreshold);
     }
 
-    /** absolute value.
+    /**
+     * absolute value.
+     *
      * @return abs(this)
      */
     T abs();
 
-    /** Get the closest long to instance real value.
+    /**
+     * Get the closest long to instance real value.
+     *
      * @return closest long to {@link #getReal()}
      */
     default long round() {

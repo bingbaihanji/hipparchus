@@ -29,24 +29,33 @@ import org.hipparchus.util.Pair;
 /**
  * Class that provides different ways to compute the nodes and weights to be
  * used by the {@link GaussIntegrator Gaussian integration rule}.
+ *
  * @param <T> Type of the field elements.
  * @since 2.0
  */
 public class FieldGaussIntegratorFactory<T extends CalculusFieldElement<T>> {
 
-    /** Generator of Gauss-Legendre integrators. */
+    /**
+     * Generator of Gauss-Legendre integrators.
+     */
     private final FieldRuleFactory<T> legendre;
-    /** Generator of Gauss-Hermite integrators. */
+    /**
+     * Generator of Gauss-Hermite integrators.
+     */
     private final FieldRuleFactory<T> hermite;
-    /** Generator of Gauss-Laguerre integrators. */
+    /**
+     * Generator of Gauss-Laguerre integrators.
+     */
     private final FieldRuleFactory<T> laguerre;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param field field to which function argument and value belong
      */
     public FieldGaussIntegratorFactory(final Field<T> field) {
         legendre = new FieldLegendreRuleFactory<>(field);
-        hermite  = new FieldHermiteRuleFactory<>(field);
+        hermite = new FieldHermiteRuleFactory<>(field);
         laguerre = new FieldLaguerreRuleFactory<>(field);
     }
 
@@ -89,17 +98,17 @@ public class FieldGaussIntegratorFactory<T extends CalculusFieldElement<T>> {
      * integrate} method will perform an integration on the given interval.
      *
      * @param numberOfPoints Order of the integration rule.
-     * @param lowerBound Lower bound of the integration interval.
-     * @param upperBound Upper bound of the integration interval.
+     * @param lowerBound     Lower bound of the integration interval.
+     * @param upperBound     Upper bound of the integration interval.
      * @return a Gauss-Legendre integrator.
      * @throws MathIllegalArgumentException if number of points is not positive
      */
     public FieldGaussIntegrator<T> legendre(int numberOfPoints,
                                             T lowerBound,
                                             T upperBound)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return new FieldGaussIntegrator<>(transform(legendre.getRule(numberOfPoints),
-                                                    lowerBound, upperBound));
+                lowerBound, upperBound));
     }
 
     /**
@@ -126,8 +135,8 @@ public class FieldGaussIntegratorFactory<T extends CalculusFieldElement<T>> {
      * It is assumed that the natural interval is {@code [-1, 1]}.
      *
      * @param rule Original points and weights.
-     * @param a Lower bound of the integration interval.
-     * @param b Lower bound of the integration interval.
+     * @param a    Lower bound of the integration interval.
+     * @param b    Lower bound of the integration interval.
      * @return the points and weights adapted to the new interval.
      */
     private Pair<T[], T[]> transform(Pair<T[], T[]> rule, T a, T b) {
@@ -139,7 +148,7 @@ public class FieldGaussIntegratorFactory<T extends CalculusFieldElement<T>> {
         final T shift = a.add(scale);
 
         for (int i = 0; i < points.length; i++) {
-            points[i]  = points[i].multiply(scale).add(shift);
+            points[i] = points[i].multiply(scale).add(shift);
             weights[i] = weights[i].multiply(scale);
         }
 

@@ -21,8 +21,6 @@
  */
 package org.hipparchus.stat.descriptive.moment;
 
-import java.io.Serializable;
-
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.NullArgumentException;
 import org.hipparchus.stat.StatUtils;
@@ -32,6 +30,8 @@ import org.hipparchus.stat.descriptive.WeightedEvaluation;
 import org.hipparchus.stat.descriptive.summary.Sum;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
+
+import java.io.Serializable;
 
 /**
  * Computes the arithmetic mean of a set of values. Uses the definitional
@@ -69,12 +69,16 @@ import org.hipparchus.util.MathUtils;
  * <code>clear()</code> method, it must be synchronized externally.
  */
 public class Mean extends AbstractStorelessUnivariateStatistic
-    implements AggregatableStatistic<Mean>, WeightedEvaluation, Serializable {
+        implements AggregatableStatistic<Mean>, WeightedEvaluation, Serializable {
 
-    /** Serializable version identifier */
+    /**
+     * Serializable version identifier
+     */
     private static final long serialVersionUID = 20150412L;
 
-    /** First moment on which this statistic is based. */
+    /**
+     * First moment on which this statistic is based.
+     */
     protected final FirstMoment moment;
 
     /**
@@ -85,7 +89,9 @@ public class Mean extends AbstractStorelessUnivariateStatistic
      */
     protected final boolean incMoment;
 
-    /** Constructs a Mean. */
+    /**
+     * Constructs a Mean.
+     */
     public Mean() {
         moment = new FirstMoment();
         incMoment = true;
@@ -110,7 +116,7 @@ public class Mean extends AbstractStorelessUnivariateStatistic
      */
     public Mean(Mean original) throws NullArgumentException {
         MathUtils.checkNotNull(original);
-        this.moment    = original.moment.copy();
+        this.moment = original.moment.copy();
         this.incMoment = original.incMoment;
     }
 
@@ -128,7 +134,9 @@ public class Mean extends AbstractStorelessUnivariateStatistic
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void clear() {
         if (incMoment) {
@@ -136,19 +144,25 @@ public class Mean extends AbstractStorelessUnivariateStatistic
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getResult() {
         return moment.m1;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public long getN() {
         return moment.getN();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void aggregate(Mean other) {
         MathUtils.checkNotNull(other);
@@ -163,15 +177,15 @@ public class Mean extends AbstractStorelessUnivariateStatistic
      * is empty.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the mean of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     @Override
     public double evaluate(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         if (MathArrays.verifyValues(values, begin, length)) {
             double sampleSize = length;
@@ -210,23 +224,23 @@ public class Mean extends AbstractStorelessUnivariateStatistic
      *     <li>the start and length arguments do not determine a valid array</li>
      * </ul>
      *
-     * @param values the input array
+     * @param values  the input array
      * @param weights the weights array
-     * @param begin index of the first array element to include
-     * @param length the number of elements to include
+     * @param begin   index of the first array element to include
+     * @param length  the number of elements to include
      * @return the mean of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the parameters are not valid
      */
     @Override
     public double evaluate(final double[] values, final double[] weights,
                            final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         if (MathArrays.verifyValues(values, weights, begin, length)) {
             Sum sum = new Sum();
 
             // Compute initial estimate using definitional formula
-            double sumw = sum.evaluate(weights,begin,length);
+            double sumw = sum.evaluate(weights, begin, length);
             double xbarw = sum.evaluate(values, weights, begin, length) / sumw;
 
             // Compute correction factor in second pass
@@ -234,12 +248,14 @@ public class Mean extends AbstractStorelessUnivariateStatistic
             for (int i = begin; i < begin + length; i++) {
                 correction += weights[i] * (values[i] - xbarw);
             }
-            return xbarw + (correction/sumw);
+            return xbarw + (correction / sumw);
         }
         return Double.NaN;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Mean copy() {
         return new Mean(this);

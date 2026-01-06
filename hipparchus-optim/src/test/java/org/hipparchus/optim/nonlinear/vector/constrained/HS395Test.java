@@ -17,19 +17,48 @@
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
 import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.RealVector;
 import org.hipparchus.linear.RealMatrix;
+import org.hipparchus.linear.RealVector;
 import org.hipparchus.optim.InitialGuess;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.util.FastMath;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class HS395Test {
 
+    @Test
+    public void testHS395() {
+        double[] start = new double[50];
+        for (int i = 0; i < 50; i++) {
+            start[i] = 2.0;
+        }
+        final SQPOption sqpOption = new SQPOption();
+        sqpOption.setMaxLineSearchIteration(50);
+        sqpOption.setB(0.5);
+        sqpOption.setMu(1.0e-4);
+        sqpOption.setEps(10e-11);
+        InitialGuess guess = new InitialGuess(start);
+        SQPOptimizerS2 optimizer = new SQPOptimizerS2();
+        optimizer.setDebugPrinter(s -> {
+        });
+        double val = 1.9166668;
+
+        LagrangeSolution sol = optimizer.optimize(
+                guess,
+                new ObjectiveFunction(new HS395Obj()),
+                new HS395Eq()
+        );
+
+        assertEquals(val, sol.getValue(), 1e-6);
+    }
+
     private static class HS395Obj extends TwiceDifferentiableFunction {
         @Override
-        public int dim() { return 50; }
+        public int dim() {
+            return 50;
+        }
 
         @Override
         public double value(RealVector x) {
@@ -42,8 +71,15 @@ public class HS395Test {
             return sum;
         }
 
-        @Override public RealVector gradient(RealVector x) { throw new UnsupportedOperationException(); }
-        @Override public RealMatrix hessian(RealVector x) { throw new UnsupportedOperationException(); }
+        @Override
+        public RealVector gradient(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public RealMatrix hessian(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
     }
 
     private static class HS395Eq extends EqualityConstraint {
@@ -60,32 +96,14 @@ public class HS395Test {
             return new ArrayRealVector(new double[]{sum - 1.0});
         }
 
-        @Override public RealMatrix jacobian(RealVector x) { throw new UnsupportedOperationException(); }
-        @Override public int dim() { return 50; }
-    }
-
-    @Test
-    public void testHS395() {
-        double[] start = new double[50];
-        for (int i = 0; i < 50; i++) {
-            start[i] = 2.0;
+        @Override
+        public RealMatrix jacobian(RealVector x) {
+            throw new UnsupportedOperationException();
         }
-        final SQPOption sqpOption = new SQPOption();
-        sqpOption.setMaxLineSearchIteration(50);
-        sqpOption.setB(0.5);
-        sqpOption.setMu(1.0e-4);
-        sqpOption.setEps(10e-11);
-        InitialGuess guess = new InitialGuess(start);
-        SQPOptimizerS2 optimizer = new SQPOptimizerS2();
-        optimizer.setDebugPrinter(s -> {});
-        double val = 1.9166668;
 
-        LagrangeSolution sol = optimizer.optimize(
-            guess,
-            new ObjectiveFunction(new HS395Obj()),
-            new HS395Eq()
-        );
-
-        assertEquals(val, sol.getValue(), 1e-6);
+        @Override
+        public int dim() {
+            return 50;
+        }
     }
 }

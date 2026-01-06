@@ -35,9 +35,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for FuzzyKMeansClusterer.
@@ -51,7 +49,7 @@ class FuzzyKMeansClustererTest {
 
         // create 10 data points: [1], ... [10]
         for (int i = 1; i <= 10; i++) {
-            final DoublePoint p = new DoublePoint(new double[] { i } );
+            final DoublePoint p = new DoublePoint(new double[]{i});
             points.add(p);
         }
 
@@ -118,7 +116,7 @@ class FuzzyKMeansClustererTest {
     @Test
     void testSingleCluster() {
         final List<DoublePoint> points = new ArrayList<DoublePoint>();
-        points.add(new DoublePoint(new double[] { 1, 1 }));
+        points.add(new DoublePoint(new double[]{1, 1}));
 
         final FuzzyKMeansClusterer<DoublePoint> transformer =
                 new FuzzyKMeansClusterer<DoublePoint>(1, 2.0);
@@ -130,10 +128,10 @@ class FuzzyKMeansClustererTest {
     @Test
     void testClusterCenterEqualsPoints() {
         final List<DoublePoint> points = new ArrayList<DoublePoint>();
-        points.add(new DoublePoint(new double[] { 1, 1 }));
-        points.add(new DoublePoint(new double[] { 1.00001, 1.00001 }));
-        points.add(new DoublePoint(new double[] { 2, 2 }));
-        points.add(new DoublePoint(new double[] { 3, 3 }));
+        points.add(new DoublePoint(new double[]{1, 1}));
+        points.add(new DoublePoint(new double[]{1.00001, 1.00001}));
+        points.add(new DoublePoint(new double[]{2, 2}));
+        points.add(new DoublePoint(new double[]{3, 3}));
 
         final FuzzyKMeansClusterer<DoublePoint> transformer =
                 new FuzzyKMeansClusterer<DoublePoint>(3, 2.0);

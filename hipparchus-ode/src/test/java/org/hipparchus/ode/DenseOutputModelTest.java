@@ -35,17 +35,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.*;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class DenseOutputModelTest {
 
@@ -73,16 +66,16 @@ public class DenseOutputModelTest {
         integ.integrate(pb, pb.getInitialState(), pb.getFinalTime());
 
         Random random = new Random(347588535632l);
-        double maxError    = 0.0;
+        double maxError = 0.0;
         double maxErrorDot = 0.0;
         for (int i = 0; i < 1000; ++i) {
             double r = random.nextDouble();
             double time = r * pb.getInitialTime() + (1.0 - r) * pb.getFinalTime();
             ODEStateAndDerivative sd = dom.getInterpolatedState(time);
-            double[] interpolatedY    = sd.getPrimaryState();
+            double[] interpolatedY = sd.getPrimaryState();
             double[] interpolatedYDot = sd.getPrimaryDerivative();
-            double[] theoreticalY     = pb.computeTheoreticalState(time);
-            double[] theoreticalYDot  = pb.doComputeDerivatives(time, theoreticalY);
+            double[] theoreticalY = pb.computeTheoreticalState(time);
+            double[] theoreticalYDot = pb.doComputeDerivatives(time, theoreticalY);
             double dx = interpolatedY[0] - theoreticalY[0];
             double dy = interpolatedY[1] - theoreticalY[1];
             double error = dx * dx + dy * dy;
@@ -93,7 +86,7 @@ public class DenseOutputModelTest {
             maxErrorDot = FastMath.max(maxErrorDot, errorDot);
         }
 
-        assertEquals(0.0, maxError,    1.0e-9);
+        assertEquals(0.0, maxError, 1.0e-9);
         assertEquals(0.0, maxErrorDot, 4.0e-7);
 
     }
@@ -103,28 +96,29 @@ public class DenseOutputModelTest {
 
         // theoretical solution: y[0] = cos(t), y[1] = sin(t)
         OrdinaryDifferentialEquation problem =
-                        new OrdinaryDifferentialEquation() {
-            @Override
-            public double[] computeDerivatives(double t, double[] y) {
-                return new double[] { -y[1], y[0] };
-            }
-            @Override
-            public int getDimension() {
-                return 2;
-            }
-        };
+                new OrdinaryDifferentialEquation() {
+                    @Override
+                    public double[] computeDerivatives(double t, double[] y) {
+                        return new double[]{-y[1], y[0]};
+                    }
+
+                    @Override
+                    public int getDimension() {
+                        return 2;
+                    }
+                };
 
         // integrate backward from &pi; to 0;
         DenseOutputModel dom1 = new DenseOutputModel();
         ODEIntegrator integ1 = new DormandPrince853Integrator(0, 1.0, 1.0e-8, 1.0e-8);
         integ1.addStepHandler(dom1);
-        integ1.integrate(problem, new ODEState(FastMath.PI, new double[] { -1.0, 0.0 }), 0);
+        integ1.integrate(problem, new ODEState(FastMath.PI, new double[]{-1.0, 0.0}), 0);
 
         // integrate backward from 2&pi; to &pi;
         DenseOutputModel dom2 = new DenseOutputModel();
         ODEIntegrator integ2 = new DormandPrince853Integrator(0, 0.1, 1.0e-12, 1.0e-12);
         integ2.addStepHandler(dom2);
-        integ2.integrate(problem, new ODEState(2.0 * FastMath.PI, new double[] { 1.0, 0.0 }), FastMath.PI);
+        integ2.integrate(problem, new ODEState(2.0 * FastMath.PI, new double[]{1.0, 0.0}), FastMath.PI);
 
         // merge the two half circles
         DenseOutputModel dom = new DenseOutputModel();
@@ -147,19 +141,19 @@ public class DenseOutputModelTest {
     void testErrorConditions() throws MathIllegalArgumentException, MathIllegalStateException {
 
         DenseOutputModel cm = new DenseOutputModel();
-        cm.handleStep(buildInterpolator(0, new double[] { 0.0, 1.0, -2.0 }, 1));
+        cm.handleStep(buildInterpolator(0, new double[]{0.0, 1.0, -2.0}, 1));
 
         // dimension mismatch
-        assertTrue(checkAppendError(cm, 1.0, new double[] { 0.0, 1.0 }, 2.0));
+        assertTrue(checkAppendError(cm, 1.0, new double[]{0.0, 1.0}, 2.0));
 
         // hole between time ranges
-        assertTrue(checkAppendError(cm, 10.0, new double[] { 0.0, 1.0, -2.0 }, 20.0));
+        assertTrue(checkAppendError(cm, 10.0, new double[]{0.0, 1.0, -2.0}, 20.0));
 
         // propagation direction mismatch
-        assertTrue(checkAppendError(cm, 1.0, new double[] { 0.0, 1.0, -2.0 }, 0.0));
+        assertTrue(checkAppendError(cm, 1.0, new double[]{0.0, 1.0, -2.0}, 0.0));
 
         // no errors
-        assertFalse(checkAppendError(cm, 1.0, new double[] { 0.0, 1.0, -2.0 }, 2.0));
+        assertFalse(checkAppendError(cm, 1.0, new double[]{0.0, 1.0, -2.0}, 2.0));
 
     }
 
@@ -173,18 +167,18 @@ public class DenseOutputModelTest {
             integ.integrate(pb, pb.getInitialState(), pb.getFinalTime());
 
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            ObjectOutputStream    oos = new ObjectOutputStream(bos);
+            ObjectOutputStream oos = new ObjectOutputStream(bos);
             for (ODEStepHandler handler : integ.getStepHandlers()) {
                 oos.writeObject(handler);
             }
 
             int expectedSize = 131976;
-            assertTrue(bos.size () >  9 * expectedSize / 10, "size = " + bos.size());
-            assertTrue(bos.size () < 11 * expectedSize / 10, "size = " + bos.size());
+            assertTrue(bos.size() > 9 * expectedSize / 10, "size = " + bos.size());
+            assertTrue(bos.size() < 11 * expectedSize / 10, "size = " + bos.size());
 
-            ByteArrayInputStream  bis = new ByteArrayInputStream(bos.toByteArray());
-            ObjectInputStream     ois = new ObjectInputStream(bis);
-            DenseOutputModel cm  = (DenseOutputModel) ois.readObject();
+            ByteArrayInputStream bis = new ByteArrayInputStream(bos.toByteArray());
+            ObjectInputStream ois = new ObjectInputStream(bis);
+            DenseOutputModel cm = (DenseOutputModel) ois.readObject();
 
             Random random = new Random(347588535632l);
             double maxError = 0.0;
@@ -192,7 +186,7 @@ public class DenseOutputModelTest {
                 double r = random.nextDouble();
                 double time = r * pb.getInitialTime() + (1.0 - r) * pb.getFinalTime();
                 double[] interpolatedY = cm.getInterpolatedState(time).getPrimaryState();
-                double[] theoreticalY  = pb.computeTheoreticalState(time);
+                double[] theoreticalY = pb.computeTheoreticalState(time);
                 double dx = interpolatedY[0] - theoreticalY[0];
                 double dy = interpolatedY[1] - theoreticalY[1];
                 double error = dx * dx + dy * dy;
@@ -206,14 +200,15 @@ public class DenseOutputModelTest {
         }
 
     }
+
     private boolean checkAppendError(DenseOutputModel cm,
                                      double t0, double[] y0, double t1)
-                                                     throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         try {
             DenseOutputModel otherCm = new DenseOutputModel();
             otherCm.handleStep(buildInterpolator(t0, y0, t1));
             cm.append(otherCm);
-        } catch(MathIllegalArgumentException iae) {
+        } catch (MathIllegalArgumentException iae) {
             return true; // there was an allowable error
         }
         return false; // no allowable error
@@ -221,11 +216,11 @@ public class DenseOutputModelTest {
 
     private ODEStateInterpolator buildInterpolator(double t0, double[] y0, double t1) {
         return new DummyStepInterpolator(t1 >= t0,
-                                         new ODEStateAndDerivative(t0, y0,  new double[y0.length]),
-                                         new ODEStateAndDerivative(t1, y0,  new double[y0.length]),
-                                         new ODEStateAndDerivative(t0, y0,  new double[y0.length]),
-                                         new ODEStateAndDerivative(t1, y0,  new double[y0.length]),
-                                         new EquationsMapper(null, y0.length));
+                new ODEStateAndDerivative(t0, y0, new double[y0.length]),
+                new ODEStateAndDerivative(t1, y0, new double[y0.length]),
+                new ODEStateAndDerivative(t0, y0, new double[y0.length]),
+                new ODEStateAndDerivative(t1, y0, new double[y0.length]),
+                new EquationsMapper(null, y0.length));
     }
 
     public void checkValue(double value, double reference) {
@@ -242,7 +237,7 @@ public class DenseOutputModelTest {
 
     @AfterEach
     void tearDown() {
-        pb    = null;
+        pb = null;
         integ = null;
     }
 

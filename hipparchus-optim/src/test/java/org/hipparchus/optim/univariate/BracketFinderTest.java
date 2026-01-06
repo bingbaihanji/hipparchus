@@ -37,17 +37,16 @@ class BracketFinderTest {
     void testCubicMin() {
         final BracketFinder bFind = new BracketFinder();
         final UnivariateFunction func = new UnivariateFunction() {
-                public double value(double x) {
-                    if (x < -2) {
-                        return value(-2);
-                    }
-                    else  {
-                        return (x - 1) * (x + 2) * (x + 3);
-                    }
+            public double value(double x) {
+                if (x < -2) {
+                    return value(-2);
+                } else {
+                    return (x - 1) * (x + 2) * (x + 3);
                 }
-            };
+            }
+        };
 
-        bFind.search(func, GoalType.MINIMIZE, -2 , -1);
+        bFind.search(func, GoalType.MINIMIZE, -2, -1);
         final double tol = 1e-15;
         // Comparing with results computed in Python.
         assertEquals(-2, bFind.getLo(), tol);
@@ -59,17 +58,16 @@ class BracketFinderTest {
     void testCubicMax() {
         final BracketFinder bFind = new BracketFinder();
         final UnivariateFunction func = new UnivariateFunction() {
-                public double value(double x) {
-                    if (x < -2) {
-                        return value(-2);
-                    }
-                    else  {
-                        return -(x - 1) * (x + 2) * (x + 3);
-                    }
+            public double value(double x) {
+                if (x < -2) {
+                    return value(-2);
+                } else {
+                    return -(x - 1) * (x + 2) * (x + 3);
                 }
-            };
+            }
+        };
 
-        bFind.search(func, GoalType.MAXIMIZE, -2 , -1);
+        bFind.search(func, GoalType.MAXIMIZE, -2, -1);
         final double tol = 1e-15;
         assertEquals(-2, bFind.getLo(), tol);
         assertEquals(-1, bFind.getMid(), tol);

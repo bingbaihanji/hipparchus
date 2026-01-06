@@ -100,8 +100,8 @@ class TaylorMapTest {
             functions[i] = factory.constant(0);
         }
         functions[functions.length - 1] = new DSFactory(factory.getCompiler().getFreeParameters(),
-                                                        factory.getCompiler().getOrder() - 1).
-                                          constant(1.0);
+                factory.getCompiler().getOrder() - 1).
+                constant(1.0);
         try {
             new TaylorMap(new double[functions.length], functions);
             fail("an exception should have been thrown");
@@ -115,27 +115,27 @@ class TaylorMapTest {
     @Test
     void testNbParameters() {
         final int nbParameters = 6;
-        final int nbFunctions  = 3;
+        final int nbFunctions = 3;
         DSFactory factory = new DSFactory(nbParameters, 6);
         DerivativeStructure[] functions = new DerivativeStructure[nbFunctions];
         for (int i = 0; i < functions.length; ++i) {
             functions[i] = factory.constant(0);
         }
         assertEquals(nbParameters,
-                            new TaylorMap(new double[nbParameters], functions).getFreeParameters());
+                new TaylorMap(new double[nbParameters], functions).getFreeParameters());
     }
 
     @Test
     void testNbFunctions() {
         final int nbParameters = 6;
-        final int nbFunctions  = 3;
+        final int nbFunctions = 3;
         DSFactory factory = new DSFactory(nbParameters, 6);
         DerivativeStructure[] functions = new DerivativeStructure[nbFunctions];
         for (int i = 0; i < functions.length; ++i) {
             functions[i] = factory.constant(0);
         }
         assertEquals(nbFunctions,
-                            new TaylorMap(new double[nbParameters], functions).getNbFunctions());
+                new TaylorMap(new double[nbParameters], functions).getNbFunctions());
     }
 
     @Test
@@ -161,13 +161,13 @@ class TaylorMapTest {
     @Test
     void testValue() {
 
-        final DSFactory           factory = new DSFactory(2, 3);
-        final DerivativeStructure p0      = factory.variable(0,  1.0);
-        final DerivativeStructure p1      = factory.variable(1, -3.0);
-        final DerivativeStructure f0      = p0.sin();
-        final DerivativeStructure f1      = p0.add(p1);
-        final TaylorMap           map     = new TaylorMap(new double[] { p0.getValue(), p1.getValue() },
-                                                          new DerivativeStructure[] { f0, f1 });
+        final DSFactory factory = new DSFactory(2, 3);
+        final DerivativeStructure p0 = factory.variable(0, 1.0);
+        final DerivativeStructure p1 = factory.variable(1, -3.0);
+        final DerivativeStructure f0 = p0.sin();
+        final DerivativeStructure f1 = p0.add(p1);
+        final TaylorMap map = new TaylorMap(new double[]{p0.getValue(), p1.getValue()},
+                new DerivativeStructure[]{f0, f1});
 
         for (double dp0 = -0.1; dp0 < 0.1; dp0 += 0.01) {
             for (double dp1 = -0.1; dp1 < 0.1; dp1 += 0.01) {
@@ -181,85 +181,85 @@ class TaylorMapTest {
     @Test
     void testCompose() {
 
-        final DSFactory           factory2 = new DSFactory(2, 2);
-        final DSFactory           factory3 = new DSFactory(3, factory2.getCompiler().getOrder());
-        final DerivativeStructure p0       = factory2.variable(0,  1.0);
-        final DerivativeStructure p1       = factory2.variable(1, -3.0);
-        final DerivativeStructure g0       = p0.sin();
-        final DerivativeStructure g1       = p0.add(p1);
-        final DerivativeStructure g2       = p1.multiply(p0);
-        final DerivativeStructure f0       = factory3.variable(0,  g0.getValue()).
-                                             add(factory3.variable(1, g1.getValue()));
-        final DerivativeStructure f1       = factory3.variable(0,  g0.getValue()).
-                                             subtract(factory3.variable(1, g1.getValue())).
-                                             add(factory3.variable(2, g2.getValue()));
-        final TaylorMap           mapG     = new TaylorMap(new double[] { p0.getValue(), p1.getValue() },
-                                                           new DerivativeStructure[] { g0, g1, g2 });
-        final TaylorMap           mapF     = new TaylorMap(new double[] { g0.getValue(), g1.getValue(), g2.getValue() },
-                                                           new DerivativeStructure[] { f0, f1 });
-        final TaylorMap           composed = mapF.compose(mapG);
+        final DSFactory factory2 = new DSFactory(2, 2);
+        final DSFactory factory3 = new DSFactory(3, factory2.getCompiler().getOrder());
+        final DerivativeStructure p0 = factory2.variable(0, 1.0);
+        final DerivativeStructure p1 = factory2.variable(1, -3.0);
+        final DerivativeStructure g0 = p0.sin();
+        final DerivativeStructure g1 = p0.add(p1);
+        final DerivativeStructure g2 = p1.multiply(p0);
+        final DerivativeStructure f0 = factory3.variable(0, g0.getValue()).
+                add(factory3.variable(1, g1.getValue()));
+        final DerivativeStructure f1 = factory3.variable(0, g0.getValue()).
+                subtract(factory3.variable(1, g1.getValue())).
+                add(factory3.variable(2, g2.getValue()));
+        final TaylorMap mapG = new TaylorMap(new double[]{p0.getValue(), p1.getValue()},
+                new DerivativeStructure[]{g0, g1, g2});
+        final TaylorMap mapF = new TaylorMap(new double[]{g0.getValue(), g1.getValue(), g2.getValue()},
+                new DerivativeStructure[]{f0, f1});
+        final TaylorMap composed = mapF.compose(mapG);
 
         for (double dp0 = -0.1; dp0 < 0.1; dp0 += 0.01) {
             for (double dp1 = -0.1; dp1 < 0.1; dp1 += 0.01) {
                 assertEquals(g0.taylor(dp0, dp1) + g1.taylor(dp0, dp1),
-                                    composed.value(dp0, dp1)[0],
-                                    1.0e-15);
+                        composed.value(dp0, dp1)[0],
+                        1.0e-15);
                 assertEquals(g0.taylor(dp0, dp1) - g1.taylor(dp0, dp1) + g2.taylor(dp0, dp1),
-                                    composed.value(dp0, dp1)[1],
-                                    1.0e-15);
+                        composed.value(dp0, dp1)[1],
+                        1.0e-15);
             }
         }
 
-        assertEquals(p0.getValue(), mapG.getPoint()[0],     1.0e-15);
-        assertEquals(p1.getValue(), mapG.getPoint()[1],     1.0e-15);
-        assertEquals(g0.getValue(), mapF.getPoint()[0],     1.0e-15);
-        assertEquals(g1.getValue(), mapF.getPoint()[1],     1.0e-15);
-        assertEquals(g2.getValue(), mapF.getPoint()[2],     1.0e-15);
+        assertEquals(p0.getValue(), mapG.getPoint()[0], 1.0e-15);
+        assertEquals(p1.getValue(), mapG.getPoint()[1], 1.0e-15);
+        assertEquals(g0.getValue(), mapF.getPoint()[0], 1.0e-15);
+        assertEquals(g1.getValue(), mapF.getPoint()[1], 1.0e-15);
+        assertEquals(g2.getValue(), mapF.getPoint()[2], 1.0e-15);
         assertEquals(p0.getValue(), composed.getPoint()[0], 1.0e-15);
         assertEquals(p1.getValue(), composed.getPoint()[1], 1.0e-15);
 
         // the partial derivatives of f are only (∂f/∂g₀, ∂f/∂g₁, ∂f/∂g₂)
         assertEquals(+1.0, mapF.getFunction(0).getPartialDerivative(1, 0, 0), 1.0e-15);
         assertEquals(+1.0, mapF.getFunction(0).getPartialDerivative(0, 1, 0), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(0).getPartialDerivative(0, 0, 1), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(0).getPartialDerivative(0, 0, 1), 1.0e-15);
         assertEquals(+1.0, mapF.getFunction(1).getPartialDerivative(1, 0, 0), 1.0e-15);
         assertEquals(-1.0, mapF.getFunction(1).getPartialDerivative(0, 1, 0), 1.0e-15);
         assertEquals(+1.0, mapF.getFunction(1).getPartialDerivative(0, 0, 1), 1.0e-15);
 
-        assertEquals( 0.0, mapF.getFunction(0).getPartialDerivative(2, 0, 0), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(0).getPartialDerivative(1, 1, 0), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(0).getPartialDerivative(1, 0, 1), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(0).getPartialDerivative(0, 2, 0), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(0).getPartialDerivative(0, 1, 1), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(0).getPartialDerivative(0, 0, 2), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(1).getPartialDerivative(2, 0, 0), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(1).getPartialDerivative(1, 1, 0), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(1).getPartialDerivative(1, 0, 1), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(1).getPartialDerivative(0, 2, 0), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(1).getPartialDerivative(0, 1, 1), 1.0e-15);
-        assertEquals( 0.0, mapF.getFunction(1).getPartialDerivative(0, 0, 2), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(0).getPartialDerivative(2, 0, 0), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(0).getPartialDerivative(1, 1, 0), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(0).getPartialDerivative(1, 0, 1), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(0).getPartialDerivative(0, 2, 0), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(0).getPartialDerivative(0, 1, 1), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(0).getPartialDerivative(0, 0, 2), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(1).getPartialDerivative(2, 0, 0), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(1).getPartialDerivative(1, 1, 0), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(1).getPartialDerivative(1, 0, 1), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(1).getPartialDerivative(0, 2, 0), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(1).getPartialDerivative(0, 1, 1), 1.0e-15);
+        assertEquals(0.0, mapF.getFunction(1).getPartialDerivative(0, 0, 2), 1.0e-15);
 
         // the partial derivatives of the composed map are (∂f/∂p₀, ∂f/∂p₁)
-        assertEquals(FastMath.cos(p0.getValue()) + 1.0,                 composed.getFunction(0).getPartialDerivative(1, 0), 1.0e-15);
-        assertEquals(+1.0,                                              composed.getFunction(0).getPartialDerivative(0, 1), 1.0e-15);
+        assertEquals(FastMath.cos(p0.getValue()) + 1.0, composed.getFunction(0).getPartialDerivative(1, 0), 1.0e-15);
+        assertEquals(+1.0, composed.getFunction(0).getPartialDerivative(0, 1), 1.0e-15);
         assertEquals(FastMath.cos(p0.getValue()) - 1.0 + p1.getValue(), composed.getFunction(1).getPartialDerivative(1, 0), 1.0e-15);
-        assertEquals(-1.0 + p0.getValue(),                              composed.getFunction(1).getPartialDerivative(0, 1), 1.0e-15);
-        assertEquals(-FastMath.sin(p0.getValue()),                      composed.getFunction(0).getPartialDerivative(2, 0), 1.0e-15);
-        assertEquals( 0.0,                                              composed.getFunction(0).getPartialDerivative(1, 1), 1.0e-15);
-        assertEquals( 0.0,                                              composed.getFunction(0).getPartialDerivative(0, 2), 1.0e-15);
-        assertEquals(-FastMath.sin(p0.getValue()),                      composed.getFunction(1).getPartialDerivative(2, 0), 1.0e-15);
-        assertEquals(+1.0,                                              composed.getFunction(1).getPartialDerivative(1, 1), 1.0e-15);
-        assertEquals( 0.0,                                              composed.getFunction(1).getPartialDerivative(0, 2), 1.0e-15);
+        assertEquals(-1.0 + p0.getValue(), composed.getFunction(1).getPartialDerivative(0, 1), 1.0e-15);
+        assertEquals(-FastMath.sin(p0.getValue()), composed.getFunction(0).getPartialDerivative(2, 0), 1.0e-15);
+        assertEquals(0.0, composed.getFunction(0).getPartialDerivative(1, 1), 1.0e-15);
+        assertEquals(0.0, composed.getFunction(0).getPartialDerivative(0, 2), 1.0e-15);
+        assertEquals(-FastMath.sin(p0.getValue()), composed.getFunction(1).getPartialDerivative(2, 0), 1.0e-15);
+        assertEquals(+1.0, composed.getFunction(1).getPartialDerivative(1, 1), 1.0e-15);
+        assertEquals(0.0, composed.getFunction(1).getPartialDerivative(0, 2), 1.0e-15);
 
     }
 
     @Test
     void testInvertNonSquare() {
-        final DSFactory           factory   = new DSFactory(2, 2);
-        final DerivativeStructure p0        = factory.variable(0,  1.0);
-        final DerivativeStructure p1        = factory.variable(1, -3.0);
-        final TaylorMap           nonSquare = new TaylorMap(new double[] { p0.getValue(), p1.getValue() },
-                                                            new DerivativeStructure[] { p0, p1, p0.add(p1) });
+        final DSFactory factory = new DSFactory(2, 2);
+        final DerivativeStructure p0 = factory.variable(0, 1.0);
+        final DerivativeStructure p1 = factory.variable(1, -3.0);
+        final TaylorMap nonSquare = new TaylorMap(new double[]{p0.getValue(), p1.getValue()},
+                new DerivativeStructure[]{p0, p1, p0.add(p1)});
         assertEquals(2, nonSquare.getFreeParameters());
         assertEquals(3, nonSquare.getNbFunctions());
         try {
@@ -277,8 +277,8 @@ class TaylorMapTest {
         final DSFactory factory = new DSFactory(1, 6);
         for (double x = 0.0; x < 3.0; x += 0.01) {
             final DerivativeStructure xDS = factory.variable(0, x);
-            final TaylorMap expMap = new TaylorMap(new double[] { xDS.getValue() },
-                                                   new DerivativeStructure[]  { xDS.exp() });
+            final TaylorMap expMap = new TaylorMap(new double[]{xDS.getValue()},
+                    new DerivativeStructure[]{xDS.exp()});
             final TaylorMap inverse = expMap.invert(new QRDecomposer(1.0e-10));
             final DerivativeStructure log = factory.variable(0, expMap.getFunction(0).getValue()).log();
             DerivativeStructureTest.checkEquals(log, inverse.getFunction(0), 4.7e-13);
@@ -292,10 +292,10 @@ class TaylorMapTest {
             final DerivativeStructure xDS = factory.variable(0, x);
             for (double y = -2.0 + FastMath.scalb(1.0, -6); y < 2.0; y += FastMath.scalb(1.0, -5)) {
                 final DerivativeStructure yDS = factory.variable(1, y);
-                final TaylorMap polarMap = new TaylorMap(new double[] { xDS.getValue(), yDS.getValue() },
-                                                         new DerivativeStructure[]  { FastMath.hypot(xDS, yDS), FastMath.atan2(yDS, xDS)});
-                final TaylorMap cartMap  = polarMap.invert(new QRDecomposer(1.0e-10));
-                final TaylorMap idMap    = cartMap.compose(polarMap);
+                final TaylorMap polarMap = new TaylorMap(new double[]{xDS.getValue(), yDS.getValue()},
+                        new DerivativeStructure[]{FastMath.hypot(xDS, yDS), FastMath.atan2(yDS, xDS)});
+                final TaylorMap cartMap = polarMap.invert(new QRDecomposer(1.0e-10));
+                final TaylorMap idMap = cartMap.compose(polarMap);
                 DerivativeStructureTest.checkEquals(xDS, idMap.getFunction(0), 2.8e-9);
                 DerivativeStructureTest.checkEquals(yDS, idMap.getFunction(1), 2.8e-9);
             }

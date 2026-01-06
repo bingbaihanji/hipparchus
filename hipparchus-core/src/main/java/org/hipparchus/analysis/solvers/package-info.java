@@ -21,7 +21,7 @@
  */
 /**
  *
- *     Root finding algorithms, for univariate real functions.
+ * Root finding algorithms, for univariate real functions.
  *
  */
 package org.hipparchus.analysis.solvers;

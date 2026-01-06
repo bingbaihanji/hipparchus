@@ -132,7 +132,7 @@ class DerivativeTest {
 
         private final double value;
 
-        TestDerivative (final double value) {
+        TestDerivative(final double value) {
             this.value = value;
         }
 

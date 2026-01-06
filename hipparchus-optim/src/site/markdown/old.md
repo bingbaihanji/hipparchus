@@ -14,7 +14,9 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Optimization
+
 <em>The contents of this section currently describes deprecated classes.</em>
 Please refer to the new [API description](../apidocs/org/hipparchus/optim/package-summary.html).
 
@@ -22,8 +24,8 @@ Least squares optimizers are not in this package anymore, they have been moved
 in a dedicated least-squares sub-package described in the [least squares](./leastsquares.html)
 section.
 
-
 ## Overview
+
 The optimization package provides algorithms to optimize (i.e. either minimize
 or maximize) some objective or cost function. The package is split in several
 sub-packages dedicated to different kind of functions or algorithms.
@@ -33,7 +35,6 @@ sub-packages dedicated to different kind of functions or algorithms.
 * the direct package handles multivariate scalar functions using direct search methods (i.e. not using derivatives),
 * the general package handles multivariate scalar or vector functions using derivatives.
 * the fitting package handles curve fitting by univariate real functions
-
 
 The top level optimization package provides common interfaces for the optimization
 algorithms provided in sub-packages. The main interfaces defines defines optimizers
@@ -58,8 +59,6 @@ supported type of objective function:
 * the general package handles multivariate scalar or vector functions using derivatives.
 * the fitting package handles curve fitting by univariate real functions
 
-
-
 Despite there are only four types of supported optimizers, it is possible to optimize
 a transform a <a
 href="../apidocs/org.hipparchus/analysis/MultivariateVectorFunction.html">
@@ -72,15 +71,14 @@ any implementation of the <a
 href="../apidocs/org.hipparchus/optimization/MultivariateOptimizer.html">
 MultivariateOptimizer</a> interface.
 
-
 For each of the four types of supported optimizers, there is a special implementation
 which wraps a classical optimizer in order to add it a multi-start feature. This feature
 call the underlying optimizer several times in sequence with different starting points
 and returns the best optimum found or all optima if desired. This is a classical way to
 prevent being trapped into a local extremum when looking for a global one.
 
-
 ## Univariate Functions
+
 A [          UnivariateOptimizer](../apidocs/org/hipparchus/optimization/univariate/UnivariateOptimizer.html)
 is used to find the minimal values of a univariate real-valued
 function `f`.
@@ -89,14 +87,14 @@ These algorithms usage is very similar to root-finding algorithms usage explaine
 in the analysis package. The main difference is that the `solve` methods in root
 finding algorithms is replaced by `optimize` methods.
 
-
 ## Linear Programming
+
 This package provides an implementation of George Dantzig's simplex algorithm
 for solving linear optimization problems with linear equality and inequality
 constraints.
 
-
 ## Direct Methods
+
 Direct search methods only use cost function values, they don't
 need derivatives and don't either try to compute approximation of
 the derivatives. According to a 1996 paper by Margaret H. Wright
@@ -131,7 +129,6 @@ The `direct` package provides four solvers:
 * the general package handles multivariate scalar or vector functions using derivatives.
 * the fitting package handles curve fitting by univariate real functions
 
-
 The first two simplex-based methods do not handle simple bounds constraints by themselves.
 However there are two adapters(<a
 href="../apidocs/org.hipparchus/optimization/direct/MultivariateFunctionMappingAdapter.html">
@@ -158,8 +155,8 @@ the allowed range.
 The last methods do handle simple bounds constraints directly, so the adapters are not needed
 with them.
 
-
 ## General Case
+
 The general package deals with non-linear vectorial optimization problems when
 the partial derivatives of the objective function are available.
 
@@ -194,9 +191,7 @@ thus allowing the optimizer to compute the residuals at will. The last parameter
 `estimate` method is the point from which the optimizer will start its
 search for the optimal point.
 
-
 ## Quadratic Problem Example
-
 
 We are looking to find the best parameters [a, b, c] for the quadratic function
 \\(f(x) = a x^2 + b x + c\\).
@@ -216,7 +211,8 @@ A random number between zero and one was added to each y value calculated.
 | 9 | 754.598868667148 |
 | 10 | 916.128818085883 |
 
-First we need to implement the interface [DifferentiableMultivariateVectorFunction](../apidocs/org/hipparchus/analysis/DifferentiableMultivariateVectorFunction.html).
+First we need to implement the
+interface [DifferentiableMultivariateVectorFunction](../apidocs/org/hipparchus/analysis/DifferentiableMultivariateVectorFunction.html).
 This requires the implementation of the method signatures:
 
 * the univariate package handles univariate scalar functions,
@@ -225,10 +221,10 @@ This requires the implementation of the method signatures:
 * the general package handles multivariate scalar or vector functions using derivatives.
 * the fitting package handles curve fitting by univariate real functions
 
-
-We'll tackle the implementation of the `MultivariateMatrixFunction jacobian()` method first.  You may wish to familiarize yourself with what a [ Jacobian Matrix](http://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant) is.
+We'll tackle the implementation of the `MultivariateMatrixFunction jacobian()` method first. You may wish to familiarize
+yourself with what a [ Jacobian Matrix](http://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant) is.
 In this case the Jacobian is the partial derivative of the function with respect
-to the parameters a, b and c.  These derivatives are computed as follows:
+to the parameters a, b and c. These derivatives are computed as follows:
 
 * the univariate package handles univariate scalar functions,
 * the linear package handles multivariate vector linear functions with linear constraints,
@@ -236,11 +232,13 @@ to the parameters a, b and c.  These derivatives are computed as follows:
 * the general package handles multivariate scalar or vector functions using derivatives.
 * the fitting package handles curve fitting by univariate real functions
 
-For a quadratic which has three variables the Jacobian Matrix will have three columns, one for each variable, and the number
-of rows will equal the number of rows in our data set, which in this case is ten.  So for example for <tt>[a = 1, b = 1, c = 1]</tt>, the Jacobian Matrix is (excluding the first column which shows the value of x):
+For a quadratic which has three variables the Jacobian Matrix will have three columns, one for each variable, and the
+number
+of rows will equal the number of rows in our data set, which in this case is ten. So for example
+for <tt>[a = 1, b = 1, c = 1]</tt>, the Jacobian Matrix is (excluding the first column which shows the value of x):
 
-
-| x | \\(\\frac{\\partial{(ax^2 + bx + c)}}{\\partial{a}}\\) | \\(\\frac{\\partial{(ax^2 + bx + c)}}{\\partial{b}}\\) | \\(\\frac{\\partial{(ax^2 + bx + c)}}{\\partial{c}}\\) |
+| x | \\(\\frac{\\partial{(ax^2 + bx + c)}}{\\partial{a}}\\) | \\(\\frac{\\partial{(ax^2 + bx + c)
+}}{\\partial{b}}\\) | \\(\\frac{\\partial{(ax^2 + bx + c)}}{\\partial{c}}\\) |
 | --- |
 | 1 | 1 | 1 | 1 |
 | 2 | 4 | 2 | 1 |
@@ -255,8 +253,6 @@ of rows will equal the number of rows in our data set, which in this case is ten
 
 The implementation of the `MultivariateMatrixFunction jacobian()` for this problem looks like this (The `x`
 parameter is an ArrayList containing the independent values of the data set):
-
-
 
      private double[][] jacobian(double[] variables) {
          double[][] jacobian = new double[x.size()][3];
@@ -281,8 +277,6 @@ Note that if for some reason the derivative of the objective function with respe
 to its variables is difficult to obtain,
 [Numerical differentiation](http://en.wikipedia.org/wiki/Numerical_differentiation) can be used.
 
-
-
 The implementation of the `double[] value(double[] point)` method, which returns
 a `double` array containing the
 values the objective function returns per given independent value
@@ -299,8 +293,6 @@ can be seen below:
 
 Below is the the class containing all the implementation details
 (Taken from the Hipparchus <b>org.hipparchus.optimization.general.LevenbergMarquardtOptimizerTest</b>):
-
-
 
     private static class QuadraticProblem
         implements DifferentiableMultivariateVectorFunction, Serializable {
@@ -390,13 +382,11 @@ optimal set of quadratic curve fitting parameters:
     System.out.println(&quot;B: &quot; + optimalValues[1]);
     System.out.println(&quot;C: &quot; + optimalValues[2]);
 
-
 If you run the above sample you will see the following printed by the console:
 
     A: 7.998832172372726
     B: 10.001841530162448
     C: 16.324008168386605
-
 
 In addition to least squares solving, the <a
 href="../apidocs/org.hipparchus/optimization/general/NonLinearConjugateGradientOptimizer.html">

@@ -50,43 +50,55 @@ import org.hipparchus.ode.nonstiff.interpolators.EulerStateInterpolator;
 
 public class EulerIntegrator extends FixedStepRungeKuttaIntegrator {
 
-    /** Name of integration scheme. */
+    /**
+     * Name of integration scheme.
+     */
     public static final String METHOD_NAME = "Euler";
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build an Euler integrator with the given step.
+     *
      * @param step integration step
      */
     public EulerIntegrator(final double step) {
         super(METHOD_NAME, step);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[] getC() {
         return new double[0];
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[][] getA() {
         return new double[0][];
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[] getB() {
-        return new double[] { 1 };
+        return new double[]{1};
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected EulerStateInterpolator createInterpolator(final boolean forward, final double[][] yDotK,
                                                         final ODEStateAndDerivative globalPreviousState,
                                                         final ODEStateAndDerivative globalCurrentState,
                                                         final EquationsMapper mapper) {
         return new EulerStateInterpolator(forward, yDotK, globalPreviousState, globalCurrentState,
-                                         globalPreviousState, globalCurrentState, mapper);
+                globalPreviousState, globalCurrentState, mapper);
     }
 
 }

@@ -40,10 +40,10 @@ class ArcTest {
         assertEquals(4.0, arc.getBarycenter(), 1.0e-10);
         assertEquals(Region.Location.BOUNDARY, arc.checkPoint(2.3));
         assertEquals(Region.Location.BOUNDARY, arc.checkPoint(5.7));
-        assertEquals(Region.Location.OUTSIDE,  arc.checkPoint(1.2));
-        assertEquals(Region.Location.OUTSIDE,  arc.checkPoint(8.5));
-        assertEquals(Region.Location.INSIDE,   arc.checkPoint(8.7));
-        assertEquals(Region.Location.INSIDE,   arc.checkPoint(3.0));
+        assertEquals(Region.Location.OUTSIDE, arc.checkPoint(1.2));
+        assertEquals(Region.Location.OUTSIDE, arc.checkPoint(8.5));
+        assertEquals(Region.Location.INSIDE, arc.checkPoint(8.7));
+        assertEquals(Region.Location.INSIDE, arc.checkPoint(3.0));
         assertEquals(2.3, arc.getInf(), 1.0e-10);
         assertEquals(5.7, arc.getSup(), 1.0e-10);
         assertEquals(4.0, arc.getBarycenter(), 1.0e-10);
@@ -62,11 +62,11 @@ class ArcTest {
 
     @Test
     void testTolerance() {
-        assertEquals(Region.Location.OUTSIDE,  new Arc(2.3, 5.7, 1.0).checkPoint(1.2));
+        assertEquals(Region.Location.OUTSIDE, new Arc(2.3, 5.7, 1.0).checkPoint(1.2));
         assertEquals(Region.Location.BOUNDARY, new Arc(2.3, 5.7, 1.2).checkPoint(1.2));
-        assertEquals(Region.Location.OUTSIDE,  new Arc(2.3, 5.7, 0.7).checkPoint(6.5));
+        assertEquals(Region.Location.OUTSIDE, new Arc(2.3, 5.7, 0.7).checkPoint(6.5));
         assertEquals(Region.Location.BOUNDARY, new Arc(2.3, 5.7, 0.9).checkPoint(6.5));
-        assertEquals(Region.Location.INSIDE,   new Arc(2.3, 5.7, 0.6).checkPoint(3.0));
+        assertEquals(Region.Location.INSIDE, new Arc(2.3, 5.7, 0.6).checkPoint(3.0));
         assertEquals(Region.Location.BOUNDARY, new Arc(2.3, 5.7, 0.8).checkPoint(3.0));
     }
 
@@ -90,7 +90,9 @@ class ArcTest {
         assertEquals(1.0, arc.getBarycenter(), Precision.EPSILON);
     }
 
-    /** Check {@link Arc#getOffset(double)}. */
+    /**
+     * Check {@link Arc#getOffset(double)}.
+     */
     @Test
     void testGetOffset() {
         // setup

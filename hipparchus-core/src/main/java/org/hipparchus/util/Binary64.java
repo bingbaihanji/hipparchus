@@ -32,13 +32,19 @@ import org.hipparchus.exception.MathIllegalArgumentException;
  */
 public class Binary64 extends Number implements CalculusFieldElement<Binary64>, Comparable<Binary64> {
 
-    /** The constant value of {@code 0d} as a {@code Binary64}. */
+    /**
+     * The constant value of {@code 0d} as a {@code Binary64}.
+     */
     public static final Binary64 ZERO;
 
-    /** The constant value of {@code 1d} as a {@code Binary64}. */
+    /**
+     * The constant value of {@code 1d} as a {@code Binary64}.
+     */
     public static final Binary64 ONE;
 
-    /** The constant value of π as a {@code Binary64}. */
+    /**
+     * The constant value of π as a {@code Binary64}.
+     */
     public static final Binary64 PI;
 
     /**
@@ -53,22 +59,28 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
      */
     public static final Binary64 POSITIVE_INFINITY;
 
-    /** The constant value of {@link Double#NaN} as a {@code Binary64}. */
+    /**
+     * The constant value of {@link Double#NaN} as a {@code Binary64}.
+     */
     public static final Binary64 NAN;
 
-    /** */
+    /**
+     *
+     */
     private static final long serialVersionUID = 20120227L;
 
     static {
         ZERO = new Binary64(0d);
-        ONE  = new Binary64(1d);
-        PI   = new Binary64(FastMath.PI);
+        ONE = new Binary64(1d);
+        PI = new Binary64(FastMath.PI);
         NEGATIVE_INFINITY = new Binary64(Double.NEGATIVE_INFINITY);
         POSITIVE_INFINITY = new Binary64(Double.POSITIVE_INFINITY);
         NAN = new Binary64(Double.NaN);
     }
 
-    /** The primitive {@code double} value of this object. */
+    /**
+     * The primitive {@code double} value of this object.
+     */
     private final double value;
 
     /**
@@ -84,13 +96,17 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
      * Methods from the FieldElement interface.
      */
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 newInstance(final double v) {
         return new Binary64(v);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Field<Binary64> getField() {
         return Binary64Field.getInstance();
@@ -98,7 +114,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation strictly enforces
      * {@code this.add(a).equals(new Binary64(this.doubleValue()
      * + a.doubleValue()))}.
@@ -110,7 +126,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation strictly enforces
      * {@code this.subtract(a).equals(new Binary64(this.doubleValue()
      * - a.doubleValue()))}.
@@ -122,7 +138,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation strictly enforces
      * {@code this.negate().equals(new Binary64(-this.doubleValue()))}.
      */
@@ -138,7 +154,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation strictly enforces
      * {@code this.multiply(a).equals(new Binary64(this.doubleValue()
      * * a.doubleValue()))}.
@@ -150,7 +166,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation strictly enforces
      * {@code this.multiply(n).equals(new Binary64(n * this.doubleValue()))}.
      */
@@ -161,7 +177,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation strictly enforces
      * {@code this.divide(a).equals(new Binary64(this.doubleValue()
      * / a.doubleValue()))}.
@@ -174,7 +190,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation strictly enforces
      * {@code this.reciprocal().equals(new Binary64(1.0
      * / this.doubleValue()))}.
@@ -190,7 +206,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation performs casting to a {@code byte}.
      */
     @Override
@@ -200,7 +216,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation performs casting to a {@code short}.
      */
     @Override
@@ -210,7 +226,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation performs casting to a {@code int}.
      */
     @Override
@@ -220,7 +236,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation performs casting to a {@code long}.
      */
     @Override
@@ -230,7 +246,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation performs casting to a {@code float}.
      */
     @Override
@@ -238,7 +254,9 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
         return (float) value;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double doubleValue() {
         return value;
@@ -250,7 +268,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation returns the same value as
      * {@code new Double(this.doubleValue()).compareTo(new
      * Double(o.doubleValue()))}
@@ -266,7 +284,9 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
      * Methods from the Object abstract class.
      */
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(final Object obj) {
         if (obj instanceof Binary64) {
@@ -277,10 +297,12 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
         return false;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * This implementation considers +0.0 and -0.0 to be equal.
      * </p>
+     *
      * @since 1.8
      */
     @Override
@@ -290,7 +312,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The current implementation returns the same value as
      * {@code new Double(this.doubleValue()).hashCode()}
      *
@@ -304,7 +326,7 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The returned {@code String} is equal to
      * {@code Double.toString(this.doubleValue())}
      *
@@ -341,127 +363,169 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
         return Double.isNaN(value);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getReal() {
         return value;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 getAddendum() {
         return ZERO;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 add(final double a) {
         return new Binary64(value + a);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 subtract(final double a) {
         return new Binary64(value - a);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 multiply(final double a) {
         return new Binary64(value * a);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 divide(final double a) {
         return new Binary64(value / a);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 remainder(final double a) {
         return new Binary64(FastMath.IEEEremainder(value, a));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 remainder(final Binary64 a) {
         return new Binary64(FastMath.IEEEremainder(value, a.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 abs() {
         return new Binary64(FastMath.abs(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 ceil() {
         return new Binary64(FastMath.ceil(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 floor() {
         return new Binary64(FastMath.floor(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 rint() {
         return new Binary64(FastMath.rint(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 sign() {
         return new Binary64(FastMath.signum(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 copySign(final Binary64 sign) {
         return new Binary64(FastMath.copySign(value, sign.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 copySign(final double sign) {
         return new Binary64(FastMath.copySign(value, sign));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 scalb(final int n) {
         return new Binary64(FastMath.scalb(value, n));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 ulp() {
         return new Binary64(FastMath.ulp(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 hypot(final Binary64 y) {
         return new Binary64(FastMath.hypot(value, y.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 sqrt() {
         return new Binary64(FastMath.sqrt(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 cbrt() {
         return new Binary64(FastMath.cbrt(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 rootN(final int n) {
         if (value < 0) {
@@ -471,49 +535,65 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 pow(final double p) {
         return new Binary64(FastMath.pow(value, p));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 pow(final int n) {
         return new Binary64(FastMath.pow(value, n));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 pow(final Binary64 e) {
         return new Binary64(FastMath.pow(value, e.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 exp() {
         return new Binary64(FastMath.exp(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 expm1() {
         return new Binary64(FastMath.expm1(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 log() {
         return new Binary64(FastMath.log(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 log1p() {
         return new Binary64(FastMath.log1p(value));
     }
 
-    /** Base 10 logarithm.
+    /**
+     * Base 10 logarithm.
+     *
      * @return base 10 logarithm of the instance
      */
     @Override
@@ -521,114 +601,150 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
         return new Binary64(FastMath.log10(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 cos() {
         return new Binary64(FastMath.cos(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 sin() {
         return new Binary64(FastMath.sin(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldSinCos<Binary64> sinCos() {
         final SinCos sc = FastMath.sinCos(value);
         return new FieldSinCos<>(new Binary64(sc.sin()), new Binary64(sc.cos()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 tan() {
         return new Binary64(FastMath.tan(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 acos() {
         return new Binary64(FastMath.acos(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 asin() {
         return new Binary64(FastMath.asin(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 atan() {
         return new Binary64(FastMath.atan(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 atan2(final Binary64 x) {
         return new Binary64(FastMath.atan2(value, x.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 cosh() {
         return new Binary64(FastMath.cosh(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 sinh() {
         return new Binary64(FastMath.sinh(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldSinhCosh<Binary64> sinhCosh() {
         final SinhCosh sch = FastMath.sinhCosh(value);
         return new FieldSinhCosh<>(new Binary64(sch.sinh()), new Binary64(sch.cosh()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 tanh() {
         return new Binary64(FastMath.tanh(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 acosh() {
         return new Binary64(FastMath.acosh(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 asinh() {
         return new Binary64(FastMath.asinh(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 atanh() {
         return new Binary64(FastMath.atanh(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 toDegrees() {
         return new Binary64(FastMath.toDegrees(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 toRadians() {
         return new Binary64(FastMath.toRadians(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 linearCombination(final Binary64[] a, final Binary64[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         MathUtils.checkDimension(a.length, b.length);
         final double[] aDouble = new double[a.length];
         final double[] bDouble = new double[b.length];
@@ -639,10 +755,12 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
         return new Binary64(MathArrays.linearCombination(aDouble, bDouble));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 linearCombination(final double[] a, final Binary64[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         MathUtils.checkDimension(a.length, b.length);
         final double[] bDouble = new double[b.length];
         for (int i = 0; i < a.length; ++i) {
@@ -651,67 +769,81 @@ public class Binary64 extends Number implements CalculusFieldElement<Binary64>, 
         return new Binary64(MathArrays.linearCombination(a, bDouble));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 linearCombination(final Binary64 a1, final Binary64 b1,
-                                       final Binary64 a2, final Binary64 b2) {
+                                      final Binary64 a2, final Binary64 b2) {
         return new Binary64(MathArrays.linearCombination(a1.value, b1.value,
-                                                          a2.value, b2.value));
+                a2.value, b2.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 linearCombination(final double a1, final Binary64 b1,
-                                       final double a2, final Binary64 b2) {
+                                      final double a2, final Binary64 b2) {
         return new Binary64(MathArrays.linearCombination(a1, b1.value,
-                                                          a2, b2.value));
+                a2, b2.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 linearCombination(final Binary64 a1, final Binary64 b1,
-                                       final Binary64 a2, final Binary64 b2,
-                                       final Binary64 a3, final Binary64 b3) {
+                                      final Binary64 a2, final Binary64 b2,
+                                      final Binary64 a3, final Binary64 b3) {
         return new Binary64(MathArrays.linearCombination(a1.value, b1.value,
-                                                          a2.value, b2.value,
-                                                          a3.value, b3.value));
+                a2.value, b2.value,
+                a3.value, b3.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 linearCombination(final double a1, final Binary64 b1,
-                                       final double a2, final Binary64 b2,
-                                       final double a3, final Binary64 b3) {
+                                      final double a2, final Binary64 b2,
+                                      final double a3, final Binary64 b3) {
         return new Binary64(MathArrays.linearCombination(a1, b1.value,
-                                                          a2, b2.value,
-                                                          a3, b3.value));
+                a2, b2.value,
+                a3, b3.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 linearCombination(final Binary64 a1, final Binary64 b1,
-                                       final Binary64 a2, final Binary64 b2,
-                                       final Binary64 a3, final Binary64 b3,
-                                       final Binary64 a4, final Binary64 b4) {
+                                      final Binary64 a2, final Binary64 b2,
+                                      final Binary64 a3, final Binary64 b3,
+                                      final Binary64 a4, final Binary64 b4) {
         return new Binary64(MathArrays.linearCombination(a1.value, b1.value,
-                                                          a2.value, b2.value,
-                                                          a3.value, b3.value,
-                                                          a4.value, b4.value));
+                a2.value, b2.value,
+                a3.value, b3.value,
+                a4.value, b4.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 linearCombination(final double a1, final Binary64 b1,
-                                       final double a2, final Binary64 b2,
-                                       final double a3, final Binary64 b3,
-                                       final double a4, final Binary64 b4) {
+                                      final double a2, final Binary64 b2,
+                                      final double a3, final Binary64 b3,
+                                      final double a4, final Binary64 b4) {
         return new Binary64(MathArrays.linearCombination(a1, b1.value,
-                                                          a2, b2.value,
-                                                          a3, b3.value,
-                                                          a4, b4.value));
+                a2, b2.value,
+                a3, b3.value,
+                a4, b4.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 getPi() {
         return PI;

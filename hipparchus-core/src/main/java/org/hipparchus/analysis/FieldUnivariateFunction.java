@@ -25,14 +25,17 @@ import org.hipparchus.Field;
  * This interface is more general than {@link CalculusFieldUnivariateFunction} because
  * the same instance can accept any field type, not just one.
  * </p>
+ *
  * @see UnivariateFunction
  * @see CalculusFieldUnivariateFunction
  * @since 1.3
  */
 public interface FieldUnivariateFunction {
 
-    /** Convert to a {@link CalculusFieldUnivariateFunction} with a specific type.
-     * @param <T> the type of the field elements
+    /**
+     * Convert to a {@link CalculusFieldUnivariateFunction} with a specific type.
+     *
+     * @param <T>   the type of the field elements
      * @param field field for the argument and value
      * @return converted function
      */
@@ -44,14 +47,14 @@ public interface FieldUnivariateFunction {
      * Compute the value of the function.
      *
      * @param <T> the type of the field elements
-     * @param x Point at which the function value should be computed.
+     * @param x   Point at which the function value should be computed.
      * @return the value of the function.
      * @throws IllegalArgumentException when the activated method itself can
-     * ascertain that a precondition, specified in the API expressed at the
-     * level of the activated method, has been violated.
-     * When Hipparchus throws an {@code IllegalArgumentException}, it is
-     * usually the consequence of checking the actual parameters passed to
-     * the method.
+     *                                  ascertain that a precondition, specified in the API expressed at the
+     *                                  level of the activated method, has been violated.
+     *                                  When Hipparchus throws an {@code IllegalArgumentException}, it is
+     *                                  usually the consequence of checking the actual parameters passed to
+     *                                  the method.
      */
     <T extends CalculusFieldElement<T>> T value(T x);
 

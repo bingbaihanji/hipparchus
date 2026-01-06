@@ -20,6 +20,7 @@ import org.hipparchus.CalculusFieldElement;
 
 /**
  * An interface representing a matrix multivariate function.
+ *
  * @param <T> the type of the field elements
  * @see MultivariateMatrixFunction
  * @since 2.2

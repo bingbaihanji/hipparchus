@@ -54,17 +54,21 @@ import org.hipparchus.ode.nonstiff.ClassicalRungeKuttaIntegrator;
 
 public class ClassicalRungeKuttaStateInterpolator extends RungeKuttaStateInterpolator {
 
-    /** Serializable version identifier. */
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = 20160328L;
 
-    /** Simple constructor.
-     * @param forward integration direction indicator
-     * @param yDotK slopes at the intermediate points
+    /**
+     * Simple constructor.
+     *
+     * @param forward             integration direction indicator
+     * @param yDotK               slopes at the intermediate points
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param softPreviousState start of the restricted step
-     * @param softCurrentState end of the restricted step
-     * @param mapper equations mapper for the all equations
+     * @param globalCurrentState  end of the global step
+     * @param softPreviousState   start of the restricted step
+     * @param softCurrentState    end of the restricted step
+     * @param mapper              equations mapper for the all equations
      */
     public ClassicalRungeKuttaStateInterpolator(final boolean forward,
                                                 final double[][] yDotK,
@@ -76,7 +80,9 @@ public class ClassicalRungeKuttaStateInterpolator extends RungeKuttaStateInterpo
         super(forward, yDotK, globalPreviousState, globalCurrentState, softPreviousState, softCurrentState, mapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected ClassicalRungeKuttaStateInterpolator create(final boolean newForward, final double[][] newYDotK,
                                                           final ODEStateAndDerivative newGlobalPreviousState,
@@ -90,35 +96,37 @@ public class ClassicalRungeKuttaStateInterpolator extends RungeKuttaStateInterpo
                 newMapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected ODEStateAndDerivative computeInterpolatedStateAndDerivatives(final EquationsMapper mapper,
                                                                            final double time, final double theta,
                                                                            final double thetaH, final double oneMinusThetaH) {
 
-        final double oneMinusTheta             = 1.0 - theta;
-        final double oneMinus2Theta            = 1.0 - theta * 2.0;
-        final double coeffDot1                 = oneMinusTheta * oneMinus2Theta;
-        final double coeffDot23                =  theta * oneMinusTheta * 2;
-        final double coeffDot4                 = -theta * oneMinus2Theta;
+        final double oneMinusTheta = 1.0 - theta;
+        final double oneMinus2Theta = 1.0 - theta * 2.0;
+        final double coeffDot1 = oneMinusTheta * oneMinus2Theta;
+        final double coeffDot23 = theta * oneMinusTheta * 2;
+        final double coeffDot4 = -theta * oneMinus2Theta;
         final double[] interpolatedState;
         final double[] interpolatedDerivatives;
 
         if (getGlobalPreviousState() != null && theta <= 0.5) {
-            final double fourTheta2      = theta * theta * 4;
-            final double s               = thetaH / 6.0;
-            final double coeff1          = s * (fourTheta2 - theta * 9 + 6);
-            final double coeff23         = s * (theta * 6 - fourTheta2);
-            final double coeff4          = s * (fourTheta2 - theta * 3);
-            interpolatedState       = previousStateLinearCombination(coeff1, coeff23, coeff23, coeff4);
+            final double fourTheta2 = theta * theta * 4;
+            final double s = thetaH / 6.0;
+            final double coeff1 = s * (fourTheta2 - theta * 9 + 6);
+            final double coeff23 = s * (theta * 6 - fourTheta2);
+            final double coeff4 = s * (fourTheta2 - theta * 3);
+            interpolatedState = previousStateLinearCombination(coeff1, coeff23, coeff23, coeff4);
             interpolatedDerivatives = derivativeLinearCombination(coeffDot1, coeffDot23, coeffDot23, coeffDot4);
         } else {
-            final double fourTheta       = theta * 4;
-            final double s               = oneMinusThetaH / 6.0;
-            final double coeff1          = s * (theta * (-fourTheta + 5) - 1);
-            final double coeff23         = s * (theta * ( fourTheta - 2) - 2);
-            final double coeff4          = s * (theta * (-fourTheta - 1) - 1);
-            interpolatedState       = currentStateLinearCombination(coeff1, coeff23, coeff23, coeff4);
+            final double fourTheta = theta * 4;
+            final double s = oneMinusThetaH / 6.0;
+            final double coeff1 = s * (theta * (-fourTheta + 5) - 1);
+            final double coeff23 = s * (theta * (fourTheta - 2) - 2);
+            final double coeff4 = s * (theta * (-fourTheta - 1) - 1);
+            interpolatedState = currentStateLinearCombination(coeff1, coeff23, coeff23, coeff4);
             interpolatedDerivatives = derivativeLinearCombination(coeffDot1, coeffDot23, coeffDot23, coeffDot4);
         }
 

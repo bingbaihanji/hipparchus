@@ -29,10 +29,7 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for the bicubic function.
@@ -43,80 +40,80 @@ final class TricubicInterpolatingFunctionTest {
      */
     @Test
     void testPreconditions() {
-        double[] xval = new double[] {3, 4, 5, 6.5};
-        double[] yval = new double[] {-4, -3, -1, 2.5};
-        double[] zval = new double[] {-12, -8, -5.5, -3, 0, 2.5};
+        double[] xval = new double[]{3, 4, 5, 6.5};
+        double[] yval = new double[]{-4, -3, -1, 2.5};
+        double[] zval = new double[]{-12, -8, -5.5, -3, 0, 2.5};
         double[][][] fval = new double[xval.length][yval.length][zval.length];
 
         @SuppressWarnings("unused")
         TrivariateFunction tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                                   fval, fval, fval, fval,
-                                                                   fval, fval, fval, fval);
+                fval, fval, fval, fval,
+                fval, fval, fval, fval);
 
         try {
             tcf = new TricubicInterpolatingFunction(new double[0], yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, new double[0], zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, new double[0],
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    new double[0][][], fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    new double[0][][], fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    new double[1][0][], fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    new double[1][0][], fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
 
-        double[] wxval = new double[] {3, 2, 5, 6.5};
+        double[] wxval = new double[]{3, 2, 5, 6.5};
         try {
             tcf = new TricubicInterpolatingFunction(wxval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
-        double[] wyval = new double[] {-4, -1, -1, 2.5};
+        double[] wyval = new double[]{-4, -1, -1, 2.5};
         try {
             tcf = new TricubicInterpolatingFunction(xval, wyval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
-        double[] wzval = new double[] {-12, -8, -9, -3, 0, 2.5};
+        double[] wzval = new double[]{-12, -8, -9, -3, 0, 2.5};
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, wzval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
@@ -124,64 +121,64 @@ final class TricubicInterpolatingFunctionTest {
         double[][][] wfval = new double[xval.length - 1][yval.length - 1][zval.length];
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    wfval, fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    wfval, fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, wfval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, wfval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, wfval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, wfval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, wfval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, fval, wfval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    wfval, fval, fval, fval);
+                    fval, fval, fval, fval,
+                    wfval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, wfval, fval, fval);
+                    fval, fval, fval, fval,
+                    fval, wfval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, wfval, fval);
+                    fval, fval, fval, fval,
+                    fval, fval, wfval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, fval, wfval);
+                    fval, fval, fval, fval,
+                    fval, fval, fval, wfval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
@@ -189,64 +186,64 @@ final class TricubicInterpolatingFunctionTest {
         wfval = new double[xval.length][yval.length - 1][zval.length];
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    wfval, fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    wfval, fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, wfval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, wfval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, wfval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, wfval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, wfval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, fval, wfval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    wfval, fval, fval, fval);
+                    fval, fval, fval, fval,
+                    wfval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, wfval, fval, fval);
+                    fval, fval, fval, fval,
+                    fval, wfval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, wfval, fval);
+                    fval, fval, fval, fval,
+                    fval, fval, wfval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, fval, wfval);
+                    fval, fval, fval, fval,
+                    fval, fval, fval, wfval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
@@ -254,64 +251,64 @@ final class TricubicInterpolatingFunctionTest {
         wfval = new double[xval.length][yval.length][zval.length - 1];
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    wfval, fval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    wfval, fval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, wfval, fval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, wfval, fval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, wfval, fval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, wfval, fval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, wfval,
-                                                    fval, fval, fval, fval);
+                    fval, fval, fval, wfval,
+                    fval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    wfval, fval, fval, fval);
+                    fval, fval, fval, fval,
+                    wfval, fval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, wfval, fval, fval);
+                    fval, fval, fval, fval,
+                    fval, wfval, fval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, wfval, fval);
+                    fval, fval, fval, fval,
+                    fval, fval, wfval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             tcf = new TricubicInterpolatingFunction(xval, yval, zval,
-                                                    fval, fval, fval, fval,
-                                                    fval, fval, fval, wfval);
+                    fval, fval, fval, fval,
+                    fval, fval, fval, wfval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
@@ -319,24 +316,24 @@ final class TricubicInterpolatingFunctionTest {
     }
 
     /**
-     * @param minimumX Lower bound of interpolation range along the x-coordinate.
-     * @param maximumX Higher bound of interpolation range along the x-coordinate.
-     * @param minimumY Lower bound of interpolation range along the y-coordinate.
-     * @param maximumY Higher bound of interpolation range along the y-coordinate.
-     * @param minimumZ Lower bound of interpolation range along the z-coordinate.
-     * @param maximumZ Higher bound of interpolation range along the z-coordinate.
-     * @param numberOfElements Number of data points (along each dimension).
-     * @param numberOfSamples Number of test points.
-     * @param f Function to test.
-     * @param dfdx Partial derivative w.r.t. x of the function to test.
-     * @param dfdy Partial derivative w.r.t. y of the function to test.
-     * @param dfdz Partial derivative w.r.t. z of the function to test.
-     * @param d2fdxdy Second partial cross-derivative w.r.t x and y of the function to test.
-     * @param d2fdxdz Second partial cross-derivative w.r.t x and z of the function to test.
-     * @param d2fdydz Second partial cross-derivative w.r.t y and z of the function to test.
-     * @param d3fdxdydz Third partial cross-derivative w.r.t x, y and z of the function to test.
-     * @param meanRelativeTolerance Allowed average error (mean error on all interpolated values).
-     * @param maxRelativeTolerance Allowed error on each interpolated value.
+     * @param minimumX                   Lower bound of interpolation range along the x-coordinate.
+     * @param maximumX                   Higher bound of interpolation range along the x-coordinate.
+     * @param minimumY                   Lower bound of interpolation range along the y-coordinate.
+     * @param maximumY                   Higher bound of interpolation range along the y-coordinate.
+     * @param minimumZ                   Lower bound of interpolation range along the z-coordinate.
+     * @param maximumZ                   Higher bound of interpolation range along the z-coordinate.
+     * @param numberOfElements           Number of data points (along each dimension).
+     * @param numberOfSamples            Number of test points.
+     * @param f                          Function to test.
+     * @param dfdx                       Partial derivative w.r.t. x of the function to test.
+     * @param dfdy                       Partial derivative w.r.t. y of the function to test.
+     * @param dfdz                       Partial derivative w.r.t. z of the function to test.
+     * @param d2fdxdy                    Second partial cross-derivative w.r.t x and y of the function to test.
+     * @param d2fdxdz                    Second partial cross-derivative w.r.t x and z of the function to test.
+     * @param d2fdydz                    Second partial cross-derivative w.r.t y and z of the function to test.
+     * @param d3fdxdydz                  Third partial cross-derivative w.r.t x, y and z of the function to test.
+     * @param meanRelativeTolerance      Allowed average error (mean error on all interpolated values).
+     * @param maxRelativeTolerance       Allowed error on each interpolated value.
      * @param onDataMaxAbsoluteTolerance Allowed error on a data point.
      */
     private void testInterpolation(double minimumX,
@@ -401,17 +398,17 @@ final class TricubicInterpolatingFunctionTest {
         }
 
         final TricubicInterpolatingFunction interpolation
-            = new TricubicInterpolatingFunction(xValues,
-                                                yValues,
-                                                zValues,
-                                                fValues,
-                                                dfdxValues,
-                                                dfdyValues,
-                                                dfdzValues,
-                                                d2fdxdyValues,
-                                                d2fdxdzValues,
-                                                d2fdydzValues,
-                                                d3fdxdydzValues);
+                = new TricubicInterpolatingFunction(xValues,
+                yValues,
+                zValues,
+                fValues,
+                dfdxValues,
+                dfdyValues,
+                dfdzValues,
+                d2fdxdyValues,
+                d2fdxdzValues,
+                d2fdydzValues,
+                d3fdxdydzValues);
 
         for (int i = 0; i < numberOfElements; i++) {
             currentX = xValues[i];
@@ -422,7 +419,7 @@ final class TricubicInterpolatingFunctionTest {
                     expected = f.value(currentX, currentY, currentZ);
                     actual = interpolation.value(currentX, currentY, currentZ);
                     assertTrue(Precision.equals(expected, actual, onDataMaxAbsoluteTolerance),
-                                      "On data point: " + expected + " != " + actual);
+                            "On data point: " + expected + " != " + actual);
                 }
             }
         }
@@ -441,9 +438,9 @@ final class TricubicInterpolatingFunctionTest {
 
             if (print) {
                 System.out.println(currentX + " " + currentY + " " + currentZ
-                                   + " " + actual
-                                   + " " + expected
-                                   + " " + (expected - actual));
+                        + " " + actual
+                        + " " + expected
+                        + " " + (expected - actual));
             }
 
             assertEquals(0, relativeError, maxRelativeTolerance);
@@ -452,7 +449,7 @@ final class TricubicInterpolatingFunctionTest {
         final double meanError = sumError / numberOfSamples;
         assertEquals(0, meanError, meanRelativeTolerance);
 
-        for (double inf : new double[] { Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY }) {
+        for (double inf : new double[]{Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY}) {
             assertFalse(interpolation.isValidPoint(inf, 0.5 * (minimumY + maximumY), 0.5 * (minimumZ + maximumZ)));
             assertFalse(interpolation.isValidPoint(0.5 * (minimumX + maximumX), inf, 0.5 * (minimumZ + maximumZ)));
             assertFalse(interpolation.isValidPoint(0.5 * (minimumX + maximumX), 0.5 * (minimumY + maximumY), inf));
@@ -483,7 +480,7 @@ final class TricubicInterpolatingFunctionTest {
     /**
      * Test for a plane.
      * <p>
-     *  f(x, y, z) = 2 x - 3 y - 4 z + 5
+     * f(x, y, z) = 2 x - 3 y - 4 z + 5
      * </p>
      */
     @Test
@@ -499,28 +496,28 @@ final class TricubicInterpolatingFunctionTest {
         final TrivariateFunction zero = (x, y, z) -> 0;
 
         testInterpolation(-10, 3,
-                          4.5, 6,
-                          -150, -117,
-                          7,
-                          1000,
-                          f,
-                          dfdx,
-                          dfdy,
-                          dfdz,
-                          zero,
-                          zero,
-                          zero,
-                          zero,
-                          1e-12,
-                          1e-11,
-                          1e-10,
-                          false);
+                4.5, 6,
+                -150, -117,
+                7,
+                1000,
+                f,
+                dfdx,
+                dfdy,
+                dfdz,
+                zero,
+                zero,
+                zero,
+                zero,
+                1e-12,
+                1e-11,
+                1e-10,
+                false);
     }
 
     /**
      * Test for a quadric.
      * <p>
-     *  f(x, y, z) = 2 x<sup>2</sup> - 3 y<sup>2</sup> - 4 z<sup>2</sup> + 5 x y + 6 x z - 2 y z + 3
+     * f(x, y, z) = 2 x<sup>2</sup> - 3 y<sup>2</sup> - 4 z<sup>2</sup> + 5 x y + 6 x z - 2 y z + 3
      * </p>
      */
     @Test
@@ -542,28 +539,28 @@ final class TricubicInterpolatingFunctionTest {
         final TrivariateFunction d3fdxdydz = (x, y, z) -> 0;
 
         testInterpolation(-10, 3,
-                          4.5, 6,
-                          -150, -117,
-                          7,
-                          5000,
-                          f,
-                          dfdx,
-                          dfdy,
-                          dfdz,
-                          d2fdxdy,
-                          d2fdxdz,
-                          d2fdydz,
-                          d3fdxdydz,
-                          1e-12,
-                          1e-11,
-                          1e-8,
-                          false);
+                4.5, 6,
+                -150, -117,
+                7,
+                5000,
+                f,
+                dfdx,
+                dfdy,
+                dfdz,
+                d2fdxdy,
+                d2fdxdz,
+                d2fdydz,
+                d3fdxdydz,
+                1e-12,
+                1e-11,
+                1e-8,
+                false);
     }
 
     /**
      * Wave.
      * <p>
-     *  f(x, y, z) = a cos (&omega; z - k<sub>x</sub> x - k<sub>y</sub> y)
+     * f(x, y, z) = a cos (&omega; z - k<sub>x</sub> x - k<sub>y</sub> y)
      * </p>
      * with a = 5, &omega; = 0.3, k<sub>x</sub> = 0.8, k<sub>y</sub> = 1.
      */
@@ -593,21 +590,21 @@ final class TricubicInterpolatingFunctionTest {
         final TrivariateFunction d3fdxdydz = (x, y, z) -> omega * ky * kx * a * FastMath.sin(arg.value(x, y, z));
 
         testInterpolation(-10, 3,
-                          4.5, 6,
-                          -150, -117,
-                          30,
-                          5000,
-                          f,
-                          dfdx,
-                          dfdy,
-                          dfdz,
-                          d2fdxdy,
-                          d2fdxdz,
-                          d2fdydz,
-                          d3fdxdydz,
-                          1e-3,
-                          1e-2,
-                          1e-12,
-                          false);
+                4.5, 6,
+                -150, -117,
+                30,
+                5000,
+                f,
+                dfdx,
+                dfdy,
+                dfdz,
+                d2fdxdy,
+                d2fdxdz,
+                d2fdydz,
+                d3fdxdydz,
+                1e-3,
+                1e-2,
+                1e-12,
+                false);
     }
 }

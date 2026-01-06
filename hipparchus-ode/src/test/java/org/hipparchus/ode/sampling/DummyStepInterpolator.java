@@ -25,7 +25,8 @@ package org.hipparchus.ode.sampling;
 import org.hipparchus.ode.EquationsMapper;
 import org.hipparchus.ode.ODEStateAndDerivative;
 
-/** This class is a step interpolator that does nothing.
+/**
+ * This class is a step interpolator that does nothing.
  *
  * <p>This class is used when the {@link ODEStepHandler "step handler"}
  * set up by the user does not need step interpolation. It does not
@@ -39,16 +40,20 @@ import org.hipparchus.ode.ODEStateAndDerivative;
 
 public class DummyStepInterpolator extends AbstractODEStateInterpolator {
 
-    /** Serializable version identifier. */
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = 20160402L;
 
-    /** Simple constructor.
-     * @param isForward integration direction indicator
+    /**
+     * Simple constructor.
+     *
+     * @param isForward           integration direction indicator
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param softPreviousState start of the restricted step
-     * @param softCurrentState end of the restricted step
-     * @param equationsMapper mapper for ODE equations primary and secondary components
+     * @param globalCurrentState  end of the global step
+     * @param softPreviousState   start of the restricted step
+     * @param softCurrentState    end of the restricted step
+     * @param equationsMapper     mapper for ODE equations primary and secondary components
      */
     public DummyStepInterpolator(final boolean isForward,
                                  final ODEStateAndDerivative globalPreviousState,
@@ -57,10 +62,12 @@ public class DummyStepInterpolator extends AbstractODEStateInterpolator {
                                  final ODEStateAndDerivative softCurrentState,
                                  final EquationsMapper equationsMapper) {
         super(isForward, globalPreviousState, globalCurrentState,
-              softPreviousState, softCurrentState, equationsMapper);
+                softPreviousState, softCurrentState, equationsMapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected DummyStepInterpolator create(boolean newForward,
                                            ODEStateAndDerivative newGlobalPreviousState,
@@ -69,12 +76,13 @@ public class DummyStepInterpolator extends AbstractODEStateInterpolator {
                                            ODEStateAndDerivative newSoftCurrentState,
                                            EquationsMapper newMapper) {
         return new DummyStepInterpolator(newForward,
-                                         newGlobalPreviousState, newGlobalCurrentState,
-                                         newSoftPreviousState, newSoftCurrentState,
-                                         newMapper);
+                newGlobalPreviousState, newGlobalCurrentState,
+                newSoftPreviousState, newSoftCurrentState,
+                newMapper);
     }
 
-    /** {@inheritDoc}.
+    /**
+     * {@inheritDoc}.
      * In this class, this method does nothing: the interpolated state
      * is always the state at the end of the current step.
      */
@@ -83,8 +91,8 @@ public class DummyStepInterpolator extends AbstractODEStateInterpolator {
                                                                            double time, double theta,
                                                                            double thetaH, double oneMinusThetaH) {
         return new ODEStateAndDerivative(time,
-                                         getCurrentState().getCompleteState(),
-                                         getCurrentState().getCompleteDerivative());
+                getCurrentState().getCompleteState(),
+                getCurrentState().getCompleteDerivative());
     }
 
 }

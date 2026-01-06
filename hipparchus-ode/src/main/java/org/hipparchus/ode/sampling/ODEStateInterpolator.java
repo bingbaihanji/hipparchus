@@ -17,11 +17,12 @@
 
 package org.hipparchus.ode.sampling;
 
-import java.io.Serializable;
-
 import org.hipparchus.ode.ODEStateAndDerivative;
 
-/** This interface represents an interpolator over the last step
+import java.io.Serializable;
+
+/**
+ * This interface represents an interpolator over the last step
  * during an ODE integration.
  *
  * <p>The various ODE integrators provide objects implementing this
@@ -38,6 +39,7 @@ import org.hipparchus.ode.ODEStateAndDerivative;
 public interface ODEStateInterpolator extends Serializable {
     /**
      * Get the state at previous grid point time.
+     *
      * @return state at previous grid point time
      */
     ODEStateAndDerivative getPreviousState();
@@ -58,6 +60,7 @@ public interface ODEStateInterpolator extends Serializable {
 
     /**
      * Get the state at current grid point time.
+     *
      * @return state at current grid point time
      */
     ODEStateAndDerivative getCurrentState();
@@ -83,28 +86,33 @@ public interface ODEStateInterpolator extends Serializable {
      * probably be very poor far from this step. This allowance has been
      * added to simplify implementation of search algorithms near the
      * step endpoints.</p>
+     *
      * @param time time of the interpolated point
      * @return state at interpolated time
      */
     ODEStateAndDerivative getInterpolatedState(double time);
 
-    /** Check if the natural integration direction is forward.
+    /**
+     * Check if the natural integration direction is forward.
      * <p>This method provides the integration direction as specified by
      * the integrator itself, it avoid some nasty problems in
      * degenerated cases like null steps due to cancellation at step
      * initialization, step control or discrete events
      * triggering.</p>
+     *
      * @return true if the integration variable (time) increases during
      * integration
      */
     boolean isForward();
 
-    /** Create a new restricted version of the instance.
+    /**
+     * Create a new restricted version of the instance.
      * <p>
      * The instance is not changed at all.
      * </p>
+     *
      * @param previousState start of the restricted step
-     * @param currentState end of the restricted step
+     * @param currentState  end of the restricted step
      * @return restricted version of the instance
      * @see #getPreviousState()
      * @see #getCurrentState()

@@ -42,24 +42,24 @@ public class ReappearingEventTest {
 
     @Test
     void testDormandPrince()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         double tEnd = test(1);
         assertEquals(10.0, tEnd, 1e-7);
     }
 
     @Test
     void testGragg()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         double tEnd = test(2);
         assertEquals(10.0, tEnd, 1e-7);
     }
 
     public double test(int integratorType)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         double e = 1e-15;
         ODEIntegrator integrator = (integratorType == 1) ?
-                                   new DormandPrince853Integrator(e, 100.0, 1e-7, 1e-7) :
-                                   new GraggBulirschStoerIntegrator(e, 100.0, 1e-7, 1e-7);
+                new DormandPrince853Integrator(e, 100.0, 1e-7, 1e-7) :
+                new GraggBulirschStoerIntegrator(e, 100.0, 1e-7, 1e-7);
         integrator.addEventDetector(new Event(0.1, e, 1000));
         double t0 = 6.0;
         double tEnd = 10.0;
@@ -79,22 +79,26 @@ public class ReappearingEventTest {
         }
     }
 
-    /** State events for this unit test. */
+    /**
+     * State events for this unit test.
+     */
     protected static class Event implements ODEEventDetector {
 
-        private final AdaptableInterval             maxCheck;
-        private final int                           maxIter;
+        private final AdaptableInterval maxCheck;
+        private final int maxIter;
         private final BracketingNthOrderBrentSolver solver;
 
-        /** Constructor for the {@link Event} class.
-         * @param maxCheck maximum checking interval, must be strictly positive (s)
+        /**
+         * Constructor for the {@link Event} class.
+         *
+         * @param maxCheck  maximum checking interval, must be strictly positive (s)
          * @param threshold convergence threshold (s)
-         * @param maxIter maximum number of iterations in the event time search
+         * @param maxIter   maximum number of iterations in the event time search
          */
         public Event(final double maxCheck, final double threshold, final int maxIter) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
         }
 
         public AdaptableInterval getMaxCheckInterval() {

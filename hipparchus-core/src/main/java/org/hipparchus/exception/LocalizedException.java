@@ -18,27 +18,33 @@ package org.hipparchus.exception;
 
 import java.util.Locale;
 
-/** This interface specified methods implemented by localized exception classes.
+/**
+ * 此接口指定本地化异常类实现的方法.
  * <p>
- * This interface has been copied from the interface with the same name
- * from Orekit.
+ * 此接口已从 Orekit 中同名接口复制.
  * </p>
  */
 public interface LocalizedException {
 
-    /** Gets the message in a specified locale.
-     * @param locale Locale in which the message should be translated
-     * @return localized message
+    /**
+     * 获取指定区域设置中的消息.
+     *
+     * @param locale 应翻译消息的区域设置
+     * @return 本地化消息
      */
     String getMessage(Locale locale);
 
-    /** Get the localizable specifier of the error message.
-     * @return localizable specifier of the error message
+    /**
+     * 获取错误消息的可本地化说明符.
+     *
+     * @return 错误消息的可本地化说明符
      */
     Localizable getSpecifier();
 
-    /** Get the variable parts of the error message.
-     * @return a copy of the variable parts of the error message
+    /**
+     * 获取错误消息的变量部分.
+     *
+     * @return 错误消息变量部分的副本
      */
     Object[] getParts();
 

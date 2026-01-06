@@ -26,9 +26,13 @@ package org.hipparchus.transform;
  *
  */
 public enum TransformType {
-    /** The type to be specified for forward transforms. */
+    /**
+     * The type to be specified for forward transforms.
+     */
     FORWARD,
 
-    /** The type to be specified for inverse transforms. */
+    /**
+     * The type to be specified for inverse transforms.
+     */
     INVERSE
 }

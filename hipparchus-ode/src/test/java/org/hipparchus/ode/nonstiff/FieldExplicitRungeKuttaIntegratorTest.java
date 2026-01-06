@@ -55,7 +55,7 @@ class FieldExplicitRungeKuttaIntegratorTest {
 
         final ComplexField field = ComplexField.getInstance();
         final Complex t0 = Complex.ZERO;
-        final Complex[] y0 = new Complex[] { Complex.ONE, Complex.ZERO };
+        final Complex[] y0 = new Complex[]{Complex.ONE, Complex.ZERO};
         final Complex h = new Complex(0.1);
         final FieldButcherArrayProvider<Complex> fieldExplicitRungeKutta = new ThreeEighthesFieldIntegrator<>(field,
                 Complex.NaN);
@@ -69,7 +69,7 @@ class FieldExplicitRungeKuttaIntegratorTest {
                 fieldExplicitRungeKutta.getB());
 
         // THEN
-        final double[] y0Real = new double[] { y0[0].getReal(), y0[1].getReal() };
+        final double[] y0Real = new double[]{y0[0].getReal(), y0[1].getReal()};
         final double[][] yDotKReal = new double[yDotK.length][yDotK[0].length];
         final ExpandableODE expandableODE = new ExpandableODE(new TestEquations());
         yDotKReal[0] = expandableODE.computeDerivatives(t0.getReal(), y0Real);
@@ -90,7 +90,7 @@ class FieldExplicitRungeKuttaIntegratorTest {
         final FieldExpandableODE<Complex> fieldExpandableODE = new FieldExpandableODE<>(testFieldEquations);
         final ComplexField field = ComplexField.getInstance();
         final Complex t0 = Complex.ZERO;
-        final Complex[] y0 = new Complex[] { Complex.ONE, Complex.ZERO };
+        final Complex[] y0 = new Complex[]{Complex.ONE, Complex.ZERO};
         final Complex h = new Complex(0.1);
         final FieldExplicitRungeKuttaIntegrator<Complex> fieldExplicitRungeKutta = new ThreeEighthesFieldIntegrator<>(field,
                 Complex.NaN);
@@ -124,7 +124,7 @@ class FieldExplicitRungeKuttaIntegratorTest {
         public Complex[] computeDerivatives(Complex t, Complex[] y) {
 
             final FieldSinCos<Complex> sinCos = FastMath.sinCos(t);
-            return new Complex[] { sinCos.sin(), sinCos.cos().multiply(y[0]) };
+            return new Complex[]{sinCos.sin(), sinCos.cos().multiply(y[0])};
         }
 
     }
@@ -139,8 +139,8 @@ class FieldExplicitRungeKuttaIntegratorTest {
         @Override
         public double[] computeDerivatives(double t, double[] y) {
             final SinCos sinCos = FastMath.sinCos(t);
-            return new double[] { sinCos.sin(), sinCos.cos() * y[0] };
+            return new double[]{sinCos.sin(), sinCos.cos() * y[0]};
         }
-    } 
-    
+    }
+
 }

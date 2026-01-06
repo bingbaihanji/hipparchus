@@ -21,13 +21,16 @@ import org.hipparchus.Field;
 
 /**
  * An interface representing a vector multivariate function for any field type.
+ *
  * @see MultivariateVectorFunction
  * @since 2.2
  */
 public interface FieldMultivariateVectorFunction {
 
-    /** Convert to a {@link CalculusFieldMultivariateVectorFunction} with a specific type.
-     * @param <T> the type of the field elements
+    /**
+     * Convert to a {@link CalculusFieldMultivariateVectorFunction} with a specific type.
+     *
+     * @param <T>   the type of the field elements
      * @param field field for the argument and value
      * @return converted function
      */
@@ -40,7 +43,7 @@ public interface FieldMultivariateVectorFunction {
      * Compute the value of the function.
      *
      * @param <T> the type of the field elements
-     * @param x Point at which the function value should be computed.
+     * @param x   Point at which the function value should be computed.
      * @return the value of the function.
      */
     <T extends CalculusFieldElement<T>> T[] value(@SuppressWarnings("unchecked") T... x);

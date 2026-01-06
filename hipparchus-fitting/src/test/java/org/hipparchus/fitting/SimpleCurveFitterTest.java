@@ -38,7 +38,7 @@ class SimpleCurveFitterTest {
         final Random randomizer = new Random(53882150042L);
         final RandomDataGenerator randomDataGenerator = new RandomDataGenerator(64925784252L);
 
-        final double[] coeff = { 12.9, -3.4, 2.1 }; // 12.9 - 3.4 x + 2.1 x^2
+        final double[] coeff = {12.9, -3.4, 2.1}; // 12.9 - 3.4 x + 2.1 x^2
         final PolynomialFunction f = new PolynomialFunction(coeff);
 
         // Collect data from a known polynomial.
@@ -51,8 +51,8 @@ class SimpleCurveFitterTest {
         final ParametricUnivariateFunction function = new PolynomialFunction.Parametric();
         // Start fit from initial guesses that are far from the optimal values.
         final SimpleCurveFitter fitter
-            = SimpleCurveFitter.create(function,
-                                       new double[] { -1e20, 3e15, -5e25 });
+                = SimpleCurveFitter.create(function,
+                new double[]{-1e20, 3e15, -5e25});
         final double[] best = fitter.fit(obs.toList());
 
         UnitTestUtils.customAssertEquals("best != coeff", coeff, best, 2e-2);

@@ -17,14 +17,10 @@
 package org.hipparchus.util;
 
 import java.lang.reflect.Array;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Queue;
+import java.util.*;
 
-/** Iterator for generating partitions.
+/**
+ * Iterator for generating partitions.
  * <p>
  * This class implements the iterative algorithm described in
  * <a href="https://academic.oup.com/comjnl/article/32/3/281/331557">Short Note:
@@ -33,54 +29,70 @@ import java.util.Queue;
  * (The Computer Journal, Volume 32, Issue 3, 1989, Pages 281–282,
  * <a href="https://doi.org/10.1093/comjnl/32.3.281">https://doi.org/10.1093/comjnl/32.3.281</a>
  * </p>
+ *
  * @param <T> type of the elements
  * @since 2.2
  */
 class PartitionsIterator<T> implements Iterator<List<T>[]> {
 
-    /** List to partition. */
+    /**
+     * List to partition.
+     */
     private final List<T> list;
 
-    /** Number of elements to partition. */
-    private final int   n;
+    /**
+     * Number of elements to partition.
+     */
+    private final int n;
 
-    /** Mapping from elements indices to parts indices. */
+    /**
+     * Mapping from elements indices to parts indices.
+     */
     private final int[] partIndex;
 
-    /** Backtracking array. */
+    /**
+     * Backtracking array.
+     */
     private final int[] backTrack;
-
-    /** Current part index. */
-    private int   r;
-
-    /** Current backtrack index. */
-    private int   j;
-
-    /** Pending parts already generated. */
+    /**
+     * Pending parts already generated.
+     */
     private final Queue<List<T>[]> pending;
-
-    /** Indicator for exhausted partitions. */
+    /**
+     * Current part index.
+     */
+    private int r;
+    /**
+     * Current backtrack index.
+     */
+    private int j;
+    /**
+     * Indicator for exhausted partitions.
+     */
     private boolean exhausted;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param list list to partition
      */
     PartitionsIterator(final List<T> list) {
 
-        this.list      = list;
-        this.n         = list.size();
+        this.list = list;
+        this.n = list.size();
         this.partIndex = new int[list.size()];
         this.backTrack = new int[list.size() - 1];
-        this.r         = 0;
-        this.j         = 0;
-        this.pending   = new ArrayDeque<>(n);
+        this.r = 0;
+        this.j = 0;
+        this.pending = new ArrayDeque<>(n);
 
         // generate a first set of partitions
         generate();
 
     }
 
-    /** Generate one set of partitions.
+    /**
+     * Generate one set of partitions.
      */
     private void generate() {
 
@@ -103,8 +115,7 @@ class PartitionsIterator<T> implements Iterator<List<T>[]> {
             }
 
             // prepare storage
-            @SuppressWarnings("unchecked")
-            final List<T>[] partition = (List<T>[]) Array.newInstance(List.class, max + 1);
+            @SuppressWarnings("unchecked") final List<T>[] partition = (List<T>[]) Array.newInstance(List.class, max + 1);
             for (int k = 0; k < partition.length; ++k) {
                 partition[k] = new ArrayList<>(n);
             }
@@ -131,13 +142,17 @@ class PartitionsIterator<T> implements Iterator<List<T>[]> {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean hasNext() {
         return !(exhausted && pending.isEmpty());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<T>[] next() {
 

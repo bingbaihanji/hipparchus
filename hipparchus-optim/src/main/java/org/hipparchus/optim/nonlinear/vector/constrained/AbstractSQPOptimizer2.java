@@ -26,48 +26,68 @@ import org.hipparchus.util.MathUtils;
 
 /**
  * Abstract class for Sequential Quadratic Programming solvers
+ *
  * @since 3.1
  */
 public abstract class AbstractSQPOptimizer2 extends ConstraintOptimizer {
 
-    /** Algorithm settings. */
+    /**
+     * Algorithm settings.
+     */
     private SQPOption settings;
 
-    /** Tolerance for symmetric matrix decomposition.
+    /**
+     * Tolerance for symmetric matrix decomposition.
+     *
      * @since 4.1
      */
     private MatrixDecompositionTolerance matrixDecompositionTolerance;
 
-    /** Objective function. */
+    /**
+     * Objective function.
+     */
     private TwiceDifferentiableFunction obj;
 
-    /** Equality constraint (may be null). */
+    /**
+     * Equality constraint (may be null).
+     */
     private EqualityConstraint eqConstraint;
 
-    /** Inequality constraint (may be null). */
+    /**
+     * Inequality constraint (may be null).
+     */
     private InequalityConstraint iqConstraint;
 
-    /** Inequality constraint (may be null). */
+    /**
+     * Inequality constraint (may be null).
+     */
     private BoundedConstraint boxConstraint;
 
-    /** Default QPSolver. */
+    /**
+     * Default QPSolver.
+     */
     private QPOptimizer QPSolver = new QPDualActiveSolver();
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      */
     protected AbstractSQPOptimizer2() {
-        this.settings                     = new SQPOption();
+        this.settings = new SQPOption();
         this.matrixDecompositionTolerance = new MatrixDecompositionTolerance(EigenDecompositionSymmetric.DEFAULT_EPSILON);
     }
 
-    /** Getter for settings.
+    /**
+     * Getter for settings.
+     *
      * @return settings
      */
     public SQPOption getSettings() {
         return settings;
     }
 
-    /** Getter for matrix decomposition tolerance.
+    /**
+     * Getter for matrix decomposition tolerance.
+     *
      * @return matrix decomposition tolerance
      * @since 4.1
      */
@@ -75,35 +95,45 @@ public abstract class AbstractSQPOptimizer2 extends ConstraintOptimizer {
         return matrixDecompositionTolerance;
     }
 
-    /** Getter for objective function.
+    /**
+     * Getter for objective function.
+     *
      * @return objective function
      */
     public TwiceDifferentiableFunction getObj() {
         return obj;
     }
 
-    /** Getter for equality constraint.
+    /**
+     * Getter for equality constraint.
+     *
      * @return equality constraint
      */
     public EqualityConstraint getEqConstraint() {
         return eqConstraint;
     }
 
-    /** Getter for inequality constraint.
+    /**
+     * Getter for inequality constraint.
+     *
      * @return inequality constraint
      */
     public InequalityConstraint getIqConstraint() {
         return iqConstraint;
     }
 
-     /** Getter for box constraint.
+    /**
+     * Getter for box constraint.
+     *
      * @return inequality constraint
      */
     public BoundedConstraint getBoxConstraint() {
         return boxConstraint;
     }
 
-    /** Getter for QP Solver.
+    /**
+     * Getter for QP Solver.
+     *
      * @return QP Solver
      */
     public QPOptimizer getQPSolver() {

@@ -14,8 +14,11 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Geometry
+
 ## Overview
+
 The geometry package provides classes useful for many physical simulations
 in Euclidean spaces, like vectors and rotations in 3D, as well as on the
 sphere. It also provides a general implementation of Binary Space Partitioning
@@ -26,13 +29,13 @@ and 1-Sphere) provide dedicated classes that represent complex regions of the
 space as shown in the following table:
 
 | <font size="+1">Regions</font> |
-| --- |
-| Space | Region |
-| Euclidean 1D | [IntervalsSet](../apidocs/org/hipparchus/geometry/euclidean/oned/IntervalsSet.html) |
-| Euclidean 2D | [PolygonsSet](../apidocs/org/hipparchus/geometry/euclidean/twod/PolygonsSet.html) |
-| Euclidean 3D | [PolyhedronsSet](../apidocs/org/hipparchus/geometry/euclidean/threed/PolyhedronsSet.html) |
-| 1-Sphere | [ArcsSet](../apidocs/org/hipparchus/geometry/spherical/oned/ArcsSet.html) |
-| 2-Sphere | [SphericalPolygonsSet](../apidocs/org/hipparchus/geometry/spherical/twod/SphericalPolygonsSet.html) |
+|--------------------------------|
+| Space                          | Region |
+| Euclidean 1D                   | [IntervalsSet](../apidocs/org/hipparchus/geometry/euclidean/oned/IntervalsSet.html) |
+| Euclidean 2D                   | [PolygonsSet](../apidocs/org/hipparchus/geometry/euclidean/twod/PolygonsSet.html) |
+| Euclidean 3D                   | [PolyhedronsSet](../apidocs/org/hipparchus/geometry/euclidean/threed/PolyhedronsSet.html) |
+| 1-Sphere                       | [ArcsSet](../apidocs/org/hipparchus/geometry/spherical/oned/ArcsSet.html) |
+| 2-Sphere                       | [SphericalPolygonsSet](../apidocs/org/hipparchus/geometry/spherical/twod/SphericalPolygonsSet.html) |
 
 All these regions share common features. Regions can be defined from several non-connected parts.
 As an example, one PolygonsSet instance in Euclidean 2D (i.e. the plane) can represent a region composed
@@ -55,9 +58,8 @@ to boundary is considered negative if the point is inside the region, positive i
 and of course 0 if the point is already on the boundary. This feature can be used for example as the value of a
 function in a root solver to determine when a moving point crosses the region boundary.
 
-
-
 ## Euclidean spaces
+
 [          Vector1D](../apidocs/org/hipparchus/geometry/euclidean/oned/Vector1D.html)
 , [          Vector2D](../apidocs/org/hipparchus/geometry/euclidean/twod/Vector2D.html)
 and [          Vector3D](../apidocs/org/hipparchus/geometry/euclidean/threed/Vector3D.html)
@@ -171,8 +173,8 @@ shortcuts `applyTo(Rotation)` which is equivalent to
 
 ![dimension3 class diagram](images/userguide/threeD.png)
 
-
 ## n-Sphere
+
 The Hipparchus library provides a few classes dealing with geometry
 on the 1-sphere (i.e. the one dimensional circle corresponding to the boundary of
 a two-dimensional disc) and the 2-sphere (i.e. the two dimensional sphere surface
@@ -181,8 +183,8 @@ this package correspond to the region explained above, i.e.
 [ArcsSet](../apidocs/org/hipparchus/geometry/spherical/oned/ArcsSet.html)
 and [SphericalPolygonsSet](../apidocs/org/hipparchus/geometry/spherical/twod/SphericalPolygonsSet.html).
 
-
 ## Binary Space Partitioning
+
 [          BSP trees](../apidocs/org/hipparchus/geometry/partitioning/BSPTree.html)
 are an efficient way to represent space partitions and
 to associate attributes with each cell. Each node in a BSP tree
@@ -191,7 +193,6 @@ sub-regions at each side of a cut hyperplane. The root tree
 contains the complete space.
 
 ![partitioning class diagram](images/userguide/partitioning.png)
-
 
 The main use of such partitions is to use a boolean attribute to
 define an inside/outside property, hence representing arbitrary
@@ -206,11 +207,9 @@ rely directly on them. What users can rely on is the BSP tree class itself, and 
 space-specific implementations of the interfaces (i.e. Plane in 3D as the implementation
 of hyperplane, or S2Point on the 2-Sphere as the implementation of Point).
 
-
 Another example of BST tree use would be to represent Voronoi tesselations, the
 attribute of each cell holding the defining point of the cell. This is not
 available yet.
-
 
 The application-defined attributes are shared among copied
 instances and propagated to split parts. These attributes are not
@@ -223,8 +222,8 @@ tree is modified in any way after attributes have been set, some
 internal nodes may become leaf nodes and some leaf nodes may become
 internal nodes.
 
-
 ## Regions
+
 The regions in all Euclidean and spherical spaces are based on BSP-tree using a `Boolean`
 attribute in the leaf cells representing the inside status of the corresponding cell
 (true for inside cells, false for outside cells). They all need a `tolerance` setting that
@@ -238,7 +237,7 @@ BSP-tree support was introduced, but it created more problems than it solved, so
 removed). Setting this tolerance really depends on the expected values for the various coordinates. If for
 example the region is used to model a geological structure with a scale of a few thousand meters, the expected
 coordinates order of magnitude will be about 10<sup>3</sup> and the tolerance could be set to 10<sup>-7</sup>
-(i.e.  0.1 micrometer) or above. If very thin triangles or nearly parallel lines occur, it may be safer to use
+(i.e. 0.1 micrometer) or above. If very thin triangles or nearly parallel lines occur, it may be safer to use
 a larger value like 10<sup>-3</sup> for example. Of course if the BSP-tree is used to model a crystal at
 atomic level with coordinates of the order of magnitude about 10<sup>-9</sup> the tolerance should be
 drastically reduced (perhaps down to 10<sup>-20</sup> or so).
@@ -265,14 +264,14 @@ recommended to use the predefined constants `Boolean.TRUE` and `Boolean.FALSE`. 
 this method, one way to build directly an empty region without complementing the full region is as follows
 (note the tolerance parameter which must be present even for the empty region):
 
-
     PolygonsSet empty = new PolygonsSet(new BSPTree&lt;Euclidean2D&gt;(false), tolerance);
+
 In the Euclidean 3D case, the [PolyhedronsSet](../apidocs/org/hipparchus/geometry/euclidean/threed/PolyhedronsSet.html)
 class has another specific constructor to build regions from vertices and facets. The signature of this
 constructor is:
 
-
     PolyhedronsSet(List&lt;Vector3D&gt; vertices, List&lt;int[]&gt; facets, double tolerance);
+
 The vertices list contains all the vertices of the polyhedrons, the facets list defines the facets,
 as an indirection in the vertices list. Each facet is a short integer array and each element in a
 facet array is the index of one vertex in the list. So in our cube example, the vertices list would

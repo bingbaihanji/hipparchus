@@ -22,7 +22,8 @@ import org.hipparchus.linear.RealVector;
 import org.hipparchus.util.FastMath;
 
 
-/** Augmented Penalty Function.
+/**
+ * Augmented Penalty Function.
  * <p>
  * This class computes the penalty function and its gradient, combining:
  * </p>
@@ -42,61 +43,87 @@ import org.hipparchus.util.FastMath;
  */
 public class MeritFunctionL2 {
 
-    /** Objective function. */
+    /**
+     * Objective function.
+     */
     private final TwiceDifferentiableFunction objective;
 
-    /** Equality constraints (may be null). */
+    /**
+     * Equality constraints (may be null).
+     */
     private final Constraint eqConstraint;
 
-    /** Inequality constraints (may be null). */
+    /**
+     * Inequality constraints (may be null).
+     */
     private final Constraint iqConstraint;
-
-    /** Current point. */
-    private RealVector x;
-
-    /** Lagrange multipliers. */
-    private RealVector y;
-
-    /** Search direction. */
-    private RealVector       dx;
-
-    /** Multipliers for QP. */
-    private RealVector u;
-
-    /** R vector. */
+    /**
+     * R vector.
+     */
     private final RealVector r;
-
-    /** Gradient of the objective at current point. */
+    /**
+     * Current point.
+     */
+    private RealVector x;
+    /**
+     * Lagrange multipliers.
+     */
+    private RealVector y;
+    /**
+     * Search direction.
+     */
+    private RealVector dx;
+    /**
+     * Multipliers for QP.
+     */
+    private RealVector u;
+    /**
+     * Gradient of the objective at current point.
+     */
     private RealVector J;
 
-    /** penalty gradient. */
+    /**
+     * penalty gradient.
+     */
     private double penaltyGradient;
 
-    /** Objective function evaluation. */
+    /**
+     * Objective function evaluation.
+     */
     private double objEval;
 
-    /** Equality evaluation. */
+    /**
+     * Equality evaluation.
+     */
     private RealVector eqEval;
 
-    /** Inequality evaluation. */
+    /**
+     * Inequality evaluation.
+     */
     private RealVector iqEval;
 
-    /** Penalty evaluation. */
+    /**
+     * Penalty evaluation.
+     */
     private double pEval;
 
-    /** Gradient of equality. */
+    /**
+     * Gradient of equality.
+     */
     private RealMatrix JE;
 
-    /** Gradient of inequality. */
+    /**
+     * Gradient of inequality.
+     */
     private RealMatrix JI;
 
     /**
      * Constructor.
      *
-     * @param objective Objective function
+     * @param objective    Objective function
      * @param eqConstraint Equality constraint (may be null)
      * @param iqConstraint Inequality constraint (may be null)
-     * @param x current point
+     * @param x            current point
      */
     public MeritFunctionL2(final TwiceDifferentiableFunction objective,
                            final Constraint eqConstraint,
@@ -118,7 +145,7 @@ public class MeritFunctionL2 {
         this.dx = new ArrayRealVector(x.getDimension());
         this.y = new ArrayRealVector(m);
         this.u = new ArrayRealVector(m);
-        this.r = new ArrayRealVector(m,1.0);
+        this.r = new ArrayRealVector(m, 1.0);
         this.J = new ArrayRealVector(x.getDimension());
         this.eqEval = new ArrayRealVector(me);
         this.iqEval = new ArrayRealVector(mi);
@@ -126,30 +153,33 @@ public class MeritFunctionL2 {
         this.value(0);
     }
 
-    /** Update internal parameters for next penalty computation.
-     * @param newJ Gradient of objective at current x
+    /**
+     * Update internal parameters for next penalty computation.
+     *
+     * @param newJ  Gradient of objective at current x
      * @param newJE Gradient of equality x
      * @param newJI Gradient of inequality at current x
-     * @param newX Current iterate
-     * @param newY Lagrange multipliers
+     * @param newX  Current iterate
+     * @param newY  Lagrange multipliers
      * @param newDx Search direction from QP
-     * @param newU multiplier from QP
+     * @param newU  multiplier from QP
      */
     public void update(final RealVector newJ, final RealMatrix newJE, final RealMatrix newJI,
                        final RealVector newX, final RealVector newY,
                        final RealVector newDx, final RealVector newU) {
-        this.J               = newJ;
-        this.JE              = newJE;
-        this.JI              = newJI;
-        this.x               = newX;
-        this.y               = newY;
-        this.dx              = newDx;
-        this.u               = newU;
+        this.J = newJ;
+        this.JE = newJE;
+        this.JI = newJI;
+        this.x = newX;
+        this.y = newY;
+        this.dx = newDx;
+        this.u = newU;
         this.penaltyGradient = gradient();
     }
 
     /**
      * Penalty Gradient
+     *
      * @return penalty gradient
      */
     double getGradient() {
@@ -158,6 +188,7 @@ public class MeritFunctionL2 {
 
     /**
      * Get Last Objective Evaluation;
+     *
      * @return penalty gradient
      */
     double getObjEval() {
@@ -166,14 +197,16 @@ public class MeritFunctionL2 {
 
     /**
      * Get Last Inequality Constraints Evaluation;
+     *
      * @return penalty gradient
      */
     RealVector getIqEval() {
         return this.iqEval;
     }
 
-     /**
+    /**
      * Get Last Equality Constraints Evaluation;
+     *
      * @return penalty gradient
      */
     RealVector getEqEval() {
@@ -182,6 +215,7 @@ public class MeritFunctionL2 {
 
     /**
      * Get last penalty evaluation.
+     *
      * @return lat penalty evaluation
      */
     double getPenaltyEval() {
@@ -202,7 +236,7 @@ public class MeritFunctionL2 {
         }
 
         objEval = this.objective.value(xAlpha);
-        double penalty =objEval;
+        double penalty = objEval;
 
         int me = 0;
         if (eqConstraint != null) {
@@ -258,7 +292,7 @@ public class MeritFunctionL2 {
     }
 
 
-     public RealVector gradX() {
+    public RealVector gradX() {
         RealVector partial = J;
         int me = 0;
         int mi;
@@ -289,15 +323,15 @@ public class MeritFunctionL2 {
                 }
             }
 
-            RealVector term=jacob.preMultiply((yi.subtract(gi.ebeMultiply(ri))).ebeMultiply(mask));
-            partial=partial.subtract(term);
+            RealVector term = jacob.preMultiply((yi.subtract(gi.ebeMultiply(ri))).ebeMultiply(mask));
+            partial = partial.subtract(term);
         }
 
         return partial;
     }
 
 
-     public RealVector gradY() {
+    public RealVector gradY() {
 
         int me = 0;
         int mi;
@@ -317,9 +351,9 @@ public class MeritFunctionL2 {
             RealVector viri = new ArrayRealVector(mi, 0.0);
             for (int i = 0; i < gi.getDimension(); i++) {
                 viri.setEntry(i,
-                              gi.getEntry(i) > yi.getEntry(i) / ri.getEntry(i) ?
-                              -yi.getEntry(i)/ri.getEntry(i) :
-                              -gi.getEntry(i));
+                        gi.getEntry(i) > yi.getEntry(i) / ri.getEntry(i) ?
+                                -yi.getEntry(i) / ri.getEntry(i) :
+                                -gi.getEntry(i));
             }
 
             partial.setSubVector(me, viri);
@@ -331,14 +365,15 @@ public class MeritFunctionL2 {
     /**
      * Update weight vector Rj.
      * called after QP solution before update the penalty function
-     * @param H hessina Matrix (updated after line search)
-     * @param newY last estimate of multiplier (updated after line search)
-     * @param newDx direction of x provided by QP solution
-     * @param newU direction of y provided by QP solution
+     *
+     * @param H          hessina Matrix (updated after line search)
+     * @param newY       last estimate of multiplier (updated after line search)
+     * @param newDx      direction of x provided by QP solution
+     * @param newU       direction of y provided by QP solution
      * @param sigmaValue value of the additional variable of QP solution
      * @param iterations current iteration
      */
-     public void updateRj(RealMatrix H, RealVector newY, RealVector newDx, RealVector newU, double sigmaValue, int iterations) {
+    public void updateRj(RealMatrix H, RealVector newY, RealVector newDx, RealVector newU, double sigmaValue, int iterations) {
         // calculate sigma vector that depends on iterations
         if (newY.getDimension() == 0) {
             return;
@@ -352,7 +387,7 @@ public class MeritFunctionL2 {
         int me = 0;
         int mi = 0;
         if (this.eqConstraint != null) {
-            me = this.eqConstraint .dimY();
+            me = this.eqConstraint.dimY();
         }
         if (this.iqConstraint != null) {
             mi = this.iqConstraint.dimY();
@@ -367,34 +402,37 @@ public class MeritFunctionL2 {
         if (this.eqConstraint != null) {
             for (int i = 0; i < me; i++) {
                 r1.setEntry(i,
-                            FastMath.max(sigmar.getEntry(i),
-                                         numerator.getEntry(i) / denominator));
+                        FastMath.max(sigmar.getEntry(i),
+                                numerator.getEntry(i) / denominator));
             }
         }
         if (this.iqConstraint != null) {
             for (int i = 0; i < mi; i++) {
                 r1.setEntry(me + i,
-                            FastMath.max(sigmar.getEntry(me + i),
-                                         numerator.getEntry(me + i) / denominator));
+                        FastMath.max(sigmar.getEntry(me + i),
+                                numerator.getEntry(me + i) / denominator));
             }
         }
 
         r.setSubVector(0, r1);
     }
 
-    /** Reset R vector to unity.
+    /**
+     * Reset R vector to unity.
      */
     public void resetRj() {
         if (y.getDimension() > 0) {
             this.r.set(1.0);
         }
-     }
+    }
 
-    /** Get search direction.
+    /**
+     * Get search direction.
+     *
      * @return search direction
      */
     RealVector getDx() {
-       return  this.dx;
+        return this.dx;
     }
 
 }

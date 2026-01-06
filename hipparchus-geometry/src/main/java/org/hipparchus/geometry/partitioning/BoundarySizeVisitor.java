@@ -24,36 +24,44 @@ package org.hipparchus.geometry.partitioning;
 import org.hipparchus.geometry.Point;
 import org.hipparchus.geometry.Space;
 
-/** Visitor computing the boundary size.
+/**
+ * Visitor computing the boundary size.
+ *
  * @param <S> Type of the space.
  * @param <P> Type of the points in space.
  * @param <H> Type of the hyperplane.
  * @param <I> Type of the sub-hyperplane.
  */
 class BoundarySizeVisitor<S extends Space, P extends Point<S, P>, H extends Hyperplane<S, P, H, I>, I extends SubHyperplane<S, P, H, I>>
-    implements BSPTreeVisitor<S, P, H, I> {
+        implements BSPTreeVisitor<S, P, H, I> {
 
-    /** Size of the boundary. */
+    /**
+     * Size of the boundary.
+     */
     private double boundarySize;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      */
     BoundarySizeVisitor() {
         boundarySize = 0;
     }
 
-    /** {@inheritDoc}*/
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Order visitOrder(final BSPTree<S, P, H, I> node) {
         return Order.MINUS_SUB_PLUS;
     }
 
-    /** {@inheritDoc}*/
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void visitInternalNode(final BSPTree<S, P, H, I> node) {
-        @SuppressWarnings("unchecked")
-        final BoundaryAttribute<S, P, H, I> attribute =
-            (BoundaryAttribute<S, P, H, I>) node.getAttribute();
+        @SuppressWarnings("unchecked") final BoundaryAttribute<S, P, H, I> attribute =
+                (BoundaryAttribute<S, P, H, I>) node.getAttribute();
         if (attribute.getPlusOutside() != null) {
             boundarySize += attribute.getPlusOutside().getSize();
         }
@@ -62,12 +70,16 @@ class BoundarySizeVisitor<S extends Space, P extends Point<S, P>, H extends Hype
         }
     }
 
-    /** {@inheritDoc}*/
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void visitLeafNode(final BSPTree<S, P, H, I> node) {
     }
 
-    /** Get the size of the boundary.
+    /**
+     * Get the size of the boundary.
+     *
      * @return size of the boundary
      */
     public double getSize() {

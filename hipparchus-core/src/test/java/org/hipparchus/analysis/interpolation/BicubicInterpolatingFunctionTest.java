@@ -28,10 +28,7 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for the bicubic function.
@@ -42,51 +39,51 @@ final class BicubicInterpolatingFunctionTest {
      */
     @Test
     void testPreconditions() {
-        double[] xval = new double[] {3, 4, 5, 6.5};
-        double[] yval = new double[] {-4, -3, -1, 2.5};
+        double[] xval = new double[]{3, 4, 5, 6.5};
+        double[] yval = new double[]{-4, -3, -1, 2.5};
         double[][] zval = new double[xval.length][yval.length];
 
         @SuppressWarnings("unused")
         BivariateFunction bcf = new BicubicInterpolatingFunction(xval, yval, zval,
-                                                                 zval, zval, zval);
+                zval, zval, zval);
 
         try {
             bcf = new BicubicInterpolatingFunction(new double[0], yval,
-                                                   zval, zval, zval, zval);
+                    zval, zval, zval, zval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             bcf = new BicubicInterpolatingFunction(xval, new double[0],
-                                                   zval, zval, zval, zval);
+                    zval, zval, zval, zval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             bcf = new BicubicInterpolatingFunction(xval, yval,
-                                                    new double[0][], zval, zval, zval);
+                    new double[0][], zval, zval, zval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
         try {
             bcf = new BicubicInterpolatingFunction(xval, yval,
-                                                    new double[1][0], zval, zval, zval);
+                    new double[1][0], zval, zval, zval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
 
-        double[] wxval = new double[] {3, 2, 5, 6.5};
+        double[] wxval = new double[]{3, 2, 5, 6.5};
         try {
             bcf = new BicubicInterpolatingFunction(wxval, yval, zval, zval, zval, zval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
-        double[] wyval = new double[] {-4, -1, -1, 2.5};
+        double[] wyval = new double[]{-4, -1, -1, 2.5};
         try {
             bcf = new BicubicInterpolatingFunction(xval, wyval, zval, zval, zval, zval);
             fail("an exception should have been thrown");
@@ -152,17 +149,17 @@ final class BicubicInterpolatingFunctionTest {
         final double xMax = 34;
         final double yMin = 5;
         final double yMax = 67;
-        final double[] xval = new double[] { xMin, xMax };
-        final double[] yval = new double[] { yMin, yMax };
-        final double[][] f = new double[][] { { 1, 2 },
-                                              { 3, 4 } };
+        final double[] xval = new double[]{xMin, xMax};
+        final double[] yval = new double[]{yMin, yMax};
+        final double[][] f = new double[][]{{1, 2},
+                {3, 4}};
         final double[][] dFdX = f;
         final double[][] dFdY = f;
         final double[][] dFdXdY = f;
 
         final BicubicInterpolatingFunction bcf
-            = new BicubicInterpolatingFunction(xval, yval, f,
-                                                     dFdX, dFdY, dFdXdY);
+                = new BicubicInterpolatingFunction(xval, yval, f,
+                dFdX, dFdY, dFdXdY);
 
         double x, y;
 
@@ -194,7 +191,8 @@ final class BicubicInterpolatingFunctionTest {
         try {
             bcf.value(x, y);
             fail("MathIllegalArgumentException expected");
-        } catch (MathIllegalArgumentException expected) {}
+        } catch (MathIllegalArgumentException expected) {
+        }
 
         x = xMin;
         y = yMax + small;
@@ -203,7 +201,8 @@ final class BicubicInterpolatingFunctionTest {
         try {
             bcf.value(x, y);
             fail("MathIllegalArgumentException expected");
-        } catch (MathIllegalArgumentException expected) {}
+        } catch (MathIllegalArgumentException expected) {
+        }
     }
 
     /**
@@ -230,18 +229,18 @@ final class BicubicInterpolatingFunctionTest {
         BivariateFunction d2fdxdy = (x, y) -> 0;
 
         testInterpolation(minimumX,
-                          maximumX,
-                          minimumY,
-                          maximumY,
-                          numberOfElements,
-                          numberOfSamples,
-                          f,
-                          dfdx,
-                          dfdy,
-                          d2fdxdy,
-                          interpolationTolerance,
-                          maxTolerance,
-                          false);
+                maximumX,
+                minimumY,
+                maximumY,
+                numberOfElements,
+                numberOfSamples,
+                f,
+                dfdx,
+                dfdy,
+                d2fdxdy,
+                interpolationTolerance,
+                maxTolerance,
+                false);
     }
 
     /**
@@ -268,33 +267,33 @@ final class BicubicInterpolatingFunctionTest {
         BivariateFunction d2fdxdy = (x, y) -> 4;
 
         testInterpolation(minimumX,
-                          maximumX,
-                          minimumY,
-                          maximumY,
-                          numberOfElements,
-                          numberOfSamples,
-                          f,
-                          dfdx,
-                          dfdy,
-                          d2fdxdy,
-                          interpolationTolerance,
-                          maxTolerance,
-                          false);
+                maximumX,
+                minimumY,
+                maximumY,
+                numberOfElements,
+                numberOfSamples,
+                f,
+                dfdx,
+                dfdy,
+                d2fdxdy,
+                interpolationTolerance,
+                maxTolerance,
+                false);
     }
 
     /**
-     * @param minimumX Lower bound of interpolation range along the x-coordinate.
-     * @param maximumX Higher bound of interpolation range along the x-coordinate.
-     * @param minimumY Lower bound of interpolation range along the y-coordinate.
-     * @param maximumY Higher bound of interpolation range along the y-coordinate.
+     * @param minimumX         Lower bound of interpolation range along the x-coordinate.
+     * @param maximumX         Higher bound of interpolation range along the x-coordinate.
+     * @param minimumY         Lower bound of interpolation range along the y-coordinate.
+     * @param maximumY         Higher bound of interpolation range along the y-coordinate.
      * @param numberOfElements Number of data points (along each dimension).
-     * @param numberOfSamples Number of test points.
-     * @param f Function to test.
-     * @param dfdx Partial derivative w.r.t. x of the function to test.
-     * @param dfdy Partial derivative w.r.t. y of the function to test.
-     * @param d2fdxdy Second partial cross-derivative of the function to test.
-     * @param meanTolerance Allowed average error (mean error on all interpolated values).
-     * @param maxTolerance Allowed error on each interpolated value.
+     * @param numberOfSamples  Number of test points.
+     * @param f                Function to test.
+     * @param dfdx             Partial derivative w.r.t. x of the function to test.
+     * @param dfdy             Partial derivative w.r.t. y of the function to test.
+     * @param d2fdxdy          Second partial cross-derivative of the function to test.
+     * @param meanTolerance    Allowed average error (mean error on all interpolated values).
+     * @param maxTolerance     Allowed error on each interpolated value.
      */
     private void testInterpolation(double minimumX,
                                    double maximumX,
@@ -336,12 +335,12 @@ final class BicubicInterpolatingFunctionTest {
         }
 
         final BivariateFunction interpolation
-            = new BicubicInterpolatingFunction(xValues,
-                                               yValues,
-                                               zValues,
-                                               dzdx,
-                                               dzdy,
-                                               d2zdxdy);
+                = new BicubicInterpolatingFunction(xValues,
+                yValues,
+                zValues,
+                dzdx,
+                dzdy,
+                d2zdxdy);
 
         for (int i = 0; i < numberOfElements; i++) {
             currentX = xValues[i];
@@ -350,7 +349,7 @@ final class BicubicInterpolatingFunctionTest {
                 expected = f.value(currentX, currentY);
                 actual = interpolation.value(currentX, currentY);
                 assertTrue(Precision.equals(expected, actual),
-                                  "On data point: " + expected + " != " + actual);
+                        "On data point: " + expected + " != " + actual);
             }
         }
 

@@ -33,14 +33,14 @@ class ManhattanDistanceTest {
 
     @Test
     void testZero() {
-        final double[] a = { 0, 1, -2, 3.4, 5, -6.7, 89 };
+        final double[] a = {0, 1, -2, 3.4, 5, -6.7, 89};
         assertEquals(0, distance.compute(a, a), 0d);
     }
 
     @Test
     void test() {
-        final double[] a = { 1, -2, 3, 4 };
-        final double[] b = { -5, -6, 7, 8 };
+        final double[] a = {1, -2, 3, 4};
+        final double[] b = {-5, -6, 7, 8};
         final double expected = 18;
         assertEquals(expected, distance.compute(a, b), 0d);
         assertEquals(expected, distance.compute(b, a), 0d);

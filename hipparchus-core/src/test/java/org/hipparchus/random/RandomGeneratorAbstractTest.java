@@ -29,10 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Base class for RandomGenerator tests.
@@ -46,14 +43,10 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTest {
 
-    /** RandomGenerator under test */
-    protected RandomGenerator generator;
-
     /**
-     * Override this method in subclasses to provide a concrete generator to test.
-     * Return a generator seeded with a fixed seed.
+     * RandomGenerator under test
      */
-    protected abstract RandomGenerator makeGenerator();
+    protected RandomGenerator generator;
 
     /**
      * Initialize generator and randomData instance in superclass.
@@ -62,6 +55,12 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
         generator = makeGenerator();
         randomData = RandomDataGenerator.of(generator);
     }
+
+    /**
+     * Override this method in subclasses to provide a concrete generator to test.
+     * Return a generator seeded with a fixed seed.
+     */
+    protected abstract RandomGenerator makeGenerator();
 
     /**
      * Set a fixed seed for the tests
@@ -78,7 +77,7 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
      * the expected uniform distribution.  Tests are performed at the .01
      * level and an average failure rate higher than 2% (i.e. more than 20
      * null hypothesis rejections) causes the test case to fail.
-     *
+     * <p>
      * All random values are generated using the generator instance used by
      * other tests and the generator is not reseeded, so this is a fixed seed
      * test.
@@ -86,7 +85,7 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
     @Test
     public void testNextIntDirect() {
         // Set up test values - end of the array filled randomly
-        int[] testValues = new int[] {4, 10, 12, 32, 100, 10000, 0, 0, 0, 0};
+        int[] testValues = new int[]{4, 10, 12, 32, 100, 10000, 0, 0, 0, 0};
         for (int i = 6; i < 10; i++) {
             final int val = generator.nextInt();
             testValues[i] = val < 0 ? -val : val + 1;
@@ -116,16 +115,16 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
             final long[] observed = new long[binCount];
             final double[] expected = new double[binCount];
             expected[0] = binUpperBounds[0] == 0 ? (double) smallSampleSize / (double) n :
-                (double) ((binUpperBounds[0] + 1) * smallSampleSize) / (double) n;
+                    (double) ((binUpperBounds[0] + 1) * smallSampleSize) / (double) n;
             for (int k = 1; k < binCount; k++) {
                 expected[k] = (double) smallSampleSize *
-                (double) (binUpperBounds[k] - binUpperBounds[k - 1]) / n;
+                        (double) (binUpperBounds[k] - binUpperBounds[k - 1]) / n;
             }
             for (int j = 0; j < numTests; j++) {
                 Arrays.fill(observed, 0);
                 for (int k = 0; k < smallSampleSize; k++) {
                     final int value = generator.nextInt(n);
-                    assertTrue((value >= 0) && (value < n),"nextInt range");
+                    assertTrue((value >= 0) && (value < n), "nextInt range");
                     for (int l = 0; l < binCount; l++) {
                         if (binUpperBounds[l] >= value) {
                             observed[l]++;
@@ -139,15 +138,15 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
             }
             if ((double) numFailures / (double) numTests > 0.02) {
                 fail("Too many failures for n = " + n +
-                     " " + numFailures + " out of " + numTests + " tests failed.");
+                        " " + numFailures + " out of " + numTests + " tests failed.");
             }
         }
     }
 
     @Test
     public void testNextLongDirect() {
-        long q1 = Long.MAX_VALUE/4;
-        long q2 = 2 *  q1;
+        long q1 = Long.MAX_VALUE / 4;
+        long q2 = 2 * q1;
         long q3 = 3 * q1;
 
         long[] observed = new long[4];
@@ -156,21 +155,21 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
             val = generator.nextLong();
             val = val < 0 ? -val : val;
             if (val < q1) {
-               observed[0] = ++observed[0];
+                observed[0] = ++observed[0];
             } else if (val < q2) {
-               observed[1] = ++observed[1];
+                observed[1] = ++observed[1];
             } else if (val < q3) {
-               observed[2] = ++observed[2];
+                observed[2] = ++observed[2];
             } else {
-               observed[3] = ++observed[3];
+                observed[3] = ++observed[3];
             }
         }
 
         /* Use ChiSquare dist with df = 4-1 = 3, alpha = .001
          * Change to 11.34 for alpha = .01
          */
-        assertTrue(UnitTestUtils.chiSquare(expected,observed) < 16.27,
-                   "chi-square test -- will fail about 1 in 1000 times");
+        assertTrue(UnitTestUtils.chiSquare(expected, observed) < 16.27,
+                "chi-square test -- will fail about 1 in 1000 times");
     }
 
     @Test
@@ -178,7 +177,7 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
         long halfSampleSize = smallSampleSize / 2;
         double[] expected = {halfSampleSize, halfSampleSize};
         long[] observed = new long[2];
-        for (int i=0; i<smallSampleSize; i++) {
+        for (int i = 0; i < smallSampleSize; i++) {
             if (generator.nextBoolean()) {
                 observed[0]++;
             } else {
@@ -188,14 +187,14 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
         /* Use ChiSquare dist with df = 2-1 = 1, alpha = .001
          * Change to 6.635 for alpha = .01
          */
-        assertTrue(UnitTestUtils.chiSquare(expected,observed) < 10.828,
-                   "chi-square test -- will fail about 1 in 1000 times");
+        assertTrue(UnitTestUtils.chiSquare(expected, observed) < 10.828,
+                "chi-square test -- will fail about 1 in 1000 times");
     }
 
     @Test
     public void testNextFloatDirect() {
         long[] observed = new long[4];
-        for (int i=0; i<smallSampleSize; i++) {
+        for (int i = 0; i < smallSampleSize; i++) {
             float val = generator.nextFloat();
             if (val < 0.25) {
                 observed[0] = ++observed[0];
@@ -211,8 +210,8 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
         /* Use ChiSquare dist with df = 4-1 = 3, alpha = .001
          * Change to 11.34 for alpha = .01
          */
-        assertTrue(UnitTestUtils.chiSquare(expected,observed) < 16.27,
-                   "chi-square test -- will fail about 1 in 1000 times");
+        assertTrue(UnitTestUtils.chiSquare(expected, observed) < 16.27,
+                "chi-square test -- will fail about 1 in 1000 times");
     }
 
     @Test
@@ -248,15 +247,15 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
         int walk = 0;
         final int N = 10000;
         for (int k = 0; k < N; ++k) {
-           if (generator.nextInt() >= 0) {
-               ++walk;
-           } else {
-               --walk;
-           }
+            if (generator.nextInt() >= 0) {
+                ++walk;
+            } else {
+                --walk;
+            }
         }
         assertTrue(FastMath.abs(walk) < FastMath.sqrt(N) * 2.576,
-                   "Walked too far astray: " + walk + "\nNote: This " +
-                   "test will fail randomly about 1 in 100 times.");
+                "Walked too far astray: " + walk + "\nNote: This " +
+                        "test will fail randomly about 1 in 100 times.");
     }
 
     @Test
@@ -264,15 +263,15 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
         int walk = 0;
         final int N = 1000;
         for (int k = 0; k < N; ++k) {
-           if (generator.nextLong() >= 0) {
-               ++walk;
-           } else {
-               --walk;
-           }
+            if (generator.nextLong() >= 0) {
+                ++walk;
+            } else {
+                --walk;
+            }
         }
         assertTrue(FastMath.abs(walk) < FastMath.sqrt(N) * 2.576,
-                   "Walked too far astray: " + walk + "\nNote: This " +
-                   "test will fail randomly about 1 in 100 times.");
+                "Walked too far astray: " + walk + "\nNote: This " +
+                        "test will fail randomly about 1 in 100 times.");
     }
 
     @Test
@@ -280,15 +279,15 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
         int walk = 0;
         final int N = 10000;
         for (int k = 0; k < N; ++k) {
-           if (generator.nextBoolean()) {
-               ++walk;
-           } else {
-               --walk;
-           }
+            if (generator.nextBoolean()) {
+                ++walk;
+            } else {
+                --walk;
+            }
         }
         assertTrue(FastMath.abs(walk) < FastMath.sqrt(N) * 2.576,
-                   "Walked too far astray: " + walk + "\nNote: This " +
-                   "test will fail randomly about 1 in 100 times.");
+                "Walked too far astray: " + walk + "\nNote: This " +
+                        "test will fail randomly about 1 in 100 times.");
     }
 
     @Test
@@ -303,10 +302,10 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
         }
 
         for (int k = 0; k < sampleSize; ++k) {
-           generator.nextBytes(bytes);
-           for (byte b : bytes) {
-               ++count[b + 128];
-           }
+            generator.nextBytes(bytes);
+            for (byte b : bytes) {
+                ++count[b + 128];
+            }
         }
 
         UnitTestUtils.customAssertChiSquareAccept(expected, count, 0.001);
@@ -315,8 +314,8 @@ public abstract class RandomGeneratorAbstractTest extends RandomDataGeneratorTes
     // MATH-1300
     @Test
     public void testNextBytesChunks() {
-        final int[] chunkSizes = { 4, 8, 12, 16 };
-        final int[] chunks = { 1, 2, 3, 4, 5 };
+        final int[] chunkSizes = {4, 8, 12, 16};
+        final int[] chunks = {1, 2, 3, 4, 5};
         for (int chunkSize : chunkSizes) {
             for (int numChunks : chunks) {
                 checkNextBytesChunks(chunkSize, numChunks);

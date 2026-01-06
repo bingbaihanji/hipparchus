@@ -60,14 +60,14 @@ public class TriangularDistributionTest extends RealDistributionAbstractTest {
      */
     @Override
     public double[] makeCumulativeTestPoints() {
-        return new double[] { -3.0001,                 // below lower limit
-                              -3.0,                    // at lower limit
-                              -2.0, -1.0, 0.0, 1.0,    // on lower side
-                              2.0,                     // at mode
-                              3.0, 4.0, 10.0, 11.0,    // on upper side
-                              12.0,                    // at upper limit
-                              12.0001                  // above upper limit
-                            };
+        return new double[]{-3.0001,                 // below lower limit
+                -3.0,                    // at lower limit
+                -2.0, -1.0, 0.0, 1.0,    // on lower side
+                2.0,                     // at mode
+                3.0, 4.0, 10.0, 11.0,    // on upper side
+                12.0,                    // at upper limit
+                12.0001                  // above upper limit
+        };
     }
 
     /**
@@ -84,15 +84,15 @@ public class TriangularDistributionTest extends RealDistributionAbstractTest {
         double third = 1 / 3.0;
         double left = 18.75;
         double area = 56.25;
-        return new double[] { 0.0,
-                              0.0,
-                              0.75 / area, 3 / area, 6.75 / area, 12 / area,
-                              third,
-                              (left + 7.125) / area, (left + 13.5) / area,
-                              (left + 36) / area, (left + 37.125) / area,
-                              1.0,
-                              1.0
-                            };
+        return new double[]{0.0,
+                0.0,
+                0.75 / area, 3 / area, 6.75 / area, 12 / area,
+                third,
+                (left + 7.125) / area, (left + 13.5) / area,
+                (left + 36) / area, (left + 37.125) / area,
+                1.0,
+                1.0
+        };
     }
 
     /**
@@ -105,7 +105,7 @@ public class TriangularDistributionTest extends RealDistributionAbstractTest {
         // probability of zero and one, meaning the inverse returns the
         // limits and not the points outside the limits.
         double[] points = makeCumulativeTestValues();
-        double[] points2 = new double[points.length-2];
+        double[] points2 = new double[points.length - 2];
         System.arraycopy(points, 1, points2, 0, points2.length);
         return points2;
         //return Arrays.copyOfRange(points, 1, points.length - 1);
@@ -121,66 +121,82 @@ public class TriangularDistributionTest extends RealDistributionAbstractTest {
         // probability of zero and one, meaning the inverse returns the
         // limits and not the points outside the limits.
         double[] points = makeCumulativeTestPoints();
-        double[] points2 = new double[points.length-2];
+        double[] points2 = new double[points.length - 2];
         System.arraycopy(points, 1, points2, 0, points2.length);
         return points2;
         //return Arrays.copyOfRange(points, 1, points.length - 1);
     }
 
-    /** Creates the default probability density test expected values. */
+    /**
+     * Creates the default probability density test expected values.
+     */
     @Override
     public double[] makeDensityTestValues() {
-        return new double[] { 0,
-                              0,
-                              2 / 75.0, 4 / 75.0, 6 / 75.0, 8 / 75.0,
-                              10 / 75.0,
-                              9 / 75.0, 8 / 75.0, 2 / 75.0, 1 / 75.0,
-                              0,
-                              0
-                            };
+        return new double[]{0,
+                0,
+                2 / 75.0, 4 / 75.0, 6 / 75.0, 8 / 75.0,
+                10 / 75.0,
+                9 / 75.0, 8 / 75.0, 2 / 75.0, 1 / 75.0,
+                0,
+                0
+        };
     }
 
     //--- Additional test cases -----------------------------------------------
 
-    /** Test lower bound getter. */
+    /**
+     * Test lower bound getter.
+     */
     @Test
     void testGetLowerBound() {
         TriangularDistribution distribution = makeDistribution();
         assertEquals(-3.0, distribution.getSupportLowerBound(), 0);
     }
 
-    /** Test upper bound getter. */
+    /**
+     * Test upper bound getter.
+     */
     @Test
     void testGetUpperBound() {
         TriangularDistribution distribution = makeDistribution();
         assertEquals(12.0, distribution.getSupportUpperBound(), 0);
     }
 
-    /** Test pre-condition for equal lower/upper limit. */
+    /**
+     * Test pre-condition for equal lower/upper limit.
+     */
     @Test
     void testPreconditions1() {
         assertThrows(MathIllegalArgumentException.class, () -> new TriangularDistribution(0, 0, 0));
     }
 
-    /** Test pre-condition for lower limit larger than upper limit. */
+    /**
+     * Test pre-condition for lower limit larger than upper limit.
+     */
     @Test
     void testPreconditions2() {
         assertThrows(MathIllegalArgumentException.class, () -> new TriangularDistribution(1, 1, 0));
     }
 
-    /** Test pre-condition for mode larger than upper limit. */
+    /**
+     * Test pre-condition for mode larger than upper limit.
+     */
     @Test
     void testPreconditions3() {
         assertThrows(MathIllegalArgumentException.class, () -> new TriangularDistribution(0, 2, 1));
     }
 
-    /** Test pre-condition for mode smaller than lower limit. */
+    /**
+     * Test pre-condition for mode smaller than lower limit.
+     */
     @Test
     void testPreconditions4() {
         assertThrows(MathIllegalArgumentException.class, () -> new TriangularDistribution(2, 1, 3));
     }
 
-    /** Test mean/variance. */
+    /**
+     * Test mean/variance.
+     */
     @Test
     void testMeanVariance() {
         TriangularDistribution dist;

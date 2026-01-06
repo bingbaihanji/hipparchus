@@ -29,31 +29,37 @@ import org.hipparchus.ode.events.ODEEventDetector;
  * integrated during the junit tests for the ODE integrators.
  */
 public abstract class TestProblemAbstract
-    implements OrdinaryDifferentialEquation {
+        implements OrdinaryDifferentialEquation {
 
-    /** Number of functions calls. */
-    private int calls;
-
-    /** Initial state */
+    /**
+     * Initial state
+     */
     private final ODEState s0;
-
-    /** Final time */
+    /**
+     * Final time
+     */
     private final double t1;
-
-    /** Error scale */
+    /**
+     * Error scale
+     */
     private final double[] errorScale;
+    /**
+     * Number of functions calls.
+     */
+    private int calls;
 
     /**
      * Simple constructor.
-     * @param t0 initial time
-     * @param y0 initial state vector
-     * @param t1 final time
+     *
+     * @param t0         initial time
+     * @param y0         initial state vector
+     * @param t1         final time
      * @param errorScale error scale
      */
     protected TestProblemAbstract(double t0, double[] y0, double t1, double[] errorScale) {
-        calls           = 0;
-        s0              = new ODEState(t0, y0);
-        this.t1         = t1;
+        calls = 0;
+        s0 = new ODEState(t0, y0);
+        this.t1 = t1;
         this.errorScale = errorScale.clone();
     }
 
@@ -63,6 +69,7 @@ public abstract class TestProblemAbstract
 
     /**
      * Get the initial time.
+     *
      * @return initial time
      */
     public double getInitialTime() {
@@ -71,6 +78,7 @@ public abstract class TestProblemAbstract
 
     /**
      * Get the initial state vector.
+     *
      * @return initial state vector
      */
     public ODEState getInitialState() {
@@ -79,6 +87,7 @@ public abstract class TestProblemAbstract
 
     /**
      * Get the final time.
+     *
      * @return final time
      */
     public double getFinalTime() {
@@ -87,6 +96,7 @@ public abstract class TestProblemAbstract
 
     /**
      * Get the error scale.
+     *
      * @return error scale
      */
     public double[] getErrorScale() {
@@ -95,16 +105,19 @@ public abstract class TestProblemAbstract
 
     /**
      * Get the event detectors.
-     * @param maxCheck maximum checking interval, must be strictly positive (s)
+     *
+     * @param maxCheck  maximum checking interval, must be strictly positive (s)
      * @param threshold convergence threshold (s)
-     * @param maxIter maximum number of iterations in the event time search
-     * @return events detectors   */
+     * @param maxIter   maximum number of iterations in the event time search
+     * @return events detectors
+     */
     public ODEEventDetector[] getEventDetectors(final double maxCheck, final double threshold, final int maxIter) {
         return new ODEEventDetector[0];
     }
 
     /**
      * Get the theoretical events times.
+     *
      * @return theoretical events times
      */
     public double[] getTheoreticalEventsTimes() {
@@ -113,6 +126,7 @@ public abstract class TestProblemAbstract
 
     /**
      * Get the number of calls.
+     *
      * @return nuber of calls
      */
     public int getCalls() {
@@ -128,6 +142,7 @@ public abstract class TestProblemAbstract
 
     /**
      * Compute the theoretical state at the specified time.
+     *
      * @param t time at which the state is required
      * @return state vector at time t
      */

@@ -26,19 +26,13 @@ import org.hipparchus.exception.MathRuntimeException;
 import org.hipparchus.geometry.euclidean.twod.Vector2D;
 import org.hipparchus.linear.BlockRealMatrix;
 import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.optim.InitialGuess;
-import org.hipparchus.optim.MaxEval;
-import org.hipparchus.optim.PointValuePair;
-import org.hipparchus.optim.SimpleBounds;
-import org.hipparchus.optim.SimpleValueChecker;
+import org.hipparchus.optim.*;
 import org.hipparchus.optim.nonlinear.scalar.GoalType;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunctionGradient;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * <p>Some of the unit tests are re-implementations of the MINPACK <a
@@ -107,35 +101,35 @@ class NonLinearConjugateGradientOptimizerTest {
     void testBoundsUnsupported() {
         assertThrows(MathRuntimeException.class, () -> {
             LinearProblem problem
-                = new LinearProblem(new double[][]{{2}}, new double[]{3});
+                    = new LinearProblem(new double[][]{{2}}, new double[]{3});
             NonLinearConjugateGradientOptimizer optimizer
-                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                new SimpleValueChecker(1e-6, 1e-6),
-                1e-3, 1e-3, 1);
+                    = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                    new SimpleValueChecker(1e-6, 1e-6),
+                    1e-3, 1e-3, 1);
             optimizer.optimize(new MaxEval(100),
-                problem.getObjectiveFunction(),
-                problem.getObjectiveFunctionGradient(),
-                GoalType.MINIMIZE,
-                new InitialGuess(new double[]{0}),
-                new SimpleBounds(new double[]{-1},
-                    new double[]{1}));
+                    problem.getObjectiveFunction(),
+                    problem.getObjectiveFunctionGradient(),
+                    GoalType.MINIMIZE,
+                    new InitialGuess(new double[]{0}),
+                    new SimpleBounds(new double[]{-1},
+                            new double[]{1}));
         });
     }
 
     @Test
     void testTrivial() {
         LinearProblem problem
-            = new LinearProblem(new double[][] { { 2 } }, new double[] { 3 });
+                = new LinearProblem(new double[][]{{2}}, new double[]{3});
         NonLinearConjugateGradientOptimizer optimizer
-            = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                      new SimpleValueChecker(1e-6, 1e-6),
-                                                      1e-3, 1e-3, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-6, 1e-6),
+                1e-3, 1e-3, 1);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 0 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{0}));
         assertEquals(1.5, optimum.getPoint()[0], 1.0e-10);
         assertEquals(0.0, optimum.getValue(), 1.0e-10);
 
@@ -146,19 +140,19 @@ class NonLinearConjugateGradientOptimizerTest {
     @Test
     void testColumnsPermutation() {
         LinearProblem problem
-            = new LinearProblem(new double[][] { { 1.0, -1.0 }, { 0.0, 2.0 }, { 1.0, -2.0 } },
-                                new double[] { 4.0, 6.0, 1.0 });
+                = new LinearProblem(new double[][]{{1.0, -1.0}, {0.0, 2.0}, {1.0, -2.0}},
+                new double[]{4.0, 6.0, 1.0});
 
         NonLinearConjugateGradientOptimizer optimizer
-            = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                      new SimpleValueChecker(1e-6, 1e-6),
-                                                      1e-3, 1e-3, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-6, 1e-6),
+                1e-3, 1e-3, 1);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 0, 0 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{0, 0}));
         assertEquals(7.0, optimum.getPoint()[0], 1.0e-10);
         assertEquals(3.0, optimum.getPoint()[1], 1.0e-10);
         assertEquals(0.0, optimum.getValue(), 1.0e-10);
@@ -167,24 +161,24 @@ class NonLinearConjugateGradientOptimizerTest {
 
     @Test
     void testNoDependency() {
-        LinearProblem problem = new LinearProblem(new double[][] {
-                { 2, 0, 0, 0, 0, 0 },
-                { 0, 2, 0, 0, 0, 0 },
-                { 0, 0, 2, 0, 0, 0 },
-                { 0, 0, 0, 2, 0, 0 },
-                { 0, 0, 0, 0, 2, 0 },
-                { 0, 0, 0, 0, 0, 2 }
-        }, new double[] { 0.0, 1.1, 2.2, 3.3, 4.4, 5.5 });
+        LinearProblem problem = new LinearProblem(new double[][]{
+                {2, 0, 0, 0, 0, 0},
+                {0, 2, 0, 0, 0, 0},
+                {0, 0, 2, 0, 0, 0},
+                {0, 0, 0, 2, 0, 0},
+                {0, 0, 0, 0, 2, 0},
+                {0, 0, 0, 0, 0, 2}
+        }, new double[]{0.0, 1.1, 2.2, 3.3, 4.4, 5.5});
         NonLinearConjugateGradientOptimizer optimizer
-            = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                      new SimpleValueChecker(1e-6, 1e-6),
-                                                      1e-3, 1e-3, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-6, 1e-6),
+                1e-3, 1e-3, 1);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 0, 0, 0, 0, 0, 0 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{0, 0, 0, 0, 0, 0}));
         for (int i = 0; i < problem.target.length; ++i) {
             assertEquals(0.55 * i, optimum.getPoint()[i], 1.0e-10);
         }
@@ -192,21 +186,21 @@ class NonLinearConjugateGradientOptimizerTest {
 
     @Test
     void testOneSet() {
-        LinearProblem problem = new LinearProblem(new double[][] {
-                {  1,  0, 0 },
-                { -1,  1, 0 },
-                {  0, -1, 1 }
-        }, new double[] { 1, 1, 1});
+        LinearProblem problem = new LinearProblem(new double[][]{
+                {1, 0, 0},
+                {-1, 1, 0},
+                {0, -1, 1}
+        }, new double[]{1, 1, 1});
         NonLinearConjugateGradientOptimizer optimizer
-            = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                      new SimpleValueChecker(1e-6, 1e-6),
-                                                      1e-3, 1e-3, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-6, 1e-6),
+                1e-3, 1e-3, 1);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 0, 0, 0 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{0, 0, 0}));
         assertEquals(1.0, optimum.getPoint()[0], 1.0e-10);
         assertEquals(2.0, optimum.getPoint()[1], 1.0e-10);
         assertEquals(3.0, optimum.getPoint()[2], 1.0e-10);
@@ -216,39 +210,39 @@ class NonLinearConjugateGradientOptimizerTest {
     @Test
     void testTwoSets() {
         final double epsilon = 1.0e-7;
-        LinearProblem problem = new LinearProblem(new double[][] {
-                {  2,  1,   0,  4,       0, 0 },
-                { -4, -2,   3, -7,       0, 0 },
-                {  4,  1,  -2,  8,       0, 0 },
-                {  0, -3, -12, -1,       0, 0 },
-                {  0,  0,   0,  0, epsilon, 1 },
-                {  0,  0,   0,  0,       1, 1 }
-        }, new double[] { 2, -9, 2, 2, 1 + epsilon * epsilon, 2});
+        LinearProblem problem = new LinearProblem(new double[][]{
+                {2, 1, 0, 4, 0, 0},
+                {-4, -2, 3, -7, 0, 0},
+                {4, 1, -2, 8, 0, 0},
+                {0, -3, -12, -1, 0, 0},
+                {0, 0, 0, 0, epsilon, 1},
+                {0, 0, 0, 0, 1, 1}
+        }, new double[]{2, -9, 2, 2, 1 + epsilon * epsilon, 2});
 
         final Preconditioner preconditioner
-            = (point, r) -> {
-                double[] d = r.clone();
-                d[0] /=  72.0;
-                d[1] /=  30.0;
-                d[2] /= 314.0;
-                d[3] /= 260.0;
-                d[4] /= 2 * (1 + epsilon * epsilon);
-                d[5] /= 4.0;
-                return d;
-            };
+                = (point, r) -> {
+            double[] d = r.clone();
+            d[0] /= 72.0;
+            d[1] /= 30.0;
+            d[2] /= 314.0;
+            d[3] /= 260.0;
+            d[4] /= 2 * (1 + epsilon * epsilon);
+            d[5] /= 4.0;
+            return d;
+        };
 
         NonLinearConjugateGradientOptimizer optimizer
-           = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                     new SimpleValueChecker(1e-13, 1e-13),
-                                                     1e-7, 1e-7, 1,
-                                                     preconditioner);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-13, 1e-13),
+                1e-7, 1e-7, 1,
+                preconditioner);
 
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 0, 0, 0, 0, 0, 0 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{0, 0, 0, 0, 0, 0}));
 
         final double[] result = optimum.getPoint();
         final double[] expected = {3, 4, -1, -2, 1 + epsilon, 1 - epsilon};
@@ -264,59 +258,59 @@ class NonLinearConjugateGradientOptimizerTest {
 
     @Test
     void testNonInversible() {
-        LinearProblem problem = new LinearProblem(new double[][] {
-                {  1, 2, -3 },
-                {  2, 1,  3 },
-                { -3, 0, -9 }
-        }, new double[] { 1, 1, 1 });
+        LinearProblem problem = new LinearProblem(new double[][]{
+                {1, 2, -3},
+                {2, 1, 3},
+                {-3, 0, -9}
+        }, new double[]{1, 1, 1});
         NonLinearConjugateGradientOptimizer optimizer
-            = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                      new SimpleValueChecker(1e-6, 1e-6),
-                                                      1e-3, 1e-3, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-6, 1e-6),
+                1e-3, 1e-3, 1);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 0, 0, 0 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{0, 0, 0}));
         assertTrue(optimum.getValue() > 0.5);
     }
 
     @Test
     void testIllConditioned() {
-        LinearProblem problem1 = new LinearProblem(new double[][] {
-                { 10.0, 7.0,  8.0,  7.0 },
-                {  7.0, 5.0,  6.0,  5.0 },
-                {  8.0, 6.0, 10.0,  9.0 },
-                {  7.0, 5.0,  9.0, 10.0 }
-        }, new double[] { 32, 23, 33, 31 });
+        LinearProblem problem1 = new LinearProblem(new double[][]{
+                {10.0, 7.0, 8.0, 7.0},
+                {7.0, 5.0, 6.0, 5.0},
+                {8.0, 6.0, 10.0, 9.0},
+                {7.0, 5.0, 9.0, 10.0}
+        }, new double[]{32, 23, 33, 31});
         NonLinearConjugateGradientOptimizer optimizer
-            = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                      new SimpleValueChecker(1e-13, 1e-13),
-                                                      1e-15, 1e-15, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-13, 1e-13),
+                1e-15, 1e-15, 1);
         PointValuePair optimum1
-            = optimizer.optimize(new MaxEval(200),
-                                 problem1.getObjectiveFunction(),
-                                 problem1.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 0, 1, 2, 3 }));
+                = optimizer.optimize(new MaxEval(200),
+                problem1.getObjectiveFunction(),
+                problem1.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{0, 1, 2, 3}));
         assertEquals(1.0, optimum1.getPoint()[0], 1.0e-4);
         assertEquals(1.0, optimum1.getPoint()[1], 1.0e-3);
         assertEquals(1.0, optimum1.getPoint()[2], 1.0e-4);
         assertEquals(1.0, optimum1.getPoint()[3], 1.0e-4);
 
-        LinearProblem problem2 = new LinearProblem(new double[][] {
-                { 10.00, 7.00, 8.10, 7.20 },
-                {  7.08, 5.04, 6.00, 5.00 },
-                {  8.00, 5.98, 9.89, 9.00 },
-                {  6.99, 4.99, 9.00, 9.98 }
-        }, new double[] { 32, 23, 33, 31 });
+        LinearProblem problem2 = new LinearProblem(new double[][]{
+                {10.00, 7.00, 8.10, 7.20},
+                {7.08, 5.04, 6.00, 5.00},
+                {8.00, 5.98, 9.89, 9.00},
+                {6.99, 4.99, 9.00, 9.98}
+        }, new double[]{32, 23, 33, 31});
         PointValuePair optimum2
-            = optimizer.optimize(new MaxEval(200),
-                                 problem2.getObjectiveFunction(),
-                                 problem2.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 0, 1, 2, 3 }));
+                = optimizer.optimize(new MaxEval(200),
+                problem2.getObjectiveFunction(),
+                problem2.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{0, 1, 2, 3}));
 
         final double[] result2 = optimum2.getPoint();
         final double[] expected2 = {-81, 137, -34, 22};
@@ -329,66 +323,66 @@ class NonLinearConjugateGradientOptimizerTest {
 
     @Test
     void testMoreEstimatedParametersSimple() {
-        LinearProblem problem = new LinearProblem(new double[][] {
-                { 3.0, 2.0,  0.0, 0.0 },
-                { 0.0, 1.0, -1.0, 1.0 },
-                { 2.0, 0.0,  1.0, 0.0 }
-        }, new double[] { 7.0, 3.0, 5.0 });
+        LinearProblem problem = new LinearProblem(new double[][]{
+                {3.0, 2.0, 0.0, 0.0},
+                {0.0, 1.0, -1.0, 1.0},
+                {2.0, 0.0, 1.0, 0.0}
+        }, new double[]{7.0, 3.0, 5.0});
 
         NonLinearConjugateGradientOptimizer optimizer
-            = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                      new SimpleValueChecker(1e-6, 1e-6),
-                                                      1e-3, 1e-3, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-6, 1e-6),
+                1e-3, 1e-3, 1);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 7, 6, 5, 4 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{7, 6, 5, 4}));
         assertEquals(0, optimum.getValue(), 1.0e-10);
 
     }
 
     @Test
     void testMoreEstimatedParametersUnsorted() {
-        LinearProblem problem = new LinearProblem(new double[][] {
-                 { 1.0, 1.0,  0.0,  0.0, 0.0,  0.0 },
-                 { 0.0, 0.0,  1.0,  1.0, 1.0,  0.0 },
-                 { 0.0, 0.0,  0.0,  0.0, 1.0, -1.0 },
-                 { 0.0, 0.0, -1.0,  1.0, 0.0,  1.0 },
-                 { 0.0, 0.0,  0.0, -1.0, 1.0,  0.0 }
-        }, new double[] { 3.0, 12.0, -1.0, 7.0, 1.0 });
+        LinearProblem problem = new LinearProblem(new double[][]{
+                {1.0, 1.0, 0.0, 0.0, 0.0, 0.0},
+                {0.0, 0.0, 1.0, 1.0, 1.0, 0.0},
+                {0.0, 0.0, 0.0, 0.0, 1.0, -1.0},
+                {0.0, 0.0, -1.0, 1.0, 0.0, 1.0},
+                {0.0, 0.0, 0.0, -1.0, 1.0, 0.0}
+        }, new double[]{3.0, 12.0, -1.0, 7.0, 1.0});
         NonLinearConjugateGradientOptimizer optimizer
-           = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                     new SimpleValueChecker(1e-6, 1e-6),
-                                                     1e-3, 1e-3, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-6, 1e-6),
+                1e-3, 1e-3, 1);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 2, 2, 2, 2, 2, 2 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{2, 2, 2, 2, 2, 2}));
         assertEquals(0, optimum.getValue(), 1.0e-10);
     }
 
     @Test
     void testRedundantEquations() {
-        LinearProblem problem = new LinearProblem(new double[][] {
-                { 1.0,  1.0 },
-                { 1.0, -1.0 },
-                { 1.0,  3.0 }
-        }, new double[] { 3.0, 1.0, 5.0 });
+        LinearProblem problem = new LinearProblem(new double[][]{
+                {1.0, 1.0},
+                {1.0, -1.0},
+                {1.0, 3.0}
+        }, new double[]{3.0, 1.0, 5.0});
 
         NonLinearConjugateGradientOptimizer optimizer
-            = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                      new SimpleValueChecker(1e-6, 1e-6),
-                                                      1e-3, 1e-3, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-6, 1e-6),
+                1e-3, 1e-3, 1);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 1, 1 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{1, 1}));
         assertEquals(2.0, optimum.getPoint()[0], 1.0e-8);
         assertEquals(1.0, optimum.getPoint()[1], 1.0e-8);
 
@@ -396,22 +390,22 @@ class NonLinearConjugateGradientOptimizerTest {
 
     @Test
     void testInconsistentEquations() {
-        LinearProblem problem = new LinearProblem(new double[][] {
-                { 1.0,  1.0 },
-                { 1.0, -1.0 },
-                { 1.0,  3.0 }
-        }, new double[] { 3.0, 1.0, 4.0 });
+        LinearProblem problem = new LinearProblem(new double[][]{
+                {1.0, 1.0},
+                {1.0, -1.0},
+                {1.0, 3.0}
+        }, new double[]{3.0, 1.0, 4.0});
 
         NonLinearConjugateGradientOptimizer optimizer
-            = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                      new SimpleValueChecker(1e-6, 1e-6),
-                                                      1e-3, 1e-3, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-6, 1e-6),
+                1e-3, 1e-3, 1);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 1, 1 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{1, 1}));
         assertTrue(optimum.getValue() > 0.1);
 
     }
@@ -419,21 +413,21 @@ class NonLinearConjugateGradientOptimizerTest {
     @Test
     void testCircleFitting() {
         CircleScalar problem = new CircleScalar();
-        problem.addPoint( 30.0,  68.0);
-        problem.addPoint( 50.0,  -6.0);
+        problem.addPoint(30.0, 68.0);
+        problem.addPoint(50.0, -6.0);
         problem.addPoint(110.0, -20.0);
-        problem.addPoint( 35.0,  15.0);
-        problem.addPoint( 45.0,  97.0);
+        problem.addPoint(35.0, 15.0);
+        problem.addPoint(45.0, 97.0);
         NonLinearConjugateGradientOptimizer optimizer
-           = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
-                                                     new SimpleValueChecker(1e-30, 1e-30),
-                                                     1e-15, 1e-13, 1);
+                = new NonLinearConjugateGradientOptimizer(NonLinearConjugateGradientOptimizer.Formula.POLAK_RIBIERE,
+                new SimpleValueChecker(1e-30, 1e-30),
+                1e-15, 1e-13, 1);
         PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 problem.getObjectiveFunction(),
-                                 problem.getObjectiveFunctionGradient(),
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 98.680, 47.345 }));
+                = optimizer.optimize(new MaxEval(100),
+                problem.getObjectiveFunction(),
+                problem.getObjectiveFunctionGradient(),
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{98.680, 47.345}));
         Vector2D center = new Vector2D(optimum.getPointRef()[0], optimum.getPointRef()[1]);
         assertEquals(69.960161753, problem.getRadius(center), 1.0e-8);
         assertEquals(96.075902096, center.getX(), 1.0e-7);
@@ -447,7 +441,7 @@ class NonLinearConjugateGradientOptimizerTest {
         public LinearProblem(double[][] factors,
                              double[] target) {
             this.factors = new BlockRealMatrix(factors);
-            this.target  = target;
+            this.target = target;
         }
 
         public ObjectiveFunction getObjectiveFunction() {

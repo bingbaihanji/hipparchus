@@ -21,17 +21,17 @@
  */
 package org.hipparchus.analysis.differentiation;
 
-import java.io.Serializable;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-
 import org.hipparchus.Field;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
 import org.hipparchus.util.Precision;
+
+import java.io.Serializable;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * First derivative computation with large number of variables.
@@ -46,20 +46,26 @@ import org.hipparchus.util.Precision;
  */
 public class SparseGradient implements Derivative1<SparseGradient>, Serializable {
 
-    /** Serializable UID. */
+    /**
+     * Serializable UID.
+     */
     private static final long serialVersionUID = 20131025L;
-
-    /** Value of the calculation. */
+    /**
+     * Stored derivative, each key representing a different independent variable.
+     */
+    private final Map<Integer, Double> derivatives;
+    /**
+     * Value of the calculation.
+     */
     private double value;
 
-    /** Stored derivative, each key representing a different independent variable. */
-    private final Map<Integer, Double> derivatives;
-
-    /** Internal constructor.
-     * @param value value of the function
+    /**
+     * Internal constructor.
+     *
+     * @param value       value of the function
      * @param derivatives derivatives map, a deep copy will be performed,
-     * so the map given here will remain safe from changes in the new instance,
-     * may be null to create an empty derivatives map, i.e. a constant value
+     *                    so the map given here will remain safe from changes in the new instance,
+     *                    may be null to create an empty derivatives map, i.e. a constant value
      */
     private SparseGradient(final double value, final Map<Integer, Double> derivatives) {
         this.value = value;
@@ -69,15 +75,17 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         }
     }
 
-    /** Internal constructor.
-     * @param value value of the function
-     * @param scale scaling factor to apply to all derivatives
+    /**
+     * Internal constructor.
+     *
+     * @param value       value of the function
+     * @param scale       scaling factor to apply to all derivatives
      * @param derivatives derivatives map, a deep copy will be performed,
-     * so the map given here will remain safe from changes in the new instance,
-     * may be null to create an empty derivatives map, i.e. a constant value
+     *                    so the map given here will remain safe from changes in the new instance,
+     *                    may be null to create an empty derivatives map, i.e. a constant value
      */
     private SparseGradient(final double value, final double scale,
-                             final Map<Integer, Double> derivatives) {
+                           final Map<Integer, Double> derivatives) {
         this.value = value;
         this.derivatives = new HashMap<>();
         if (derivatives != null) {
@@ -87,31 +95,9 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         }
     }
 
-    /** {@inheritDoc} */
-    @Override
-    public int getFreeParameters() {
-        return derivatives.size();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public double getPartialDerivative(int... orders) throws MathIllegalArgumentException {
-        return getDerivative(orders[0]);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public SparseGradient newInstance(final double v) {
-        return createConstant(v);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public SparseGradient withValue(final double v) {
-        return new SparseGradient(v, derivatives);
-    }
-
-    /** Factory method creating a constant.
+    /**
+     * Factory method creating a constant.
+     *
      * @param value value of the constant
      * @return a new instance
      */
@@ -119,13 +105,98 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         return new SparseGradient(value, Collections.emptyMap());
     }
 
-    /** Factory method creating an independent variable.
-     * @param idx index of the variable
+    /**
+     * Factory method creating an independent variable.
+     *
+     * @param idx   index of the variable
      * @param value value of the variable
      * @return a new instance
      */
     public static SparseGradient createVariable(final int idx, final double value) {
         return new SparseGradient(value, Collections.singletonMap(idx, 1.0));
+    }
+
+    /**
+     * Returns the hypotenuse of a triangle with sides {@code x} and {@code y}
+     * - sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
+     * avoiding intermediate overflow or underflow.
+     *
+     * <ul>
+     * <li> If either argument is infinite, then the result is positive infinity.</li>
+     * <li> else, if either argument is NaN then the result is NaN.</li>
+     * </ul>
+     *
+     * @param x a value
+     * @param y a value
+     * @return sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
+     */
+    public static SparseGradient hypot(final SparseGradient x, final SparseGradient y) {
+        return x.hypot(y);
+    }
+
+    /**
+     * Compute a<sup>x</sup> where a is a double and x a {@link SparseGradient}
+     *
+     * @param a number to exponentiate
+     * @param x power to apply
+     * @return a<sup>x</sup>
+     */
+    public static SparseGradient pow(final double a, final SparseGradient x) {
+        if (a == 0) {
+            if (x.value == 0) {
+                return x.compose(1.0, Double.NEGATIVE_INFINITY);
+            } else if (x.value < 0) {
+                return x.compose(Double.NaN, Double.NaN);
+            } else {
+                return x.getField().getZero();
+            }
+        } else {
+            final double ax = FastMath.pow(a, x.value);
+            return new SparseGradient(ax, ax * FastMath.log(a), x.derivatives);
+        }
+    }
+
+    /**
+     * Two arguments arc tangent operation.
+     *
+     * @param y first argument of the arc tangent
+     * @param x second argument of the arc tangent
+     * @return atan2(y, x)
+     */
+    public static SparseGradient atan2(final SparseGradient y, final SparseGradient x) {
+        return y.atan2(x);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int getFreeParameters() {
+        return derivatives.size();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double getPartialDerivative(int... orders) throws MathIllegalArgumentException {
+        return getDerivative(orders[0]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SparseGradient newInstance(final double v) {
+        return createConstant(v);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SparseGradient withValue(final double v) {
+        return new SparseGradient(v, derivatives);
     }
 
     /**
@@ -139,7 +210,9 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         return (out == null) ? 0.0 : out;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient getAddendum() {
         return new SparseGradient(0, derivatives);
@@ -147,6 +220,7 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
 
     /**
      * Get the value of the function.
+     *
      * @return value of the function.
      */
     @Override
@@ -154,7 +228,9 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         return value;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient add(final SparseGradient a) {
         final SparseGradient out = new SparseGradient(value + a.value, derivatives);
@@ -176,6 +252,7 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
      * instance the {@link #add(SparseGradient)} method should
      * be used.
      * </p>
+     *
      * @param a instance to add
      */
     public void addInPlace(final SparseGradient a) {
@@ -186,7 +263,9 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient subtract(final SparseGradient a) {
         final SparseGradient out = new SparseGradient(value - a.value, derivatives);
@@ -202,11 +281,13 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         return out;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient multiply(final SparseGradient a) {
         final SparseGradient out =
-            new SparseGradient(value * a.value, Collections.emptyMap());
+                new SparseGradient(value * a.value, Collections.emptyMap());
 
         // Derivatives.
         for (Map.Entry<Integer, Double> entry : derivatives.entrySet()) {
@@ -229,6 +310,7 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
      * instance the {@link #add(SparseGradient)} method should
      * be used.
      * </p>
+     *
      * @param a instance to multiply
      */
     public void multiplyInPlace(final SparseGradient a) {
@@ -241,19 +323,25 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         value *= a.value;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient multiply(final double c) {
         return new SparseGradient(value * c, c, derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient multiply(final int n) {
         return new SparseGradient(value * n, n, derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient divide(final SparseGradient a) {
         final SparseGradient out = new SparseGradient(value / a.value, Collections.emptyMap());
@@ -274,108 +362,55 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         return out;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient divide(final double c) {
         return new SparseGradient(value / c, 1.0 / c, derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient negate() {
         return new SparseGradient(-value, -1.0, derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Field<SparseGradient> getField() {
         return SparseGradientField.getInstance();
     }
 
-    /** Local field for sparse gradient. */
-    private static class SparseGradientField implements Field<SparseGradient> {
-
-        /** Zero constant. */
-        private final SparseGradient zero;
-
-        /** One constant. */
-        private final SparseGradient one;
-
-        /** Private constructor for the singleton.
-         */
-        private SparseGradientField() {
-            zero = createConstant(0);
-            one  = createConstant(1);
-        }
-
-        /** Get the unique instance.
-         * @return the unique instance
-         */
-        public static SparseGradientField getInstance() {
-            return LazyHolder.INSTANCE;
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public SparseGradient getZero() {
-            return zero;
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public SparseGradient getOne() {
-            return one;
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public Class<SparseGradient> getRuntimeClass() {
-            return SparseGradient.class;
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public boolean equals(final Object other) {
-            return this == other;
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public int hashCode() {
-            return 0x142aeff7;
-        }
-
-        // CHECKSTYLE: stop HideUtilityClassConstructor
-        /** Holder for the instance.
-         * <p>We use here the Initialization On Demand Holder Idiom.</p>
-         */
-        private static class LazyHolder {
-            /** Cached field instance. */
-            private static final SparseGradientField INSTANCE = new SparseGradientField();
-        }
-        // CHECKSTYLE: resume HideUtilityClassConstructor
-
-    }
-
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient remainder(final double a) {
         return new SparseGradient(FastMath.IEEEremainder(value, a), derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient remainder(final SparseGradient a) {
 
         // compute k such that lhs % rhs = lhs - k rhs
         final double rem = FastMath.IEEEremainder(value, a.value);
-        final double k   = FastMath.rint((value - rem) / a.value);
+        final double k = FastMath.rint((value - rem) / a.value);
 
         return subtract(a.multiply(k));
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient abs() {
         if (Double.doubleToLongBits(value) < 0) {
@@ -386,7 +421,9 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient copySign(final SparseGradient sign) {
         final long m = Double.doubleToLongBits(value);
@@ -397,7 +434,9 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient copySign(final double sign) {
         final long m = Double.doubleToLongBits(value);
@@ -408,7 +447,9 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient scalb(final int n) {
         final SparseGradient out = new SparseGradient(FastMath.scalb(value, n), Collections.emptyMap());
@@ -418,7 +459,9 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         return out;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient hypot(final SparseGradient y) {
         if (Double.isInfinite(value) || Double.isInfinite(y.value)) {
@@ -457,68 +500,38 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
     }
 
     /**
-     * Returns the hypotenuse of a triangle with sides {@code x} and {@code y}
-     * - sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
-     * avoiding intermediate overflow or underflow.
-     *
-     * <ul>
-     * <li> If either argument is infinite, then the result is positive infinity.</li>
-     * <li> else, if either argument is NaN then the result is NaN.</li>
-     * </ul>
-     *
-     * @param x a value
-     * @param y a value
-     * @return sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
+     * {@inheritDoc}
      */
-    public static SparseGradient hypot(final SparseGradient x, final SparseGradient y) {
-        return x.hypot(y);
-    }
-
-    /** {@inheritDoc} */
     @Override
     public SparseGradient sqrt() {
         final double sqrt = FastMath.sqrt(value);
         return new SparseGradient(sqrt, 0.5 / sqrt, derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient pow(final double p) {
-        return new SparseGradient(FastMath.pow(value,  p), p * FastMath.pow(value,  p - 1), derivatives);
+        return new SparseGradient(FastMath.pow(value, p), p * FastMath.pow(value, p - 1), derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient pow(final int n) {
         if (n == 0) {
             return getField().getOne();
         } else {
-            final double valueNm1 = FastMath.pow(value,  n - 1);
+            final double valueNm1 = FastMath.pow(value, n - 1);
             return new SparseGradient(value * valueNm1, n * valueNm1, derivatives);
         }
     }
 
-    /** Compute a<sup>x</sup> where a is a double and x a {@link SparseGradient}
-     * @param a number to exponentiate
-     * @param x power to apply
-     * @return a<sup>x</sup>
+    /**
+     * {@inheritDoc}
      */
-    public static SparseGradient pow(final double a, final SparseGradient x) {
-        if (a == 0) {
-            if (x.value == 0) {
-                return x.compose(1.0, Double.NEGATIVE_INFINITY);
-            } else if (x.value < 0) {
-                return x.compose(Double.NaN, Double.NaN);
-            } else {
-                return x.getField().getZero();
-            }
-        } else {
-            final double ax = FastMath.pow(a, x.value);
-            return new SparseGradient(ax, ax * FastMath.log(a), x.derivatives);
-        }
-    }
-
-    /** {@inheritDoc} */
     @Override
     public SparseGradient atan2(final SparseGradient x) {
 
@@ -546,32 +559,29 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
 
     }
 
-    /** Two arguments arc tangent operation.
-     * @param y first argument of the arc tangent
-     * @param x second argument of the arc tangent
-     * @return atan2(y, x)
+    /**
+     * {@inheritDoc}
      */
-    public static SparseGradient atan2(final SparseGradient y, final SparseGradient x) {
-        return y.atan2(x);
-    }
-
-    /** {@inheritDoc} */
     @Override
     public SparseGradient toDegrees() {
         return new SparseGradient(FastMath.toDegrees(value), FastMath.toDegrees(1.0), derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient toRadians() {
         return new SparseGradient(FastMath.toRadians(value), FastMath.toRadians(1.0), derivatives);
     }
 
-    /** Evaluate Taylor expansion of a sparse gradient.
+    /**
+     * Evaluate Taylor expansion of a sparse gradient.
+     *
      * @param delta parameters offsets (&Delta;x, &Delta;y, ...)
      * @return value of the Taylor expansion at x + &Delta;x, y + &Delta;y, ...
      */
-    public double taylor(final double ... delta) {
+    public double taylor(final double... delta) {
         double y = value;
         for (int i = 0; i < delta.length; ++i) {
             y += delta[i] * getDerivative(i);
@@ -579,13 +589,15 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         return y;
     }
 
-    /** Compute composition of the instance by a univariate function.
+    /**
+     * Compute composition of the instance by a univariate function.
+     *
      * @param f array of value and derivatives of the function at
-     * the current point (i.e. [f({@link #getValue()}),
-     * f'({@link #getValue()}), f''({@link #getValue()})...]).
+     *          the current point (i.e. [f({@link #getValue()}),
+     *          f'({@link #getValue()}), f''({@link #getValue()})...]).
      * @return f(this)
-     * @exception MathIllegalArgumentException if the number of elements
-     * in the array is not equal to 2 (i.e. value and first derivative)
+     * @throws MathIllegalArgumentException if the number of elements
+     *                                      in the array is not equal to 2 (i.e. value and first derivative)
      */
     @Override
     public SparseGradient compose(final double... f) {
@@ -593,17 +605,21 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         return compose(f[0], f[1]);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient compose(final double f0, final double f1) {
         return new SparseGradient(f0, f1, derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient linearCombination(final SparseGradient[] a,
                                             final SparseGradient[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute a simple value, with all l derivatives
         SparseGradient out = a[0].getField().getZero();
@@ -626,7 +642,9 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient linearCombination(final double[] a, final SparseGradient[] b) {
 
@@ -647,10 +665,12 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient linearCombination(final SparseGradient a1, final SparseGradient b1,
-                                              final SparseGradient a2, final SparseGradient b2) {
+                                            final SparseGradient a2, final SparseGradient b2) {
 
         // compute a simple value, with all partial derivatives
         SparseGradient out = a1.multiply(b1).add(a2.multiply(b2));
@@ -662,10 +682,12 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient linearCombination(final double a1, final SparseGradient b1,
-                                              final double a2, final SparseGradient b2) {
+                                            final double a2, final SparseGradient b2) {
 
         // compute a simple value, with all partial derivatives
         SparseGradient out = b1.multiply(a1).add(b2.multiply(a2));
@@ -677,105 +699,119 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient linearCombination(final SparseGradient a1, final SparseGradient b1,
-                                              final SparseGradient a2, final SparseGradient b2,
-                                              final SparseGradient a3, final SparseGradient b3) {
+                                            final SparseGradient a2, final SparseGradient b2,
+                                            final SparseGradient a3, final SparseGradient b3) {
 
         // compute a simple value, with all partial derivatives
         SparseGradient out = a1.multiply(b1).add(a2.multiply(b2)).add(a3.multiply(b3));
 
         // recompute an accurate value, taking care of cancellations
         out.value = MathArrays.linearCombination(a1.value, b1.value,
-                                                 a2.value, b2.value,
-                                                 a3.value, b3.value);
+                a2.value, b2.value,
+                a3.value, b3.value);
 
         return out;
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient linearCombination(final double a1, final SparseGradient b1,
-                                              final double a2, final SparseGradient b2,
-                                              final double a3, final SparseGradient b3) {
+                                            final double a2, final SparseGradient b2,
+                                            final double a3, final SparseGradient b3) {
 
         // compute a simple value, with all partial derivatives
         SparseGradient out = b1.multiply(a1).add(b2.multiply(a2)).add(b3.multiply(a3));
 
         // recompute an accurate value, taking care of cancellations
         out.value = MathArrays.linearCombination(a1, b1.value,
-                                                 a2, b2.value,
-                                                 a3, b3.value);
+                a2, b2.value,
+                a3, b3.value);
 
         return out;
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient linearCombination(final SparseGradient a1, final SparseGradient b1,
-                                              final SparseGradient a2, final SparseGradient b2,
-                                              final SparseGradient a3, final SparseGradient b3,
-                                              final SparseGradient a4, final SparseGradient b4) {
+                                            final SparseGradient a2, final SparseGradient b2,
+                                            final SparseGradient a3, final SparseGradient b3,
+                                            final SparseGradient a4, final SparseGradient b4) {
 
         // compute a simple value, with all partial derivatives
         SparseGradient out = a1.multiply(b1).add(a2.multiply(b2)).add(a3.multiply(b3)).add(a4.multiply(b4));
 
         // recompute an accurate value, taking care of cancellations
         out.value = MathArrays.linearCombination(a1.value, b1.value,
-                                                 a2.value, b2.value,
-                                                 a3.value, b3.value,
-                                                 a4.value, b4.value);
+                a2.value, b2.value,
+                a3.value, b3.value,
+                a4.value, b4.value);
 
         return out;
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient linearCombination(final double a1, final SparseGradient b1,
-                                              final double a2, final SparseGradient b2,
-                                              final double a3, final SparseGradient b3,
-                                              final double a4, final SparseGradient b4) {
+                                            final double a2, final SparseGradient b2,
+                                            final double a3, final SparseGradient b3,
+                                            final double a4, final SparseGradient b4) {
 
         // compute a simple value, with all partial derivatives
         SparseGradient out = b1.multiply(a1).add(b2.multiply(a2)).add(b3.multiply(a3)).add(b4.multiply(a4));
 
         // recompute an accurate value, taking care of cancellations
         out.value = MathArrays.linearCombination(a1, b1.value,
-                                                 a2, b2.value,
-                                                 a3, b3.value,
-                                                 a4, b4.value);
+                a2, b2.value,
+                a3, b3.value,
+                a4, b4.value);
 
         return out;
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double norm() {
         double sum = FastMath.abs(getValue());
-        for (final double derivative: derivatives.values()) {
+        for (final double derivative : derivatives.values()) {
             sum += FastMath.abs(derivative);
         }
         return sum;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SparseGradient getPi() {
         return new SparseGradient(FastMath.PI, null);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isSmall(final SparseGradient base, final double relativeThreshold) {
         boolean ok = FastMath.abs(value) <= FastMath.abs(base.value * relativeThreshold);
         for (final Map.Entry<Integer, Double> entry : derivatives.entrySet()) {
             ok &= FastMath.abs(entry.getValue()) <=
-                  FastMath.abs(base.getDerivative(entry.getKey()) * relativeThreshold);
+                    FastMath.abs(base.getDerivative(entry.getKey()) * relativeThreshold);
         }
         return ok;
     }
@@ -786,6 +822,7 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
      * Sparse gradients are considered equal if they have the same value
      * and the same derivatives.
      * </p>
+     *
      * @param other Object to test for equality to this
      * @return true if two sparse gradients are equal
      */
@@ -797,7 +834,7 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
         }
 
         if (other instanceof SparseGradient) {
-            final SparseGradient rhs = (SparseGradient)other;
+            final SparseGradient rhs = (SparseGradient) other;
             if (!Precision.equals(value, rhs.value, 1)) {
                 return false;
             }
@@ -821,11 +858,100 @@ public class SparseGradient implements Derivative1<SparseGradient>, Serializable
 
     /**
      * Get a hashCode for the derivative structure.
+     *
      * @return a hash code value for this object
      */
     @Override
     public int hashCode() {
         return 743 + 809 * MathUtils.hash(value) + 167 * derivatives.hashCode();
+    }
+
+    /**
+     * Local field for sparse gradient.
+     */
+    private static class SparseGradientField implements Field<SparseGradient> {
+
+        /**
+         * Zero constant.
+         */
+        private final SparseGradient zero;
+
+        /**
+         * One constant.
+         */
+        private final SparseGradient one;
+
+        /**
+         * Private constructor for the singleton.
+         */
+        private SparseGradientField() {
+            zero = createConstant(0);
+            one = createConstant(1);
+        }
+
+        /**
+         * Get the unique instance.
+         *
+         * @return the unique instance
+         */
+        public static SparseGradientField getInstance() {
+            return LazyHolder.INSTANCE;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public SparseGradient getZero() {
+            return zero;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public SparseGradient getOne() {
+            return one;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Class<SparseGradient> getRuntimeClass() {
+            return SparseGradient.class;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public boolean equals(final Object other) {
+            return this == other;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public int hashCode() {
+            return 0x142aeff7;
+        }
+
+        // CHECKSTYLE: stop HideUtilityClassConstructor
+
+        /**
+         * Holder for the instance.
+         * <p>We use here the Initialization On Demand Holder Idiom.</p>
+         */
+        private static class LazyHolder {
+            /**
+             * Cached field instance.
+             */
+            private static final SparseGradientField INSTANCE = new SparseGradientField();
+        }
+        // CHECKSTYLE: resume HideUtilityClassConstructor
+
     }
 
 }

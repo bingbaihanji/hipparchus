@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Test cases for the {@link Skewness} class.
  */
-public class SkewnessTest extends StorelessUnivariateStatisticAbstractTest{
+public class SkewnessTest extends StorelessUnivariateStatisticAbstractTest {
 
     @Override
     public Skewness getUnivariateStatistic() {

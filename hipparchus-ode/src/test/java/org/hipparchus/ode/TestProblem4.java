@@ -33,7 +33,7 @@ import org.hipparchus.util.FastMath;
 
 /**
  * This class is used in the junit tests for the ODE integrators.
-
+ *
  * <p>This specific problem is the following differential equation :
  * <pre>
  *    x'' = -x
@@ -44,49 +44,53 @@ import org.hipparchus.util.FastMath;
  * </pre>
  * The theoretical solution of this problem is x = |sin(t+a)|
  * </p>
-
  */
 public class TestProblem4 extends TestProblemAbstract {
 
     private static final double OFFSET = 1.2;
 
-    /** Time offset. */
+    /**
+     * Time offset.
+     */
     private double a;
 
-    /** Simple constructor. */
+    /**
+     * Simple constructor.
+     */
     public TestProblem4() {
-        super(0.0, new double[] { FastMath.sin(OFFSET), FastMath.cos(OFFSET) },
-              15, new double[] { 1.0, 0.0 });
+        super(0.0, new double[]{FastMath.sin(OFFSET), FastMath.cos(OFFSET)},
+                15, new double[]{1.0, 0.0});
         a = OFFSET;
     }
 
     @Override
     public ODEEventDetector[] getEventDetectors(final double maxCheck, final double threshold, final int maxIter) {
-        return new ODEEventDetector[] {
-            new Bounce(maxCheck, threshold, maxIter),
-            new Stop(maxCheck, threshold, maxIter)
+        return new ODEEventDetector[]{
+                new Bounce(maxCheck, threshold, maxIter),
+                new Stop(maxCheck, threshold, maxIter)
         };
     }
 
     /**
      * Get the theoretical events times.
+     *
      * @return theoretical events times
      */
     @Override
     public double[] getTheoreticalEventsTimes() {
-        return new double[] {
-                             1 * FastMath.PI - a,
-                             2 * FastMath.PI - a,
-                             3 * FastMath.PI - a,
-                             4 * FastMath.PI - a,
-                             12.0
+        return new double[]{
+                1 * FastMath.PI - a,
+                2 * FastMath.PI - a,
+                3 * FastMath.PI - a,
+                4 * FastMath.PI - a,
+                12.0
         };
     }
 
     @Override
     public double[] doComputeDerivatives(double t, double[] y) {
-        return new double[] {
-          y[1], -y[0]
+        return new double[]{
+                y[1], -y[0]
         };
     }
 
@@ -94,22 +98,22 @@ public class TestProblem4 extends TestProblemAbstract {
     public double[] computeTheoreticalState(double t) {
         double sin = FastMath.sin(t + a);
         double cos = FastMath.cos(t + a);
-        return new double[] {
-            FastMath.abs(sin),
-            (sin >= 0) ? cos : -cos
+        return new double[]{
+                FastMath.abs(sin),
+                (sin >= 0) ? cos : -cos
         };
     }
 
     private static abstract class BaseDetector implements ODEEventDetector, ODEEventHandler {
 
-        final double                                        maxCheck;
-        final int                                           maxIter;
+        final double maxCheck;
+        final int maxIter;
         final BracketedUnivariateSolver<UnivariateFunction> solver;
 
         protected BaseDetector(final double maxCheck, final double threshold, final int maxIter) {
-            this.maxCheck  = maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.maxCheck = maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
         }
 
         public AdaptableInterval getMaxCheckInterval() {
@@ -150,10 +154,10 @@ public class TestProblem4 extends TestProblemAbstract {
         }
 
         public ODEStateAndDerivative resetState(ODEEventDetector detector, ODEStateAndDerivative s) {
-            final double[] y    = s.getPrimaryState();
+            final double[] y = s.getPrimaryState();
             final double[] yDot = s.getPrimaryDerivative();
-            y[0]    = -y[0];
-            y[1]    = -y[1];
+            y[0] = -y[0];
+            y[1] = -y[1];
             yDot[0] = -yDot[0];
             yDot[1] = -yDot[1];
             return new ODEStateAndDerivative(s.getTime(), y, yDot);

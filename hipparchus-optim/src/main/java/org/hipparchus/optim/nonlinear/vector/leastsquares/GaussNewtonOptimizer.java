@@ -24,12 +24,7 @@ package org.hipparchus.optim.nonlinear.vector.leastsquares;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.exception.NullArgumentException;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.MatrixDecomposer;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.QRDecomposer;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.optim.ConvergenceChecker;
 import org.hipparchus.optim.LocalizedOptimFormats;
 import org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresProblem.Evaluation;
@@ -55,10 +50,14 @@ public class GaussNewtonOptimizer implements LeastSquaresOptimizer {
      */
     private static final double SINGULARITY_THRESHOLD = 1e-11;
 
-    /** Decomposer */
+    /**
+     * Decomposer
+     */
     private final MatrixDecomposer decomposer;
 
-    /** Indicates if normal equations should be formed explicitly. */
+    /**
+     * Indicates if normal equations should be formed explicitly.
+     */
     private final boolean formNormalEquations;
 
     /**
@@ -86,8 +85,49 @@ public class GaussNewtonOptimizer implements LeastSquaresOptimizer {
      */
     public GaussNewtonOptimizer(final MatrixDecomposer decomposer,
                                 final boolean formNormalEquations) {
-        this.decomposer          = decomposer;
+        this.decomposer = decomposer;
         this.formNormalEquations = formNormalEquations;
+    }
+
+    /**
+     * Compute the normal matrix, J<sup>T</sup>J.
+     *
+     * @param jacobian  the m by n jacobian matrix, J. Input.
+     * @param residuals the m by 1 residual vector, r. Input.
+     * @return the n by n normal matrix and  the n by 1 J<sup>Tr vector.
+     */
+    private static Pair<RealMatrix, RealVector> computeNormalMatrix(final RealMatrix jacobian,
+                                                                    final RealVector residuals) {
+        //since the normal matrix is symmetric, we only need to compute half of it.
+        final int nR = jacobian.getRowDimension();
+        final int nC = jacobian.getColumnDimension();
+        //allocate space for return values
+        final RealMatrix normal = MatrixUtils.createRealMatrix(nC, nC);
+        final RealVector jTr = new ArrayRealVector(nC);
+        //for each measurement
+        for (int i = 0; i < nR; ++i) {
+            //compute JTr for measurement i
+            for (int j = 0; j < nC; j++) {
+                jTr.setEntry(j, jTr.getEntry(j) +
+                        residuals.getEntry(i) * jacobian.getEntry(i, j));
+            }
+
+            // add the the contribution to the normal matrix for measurement i
+            for (int k = 0; k < nC; ++k) {
+                //only compute the upper triangular part
+                for (int l = k; l < nC; ++l) {
+                    normal.setEntry(k, l, normal.getEntry(k, l) +
+                            jacobian.getEntry(i, k) * jacobian.getEntry(i, l));
+                }
+            }
+        }
+        //copy the upper triangular part to the lower triangular part.
+        for (int i = 0; i < nC; i++) {
+            for (int j = 0; j < i; j++) {
+                normal.setEntry(i, j, normal.getEntry(j, i));
+            }
+        }
+        return new Pair<>(normal, jTr);
     }
 
     /**
@@ -135,7 +175,9 @@ public class GaussNewtonOptimizer implements LeastSquaresOptimizer {
         return new GaussNewtonOptimizer(this.getDecomposer(), newFormNormalEquations);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Optimum optimize(final LeastSquaresProblem lsp) {
         //create local evaluation and iteration counts
@@ -167,10 +209,10 @@ public class GaussNewtonOptimizer implements LeastSquaresOptimizer {
 
             // Check convergence.
             if (previous != null &&
-                checker.converged(iterationCounter.getCount(), previous, current)) {
+                    checker.converged(iterationCounter.getCount(), previous, current)) {
                 return Optimum.of(current,
-                                  evaluationCounter.getCount(),
-                                  iterationCounter.getCount());
+                        evaluationCounter.getCount(),
+                        iterationCounter.getCount());
             }
 
             // solve the linearized least squares problem
@@ -198,54 +240,15 @@ public class GaussNewtonOptimizer implements LeastSquaresOptimizer {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String toString() {
         return "GaussNewtonOptimizer{" +
                 "decomposer=" + decomposer +
                 ", formNormalEquations=" + formNormalEquations +
                 '}';
-    }
-
-    /**
-     * Compute the normal matrix, J<sup>T</sup>J.
-     *
-     * @param jacobian  the m by n jacobian matrix, J. Input.
-     * @param residuals the m by 1 residual vector, r. Input.
-     * @return  the n by n normal matrix and  the n by 1 J<sup>Tr vector.
-     */
-    private static Pair<RealMatrix, RealVector> computeNormalMatrix(final RealMatrix jacobian,
-                                                                    final RealVector residuals) {
-        //since the normal matrix is symmetric, we only need to compute half of it.
-        final int nR = jacobian.getRowDimension();
-        final int nC = jacobian.getColumnDimension();
-        //allocate space for return values
-        final RealMatrix normal = MatrixUtils.createRealMatrix(nC, nC);
-        final RealVector jTr = new ArrayRealVector(nC);
-        //for each measurement
-        for (int i = 0; i < nR; ++i) {
-            //compute JTr for measurement i
-            for (int j = 0; j < nC; j++) {
-                jTr.setEntry(j, jTr.getEntry(j) +
-                        residuals.getEntry(i) * jacobian.getEntry(i, j));
-            }
-
-            // add the the contribution to the normal matrix for measurement i
-            for (int k = 0; k < nC; ++k) {
-                //only compute the upper triangular part
-                for (int l = k; l < nC; ++l) {
-                    normal.setEntry(k, l, normal.getEntry(k, l) +
-                            jacobian.getEntry(i, k) * jacobian.getEntry(i, l));
-                }
-            }
-        }
-        //copy the upper triangular part to the lower triangular part.
-        for (int i = 0; i < nC; i++) {
-            for (int j = 0; j < i; j++) {
-                normal.setEntry(i, j, normal.getEntry(j, i));
-            }
-        }
-        return new Pair<>(normal, jTr);
     }
 
 }

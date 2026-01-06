@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  */
 public class GaussNewtonOptimizerWithCholeskyTest
-    extends AbstractLeastSquaresOptimizerAbstractTest {
+        extends AbstractLeastSquaresOptimizerAbstractTest {
 
     @Override
     public int getMaxIterations() {
@@ -65,7 +65,7 @@ public class GaussNewtonOptimizerWithCholeskyTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 
@@ -80,18 +80,18 @@ public class GaussNewtonOptimizerWithCholeskyTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 
     @Test
     void testMaxEvaluations() throws Exception {
         CircleVectorial circle = new CircleVectorial();
-        circle.addPoint( 30.0,  68.0);
-        circle.addPoint( 50.0,  -6.0);
+        circle.addPoint(30.0, 68.0);
+        circle.addPoint(50.0, -6.0);
         circle.addPoint(110.0, -20.0);
-        circle.addPoint( 35.0,  15.0);
-        circle.addPoint( 45.0,  97.0);
+        circle.addPoint(35.0, 15.0);
+        circle.addPoint(45.0, 97.0);
 
         LeastSquaresProblem lsp = builder(circle)
                 .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
@@ -118,7 +118,7 @@ public class GaussNewtonOptimizerWithCholeskyTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
 
     }
@@ -126,7 +126,7 @@ public class GaussNewtonOptimizerWithCholeskyTest
     @Override
     @Test
     public void testHahn1()
-                    throws IOException {
+            throws IOException {
         try {
             /*
              * TODO This test leads to a singular problem with the Gauss-Newton
@@ -136,7 +136,7 @@ public class GaussNewtonOptimizerWithCholeskyTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 

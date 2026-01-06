@@ -17,28 +17,35 @@
 
 package org.hipparchus.linear;
 
-import java.util.function.Predicate;
-
 import org.hipparchus.FieldElement;
 
-/** Matrix decomposer using LU-decomposition.
+import java.util.function.Predicate;
+
+/**
+ * Matrix decomposer using LU-decomposition.
+ *
  * @param <T> the type of the field elements
  * @since 2.2
  */
 public class FieldLUDecomposer<T extends FieldElement<T>> implements FieldMatrixDecomposer<T> {
 
-    /** Checker for zero elements. */
+    /**
+     * Checker for zero elements.
+     */
     private final Predicate<T> zeroChecker;
 
     /**
      * Creates a LU decomposer with specific zero checker for several matrices.
+     *
      * @param zeroChecker checker for zero elements
      */
     public FieldLUDecomposer(final Predicate<T> zeroChecker) {
         this.zeroChecker = zeroChecker;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDecompositionSolver<T> decompose(final FieldMatrix<T> a) {
         return new FieldLUDecomposition<>(a, zeroChecker).getSolver();

@@ -22,10 +22,10 @@
  */
 package org.hipparchus.util;
 
-import java.math.BigInteger;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
+
+import java.math.BigInteger;
 
 /**
  * An implementation of Ryū for double.
@@ -35,53 +35,84 @@ import org.hipparchus.exception.MathIllegalArgumentException;
  * exact original number. Ryū is very fast (about 10 time faster than {@code
  * Double.toString()}).
  * </p>
+ *
  * @see <a href="https://dl.acm.org/citation.cfm?doid=3296979.3192369">Ryū: fast float-to-string conversion</a>
  */
 public final class RyuDouble {
 
-    /** Default low switch level to scientific notation. */
+    /**
+     * Default low switch level to scientific notation.
+     */
     public static final int DEFAULT_LOW_EXP = -3;
 
-    /** Default high switch level to scientific notation. */
+    /**
+     * Default high switch level to scientific notation.
+     */
     public static final int DEFAULT_HIGH_EXP = 7;
 
-    /** Number of bits in a double mantissa. */
+    /**
+     * Number of bits in a double mantissa.
+     */
     private static final int DOUBLE_MANTISSA_BITS = 52;
 
-    /** Bit mask for retrieving mantissa. */
+    /**
+     * Bit mask for retrieving mantissa.
+     */
     private static final long DOUBLE_MANTISSA_MASK = (1L << DOUBLE_MANTISSA_BITS) - 1;
 
-    /** Number of bits in a double exponant. */
+    /**
+     * Number of bits in a double exponant.
+     */
     private static final int DOUBLE_EXPONENT_BITS = 11;
 
-    /** Bit mask for retrieving exponent. */
+    /**
+     * Bit mask for retrieving exponent.
+     */
     private static final int DOUBLE_EXPONENT_MASK = (1 << DOUBLE_EXPONENT_BITS) - 1;
 
-    /** Bias of the exponent. */
+    /**
+     * Bias of the exponent.
+     */
     private static final int DOUBLE_EXPONENT_BIAS = (1 << (DOUBLE_EXPONENT_BITS - 1)) - 1;
 
-    /** Size of the factors table for positive exponents. */
+    /**
+     * Size of the factors table for positive exponents.
+     */
     private static final int POS_TABLE_SIZE = 326;
 
-    /** Size of the factors table for negative exponents. */
+    /**
+     * Size of the factors table for negative exponents.
+     */
     private static final int NEG_TABLE_SIZE = 291;
 
-    /** Bit count for complete entries in the positive exponent tables. */
+    /**
+     * Bit count for complete entries in the positive exponent tables.
+     */
     private static final int POW5_BITCOUNT = 121; // max 3*31 = 124
 
-    /** Bit count for split entries in the positive exponent tables. */
+    /**
+     * Bit count for split entries in the positive exponent tables.
+     */
     private static final int POW5_QUARTER_BITCOUNT = 31;
 
-    /** Split table for positive exponents. */
+    /**
+     * Split table for positive exponents.
+     */
     private static final int[][] POW5_SPLIT = new int[POS_TABLE_SIZE][4];
 
-    /** Bit count for complete entries in the negative exponent tables. */
+    /**
+     * Bit count for complete entries in the negative exponent tables.
+     */
     private static final int POW5_INV_BITCOUNT = 122; // max 3*31 = 124
 
-    /** Bit count for split entries in the negative exponent tables. */
+    /**
+     * Bit count for split entries in the negative exponent tables.
+     */
     private static final int POW5_INV_QUARTER_BITCOUNT = 31;
 
-    /** Split table for negative exponents. */
+    /**
+     * Split table for negative exponents.
+     */
     private static final int[][] POW5_INV_SPLIT = new int[NEG_TABLE_SIZE][4];
 
     /** Create the tables. */
@@ -94,9 +125,9 @@ public final class RyuDouble {
             if (i < POW5_SPLIT.length) {
                 for (int j = 0; j < 4; j++) {
                     POW5_SPLIT[i][j] = pow.
-                                       shiftRight(pow5len - POW5_BITCOUNT + (3 - j) * POW5_QUARTER_BITCOUNT).
-                                       and(mask).
-                                       intValueExact();
+                            shiftRight(pow5len - POW5_BITCOUNT + (3 - j) * POW5_QUARTER_BITCOUNT).
+                            and(mask).
+                            intValueExact();
                 }
             }
 
@@ -115,19 +146,22 @@ public final class RyuDouble {
         }
     }
 
-    /** Private constructor for a utility class.
+    /**
+     * Private constructor for a utility class.
      */
     private RyuDouble() {
         // nothing to do
     }
 
-    /** Convert a double to shortest string representation, preserving full accuracy.
+    /**
+     * Convert a double to shortest string representation, preserving full accuracy.
      * <p>
      * This implementation uses the same specifications as {@code Double.toString()},
      * i.e. it uses scientific notation if for numbers smaller than 10⁻³ or larger
      * than 10⁺⁷, and decimal notion in between. That is it call {@link #doubleToString(double,
      * int, int) doubleToString(value, -3, 7)}.
      * </p>
+     *
      * @param value double number to convert
      * @return shortest string representation
      * @see #doubleToString(double, int, int)
@@ -138,14 +172,16 @@ public final class RyuDouble {
         return doubleToString(value, DEFAULT_LOW_EXP, DEFAULT_HIGH_EXP);
     }
 
-    /** Convert a double to shortest string representation, preserving full accuracy.
+    /**
+     * Convert a double to shortest string representation, preserving full accuracy.
      * <p>
      * Number inside of the interval [10<sup>lowExp</sup>, 10<sup>highExp</sup>]
      * are represented using decimal notation, numbers outside of this
      * range are represented using scientific notation.
      * </p>
-     * @param value double number to convert
-     * @param lowExp lowest decimal exponent for which decimal notation can be used
+     *
+     * @param value   double number to convert
+     * @param lowExp  lowest decimal exponent for which decimal notation can be used
      * @param highExp highest decimal exponent for which decimal notation can be used
      * @return shortest string representation
      * @see #doubleToString(double)
@@ -296,7 +332,7 @@ public final class RyuDouble {
                 lastRemovedDigit = 4;
             }
             output = dv +
-                            ((dv == dm && !(dmIsTrailingZeros && even)) || (lastRemovedDigit >= 5) ? 1 : 0);
+                    ((dv == dm && !(dmIsTrailingZeros && even)) || (lastRemovedDigit >= 5) ? 1 : 0);
         } else {
             while (dp / 10 > dm / 10) {
                 if ((dp < 100) && scientificNotation) {
@@ -396,7 +432,9 @@ public final class RyuDouble {
         }
     }
 
-    /** Get the number of bits of 5<sup>e</sup>.
+    /**
+     * Get the number of bits of 5<sup>e</sup>.
+     *
      * @param e exponent
      * @return number of bits of 5<sup>e</sup>
      */
@@ -404,7 +442,9 @@ public final class RyuDouble {
         return ((e * 1217359) >>> 19) + 1;
     }
 
-    /** Compute decimal length of an integer.
+    /**
+     * Compute decimal length of an integer.
+     *
      * @param v integer to check
      * @return decimal length of {@code v}
      */
@@ -470,7 +510,9 @@ public final class RyuDouble {
         return pow5Factor(value) >= q;
     }
 
-    /** Compute largest power of 5 that divides the value.
+    /**
+     * Compute largest power of 5 that divides the value.
+     *
      * @param value value to check
      * @return largest power of 5 that divides the value
      */
@@ -504,6 +546,7 @@ public final class RyuDouble {
      * Compute the high digits of m * 5^p / 10^q = m * 5^(p - q) / 2^q = m * 5^i / 2^j, with q chosen
      * such that m * 5^i / 2^j has sufficiently many decimal digits to represent the original floating
      * point number.
+     *
      * @param m mantissa
      * @param i power of 5
      * @param j power of 2
@@ -524,17 +567,18 @@ public final class RyuDouble {
         int actualShift = j - 3 * 31 - 21;
         if (actualShift < 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL,
-                                                   j, 3 * 31 + 21);
+                    j, 3 * 31 + 21);
         }
         return ((((((((bits00 >>> 31) + bits01 + bits10) >>> 31) +
-                        bits02 + bits11) >>> 31) +
-                        bits03 + bits12) >>> 21) +
-                        (bits13 << 10)) >>> actualShift;
+                bits02 + bits11) >>> 31) +
+                bits03 + bits12) >>> 21) +
+                (bits13 << 10)) >>> actualShift;
     }
 
     /**
      * Compute the high digits of m / 5^i / 2^j such that the result is accurate to at least 9
      * decimal digits. i and j are already chosen appropriately.
+     *
      * @param m mantissa
      * @param i power of 5
      * @param j power of 2
@@ -556,12 +600,12 @@ public final class RyuDouble {
         final int actualShift = j - 3 * 31 - 21;
         if (actualShift < 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL,
-                                                   j, 3 * 31 + 21);
+                    j, 3 * 31 + 21);
         }
         return ((((((((bits00 >>> 31) + bits01 + bits10) >>> 31) +
-                        bits02 + bits11) >>> 31) +
-                        bits03 + bits12) >>> 21) +
-                        (bits13 << 10)) >>> actualShift;
+                bits02 + bits11) >>> 31) +
+                bits03 + bits12) >>> 21) +
+                (bits13 << 10)) >>> actualShift;
     }
 
 }

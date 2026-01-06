@@ -22,13 +22,13 @@
 
 package org.hipparchus.ode;
 
-import org.hipparchus.Field;
 import org.hipparchus.CalculusFieldElement;
+import org.hipparchus.Field;
 import org.hipparchus.util.MathArrays;
 
 /**
  * This class is used in the junit tests for the ODE integrators.
-
+ *
  * <p>This specific problem is the following differential equation :
  * <pre>
  *    y' = t^3 - t y
@@ -39,21 +39,22 @@ import org.hipparchus.util.MathArrays;
  *   y (t) = t^2 + 2 (exp (- t^2 / 2) - 1)
  * </pre>
  * </p>
-
+ *
  * @param <T> the type of the field elements
  */
 public class TestFieldProblem2<T extends CalculusFieldElement<T>>
-    extends TestFieldProblemAbstract<T> {
+        extends TestFieldProblemAbstract<T> {
 
     /**
      * Simple constructor.
+     *
      * @param field field to which elements belong
      */
     public TestFieldProblem2(Field<T> field) {
         super(convert(field, 0.0),
-              convert(field, new double[] { 0.0 }),
-              convert(field, 1.0),
-              convert(field, new double[] { 1.0 }));
+                convert(field, new double[]{0.0}),
+                convert(field, 1.0),
+                convert(field, new double[]{1.0}));
     }
 
     @Override

@@ -24,10 +24,7 @@ package org.hipparchus.geometry.euclidean.threed;
 import org.hipparchus.exception.MathRuntimeException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class PlaneTest {
 
@@ -46,11 +43,11 @@ class PlaneTest {
         assertEquals(-5.0, p.getOffset(new Vector3D(-4, 0, 0)), 1.0e-10);
         assertEquals(+5.0, p.getOffset(new Vector3D(6, 10, -12)), 1.0e-10);
         assertEquals(0.3,
-                            p.getOffset(new Vector3D(1.0, p1, 0.3, p.getNormal())),
-                            1.0e-10);
+                p.getOffset(new Vector3D(1.0, p1, 0.3, p.getNormal())),
+                1.0e-10);
         assertEquals(-0.3,
-                            p.getOffset(new Vector3D(1.0, p1, -0.3, p.getNormal())),
-                            1.0e-10);
+                p.getOffset(new Vector3D(1.0, p1, -0.3, p.getNormal())),
+                1.0e-10);
     }
 
     @Test
@@ -64,7 +61,7 @@ class PlaneTest {
         Vector3D p1 = new Vector3D(1.2, 3.4, -5.8);
         Vector3D p2 = new Vector3D(3.4, -5.8, 1.2);
         Vector3D p3 = new Vector3D(-2.0, 4.3, 0.7);
-        Plane    p  = new Plane(p1, p2, p3, 1.0e-10);
+        Plane p = new Plane(p1, p2, p3, 1.0e-10);
         assertTrue(p.contains(p1));
         assertTrue(p.contains(p2));
         assertTrue(p.contains(p3));
@@ -75,7 +72,7 @@ class PlaneTest {
         Vector3D p1 = new Vector3D(1.2, 3.4, -5.8);
         Vector3D p2 = new Vector3D(3.4, -5.8, 1.2);
         Vector3D p3 = new Vector3D(-2.0, 4.3, 0.7);
-        Plane    p  = new Plane(p1, p2, p3, 1.0e-10);
+        Plane p = new Plane(p1, p2, p3, 1.0e-10);
         Vector3D oldNormal = p.getNormal();
 
         p = p.rotate(p2, new Rotation(p2.subtract(p1), 1.7, RotationConvention.VECTOR_OPERATOR));
@@ -100,7 +97,7 @@ class PlaneTest {
         Vector3D p1 = new Vector3D(1.2, 3.4, -5.8);
         Vector3D p2 = new Vector3D(3.4, -5.8, 1.2);
         Vector3D p3 = new Vector3D(-2.0, 4.3, 0.7);
-        Plane    p  = new Plane(p1, p2, p3, 1.0e-10);
+        Plane p = new Plane(p1, p2, p3, 1.0e-10);
 
         p = p.translate(new Vector3D(2.0, p.getU(), -1.5, p.getV()));
         assertTrue(p.contains(p1));
@@ -122,22 +119,22 @@ class PlaneTest {
     @Test
     void testIntersection() throws MathRuntimeException {
         Plane p = new Plane(new Vector3D(1, 2, 3), new Vector3D(-4, 1, -5), 1.0e-10);
-        Line  l = new Line(new Vector3D(0.2, -3.5, 0.7), new Vector3D(1.2, -2.5, -0.3), 1.0e-10);
+        Line l = new Line(new Vector3D(0.2, -3.5, 0.7), new Vector3D(1.2, -2.5, -0.3), 1.0e-10);
         Vector3D point = p.intersection(l);
         assertTrue(p.contains(point));
         assertTrue(l.contains(point));
         assertNull(p.intersection(new Line(new Vector3D(10, 10, 10),
-                                                  new Vector3D(10, 10, 10).add(p.getNormal().orthogonal()),
-                                                  1.0e-10)));
+                new Vector3D(10, 10, 10).add(p.getNormal().orthogonal()),
+                1.0e-10)));
     }
 
     @Test
     void testIntersection2() throws MathRuntimeException {
-        Vector3D p1  = new Vector3D (1.2, 3.4, -5.8);
-        Vector3D p2  = new Vector3D (3.4, -5.8, 1.2);
-        Plane    pA  = new Plane(p1, p2, new Vector3D (-2.0, 4.3, 0.7), 1.0e-10);
-        Plane    pB  = new Plane(p1, new Vector3D (11.4, -3.8, 5.1), p2, 1.0e-10);
-        Line     l   = pA.intersection(pB);
+        Vector3D p1 = new Vector3D(1.2, 3.4, -5.8);
+        Vector3D p2 = new Vector3D(3.4, -5.8, 1.2);
+        Plane pA = new Plane(p1, p2, new Vector3D(-2.0, 4.3, 0.7), 1.0e-10);
+        Plane pB = new Plane(p1, new Vector3D(11.4, -3.8, 5.1), p2, 1.0e-10);
+        Line l = pA.intersection(pB);
         assertTrue(l.contains(p1));
         assertTrue(l.contains(p2));
         assertNull(pA.intersection(pA));
@@ -145,7 +142,7 @@ class PlaneTest {
 
     @Test
     void testIntersection3() throws MathRuntimeException {
-        Vector3D reference = new Vector3D (1.2, 3.4, -5.8);
+        Vector3D reference = new Vector3D(1.2, 3.4, -5.8);
         Plane p1 = new Plane(reference, new Vector3D(1, 3, 3), 1.0e-10);
         Plane p2 = new Plane(reference, new Vector3D(-2, 4, 0), 1.0e-10);
         Plane p3 = new Plane(reference, new Vector3D(7, 0, -4), 1.0e-10);
@@ -157,19 +154,19 @@ class PlaneTest {
 
     @Test
     void testSimilar() throws MathRuntimeException {
-        Vector3D p1  = new Vector3D (1.2, 3.4, -5.8);
-        Vector3D p2  = new Vector3D (3.4, -5.8, 1.2);
-        Vector3D p3  = new Vector3D (-2.0, 4.3, 0.7);
-        Plane    pA  = new Plane(p1, p2, p3, 1.0e-10);
-        Plane    pB  = new Plane(p1, new Vector3D (11.4, -3.8, 5.1), p2, 1.0e-10);
+        Vector3D p1 = new Vector3D(1.2, 3.4, -5.8);
+        Vector3D p2 = new Vector3D(3.4, -5.8, 1.2);
+        Vector3D p3 = new Vector3D(-2.0, 4.3, 0.7);
+        Plane pA = new Plane(p1, p2, p3, 1.0e-10);
+        Plane pB = new Plane(p1, new Vector3D(11.4, -3.8, 5.1), p2, 1.0e-10);
         assertFalse(pA.isSimilarTo(pB));
         assertTrue(pA.isSimilarTo(pA));
         assertTrue(pA.isSimilarTo(new Plane(p1, p3, p2, 1.0e-10)));
         Vector3D shift = new Vector3D(0.3, pA.getNormal());
         assertFalse(pA.isSimilarTo(new Plane(p1.add(shift),
-            p3.add(shift),
-            p2.add(shift),
-            1.0e-10)));
+                p3.add(shift),
+                p2.add(shift),
+                1.0e-10)));
         assertTrue(pA.sameOrientationAs(pB));
         Plane pC = pB.copySelf();
         pC.revertSelf();
@@ -178,26 +175,26 @@ class PlaneTest {
 
     @Test
     public void testEmptyHyperplane() {
-        Vector3D p1    = new Vector3D (1.2, 3.4, -5.8);
-        Vector3D p2    = new Vector3D (3.4, -5.8, 1.2);
-        Vector3D p3    = new Vector3D (-2.0, 4.3, 0.7);
-        Plane    plane = new Plane(p1, p2, p3, 1.0e-10);
+        Vector3D p1 = new Vector3D(1.2, 3.4, -5.8);
+        Vector3D p2 = new Vector3D(3.4, -5.8, 1.2);
+        Vector3D p3 = new Vector3D(-2.0, 4.3, 0.7);
+        Plane plane = new Plane(p1, p2, p3, 1.0e-10);
         SubPlane sp = plane.emptyHyperplane();
         assertTrue(sp.isEmpty());
     }
 
     @Test
     public void testMove() {
-        Vector3D p1    = new Vector3D (1.2, 3.4, -5.8);
-        Vector3D p2    = new Vector3D (3.4, -5.8, 1.2);
-        Vector3D p3    = new Vector3D (-2.0, 4.3, 0.7);
-        Plane    plane = new Plane(p1, p2, p3, 1.0e-10);
+        Vector3D p1 = new Vector3D(1.2, 3.4, -5.8);
+        Vector3D p2 = new Vector3D(3.4, -5.8, 1.2);
+        Vector3D p3 = new Vector3D(-2.0, 4.3, 0.7);
+        Plane plane = new Plane(p1, p2, p3, 1.0e-10);
         assertEquals(0.0, plane.getOffset(plane.arbitraryPoint()), 1.0e-10);
         assertEquals(0.0, plane.getOffset(p1), 1.0e-10);
         assertEquals(0.0, plane.getOffset(p2), 1.0e-10);
         assertEquals(0.0, plane.getOffset(p3), 1.0e-10);
 
-        assertEquals( 1.5, plane.getOffset(plane.moveToOffset(p1,  1.5)), 1.0e-10);
+        assertEquals(1.5, plane.getOffset(plane.moveToOffset(p1, 1.5)), 1.0e-10);
         assertEquals(-1.5, plane.getOffset(plane.moveToOffset(p2, -1.5)), 1.0e-10);
         assertEquals(17.0, plane.getOffset(plane.moveToOffset(p3, 17.0)), 1.0e-10);
 

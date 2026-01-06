@@ -22,21 +22,25 @@ import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.ode.ODEStateAndDerivative;
 import org.hipparchus.ode.sampling.ODEStateInterpolator;
 
-/** This interface handles the state for either one {@link ODEEventHandler
+/**
+ * This interface handles the state for either one {@link ODEEventHandler
  * event handler} or one {@link ODEStepEndHandler step end handler}
  * during integration steps.
+ *
  * @since 3.0
  */
 public interface EventState {
 
-    /** Initialize handler at the start of an integration.
+    /**
+     * Initialize handler at the start of an integration.
      * <p>
      * This method is called once at the start of the integration. It
      * may be used by the handler to initialize some internal data
      * if needed.
      * </p>
+     *
      * @param s0 initial state
-     * @param t target time for the integration
+     * @param t  target time for the integration
      *
      */
     void init(ODEStateAndDerivative s0, double t);

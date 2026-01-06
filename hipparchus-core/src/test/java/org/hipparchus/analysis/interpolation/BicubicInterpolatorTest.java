@@ -43,8 +43,8 @@ final class BicubicInterpolatorTest {
      */
     @Test
     void testPreconditions() {
-        double[] xval = new double[] {3, 4, 5, 6.5};
-        double[] yval = new double[] {-4, -3, -1, 2.5};
+        double[] xval = new double[]{3, 4, 5, 6.5};
+        double[] yval = new double[]{-4, -3, -1, 2.5};
         double[][] zval = new double[xval.length][yval.length];
 
         BivariateGridInterpolator interpolator = new BicubicInterpolator();
@@ -52,7 +52,7 @@ final class BicubicInterpolatorTest {
         @SuppressWarnings("unused")
         BivariateFunction p = interpolator.interpolate(xval, yval, zval);
 
-        double[] wxval = new double[] {3, 2, 5, 6.5};
+        double[] wxval = new double[]{3, 2, 5, 6.5};
         try {
             p = interpolator.interpolate(wxval, yval, zval);
             fail("an exception should have been thrown");
@@ -60,7 +60,7 @@ final class BicubicInterpolatorTest {
             // Expected
         }
 
-        double[] wyval = new double[] {-4, -3, -1, -1};
+        double[] wyval = new double[]{-4, -3, -1, -1};
         try {
             p = interpolator.interpolate(xval, wyval, zval);
             fail("an exception should have been thrown");
@@ -100,10 +100,10 @@ final class BicubicInterpolatorTest {
         }.toCalculusFieldBivariateFunction(Binary64Field.getInstance());
 
         testInterpolation(3000,
-                          1e-13,
-                          f,
-                          fT,
-                          false);
+                1e-13,
+                f,
+                fT,
+                false);
     }
 
     /**
@@ -120,17 +120,17 @@ final class BicubicInterpolatorTest {
                 .add(-5);
 
         testInterpolation(3000,
-                          1e-12,
-                          f,
-                          fT,
-                          false);
+                1e-12,
+                f,
+                fT,
+                false);
     }
 
     /**
      * @param numSamples Number of test samples.
-     * @param tolerance Allowed tolerance on the interpolated value.
-     * @param f Test function.
-     * @param print Whether to print debugging output to the console.
+     * @param tolerance  Allowed tolerance on the interpolated value.
+     * @param f          Test function.
+     * @param print      Whether to print debugging output to the console.
      */
     private void testInterpolation(int numSamples,
                                    double tolerance,

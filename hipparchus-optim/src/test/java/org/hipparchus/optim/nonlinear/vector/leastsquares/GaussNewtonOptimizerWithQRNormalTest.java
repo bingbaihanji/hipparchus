@@ -30,9 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * <p>Some of the unit tests are re-implementations of the MINPACK <a
@@ -43,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  *
  */
 public class GaussNewtonOptimizerWithQRNormalTest
-    extends AbstractLeastSquaresOptimizerAbstractTest {
+        extends AbstractLeastSquaresOptimizerAbstractTest {
 
     @Override
     public int getMaxIterations() {
@@ -70,24 +68,24 @@ public class GaussNewtonOptimizerWithQRNormalTest
 
     @Test
     void testMaxEvaluations() throws Exception {
-        try{
-        CircleVectorial circle = new CircleVectorial();
-        circle.addPoint( 30.0,  68.0);
-        circle.addPoint( 50.0,  -6.0);
-        circle.addPoint(110.0, -20.0);
-        circle.addPoint( 35.0,  15.0);
-        circle.addPoint( 45.0,  97.0);
+        try {
+            CircleVectorial circle = new CircleVectorial();
+            circle.addPoint(30.0, 68.0);
+            circle.addPoint(50.0, -6.0);
+            circle.addPoint(110.0, -20.0);
+            circle.addPoint(35.0, 15.0);
+            circle.addPoint(45.0, 97.0);
 
-        LeastSquaresProblem lsp = builder(circle)
-                .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
-                .maxIterations(Integer.MAX_VALUE)
-                .start(new double[]{98.680, 47.345})
-                .build();
+            LeastSquaresProblem lsp = builder(circle)
+                    .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
+                    .maxIterations(Integer.MAX_VALUE)
+                    .start(new double[]{98.680, 47.345})
+                    .build();
 
-        optimizer.optimize(lsp);
+            optimizer.optimize(lsp);
 
             customFail(optimizer);
-        }catch (MathIllegalStateException e){
+        } catch (MathIllegalStateException e) {
             //expected
         }
     }

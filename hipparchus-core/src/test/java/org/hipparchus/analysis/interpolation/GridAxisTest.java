@@ -24,9 +24,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class GridAxisTest {
 
@@ -113,28 +111,28 @@ class GridAxisTest {
     @Test
     void testDuplicate() {
         try {
-            new GridAxis(new double[] { 0.0, 1.0, 2.0, 2.0, 3.0 }, 2);
+            new GridAxis(new double[]{0.0, 1.0, 2.0, 2.0, 3.0}, 2);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.NOT_STRICTLY_INCREASING_SEQUENCE, miae.getSpecifier());
-            assertEquals(2.0, ((Double)  miae.getParts()[0]).doubleValue(), 1.0e-15);
-            assertEquals(2.0, ((Double)  miae.getParts()[1]).doubleValue(), 1.0e-15);
-            assertEquals(3,   ((Integer) miae.getParts()[2]).intValue());
-            assertEquals(2,   ((Integer) miae.getParts()[3]).intValue());
+            assertEquals(2.0, ((Double) miae.getParts()[0]).doubleValue(), 1.0e-15);
+            assertEquals(2.0, ((Double) miae.getParts()[1]).doubleValue(), 1.0e-15);
+            assertEquals(3, ((Integer) miae.getParts()[2]).intValue());
+            assertEquals(2, ((Integer) miae.getParts()[3]).intValue());
         }
     }
 
     @Test
     void testUnsorted() {
         try {
-            new GridAxis(new double[] { 0.0, 1.0, 0.5, 2.0, 3.0 }, 2);
+            new GridAxis(new double[]{0.0, 1.0, 0.5, 2.0, 3.0}, 2);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.NOT_STRICTLY_INCREASING_SEQUENCE, miae.getSpecifier());
-            assertEquals(0.5, ((Double)  miae.getParts()[0]).doubleValue(), 1.0e-15);
-            assertEquals(1.0, ((Double)  miae.getParts()[1]).doubleValue(), 1.0e-15);
-            assertEquals(2,   ((Integer) miae.getParts()[2]).intValue());
-            assertEquals(1,   ((Integer) miae.getParts()[3]).intValue());
+            assertEquals(0.5, ((Double) miae.getParts()[0]).doubleValue(), 1.0e-15);
+            assertEquals(1.0, ((Double) miae.getParts()[1]).doubleValue(), 1.0e-15);
+            assertEquals(2, ((Integer) miae.getParts()[2]).intValue());
+            assertEquals(1, ((Integer) miae.getParts()[3]).intValue());
         }
     }
 
@@ -214,11 +212,11 @@ class GridAxisTest {
             assertTrue(gridAxis.node(i) <= t);
             assertTrue(gridAxis.node(i + n - 1) > t);
 
-            if (t >= gridAxis.node(o) && t <  gridAxis.node(s - p)) {
+            if (t >= gridAxis.node(o) && t < gridAxis.node(s - p)) {
                 // interpolation in the part of the grid where balancing is possible
                 // the central nodes should surround the test value
-                assertTrue(gridAxis.node(i + o)     <= t);
-                assertTrue(gridAxis.node(i + o + 1) >  t);
+                assertTrue(gridAxis.node(i + o) <= t);
+                assertTrue(gridAxis.node(i + o + 1) > t);
             }
 
         } else {

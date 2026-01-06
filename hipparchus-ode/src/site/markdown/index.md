@@ -14,8 +14,11 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Ordinary Differential Equations Integration
+
 ## Overview
+
 The ode package provides classes to solve Ordinary Differential Equations problems.
 
 This package solves Initial Value Problems of the form \\(y'=f(t,y)\\) with \\(t_0\\)
@@ -66,21 +69,21 @@ manually or if derivatives with orders higher than 1 is needed, which cannot be 
 [Dfp](../apidocs/org/hipparchus/analysis/dfp/Dfp.html) elements in order to solve ode with extended precision.
 
 ## Basic Use
+
 The user should describe his problem in his own classes which should implement the
 [OrdinaryDifferentialEquation](../apidocs/org/hipparchus/ode/OrdinaryDifferentialEquation.html)
 interface (or  [FieldOrdinaryDifferentialEquation](../apidocs/org/hipparchus/ode/FieldOrdinaryDifferentialEquation.html)
 interface). The following example shows how to implement a simple two-dimensional problem using double primitives:
 \\[
-  \\begin{cases}
-   y'_0 (t) &= \\omega \\times (c_1 - y_1 (t))\\\\
-   y'_1 (t) &= \\omega \\times (y_0 (t) - c_0)
-  \\end{cases}
+\\begin{cases}
+y'_0 (t) &= \\omega \\times (c_1 - y_1 (t))\\\\
+y'_1 (t) &= \\omega \\times (y_0 (t) - c_0)
+\\end{cases}
 \\]
 
 with some initial state \\(y(t_0) = (y_0(t_0), y_1(t_0))\\).
 In fact, the exact solution of this problem is that \\(y(t)\\) moves along a circle
 centered at \\(c = (c_0, c_1)\\) with constant angular rate \\(\omega\\).
-
 
     private static class Circle1 implements OrdinaryDifferentialEquation {
     
@@ -111,7 +114,8 @@ be performed at the start of the integration. There is a default implementation 
 so the method must be implemented only if really needed.
 
 The user must also set up an initial state as an [ODEState](../apidocs/org/hipparchus/ode/ODEState.html) instance.
-Then he should pass both the equations and the initial state to the integrator he prefers among all the classes that implement
+Then he should pass both the equations and the initial state to the integrator he prefers among all the classes that
+implement
 the [ODEIntegrator](../apidocs/org/hipparchus/ode/ODEIntegrator.html)
 interface (or the [FieldODEIntegrator](../apidocs/org/hipparchus/ode/FieldODEIntegrator.html)
 interface). Computing the state \\(y(16.0)\\) starting from \\(y(0.0) = (0.0, 1.0)\\) and integrating the ODE
@@ -126,6 +130,7 @@ is done as follows (using Dormand-Prince 8(5,3) integrator as an example):
     System.out.format(Locale.US, "final state at %4.1f: %6.3f %6.3f%n", t, y[0], y[1]);
 
 ## Dense Output
+
 The solution of the integration problem is provided by two means. The first one, shown in the previous
 example, is aimed towards simple use: the state vector at the end of the integration process is returned
 by the `ODEIntegrator.integrate` method, in an
@@ -141,7 +146,6 @@ will be called appropriately during the integration process, allowing the user t
 results. The default step handler does nothing. Considering again the previous example, we want to print the
 trajectory of the point to check it really is a circle arc. We simply add the following before the call
 to `dp853.integrate`:
-
 
     ODEStepHandler stepHandler = new ODEStepHandler() {
         public void handleStep(ODEStateInterpolator interpolator, boolean isLast) {
@@ -185,15 +189,16 @@ of the main state with respect to a specified accuracy (these integrators extend
 [AdaptiveStepsizeIntegrator](../apidocs/org/hipparchus/ode/nonstiff/AdaptiveStepsizeIntegrator.html)
 abstract class). The secondary equations are explicitly ignored for step size control, in order to get reproducible
 results regardless of the secondary equations being integrated or not. The step handler which is called after each
-successful step shows up the variable stepsize. The [StepNormalizer](../apidocs/org/hipparchus/ode/sampling/StepNormalizer.html)
+successful step shows up the variable stepsize.
+The [StepNormalizer](../apidocs/org/hipparchus/ode/sampling/StepNormalizer.html)
 class can be used to convert the variable stepsize into a fixed stepsize that can be handled by classes
 implementing the [FixedStepHandler](../apidocs/org/hipparchus/ode/sampling/FixedStepHandler.html)
 interface. Adaptive stepsize integrators can automatically compute the initial stepsize by themselves,
 however the user can specify it if he prefers to retain full control over the integration or if the
 automatic guess is wrong.
 
-
 ## Discrete Events Handling
+
 ODE problems are continuous ones. However, sometimes discrete events may be
 taken into account. The most frequent case is the stop condition of the integrator
 is not defined by the time t but by a target condition on state \\(y\\) (say \\(y[0] = 1.0\\)
@@ -219,7 +224,6 @@ the state but an unknown occurrence time. As an example, if we want to monitor
 a chemical reaction until some predefined concentration for the first substance,
 we can use the following switching function setting:
 
-
     public double g(ODEStateAndDerivative state) {
         return state.getPrimaryState()[0] - targetConcentration;
     }
@@ -236,7 +240,6 @@ gravity, drag, third body attraction, radiation pressure. Firing a thruster intr
 discontinuity on the acceleration that must be handled appropriately by the integrator.
 In such a case, we would use a switching function setting similar to this:
 
-
     public double g(ODEStateAndDerivative state) {
         final double t = state.getTime();
         return (t - tManeuverStart) * (t - tManeuverStop);
@@ -249,7 +252,6 @@ In such a case, we would use a switching function setting similar to this:
 The third case is useful mainly for monitoring purposes, when we simply want
 to log the event but otherwise do not interfere with the integration process.
 A simple example is:
-
 
     public double g(ODEStateAndDerivative state) {
         final double[] y = state.getPrimaryState();
@@ -268,33 +270,34 @@ sign changes, then it will call the `eventOccurred` method and its
 behaviour will depend on the value returned by this call.
 
 ## Available Integrators
+
 The tables below show the various integrators available for non-stiff problems. Note that the
 implementations of Adams-Bashforth and Adams-Moulton are adaptive stepsize, not fixed stepsize
 as is usual for these multi-step integrators. This is due to the fact the implementation relies
 on the Nordsieck vector representation of the state.
 
-| <font size="+1">Fixed Step Integrators</font> |
-| --- |
-| Name | Order |
-| [Euler](../apidocs/org/hipparchus/ode/nonstiff/EulerIntegrator.html) | 1 |
-| [Midpoint](../apidocs/org/hipparchus/ode/nonstiff/MidpointIntegrator.html) | 2 |
+| <font size="+1">Fixed Step Integrators</font>                                                      |
+|----------------------------------------------------------------------------------------------------|
+| Name                                                                                               | Order |
+| [Euler](../apidocs/org/hipparchus/ode/nonstiff/EulerIntegrator.html)                               | 1 |
+| [Midpoint](../apidocs/org/hipparchus/ode/nonstiff/MidpointIntegrator.html)                         | 2 |
 | [Classical Runge-Kutta](../apidocs/org/hipparchus/ode/nonstiff/ClassicalRungeKuttaIntegrator.html) | 4 |
-| [Gill](../apidocs/org/hipparchus/ode/nonstiff/GillIntegrator.html) | 4 |
-| [3/8](../apidocs/org/hipparchus/ode/nonstiff/ThreeEighthesIntegrator.html) | 4 |
-| [Luther](../apidocs/org/hipparchus/ode/nonstiff/LutherIntegrator.html) | 6 |
+| [Gill](../apidocs/org/hipparchus/ode/nonstiff/GillIntegrator.html)                                 | 4 |
+| [3/8](../apidocs/org/hipparchus/ode/nonstiff/ThreeEighthesIntegrator.html)                         | 4 |
+| [Luther](../apidocs/org/hipparchus/ode/nonstiff/LutherIntegrator.html)                             | 6 |
 
-| <font size="+1">Adaptive Stepsize Integrators</font> |
-| --- |
-| Name | Integration Order | Error Estimation Order |
-| [Higham and Hall](../apidocs/org/hipparchus/ode/nonstiff/HighamHall54Integrator.html) | 5 | 4 |
-| [Dormand-Prince 5(4)](../apidocs/org/hipparchus/ode/nonstiff/DormandPrince54Integrator.html) | 5 | 4 |
-| [Dormand-Prince 8(5,3)](../apidocs/org/hipparchus/ode/nonstiff/DormandPrince853Integrator.html) | 8 | 5 and 3 |
+| <font size="+1">Adaptive Stepsize Integrators</font>                                             |
+|--------------------------------------------------------------------------------------------------|
+| Name                                                                                             | Integration Order | Error Estimation Order |
+| [Higham and Hall](../apidocs/org/hipparchus/ode/nonstiff/HighamHall54Integrator.html)            | 5 | 4 |
+| [Dormand-Prince 5(4)](../apidocs/org/hipparchus/ode/nonstiff/DormandPrince54Integrator.html)     | 5 | 4 |
+| [Dormand-Prince 8(5,3)](../apidocs/org/hipparchus/ode/nonstiff/DormandPrince853Integrator.html)  | 8 | 5 and 3 |
 | [Gragg-Bulirsch-Stoer](../apidocs/org/hipparchus/ode/nonstiff/GraggBulirschStoerIntegrator.html) | variable (up to 18 by default) | variable |
-| [Adams-Bashforth](../apidocs/org/hipparchus/ode/nonstiff/AdamsBashforthIntegrator.html) | variable | variable |
-| [Adams-Moulton](../apidocs/org/hipparchus/ode/nonstiff/AdamsMoultonIntegrator.html) | variable | variable |
-
+| [Adams-Bashforth](../apidocs/org/hipparchus/ode/nonstiff/AdamsBashforthIntegrator.html)          | variable | variable |
+| [Adams-Moulton](../apidocs/org/hipparchus/ode/nonstiff/AdamsMoultonIntegrator.html)              | variable | variable |
 
 ## Secondary States
+
 In some cases, the ordinary differential equations is split into a primary
 state and some additional, secondary states. This can be done by providing
 an [ExpandableODE](../apidocs/org/hipparchus/ode/ExpandableODE.html)
@@ -312,6 +315,7 @@ If some components should be used for step size control, then they must be part 
 primary state and not added as secondary states.
 
 ## Derivatives
+
 In some cases, the sensitivity \\(dy/dy_0\\) of the final state with respect to the initial
 state \\(y_0\\) (often called state transition matrix) or the sensitivity \\(dy/dp_k\\) of
 the final state with respect to some parameters \\(p_k\\) of the ODE are needed, in addition
@@ -355,7 +359,6 @@ is known by [step handlers](../apidocs/org/hipparchus/ode/sampling/ODEStepHandle
 retrieve the current values of the state transition matrix and the parameters derivatives
 during the integration process.
 
-
 As the variational equation automatically inserts secondary differential equations in the
 [expandable ODE](../apidocs/org/hipparchus/ode/ExpandableODE.html), data for initial state
 must also be inserted before integration and matrices result must be extracted after integration.
@@ -388,7 +391,6 @@ error as the state vector will not have the correct dimension.
 The following example corresponds to a simple case where all derivatives can be computed analytically. The state is
 a 2D point traveling along a circle. There are three parameters: the two coordinates of the center and the
 angular velocity.
-
 
     private static class Circle2 implements ODEJacobiansProvider {
 
@@ -448,7 +450,6 @@ angular velocity.
     }
 
 This ODE is integrated as follows:
-
 
     ODEIntegrator               integ        = new DormandPrince54Integrator(1.0e-8, 100.0, 1.0e-10, 1.0e-10);
     Circle2                     circle       = new Circle2(1.0,  1.0, 0.1);

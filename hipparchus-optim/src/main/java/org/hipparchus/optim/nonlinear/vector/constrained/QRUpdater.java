@@ -16,11 +16,7 @@
  */
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
-import org.hipparchus.linear.Array2DRowRealMatrix;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 
@@ -38,26 +34,33 @@ import org.hipparchus.util.Precision;
  */
 public class QRUpdater {
 
-    /** Inverse of the lower triangular matrix L. */
-    private RealMatrix J;
-
-    /** Upper triangular R matrix for active constraints. */
+    /**
+     * Upper triangular R matrix for active constraints.
+     */
     private final RealMatrix R;
-
-    /** Number of active constraints. */
-    private int iq;
-
-    /** Norm parameter of R, used to detect degeneracy. */
-    private double RNorm = 1.0;
-
-    /** Dimension of the optimization problem. */
+    /**
+     * Dimension of the optimization problem.
+     */
     private final int n;
+    /**
+     * Inverse of the lower triangular matrix L.
+     */
+    private RealMatrix J;
+    /**
+     * Number of active constraints.
+     */
+    private int iq;
+    /**
+     * Norm parameter of R, used to detect degeneracy.
+     */
+    private double RNorm = 1.0;
 
     /**
      * Constructs a new QRUpdater given the lower triangular matrix L.
      * <p>
      * Computes J = L^{-1} and initializes R to an n-by-n zero matrix.
      * </p>
+     *
      * @param L lower triangular matrix to initialize the updater
      */
     public QRUpdater(final RealMatrix L) {
@@ -72,7 +75,7 @@ public class QRUpdater {
      *
      * @param d constraint vector to add; must have length n
      * @return {@code true} if the constraint was added successfully; {@code false} if
-     *         the problem is degenerate and the constraint cannot be added
+     * the problem is degenerate and the constraint cannot be added
      */
     public boolean addConstraint(RealVector d) {
 
@@ -112,7 +115,7 @@ public class QRUpdater {
         }
 
         if (FastMath.abs(tempD.getEntry(iq)) <= Math.ulp(1.0) * RNorm) {
-            J =Jtemp;
+            J = Jtemp;
             return false;
         }
 

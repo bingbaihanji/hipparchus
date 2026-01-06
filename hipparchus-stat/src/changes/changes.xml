@@ -45,197 +45,197 @@ If the output is not quite correct, check for invisible trailing spaces!
 -->
 
 <document>
-  <properties>
-    <title>Hipparchus Core Release Notes</title>
-  </properties>
-  <body>
-    <release version="4.0.2" date="2025-09-08" description="This is a patch release.">
-      <action dev="bryan" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="4.0.1" date="2025-03-21" description="This is a patch release.">
-      <action dev="luc" type="fix" issue="issues/386">
-        Restores a Java 8 compatible mockito version, which is used only for tests purposes;
-        the library itself did not change.
-      </action>
-    </release>
-    <release version="4.0" date="2025-03-20" description="This is a major release.">
-      <action dev="vincent" type="update" issue="issues/285">
-        Migrated tests from JUnit 4 to JUnit 5
-      </action>
-    </release>
-    <release version="3.1" date="2024-04-05" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="3.0" date="2023-10-08" description="This is a major release.">
-      <action dev="luc" type="fix" issue="issues/238">
-        Fixed internal error in RandomPercentile aggregation.
-      </action>
-      <action dev="luc" type="add" due-to="Paul King" issue="issues/221">
-        Added Principal Component Analysis.
-      </action>
-    </release>
-    <release version="2.3" date="2022-10-05" description="This is a maintenance release. The main change
+    <properties>
+        <title>Hipparchus Core Release Notes</title>
+    </properties>
+    <body>
+        <release version="4.0.2" date="2025-09-08" description="This is a patch release.">
+            <action dev="bryan" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="4.0.1" date="2025-03-21" description="This is a patch release.">
+            <action dev="luc" type="fix" issue="issues/386">
+                Restores a Java 8 compatible mockito version, which is used only for tests purposes;
+                the library itself did not change.
+            </action>
+        </release>
+        <release version="4.0" date="2025-03-20" description="This is a major release.">
+            <action dev="vincent" type="update" issue="issues/285">
+                Migrated tests from JUnit 4 to JUnit 5
+            </action>
+        </release>
+        <release version="3.1" date="2024-04-05" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="3.0" date="2023-10-08" description="This is a major release.">
+            <action dev="luc" type="fix" issue="issues/238">
+                Fixed internal error in RandomPercentile aggregation.
+            </action>
+            <action dev="luc" type="add" due-to="Paul King" issue="issues/221">
+                Added Principal Component Analysis.
+            </action>
+        </release>
+        <release version="2.3" date="2022-10-05" description="This is a maintenance release. The main change
     is addition of a configuration of RandomPercentile in StreamingStatistics">
-      <action dev="luc" type="fix" issue="issues/207">
-        Allow configuration of RandomPercentile in StreamingStatistics.
-      </action>
-    </release>
-    <release version="2.2" date="2022-08-10" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="2.1" date="2022-04-24" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="2.0" date="2021-08-07" description="This is a major release. The only changes
+            <action dev="luc" type="fix" issue="issues/207">
+                Allow configuration of RandomPercentile in StreamingStatistics.
+            </action>
+        </release>
+        <release version="2.2" date="2022-08-10" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="2.1" date="2022-04-24" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="2.0" date="2021-08-07" description="This is a major release. The only changes
     are removal of deprecated methods.">
-      <action dev="luc" type="fix" issue="issues/121">
-        Removed methods and constants deprecated during the 1.x series.
-        Github: fixes #120.
-      </action>
-    </release>
-    <release version="1.8" date="2020-12-05" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.7"  date="2020-06-23" description="This is a maintenance release. The only change is
+            <action dev="luc" type="fix" issue="issues/121">
+                Removed methods and constants deprecated during the 1.x series.
+                Github: fixes #120.
+            </action>
+        </release>
+        <release version="1.8" date="2020-12-05" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.7" date="2020-06-23" description="This is a maintenance release. The only change is
     use of try with resources instead of ignoring exceptions.">
-      <action dev="luc" type="fix" issue="issues/71">
-        Don't ignore exceptions, use try with resources.
-      </action>
-    </release>
-    <release version="1.6" date="2019-11-01" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.5" date="2019-05-06" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.4" date="2018-11-17" description="This is a maintenance release.">
-      <action dev="luc" type="update">
-        No changes directly in this module. However, lower level Hipparchus modules did change,
-        hence a new release was needed.
-      </action>
-    </release>
-    <release version="1.3" date="2018-05-08" description="This is a maintenance release.
+            <action dev="luc" type="fix" issue="issues/71">
+                Don't ignore exceptions, use try with resources.
+            </action>
+        </release>
+        <release version="1.6" date="2019-11-01" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.5" date="2019-05-06" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.4" date="2018-11-17" description="This is a maintenance release.">
+            <action dev="luc" type="update">
+                No changes directly in this module. However, lower level Hipparchus modules did change,
+                hence a new release was needed.
+            </action>
+        </release>
+        <release version="1.3" date="2018-05-08" description="This is a maintenance release.
     Changes in this module only consist in bug fixes in MannWhitneyTest and WilcoxonSignedRankTest.">
-      <action dev="psteitz" type="fix" issue="issues/38">
-        Corrected MannWhitneyTest to report the U statistic used in the test and improved
-        accuracy of the reported p-values by 1) adding an implementation
-        of exact computation for small sample sizes 2) applying continuity correction
-        to the normal approximation when this is used 3) adjusting variance for the presence
-        of ties in the data. The problem with the U statistic was reported against Apache
-        Commons Math as MATH-1453.
-      </action>
-      <action dev="psteitz" type="fix" issue="issues/37">
-        Corrected WilcoxonSignedRankTest to discard tied pairs and to correctly perform
-        continuity correction when estimating p-values using the normal approximation.
-        This was reported against Apache Commons Math as MATH-1233.
-      </action>
-    </release>
-    <release version="1.2" date="2017-10-25" description="This is a maintenance release.">
-      <action dev="psteitz" type="fix" issue="issues/25">
-        Fixed an error in EmpiricalDistribution causing cumulative probabilities to be returned
-        as NaN when some data bins are empty.  This was reported against Apache Commons Math as
-        MATH-1431.
-      </action>
-    </release>
-    <release version="1.1" date="2017-03-16" description="This is a maintenance release.">
-      <action dev="psteitz" type="fix" issue="issues/13" >
-        Fixed overly-aggressive sufficient data check in OLS/GLS regression classes.
-        When there is no intercept in the model, the number of observations can equal
-        the number of regressors.  GitHub: fixes #13.
-      </action>
-      <action dev="psteitz" type="fix">
-        Fixed bug in 2-sided binomial test leading to inflated p-values in some
-        cases.  This was reported against Commons Math as MATH-1381.
-      </action>
-      <action dev="psteitz" type="add">
-        Add implementation of RANDOM algorithm for streaming percentile computation.
-      </action>
-      <action dev="tn" type="add">
-        Add default "toString()" implementation to "AbstractStorelessUnivariateStatistic".
-      </action>
-      <action dev="tn" type="add">
-        "StorelessUnivariateStatistic", "DescriptiveStatistics" and "StreamingStatistics"
-        now extend from "DoubleConsumer", allowing to easily use them within streams.
-      </action>
-    </release>
-    <release version="1.0" date="2016-06-23" description="This is the first release of the library">
-      <action dev="tn" type="update">
-        Refactored descriptive statistics package to simplify API and implementations and use
-        more meaningful class names.
-      </action>
-      <action dev="tn" type="add">
-        Added "AggregatableStatistic" interface for statistics that can
-        aggregate results.
-      </action>
-      <action dev="tn" type="update">
-        Added aggregation capabilities to "StreamingStatistics", replacing
-        the removed class "AggregatingSummaryStatistics".
-      </action>
-      <action dev="tn" type="remove">
-        Removed "SynchronizedSummaryStatistics", "SynchronizedDescriptiveStatistics"
-        and "SynchronizedMultivariateSummaryStatistics". All implementations
-        are considered to be not threadsafe. Aggregation of results is preferred
-        over synchronization.
-      </action>
-      <action dev="tn" type="update">
-        Renamed "SummaryStatistics" to "StreamingStatistics".
-        Additionally, removed support for setting custom statistics
-        implementations.
-      </action>
-      <action dev="tn" type="update">
-        Replaced "VectorialMean" with a more generic class "VectorialStorelessStatistic"
-        which supports to apply any "StorelessUnivariateStatistic" on vector data.
-      </action>
-      <action dev="tn" type="remove">
-        Removed static "copy(A, B)" methods for storeless statistics.
-      </action>
-      <action dev="tn" type="update">
-        "Median" does not extend from "Percentile" anymore, but uses composition instead.
-      </action>
-      <action dev="tn" type="update">
-        Summary statistics based on external moments (e.g. Mean, Variance)
-        are now immutable.
-      </action>
-      <action dev="tn" type="update">
-        Simplified "BinomialConfidenceInterval" and its implementations
-        into class "BinomialProportion".
-      </action>
-      <action dev="tn" type="update">
-        "Frequency" class now uses generics. For similar functionality as previous
-        class wrt integer numbers, use "LongFrequency" which supports adding
-        different integer number types (e.g. int, long, short) to the same
-        "LongFrequency" instance. 
-      </action>
-      <action dev="luc" type="update">
-        Simplified exception hierarchy.
-      </action>
-      <action dev="tn" type="update">
-        Modularized the library.
-      </action>
-      <action dev="psteitz" type="update">
-        Forked from the Apache Commons Math library.
-      </action>
-    </release>
-  </body>
+            <action dev="psteitz" type="fix" issue="issues/38">
+                Corrected MannWhitneyTest to report the U statistic used in the test and improved
+                accuracy of the reported p-values by 1) adding an implementation
+                of exact computation for small sample sizes 2) applying continuity correction
+                to the normal approximation when this is used 3) adjusting variance for the presence
+                of ties in the data. The problem with the U statistic was reported against Apache
+                Commons Math as MATH-1453.
+            </action>
+            <action dev="psteitz" type="fix" issue="issues/37">
+                Corrected WilcoxonSignedRankTest to discard tied pairs and to correctly perform
+                continuity correction when estimating p-values using the normal approximation.
+                This was reported against Apache Commons Math as MATH-1233.
+            </action>
+        </release>
+        <release version="1.2" date="2017-10-25" description="This is a maintenance release.">
+            <action dev="psteitz" type="fix" issue="issues/25">
+                Fixed an error in EmpiricalDistribution causing cumulative probabilities to be returned
+                as NaN when some data bins are empty. This was reported against Apache Commons Math as
+                MATH-1431.
+            </action>
+        </release>
+        <release version="1.1" date="2017-03-16" description="This is a maintenance release.">
+            <action dev="psteitz" type="fix" issue="issues/13">
+                Fixed overly-aggressive sufficient data check in OLS/GLS regression classes.
+                When there is no intercept in the model, the number of observations can equal
+                the number of regressors. GitHub: fixes #13.
+            </action>
+            <action dev="psteitz" type="fix">
+                Fixed bug in 2-sided binomial test leading to inflated p-values in some
+                cases. This was reported against Commons Math as MATH-1381.
+            </action>
+            <action dev="psteitz" type="add">
+                Add implementation of RANDOM algorithm for streaming percentile computation.
+            </action>
+            <action dev="tn" type="add">
+                Add default "toString()" implementation to "AbstractStorelessUnivariateStatistic".
+            </action>
+            <action dev="tn" type="add">
+                "StorelessUnivariateStatistic", "DescriptiveStatistics" and "StreamingStatistics"
+                now extend from "DoubleConsumer", allowing to easily use them within streams.
+            </action>
+        </release>
+        <release version="1.0" date="2016-06-23" description="This is the first release of the library">
+            <action dev="tn" type="update">
+                Refactored descriptive statistics package to simplify API and implementations and use
+                more meaningful class names.
+            </action>
+            <action dev="tn" type="add">
+                Added "AggregatableStatistic" interface for statistics that can
+                aggregate results.
+            </action>
+            <action dev="tn" type="update">
+                Added aggregation capabilities to "StreamingStatistics", replacing
+                the removed class "AggregatingSummaryStatistics".
+            </action>
+            <action dev="tn" type="remove">
+                Removed "SynchronizedSummaryStatistics", "SynchronizedDescriptiveStatistics"
+                and "SynchronizedMultivariateSummaryStatistics". All implementations
+                are considered to be not threadsafe. Aggregation of results is preferred
+                over synchronization.
+            </action>
+            <action dev="tn" type="update">
+                Renamed "SummaryStatistics" to "StreamingStatistics".
+                Additionally, removed support for setting custom statistics
+                implementations.
+            </action>
+            <action dev="tn" type="update">
+                Replaced "VectorialMean" with a more generic class "VectorialStorelessStatistic"
+                which supports to apply any "StorelessUnivariateStatistic" on vector data.
+            </action>
+            <action dev="tn" type="remove">
+                Removed static "copy(A, B)" methods for storeless statistics.
+            </action>
+            <action dev="tn" type="update">
+                "Median" does not extend from "Percentile" anymore, but uses composition instead.
+            </action>
+            <action dev="tn" type="update">
+                Summary statistics based on external moments (e.g. Mean, Variance)
+                are now immutable.
+            </action>
+            <action dev="tn" type="update">
+                Simplified "BinomialConfidenceInterval" and its implementations
+                into class "BinomialProportion".
+            </action>
+            <action dev="tn" type="update">
+                "Frequency" class now uses generics. For similar functionality as previous
+                class wrt integer numbers, use "LongFrequency" which supports adding
+                different integer number types (e.g. int, long, short) to the same
+                "LongFrequency" instance.
+            </action>
+            <action dev="luc" type="update">
+                Simplified exception hierarchy.
+            </action>
+            <action dev="tn" type="update">
+                Modularized the library.
+            </action>
+            <action dev="psteitz" type="update">
+                Forked from the Apache Commons Math library.
+            </action>
+        </release>
+    </body>
 </document>

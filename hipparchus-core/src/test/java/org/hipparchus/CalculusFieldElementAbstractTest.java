@@ -24,11 +24,7 @@ package org.hipparchus;
 import org.hipparchus.random.RandomGenerator;
 import org.hipparchus.random.Well1024a;
 import org.hipparchus.random.Well19937a;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.FieldSinCos;
-import org.hipparchus.util.FieldSinhCosh;
-import org.hipparchus.util.MathArrays;
-import org.hipparchus.util.SinCos;
+import org.hipparchus.util.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -135,7 +131,7 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
     public void testDivideDouble() {
         for (double x = -3; x < 3; x += 0.2) {
             for (double y = -3; y < 3; y += 0.2) {
-                    checkRelative(x / y, build(x).divide(y));
+                checkRelative(x / y, build(x).divide(y));
             }
         }
     }
@@ -202,10 +198,10 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
     public void testSinCosSum() {
         final RandomGenerator random = new Well19937a(0x4aab62a42c9eb940L);
         for (int i = 0; i < 10000; ++i) {
-            final double alpha  = 10.0 * (2.0 * random.nextDouble() - 1.0);
-            final double beta   = 10.0 * (2.0 * random.nextDouble() - 1.0);
-            final T      alphaT = build(alpha);
-            final T      betaT  = build(beta);
+            final double alpha = 10.0 * (2.0 * random.nextDouble() - 1.0);
+            final double beta = 10.0 * (2.0 * random.nextDouble() - 1.0);
+            final T alphaT = build(alpha);
+            final T betaT = build(beta);
             final SinCos scSum = SinCos.sum(FastMath.sinCos(alpha), FastMath.sinCos(beta));
             final FieldSinCos<T> scSumT = FieldSinCos.sum(alphaT.sinCos(), betaT.sinCos());
             checkRelative(scSum.sin(), scSumT.sin());
@@ -217,10 +213,10 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
     public void testSinCosdifference() {
         final RandomGenerator random = new Well19937a(0x589aaf49471b03d5L);
         for (int i = 0; i < 10000; ++i) {
-            final double alpha  = 10.0 * (2.0 * random.nextDouble() - 1.0);
-            final double beta   = 10.0 * (2.0 * random.nextDouble() - 1.0);
-            final T      alphaT = build(alpha);
-            final T      betaT  = build(beta);
+            final double alpha = 10.0 * (2.0 * random.nextDouble() - 1.0);
+            final double beta = 10.0 * (2.0 * random.nextDouble() - 1.0);
+            final T alphaT = build(alpha);
+            final T betaT = build(beta);
             final SinCos scDifference = SinCos.difference(FastMath.sinCos(alpha), FastMath.sinCos(beta));
             final FieldSinCos<T> scDifferenceT = FieldSinCos.difference(alphaT.sinCos(), betaT.sinCos());
             checkRelative(scDifference.sin(), scDifferenceT.sin());
@@ -510,78 +506,78 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
     @Test
     public void testCopySignSpecialField() {
 
-        assertEquals(-2.0, build(-2.0).copySign(build(-5.0)).getReal(),                     1.0e-10);
-        assertEquals(-2.0, build(+2.0).copySign(build(-5.0)).getReal(),                     1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(build(+5.0)).getReal(),                     1.0e-10);
-        assertEquals(+2.0, build(+2.0).copySign(build(+5.0)).getReal(),                     1.0e-10);
+        assertEquals(-2.0, build(-2.0).copySign(build(-5.0)).getReal(), 1.0e-10);
+        assertEquals(-2.0, build(+2.0).copySign(build(-5.0)).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(build(+5.0)).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(+2.0).copySign(build(+5.0)).getReal(), 1.0e-10);
         assertEquals(-2.0, build(-2.0).copySign(build(Double.NEGATIVE_INFINITY)).getReal(), 1.0e-10);
         assertEquals(-2.0, build(+2.0).copySign(build(Double.NEGATIVE_INFINITY)).getReal(), 1.0e-10);
         assertEquals(+2.0, build(-2.0).copySign(build(Double.POSITIVE_INFINITY)).getReal(), 1.0e-10);
         assertEquals(+2.0, build(+2.0).copySign(build(Double.POSITIVE_INFINITY)).getReal(), 1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(build(Double.NaN)).getReal(),               1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(build(Double.NaN)).getReal(),               1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(build(-Double.NaN)).getReal(),              1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(build(-Double.NaN)).getReal(),              1.0e-10);
-        assertEquals(-2.0, build(-2.0).copySign(build(-0.0)).getReal(),                     1.0e-10);
-        assertEquals(-2.0, build(+2.0).copySign(build(-0.0)).getReal(),                     1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(build(+0.0)).getReal(),                     1.0e-10);
-        assertEquals(+2.0, build(+2.0).copySign(build(+0.0)).getReal(),                     1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(build(Double.NaN)).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(build(Double.NaN)).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(build(-Double.NaN)).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(build(-Double.NaN)).getReal(), 1.0e-10);
+        assertEquals(-2.0, build(-2.0).copySign(build(-0.0)).getReal(), 1.0e-10);
+        assertEquals(-2.0, build(+2.0).copySign(build(-0.0)).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(build(+0.0)).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(+2.0).copySign(build(+0.0)).getReal(), 1.0e-10);
 
-        assertEquals(-3.0, build(+3.0).copySign(build(-0.0).copySign(build(-5.0))).getReal(),                     1.0e-10);
-        assertEquals(-3.0, build(+3.0).copySign(build(+0.0).copySign(build(-5.0))).getReal(),                     1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(+5.0))).getReal(),                     1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(+0.0).copySign(build(+5.0))).getReal(),                     1.0e-10);
+        assertEquals(-3.0, build(+3.0).copySign(build(-0.0).copySign(build(-5.0))).getReal(), 1.0e-10);
+        assertEquals(-3.0, build(+3.0).copySign(build(+0.0).copySign(build(-5.0))).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(+5.0))).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(+0.0).copySign(build(+5.0))).getReal(), 1.0e-10);
         assertEquals(-3.0, build(+3.0).copySign(build(-0.0).copySign(build(Double.NEGATIVE_INFINITY))).getReal(), 1.0e-10);
         assertEquals(-3.0, build(+3.0).copySign(build(+0.0).copySign(build(Double.NEGATIVE_INFINITY))).getReal(), 1.0e-10);
         assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(Double.POSITIVE_INFINITY))).getReal(), 1.0e-10);
         assertEquals(+3.0, build(+3.0).copySign(build(+0.0).copySign(build(Double.POSITIVE_INFINITY))).getReal(), 1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(Double.NaN))).getReal(),               1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(Double.NaN))).getReal(),               1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(-Double.NaN))).getReal(),              1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(-Double.NaN))).getReal(),              1.0e-10);
-        assertEquals(-3.0, build(+3.0).copySign(build(-0.0).copySign(build(-0.0))).getReal(),                     1.0e-10);
-        assertEquals(-3.0, build(+3.0).copySign(build(+0.0).copySign(build(-0.0))).getReal(),                     1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(+0.0))).getReal(),                     1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(+0.0).copySign(build(+0.0))).getReal(),                     1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(Double.NaN))).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(Double.NaN))).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(-Double.NaN))).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(-Double.NaN))).getReal(), 1.0e-10);
+        assertEquals(-3.0, build(+3.0).copySign(build(-0.0).copySign(build(-0.0))).getReal(), 1.0e-10);
+        assertEquals(-3.0, build(+3.0).copySign(build(+0.0).copySign(build(-0.0))).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(build(+0.0))).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(+0.0).copySign(build(+0.0))).getReal(), 1.0e-10);
 
     }
 
     @Test
     public void testCopySignSpecialDouble() {
 
-        assertEquals(-2.0, build(-2.0).copySign(-5.0).getReal(),                     1.0e-10);
-        assertEquals(-2.0, build(+2.0).copySign(-5.0).getReal(),                     1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(+5.0).getReal(),                     1.0e-10);
-        assertEquals(+2.0, build(+2.0).copySign(+5.0).getReal(),                     1.0e-10);
+        assertEquals(-2.0, build(-2.0).copySign(-5.0).getReal(), 1.0e-10);
+        assertEquals(-2.0, build(+2.0).copySign(-5.0).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(+5.0).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(+2.0).copySign(+5.0).getReal(), 1.0e-10);
         assertEquals(-2.0, build(-2.0).copySign(Double.NEGATIVE_INFINITY).getReal(), 1.0e-10);
         assertEquals(-2.0, build(+2.0).copySign(Double.NEGATIVE_INFINITY).getReal(), 1.0e-10);
         assertEquals(+2.0, build(-2.0).copySign(Double.POSITIVE_INFINITY).getReal(), 1.0e-10);
         assertEquals(+2.0, build(+2.0).copySign(Double.POSITIVE_INFINITY).getReal(), 1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(Double.NaN).getReal(),               1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(Double.NaN).getReal(),               1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(-Double.NaN).getReal(),              1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(-Double.NaN).getReal(),              1.0e-10);
-        assertEquals(-2.0, build(-2.0).copySign(-0.0).getReal(),                     1.0e-10);
-        assertEquals(-2.0, build(+2.0).copySign(-0.0).getReal(),                     1.0e-10);
-        assertEquals(+2.0, build(-2.0).copySign(+0.0).getReal(),                     1.0e-10);
-        assertEquals(+2.0, build(+2.0).copySign(+0.0).getReal(),                     1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(Double.NaN).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(Double.NaN).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(-Double.NaN).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(-Double.NaN).getReal(), 1.0e-10);
+        assertEquals(-2.0, build(-2.0).copySign(-0.0).getReal(), 1.0e-10);
+        assertEquals(-2.0, build(+2.0).copySign(-0.0).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(-2.0).copySign(+0.0).getReal(), 1.0e-10);
+        assertEquals(+2.0, build(+2.0).copySign(+0.0).getReal(), 1.0e-10);
 
-        assertEquals(-3.0, build(+3.0).copySign(build(-0.0).copySign(-5.0)).getReal(),                     1.0e-10);
-        assertEquals(-3.0, build(+3.0).copySign(build(+0.0).copySign(-5.0)).getReal(),                     1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(+5.0)).getReal(),                     1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(+0.0).copySign(+5.0)).getReal(),                     1.0e-10);
+        assertEquals(-3.0, build(+3.0).copySign(build(-0.0).copySign(-5.0)).getReal(), 1.0e-10);
+        assertEquals(-3.0, build(+3.0).copySign(build(+0.0).copySign(-5.0)).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(+5.0)).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(+0.0).copySign(+5.0)).getReal(), 1.0e-10);
         assertEquals(-3.0, build(+3.0).copySign(build(-0.0).copySign(Double.NEGATIVE_INFINITY)).getReal(), 1.0e-10);
         assertEquals(-3.0, build(+3.0).copySign(build(+0.0).copySign(Double.NEGATIVE_INFINITY)).getReal(), 1.0e-10);
         assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(Double.POSITIVE_INFINITY)).getReal(), 1.0e-10);
         assertEquals(+3.0, build(+3.0).copySign(build(+0.0).copySign(Double.POSITIVE_INFINITY)).getReal(), 1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(Double.NaN)).getReal(),               1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(Double.NaN)).getReal(),               1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(-Double.NaN)).getReal(),              1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(-Double.NaN)).getReal(),              1.0e-10);
-        assertEquals(-3.0, build(+3.0).copySign(build(-0.0).copySign(-0.0)).getReal(),                     1.0e-10);
-        assertEquals(-3.0, build(+3.0).copySign(build(+0.0).copySign(-0.0)).getReal(),                     1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(+0.0)).getReal(),                     1.0e-10);
-        assertEquals(+3.0, build(+3.0).copySign(build(+0.0).copySign(+0.0)).getReal(),                     1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(Double.NaN)).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(Double.NaN)).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(-Double.NaN)).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(-Double.NaN)).getReal(), 1.0e-10);
+        assertEquals(-3.0, build(+3.0).copySign(build(-0.0).copySign(-0.0)).getReal(), 1.0e-10);
+        assertEquals(-3.0, build(+3.0).copySign(build(+0.0).copySign(-0.0)).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(-0.0).copySign(+0.0)).getReal(), 1.0e-10);
+        assertEquals(+3.0, build(+3.0).copySign(build(+0.0).copySign(+0.0)).getReal(), 1.0e-10);
 
     }
 
@@ -611,16 +607,16 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
         b[2] = builder.apply(8846951984510141.0);
 
         final T abSumInline = a[0].linearCombination(a[0], b[0], a[1], b[1], a[2], b[2]);
-        final T abSumArray  = a[0].linearCombination(a, b);
-        final T abNaive     = a[0].multiply(b[0]).add(a[1].multiply(b[1])).add(a[2].multiply(b[2]));
+        final T abSumArray = a[0].linearCombination(a, b);
+        final T abNaive = a[0].multiply(b[0]).add(a[1].multiply(b[1])).add(a[2].multiply(b[2]));
 
         assertEquals(abSumInline.getReal(), abSumArray.getReal(), 0);
         final double reference = -65271563724949.90625;
         assertEquals(reference, abSumInline.getReal(),
-                            toleranceLinearCombination * FastMath.abs(reference));
+                toleranceLinearCombination * FastMath.abs(reference));
         assertEquals(relativeErrorNaiveImplementation * FastMath.abs(reference),
-                            FastMath.abs(abNaive.subtract(reference).getReal()),
-                            1.0e-3 * relativeErrorNaiveImplementation * FastMath.abs(reference));
+                FastMath.abs(abNaive.subtract(reference).getReal()),
+                1.0e-3 * relativeErrorNaiveImplementation * FastMath.abs(reference));
 
     }
 
@@ -630,10 +626,10 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
         for (int i = 0; i < 50; ++i) {
             double[] aD = generateDouble(r, 10);
             double[] bD = generateDouble(r, 10);
-            T[] aF      = toFieldArray(aD);
-            T[] bF      = toFieldArray(bD);
+            T[] aF = toFieldArray(aD);
+            T[] bF = toFieldArray(bD);
             checkRelative(MathArrays.linearCombination(aD, bD),
-                          aF[0].linearCombination(aF, bF));
+                    aF[0].linearCombination(aF, bF));
         }
     }
 
@@ -643,9 +639,9 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
         for (int i = 0; i < 50; ++i) {
             double[] aD = generateDouble(r, 10);
             double[] bD = generateDouble(r, 10);
-            T[] bF      = toFieldArray(bD);
+            T[] bF = toFieldArray(bD);
             checkRelative(MathArrays.linearCombination(aD, bD),
-                          bF[0].linearCombination(aD, bF));
+                    bF[0].linearCombination(aD, bF));
         }
     }
 
@@ -655,10 +651,10 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
         for (int i = 0; i < 50; ++i) {
             double[] aD = generateDouble(r, 2);
             double[] bD = generateDouble(r, 2);
-            T[] aF      = toFieldArray(aD);
-            T[] bF      = toFieldArray(bD);
+            T[] aF = toFieldArray(aD);
+            T[] bF = toFieldArray(bD);
             checkRelative(MathArrays.linearCombination(aD[0], bD[0], aD[1], bD[1]),
-                          aF[0].linearCombination(aF[0], bF[0], aF[1], bF[1]));
+                    aF[0].linearCombination(aF[0], bF[0], aF[1], bF[1]));
         }
     }
 
@@ -668,9 +664,9 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
         for (int i = 0; i < 50; ++i) {
             double[] aD = generateDouble(r, 2);
             double[] bD = generateDouble(r, 2);
-            T[] bF      = toFieldArray(bD);
+            T[] bF = toFieldArray(bD);
             checkRelative(MathArrays.linearCombination(aD[0], bD[0], aD[1], bD[1]),
-                          bF[0].linearCombination(aD[0], bF[0], aD[1], bF[1]));
+                    bF[0].linearCombination(aD[0], bF[0], aD[1], bF[1]));
         }
     }
 
@@ -680,10 +676,10 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
         for (int i = 0; i < 50; ++i) {
             double[] aD = generateDouble(r, 3);
             double[] bD = generateDouble(r, 3);
-            T[] aF      = toFieldArray(aD);
-            T[] bF      = toFieldArray(bD);
+            T[] aF = toFieldArray(aD);
+            T[] bF = toFieldArray(bD);
             checkRelative(MathArrays.linearCombination(aD[0], bD[0], aD[1], bD[1], aD[2], bD[2]),
-                          aF[0].linearCombination(aF[0], bF[0], aF[1], bF[1], aF[2], bF[2]));
+                    aF[0].linearCombination(aF[0], bF[0], aF[1], bF[1], aF[2], bF[2]));
         }
     }
 
@@ -693,9 +689,9 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
         for (int i = 0; i < 50; ++i) {
             double[] aD = generateDouble(r, 3);
             double[] bD = generateDouble(r, 3);
-            T[] bF      = toFieldArray(bD);
+            T[] bF = toFieldArray(bD);
             checkRelative(MathArrays.linearCombination(aD[0], bD[0], aD[1], bD[1], aD[2], bD[2]),
-                          bF[0].linearCombination(aD[0], bF[0], aD[1], bF[1], aD[2], bF[2]));
+                    bF[0].linearCombination(aD[0], bF[0], aD[1], bF[1], aD[2], bF[2]));
         }
     }
 
@@ -705,10 +701,10 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
         for (int i = 0; i < 50; ++i) {
             double[] aD = generateDouble(r, 4);
             double[] bD = generateDouble(r, 4);
-            T[] aF      = toFieldArray(aD);
-            T[] bF      = toFieldArray(bD);
+            T[] aF = toFieldArray(aD);
+            T[] bF = toFieldArray(bD);
             checkRelative(MathArrays.linearCombination(aD[0], bD[0], aD[1], bD[1], aD[2], bD[2], aD[3], bD[3]),
-                          aF[0].linearCombination(aF[0], bF[0], aF[1], bF[1], aF[2], bF[2], aF[3], bF[3]));
+                    aF[0].linearCombination(aF[0], bF[0], aF[1], bF[1], aF[2], bF[2], aF[3], bF[3]));
         }
     }
 
@@ -718,9 +714,9 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
         for (int i = 0; i < 50; ++i) {
             double[] aD = generateDouble(r, 4);
             double[] bD = generateDouble(r, 4);
-            T[] bF      = toFieldArray(bD);
+            T[] bF = toFieldArray(bD);
             checkRelative(MathArrays.linearCombination(aD[0], bD[0], aD[1], bD[1], aD[2], bD[2], aD[3], bD[3]),
-                          bF[0].linearCombination(aD[0], bF[0], aD[1], bF[1], aD[2], bF[2], aD[3], bF[3]));
+                    bF[0].linearCombination(aD[0], bF[0], aD[1], bF[1], aD[2], bF[2], aD[3], bF[3]));
         }
     }
 
@@ -731,7 +727,7 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
 
     @Test
     public void testGetReal() {
-        Assertions.assertEquals( 3.25, build( 3.25).getReal(), 1.0e-15);
+        Assertions.assertEquals(3.25, build(3.25).getReal(), 1.0e-15);
         Assertions.assertEquals(-3.25, build(-3.25).getReal(), 1.0e-15);
         Assertions.assertTrue(build(Double.NEGATIVE_INFINITY).getReal() < 0);
         Assertions.assertTrue(Double.isInfinite(build(Double.NEGATIVE_INFINITY).getReal()));
@@ -742,7 +738,7 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
 
     @Test
     public void testGetAddendum() {
-        checkAddendum(build( 3.25));
+        checkAddendum(build(3.25));
         checkAddendum(build(-3.25));
         checkAddendum(build(Double.NEGATIVE_INFINITY));
         checkAddendum(build(Double.POSITIVE_INFINITY));
@@ -787,11 +783,11 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
             assertEquals(expected, obtained.getReal());
         } else {
             assertEquals(expected, obtained.getReal(),
-                                    1.0e-15 * (1 + FastMath.abs(expected)));
+                    1.0e-15 * (1 + FastMath.abs(expected)));
         }
     }
 
-    private double[] generateDouble (final RandomGenerator r, int n) {
+    private double[] generateDouble(final RandomGenerator r, int n) {
         double[] a = new double[n];
         for (int i = 0; i < n; ++i) {
             a[i] = r.nextDouble();
@@ -799,7 +795,7 @@ public abstract class CalculusFieldElementAbstractTest<T extends CalculusFieldEl
         return a;
     }
 
-    private T[] toFieldArray (double[] a) {
+    private T[] toFieldArray(double[] a) {
         T[] f = MathArrays.buildArray(build(0).getField(), a.length);
         for (int i = 0; i < a.length; ++i) {
             f[i] = build(a[i]);

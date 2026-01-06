@@ -39,20 +39,20 @@ class MultivariateFunctionPenaltyAdapterTest {
     void testStartSimplexInsideRange() {
         final BiQuadratic biQuadratic = new BiQuadratic(2.0, 2.5, 1.0, 3.0, 2.0, 3.0);
         final MultivariateFunctionPenaltyAdapter wrapped
-              = new MultivariateFunctionPenaltyAdapter(biQuadratic,
-                                                       biQuadratic.getLower(),
-                                                       biQuadratic.getUpper(),
-                                                       1000.0, new double[] { 100.0, 100.0 });
+                = new MultivariateFunctionPenaltyAdapter(biQuadratic,
+                biQuadratic.getLower(),
+                biQuadratic.getUpper(),
+                1000.0, new double[]{100.0, 100.0});
 
         SimplexOptimizer optimizer = new SimplexOptimizer(1e-10, 1e-30);
-        final AbstractSimplex simplex = new NelderMeadSimplex(new double[] { 1.0, 0.5 });
+        final AbstractSimplex simplex = new NelderMeadSimplex(new double[]{1.0, 0.5});
 
         final PointValuePair optimum
-            = optimizer.optimize(new MaxEval(300),
-                                 new ObjectiveFunction(wrapped),
-                                 simplex,
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { 1.5, 2.25 }));
+                = optimizer.optimize(new MaxEval(300),
+                new ObjectiveFunction(wrapped),
+                simplex,
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{1.5, 2.25}));
 
         assertEquals(biQuadratic.getBoundedXOptimum(), optimum.getPoint()[0], 2e-7);
         assertEquals(biQuadratic.getBoundedYOptimum(), optimum.getPoint()[1], 2e-7);
@@ -62,20 +62,20 @@ class MultivariateFunctionPenaltyAdapterTest {
     void testStartSimplexOutsideRange() {
         final BiQuadratic biQuadratic = new BiQuadratic(2.0, 2.5, 1.0, 3.0, 2.0, 3.0);
         final MultivariateFunctionPenaltyAdapter wrapped
-              = new MultivariateFunctionPenaltyAdapter(biQuadratic,
-                                                       biQuadratic.getLower(),
-                                                       biQuadratic.getUpper(),
-                                                       1000.0, new double[] { 100.0, 100.0 });
+                = new MultivariateFunctionPenaltyAdapter(biQuadratic,
+                biQuadratic.getLower(),
+                biQuadratic.getUpper(),
+                1000.0, new double[]{100.0, 100.0});
 
         SimplexOptimizer optimizer = new SimplexOptimizer(1e-10, 1e-30);
-        final AbstractSimplex simplex = new NelderMeadSimplex(new double[] { 1.0, 0.5 });
+        final AbstractSimplex simplex = new NelderMeadSimplex(new double[]{1.0, 0.5});
 
         final PointValuePair optimum
-            = optimizer.optimize(new MaxEval(300),
-                                 new ObjectiveFunction(wrapped),
-                                 simplex,
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { -1.5, 4.0 }));
+                = optimizer.optimize(new MaxEval(300),
+                new ObjectiveFunction(wrapped),
+                simplex,
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{-1.5, 4.0}));
 
         assertEquals(biQuadratic.getBoundedXOptimum(), optimum.getPoint()[0], 2e-7);
         assertEquals(biQuadratic.getBoundedYOptimum(), optimum.getPoint()[1], 2e-7);
@@ -85,20 +85,20 @@ class MultivariateFunctionPenaltyAdapterTest {
     void testOptimumOutsideRange() {
         final BiQuadratic biQuadratic = new BiQuadratic(4.0, 0.0, 1.0, 3.0, 2.0, 3.0);
         final MultivariateFunctionPenaltyAdapter wrapped
-            =  new MultivariateFunctionPenaltyAdapter(biQuadratic,
-                                                      biQuadratic.getLower(),
-                                                      biQuadratic.getUpper(),
-                                                      1000.0, new double[] { 100.0, 100.0 });
+                = new MultivariateFunctionPenaltyAdapter(biQuadratic,
+                biQuadratic.getLower(),
+                biQuadratic.getUpper(),
+                1000.0, new double[]{100.0, 100.0});
 
         SimplexOptimizer optimizer = new SimplexOptimizer(new SimplePointChecker<PointValuePair>(1.0e-11, 1.0e-20));
-        final AbstractSimplex simplex = new NelderMeadSimplex(new double[] { 1.0, 0.5 });
+        final AbstractSimplex simplex = new NelderMeadSimplex(new double[]{1.0, 0.5});
 
         final PointValuePair optimum
-            = optimizer.optimize(new MaxEval(600),
-                                 new ObjectiveFunction(wrapped),
-                                 simplex,
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { -1.5, 4.0 }));
+                = optimizer.optimize(new MaxEval(600),
+                new ObjectiveFunction(wrapped),
+                simplex,
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{-1.5, 4.0}));
 
         assertEquals(biQuadratic.getBoundedXOptimum(), optimum.getPoint()[0], 2e-7);
         assertEquals(biQuadratic.getBoundedYOptimum(), optimum.getPoint()[1], 2e-7);
@@ -107,23 +107,23 @@ class MultivariateFunctionPenaltyAdapterTest {
     @Test
     void testUnbounded() {
         final BiQuadratic biQuadratic = new BiQuadratic(4.0, 0.0,
-                                                        Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
-                                                        Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
+                Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
+                Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
         final MultivariateFunctionPenaltyAdapter wrapped
-            = new MultivariateFunctionPenaltyAdapter(biQuadratic,
-                                                     biQuadratic.getLower(),
-                                                     biQuadratic.getUpper(),
-                                                     1000.0, new double[] { 100.0, 100.0 });
+                = new MultivariateFunctionPenaltyAdapter(biQuadratic,
+                biQuadratic.getLower(),
+                biQuadratic.getUpper(),
+                1000.0, new double[]{100.0, 100.0});
 
         SimplexOptimizer optimizer = new SimplexOptimizer(1e-10, 1e-30);
-        final AbstractSimplex simplex = new NelderMeadSimplex(new double[] { 1.0, 0.5 });
+        final AbstractSimplex simplex = new NelderMeadSimplex(new double[]{1.0, 0.5});
 
         final PointValuePair optimum
-            = optimizer.optimize(new MaxEval(300),
-                                 new ObjectiveFunction(wrapped),
-                                 simplex,
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { -1.5, 4.0 }));
+                = optimizer.optimize(new MaxEval(300),
+                new ObjectiveFunction(wrapped),
+                simplex,
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{-1.5, 4.0}));
 
         assertEquals(biQuadratic.getBoundedXOptimum(), optimum.getPoint()[0], 2e-7);
         assertEquals(biQuadratic.getBoundedYOptimum(), optimum.getPoint()[1], 2e-7);
@@ -132,23 +132,23 @@ class MultivariateFunctionPenaltyAdapterTest {
     @Test
     void testHalfBounded() {
         final BiQuadratic biQuadratic = new BiQuadratic(4.0, 4.0,
-                                                        1.0, Double.POSITIVE_INFINITY,
-                                                        Double.NEGATIVE_INFINITY, 3.0);
+                1.0, Double.POSITIVE_INFINITY,
+                Double.NEGATIVE_INFINITY, 3.0);
         final MultivariateFunctionPenaltyAdapter wrapped
-              = new MultivariateFunctionPenaltyAdapter(biQuadratic,
-                                                       biQuadratic.getLower(),
-                                                       biQuadratic.getUpper(),
-                                                       1000.0, new double[] { 100.0, 100.0 });
+                = new MultivariateFunctionPenaltyAdapter(biQuadratic,
+                biQuadratic.getLower(),
+                biQuadratic.getUpper(),
+                1000.0, new double[]{100.0, 100.0});
 
         SimplexOptimizer optimizer = new SimplexOptimizer(new SimplePointChecker<PointValuePair>(1.0e-10, 1.0e-20));
-        final AbstractSimplex simplex = new NelderMeadSimplex(new double[] { 1.0, 0.5 });
+        final AbstractSimplex simplex = new NelderMeadSimplex(new double[]{1.0, 0.5});
 
         final PointValuePair optimum
-            = optimizer.optimize(new MaxEval(400),
-                                 new ObjectiveFunction(wrapped),
-                                 simplex,
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(new double[] { -1.5, 4.0 }));
+                = optimizer.optimize(new MaxEval(400),
+                new ObjectiveFunction(wrapped),
+                simplex,
+                GoalType.MINIMIZE,
+                new InitialGuess(new double[]{-1.5, 4.0}));
 
         assertEquals(biQuadratic.getBoundedXOptimum(), optimum.getPoint()[0], 2e-7);
         assertEquals(biQuadratic.getBoundedYOptimum(), optimum.getPoint()[1], 2e-7);
@@ -169,10 +169,10 @@ class MultivariateFunctionPenaltyAdapterTest {
                            final double yMin, final double yMax) {
             this.xOptimum = xOptimum;
             this.yOptimum = yOptimum;
-            this.xMin     = xMin;
-            this.xMax     = xMax;
-            this.yMin     = yMin;
-            this.yMax     = yMax;
+            this.xMin = xMin;
+            this.xMax = xMax;
+            this.yMin = yMin;
+            this.yMax = yMax;
         }
 
         public double value(double[] point) {
@@ -189,11 +189,11 @@ class MultivariateFunctionPenaltyAdapterTest {
         }
 
         public double[] getLower() {
-            return new double[] { xMin, yMin };
+            return new double[]{xMin, yMin};
         }
 
         public double[] getUpper() {
-            return new double[] { xMax, yMax };
+            return new double[]{xMax, yMax};
         }
 
         public double getBoundedXOptimum() {

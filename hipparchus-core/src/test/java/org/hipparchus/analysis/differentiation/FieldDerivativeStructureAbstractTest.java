@@ -31,35 +31,59 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.random.RandomGenerator;
 import org.hipparchus.random.Well1024a;
 import org.hipparchus.random.Well19937a;
-import org.hipparchus.util.ArithmeticUtils;
-import org.hipparchus.util.CombinatoricsUtils;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.FieldSinCos;
-import org.hipparchus.util.FieldSinhCosh;
-import org.hipparchus.util.MathArrays;
-import org.hipparchus.util.Precision;
+import org.hipparchus.util.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Array;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Abstract test for class {@link FieldDerivativeStructure}.
  */
 public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFieldElement<T>>
-    extends CalculusFieldElementAbstractTest<FieldDerivativeStructure<T>> {
+        extends CalculusFieldElementAbstractTest<FieldDerivativeStructure<T>> {
+
+    public static <T extends CalculusFieldElement<T>> void checkEquals(FieldDerivativeStructure<T> ds1,
+                                                                       FieldDerivativeStructure<T> ds2,
+                                                                       double epsilon) {
+
+        // check dimension
+        assertEquals(ds1.getFreeParameters(), ds2.getFreeParameters());
+        assertEquals(ds1.getOrder(), ds2.getOrder());
+
+        int[] derivatives = new int[ds1.getFreeParameters()];
+        int sum = 0;
+        while (true) {
+
+            if (sum <= ds1.getOrder()) {
+                assertEquals(ds1.getPartialDerivative(derivatives).getReal(),
+                        ds2.getPartialDerivative(derivatives).getReal(),
+                        epsilon);
+            }
+
+            boolean increment = true;
+            sum = 0;
+            for (int i = derivatives.length - 1; i >= 0; --i) {
+                if (increment) {
+                    if (derivatives[i] == ds1.getOrder()) {
+                        derivatives[i] = 0;
+                    } else {
+                        derivatives[i]++;
+                        increment = false;
+                    }
+                }
+                sum += derivatives[i];
+            }
+            if (increment) {
+                return;
+            }
+
+        }
+
+    }
 
     protected abstract Field<T> getField();
 
@@ -149,11 +173,11 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         for (int maxOrder = 1; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(3, maxOrder);
             checkF0F1(factory.variable(0, 1.0),
-                      1.0, 1.0, 0.0, 0.0);
+                    1.0, 1.0, 0.0, 0.0);
             checkF0F1(factory.variable(1, 2.0),
-                      2.0, 0.0, 1.0, 0.0);
+                    2.0, 0.0, 1.0, 0.0);
             checkF0F1(factory.variable(2, 3.0),
-                      3.0, 0.0, 0.0, 1.0);
+                    3.0, 0.0, 0.0, 1.0);
         }
     }
 
@@ -162,7 +186,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         for (int maxOrder = 1; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(3, maxOrder);
             checkF0F1(factory.constant(FastMath.PI),
-                      FastMath.PI, 0.0, 0.0, 0.0);
+                    FastMath.PI, 0.0, 0.0, 0.0);
         }
     }
 
@@ -234,7 +258,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
     public void testFieldMultiply() {
         for (int maxOrder = 1; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(3, maxOrder);
-            checkF0F1(factory.variable(0, 1.0).multiply(buildScalar(5)),  5.0, 5.0, 0.0, 0.0);
+            checkF0F1(factory.variable(0, 1.0).multiply(buildScalar(5)), 5.0, 5.0, 0.0, 0.0);
             checkF0F1(factory.variable(1, 2.0).multiply(buildScalar(5)), 10.0, 0.0, 5.0, 0.0);
             checkF0F1(factory.variable(2, 3.0).multiply(buildScalar(5)), 15.0, 0.0, 0.0, 5.0);
         }
@@ -244,7 +268,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
     public void testPrimitiveMultiply() {
         for (int maxOrder = 1; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(3, maxOrder);
-            checkF0F1(factory.variable(0, 1.0).multiply(5),  5.0, 5.0, 0.0, 0.0);
+            checkF0F1(factory.variable(0, 1.0).multiply(5), 5.0, 5.0, 0.0, 0.0);
             checkF0F1(factory.variable(1, 2.0).multiply(5), 10.0, 0.0, 5.0, 0.0);
             checkF0F1(factory.variable(2, 3.0).multiply(5), 15.0, 0.0, 0.0, 5.0);
         }
@@ -263,10 +287,10 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
                     for (int k = 0; k <= maxOrder; ++k) {
                         if (i + j + k <= maxOrder) {
                             assertEquals((i == 0 ? x.getReal() : (i == 1 ? 1.0 : 0.0)) *
-                                                (j == 0 ? y.getReal() : (j == 1 ? 1.0 : 0.0)) *
-                                                (k == 0 ? z.getReal() : (k == 1 ? 1.0 : 0.0)),
-                                                xyz.getPartialDerivative(i, j, k).getReal(),
-                                                1.0e-15);
+                                            (j == 0 ? y.getReal() : (j == 1 ? 1.0 : 0.0)) *
+                                            (k == 0 ? z.getReal() : (k == 1 ? 1.0 : 0.0)),
+                                    xyz.getPartialDerivative(i, j, k).getReal(),
+                                    1.0e-15);
                         }
                     }
                 }
@@ -278,9 +302,9 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
     public void testFieldDivide() {
         for (int maxOrder = 1; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(3, maxOrder);
-            checkF0F1(factory.variable(0, 1.0).divide(buildScalar(2)),  0.5, 0.5, 0.0, 0.0);
-            checkF0F1(factory.variable(1, 2.0).divide(buildScalar(2)),  1.0, 0.0, 0.5, 0.0);
-            checkF0F1(factory.variable(2, 3.0).divide(buildScalar(2)),  1.5, 0.0, 0.0, 0.5);
+            checkF0F1(factory.variable(0, 1.0).divide(buildScalar(2)), 0.5, 0.5, 0.0, 0.0);
+            checkF0F1(factory.variable(1, 2.0).divide(buildScalar(2)), 1.0, 0.0, 0.5, 0.0);
+            checkF0F1(factory.variable(2, 3.0).divide(buildScalar(2)), 1.5, 0.0, 0.0, 0.5);
         }
     }
 
@@ -288,9 +312,9 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
     public void testPrimitiveDivide() {
         for (int maxOrder = 1; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(3, maxOrder);
-            checkF0F1(factory.variable(0, 1.0).half(),  0.5, 0.5, 0.0, 0.0);
-            checkF0F1(factory.variable(1, 2.0).half(),  1.0, 0.0, 0.5, 0.0);
-            checkF0F1(factory.variable(2, 3.0).half(),  1.5, 0.0, 0.0, 0.5);
+            checkF0F1(factory.variable(0, 1.0).half(), 0.5, 0.5, 0.0, 0.0);
+            checkF0F1(factory.variable(1, 2.0).half(), 1.0, 0.0, 0.5, 0.0);
+            checkF0F1(factory.variable(2, 3.0).half(), 1.5, 0.0, 0.0, 0.5);
         }
     }
 
@@ -312,7 +336,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
             assertEquals(1 / x, r.getReal(), 1.0e-15);
             for (int i = 1; i < r.getOrder(); ++i) {
                 double expected = ArithmeticUtils.pow(-1, i) * CombinatoricsUtils.factorial(i) /
-                                  FastMath.pow(x, i + 1);
+                        FastMath.pow(x, i + 1);
                 assertEquals(expected, r.getPartialDerivative(i).getReal(), 1.0e-15 * FastMath.abs(expected));
             }
         }
@@ -328,8 +352,8 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
                 FieldDerivativeStructure<T> y = factory.variable(1, 2.0);
                 FieldDerivativeStructure<T> z = factory.variable(2, 3.0);
                 List<FieldDerivativeStructure<T>> list = Arrays.asList(x, y, z,
-                                                                               x.add(y).add(z),
-                                                                               x.multiply(y).multiply(z));
+                        x.add(y).add(z),
+                        x.multiply(y).multiply(z));
 
                 if (n == 0) {
                     for (FieldDerivativeStructure<T> ds : list) {
@@ -361,15 +385,15 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
             FieldDerivativeStructure<T> y = factory.variable(1, 0.2);
             FieldDerivativeStructure<T> z = factory.variable(2, 0.3);
             List<FieldDerivativeStructure<T>> list = Arrays.asList(x, y, z,
-                                                                           x.add(y).add(z),
-                                                                           x.multiply(y).multiply(z));
+                    x.add(y).add(z),
+                    x.multiply(y).multiply(z));
 
             for (FieldDerivativeStructure<T> ds : list) {
                 // the special case a = 0 is included here
-                for (double a : new double[] { 0.0, 0.1, 1.0, 2.0, 5.0 }) {
+                for (double a : new double[]{0.0, 0.1, 1.0, 2.0, 5.0}) {
                     FieldDerivativeStructure<T> reference = (a == 0) ?
-                                                    x.getField().getZero() :
-                                                    factory.constant(a).pow(ds);
+                            x.getField().getZero() :
+                            factory.constant(a).pow(ds);
                     FieldDerivativeStructure<T> result = FieldDerivativeStructure.pow(a, ds);
                     checkEquals(reference, result, 2.0e-14 * FastMath.abs(reference.getReal()));
                 }
@@ -494,47 +518,47 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
             FieldDerivativeStructure<T> dsX = factory.variable(0, x);
             for (double y = 0; y < 2; y += 0.2) {
                 FieldDerivativeStructure<T> dsY = factory.variable(1, y);
-                for (double z = 0; z >- 2; z -= 0.2) {
+                for (double z = 0; z > -2; z -= 0.2) {
                     FieldDerivativeStructure<T> dsZ = factory.variable(2, z);
 
                     // f(x, y, z) = x + 5 x y - 2 z + (8 z x - y)^3
                     FieldDerivativeStructure<T> ds =
                             dsX.linearCombination(1, dsX,
-                                                    5, dsX.multiply(dsY),
-                                                    -2, dsZ,
-                                                    1, dsX.linearCombination(8, dsZ.multiply(dsX),
-                                                                               -1, dsY).pow(3));
+                                    5, dsX.multiply(dsY),
+                                    -2, dsZ,
+                                    1, dsX.linearCombination(8, dsZ.multiply(dsX),
+                                            -1, dsY).pow(3));
                     FieldDerivativeStructure<T> dsOther =
-                                    dsX.linearCombination(1, dsX,
-                                                    5, dsX.multiply(dsY),
-                                                    -2, dsZ).add(dsX.linearCombination   (8, dsZ.multiply(dsX),
-                                                                                         -1, dsY).pow(3));
+                            dsX.linearCombination(1, dsX,
+                                    5, dsX.multiply(dsY),
+                                    -2, dsZ).add(dsX.linearCombination(8, dsZ.multiply(dsX),
+                                    -1, dsY).pow(3));
                     double f = x + 5 * x * y - 2 * z + FastMath.pow(8 * z * x - y, 3);
                     assertEquals(f, ds.getReal(),
-                                        FastMath.abs(epsilon * f));
+                            FastMath.abs(epsilon * f));
                     assertEquals(f, dsOther.getReal(),
-                                        FastMath.abs(epsilon * f));
+                            FastMath.abs(epsilon * f));
 
                     // df/dx = 1 + 5 y + 24 (8 z x - y)^2 z
                     double dfdx = 1 + 5 * y + 24 * z * FastMath.pow(8 * z * x - y, 2);
                     assertEquals(dfdx, ds.getPartialDerivative(1, 0, 0).getReal(),
-                                        FastMath.abs(epsilon * dfdx));
+                            FastMath.abs(epsilon * dfdx));
                     assertEquals(dfdx, dsOther.getPartialDerivative(1, 0, 0).getReal(),
-                                        FastMath.abs(epsilon * dfdx));
+                            FastMath.abs(epsilon * dfdx));
 
                     // df/dxdy = 5 + 48 z*(y - 8 z x)
                     double dfdxdy = 5 + 48 * z * (y - 8 * z * x);
                     assertEquals(dfdxdy, ds.getPartialDerivative(1, 1, 0).getReal(),
-                                        FastMath.abs(epsilon * dfdxdy));
+                            FastMath.abs(epsilon * dfdxdy));
                     assertEquals(dfdxdy, dsOther.getPartialDerivative(1, 1, 0).getReal(),
-                                        FastMath.abs(epsilon * dfdxdy));
+                            FastMath.abs(epsilon * dfdxdy));
 
                     // df/dxdydz = 48 (y - 16 z x)
                     double dfdxdydz = 48 * (y - 16 * z * x);
                     assertEquals(dfdxdydz, ds.getPartialDerivative(1, 1, 1).getReal(),
-                                        FastMath.abs(epsilon * dfdxdydz));
+                            FastMath.abs(epsilon * dfdxdydz));
                     assertEquals(dfdxdydz, dsOther.getPartialDerivative(1, 1, 1).getReal(),
-                                        FastMath.abs(epsilon * dfdxdydz));
+                            FastMath.abs(epsilon * dfdxdydz));
 
                 }
 
@@ -589,7 +613,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
                         if (f.getOrder() > 0) {
                             double dfdx = FastMath.cos(x / a) / a;
                             assertEquals(dfdx, f.getPartialDerivative(1, 0, 0).getReal(), FastMath.abs(epsilon * dfdx));
-                            double dfdy =  x * FastMath.sin(y) * dfdx / a;
+                            double dfdy = x * FastMath.sin(y) * dfdx / a;
                             assertEquals(dfdy, f.getPartialDerivative(0, 1, 0).getReal(), FastMath.abs(epsilon * dfdy));
                             double cz = FastMath.cos(z);
                             double cz2 = cz * cz;
@@ -599,13 +623,13 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
                                 double df2dx2 = -(f0 / (a * a));
                                 assertEquals(df2dx2, f.getPartialDerivative(2, 0, 0).getReal(), FastMath.abs(epsilon * df2dx2));
                                 double df2dy2 = x * FastMath.cos(y) * dfdx / a -
-                                                x * x * FastMath.sin(y) * FastMath.sin(y) * f0 / (a * a * a * a) +
-                                                2 * FastMath.sin(y) * dfdy / a;
+                                        x * x * FastMath.sin(y) * FastMath.sin(y) * f0 / (a * a * a * a) +
+                                        2 * FastMath.sin(y) * dfdy / a;
                                 assertEquals(df2dy2, f.getPartialDerivative(0, 2, 0).getReal(), FastMath.abs(epsilon * df2dy2));
                                 double c4 = cz2 * cz2;
-                                double df2dz2 = x * (2 * a * (1 - a * cz * FastMath.sin(z)) * dfdx - x * f0 / a ) / (a * a * a * c4);
+                                double df2dz2 = x * (2 * a * (1 - a * cz * FastMath.sin(z)) * dfdx - x * f0 / a) / (a * a * a * c4);
                                 assertEquals(df2dz2, f.getPartialDerivative(0, 0, 2).getReal(), FastMath.abs(epsilon * df2dz2));
-                                double df2dxdy = dfdy / x  - x * FastMath.sin(y) * f0 / (a * a * a);
+                                double df2dxdy = dfdy / x - x * FastMath.sin(y) * f0 / (a * a * a);
                                 assertEquals(df2dxdy, f.getPartialDerivative(1, 1, 0).getReal(), FastMath.abs(epsilon * df2dxdy));
                             }
                         }
@@ -617,7 +641,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testSqrtDefinition() {
-        double[] epsilon = new double[] { 5.0e-16, 5.0e-16, 2.7e-15, 5.7e-14, 2.0e-12 };
+        double[] epsilon = new double[]{5.0e-16, 5.0e-16, 2.7e-15, 5.7e-14, 2.0e-12};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -642,7 +666,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
             for (int maxOrder = 0; maxOrder < 12; ++maxOrder) {
                 final FDSFactory<T> factory = buildFactory(1, maxOrder);
                 FieldDerivativeStructure<T> dsZero = factory.variable(0, 0.0);
-                FieldDerivativeStructure<T> rootN  = dsZero.rootN(n);
+                FieldDerivativeStructure<T> rootN = dsZero.rootN(n);
                 assertEquals(0.0, rootN.getReal(), 1.0e-20);
                 if (maxOrder > 0) {
                     assertTrue(Double.isInfinite(rootN.getPartialDerivative(1).getReal()));
@@ -675,7 +699,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
                 // the following shows that the limitation explained above is NOT a bug...
                 // if we set up the higher order derivatives for g appropriately, we do
                 // compute the higher order derivatives of the composition correctly
-                double[] gDerivatives = new double[ 1 + maxOrder];
+                double[] gDerivatives = new double[1 + maxOrder];
                 gDerivatives[0] = 0.0;
                 for (int k = 1; k <= maxOrder; ++k) {
                     gDerivatives[k] = FastMath.pow(-1.0, k + 1);
@@ -705,7 +729,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testSqrtPow2() {
-        double[] epsilon = new double[] { 1.0e-16, 3.0e-16, 2.0e-15, 6.0e-14, 6.0e-12 };
+        double[] epsilon = new double[]{1.0e-16, 3.0e-16, 2.0e-15, 6.0e-14, 6.0e-12};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -721,7 +745,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testCbrtDefinition() {
-        double[] epsilon = new double[] { 4.0e-16, 9.0e-16, 6.0e-15, 2.0e-13, 4.0e-12 };
+        double[] epsilon = new double[]{4.0e-16, 9.0e-16, 6.0e-15, 2.0e-13, 4.0e-12};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -738,7 +762,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testCbrtPow3() {
-        double[] epsilon = new double[] { 1.0e-16, 5.0e-16, 8.0e-15, 4.0e-13, 3.0e-11 };
+        double[] epsilon = new double[]{1.0e-16, 5.0e-16, 8.0e-15, 4.0e-13, 3.0e-11};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -754,7 +778,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testPowReciprocalPow() {
-        double[] epsilon = new double[] { 2.0e-15, 2.0e-14, 3.0e-13, 8.0e-12, 3.0e-10 };
+        double[] epsilon = new double[]{2.0e-15, 2.0e-14, 3.0e-13, 8.0e-12, 3.0e-10};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(2, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.01) {
@@ -820,7 +844,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         assertEquals(dsX.divide(hypot).getReal(), scaledDownHypot.getPartialDerivative(1, 0).getReal(), 1.0e-10);
         assertEquals(dsY.divide(hypot).getReal(), scaledDownHypot.getPartialDerivative(0, 1).getReal(), 1.0e-10);
 
-        FieldDerivativeStructure<T> sqrt  = dsX.multiply(dsX).add(dsY.multiply(dsY)).sqrt();
+        FieldDerivativeStructure<T> sqrt = dsX.multiply(dsX).add(dsY.multiply(dsY)).sqrt();
         assertTrue(sqrt.getValue().isInfinite() || sqrt.getValue().isNaN());
 
     }
@@ -833,24 +857,24 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         FieldDerivativeStructure<T> dsLarge = factory.variable(1, -4.0e25);
 
         assertEquals(dsLarge.getValue().norm(),
-                            FieldDerivativeStructure.hypot(dsSmall, dsLarge).getReal(),
-                            1.0e-10);
+                FieldDerivativeStructure.hypot(dsSmall, dsLarge).getReal(),
+                1.0e-10);
         assertEquals(0,
-                            FieldDerivativeStructure.hypot(dsSmall, dsLarge).getPartialDerivative(1, 0).getReal(),
-                            1.0e-10);
+                FieldDerivativeStructure.hypot(dsSmall, dsLarge).getPartialDerivative(1, 0).getReal(),
+                1.0e-10);
         assertEquals(-1,
-                            FieldDerivativeStructure.hypot(dsSmall, dsLarge).getPartialDerivative(0, 1).getReal(),
-                            1.0e-10);
+                FieldDerivativeStructure.hypot(dsSmall, dsLarge).getPartialDerivative(0, 1).getReal(),
+                1.0e-10);
 
         assertEquals(dsLarge.getValue().norm(),
-                            FieldDerivativeStructure.hypot(dsLarge, dsSmall).getReal(),
-                            1.0e-10);
+                FieldDerivativeStructure.hypot(dsLarge, dsSmall).getReal(),
+                1.0e-10);
         assertEquals(0,
-                            FieldDerivativeStructure.hypot(dsLarge, dsSmall).getPartialDerivative(1, 0).getReal(),
-                            1.0e-10);
+                FieldDerivativeStructure.hypot(dsLarge, dsSmall).getPartialDerivative(1, 0).getReal(),
+                1.0e-10);
         assertEquals(-1,
-                            FieldDerivativeStructure.hypot(dsLarge, dsSmall).getPartialDerivative(0, 1).getReal(),
-                            1.0e-10);
+                FieldDerivativeStructure.hypot(dsLarge, dsSmall).getPartialDerivative(0, 1).getReal(),
+                1.0e-10);
 
     }
 
@@ -858,13 +882,13 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
     public void testHypotSpecial() {
         final FDSFactory<T> factory = buildFactory(2, 5);
         assertTrue(Double.isNaN(FieldDerivativeStructure.hypot(factory.variable(0, Double.NaN),
-                                                                 factory.variable(0, +3.0e250)).getReal()));
+                factory.variable(0, +3.0e250)).getReal()));
         assertTrue(Double.isNaN(FieldDerivativeStructure.hypot(factory.variable(0, +3.0e250),
-                                                                 factory.variable(0, Double.NaN)).getReal()));
+                factory.variable(0, Double.NaN)).getReal()));
         assertTrue(Double.isInfinite(FieldDerivativeStructure.hypot(factory.variable(0, Double.POSITIVE_INFINITY),
-                                                                      factory.variable(0, +3.0e250)).getReal()));
+                factory.variable(0, +3.0e250)).getReal()));
         assertTrue(Double.isInfinite(FieldDerivativeStructure.hypot(factory.variable(0, +3.0e250),
-                                                                      factory.variable(0, Double.POSITIVE_INFINITY)).getReal()));
+                factory.variable(0, Double.POSITIVE_INFINITY)).getReal()));
     }
 
     @Test
@@ -940,7 +964,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
     @Override
     @Test
     public void testExp() {
-        double[] epsilon = new double[] { 1.0e-16, 1.0e-16, 1.0e-16, 1.0e-16, 1.0e-16 };
+        double[] epsilon = new double[]{1.0e-16, 1.0e-16, 1.0e-16, 1.0e-16, 1.0e-16};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -973,7 +997,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
     @Override
     @Test
     public void testLog() {
-        double[] epsilon = new double[] { 1.0e-16, 1.0e-16, 3.0e-14, 7.0e-13, 3.0e-11 };
+        double[] epsilon = new double[]{1.0e-16, 1.0e-16, 3.0e-14, 7.0e-13, 3.0e-11};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1006,7 +1030,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testLog10Definition() {
-        double[] epsilon = new double[] { 3.0e-16, 9.0e-16, 8.0e-15, 3.0e-13, 8.0e-12 };
+        double[] epsilon = new double[]{3.0e-16, 9.0e-16, 8.0e-15, 3.0e-13, 8.0e-12};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1023,7 +1047,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testLogExp() {
-        double[] epsilon = new double[] { 2.0e-16, 2.0e-16, 3.0e-16, 2.0e-15, 6.0e-15 };
+        double[] epsilon = new double[]{2.0e-16, 2.0e-16, 3.0e-16, 2.0e-15, 6.0e-15};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1039,7 +1063,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testLog1pExpm1() {
-        double[] epsilon = new double[] { 3.0e-16, 3.0e-16, 5.0e-16, 9.0e-16, 6.0e-15 };
+        double[] epsilon = new double[]{3.0e-16, 3.0e-16, 5.0e-16, 9.0e-16, 6.0e-15};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1055,7 +1079,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testLog10Power() {
-        double[] epsilon = new double[] { 3.0e-16, 3.0e-16, 9.0e-16, 6.0e-15, 7.0e-14 };
+        double[] epsilon = new double[]{3.0e-16, 3.0e-16, 9.0e-16, 6.0e-15, 7.0e-14};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1082,22 +1106,22 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
                 double c = FastMath.cos(x);
                 for (int n = 0; n <= maxOrder; ++n) {
                     switch (n % 4) {
-                    case 0 :
-                        assertEquals( s, sin.getPartialDerivative(n).getReal(), epsilon);
-                        assertEquals( c, cos.getPartialDerivative(n).getReal(), epsilon);
-                        break;
-                    case 1 :
-                        assertEquals( c, sin.getPartialDerivative(n).getReal(), epsilon);
-                        assertEquals(-s, cos.getPartialDerivative(n).getReal(), epsilon);
-                        break;
-                    case 2 :
-                        assertEquals(-s, sin.getPartialDerivative(n).getReal(), epsilon);
-                        assertEquals(-c, cos.getPartialDerivative(n).getReal(), epsilon);
-                        break;
-                    default :
-                        assertEquals(-c, sin.getPartialDerivative(n).getReal(), epsilon);
-                        assertEquals( s, cos.getPartialDerivative(n).getReal(), epsilon);
-                        break;
+                        case 0:
+                            assertEquals(s, sin.getPartialDerivative(n).getReal(), epsilon);
+                            assertEquals(c, cos.getPartialDerivative(n).getReal(), epsilon);
+                            break;
+                        case 1:
+                            assertEquals(c, sin.getPartialDerivative(n).getReal(), epsilon);
+                            assertEquals(-s, cos.getPartialDerivative(n).getReal(), epsilon);
+                            break;
+                        case 2:
+                            assertEquals(-s, sin.getPartialDerivative(n).getReal(), epsilon);
+                            assertEquals(-c, cos.getPartialDerivative(n).getReal(), epsilon);
+                            break;
+                        default:
+                            assertEquals(-c, sin.getPartialDerivative(n).getReal(), epsilon);
+                            assertEquals(s, cos.getPartialDerivative(n).getReal(), epsilon);
+                            break;
                     }
                 }
             }
@@ -1116,22 +1140,22 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
                 double c = FastMath.cos(x);
                 for (int n = 0; n <= maxOrder; ++n) {
                     switch (n % 4) {
-                    case 0 :
-                        assertEquals( s, sinCos.sin().getPartialDerivative(n).getReal(), epsilon);
-                        assertEquals( c, sinCos.cos().getPartialDerivative(n).getReal(), epsilon);
-                        break;
-                    case 1 :
-                        assertEquals( c, sinCos.sin().getPartialDerivative(n).getReal(), epsilon);
-                        assertEquals(-s, sinCos.cos().getPartialDerivative(n).getReal(), epsilon);
-                        break;
-                    case 2 :
-                        assertEquals(-s, sinCos.sin().getPartialDerivative(n).getReal(), epsilon);
-                        assertEquals(-c, sinCos.cos().getPartialDerivative(n).getReal(), epsilon);
-                        break;
-                    default :
-                        assertEquals(-c, sinCos.sin().getPartialDerivative(n).getReal(), epsilon);
-                        assertEquals( s, sinCos.cos().getPartialDerivative(n).getReal(), epsilon);
-                        break;
+                        case 0:
+                            assertEquals(s, sinCos.sin().getPartialDerivative(n).getReal(), epsilon);
+                            assertEquals(c, sinCos.cos().getPartialDerivative(n).getReal(), epsilon);
+                            break;
+                        case 1:
+                            assertEquals(c, sinCos.sin().getPartialDerivative(n).getReal(), epsilon);
+                            assertEquals(-s, sinCos.cos().getPartialDerivative(n).getReal(), epsilon);
+                            break;
+                        case 2:
+                            assertEquals(-s, sinCos.sin().getPartialDerivative(n).getReal(), epsilon);
+                            assertEquals(-c, sinCos.cos().getPartialDerivative(n).getReal(), epsilon);
+                            break;
+                        default:
+                            assertEquals(-c, sinCos.sin().getPartialDerivative(n).getReal(), epsilon);
+                            assertEquals(s, sinCos.cos().getPartialDerivative(n).getReal(), epsilon);
+                            break;
                     }
                 }
             }
@@ -1140,7 +1164,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testSinAsin() {
-        double[] epsilon = new double[] { 3.0e-16, 5.0e-16, 3.0e-15, 3.0e-14, 4.0e-13 };
+        double[] epsilon = new double[]{3.0e-16, 5.0e-16, 3.0e-15, 3.0e-14, 4.0e-13};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1156,7 +1180,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testCosAcos() {
-        double[] epsilon = new double[] { 7.0e-16, 6.0e-15, 2.0e-13, 4.0e-12, 2.0e-10 };
+        double[] epsilon = new double[]{7.0e-16, 6.0e-15, 2.0e-13, 4.0e-12, 2.0e-10};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1172,7 +1196,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testTanAtan() {
-        double[] epsilon = new double[] { 3.0e-16, 2.0e-16, 2.0e-15, 4.0e-14, 2.0e-12 };
+        double[] epsilon = new double[]{3.0e-16, 2.0e-16, 2.0e-15, 4.0e-14, 2.0e-12};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1188,7 +1212,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testTangentDefinition() {
-        double[] epsilon = new double[] { 9.0e-16, 4.5e-15, 4.0e-14, 5.0e-13, 2.0e-11 };
+        double[] epsilon = new double[]{9.0e-16, 4.5e-15, 4.0e-14, 5.0e-13, 2.0e-11};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1206,7 +1230,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
     @Override
     @Test
     public void testAtan2() {
-        double[] epsilon = new double[] { 5.0e-16, 3.0e-15, 2.9e-14, 1.0e-12, 8.0e-11 };
+        double[] epsilon = new double[]{5.0e-16, 3.0e-15, 2.9e-14, 1.0e-12, 8.0e-11};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(2, maxOrder);
             for (double x = -1.7; x < 2; x += 0.2) {
@@ -1280,7 +1304,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testSinhDefinition() {
-        double[] epsilon = new double[] { 3.0e-16, 3.0e-16, 5.0e-16, 2.0e-15, 6.0e-15 };
+        double[] epsilon = new double[]{3.0e-16, 3.0e-16, 5.0e-16, 2.0e-15, 6.0e-15};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1297,7 +1321,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testCoshDefinition() {
-        double[] epsilon = new double[] { 3.0e-16, 3.0e-16, 5.0e-16, 2.0e-15, 6.0e-15 };
+        double[] epsilon = new double[]{3.0e-16, 3.0e-16, 5.0e-16, 2.0e-15, 6.0e-15};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1314,7 +1338,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testTanhDefinition() {
-        double[] epsilon = new double[] { 3.0e-16, 5.0e-16, 7.0e-16, 3.0e-15, 2.0e-14 };
+        double[] epsilon = new double[]{3.0e-16, 5.0e-16, 7.0e-16, 3.0e-15, 2.0e-14};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1331,7 +1355,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testSinhAsinh() {
-        double[] epsilon = new double[] { 3.0e-16, 3.0e-16, 4.0e-16, 7.0e-16, 3.0e-15, 8.0e-15 };
+        double[] epsilon = new double[]{3.0e-16, 3.0e-16, 4.0e-16, 7.0e-16, 3.0e-15, 8.0e-15};
         for (int maxOrder = 0; maxOrder < 6; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1347,7 +1371,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testCoshAcosh() {
-        double[] epsilon = new double[] { 2.0e-15, 1.0e-14, 2.0e-13, 6.0e-12, 3.0e-10, 2.0e-8 };
+        double[] epsilon = new double[]{2.0e-15, 1.0e-14, 2.0e-13, 6.0e-12, 3.0e-10, 2.0e-8};
         for (int maxOrder = 0; maxOrder < 6; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1363,7 +1387,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testTanhAtanh() {
-        double[] epsilon = new double[] { 5.0e-16, 2.0e-16, 7.0e-16, 4.0e-15, 3.0e-14, 4.0e-13 };
+        double[] epsilon = new double[]{5.0e-16, 2.0e-16, 7.0e-16, 4.0e-15, 3.0e-14, 4.0e-13};
         for (int maxOrder = 0; maxOrder < 6; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             for (double x = 0.1; x < 1.2; x += 0.001) {
@@ -1457,13 +1481,13 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testTaylorAtan2() {
-        double[] expected = new double[] { 0.214, 0.0241, 0.00422, 6.48e-4, 8.04e-5 };
-        double x0 =  0.1;
+        double[] expected = new double[]{0.214, 0.0241, 0.00422, 6.48e-4, 8.04e-5};
+        double x0 = 0.1;
         double y0 = -0.3;
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(2, maxOrder);
-            FieldDerivativeStructure<T> dsX   = factory.variable(0, x0);
-            FieldDerivativeStructure<T> dsY   = factory.variable(1, y0);
+            FieldDerivativeStructure<T> dsX = factory.variable(0, x0);
+            FieldDerivativeStructure<T> dsY = factory.variable(1, y0);
             FieldDerivativeStructure<T> atan2 = FieldDerivativeStructure.atan2(dsY, dsX);
             double maxError = 0;
             for (double dx = -0.05; dx < 0.05; dx += 0.001) {
@@ -1505,21 +1529,21 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         final FDSFactory<T> factory = buildFactory(1, 1);
         FieldDerivativeStructure<T> minusOne = factory.variable(0, -1.0);
         assertEquals(-1.0, minusOne.sign().getPartialDerivative(0).getReal(), 1.0e-15);
-        assertEquals( 0.0, minusOne.sign().getPartialDerivative(1).getReal(), 1.0e-15);
+        assertEquals(0.0, minusOne.sign().getPartialDerivative(1).getReal(), 1.0e-15);
 
         FieldDerivativeStructure<T> plusOne = factory.variable(0, +1.0);
         assertEquals(+1.0, plusOne.sign().getPartialDerivative(0).getReal(), 1.0e-15);
-        assertEquals( 0.0, plusOne.sign().getPartialDerivative(1).getReal(), 1.0e-15);
+        assertEquals(0.0, plusOne.sign().getPartialDerivative(1).getReal(), 1.0e-15);
 
         FieldDerivativeStructure<T> minusZero = factory.variable(0, buildScalar(-0.0));
         assertEquals(-0.0, minusZero.sign().getPartialDerivative(0).getReal(), 1.0e-15);
         assertTrue(Double.doubleToLongBits(minusZero.sign().getReal()) < 0);
-        assertEquals( 0.0, minusZero.sign().getPartialDerivative(1).getReal(), 1.0e-15);
+        assertEquals(0.0, minusZero.sign().getPartialDerivative(1).getReal(), 1.0e-15);
 
         FieldDerivativeStructure<T> plusZero = factory.variable(0, buildScalar(+0.0));
         assertEquals(+0.0, plusZero.sign().getPartialDerivative(0).getReal(), 1.0e-15);
         assertEquals(0, Double.doubleToLongBits(plusZero.sign().getReal()));
-        assertEquals( 0.0, plusZero.sign().getPartialDerivative(1).getReal(), 1.0e-15);
+        assertEquals(0.0, plusZero.sign().getPartialDerivative(1).getReal(), 1.0e-15);
 
     }
 
@@ -1660,7 +1684,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         for (int maxOrder = 0; maxOrder < epsilon.length; ++maxOrder) {
             @SuppressWarnings("unchecked")
             FieldPolynomialFunction<T>[] p = (FieldPolynomialFunction<T>[]) Array.newInstance(FieldPolynomialFunction.class,
-                                                                                              maxOrder + 1);
+                    maxOrder + 1);
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
             T[] coefficients = MathArrays.buildArray(factory.getValueField(), epsilon.length);
             for (int i = 0; i < coefficients.length; ++i) {
@@ -1697,7 +1721,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     protected void doTestComposePrimitive(final double[] epsilon) {
         PolynomialFunction poly =
-                new PolynomialFunction(new double[] { 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 });
+                new PolynomialFunction(new double[]{1.0, 2.0, 3.0, 4.0, 5.0, 6.0});
         double[] maxError = new double[epsilon.length];
         for (int maxOrder = 0; maxOrder < epsilon.length; ++maxOrder) {
             final FDSFactory<T> factory = buildFactory(1, maxOrder);
@@ -1739,7 +1763,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
             for (int i = 0; i < size; i++) {
                 data[i] = random.nextDouble();
             }
-            final FieldDerivativeStructure<T> f       = factory.build(data);
+            final FieldDerivativeStructure<T> f = factory.build(data);
             final FieldDerivativeStructure<T> i2fIxIy = f.integrate(0, 1).integrate(1, 1);
             final FieldDerivativeStructure<T> i2fIyIx = f.integrate(1, 1).integrate(0, 1);
             checkEquals(i2fIxIy, i2fIyIx, 0.);
@@ -1827,7 +1851,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
             final FieldDerivativeStructure<T> df2 = f.differentiate(indexVar, 1);
             checkEquals(df, df2, 0.);
             // check special case when non-positive differentiation order actually returns integration
-            final FieldDerivativeStructure<T> fi  = f.differentiate(indexVar, -1);
+            final FieldDerivativeStructure<T> fi = f.differentiate(indexVar, -1);
             final FieldDerivativeStructure<T> fi2 = f.integrate(indexVar, 1);
             checkEquals(fi, fi2, 0.);
         }
@@ -1932,7 +1956,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         } catch (Exception e) {
             fail("wrong exceptionc caught " + e.getClass().getName());
         }
-        double[] derivatives = new double[] { cos, -sin, -cos, sin, cos };
+        double[] derivatives = new double[]{cos, -sin, -cos, sin, cos};
         FieldDerivativeStructure<T> y = factory.build(derivatives);
         checkEquals(yRef, y, 1.0e-15);
         T[] all = y.getAllDerivatives();
@@ -1944,8 +1968,8 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     @Test
     public void testOneOrderConstructor() {
-        double x =  1.2;
-        double y =  2.4;
+        double x = 1.2;
+        double y = 2.4;
         double z = 12.5;
         final FDSFactory<T> factory = buildFactory(3, 1);
         FieldDerivativeStructure<T> xRef = factory.variable(0, x);
@@ -1959,7 +1983,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         } catch (Exception e) {
             fail("wrong exceptionc caught " + e.getClass().getName());
         }
-        double[] derivatives = new double[] { x + y - z, 1.0, 1.0, -1.0 };
+        double[] derivatives = new double[]{x + y - z, 1.0, 1.0, -1.0};
         FieldDerivativeStructure<T> t = factory.build(derivatives);
         checkEquals(xRef.add(yRef.subtract(zRef)), t, 1.0e-15);
         T[] all = xRef.add(yRef.subtract(zRef)).getAllDerivatives();
@@ -2016,8 +2040,8 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         b[2] = factory.variable(2, 8846951984510141.0 / 131072.0);
 
         final FieldDerivativeStructure<T> abSumInline = b[0].linearCombination(a[0], b[0],
-                                                                               a[1], b[1],
-                                                                               a[2], b[2]);
+                a[1], b[1],
+                a[2], b[2]);
         final FieldDerivativeStructure<T> abSumArray = b[0].linearCombination(a, b);
 
         assertEquals(abSumInline.getReal(), abSumArray.getReal(), 0);
@@ -2035,10 +2059,10 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
     protected void doTestLinearCombination1DoubleDS(final double tol) {
         final FDSFactory<T> factory = buildFactory(3, 1);
-        final double[] a = new double[] {
-            -1321008684645961.0 / 268435456.0,
-            -5774608829631843.0 / 268435456.0,
-            -7645843051051357.0 / 8589934592.0
+        final double[] a = new double[]{
+                -1321008684645961.0 / 268435456.0,
+                -5774608829631843.0 / 268435456.0,
+                -7645843051051357.0 / 8589934592.0
         };
         final FieldDerivativeStructure<T>[] b = MathArrays.buildArray(factory.getDerivativeField(), 3);
         b[0] = factory.variable(0, -5712344449280879.0 / 2097152.0);
@@ -2046,8 +2070,8 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         b[2] = factory.variable(2, 8846951984510141.0 / 131072.0);
 
         final FieldDerivativeStructure<T> abSumInline = b[0].linearCombination(a[0], b[0],
-                                                                       a[1], b[1],
-                                                                       a[2], b[2]);
+                a[1], b[1],
+                a[2], b[2]);
         final FieldDerivativeStructure<T> abSumArray = b[0].linearCombination(a, b);
 
         assertEquals(abSumInline.getReal(), abSumArray.getReal(), 0);
@@ -2077,15 +2101,15 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
             FieldDerivativeStructure<T> lin = u[0].linearCombination(u[0], v[0], u[1], v[1]);
             double ref = u[0].getReal() * v[0].getReal() +
-                         u[1].getReal() * v[1].getReal();
+                    u[1].getReal() * v[1].getReal();
             assertEquals(ref, lin.getReal(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(v[0].getReal(), lin.getPartialDerivative(1, 0, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[0].getReal()));
             assertEquals(v[1].getReal(), lin.getPartialDerivative(0, 1, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[1].getReal()));
 
             lin = u[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2]);
             ref = u[0].getReal() * v[0].getReal() +
-                  u[1].getReal() * v[1].getReal() +
-                  u[2].getReal() * v[2].getReal();
+                    u[1].getReal() * v[1].getReal() +
+                    u[2].getReal() * v[2].getReal();
             assertEquals(ref, lin.getReal(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(v[0].getReal(), lin.getPartialDerivative(1, 0, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[0].getReal()));
             assertEquals(v[1].getReal(), lin.getPartialDerivative(0, 1, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[1].getReal()));
@@ -2093,9 +2117,9 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
             lin = u[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2], u[3], v[3]);
             ref = u[0].getReal() * v[0].getReal() +
-                  u[1].getReal() * v[1].getReal() +
-                  u[2].getReal() * v[2].getReal() +
-                  u[3].getReal() * v[3].getReal();
+                    u[1].getReal() * v[1].getReal() +
+                    u[2].getReal() * v[2].getReal() +
+                    u[3].getReal() * v[3].getReal();
             assertEquals(ref, lin.getReal(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(v[0].getReal(), lin.getPartialDerivative(1, 0, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[0].getReal()));
             assertEquals(v[1].getReal(), lin.getPartialDerivative(0, 1, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[1].getReal()));
@@ -2122,15 +2146,15 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
             FieldDerivativeStructure<T> lin = v[0].linearCombination(u[0], v[0], u[1], v[1]);
             double ref = u[0] * v[0].getReal() +
-                         u[1] * v[1].getReal();
+                    u[1] * v[1].getReal();
             assertEquals(ref, lin.getReal(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0], lin.getPartialDerivative(1, 0, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[0].getReal()));
             assertEquals(u[1], lin.getPartialDerivative(0, 1, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[1].getReal()));
 
             lin = v[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2]);
             ref = u[0] * v[0].getReal() +
-                  u[1] * v[1].getReal() +
-                  u[2] * v[2].getReal();
+                    u[1] * v[1].getReal() +
+                    u[2] * v[2].getReal();
             assertEquals(ref, lin.getReal(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0], lin.getPartialDerivative(1, 0, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[0].getReal()));
             assertEquals(u[1], lin.getPartialDerivative(0, 1, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[1].getReal()));
@@ -2138,9 +2162,9 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
             lin = v[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2], u[3], v[3]);
             ref = u[0] * v[0].getReal() +
-                  u[1] * v[1].getReal() +
-                  u[2] * v[2].getReal() +
-                  u[3] * v[3].getReal();
+                    u[1] * v[1].getReal() +
+                    u[2] * v[2].getReal() +
+                    u[3] * v[3].getReal();
             assertEquals(ref, lin.getReal(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0], lin.getPartialDerivative(1, 0, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[0].getReal()));
             assertEquals(u[1], lin.getPartialDerivative(0, 1, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[1].getReal()));
@@ -2167,15 +2191,15 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
             FieldDerivativeStructure<T> lin = v[0].linearCombination(u[0], v[0], u[1], v[1]);
             double ref = u[0].getReal() * v[0].getReal() +
-                         u[1].getReal() * v[1].getReal();
+                    u[1].getReal() * v[1].getReal();
             assertEquals(ref, lin.getReal(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0].getReal(), lin.getPartialDerivative(1, 0, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[0].getReal()));
             assertEquals(u[1].getReal(), lin.getPartialDerivative(0, 1, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[1].getReal()));
 
             lin = v[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2]);
             ref = u[0].getReal() * v[0].getReal() +
-                  u[1].getReal() * v[1].getReal() +
-                  u[2].getReal() * v[2].getReal();
+                    u[1].getReal() * v[1].getReal() +
+                    u[2].getReal() * v[2].getReal();
             assertEquals(ref, lin.getReal(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0].getReal(), lin.getPartialDerivative(1, 0, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[0].getReal()));
             assertEquals(u[1].getReal(), lin.getPartialDerivative(0, 1, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[1].getReal()));
@@ -2183,9 +2207,9 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
             lin = v[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2], u[3], v[3]);
             ref = u[0].getReal() * v[0].getReal() +
-                  u[1].getReal() * v[1].getReal() +
-                  u[2].getReal() * v[2].getReal() +
-                  u[3].getReal() * v[3].getReal();
+                    u[1].getReal() * v[1].getReal() +
+                    u[2].getReal() * v[2].getReal() +
+                    u[3].getReal() * v[3].getReal();
             assertEquals(ref, lin.getReal(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0].getReal(), lin.getPartialDerivative(1, 0, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[0].getReal()));
             assertEquals(u[1].getReal(), lin.getPartialDerivative(0, 1, 0, 0).getReal(), 1.0e-15 * FastMath.abs(v[1].getReal()));
@@ -2222,14 +2246,14 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         List<int[]> pairs = new ArrayList<>();
         for (int parameters = 1; parameters < 5; ++parameters) {
             for (int order = 0; order < 3; ++order) {
-                pairs.add(new int[] { parameters, order });
+                pairs.add(new int[]{parameters, order});
             }
         }
         Map<Field<?>, Integer> map = new HashMap<>();
         for (int i = 0; i < 1000; ++i) {
             // create a brand new factory for each derivative
             int parameters = pairs.get(i % pairs.size())[0];
-            int order      = pairs.get(i % pairs.size())[1];
+            int order = pairs.get(i % pairs.size())[1];
             FDSFactory<T> factory = buildFactory(parameters, order);
             map.put(factory.constant(buildScalar(17)).getField(), 0);
         }
@@ -2282,44 +2306,44 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
     @Test
     public void testRebaseValueMoreIntermediateThanBase() {
         doTestRebaseValue(createBaseVariables(buildFactory(2, 4), 1.5, -2.0),
-                          q -> {
-                              final FieldDerivativeStructure<T>[] a = MathArrays.buildArray(q[0].getFactory().getDerivativeField(), 3);
-                              a[0] = q[0].add(q[1].multiply(3));
-                              a[1] = q[0].log();
-                              a[2] = q[1].divide(q[0].sin());
-                              return a;
-                          },
-                          buildFactory(3, 4),
-                          p -> p[0].add(p[1].divide(p[2])),
-                          1.0e-15);
+                q -> {
+                    final FieldDerivativeStructure<T>[] a = MathArrays.buildArray(q[0].getFactory().getDerivativeField(), 3);
+                    a[0] = q[0].add(q[1].multiply(3));
+                    a[1] = q[0].log();
+                    a[2] = q[1].divide(q[0].sin());
+                    return a;
+                },
+                buildFactory(3, 4),
+                p -> p[0].add(p[1].divide(p[2])),
+                1.0e-15);
     }
 
     @Test
     public void testRebaseValueLessIntermediateThanBase() {
         doTestRebaseValue(createBaseVariables(buildFactory(3, 4), 1.5, -2.0, 0.5),
-                          q -> {
-                              final FieldDerivativeStructure<T>[] a = MathArrays.buildArray(q[0].getFactory().getDerivativeField(), 2);
-                              a[0] = q[0].add(q[1].multiply(3));
-                              a[1] = q[0].add(q[1]).subtract(q[2]);
-                              return a;
-                          },
-                          buildFactory(2, 4),
-                          p -> p[0].multiply(p[1]),
-                          1.0e-15);
+                q -> {
+                    final FieldDerivativeStructure<T>[] a = MathArrays.buildArray(q[0].getFactory().getDerivativeField(), 2);
+                    a[0] = q[0].add(q[1].multiply(3));
+                    a[1] = q[0].add(q[1]).subtract(q[2]);
+                    return a;
+                },
+                buildFactory(2, 4),
+                p -> p[0].multiply(p[1]),
+                1.0e-15);
     }
 
     @Test
     public void testRebaseValueEqualIntermediateAndBase() {
         doTestRebaseValue(createBaseVariables(buildFactory(2, 4), 1.5, -2.0),
-                          q -> {
-                              final FieldDerivativeStructure<T>[] a = MathArrays.buildArray(q[0].getFactory().getDerivativeField(), 2);
-                              a[0] = q[0].add(q[1].multiply(3));
-                              a[1] = q[0].add(q[1]);
-                              return a;
-                          },
-                          buildFactory(2, 4),
-                          p -> p[0].multiply(p[1]),
-                          1.0e-15);
+                q -> {
+                    final FieldDerivativeStructure<T>[] a = MathArrays.buildArray(q[0].getFactory().getDerivativeField(), 2);
+                    a[0] = q[0].add(q[1].multiply(3));
+                    a[1] = q[0].add(q[1]);
+                    return a;
+                },
+                buildFactory(2, 4),
+                p -> p[0].multiply(p[1]),
+                1.0e-15);
     }
 
     private void doTestRebaseValue(final FieldDerivativeStructure<T>[] q,
@@ -2330,7 +2354,7 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
 
         // intermediate variables as functions of base variables
         final FieldDerivativeStructure<T>[] pBase = qToP.value(q);
-        
+
         // reference function
         final FieldDerivativeStructure<T> ref = f.value(pBase);
 
@@ -2343,12 +2367,12 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         // function rebased to base variables
         final FieldDerivativeStructure<T> rebased = fI.rebase(pBase);
 
-        assertEquals(q[0].getFreeParameters(),                   ref.getFreeParameters());
-        assertEquals(q[0].getOrder(),                            ref.getOrder());
+        assertEquals(q[0].getFreeParameters(), ref.getFreeParameters());
+        assertEquals(q[0].getOrder(), ref.getOrder());
         assertEquals(factoryP.getCompiler().getFreeParameters(), fI.getFreeParameters());
-        assertEquals(factoryP.getCompiler().getOrder(),          fI.getOrder());
-        assertEquals(ref.getFreeParameters(),                    rebased.getFreeParameters());
-        assertEquals(ref.getOrder(),                             rebased.getOrder());
+        assertEquals(factoryP.getCompiler().getOrder(), fI.getOrder());
+        assertEquals(ref.getFreeParameters(), rebased.getFreeParameters());
+        assertEquals(ref.getOrder(), rebased.getOrder());
 
         checkEquals(ref, rebased, tol);
 
@@ -2378,10 +2402,10 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
         assertEquals(FieldDerivativeStructure.class, field.getRuntimeClass());
         assertEquals(getField(), factory.getValueField());
         assertEquals("org.hipparchus.analysis.differentiation.FDSFactory$DerivativeField",
-                            factory.getDerivativeField().getClass().getName());
+                factory.getDerivativeField().getClass().getName());
     }
 
-    private void checkF0F1(FieldDerivativeStructure<T> ds, double value, double...derivatives) {
+    private void checkF0F1(FieldDerivativeStructure<T> ds, double value, double... derivatives) {
 
         // check dimension
         assertEquals(derivatives.length, ds.getFreeParameters());
@@ -2395,45 +2419,6 @@ public abstract class FieldDerivativeStructureAbstractTest<T extends CalculusFie
             int[] orders = new int[derivatives.length];
             orders[i] = 1;
             assertEquals(derivatives[i], ds.getPartialDerivative(orders).getReal(), 1.0e-15);
-        }
-
-    }
-
-    public static <T extends CalculusFieldElement<T>> void checkEquals(FieldDerivativeStructure<T> ds1,
-                                                                       FieldDerivativeStructure<T> ds2,
-                                                                       double epsilon) {
-
-        // check dimension
-        assertEquals(ds1.getFreeParameters(), ds2.getFreeParameters());
-        assertEquals(ds1.getOrder(), ds2.getOrder());
-
-        int[] derivatives = new int[ds1.getFreeParameters()];
-        int sum = 0;
-        while (true) {
-
-            if (sum <= ds1.getOrder()) {
-                assertEquals(ds1.getPartialDerivative(derivatives).getReal(),
-                                    ds2.getPartialDerivative(derivatives).getReal(),
-                                    epsilon);
-            }
-
-            boolean increment = true;
-            sum = 0;
-            for (int i = derivatives.length - 1; i >= 0; --i) {
-                if (increment) {
-                    if (derivatives[i] == ds1.getOrder()) {
-                        derivatives[i] = 0;
-                    } else {
-                        derivatives[i]++;
-                        increment = false;
-                    }
-                }
-                sum += derivatives[i];
-            }
-            if (increment) {
-                return;
-            }
-
         }
 
     }

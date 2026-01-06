@@ -49,7 +49,9 @@ class KolmogorovSmirnovTest { // NOPMD - this is not a Junit test class, PMD fal
      */
     protected static final int MAXIMUM_PARTIAL_SUM_COUNT = 100000;
 
-    /** Convergence criterion for the sums in #pelzGood(double, double, int)} */
+    /**
+     * Convergence criterion for the sums in #pelzGood(double, double, int)}
+     */
     protected static final double PG_SUM_RELATIVE_ERROR = 1.0e-10;
 
     /**
@@ -59,9 +61,9 @@ class KolmogorovSmirnovTest { // NOPMD - this is not a Junit test class, PMD fal
      * each of the values in {@code data}.
      *
      * @param distribution reference distribution
-     * @param data sample being evaluated
+     * @param data         sample being evaluated
      * @return Kolmogorov-Smirnov statistic \(D_n\)
-     * @throws MathIllegalArgumentException if {@code data} does not have length at least 2
+     * @throws MathIllegalArgumentException                   if {@code data} does not have length at least 2
      * @throws org.hipparchus.exception.NullArgumentException if {@code data} is null
      */
     public double kolmogorovSmirnovStatistic(RealDistribution distribution, double[] data) {
@@ -90,11 +92,11 @@ class KolmogorovSmirnovTest { // NOPMD - this is not a Junit test class, PMD fal
      * @param n sample size
      * @return \(P(D_n &lt; d)\)
      * @throws MathRuntimeException if algorithm fails to convert {@code h} to a
-     *         {@link BigFraction} in expressing {@code d} as \((k
-     *         - h) / m\) for integer {@code k, m} and \(0 &lt;= h &lt; 1\)
+     *                              {@link BigFraction} in expressing {@code d} as \((k
+     *                              - h) / m\) for integer {@code k, m} and \(0 &lt;= h &lt; 1\)
      */
     public double cdf(double d, int n)
-        throws MathRuntimeException {
+            throws MathRuntimeException {
         return cdf(d, n, false);
     }
 
@@ -102,20 +104,20 @@ class KolmogorovSmirnovTest { // NOPMD - this is not a Junit test class, PMD fal
      * Calculates {@code P(D_n < d)} using method described in [1] with quick decisions for extreme
      * values given in [2] (see above).
      *
-     * @param d statistic
-     * @param n sample size
+     * @param d     statistic
+     * @param n     sample size
      * @param exact whether the probability should be calculated exact using
-     *        {@link BigFraction} everywhere at the expense of
-     *        very slow execution time, or if {@code double} should be used convenient places to
-     *        gain speed. Almost never choose {@code true} in real applications unless you are very
-     *        sure; {@code true} is almost solely for verification purposes.
+     *              {@link BigFraction} everywhere at the expense of
+     *              very slow execution time, or if {@code double} should be used convenient places to
+     *              gain speed. Almost never choose {@code true} in real applications unless you are very
+     *              sure; {@code true} is almost solely for verification purposes.
      * @return \(P(D_n &lt; d)\)
      * @throws MathRuntimeException if algorithm fails to convert {@code h} to a
-     *         {@link BigFraction} in expressing {@code d} as \((k
-     *         - h) / m\) for integer {@code k, m} and \(0 \lt;= h &lt; 1\).
+     *                              {@link BigFraction} in expressing {@code d} as \((k
+     *                              - h) / m\) for integer {@code k, m} and \(0 \lt;= h &lt; 1\).
      */
     public double cdf(double d, int n, boolean exact)
-        throws MathRuntimeException {
+            throws MathRuntimeException {
 
         final double ninv = 1 / ((double) n);
         final double ninvhalf = 0.5 * ninv;
@@ -153,11 +155,11 @@ class KolmogorovSmirnovTest { // NOPMD - this is not a Junit test class, PMD fal
      * @param n sample size
      * @return the two-sided probability of \(P(D_n < d)\)
      * @throws MathRuntimeException if algorithm fails to convert {@code h} to a
-     *         {@link BigFraction} in expressing {@code d} as \((k
-     *         - h) / m\) for integer {@code k, m} and \(0 \le h < 1\).
+     *                              {@link BigFraction} in expressing {@code d} as \((k
+     *                              - h) / m\) for integer {@code k, m} and \(0 \le h < 1\).
      */
     private double exactK(double d, int n)
-        throws MathRuntimeException {
+            throws MathRuntimeException {
 
         final int k = (int) Math.ceil(n * d);
 
@@ -263,7 +265,7 @@ class KolmogorovSmirnovTest { // NOPMD - this is not a Junit test class, PMD fal
         for (k = 0; k < MAXIMUM_PARTIAL_SUM_COUNT; k++) {
             final double kTerm = k + 0.5;
             final double kTerm2 = kTerm * kTerm;
-            final double increment =  (z6Term + z4Term + MathUtils.PI_SQUARED * (z4Term - z2Term) * kTerm2 +
+            final double increment = (z6Term + z4Term + MathUtils.PI_SQUARED * (z4Term - z2Term) * kTerm2 +
                     pi4 * (1 - twoZ2) * kTerm2 * kTerm2) * FastMath.exp(-MathUtils.PI_SQUARED * kTerm2 / twoZ2);
             sum += increment;
             if (FastMath.abs(increment) < PG_SUM_RELATIVE_ERROR * FastMath.abs(sum)) {
@@ -298,7 +300,7 @@ class KolmogorovSmirnovTest { // NOPMD - this is not a Junit test class, PMD fal
             final double kTerm4 = kTerm2 * kTerm2;
             final double kTerm6 = kTerm4 * kTerm2;
             final double increment = (pi6 * kTerm6 * (5 - 30 * z2) + pi4 * kTerm4 * (-60 * z2 + 212 * z4) +
-                            MathUtils.PI_SQUARED * kTerm2 * (135 * z4 - 96 * z6) - 30 * z6 - 90 * z8) *
+                    MathUtils.PI_SQUARED * kTerm2 * (135 * z4 - 96 * z6) - 30 * z6 - 90 * z8) *
                     FastMath.exp(-MathUtils.PI_SQUARED * kTerm2 / twoZ2);
             sum += increment;
             if (FastMath.abs(increment) < PG_SUM_RELATIVE_ERROR * FastMath.abs(sum)) {
@@ -338,14 +340,14 @@ class KolmogorovSmirnovTest { // NOPMD - this is not a Junit test class, PMD fal
      *         - h) / m\) for integer {@code k, m} and \(0 <= h < 1\).
      */
     private FieldMatrix<BigFraction> createExactH(double d, int n)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         final int k = (int) Math.ceil(n * d);
         final int m = 2 * k - 1;
         final double hDouble = k - n * d;
         if (hDouble >= 1) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE_BOUND_EXCLUDED,
-                                                   hDouble, 1.0);
+                    hDouble, 1.0);
         }
         BigFraction h;
         try {
@@ -428,14 +430,14 @@ class KolmogorovSmirnovTest { // NOPMD - this is not a Junit test class, PMD fal
      * @throws MathIllegalArgumentException if fractional part is greater than 1
      */
     private RealMatrix createRoundedH(double d, int n)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         final int k = (int) Math.ceil(n * d);
         final int m = 2 * k - 1;
         final double h = k - n * d;
         if (h >= 1) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE_BOUND_EXCLUDED,
-                                                   h, 1.0);
+                    h, 1.0);
         }
         final double[][] Hdata = new double[m][m];
 
@@ -503,13 +505,13 @@ class KolmogorovSmirnovTest { // NOPMD - this is not a Junit test class, PMD fal
      *
      * @param array array to test
      * @throws org.hipparchus.exception.NullArgumentException if array is null
-     * @throws MathIllegalArgumentException if array is too short
+     * @throws MathIllegalArgumentException                   if array is too short
      */
     private void checkArray(double[] array) {
         MathUtils.checkNotNull(array);
         if (array.length < 2) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.INSUFFICIENT_OBSERVED_POINTS_IN_SAMPLE,
-                                                   array.length, 2);
+                    array.length, 2);
         }
     }
 

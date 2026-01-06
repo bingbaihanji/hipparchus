@@ -21,8 +21,6 @@
  */
 package org.hipparchus.analysis.polynomials;
 
-import java.util.Arrays;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.analysis.FieldUnivariateFunction;
 import org.hipparchus.analysis.differentiation.Derivative;
@@ -32,6 +30,8 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.NullArgumentException;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
+
+import java.util.Arrays;
 
 /**
  * Represents a polynomial spline function.
@@ -93,28 +93,28 @@ public class PolynomialSplineFunction implements UnivariateDifferentiableFunctio
      * The constructor copies both arrays and assigns the copies to the knots
      * and polynomials properties, respectively.
      *
-     * @param knots Spline segment interval delimiters.
+     * @param knots       Spline segment interval delimiters.
      * @param polynomials Polynomial functions that make up the spline.
-     * @throws NullArgumentException if either of the input arrays is {@code null}.
+     * @throws NullArgumentException        if either of the input arrays is {@code null}.
      * @throws MathIllegalArgumentException if knots has length less than 2.
      * @throws MathIllegalArgumentException if {@code polynomials.length != knots.length - 1}.
      * @throws MathIllegalArgumentException if the {@code knots} array is not strictly increasing.
      *
      */
     public PolynomialSplineFunction(double[] knots, PolynomialFunction[] polynomials)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         if (knots == null ||
-            polynomials == null) {
+                polynomials == null) {
             throw new NullArgumentException();
         }
         if (knots.length < 2) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NOT_ENOUGH_POINTS_IN_SPLINE_PARTITION,
-                                                   2, knots.length, false);
+                    2, knots.length, false);
         }
         MathUtils.checkDimension(polynomials.length, knots.length - 1);
         MathArrays.checkOrder(knots);
 
-        this.n = knots.length -1;
+        this.n = knots.length - 1;
         this.knots = new double[n + 1];
         System.arraycopy(knots, 0, this.knots, 0, n + 1);
         this.polynomials = new PolynomialFunction[n];
@@ -129,8 +129,8 @@ public class PolynomialSplineFunction implements UnivariateDifferentiableFunctio
      * @param v Point for which the function value should be computed.
      * @return the value.
      * @throws MathIllegalArgumentException if {@code v} is outside of the domain of the
-     * spline function (smaller than the smallest knot point or larger than the
-     * largest knot point).
+     *                                      spline function (smaller than the smallest knot point or larger than the
+     *                                      largest knot point).
      */
     @Override
     public double value(double v) {
@@ -142,7 +142,7 @@ public class PolynomialSplineFunction implements UnivariateDifferentiableFunctio
         // This will handle the case where v is the last knot value
         // There are only n-1 polynomials, so if v is the last knot
         // then we will use the last polynomial to calculate the value.
-        if ( i >= polynomials.length ) {
+        if (i >= polynomials.length) {
             i--;
         }
         return polynomials[i].value(v - knots[i]);
@@ -162,7 +162,8 @@ public class PolynomialSplineFunction implements UnivariateDifferentiableFunctio
     }
 
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public <T extends Derivative<T>> T value(final T t) {
@@ -175,7 +176,7 @@ public class PolynomialSplineFunction implements UnivariateDifferentiableFunctio
         // This will handle the case where t is the last knot value
         // There are only n-1 polynomials, so if t is the last knot
         // then we will use the last polynomial to calculate the value.
-        if ( i >= polynomials.length ) {
+        if (i >= polynomials.length) {
             i--;
         }
         return polynomials[i].value(t.subtract(knots[i]));
@@ -195,7 +196,7 @@ public class PolynomialSplineFunction implements UnivariateDifferentiableFunctio
         // This will handle the case where t is the last knot value
         // There are only n-1 polynomials, so if t is the last knot
         // then we will use the last polynomial to calculate the value.
-        if ( i >= polynomials.length ) {
+        if (i >= polynomials.length) {
             i--;
         }
         return polynomials[i].value(t.subtract(knots[i]));

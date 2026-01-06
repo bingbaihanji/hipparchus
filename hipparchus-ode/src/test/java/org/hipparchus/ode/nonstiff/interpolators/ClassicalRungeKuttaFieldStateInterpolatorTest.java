@@ -36,9 +36,9 @@ class ClassicalRungeKuttaFieldStateInterpolatorTest extends RungeKuttaFieldState
                        FieldODEStateAndDerivative<T> softCurrentState,
                        FieldEquationsMapper<T> mapper) {
         return new ClassicalRungeKuttaFieldStateInterpolator<T>(field, forward, yDotK,
-                                                               globalPreviousState, globalCurrentState,
-                                                               softPreviousState, softCurrentState,
-                                                               mapper);
+                globalPreviousState, globalCurrentState,
+                softPreviousState, softCurrentState,
+                mapper);
     }
 
     protected <T extends CalculusFieldElement<T>> FieldButcherArrayProvider<T>

@@ -40,21 +40,35 @@ import org.hipparchus.util.Precision;
  * Multivariate normal distribution (MathWorld)</a>
  */
 public class MultivariateNormalDistribution
-    extends AbstractMultivariateRealDistribution {
-    /** Default singular matrix tolerance check value **/
+        extends AbstractMultivariateRealDistribution {
+    /**
+     * Default singular matrix tolerance check value
+     **/
     private static final double DEFAULT_TOLERANCE = Precision.EPSILON;
 
-    /** Vector of means. */
+    /**
+     * Vector of means.
+     */
     private final double[] means;
-    /** Covariance matrix. */
+    /**
+     * Covariance matrix.
+     */
     private final RealMatrix covarianceMatrix;
-    /** The matrix inverse of the covariance matrix. */
+    /**
+     * The matrix inverse of the covariance matrix.
+     */
     private final RealMatrix covarianceMatrixInverse;
-    /** The determinant of the covariance matrix. */
+    /**
+     * The determinant of the covariance matrix.
+     */
     private final double covarianceMatrixDeterminant;
-    /** Matrix used in computation of samples. */
+    /**
+     * Matrix used in computation of samples.
+     */
     private final RealMatrix samplingMatrix;
-    /** Inverse singular check tolerance when testing if invertable **/
+    /**
+     * Inverse singular check tolerance when testing if invertable
+     **/
     private final double singularMatrixCheckTolerance;
 
     /**
@@ -71,18 +85,18 @@ public class MultivariateNormalDistribution
      * as random generator via the appropriate constructors to avoid the
      * additional initialisation overhead.
      *
-     * @param means Vector of means.
+     * @param means       Vector of means.
      * @param covariances Covariance matrix.
      * @throws MathIllegalArgumentException if the arrays length are
-     * inconsistent.
+     *                                      inconsistent.
      * @throws MathIllegalArgumentException if the eigenvalue decomposition cannot
-     * be performed on the provided covariance matrix.
+     *                                      be performed on the provided covariance matrix.
      * @throws MathIllegalArgumentException if any of the eigenvalues is
-     * negative.
+     *                                      negative.
      */
     public MultivariateNormalDistribution(final double[] means,
                                           final double[][] covariances)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(means, covariances, DEFAULT_TOLERANCE);
     }
 
@@ -100,20 +114,20 @@ public class MultivariateNormalDistribution
      * as random generator via the appropriate constructors to avoid the
      * additional initialisation overhead.
      *
-     * @param means Vector of means.
-     * @param covariances Covariance matrix.
+     * @param means                        Vector of means.
+     * @param covariances                  Covariance matrix.
      * @param singularMatrixCheckTolerance Tolerance used during the singular matrix check before inversion
      * @throws MathIllegalArgumentException if the arrays length are
-     * inconsistent.
+     *                                      inconsistent.
      * @throws MathIllegalArgumentException if the eigenvalue decomposition cannot
-     * be performed on the provided covariance matrix.
+     *                                      be performed on the provided covariance matrix.
      * @throws MathIllegalArgumentException if any of the eigenvalues is
-     * negative.
+     *                                      negative.
      */
     public MultivariateNormalDistribution(final double[] means,
                                           final double[][] covariances,
                                           final double singularMatrixCheckTolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(new Well19937c(), means, covariances, singularMatrixCheckTolerance);
     }
 
@@ -126,15 +140,15 @@ public class MultivariateNormalDistribution
      * and to the number of rows and columns of the covariance matrix.
      * It is frequently written as "p" in formulae.
      *
-     * @param rng Random Number Generator.
-     * @param means Vector of means.
+     * @param rng         Random Number Generator.
+     * @param means       Vector of means.
      * @param covariances Covariance matrix.
      * @throws MathIllegalArgumentException if the arrays length are
-     * inconsistent.
+     *                                      inconsistent.
      * @throws MathIllegalArgumentException if the eigenvalue decomposition cannot
-     * be performed on the provided covariance matrix.
+     *                                      be performed on the provided covariance matrix.
      * @throws MathIllegalArgumentException if any of the eigenvalues is
-     * negative.
+     *                                      negative.
      */
     public MultivariateNormalDistribution(RandomGenerator rng,
                                           final double[] means,
@@ -150,16 +164,16 @@ public class MultivariateNormalDistribution
      * and to the number of rows and columns of the covariance matrix.
      * It is frequently written as "p" in formulae.
      *
-     * @param rng Random Number Generator.
-     * @param means Vector of means.
-     * @param covariances Covariance matrix.
+     * @param rng                          Random Number Generator.
+     * @param means                        Vector of means.
+     * @param covariances                  Covariance matrix.
      * @param singularMatrixCheckTolerance Tolerance used during the singular matrix check before inversion
      * @throws MathIllegalArgumentException if the arrays length are
-     * inconsistent.
+     *                                      inconsistent.
      * @throws MathIllegalArgumentException if the eigenvalue decomposition cannot
-     * be performed on the provided covariance matrix.
+     *                                      be performed on the provided covariance matrix.
      * @throws MathIllegalArgumentException if any of the eigenvalues is
-     * negative.
+     *                                      negative.
      */
     public MultivariateNormalDistribution(RandomGenerator rng,
                                           final double[] means,
@@ -172,13 +186,13 @@ public class MultivariateNormalDistribution
 
         if (covariances.length != dim) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   covariances.length, dim);
+                    covariances.length, dim);
         }
 
         for (int i = 0; i < dim; i++) {
             if (dim != covariances[i].length) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                       covariances[i].length, dim);
+                        covariances[i].length, dim);
             }
         }
 
@@ -189,7 +203,7 @@ public class MultivariateNormalDistribution
 
         // Covariance matrix eigen decomposition.
         final EigenDecompositionSymmetric covMatDec =
-                        new EigenDecompositionSymmetric(covarianceMatrix, singularMatrixCheckTolerance, true);
+                new EigenDecompositionSymmetric(covarianceMatrix, singularMatrixCheckTolerance, true);
 
         // Compute and store the inverse.
         covarianceMatrixInverse = covMatDec.getSolver().getInverse();
@@ -245,22 +259,27 @@ public class MultivariateNormalDistribution
 
     /**
      * Gets the current setting for the tolerance check used during singular checks before inversion
+     *
      * @return tolerance
      */
-    public double getSingularMatrixCheckTolerance() { return singularMatrixCheckTolerance; }
+    public double getSingularMatrixCheckTolerance() {
+        return singularMatrixCheckTolerance;
+    }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double density(final double[] vals) throws MathIllegalArgumentException {
         final int dim = getDimension();
         if (vals.length != dim) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   vals.length, dim);
+                    vals.length, dim);
         }
 
         return FastMath.pow(2 * FastMath.PI, -0.5 * dim) *
-            FastMath.pow(covarianceMatrixDeterminant, -0.5) *
-            getExponentTerm(vals);
+                FastMath.pow(covarianceMatrixDeterminant, -0.5) *
+                getExponentTerm(vals);
     }
 
     /**
@@ -279,7 +298,9 @@ public class MultivariateNormalDistribution
         return std;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[] sample() {
         final int dim = getDimension();

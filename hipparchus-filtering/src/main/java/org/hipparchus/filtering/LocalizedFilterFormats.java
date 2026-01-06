@@ -41,31 +41,41 @@ import java.util.Locale;
  */
 public enum LocalizedFilterFormats implements Localizable {
 
-    /** PROCESS_AT_LEAST_ONE_MEASUREMENT. */
+    /**
+     * PROCESS_AT_LEAST_ONE_MEASUREMENT.
+     */
     PROCESS_AT_LEAST_ONE_MEASUREMENT("at least one measurement must be processed before smoothing");
 
-    /** Source English format. */
+    /**
+     * Source English format.
+     */
     private final String sourceFormat;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param sourceFormat source English format to use when no
-     * localized version is available
+     *                     localized version is available
      */
     LocalizedFilterFormats(final String sourceFormat) {
         this.sourceFormat = sourceFormat;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getSourceString() {
         return sourceFormat;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getLocalizedString(final Locale locale) {
         return getLocalizedString("assets/" + LocalizedFilterFormats.class.getName().replaceAll("\\.", "/"),
-                                  name(), locale);
+                name(), locale);
     }
 
 }

@@ -25,39 +25,50 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.geometry.partitioning.Hyperplane;
 
 
-/** This class represents a 1D oriented hyperplane on the circle.
+/**
+ * This class represents a 1D oriented hyperplane on the circle.
  * <p>An hyperplane on the 1-sphere is an angle with an orientation.</p>
  * <p>Instances of this class are guaranteed to be immutable.</p>
  */
 public class LimitAngle implements Hyperplane<Sphere1D, S1Point, LimitAngle, SubLimitAngle> {
 
-    /** Angle location. */
+    /**
+     * Angle location.
+     */
     private final S1Point location;
 
-    /** Orientation. */
+    /**
+     * Orientation.
+     */
     private final boolean direct;
 
-    /** Tolerance below which angles are considered identical. */
+    /**
+     * Tolerance below which angles are considered identical.
+     */
     private final double tolerance;
 
-    /** Simple constructor.
-     * @param location location of the hyperplane
-     * @param direct if true, the plus side of the hyperplane is towards
-     * angles greater than {@code location}
+    /**
+     * Simple constructor.
+     *
+     * @param location  location of the hyperplane
+     * @param direct    if true, the plus side of the hyperplane is towards
+     *                  angles greater than {@code location}
      * @param tolerance tolerance below which angles are considered identical
-     * @exception MathIllegalArgumentException if tolerance is smaller than {@link Sphere1D#SMALLEST_TOLERANCE}
+     * @throws MathIllegalArgumentException if tolerance is smaller than {@link Sphere1D#SMALLEST_TOLERANCE}
      */
     public LimitAngle(final S1Point location, final boolean direct, final double tolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         Sphere1D.checkTolerance(tolerance);
-        this.location  = location;
-        this.direct    = direct;
+        this.location = location;
+        this.direct = direct;
         this.tolerance = tolerance;
     }
 
-    /** Copy the instance.
+    /**
+     * Copy the instance.
      * <p>Since instances are immutable, this method directly returns
      * the instance.</p>
+     *
      * @return the instance itself
      */
     @Override
@@ -65,26 +76,34 @@ public class LimitAngle implements Hyperplane<Sphere1D, S1Point, LimitAngle, Sub
         return this;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getOffset(final S1Point point) {
         final double delta = point.getAlpha() - location.getAlpha();
         return direct ? delta : -delta;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public S1Point moveToOffset(final S1Point point, final double offset) {
         return new S1Point(location.getAlpha() + (direct ? offset : -offset));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public S1Point arbitraryPoint() {
         return location;
     }
 
-    /** Check if the hyperplane orientation is direct.
+    /**
+     * Check if the hyperplane orientation is direct.
+     *
      * @return true if the plus side of the hyperplane is towards
      * angles greater than hyperplane location
      */
@@ -92,16 +111,19 @@ public class LimitAngle implements Hyperplane<Sphere1D, S1Point, LimitAngle, Sub
         return direct;
     }
 
-    /** Get the reverse of the instance.
+    /**
+     * Get the reverse of the instance.
      * <p>Get a limit angle with reversed orientation with respect to the
      * instance. A new object is built, the instance is untouched.</p>
+     *
      * @return a new limit angle, with orientation opposite to the instance orientation
      */
     public LimitAngle getReverse() {
         return new LimitAngle(location, !direct, tolerance);
     }
 
-    /** Build a region covering the whole hyperplane.
+    /**
+     * Build a region covering the whole hyperplane.
      * <p>Since this class represent zero dimension spaces which does
      * not have lower dimension sub-spaces, this method returns a dummy
      * implementation of a {@link
@@ -110,6 +132,7 @@ public class LimitAngle implements Hyperplane<Sphere1D, S1Point, LimitAngle, Sub
      * org.hipparchus.geometry.partitioning.SubHyperplane
      * SubHyperplane} class implementation to work properly, it should
      * <em>not</em> be used otherwise.</p>
+     *
      * @return a dummy sub hyperplane
      */
     @Override
@@ -117,7 +140,8 @@ public class LimitAngle implements Hyperplane<Sphere1D, S1Point, LimitAngle, Sub
         return new SubLimitAngle(this, null);
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>Since this class represent zero dimension spaces which does
      * not have lower dimension sub-spaces, this method returns a dummy
      * implementation of a {@link
@@ -132,7 +156,9 @@ public class LimitAngle implements Hyperplane<Sphere1D, S1Point, LimitAngle, Sub
         return new SubLimitAngle(this, null);
     }
 
-    /** Build a region covering the whole space.
+    /**
+     * Build a region covering the whole space.
+     *
      * @return a region containing the instance (really an {@link
      * ArcsSet IntervalsSet} instance)
      */
@@ -141,26 +167,34 @@ public class LimitAngle implements Hyperplane<Sphere1D, S1Point, LimitAngle, Sub
         return new ArcsSet(tolerance);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean sameOrientationAs(final LimitAngle other) {
         return direct == other.direct;
     }
 
-    /** Get the hyperplane location on the circle.
+    /**
+     * Get the hyperplane location on the circle.
+     *
      * @return the hyperplane location
      */
     public S1Point getLocation() {
         return location;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public S1Point project(S1Point point) {
         return location;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getTolerance() {
         return tolerance;

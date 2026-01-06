@@ -16,11 +16,11 @@
  */
 package org.hipparchus.util;
 
-import java.util.Iterator;
-import java.util.NoSuchElementException;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
+
+import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 /**
  * An iterator that generates all partitions of <code>n</code> elements, into <code>k</code> parts
@@ -40,19 +40,29 @@ import org.hipparchus.exception.MathIllegalArgumentException;
  */
 public class RosenNumberPartitionIterator implements Iterator<int[]> {
 
-    /** Number of elements. */
+    /**
+     * Number of elements.
+     */
     private final int n;
 
-    /** Subset/sample size. */
+    /**
+     * Subset/sample size.
+     */
     private final int k;
 
-    /** Work array. */
+    /**
+     * Work array.
+     */
     private int[] a;
 
-    /** Count of unique combinations. */
+    /**
+     * Count of unique combinations.
+     */
     private long count;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param n the number of elements
      * @param k divided into k parts
      */
@@ -127,7 +137,8 @@ public class RosenNumberPartitionIterator implements Iterator<int[]> {
         return temp;
     }
 
-    /** Reset this iterator to the start condition.
+    /**
+     * Reset this iterator to the start condition.
      */
     public void reset() {
         count = 1;

@@ -33,19 +33,31 @@ import org.hipparchus.optim.nonlinear.scalar.GoalType;
  *
  */
 public abstract class UnivariateOptimizer
-    extends BaseOptimizer<UnivariatePointValuePair> {
-    /** Objective function. */
+        extends BaseOptimizer<UnivariatePointValuePair> {
+    /**
+     * Objective function.
+     */
     private UnivariateFunction function;
-    /** Type of optimization. */
+    /**
+     * Type of optimization.
+     */
     private GoalType goal;
-    /** Initial guess. */
+    /**
+     * Initial guess.
+     */
     private double start;
-    /** Lower bound. */
+    /**
+     * Lower bound.
+     */
     private double min;
-    /** Upper bound. */
+    /**
+     * Upper bound.
+     */
     private double max;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param checker Convergence checker.
      */
     protected UnivariateOptimizer(ConvergenceChecker<UnivariatePointValuePair> checker) {
@@ -56,25 +68,27 @@ public abstract class UnivariateOptimizer
      * {@inheritDoc}
      *
      * @param optData Optimization data. In addition to those documented in
-     * {@link BaseOptimizer#parseOptimizationData(OptimizationData[])
-     * BaseOptimizer}, this method will register the following data:
-     * <ul>
-     *  <li>{@link GoalType}</li>
-     *  <li>{@link SearchInterval}</li>
-     *  <li>{@link UnivariateObjectiveFunction}</li>
-     * </ul>
+     *                {@link BaseOptimizer#parseOptimizationData(OptimizationData[])
+     *                BaseOptimizer}, this method will register the following data:
+     *                <ul>
+     *                 <li>{@link GoalType}</li>
+     *                 <li>{@link SearchInterval}</li>
+     *                 <li>{@link UnivariateObjectiveFunction}</li>
+     *                </ul>
      * @return {@inheritDoc}
      * @throws MathIllegalStateException if the maximal number of
-     * evaluations is exceeded.
+     *                                   evaluations is exceeded.
      */
     @Override
     public UnivariatePointValuePair optimize(OptimizationData... optData)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
         // Perform computation.
         return super.optimize(optData);
     }
 
-    /** Get optimization type.
+    /**
+     * Get optimization type.
+     *
      * @return the optimization type
      */
     public GoalType getGoalType() {
@@ -86,12 +100,12 @@ public abstract class UnivariateOptimizer
      * characterize the problem.
      *
      * @param optData Optimization data.
-     * The following data will be looked for:
-     * <ul>
-     *  <li>{@link GoalType}</li>
-     *  <li>{@link SearchInterval}</li>
-     *  <li>{@link UnivariateObjectiveFunction}</li>
-     * </ul>
+     *                The following data will be looked for:
+     *                <ul>
+     *                 <li>{@link GoalType}</li>
+     *                 <li>{@link SearchInterval}</li>
+     *                 <li>{@link UnivariateObjectiveFunction}</li>
+     *                </ul>
      */
     @Override
     protected void parseOptimizationData(OptimizationData... optData) {
@@ -119,19 +133,27 @@ public abstract class UnivariateOptimizer
         }
     }
 
-    /** Get initial guess.
+    /**
+     * Get initial guess.
+     *
      * @return the initial guess
      */
     public double getStartValue() {
         return start;
     }
-    /** Get lower bounds.
+
+    /**
+     * Get lower bounds.
+     *
      * @return the lower bounds
      */
     public double getMin() {
         return min;
     }
-    /** Get upper bounds.
+
+    /**
+     * Get upper bounds.
+     *
      * @return the upper bounds
      */
     public double getMax() {
@@ -146,7 +168,7 @@ public abstract class UnivariateOptimizer
      * @param x Point at which the objective function must be evaluated.
      * @return the objective function value at the specified point.
      * @throws MathIllegalStateException if the maximal number of
-     * evaluations is exceeded.
+     *                                   evaluations is exceeded.
      */
     protected double computeObjectiveValue(double x) {
         super.incrementEvaluationCount();

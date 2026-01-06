@@ -20,6 +20,7 @@ import org.hipparchus.CalculusFieldElement;
 
 /**
  * An interface representing a scalar multivariate function.
+ *
  * @param <T> the type of the field elements
  * @see MultivariateFunction
  * @since 2.2

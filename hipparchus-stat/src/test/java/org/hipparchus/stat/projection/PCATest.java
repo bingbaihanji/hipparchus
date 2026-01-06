@@ -20,14 +20,31 @@ import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.stat.LocalizedStatFormats;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class PCATest {
 
+    public static final double[] EXPECTED_MEAN = {66, 60, 60};
+    public static final double[] EXPECTED_VARIANCE = {1137.587441, 786.387983, 56.024575};
+    /**
+     * This is the expected value give or take sign when centering and scaling (correlation)
+     * is applied with no bias adjustment. In general, bias adjustment is more accurate but
+     * alters most PCA machine learning models by an insignificant amount so is often not accounted for.
+     * <p>
+     * The result has been cross-checked with
+     * <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">sklearn.decomposition.PCA</a>
+     * (but with prior preprocessing using <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html">sklearn.preprocessing.StandardScaler</a>)
+     * <a href="https://www.javadoc.io/doc/com.github.haifengl/smile-core/latest/smile/feature/extraction/PCA.html">smile.feature.extraction.PCA</a>
+     * (using the PCA.cor method)
+     */
+    public static final double[][] EXPECTED_COR_NO_BIAS = {
+            {1.0194521, -1.0540926},
+            {1.5464984, 1.5811388},
+            {-0.1889822, 0.0},
+            {0.0745409, -1.0540926},
+            {-2.451509, 0.5270463},
+    };
+    public static final double DELTA = 0.000001;
     // example from:
     // https://towardsdatascience.com/the-mathematics-behind-principal-component-analysis-fff2d7f4b643
     // https://stattrek.com/matrix-algebra/covariance-matrix
@@ -38,22 +55,17 @@ public class PCATest {
             {60, 60, 90},
             {30, 30, 30},
     };
-
-    public static final double[] EXPECTED_MEAN = {66, 60, 60};
-    public static final double[] EXPECTED_VARIANCE = {1137.587441, 786.387983, 56.024575};
-
     private static final double[][] EXPECTED_COMPONENTS = {
-            {  0.6558023,  0.385999 },
-            {  0.4291978,  0.516366 },
-            {  0.6210577, -0.7644414 }
+            {0.6558023, 0.385999},
+            {0.4291978, 0.516366},
+            {0.6210577, -0.7644414}
     };
-
     /**
      * This is the expected value (give or take sign) when centering (covariance)
      * but no scaling is applied. In general, components with the same values but
      * differing sign are
      * <a href="https://stats.stackexchange.com/questions/30348/is-it-acceptable-to-reverse-a-sign-of-a-principal-component-score">equivalent</a>.
-     *
+     * <p>
      * The result has been cross-checked with
      * <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">sklearn.decomposition.PCA</a>
      * <a href="https://javadoc.io/static/nz.ac.waikato.cms.weka/weka-dev/3.9.4/weka/attributeSelection/PrincipalComponents.html>weka.attributeSelection.PrincipalComponents</a>
@@ -65,48 +77,35 @@ public class PCATest {
      * <a href="https://au.mathworks.com/help/stats/pca.html">pca from matlab</a>
      */
     private static final double[][] EXPECTED_COV = {
-            {  34.3709848, -13.6692708 },
-            {   9.9834573,  47.6882055 },
-            {  -3.9348135,  -2.3159927 },
-            {  14.6969171, -25.2492347 },
-            { -55.1165457,  -6.4537072 },
+            {34.3709848, -13.6692708},
+            {9.9834573, 47.6882055},
+            {-3.9348135, -2.3159927},
+            {14.6969171, -25.2492347},
+            {-55.1165457, -6.4537072},
     };
-
     /**
      * This is the expected value give or take sign when centering and scaling (correlation).
-     *
+     * <p>
      * The result has been cross-checked with
      * <a href="https://javadoc.io/static/nz.ac.waikato.cms.weka/weka-dev/3.9.4/weka/attributeSelection/PrincipalComponents.html></a>
      * <a href="https://au.mathworks.com/help/stats/pca.html">pca from matlab</a>
      * (using the 'VariableWeights','variance' option)
      */
     private static final double[][] EXPECTED_COR = {
-            {  0.9118256, -0.942809  },
-            {  1.3832302,  1.4142136 },
-            { -0.1690309,  0.0       },
-            {  0.0666714, -0.942809  },
-            { -2.1926964,  0.4714045 },
+            {0.9118256, -0.942809},
+            {1.3832302, 1.4142136},
+            {-0.1690309, 0.0},
+            {0.0666714, -0.942809},
+            {-2.1926964, 0.4714045},
     };
 
-    /**
-     * This is the expected value give or take sign when centering and scaling (correlation)
-     * is applied with no bias adjustment. In general, bias adjustment is more accurate but
-     * alters most PCA machine learning models by an insignificant amount so is often not accounted for.
-     *
-     * The result has been cross-checked with
-     * <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">sklearn.decomposition.PCA</a>
-     * (but with prior preprocessing using <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html">sklearn.preprocessing.StandardScaler</a>)
-     * <a href="https://www.javadoc.io/doc/com.github.haifengl/smile-core/latest/smile/feature/extraction/PCA.html">smile.feature.extraction.PCA</a>
-     * (using the PCA.cor method)
-     */
-    public static final double[][] EXPECTED_COR_NO_BIAS = {
-            {  1.0194521, -1.0540926 },
-            {  1.5464984,  1.5811388 },
-            { -0.1889822,  0.0       },
-            {  0.0745409, -1.0540926 },
-            { -2.451509,   0.5270463 },
-    };
-    public static final double DELTA = 0.000001;
+    private static void customAssertExpected(double[][] expected, double[][] actual) {
+        for (int i = 0; i < expected.length; i++) {
+            double[] e = expected[i];
+            double[] t = actual[i];
+            assertArrayEquals(e, t, DELTA);
+        }
+    }
 
     @Test
     void defaultSettings() {
@@ -155,14 +154,6 @@ public class PCATest {
         } catch (MathIllegalStateException mise) {
             assertEquals(LocalizedStatFormats.ILLEGAL_STATE_PCA, mise.getSpecifier());
             assertEquals("transform", mise.getParts()[0]);
-        }
-    }
-
-    private static void customAssertExpected(double[][] expected, double[][] actual) {
-        for (int i = 0; i < expected.length; i++) {
-            double[] e = expected[i];
-            double[] t = actual[i];
-            assertArrayEquals(e, t, DELTA);
         }
     }
 }

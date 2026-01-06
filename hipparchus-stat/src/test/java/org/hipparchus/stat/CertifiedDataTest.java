@@ -44,7 +44,7 @@ class CertifiedDataTest {
     /**
      * Test SummaryStatistics - implementations that do not store the data
      * and use single pass algorithms to compute statistics
-    */
+     */
     @Test
     void testSummaryStatistics() throws Exception {
         StreamingStatistics u = new StreamingStatistics();
@@ -118,11 +118,11 @@ class CertifiedDataTest {
         std = Double.NaN;
 
         InputStream resourceAsStream = CertifiedDataTest.class.getResourceAsStream(resource);
-        assertNotNull(resourceAsStream,"Could not find resource "+resource);
+        assertNotNull(resourceAsStream, "Could not find resource " + resource);
         BufferedReader in =
-            new BufferedReader(
-                    new InputStreamReader(
-                            resourceAsStream));
+                new BufferedReader(
+                        new InputStreamReader(
+                                resourceAsStream));
 
         String line = null;
 
@@ -130,13 +130,13 @@ class CertifiedDataTest {
             line = in.readLine();
             if (j == 40) {
                 mean =
-                    Double.parseDouble(
-                            line.substring(line.lastIndexOf(":") + 1).trim());
+                        Double.parseDouble(
+                                line.substring(line.lastIndexOf(":") + 1).trim());
             }
             if (j == 41) {
                 std =
-                    Double.parseDouble(
-                            line.substring(line.lastIndexOf(":") + 1).trim());
+                        Double.parseDouble(
+                                line.substring(line.lastIndexOf(":") + 1).trim());
             }
         }
 
@@ -145,7 +145,7 @@ class CertifiedDataTest {
         while (line != null) {
             if (d != null) {
                 d.addValue(Double.parseDouble(line.trim()));
-            }  else {
+            } else {
                 s.addValue(Double.parseDouble(line.trim()));
             }
             line = in.readLine();

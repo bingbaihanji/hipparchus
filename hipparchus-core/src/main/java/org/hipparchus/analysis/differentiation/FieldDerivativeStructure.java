@@ -28,55 +28,124 @@ import org.hipparchus.util.MathUtils;
 
 import java.util.Arrays;
 
-/** Class representing both the value and the differentials of a function.
+/**
+ * Class representing both the value and the differentials of a function.
  * <p>This class is similar to {@link DerivativeStructure} except function
  * parameters and value can be any {@link CalculusFieldElement}.</p>
  * <p>Instances of this class are guaranteed to be immutable.</p>
+ *
+ * @param <T> the type of the field elements
  * @see DerivativeStructure
  * @see FDSFactory
  * @see DSCompiler
- * @param <T> the type of the field elements
  */
 public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
-    implements FieldDerivative<T, FieldDerivativeStructure<T>> {
+        implements FieldDerivative<T, FieldDerivativeStructure<T>> {
 
-    /** Factory that built the instance. */
+    /**
+     * Factory that built the instance.
+     */
     private final FDSFactory<T> factory;
 
-    /** Combined array holding all values. */
+    /**
+     * Combined array holding all values.
+     */
     private final T[] data;
 
-    /** Build an instance with all values and derivatives set to 0.
+    /**
+     * Build an instance with all values and derivatives set to 0.
+     *
      * @param factory factory that built the instance
-     * @param data combined array holding all values
+     * @param data    combined array holding all values
      */
     FieldDerivativeStructure(final FDSFactory<T> factory, final T[] data) {
         this.factory = factory;
-        this.data    = data.clone();
+        this.data = data.clone();
     }
 
-    /** Build an instance with all values and derivatives set to 0.
+    /**
+     * Build an instance with all values and derivatives set to 0.
+     *
      * @param factory factory that built the instance
      * @since 1.4
      */
     FieldDerivativeStructure(final FDSFactory<T> factory) {
         this.factory = factory;
-        this.data    = MathArrays.buildArray(factory.getValueField(), factory.getCompiler().getSize());
+        this.data = MathArrays.buildArray(factory.getValueField(), factory.getCompiler().getSize());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * Returns the hypotenuse of a triangle with sides {@code x} and {@code y}
+     * - sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
+     * avoiding intermediate overflow or underflow.
+     *
+     * <ul>
+     * <li> If either argument is infinite, then the result is positive infinity.</li>
+     * <li> else, if either argument is NaN then the result is NaN.</li>
+     * </ul>
+     *
+     * @param x   a value
+     * @param y   a value
+     * @param <T> the type of the field elements
+     * @return sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
+     */
+    public static <T extends CalculusFieldElement<T>> FieldDerivativeStructure<T>
+    hypot(final FieldDerivativeStructure<T> x, final FieldDerivativeStructure<T> y)
+            throws MathIllegalArgumentException {
+        return x.hypot(y);
+    }
+
+    /**
+     * Compute a<sup>x</sup> where a is a double and x a {@link FieldDerivativeStructure}
+     *
+     * @param a   number to exponentiate
+     * @param x   power to apply
+     * @param <T> the type of the field elements
+     * @return a<sup>x</sup>
+     */
+    public static <T extends CalculusFieldElement<T>> FieldDerivativeStructure<T> pow(final double a, final FieldDerivativeStructure<T> x) {
+        final FieldDerivativeStructure<T> result = x.factory.build();
+        x.factory.getCompiler().pow(a, x.data, 0, result.data, 0);
+        return result;
+    }
+
+    /**
+     * Two arguments arc tangent operation.
+     *
+     * @param y   first argument of the arc tangent
+     * @param x   second argument of the arc tangent
+     * @param <T> the type of the field elements
+     * @return atan2(y, x)
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
+     */
+    public static <T extends CalculusFieldElement<T>> FieldDerivativeStructure<T> atan2(final FieldDerivativeStructure<T> y,
+                                                                                        final FieldDerivativeStructure<T> x)
+            throws MathIllegalArgumentException {
+        return y.atan2(x);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDerivativeStructure<T> newInstance(final double value) {
         return factory.constant(value);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDerivativeStructure<T> newInstance(final T value) {
         return factory.constant(value);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDerivativeStructure<T> withValue(final T value) {
         final FieldDerivativeStructure<T> ds = factory.build();
@@ -85,32 +154,40 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** Get the factory that built the instance.
+    /**
+     * Get the factory that built the instance.
+     *
      * @return factory that built the instance
      */
     public FDSFactory<T> getFactory() {
         return factory;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getFreeParameters() {
         return getFactory().getCompiler().getFreeParameters();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getOrder() {
         return getFactory().getCompiler().getOrder();
     }
 
-    /** Set a derivative component.
+    /**
+     * Set a derivative component.
      * <p>
      * This method is package-private (no modifier specified), as it is intended
      * to be used only by Hipparchus classes since it relied on the ordering of
      * derivatives within the class. This allows avoiding checks on the index,
      * for performance reasons.
      * </p>
+     *
      * @param index index of the derivative
      * @param value of the derivative to set
      * @since 1.4
@@ -119,13 +196,15 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         data[index] = value;
     }
 
-    /** Get a derivative component.
+    /**
+     * Get a derivative component.
      * <p>
      * This method is package-private (no modifier specified), as it is intended
      * to be used only by Hipparchus classes since it relied on the ordering of
      * derivatives within the class. This allows avoiding checks on the index,
      * for performance reasons.
      * </p>
+     *
      * @param index index of the derivative
      * @return value of the derivative
      * @since 2.2
@@ -134,7 +213,9 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return data[index];
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDerivativeStructure<T> getAddendum() {
         final T[] addendum = data.clone();
@@ -142,7 +223,9 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return new FieldDerivativeStructure<>(factory, addendum);
     }
 
-    /** Get the value part of the derivative structure.
+    /**
+     * Get the value part of the derivative structure.
+     *
      * @return value part of the derivative structure
      * @see #getPartialDerivative(int...)
      */
@@ -151,14 +234,18 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return data[0];
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public T getPartialDerivative(final int ... orders)
-        throws MathIllegalArgumentException {
+    public T getPartialDerivative(final int... orders)
+            throws MathIllegalArgumentException {
         return data[factory.getCompiler().getPartialDerivativeIndex(orders)];
     }
 
-    /** Get all partial derivatives.
+    /**
+     * Get all partial derivatives.
+     *
      * @return a fresh copy of partial derivatives, in an array sorted according to
      * {@link DSCompiler#getPartialDerivativeIndex(int...)}
      */
@@ -166,7 +253,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return data.clone();
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> add(final double a) {
@@ -176,20 +264,23 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> add(final FieldDerivativeStructure<T> a)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(a.factory);
         final FieldDerivativeStructure<T> ds = factory.build();
         factory.getCompiler().add(data, 0, a.data, 0, ds.data, 0);
         return ds;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> subtract(final double a) {
@@ -199,20 +290,24 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> subtract(final FieldDerivativeStructure<T> a)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(a.factory);
         final FieldDerivativeStructure<T> ds = factory.build();
         factory.getCompiler().subtract(data, 0, a.data, 0, ds.data, 0);
         return ds;
     }
 
-    /** '&times;' operator.
+    /**
+     * '&times;' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this&times;a
      */
@@ -224,7 +319,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> multiply(final double a) {
@@ -235,26 +331,32 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> multiply(final FieldDerivativeStructure<T> a)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(a.factory);
         final FieldDerivativeStructure<T> result = factory.build();
         factory.getCompiler().multiply(data, 0, a.data, 0, result.data, 0);
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDerivativeStructure<T> square() {
         return multiply(this);
     }
 
-    /** '&divide;' operator.
+    /**
+     * '&divide;' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this&divide;a
      */
@@ -266,7 +368,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> divide(final double a) {
@@ -277,20 +380,24 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> divide(final FieldDerivativeStructure<T> a)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(a.factory);
         final FieldDerivativeStructure<T> result = factory.build();
         factory.getCompiler().divide(data, 0, a.data, 0, result.data, 0);
         return result;
     }
 
-    /** IEEE remainder operator.
+    /**
+     * IEEE remainder operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this - n &times; a where n is the closest integer to this/a
      * (the even integer is chosen for n if this/a is halfway between two integers)
@@ -302,7 +409,9 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDerivativeStructure<T> remainder(final double a) {
         final FieldDerivativeStructure<T> ds = factory.build();
@@ -311,20 +420,24 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> remainder(final FieldDerivativeStructure<T> a)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(a.factory);
         final FieldDerivativeStructure<T> result = factory.build();
         factory.getCompiler().remainder(data, 0, a.data, 0, result.data, 0);
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDerivativeStructure<T> negate() {
         final FieldDerivativeStructure<T> ds = factory.build();
@@ -334,7 +447,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> abs() {
@@ -362,7 +476,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> copySign(final double sign) {
@@ -374,7 +489,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> copySign(final FieldDerivativeStructure<T> sign) {
@@ -386,7 +502,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> scalb(final int n) {
@@ -397,13 +514,15 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> hypot(final FieldDerivativeStructure<T> y)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(y.factory);
 
@@ -443,39 +562,18 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
     }
 
     /**
-     * Returns the hypotenuse of a triangle with sides {@code x} and {@code y}
-     * - sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
-     * avoiding intermediate overflow or underflow.
+     * Compute composition of the instance by a univariate function.
      *
-     * <ul>
-     * <li> If either argument is infinite, then the result is positive infinity.</li>
-     * <li> else, if either argument is NaN then the result is NaN.</li>
-     * </ul>
-     *
-     * @param x a value
-     * @param y a value
-     * @return sqrt(<i>x</i><sup>2</sup>&nbsp;+<i>y</i><sup>2</sup>)
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
-     * @param <T> the type of the field elements
-     */
-    public static <T extends CalculusFieldElement<T>> FieldDerivativeStructure<T>
-        hypot(final FieldDerivativeStructure<T> x, final FieldDerivativeStructure<T> y)
-        throws MathIllegalArgumentException {
-        return x.hypot(y);
-    }
-
-    /** Compute composition of the instance by a univariate function.
      * @param f array of value and derivatives of the function at
-     * the current point (i.e. [f({@link #getValue()}),
-     * f'({@link #getValue()}), f''({@link #getValue()})...]).
+     *          the current point (i.e. [f({@link #getValue()}),
+     *          f'({@link #getValue()}), f''({@link #getValue()})...]).
      * @return f(this)
-     * @exception MathIllegalArgumentException if the number of derivatives
-     * in the array is not equal to {@link #getOrder() order} + 1
+     * @throws MathIllegalArgumentException if the number of derivatives
+     *                                      in the array is not equal to {@link #getOrder() order} + 1
      */
     @SafeVarargs
-    public final FieldDerivativeStructure<T> compose(final T ... f)
-        throws MathIllegalArgumentException {
+    public final FieldDerivativeStructure<T> compose(final T... f)
+            throws MathIllegalArgumentException {
 
         MathUtils.checkDimension(f.length, getOrder() + 1);
         final FieldDerivativeStructure<T> result = factory.build();
@@ -483,16 +581,18 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** Compute composition of the instance by a univariate function.
+    /**
+     * Compute composition of the instance by a univariate function.
+     *
      * @param f array of value and derivatives of the function at
-     * the current point (i.e. [f({@link #getValue()}),
-     * f'({@link #getValue()}), f''({@link #getValue()})...]).
+     *          the current point (i.e. [f({@link #getValue()}),
+     *          f'({@link #getValue()}), f''({@link #getValue()})...]).
      * @return f(this)
-     * @exception MathIllegalArgumentException if the number of derivatives
-     * in the array is not equal to {@link #getOrder() order} + 1
+     * @throws MathIllegalArgumentException if the number of derivatives
+     *                                      in the array is not equal to {@link #getOrder() order} + 1
      */
-    public FieldDerivativeStructure<T> compose(final double ... f)
-        throws MathIllegalArgumentException {
+    public FieldDerivativeStructure<T> compose(final double... f)
+            throws MathIllegalArgumentException {
 
         MathUtils.checkDimension(f.length, getOrder() + 1);
         final FieldDerivativeStructure<T> result = factory.build();
@@ -500,7 +600,9 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDerivativeStructure<T> reciprocal() {
         final FieldDerivativeStructure<T> result = factory.build();
@@ -508,7 +610,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> sqrt() {
@@ -517,7 +620,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> rootN(final int n) {
@@ -526,25 +630,16 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Field<FieldDerivativeStructure<T>> getField() {
         return factory.getDerivativeField();
     }
 
-    /** Compute a<sup>x</sup> where a is a double and x a {@link FieldDerivativeStructure}
-     * @param a number to exponentiate
-     * @param x power to apply
-     * @param <T> the type of the field elements
-     * @return a<sup>x</sup>
-     */
-    public static <T extends CalculusFieldElement<T>> FieldDerivativeStructure<T> pow(final double a, final FieldDerivativeStructure<T> x) {
-        final FieldDerivativeStructure<T> result = x.factory.build();
-        x.factory.getCompiler().pow(a, x.data, 0, result.data, 0);
-        return result;
-    }
-
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> pow(final double p) {
@@ -553,7 +648,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> pow(final int n) {
@@ -562,20 +658,23 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> pow(final FieldDerivativeStructure<T> e)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(e.factory);
         final FieldDerivativeStructure<T> result = factory.build();
         factory.getCompiler().pow(data, 0, e.data, 0, result.data, 0);
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> exp() {
@@ -584,7 +683,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> expm1() {
@@ -593,7 +693,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> log() {
@@ -602,7 +703,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> log1p() {
@@ -611,7 +713,9 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** Base 10 logarithm.
+    /**
+     * Base 10 logarithm.
+     *
      * @return base 10 logarithm of the instance
      */
     @Override
@@ -621,7 +725,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> cos() {
@@ -630,7 +735,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> sin() {
@@ -639,7 +745,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldSinCos<FieldDerivativeStructure<T>> sinCos() {
@@ -649,7 +756,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return new FieldSinCos<>(sin, cos);
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> tan() {
@@ -658,7 +766,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> acos() {
@@ -667,7 +776,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> asin() {
@@ -676,7 +786,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> atan() {
@@ -685,32 +796,20 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> atan2(final FieldDerivativeStructure<T> x)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         factory.checkCompatibility(x.factory);
         final FieldDerivativeStructure<T> result = factory.build();
         factory.getCompiler().atan2(data, 0, x.data, 0, result.data, 0);
         return result;
     }
 
-    /** Two arguments arc tangent operation.
-     * @param y first argument of the arc tangent
-     * @param x second argument of the arc tangent
-     * @param <T> the type of the field elements
-     * @return atan2(y, x)
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
-     */
-    public static <T extends CalculusFieldElement<T>> FieldDerivativeStructure<T> atan2(final FieldDerivativeStructure<T> y,
-                                                                                        final FieldDerivativeStructure<T> x)
-        throws MathIllegalArgumentException {
-        return y.atan2(x);
-    }
-
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> cosh() {
@@ -719,7 +818,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> sinh() {
@@ -728,7 +828,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldSinhCosh<FieldDerivativeStructure<T>> sinhCosh() {
@@ -738,7 +839,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return new FieldSinhCosh<>(sinh, cosh);
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> tanh() {
@@ -747,7 +849,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> acosh() {
@@ -756,7 +859,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> asinh() {
@@ -765,7 +869,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> atanh() {
@@ -774,7 +879,9 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDerivativeStructure<T> toDegrees() {
         final FieldDerivativeStructure<T> ds = factory.build();
@@ -784,7 +891,9 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDerivativeStructure<T> toRadians() {
         final FieldDerivativeStructure<T> ds = factory.build();
@@ -794,7 +903,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return ds;
     }
 
-    /** Integrate w.r.t. one independent variable.
+    /**
+     * Integrate w.r.t. one independent variable.
      * <p>
      * Rigorously, if the derivatives of a function are known up to
      * order N, the ones of its M-th integral w.r.t. a given variable
@@ -802,7 +912,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
      * However, this method still casts the output as a DerivativeStructure
      * of order N. The integration constants are systematically set to zero.
      * </p>
-     * @param varIndex Index of independent variable w.r.t. which integration is done.
+     *
+     * @param varIndex         Index of independent variable w.r.t. which integration is done.
      * @param integrationOrder Number of times the integration operator must be applied. If non-positive, call the
      *                         differentiation operator.
      * @return DerivativeStructure on which integration operator has been applied a certain number of times.
@@ -844,7 +955,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return factory.build(newData);
     }
 
-    /** Differentiate w.r.t. one independent variable.
+    /**
+     * Differentiate w.r.t. one independent variable.
      * <p>
      * Rigorously, if the derivatives of a function are known up to
      * order N, the ones of its M-th derivative w.r.t. a given variable
@@ -852,7 +964,8 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
      * However, this method still casts the output as a DerivativeStructure
      * of order N with zeroes for the higher order terms.
      * </p>
-     * @param varIndex Index of independent variable w.r.t. which differentiation is done.
+     *
+     * @param varIndex             Index of independent variable w.r.t. which differentiation is done.
      * @param differentiationOrder Number of times the differentiation operator must be applied. If non-positive, call
      *                             the integration operator instead.
      * @return DerivativeStructure on which differentiation operator has been applied a certain number of times
@@ -890,26 +1003,31 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         return factory.build(newData);
     }
 
-    /** Evaluate Taylor expansion of a derivative structure.
+    /**
+     * Evaluate Taylor expansion of a derivative structure.
+     *
      * @param delta parameters offsets (&Delta;x, &Delta;y, ...)
      * @return value of the Taylor expansion at x + &Delta;x, y + &Delta;y, ...
      * @throws MathRuntimeException if factorials becomes too large
      */
     @SafeVarargs
-    public final T taylor(final T ... delta) throws MathRuntimeException {
+    public final T taylor(final T... delta) throws MathRuntimeException {
         return factory.getCompiler().taylor(data, 0, delta);
     }
 
-    /** Evaluate Taylor expansion of a derivative structure.
+    /**
+     * Evaluate Taylor expansion of a derivative structure.
+     *
      * @param delta parameters offsets (&Delta;x, &Delta;y, ...)
      * @return value of the Taylor expansion at x + &Delta;x, y + &Delta;y, ...
      * @throws MathRuntimeException if factorials becomes too large
      */
-    public T taylor(final double ... delta) throws MathRuntimeException {
+    public T taylor(final double... delta) throws MathRuntimeException {
         return factory.getCompiler().taylor(data, 0, delta);
     }
 
-    /** Rebase instance with respect to low level parameter functions.
+    /**
+     * Rebase instance with respect to low level parameter functions.
      * <p>
      * The instance is considered to be a function of {@link #getFreeParameters()
      * n free parameters} up to order {@link #getOrder() o} \(f(p_0, p_1, \ldots p_{n-1})\).
@@ -938,8 +1056,9 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
      * The number of parameters must match {@link #getFreeParameters()} and the
      * derivation orders of the instance and parameters must also match.
      * </p>
+     *
      * @param p base parameters with respect to which partial derivatives
-     * were computed in the instance
+     *          were computed in the instance
      * @return derivative structure with partial derivatives computed
      * with respect to the lower level parameters used in the \(p_i\)
      * @since 2.2
@@ -967,14 +1086,16 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> linearCombination(final FieldDerivativeStructure<T>[] a,
                                                          final FieldDerivativeStructure<T>[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final T[] aT = MathArrays.buildArray(factory.getValueField(), a.length);
@@ -1002,13 +1123,14 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
     /**
      * Compute a linear combination.
+     *
      * @param a Factors.
      * @param b Factors.
      * @return <code>&Sigma;<sub>i</sub> a<sub>i</sub> b<sub>i</sub></code>.
      * @throws MathIllegalArgumentException if arrays dimensions don't match
      */
     public FieldDerivativeStructure<T> linearCombination(final T[] a, final FieldDerivativeStructure<T>[] b)
-                    throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final T[] bT = MathArrays.buildArray(factory.getValueField(), b.length);
@@ -1030,13 +1152,15 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> linearCombination(final double[] a, final FieldDerivativeStructure<T>[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final T[] bT = MathArrays.buildArray(factory.getValueField(), b.length);
@@ -1058,18 +1182,20 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> linearCombination(final FieldDerivativeStructure<T> a1, final FieldDerivativeStructure<T> b1,
                                                          final FieldDerivativeStructure<T> a2, final FieldDerivativeStructure<T> b2)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final T accurateValue = a1.getValue().linearCombination(a1.getValue(), b1.getValue(),
-                                                                a2.getValue(), b2.getValue());
+                a2.getValue(), b2.getValue());
 
         // compute a simple value, with all partial derivatives
         final FieldDerivativeStructure<T> simpleValue = a1.multiply(b1).add(a2.multiply(b2));
@@ -1083,67 +1209,72 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
      * @param b2 second factor of the second term
      * @return a<sub>1</sub>&times;b<sub>1</sub> +
      * a<sub>2</sub>&times;b<sub>2</sub>
+     * @throws MathIllegalArgumentException if number of free parameters or orders are inconsistent
      * @see #linearCombination(double, FieldDerivativeStructure, double, FieldDerivativeStructure)
      * @see #linearCombination(double, FieldDerivativeStructure, double, FieldDerivativeStructure, double, FieldDerivativeStructure, double, FieldDerivativeStructure)
-     * @exception MathIllegalArgumentException if number of free parameters or orders are inconsistent
      */
     public FieldDerivativeStructure<T> linearCombination(final T a1, final FieldDerivativeStructure<T> b1,
                                                          final T a2, final FieldDerivativeStructure<T> b2)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(b1.factory);
         factory.checkCompatibility(b2.factory);
 
         final FieldDerivativeStructure<T> ds = factory.build();
         factory.getCompiler().linearCombination(a1, b1.data, 0,
-                                                a2, b2.data, 0,
-                                                ds.data, 0);
+                a2, b2.data, 0,
+                ds.data, 0);
 
         return ds;
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> linearCombination(final double a1, final FieldDerivativeStructure<T> b1,
                                                          final double a2, final FieldDerivativeStructure<T> b2)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(b1.factory);
         factory.checkCompatibility(b2.factory);
 
         final FieldDerivativeStructure<T> ds = factory.build();
         factory.getCompiler().linearCombination(a1, b1.data, 0,
-                                                a2, b2.data, 0,
-                                                ds.data, 0);
+                a2, b2.data, 0,
+                ds.data, 0);
 
         return ds;
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> linearCombination(final FieldDerivativeStructure<T> a1, final FieldDerivativeStructure<T> b1,
                                                          final FieldDerivativeStructure<T> a2, final FieldDerivativeStructure<T> b2,
                                                          final FieldDerivativeStructure<T> a3, final FieldDerivativeStructure<T> b3)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final T accurateValue = a1.getValue().linearCombination(a1.getValue(), b1.getValue(),
-                                                                a2.getValue(), b2.getValue(),
-                                                                a3.getValue(), b3.getValue());
+                a2.getValue(), b2.getValue(),
+                a3.getValue(), b3.getValue());
 
         // compute a simple value, with all partial derivatives
         final FieldDerivativeStructure<T> simpleValue = a1.multiply(b1).add(a2.multiply(b2)).add(a3.multiply(b3));
@@ -1157,6 +1288,7 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
@@ -1165,14 +1297,14 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
      * @param b3 second factor of the third term
      * @return a<sub>1</sub>&times;b<sub>1</sub> +
      * a<sub>2</sub>&times;b<sub>2</sub> + a<sub>3</sub>&times;b<sub>3</sub>
+     * @throws MathIllegalArgumentException if number of free parameters or orders are inconsistent
      * @see #linearCombination(double, FieldDerivativeStructure, double, FieldDerivativeStructure)
      * @see #linearCombination(double, FieldDerivativeStructure, double, FieldDerivativeStructure, double, FieldDerivativeStructure, double, FieldDerivativeStructure)
-     * @exception MathIllegalArgumentException if number of free parameters or orders are inconsistent
      */
     public FieldDerivativeStructure<T> linearCombination(final T a1, final FieldDerivativeStructure<T> b1,
                                                          final T a2, final FieldDerivativeStructure<T> b2,
                                                          final T a3, final FieldDerivativeStructure<T> b3)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(b1.factory);
         factory.checkCompatibility(b2.factory);
@@ -1180,23 +1312,25 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
         final FieldDerivativeStructure<T> ds = factory.build();
         factory.getCompiler().linearCombination(a1, b1.data, 0,
-                                                a2, b2.data, 0,
-                                                a3, b3.data, 0,
-                                                ds.data, 0);
+                a2, b2.data, 0,
+                a3, b3.data, 0,
+                ds.data, 0);
 
         return ds;
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> linearCombination(final double a1, final FieldDerivativeStructure<T> b1,
                                                          final double a2, final FieldDerivativeStructure<T> b2,
                                                          final double a3, final FieldDerivativeStructure<T> b3)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(b1.factory);
         factory.checkCompatibility(b2.factory);
@@ -1204,30 +1338,32 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
         final FieldDerivativeStructure<T> ds = factory.build();
         factory.getCompiler().linearCombination(a1, b1.data, 0,
-                                                a2, b2.data, 0,
-                                                a3, b3.data, 0,
-                                                ds.data, 0);
+                a2, b2.data, 0,
+                a3, b3.data, 0,
+                ds.data, 0);
 
         return ds;
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> linearCombination(final FieldDerivativeStructure<T> a1, final FieldDerivativeStructure<T> b1,
                                                          final FieldDerivativeStructure<T> a2, final FieldDerivativeStructure<T> b2,
                                                          final FieldDerivativeStructure<T> a3, final FieldDerivativeStructure<T> b3,
                                                          final FieldDerivativeStructure<T> a4, final FieldDerivativeStructure<T> b4)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // compute an accurate value, taking care of cancellations
         final T accurateValue = a1.getValue().linearCombination(a1.getValue(), b1.getValue(),
-                                                                a2.getValue(), b2.getValue(),
-                                                                a3.getValue(), b3.getValue(),
-                                                                a4.getValue(), b4.getValue());
+                a2.getValue(), b2.getValue(),
+                a3.getValue(), b3.getValue(),
+                a4.getValue(), b4.getValue());
 
         // compute a simple value, with all partial derivatives
         final FieldDerivativeStructure<T> simpleValue = a1.multiply(b1).add(a2.multiply(b2)).add(a3.multiply(b3)).add(a4.multiply(b4));
@@ -1241,6 +1377,7 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
@@ -1252,15 +1389,15 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
      * @return a<sub>1</sub>&times;b<sub>1</sub> +
      * a<sub>2</sub>&times;b<sub>2</sub> + a<sub>3</sub>&times;b<sub>3</sub> +
      * a<sub>4</sub>&times;b<sub>4</sub>
+     * @throws MathIllegalArgumentException if number of free parameters or orders are inconsistent
      * @see #linearCombination(double, FieldDerivativeStructure, double, FieldDerivativeStructure)
      * @see #linearCombination(double, FieldDerivativeStructure, double, FieldDerivativeStructure, double, FieldDerivativeStructure)
-     * @exception MathIllegalArgumentException if number of free parameters or orders are inconsistent
      */
     public FieldDerivativeStructure<T> linearCombination(final T a1, final FieldDerivativeStructure<T> b1,
                                                          final T a2, final FieldDerivativeStructure<T> b2,
                                                          final T a3, final FieldDerivativeStructure<T> b3,
                                                          final T a4, final FieldDerivativeStructure<T> b4)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(b1.factory);
         factory.checkCompatibility(b2.factory);
@@ -1269,25 +1406,27 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
         final FieldDerivativeStructure<T> ds = factory.build();
         factory.getCompiler().linearCombination(a1, b1.data, 0,
-                                                a2, b2.data, 0,
-                                                a3, b3.data, 0,
-                                                a4, b4.data, 0,
-                                                ds.data, 0);
+                a2, b2.data, 0,
+                a3, b3.data, 0,
+                a4, b4.data, 0,
+                ds.data, 0);
 
         return ds;
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalArgumentException if number of free parameters
-     * or orders do not match
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalArgumentException if number of free parameters
+     *                                      or orders do not match
      */
     @Override
     public FieldDerivativeStructure<T> linearCombination(final double a1, final FieldDerivativeStructure<T> b1,
                                                          final double a2, final FieldDerivativeStructure<T> b2,
                                                          final double a3, final FieldDerivativeStructure<T> b3,
                                                          final double a4, final FieldDerivativeStructure<T> b4)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         factory.checkCompatibility(b1.factory);
         factory.checkCompatibility(b2.factory);
@@ -1296,38 +1435,43 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
         final FieldDerivativeStructure<T> ds = factory.build();
         factory.getCompiler().linearCombination(a1, b1.data, 0,
-                                                a2, b2.data, 0,
-                                                a3, b3.data, 0,
-                                                a4, b4.data, 0,
-                                                ds.data, 0);
+                a2, b2.data, 0,
+                a3, b3.data, 0,
+                a4, b4.data, 0,
+                ds.data, 0);
 
         return ds;
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double norm() {
         double sum = 0.;
-        for (final T derivative: data) {
+        for (final T derivative : data) {
             sum += derivative.norm();
         }
         return sum;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldDerivativeStructure<T> getPi() {
         return factory.getDerivativeField().getPi();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isSmall(final FieldDerivativeStructure<T> base, final double relativeThreshold) {
         if (data.length != base.data.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   data.length, base.data.length);
+                    data.length, base.data.length);
         }
         boolean ok = true;
         for (int i = 0; i < data.length && ok; ++i) {
@@ -1342,6 +1486,7 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
      * Derivative structures are considered equal if they have the same number
      * of free parameters, the same derivation order, and the same derivatives.
      * </p>
+     *
      * @param other Object to test for equality to this
      * @return true if two derivative structures are equal
      */
@@ -1353,11 +1498,11 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
         }
 
         if (other instanceof FieldDerivativeStructure &&
-            ((FieldDerivativeStructure<?>) other).getField().equals(getField())) {
+                ((FieldDerivativeStructure<?>) other).getField().equals(getField())) {
             final FieldDerivativeStructure<T> rhs = (FieldDerivativeStructure<T>) other;
             return (getFreeParameters() == rhs.getFreeParameters()) &&
-                   (getOrder() == rhs.getOrder()) &&
-                   MathArrays.equals(data, rhs.data);
+                    (getOrder() == rhs.getOrder()) &&
+                    MathArrays.equals(data, rhs.data);
         }
 
         return false;
@@ -1366,6 +1511,7 @@ public class FieldDerivativeStructure<T extends CalculusFieldElement<T>>
 
     /**
      * Get a hashCode for the derivative structure.
+     *
      * @return a hash code value for this object
      */
     @Override

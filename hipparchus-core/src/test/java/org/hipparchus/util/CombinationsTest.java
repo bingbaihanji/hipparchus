@@ -31,12 +31,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for the {@link Combinations} class.
@@ -115,12 +110,12 @@ class CombinationsTest {
         final int n = 5;
         final int k = 3;
         final Comparator<int[]> comp = new Combinations(n, k).comparator();
-        assertEquals(1, comp.compare(new int[] {1, 2, 4},
-                                            new int[] {1, 2, 3}));
-        assertEquals(-1, comp.compare(new int[] {0, 1, 4},
-                                             new int[] {0, 2, 4}));
-        assertEquals(0, comp.compare(new int[] {1, 3, 4},
-                                            new int[] {1, 3, 4}));
+        assertEquals(1, comp.compare(new int[]{1, 2, 4},
+                new int[]{1, 2, 3}));
+        assertEquals(-1, comp.compare(new int[]{0, 1, 4},
+                new int[]{0, 2, 4}));
+        assertEquals(0, comp.compare(new int[]{1, 3, 4},
+                new int[]{1, 3, 4}));
     }
 
     /**
@@ -131,12 +126,12 @@ class CombinationsTest {
         final int n = 5;
         final int k = 3;
         final Comparator<int[]> comp = new Combinations(n, k).comparator();
-        assertEquals(1, comp.compare(new int[] {1, 4, 2},
-                                            new int[] {1, 3, 2}));
-        assertEquals(-1, comp.compare(new int[] {0, 4, 1},
-                                             new int[] {0, 4, 2}));
-        assertEquals(0, comp.compare(new int[] {1, 4, 3},
-                                            new int[] {1, 3, 4}));
+        assertEquals(1, comp.compare(new int[]{1, 4, 2},
+                new int[]{1, 3, 2}));
+        assertEquals(-1, comp.compare(new int[]{0, 4, 1},
+                new int[]{0, 4, 2}));
+        assertEquals(0, comp.compare(new int[]{1, 4, 3},
+                new int[]{1, 3, 4}));
     }
 
     @Test
@@ -197,7 +192,7 @@ class CombinationsTest {
 
         // Check the number of iterates.
         assertEquals(CombinatoricsUtils.binomialCoefficient(n, k),
-                            numIterates);
+                numIterates);
     }
 
     @Test

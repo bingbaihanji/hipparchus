@@ -16,16 +16,16 @@
  */
 package org.hipparchus.analysis.integration.gauss;
 
-import java.util.Arrays;
-import java.util.SortedMap;
-import java.util.TreeMap;
-
 import org.hipparchus.analysis.UnivariateFunction;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Incrementor;
 import org.hipparchus.util.Pair;
+
+import java.util.Arrays;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 /**
  * Base class for rules that determines the integration nodes and their
@@ -36,32 +36,38 @@ import org.hipparchus.util.Pair;
  */
 public abstract class AbstractRuleFactory implements RuleFactory {
 
-    /** List of points and weights, indexed by the order of the rule. */
+    /**
+     * List of points and weights, indexed by the order of the rule.
+     */
     private final SortedMap<Integer, Pair<double[], double[]>> pointsAndWeights = new TreeMap<>();
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     protected AbstractRuleFactory() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Pair<double[], double[]> getRule(int numberOfPoints)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         if (numberOfPoints <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_POINTS,
-                                                   numberOfPoints);
+                    numberOfPoints);
         }
         if (numberOfPoints > 1000) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE,
-                                                   numberOfPoints, 1000);
+                    numberOfPoints, 1000);
         }
 
         Pair<double[], double[]> rule;
@@ -91,25 +97,27 @@ public abstract class AbstractRuleFactory implements RuleFactory {
      * @param numberOfPoints Order of the rule to be computed.
      * @return the computed rule.
      * @throws MathIllegalArgumentException if the elements of the pair do not
-     * have the same length.
+     *                                      have the same length.
      */
     protected abstract Pair<double[], double[]> computeRule(int numberOfPoints)
-        throws MathIllegalArgumentException;
+            throws MathIllegalArgumentException;
 
-    /** Computes roots of the associated orthogonal polynomials.
+    /**
+     * Computes roots of the associated orthogonal polynomials.
      * <p>
      * The roots are found using the <a href="https://en.wikipedia.org/wiki/Aberth_method">Aberth method</a>.
      * The guess points for initializing search for degree n are fixed for degrees 1 and 2 and are
      * selected from n-1 roots of rule n-1 (the two extreme roots are used, plus the n-1 intermediate
      * points between all roots).
      * </p>
-     * @param n number of roots to search for
+     *
+     * @param n              number of roots to search for
      * @param ratioEvaluator function evaluating the ratio Pₙ(x)/Pₙ'(x)
      * @return sorted array of roots
      */
     protected double[] findRoots(final int n, final UnivariateFunction ratioEvaluator) {
 
-        final double[] roots  = new double[n];
+        final double[] roots = new double[n];
 
         // set up initial guess
         if (n == 1) {
@@ -139,10 +147,10 @@ public abstract class AbstractRuleFactory implements RuleFactory {
         }
 
         // use Aberth method to find all roots simultaneously
-        final double[]    ratio       = new double[n];
+        final double[] ratio = new double[n];
         final Incrementor incrementor = new Incrementor(1000);
-        double            tol;
-        double            maxOffset;
+        double tol;
+        double maxOffset;
         do {
 
             // safety check that triggers an exception if too much iterations are made
@@ -182,7 +190,9 @@ public abstract class AbstractRuleFactory implements RuleFactory {
 
     }
 
-    /** Enforce symmetry of roots.
+    /**
+     * Enforce symmetry of roots.
+     *
      * @param roots roots to process in place
      */
     protected void enforceSymmetry(final double[] roots) {
@@ -193,7 +203,7 @@ public abstract class AbstractRuleFactory implements RuleFactory {
         for (int i = 0; i < n / 2; ++i) {
             final int idx = n - i - 1;
             final double c = (roots[i] - roots[idx]) * 0.5;
-            roots[i]   = +c;
+            roots[i] = +c;
             roots[idx] = -c;
         }
 

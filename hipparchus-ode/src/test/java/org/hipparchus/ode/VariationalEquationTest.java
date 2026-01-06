@@ -28,17 +28,13 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class VariationalEquationTest {
 
     @Test
     void testLowAccuracyExternalDifferentiation()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         // this test does not really test VariationalEquation,
         // it only shows that WITHOUT this class, attempting to recover
         // the jacobians from external differentiation on simple integration
@@ -49,15 +45,15 @@ class VariationalEquationTest {
         // Solving Ordinary Differential Equations I (Nonstiff problems),
         // the curves dy/dp = g(b) are in figure 6.5
         ODEIntegrator integ =
-            new DormandPrince54Integrator(1.0e-8, 100.0, new double[] { 1.0e-4, 1.0e-4 }, new double[] { 1.0e-4, 1.0e-4 });
+                new DormandPrince54Integrator(1.0e-8, 100.0, new double[]{1.0e-4, 1.0e-4}, new double[]{1.0e-4, 1.0e-4});
         double hP = 1.0e-12;
-        UnitTestUtils.SimpleStatistics residualsP0 = new  UnitTestUtils.SimpleStatistics();
-        UnitTestUtils.SimpleStatistics residualsP1 = new  UnitTestUtils.SimpleStatistics();
+        UnitTestUtils.SimpleStatistics residualsP0 = new UnitTestUtils.SimpleStatistics();
+        UnitTestUtils.SimpleStatistics residualsP1 = new UnitTestUtils.SimpleStatistics();
         for (double b = 2.88; b < 3.08; b += 0.001) {
             Brusselator brusselator = new Brusselator(b);
-            double[] y = { 1.3, b };
+            double[] y = {1.3, b};
             y = integ.integrate(brusselator, new ODEState(0, y), 20.0).getPrimaryState();
-            double[] yP = { 1.3, b + hP };
+            double[] yP = {1.3, b + hP};
             yP = integ.integrate(brusselator, new ODEState(0, yP), 20.0).getPrimaryState();
             residualsP0.addValue((yP[0] - y[0]) / hP - brusselator.dYdP0());
             residualsP1.addValue((yP[1] - y[1]) / hP - brusselator.dYdP1());
@@ -70,17 +66,17 @@ class VariationalEquationTest {
 
     @Test
     void testHighAccuracyExternalDifferentiation()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         ODEIntegrator integ =
-            new DormandPrince54Integrator(1.0e-8, 100.0, new double[] { 1.0e-10, 1.0e-10 }, new double[] { 1.0e-10, 1.0e-10 });
+                new DormandPrince54Integrator(1.0e-8, 100.0, new double[]{1.0e-10, 1.0e-10}, new double[]{1.0e-10, 1.0e-10});
         double hP = 1.0e-12;
-        UnitTestUtils.SimpleStatistics residualsP0 = new  UnitTestUtils.SimpleStatistics();
-        UnitTestUtils.SimpleStatistics residualsP1 = new  UnitTestUtils.SimpleStatistics();
+        UnitTestUtils.SimpleStatistics residualsP0 = new UnitTestUtils.SimpleStatistics();
+        UnitTestUtils.SimpleStatistics residualsP1 = new UnitTestUtils.SimpleStatistics();
         for (double b = 2.88; b < 3.08; b += 0.001) {
             ParamBrusselator brusselator = new ParamBrusselator(b);
-            double[] y = { 1.3, b };
+            double[] y = {1.3, b};
             y = integ.integrate(brusselator, new ODEState(0, y), 20.0).getPrimaryState();
-            double[] yP = { 1.3, b + hP };
+            double[] yP = {1.3, b + hP};
             brusselator.setParameter("b", b + hP);
             yP = integ.integrate(brusselator, new ODEState(0, yP), 20.0).getPrimaryState();
             residualsP0.addValue((yP[0] - y[0]) / hP - brusselator.dYdP0());
@@ -118,7 +114,7 @@ class VariationalEquationTest {
             fail("an exception should have been thrown");
         } catch (VariationalEquation.MismatchedEquations upe) {
             assertEquals(LocalizedODEFormats.UNMATCHED_ODE_IN_EXPANDED_SET,
-                                upe.getSpecifier());
+                    upe.getSpecifier());
         }
     }
 
@@ -129,9 +125,11 @@ class VariationalEquationTest {
             public int getDimension() {
                 return 1;
             }
+
             public double[] computeDerivatives(double t, double[] y) {
                 return y;
             }
+
             public double[][] computeMainStateJacobian(double t, double[] y, double[] yDot) {
                 return null;
             }
@@ -140,7 +138,7 @@ class VariationalEquationTest {
         assertTrue(jode.getParametersNames().isEmpty());
         try {
             double t = 0.0;
-            double[] y = new double[] { 0.0 };
+            double[] y = new double[]{0.0};
             jode.computeParameterJacobian(t, y, jode.computeDerivatives(t, y), name);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
@@ -151,28 +149,28 @@ class VariationalEquationTest {
 
     @Test
     void testInternalDifferentiation()
-        throws MathIllegalArgumentException, MathIllegalStateException, MismatchedEquations {
+            throws MathIllegalArgumentException, MathIllegalStateException, MismatchedEquations {
         AbstractIntegrator integ =
-                        new DormandPrince54Integrator(1.0e-8, 100.0, new double[] { 1.0e-4, 1.0e-4 }, new double[] { 1.0e-4, 1.0e-4 });
+                new DormandPrince54Integrator(1.0e-8, 100.0, new double[]{1.0e-4, 1.0e-4}, new double[]{1.0e-4, 1.0e-4});
         double hP = 1.0e-12;
         double hY = 1.0e-12;
-        UnitTestUtils.SimpleStatistics residualsP0 = new  UnitTestUtils.SimpleStatistics();
-        UnitTestUtils.SimpleStatistics residualsP1 = new  UnitTestUtils.SimpleStatistics();
+        UnitTestUtils.SimpleStatistics residualsP0 = new UnitTestUtils.SimpleStatistics();
+        UnitTestUtils.SimpleStatistics residualsP1 = new UnitTestUtils.SimpleStatistics();
         for (double b = 2.88; b < 3.08; b += 0.001) {
-                ParamBrusselator brusselator = new ParamBrusselator(b);
-                brusselator.setParameter(ParamBrusselator.B, b);
-            double[] z = { 1.3, b };
+            ParamBrusselator brusselator = new ParamBrusselator(b);
+            brusselator.setParameter(ParamBrusselator.B, b);
+            double[] z = {1.3, b};
 
             ExpandableODE efode = new ExpandableODE(brusselator);
-            VariationalEquation jacob = new VariationalEquation(efode, brusselator, new double[] { hY, hY },
-                                                                brusselator,
-                                                                new ParameterConfiguration(ParamBrusselator.B, hP));
-            jacob.setInitialParameterJacobian(ParamBrusselator.B, new double[] { 0.0, 1.0 });
+            VariationalEquation jacob = new VariationalEquation(efode, brusselator, new double[]{hY, hY},
+                    brusselator,
+                    new ParameterConfiguration(ParamBrusselator.B, hP));
+            jacob.setInitialParameterJacobian(ParamBrusselator.B, new double[]{0.0, 1.0});
 
             integ.setMaxEvaluations(5000);
             final ODEState initialState = jacob.setUpInitialState(new ODEState(0, z));
             final ODEStateAndDerivative finalState = integ.integrate(efode, initialState, 20.0);
-            final double[]   dZdP  = jacob.extractParameterJacobian(finalState, ParamBrusselator.B);
+            final double[] dZdP = jacob.extractParameterJacobian(finalState, ParamBrusselator.B);
 //            Assertions.assertEquals(5000, integ.getMaxEvaluations());
 //            Assertions.assertTrue(integ.getEvaluations() > 1500);
 //            Assertions.assertTrue(integ.getEvaluations() < 2100);
@@ -188,18 +186,18 @@ class VariationalEquationTest {
 
     @Test
     void testAnalyticalDifferentiation()
-        throws MathIllegalArgumentException, MathIllegalStateException, MismatchedEquations {
+            throws MathIllegalArgumentException, MathIllegalStateException, MismatchedEquations {
         AbstractIntegrator integ =
-            new DormandPrince54Integrator(1.0e-8, 100.0, new double[] { 1.0e-4, 1.0e-4 }, new double[] { 1.0e-4, 1.0e-4 });
-        UnitTestUtils.SimpleStatistics residualsP0 = new  UnitTestUtils.SimpleStatistics();
-        UnitTestUtils.SimpleStatistics residualsP1 = new  UnitTestUtils.SimpleStatistics();
+                new DormandPrince54Integrator(1.0e-8, 100.0, new double[]{1.0e-4, 1.0e-4}, new double[]{1.0e-4, 1.0e-4});
+        UnitTestUtils.SimpleStatistics residualsP0 = new UnitTestUtils.SimpleStatistics();
+        UnitTestUtils.SimpleStatistics residualsP1 = new UnitTestUtils.SimpleStatistics();
         for (double b = 2.88; b < 3.08; b += 0.001) {
             Brusselator brusselator = new Brusselator(b);
-            double[] z = { 1.3, b };
+            double[] z = {1.3, b};
 
             ExpandableODE efode = new ExpandableODE(brusselator);
             VariationalEquation jacob = new VariationalEquation(efode, brusselator);
-            jacob.setInitialParameterJacobian(Brusselator.B, new double[] { 0.0, 1.0 });
+            jacob.setInitialParameterJacobian(Brusselator.B, new double[]{0.0, 1.0});
 
             integ.setMaxEvaluations(5000);
             final ODEState initialState = jacob.setUpInitialState(new ODEState(0, z));
@@ -219,11 +217,11 @@ class VariationalEquationTest {
 
     @Test
     void testFinalResult()
-        throws MathIllegalArgumentException, MathIllegalStateException, MismatchedEquations {
+            throws MathIllegalArgumentException, MathIllegalStateException, MismatchedEquations {
 
         AbstractIntegrator integ =
-            new DormandPrince54Integrator(1.0e-8, 100.0, new double[] { 1.0e-10, 1.0e-10 }, new double[] { 1.0e-10, 1.0e-10 });
-        double[] y = new double[] { 0.0, 1.0 };
+                new DormandPrince54Integrator(1.0e-8, 100.0, new double[]{1.0e-10, 1.0e-10}, new double[]{1.0e-10, 1.0e-10});
+        double[] y = new double[]{0.0, 1.0};
         Circle circle = new Circle(y, 1.0, 1.0, 0.1);
 
         ExpandableODE efode = new ExpandableODE(circle);
@@ -265,22 +263,22 @@ class VariationalEquationTest {
 
     @Test
     void testParameterizable()
-        throws MathIllegalArgumentException, MathIllegalStateException, MismatchedEquations {
+            throws MathIllegalArgumentException, MathIllegalStateException, MismatchedEquations {
 
         AbstractIntegrator integ =
-            new DormandPrince54Integrator(1.0e-8, 100.0, new double[] { 1.0e-10, 1.0e-10 }, new double[] { 1.0e-10, 1.0e-10 });
-        double[] y = new double[] { 0.0, 1.0 };
+                new DormandPrince54Integrator(1.0e-8, 100.0, new double[]{1.0e-10, 1.0e-10}, new double[]{1.0e-10, 1.0e-10});
+        double[] y = new double[]{0.0, 1.0};
         ParameterizedCircle pcircle = new ParameterizedCircle(y, 1.0, 1.0, 0.1);
 
         double hP = 1.0e-12;
         double hY = 1.0e-12;
 
         ExpandableODE efode = new ExpandableODE(pcircle);
-        VariationalEquation jacob = new VariationalEquation(efode, pcircle, new double[] { hY, hY },
-                                                            pcircle,
-                                                            new ParameterConfiguration(ParameterizedCircle.CX, hP),
-                                                            new ParameterConfiguration(ParameterizedCircle.CY, hP),
-                                                            new ParameterConfiguration(ParameterizedCircle.OMEGA, hP));
+        VariationalEquation jacob = new VariationalEquation(efode, pcircle, new double[]{hY, hY},
+                pcircle,
+                new ParameterConfiguration(ParameterizedCircle.CX, hP),
+                new ParameterConfiguration(ParameterizedCircle.CY, hP),
+                new ParameterConfiguration(ParameterizedCircle.OMEGA, hP));
         jacob.setInitialMainStateJacobian(pcircle.exactDyDy0(0));
         jacob.setInitialParameterJacobian(ParameterizedCircle.CX, pcircle.exactDyDcx(0));
         jacob.setInitialParameterJacobian(ParameterizedCircle.CY, pcircle.exactDyDcy(0));
@@ -308,7 +306,7 @@ class VariationalEquationTest {
             assertEquals(pcircle.exactDyDcx(t)[i], dydp0[i], 5.0e-4);
         }
 
-        double[] dydp1 =  jacob.extractParameterJacobian(finalState, ParameterizedCircle.OMEGA);
+        double[] dydp1 = jacob.extractParameterJacobian(finalState, ParameterizedCircle.OMEGA);
         for (int i = 0; i < dydp1.length; ++i) {
             assertEquals(pcircle.exactDyDom(t)[i], dydp1[i], 1.0e-2);
         }
@@ -332,9 +330,9 @@ class VariationalEquationTest {
         @Override
         public double[] computeDerivatives(double t, double[] y) {
             double prod = y[0] * y[0] * y[1];
-            return new double[] {
-                1 + prod - (b + 1) * y[0],
-                b * y[0] - prod
+            return new double[]{
+                    1 + prod - (b + 1) * y[0],
+                    b * y[0] - prod
             };
         }
 
@@ -342,9 +340,9 @@ class VariationalEquationTest {
         public double[][] computeMainStateJacobian(double t, double[] y, double[] yDot) {
             double p = 2 * y[0] * y[1];
             double y02 = y[0] * y[0];
-            return new double[][] {
-                { p - (1 + b),  y02 },
-                { b - p,  -y02}
+            return new double[][]{
+                    {p - (1 + b), y02},
+                    {b - p, -y02}
             };
         }
 
@@ -362,10 +360,10 @@ class VariationalEquationTest {
         public double[] computeParameterJacobian(double t, double[] y, double[] yDot,
                                                  String paramName) {
             if (isSupported(paramName)) {
-                return new double[] { -y[0], y[0] };
+                return new double[]{-y[0], y[0]};
             } else {
                 throw new MathIllegalArgumentException(LocalizedODEFormats.UNKNOWN_PARAMETER,
-                                                       paramName);
+                        paramName);
             }
         }
 
@@ -380,7 +378,7 @@ class VariationalEquationTest {
     }
 
     private static class ParamBrusselator extends AbstractParameterizable
-        implements OrdinaryDifferentialEquation, ParametersController {
+            implements OrdinaryDifferentialEquation, ParametersController {
 
         public static final String B = "b";
 
@@ -396,18 +394,22 @@ class VariationalEquationTest {
             return 2;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public double getParameter(final String name)
-            throws MathIllegalArgumentException {
+                throws MathIllegalArgumentException {
             complainIfNotSupported(name);
             return b;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void setParameter(final String name, final double value)
-            throws MathIllegalArgumentException {
+                throws MathIllegalArgumentException {
             complainIfNotSupported(name);
             b = value;
         }
@@ -415,9 +417,9 @@ class VariationalEquationTest {
         @Override
         public double[] computeDerivatives(double t, double[] y) {
             double prod = y[0] * y[0] * y[1];
-            return new double[] {
-                1 + prod - (b + 1) * y[0],
-                b * y[0] - prod
+            return new double[]{
+                    1 + prod - (b + 1) * y[0],
+                    b * y[0] - prod
             };
         }
 
@@ -431,7 +433,9 @@ class VariationalEquationTest {
 
     }
 
-    /** ODE representing a point moving on a circle with provided center and angular rate. */
+    /**
+     * ODE representing a point moving on a circle with provided center and angular rate.
+     */
     private static class Circle implements ODEJacobiansProvider {
 
         public static final String CX = "cx";
@@ -444,9 +448,9 @@ class VariationalEquationTest {
         private double omega;
 
         public Circle(double[] y0, double cx, double cy, double omega) {
-            this.y0    = y0.clone();
-            this.cx    = cx;
-            this.cy    = cy;
+            this.y0 = y0.clone();
+            this.cx = cx;
+            this.cy = cy;
             this.omega = omega;
         }
 
@@ -457,17 +461,17 @@ class VariationalEquationTest {
 
         @Override
         public double[] computeDerivatives(double t, double[] y) {
-            return new double[] {
-                omega * (cy - y[1]),
-                omega * (y[0] - cx)
+            return new double[]{
+                    omega * (cy - y[1]),
+                    omega * (y[0] - cx)
             };
         }
 
         @Override
         public double[][] computeMainStateJacobian(double t, double[] y, double[] yDot) {
-            return new double[][] {
-                { 0, -omega },
-                { omega, 0 }
+            return new double[][]{
+                    {0, -omega},
+                    {omega, 0}
             };
         }
 
@@ -483,16 +487,16 @@ class VariationalEquationTest {
 
         @Override
         public double[] computeParameterJacobian(double t, double[] y, double[] yDot, String paramName)
-            throws MathIllegalArgumentException {
+                throws MathIllegalArgumentException {
             if (CX.equals(paramName)) {
-                return new double[] { 0, -omega };
+                return new double[]{0, -omega};
             } else if (CY.equals(paramName)) {
-                return new double[] { omega, 0 };
-            }  else if (OMEGA.equals(paramName)) {
-                return new double[] { cy - y[1], y[0] - cx };
+                return new double[]{omega, 0};
+            } else if (OMEGA.equals(paramName)) {
+                return new double[]{cy - y[1], y[0] - cx};
             } else {
                 throw new MathIllegalArgumentException(LocalizedODEFormats.UNKNOWN_PARAMETER,
-                                                       paramName);
+                        paramName);
             }
         }
 
@@ -501,31 +505,31 @@ class VariationalEquationTest {
             double sin = FastMath.sin(omega * t);
             double dx0 = y0[0] - cx;
             double dy0 = y0[1] - cy;
-            return new double[] {
-                cx + cos * dx0 - sin * dy0,
-                cy + sin * dx0 + cos * dy0
+            return new double[]{
+                    cx + cos * dx0 - sin * dy0,
+                    cy + sin * dx0 + cos * dy0
             };
         }
 
         public double[][] exactDyDy0(double t) {
             double cos = FastMath.cos(omega * t);
             double sin = FastMath.sin(omega * t);
-            return new double[][] {
-                { cos, -sin },
-                { sin,  cos }
+            return new double[][]{
+                    {cos, -sin},
+                    {sin, cos}
             };
         }
 
         public double[] exactDyDcx(double t) {
             double cos = FastMath.cos(omega * t);
             double sin = FastMath.sin(omega * t);
-            return new double[] {1 - cos, -sin};
+            return new double[]{1 - cos, -sin};
         }
 
         public double[] exactDyDcy(double t) {
             double cos = FastMath.cos(omega * t);
             double sin = FastMath.sin(omega * t);
-            return new double[] {sin, 1 - cos};
+            return new double[]{sin, 1 - cos};
         }
 
         public double[] exactDyDom(double t) {
@@ -533,14 +537,16 @@ class VariationalEquationTest {
             double sin = FastMath.sin(omega * t);
             double dx0 = y0[0] - cx;
             double dy0 = y0[1] - cy;
-            return new double[] { -t * (sin * dx0 + cos * dy0) , t * (cos * dx0 - sin * dy0) };
+            return new double[]{-t * (sin * dx0 + cos * dy0), t * (cos * dx0 - sin * dy0)};
         }
 
     }
 
-    /** ODE representing a point moving on a circle with provided center and angular rate. */
+    /**
+     * ODE representing a point moving on a circle with provided center and angular rate.
+     */
     private static class ParameterizedCircle extends AbstractParameterizable
-        implements OrdinaryDifferentialEquation, ParametersController {
+            implements OrdinaryDifferentialEquation, ParametersController {
 
         public static final String CX = "cx";
         public static final String CY = "cy";
@@ -552,10 +558,10 @@ class VariationalEquationTest {
         private double omega;
 
         public ParameterizedCircle(double[] y0, double cx, double cy, double omega) {
-            super(CX,CY,OMEGA);
-            this.y0    = y0.clone();
-            this.cx    = cx;
-            this.cy    = cy;
+            super(CX, CY, OMEGA);
+            this.y0 = y0.clone();
+            this.cx = cx;
+            this.cy = cy;
             this.omega = omega;
         }
 
@@ -566,19 +572,19 @@ class VariationalEquationTest {
 
         @Override
         public double[] computeDerivatives(double t, double[] y) {
-            return new double[] {
-                omega * (cy - y[1]),
-                omega * (y[0] - cx)
+            return new double[]{
+                    omega * (cy - y[1]),
+                    omega * (y[0] - cx)
             };
         }
 
         @Override
         public double getParameter(final String name)
-            throws MathIllegalArgumentException {
+                throws MathIllegalArgumentException {
             if (name.equals(CX)) {
                 return cx;
             } else if (name.equals(CY)) {
-                    return cy;
+                return cy;
             } else if (name.equals(OMEGA)) {
                 return omega;
             } else {
@@ -588,7 +594,7 @@ class VariationalEquationTest {
 
         @Override
         public void setParameter(final String name, final double value)
-            throws MathIllegalArgumentException {
+                throws MathIllegalArgumentException {
             if (name.equals(CX)) {
                 cx = value;
             } else if (name.equals(CY)) {
@@ -605,31 +611,31 @@ class VariationalEquationTest {
             double sin = FastMath.sin(omega * t);
             double dx0 = y0[0] - cx;
             double dy0 = y0[1] - cy;
-            return new double[] {
-                cx + cos * dx0 - sin * dy0,
-                cy + sin * dx0 + cos * dy0
+            return new double[]{
+                    cx + cos * dx0 - sin * dy0,
+                    cy + sin * dx0 + cos * dy0
             };
         }
 
         public double[][] exactDyDy0(double t) {
             double cos = FastMath.cos(omega * t);
             double sin = FastMath.sin(omega * t);
-            return new double[][] {
-                { cos, -sin },
-                { sin,  cos }
+            return new double[][]{
+                    {cos, -sin},
+                    {sin, cos}
             };
         }
 
         public double[] exactDyDcx(double t) {
             double cos = FastMath.cos(omega * t);
             double sin = FastMath.sin(omega * t);
-            return new double[] {1 - cos, -sin};
+            return new double[]{1 - cos, -sin};
         }
 
         public double[] exactDyDcy(double t) {
             double cos = FastMath.cos(omega * t);
             double sin = FastMath.sin(omega * t);
-            return new double[] {sin, 1 - cos};
+            return new double[]{sin, 1 - cos};
         }
 
         public double[] exactDyDom(double t) {
@@ -637,7 +643,7 @@ class VariationalEquationTest {
             double sin = FastMath.sin(omega * t);
             double dx0 = y0[0] - cx;
             double dy0 = y0[1] - cy;
-            return new double[] { -t * (sin * dx0 + cos * dy0) , t * (cos * dx0 - sin * dy0) };
+            return new double[]{-t * (sin * dx0 + cos * dy0), t * (cos * dx0 - sin * dy0)};
         }
 
     }

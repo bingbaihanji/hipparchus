@@ -15,17 +15,10 @@
  * limitations under the License.
  */
 
-/** Plotter for complex functions using gnuplot.
+/**
+ * Plotter for complex functions using gnuplot.
  */
 package org.hipparchus.samples.complex;
-
-import java.io.File;
-import java.io.IOException;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 
 import org.hipparchus.analysis.integration.IterativeLegendreGaussIntegrator;
 import org.hipparchus.complex.Complex;
@@ -37,6 +30,14 @@ import org.hipparchus.special.elliptic.legendre.LegendreEllipticIntegral;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.RyuDouble;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 /** Program plotting complex functions with domain coloring.
  */
 public class GnuplotComplexPlotter {
@@ -46,84 +47,66 @@ public class GnuplotComplexPlotter {
 
     /** End Of Line. */
     private static final String EOL = "%n";
-
-    /** Elliptic integrals characteristic. */
-    private Complex n;
-
-    /** Elliptic integrals parameter. */
-    private Complex m;
-
-    /** Jacobi functions computer. */
-    private FieldJacobiElliptic<Complex> jacobi;
-
-    /** Functions to plot. */
-    private List<Predefined> functions;
-
-    /** Output directory (display to terminal if null). */
-    private File output;
-
-    /** Domain coloring. */
-    private DomainColoring coloring;
-
-    /** Output width. */
-    private int width;
-
-    /** Output height. */
-    private int height;
-
-    /** Min x. */
-    private double xMin;
-
-    /** Max x. */
-    private double xMax;
-
-    /** Min y. */
-    private double yMin;
-
-    /** Max y. */
-    private double yMax;
-
-    /** Max z. */
-    private double zMax;
-
-    /** View X rotation. */
-    private double viewXRot;
-
-    /** View Z rotation. */
-    private double viewZRot;
-
-    /** Indicator for 3D surfaces. */
-    private boolean use3D;
-
-    /** Maximum number of integrands evaluations for each integral evaluation. */
-    private int maxEval;
-
     /** Integrator for numerically integrated elliptical integrals. */
     private final ComplexUnivariateIntegrator integrator;
+    /** Elliptic integrals characteristic. */
+    private Complex n;
+    /** Elliptic integrals parameter. */
+    private Complex m;
+    /** Jacobi functions computer. */
+    private FieldJacobiElliptic<Complex> jacobi;
+    /** Functions to plot. */
+    private List<Predefined> functions;
+    /** Output directory (display to terminal if null). */
+    private File output;
+    /** Domain coloring. */
+    private DomainColoring coloring;
+    /** Output width. */
+    private int width;
+    /** Output height. */
+    private int height;
+    /** Min x. */
+    private double xMin;
+    /** Max x. */
+    private double xMax;
+    /** Min y. */
+    private double yMin;
+    /** Max y. */
+    private double yMax;
+    /** Max z. */
+    private double zMax;
+    /** View X rotation. */
+    private double viewXRot;
+    /** View Z rotation. */
+    private double viewZRot;
+    /** Indicator for 3D surfaces. */
+    private boolean use3D;
+    /** Maximum number of integrands evaluations for each integral evaluation. */
+    private int maxEval;
 
     /** Default constructor.
      */
     private GnuplotComplexPlotter() {
-        n          = new Complex(3.4, 1.3);
-        m          = new Complex(0.64);
-        jacobi     = JacobiEllipticBuilder.build(m);
-        functions  = new ArrayList<>();
-        output     = null;
-        width      = 800;
-        height     = 800;
-        coloring   = new SawToothPhaseModuleValue(1.0, 0.7, 1.0, 15);
-        xMin       = -7;
-        xMax       = +7;
-        yMin       = -7;
-        yMax       = +7;
-        zMax       = +7;
-        viewXRot   = 60;
-        viewZRot   = 30;
-        use3D      = false;
-        maxEval    = 100000;
+        n = new Complex(3.4, 1.3);
+        m = new Complex(0.64);
+        jacobi = JacobiEllipticBuilder.build(m);
+        functions = new ArrayList<>();
+        output = null;
+        width = 800;
+        height = 800;
+        coloring = new SawToothPhaseModuleValue(1.0, 0.7, 1.0, 15);
+        xMin = -7;
+        xMax = +7;
+        yMin = -7;
+        yMax = +7;
+        zMax = +7;
+        viewXRot = 60;
+        viewZRot = 30;
+        use3D = false;
+        maxEval = 100000;
         integrator = new ComplexUnivariateIntegrator(new IterativeLegendreGaussIntegrator(24,
-                                                                                          1.0e-6,
-                                                                                          1.0e-6));
+                1.0e-6,
+                1.0e-6));
     }
 
     /** Main program.
@@ -134,74 +117,74 @@ public class GnuplotComplexPlotter {
         try {
             for (int i = 0; i < args.length; ++i) {
                 switch (args[i]) {
-                    case "--help" :
+                    case "--help":
                         usage(0);
                         break;
-                    case "--output-dir" :
+                    case "--output-dir":
                         plotter.output = new File(args[++i]);
                         if (!(plotter.output.exists() && plotter.output.isDirectory() && plotter.output.canWrite())) {
                             System.err.format(Locale.US, "cannot generate output file in %s%n",
-                                              plotter.output.getAbsolutePath());
+                                    plotter.output.getAbsolutePath());
                             System.exit(1);
                         }
                         break;
-                    case "--width" :
+                    case "--width":
                         plotter.width = Integer.parseInt(args[++i]);
                         break;
-                    case "--height" :
+                    case "--height":
                         plotter.height = Integer.parseInt(args[++i]);
                         break;
-                    case "--color" :
+                    case "--color":
                         switch (args[++i]) {
-                            case "classical" :
+                            case "classical":
                                 plotter.coloring = new ContinuousModuleValue(1.0);
                                 break;
-                            case "enhanced-module" :
+                            case "enhanced-module":
                                 plotter.coloring = new SawToothModuleValue(1.0);
                                 break;
-                            case "enhanced-phase-module" :
+                            case "enhanced-phase-module":
                                 plotter.coloring = new SawToothPhaseModuleValue(1.0, 0.7, 1.0, 15);
                                 break;
-                            default :
+                            default:
                                 usage(1);
                         }
                         break;
-                    case "--3d" :
+                    case "--3d":
                         plotter.use3D = true;
                         break;
-                    case "--view" :
+                    case "--view":
                         plotter.viewXRot = Double.parseDouble(args[++i]);
                         plotter.viewZRot = Double.parseDouble(args[++i]);
                         break;
-                    case "--xmin" :
+                    case "--xmin":
                         plotter.xMin = Double.parseDouble(args[++i]);
                         break;
-                    case "--xmax" :
+                    case "--xmax":
                         plotter.xMax = Double.parseDouble(args[++i]);
                         break;
-                    case "--ymin" :
+                    case "--ymin":
                         plotter.yMin = Double.parseDouble(args[++i]);
                         break;
-                    case "--ymax" :
+                    case "--ymax":
                         plotter.yMax = Double.parseDouble(args[++i]);
                         break;
-                    case "--zmax" :
+                    case "--zmax":
                         plotter.zMax = Double.parseDouble(args[++i]);
                         break;
-                    case "--m" : {
-                        plotter.m      = new Complex(Double.parseDouble(args[++i]), Double.parseDouble(args[++i]));
+                    case "--m": {
+                        plotter.m = new Complex(Double.parseDouble(args[++i]), Double.parseDouble(args[++i]));
                         plotter.jacobi = JacobiEllipticBuilder.build(plotter.m);
                         break;
                     }
-                    case "--n" : {
-                        plotter.n      = new Complex(Double.parseDouble(args[++i]), Double.parseDouble(args[++i]));
+                    case "--n": {
+                        plotter.n = new Complex(Double.parseDouble(args[++i]), Double.parseDouble(args[++i]));
                         break;
                     }
-                    case "--maxeval" : {
+                    case "--maxeval": {
                         plotter.maxEval = Integer.parseInt(args[++i]);
                         break;
                     }
-                    case "--function" :
+                    case "--function":
                         try {
                             plotter.functions.add(Predefined.valueOf(args[++i]));
                         } catch (IllegalArgumentException iae) {
@@ -213,7 +196,7 @@ public class GnuplotComplexPlotter {
                             System.exit(1);
                         }
                         break;
-                    default :
+                    default:
                         usage(1);
                 }
             }
@@ -239,14 +222,14 @@ public class GnuplotComplexPlotter {
      */
     private static void usage(final int status) {
         System.err.println("usage: java org.hipparchus.samples.complex.GnuplotComplexPlotter" +
-                           " [--help]" +
-                           " [--output-dir directory]" +
-                           " [--3d]" +
-                           " [--view xRot zRot]" +
-                           " [--color {classical|enhanced-module|enhanced-phase-module}]" +
-                           " [--xmin xMin] [--xmax xMax] [--ymin yMin] [--ymax yMax] [--zmax zMax]" +
-                           " [--m mRe mIm] [--n nRe nIm] [--maxeval maxEval]" +
-                           " --function {id|sn|cn|dn|cs|...|sin|cos|...} [--function ...]");
+                " [--help]" +
+                " [--output-dir directory]" +
+                " [--3d]" +
+                " [--view xRot zRot]" +
+                " [--color {classical|enhanced-module|enhanced-phase-module}]" +
+                " [--xmin xMin] [--xmax xMax] [--ymin yMin] [--ymax yMax] [--zmax zMax]" +
+                " [--m mRe mIm] [--n nRe nIm] [--maxeval maxEval]" +
+                " --function {id|sn|cn|dn|cs|...|sin|cos|...} [--function ...]");
         System.exit(status);
 
     }
@@ -257,8 +240,8 @@ public class GnuplotComplexPlotter {
     public void plot() throws IOException {
         for (final Predefined predefined : functions) {
             final ProcessBuilder pb = new ProcessBuilder("gnuplot").
-                            redirectOutput(ProcessBuilder.Redirect.INHERIT).
-                            redirectError(ProcessBuilder.Redirect.INHERIT);
+                    redirectOutput(ProcessBuilder.Redirect.INHERIT).
+                    redirectError(ProcessBuilder.Redirect.INHERIT);
             pb.environment().remove("XDG_SESSION_TYPE");
             final Process gnuplot = pb.start();
             try (PrintStream out = new PrintStream(gnuplot.getOutputStream(), false, StandardCharsets.UTF_8.name())) {
@@ -284,7 +267,7 @@ public class GnuplotComplexPlotter {
                     final double x = xMin + i * (xMax - xMin) / (width - 1);
                     for (int j = 0; j < height; ++j) {
                         final double y = yMin + j * (yMax - yMin) / (height - 1);
-                        Complex z  = Complex.valueOf(x, y);
+                        Complex z = Complex.valueOf(x, y);
                         Complex fz;
                         try {
                             fz = predefined.evaluator.value(this, z);
@@ -292,8 +275,8 @@ public class GnuplotComplexPlotter {
                             fz = Complex.NaN;
                         }
                         out.format(Locale.US, "%12.9f %12.9f %12.9f %12.9f %12.9f %12.9f%n",
-                                   z.getRealPart(), z.getImaginaryPart(), fz.norm(),
-                                   coloring.hue(fz), coloring.saturation(fz), coloring.value(fz));
+                                z.getRealPart(), z.getImaginaryPart(), fz.norm(),
+                                coloring.hue(fz), coloring.saturation(fz), coloring.value(fz));
                     }
                     out.format(Locale.US, EOL);
                 }
@@ -309,167 +292,155 @@ public class GnuplotComplexPlotter {
                     out.format(Locale.US, "pause mouse close%n");
                 } else {
                     System.out.format(Locale.US, "output written to %s%n",
-                                      new File(output, predefined.name() + PNG).getAbsolutePath());
+                            new File(output, predefined.name() + PNG).getAbsolutePath());
                 }
             }
         }
-    }
-
-    /** Interface for evaluating complex functions. */
-    private interface Evaluator {
-
-        /** Evaluate complex function.
-         * @param plotter associated plotter
-         * @param z free variable
-         * @return value of the complex function
-         */
-        Complex value(GnuplotComplexPlotter plotter, Complex z);
-
     }
 
     /** Predefined complex functions for plotting. */
     private enum Predefined {
 
         /** id. */
-        id((plotter, z)             -> z),
+        id((plotter, z) -> z),
 
         /** sn. */
-        sn((plotter, z)             -> plotter.jacobi.valuesN(z).sn()),
+        sn((plotter, z) -> plotter.jacobi.valuesN(z).sn()),
 
         /** cn. */
-        cn((plotter, z)             -> plotter.jacobi.valuesN(z).cn()),
+        cn((plotter, z) -> plotter.jacobi.valuesN(z).cn()),
 
         /** dn. */
-        dn((plotter, z)             -> plotter.jacobi.valuesN(z).dn()),
+        dn((plotter, z) -> plotter.jacobi.valuesN(z).dn()),
 
         /** cs. */
-        cs((plotter, z)             -> plotter.jacobi.valuesS(z).cs()),
+        cs((plotter, z) -> plotter.jacobi.valuesS(z).cs()),
 
         /** ds. */
-        ds((plotter, z)             -> plotter.jacobi.valuesS(z).ds()),
+        ds((plotter, z) -> plotter.jacobi.valuesS(z).ds()),
 
         /** ns. */
-        ns((plotter, z)             -> plotter.jacobi.valuesS(z).ns()),
+        ns((plotter, z) -> plotter.jacobi.valuesS(z).ns()),
 
         /** dc. */
-        dc((plotter, z)             -> plotter.jacobi.valuesC(z).dc()),
+        dc((plotter, z) -> plotter.jacobi.valuesC(z).dc()),
 
         /** nc. */
-        nc((plotter, z)             -> plotter.jacobi.valuesC(z).nc()),
+        nc((plotter, z) -> plotter.jacobi.valuesC(z).nc()),
 
         /** sc. */
-        sc((plotter, z)             -> plotter.jacobi.valuesC(z).sc()),
+        sc((plotter, z) -> plotter.jacobi.valuesC(z).sc()),
 
         /** nd. */
-        nd((plotter, z)             -> plotter.jacobi.valuesD(z).nd()),
+        nd((plotter, z) -> plotter.jacobi.valuesD(z).nd()),
 
         /** sd. */
-        sd((plotter, z)             -> plotter.jacobi.valuesD(z).sd()),
+        sd((plotter, z) -> plotter.jacobi.valuesD(z).sd()),
 
         /** cd. */
-        cd((plotter, z)             -> plotter.jacobi.valuesD(z).cd()),
+        cd((plotter, z) -> plotter.jacobi.valuesD(z).cd()),
 
         /** arcsn. */
-        arcsn((plotter, z)          -> plotter.jacobi.arcsn(z)),
+        arcsn((plotter, z) -> plotter.jacobi.arcsn(z)),
 
         /** arccn. */
-        arccn((plotter, z)          -> plotter.jacobi.arccn(z)),
+        arccn((plotter, z) -> plotter.jacobi.arccn(z)),
 
         /** arcdn. */
-        arcdn((plotter, z)          -> plotter.jacobi.arcdn(z)),
+        arcdn((plotter, z) -> plotter.jacobi.arcdn(z)),
 
         /** arccs. */
-        arccs((plotter, z)          -> plotter.jacobi.arccs(z)),
+        arccs((plotter, z) -> plotter.jacobi.arccs(z)),
 
         /** arcds. */
-        arcds((plotter, z)          -> plotter.jacobi.arcds(z)),
+        arcds((plotter, z) -> plotter.jacobi.arcds(z)),
 
         /** arcns. */
-        arcns((plotter, z)          -> plotter.jacobi.arcns(z)),
+        arcns((plotter, z) -> plotter.jacobi.arcns(z)),
 
         /** arcdc. */
-        arcdc((plotter, z)          -> plotter.jacobi.arcdc(z)),
+        arcdc((plotter, z) -> plotter.jacobi.arcdc(z)),
 
         /** arcnc. */
-        arcnc((plotter, z)          -> plotter.jacobi.arcnc(z)),
+        arcnc((plotter, z) -> plotter.jacobi.arcnc(z)),
 
         /** arcsc. */
-        arcsc((plotter, z)          -> plotter.jacobi.arcsc(z)),
+        arcsc((plotter, z) -> plotter.jacobi.arcsc(z)),
 
         /** arcnd. */
-        arcnd((plotter, z)          -> plotter.jacobi.arcnd(z)),
+        arcnd((plotter, z) -> plotter.jacobi.arcnd(z)),
 
         /** arcsd. */
-        arcsd((plotter, z)          -> plotter.jacobi.arcsd(z)),
+        arcsd((plotter, z) -> plotter.jacobi.arcsd(z)),
 
         /** arccd. */
-        arccd((plotter, z)          -> plotter.jacobi.arccd(z)),
+        arccd((plotter, z) -> plotter.jacobi.arccd(z)),
 
         /** K. */
-        K((plotter, z)              -> LegendreEllipticIntegral.bigK(z)),
+        K((plotter, z) -> LegendreEllipticIntegral.bigK(z)),
 
         /** KPrime. */
-        KPrime((plotter, z)         -> LegendreEllipticIntegral.bigKPrime(z)),
+        KPrime((plotter, z) -> LegendreEllipticIntegral.bigKPrime(z)),
 
         /** Fzm. */
-        Fzm((plotter, z)            -> LegendreEllipticIntegral.bigF(z, plotter.m)),
+        Fzm((plotter, z) -> LegendreEllipticIntegral.bigF(z, plotter.m)),
 
         /** integratedFzm. */
-        integratedFzm((plotter, z)  -> LegendreEllipticIntegral.bigF(z, plotter.m, plotter.integrator, plotter.maxEval)),
+        integratedFzm((plotter, z) -> LegendreEllipticIntegral.bigF(z, plotter.m, plotter.integrator, plotter.maxEval)),
 
         /** E. */
-        E((plotter, z)              -> LegendreEllipticIntegral.bigE(z)),
+        E((plotter, z) -> LegendreEllipticIntegral.bigE(z)),
 
         /** Ezm. */
-        Ezm((plotter, z)            -> LegendreEllipticIntegral.bigE(z, plotter.m)),
+        Ezm((plotter, z) -> LegendreEllipticIntegral.bigE(z, plotter.m)),
 
         /** integratedEzm. */
-        integratedEzm((plotter, z)  -> LegendreEllipticIntegral.bigE(z, plotter.m, plotter.integrator, plotter.maxEval)),
+        integratedEzm((plotter, z) -> LegendreEllipticIntegral.bigE(z, plotter.m, plotter.integrator, plotter.maxEval)),
 
         /** Pi. */
-        Pi((plotter, z)             -> LegendreEllipticIntegral.bigPi(plotter.n, z)),
+        Pi((plotter, z) -> LegendreEllipticIntegral.bigPi(plotter.n, z)),
 
         /** Pizm. */
-        Pizm((plotter, z)           -> LegendreEllipticIntegral.bigPi(plotter.n, z, plotter.m)),
+        Pizm((plotter, z) -> LegendreEllipticIntegral.bigPi(plotter.n, z, plotter.m)),
 
         /** integratedPizm. */
         integratedPizm((plotter, z) -> LegendreEllipticIntegral.bigPi(plotter.n, z, plotter.m, plotter.integrator, plotter.maxEval)),
 
         /** sin. */
-        sin((plotter, z)            -> FastMath.sin(z)),
+        sin((plotter, z) -> FastMath.sin(z)),
 
         /** cos. */
-        cos((plotter, z)            -> FastMath.cos(z)),
+        cos((plotter, z) -> FastMath.cos(z)),
 
         /** tan. */
-        tan((plotter, z)            -> FastMath.tan(z)),
+        tan((plotter, z) -> FastMath.tan(z)),
 
         /** asin. */
-        asin((plotter, z)           -> FastMath.asin(z)),
+        asin((plotter, z) -> FastMath.asin(z)),
 
         /** acos. */
-        acos((plotter, z)           -> FastMath.acos(z)),
+        acos((plotter, z) -> FastMath.acos(z)),
 
         /** atan. */
-        atan((plotter, z)           -> FastMath.atan(z)),
+        atan((plotter, z) -> FastMath.atan(z)),
 
         /** sinh. */
-        sinh((plotter, z)           -> FastMath.sinh(z)),
+        sinh((plotter, z) -> FastMath.sinh(z)),
 
         /** cosh. */
-        cosh((plotter, z)           -> FastMath.cosh(z)),
+        cosh((plotter, z) -> FastMath.cosh(z)),
 
         /** tanh. */
-        tanh((plotter, z)           -> FastMath.tanh(z)),
+        tanh((plotter, z) -> FastMath.tanh(z)),
 
         /** asinh. */
-        asinh((plotter, z)          -> FastMath.asinh(z)),
+        asinh((plotter, z) -> FastMath.asinh(z)),
 
         /** acosh. */
-        acosh((plotter, z)          -> FastMath.acosh(z)),
+        acosh((plotter, z) -> FastMath.acosh(z)),
 
         /** atanh. */
-        atanh((plotter, z)          -> FastMath.atanh(z));
+        atanh((plotter, z) -> FastMath.atanh(z));
 
         /** Function evaluator. */
         private final Evaluator evaluator;
@@ -488,15 +459,27 @@ public class GnuplotComplexPlotter {
         public String title(final Complex ep) {
             if (name().endsWith("zm")) {
                 return name().substring(0, name().length() - 2) +
-                       "(z, m = " +
-                       RyuDouble.doubleToString(ep.getRealPart()) +
-                       (ep.getImaginary() >= 0 ? " + " : " - ") +
-                       RyuDouble.doubleToString(FastMath.abs(ep.getImaginaryPart())) +
-                       "i)";
+                        "(z, m = " +
+                        RyuDouble.doubleToString(ep.getRealPart()) +
+                        (ep.getImaginary() >= 0 ? " + " : " - ") +
+                        RyuDouble.doubleToString(FastMath.abs(ep.getImaginaryPart())) +
+                        "i)";
             } else {
                 return name() + "(z)";
             }
         }
+
+    }
+
+    /** Interface for evaluating complex functions. */
+    private interface Evaluator {
+
+        /** Evaluate complex function.
+         * @param plotter associated plotter
+         * @param z free variable
+         * @return value of the complex function
+         */
+        Complex value(GnuplotComplexPlotter plotter, Complex z);
 
     }
 

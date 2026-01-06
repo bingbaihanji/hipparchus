@@ -26,19 +26,11 @@ import org.hipparchus.geometry.euclidean.threed.Vector3D;
 import org.hipparchus.geometry.partitioning.RegionFactory;
 import org.hipparchus.geometry.partitioning.Side;
 import org.hipparchus.geometry.partitioning.SubHyperplane.SplitSubHyperplane;
-import org.hipparchus.geometry.spherical.oned.ArcsSet;
-import org.hipparchus.geometry.spherical.oned.LimitAngle;
-import org.hipparchus.geometry.spherical.oned.S1Point;
-import org.hipparchus.geometry.spherical.oned.Sphere1D;
-import org.hipparchus.geometry.spherical.oned.SubLimitAngle;
+import org.hipparchus.geometry.spherical.oned.*;
 import org.hipparchus.util.MathUtils;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SubCircleTest {
 
@@ -80,7 +72,7 @@ class SubCircleTest {
 
         SubCircle sc1 = create(Vector3D.PLUS_K, Vector3D.PLUS_I, Vector3D.PLUS_J, 1.0e-10, 1.0, 3.0, 5.0, 6.0);
         SplitSubHyperplane<Sphere2D, S2Point, Circle, SubCircle> split1 = sc1.split(xzPlane);
-        ArcsSet plus1  = (ArcsSet) split1.getPlus().getRemainingRegion();
+        ArcsSet plus1 = (ArcsSet) split1.getPlus().getRemainingRegion();
         ArcsSet minus1 = (ArcsSet) split1.getMinus().getRemainingRegion();
         assertEquals(1, plus1.asList().size());
         assertEquals(5.0, plus1.asList().get(0).getInf(), 1.0e-10);
@@ -99,7 +91,7 @@ class SubCircleTest {
 
         SubCircle sc3 = create(Vector3D.PLUS_K, Vector3D.PLUS_I, Vector3D.PLUS_J, 1.0e-10, 5.0, 6.0);
         SplitSubHyperplane<Sphere2D, S2Point, Circle, SubCircle> split3 = sc3.split(xzPlane);
-        ArcsSet plus3  = (ArcsSet) split3.getPlus().getRemainingRegion();
+        ArcsSet plus3 = (ArcsSet) split3.getPlus().getRemainingRegion();
         assertEquals(1, plus3.asList().size());
         assertEquals(5.0, plus3.asList().get(0).getInf(), 1.0e-10);
         assertEquals(6.0, plus3.asList().get(0).getSup(), 1.0e-10);
@@ -124,10 +116,10 @@ class SubCircleTest {
 
         double tolerance = 1.0e-6;
         Circle hyperplane = new Circle(new Vector3D(9.738804529764676E-5, -0.6772824575010357, -0.7357230887208355),
-                                       tolerance);
+                tolerance);
         SubCircle sub = new SubCircle(new Circle(new Vector3D(2.1793884139073498E-4, 0.9790647032675541, -0.20354915700704285),
-                                                 tolerance),
-                                      new ArcsSet(4.7121441684170700, 4.7125386635004760, tolerance));
+                tolerance),
+                new ArcsSet(4.7121441684170700, 4.7125386635004760, tolerance));
         SplitSubHyperplane<Sphere2D, S2Point, Circle, SubCircle> split = sub.split(hyperplane);
         assertNotNull(split.getMinus());
         assertNull(split.getPlus());
@@ -136,9 +128,9 @@ class SubCircleTest {
     }
 
     private SubCircle create(Vector3D pole, Vector3D x, Vector3D y,
-                             double tolerance, double ... limits) {
+                             double tolerance, double... limits) {
         RegionFactory<Sphere1D, S1Point, LimitAngle, SubLimitAngle> factory = new RegionFactory<>();
-        Circle                                                      circle  = new Circle(pole, tolerance);
+        Circle circle = new Circle(pole, tolerance);
         Circle phased = Circle.getTransform(new Rotation(circle.getXAxis(), circle.getYAxis(), x, y)).apply(circle);
         ArcsSet set = (ArcsSet) factory.getComplement(new ArcsSet(tolerance));
         for (int i = 0; i < limits.length; i += 2) {

@@ -21,22 +21,32 @@
  */
 package org.hipparchus.geometry.spherical.twod;
 
-/** Spherical polygons boundary vertex.
+/**
+ * Spherical polygons boundary vertex.
+ *
  * @see SphericalPolygonsSet#getBoundaryLoops()
  * @see Edge
  */
 public class Vertex {
 
-    /** Vertex location. */
+    /**
+     * Vertex location.
+     */
     private final S2Point location;
 
-    /** Incoming edge. */
+    /**
+     * Incoming edge.
+     */
     private Edge incoming;
 
-    /** Outgoing edge. */
+    /**
+     * Outgoing edge.
+     */
     private Edge outgoing;
 
-    /** Build a non-processed vertex not owned by any node yet.
+    /**
+     * Build a non-processed vertex not owned by any node yet.
+     *
      * @param location vertex location
      */
     Vertex(final S2Point location) {
@@ -45,47 +55,57 @@ public class Vertex {
         this.outgoing = null;
     }
 
-    /** Get Vertex location.
+    /**
+     * Get Vertex location.
+     *
      * @return vertex location
      */
     public S2Point getLocation() {
         return location;
     }
 
-    /** Set incoming edge.
-     * <p>
-     * The circle supporting the incoming edge is automatically bound
-     * with the instance.
-     * </p>
-     * @param incoming incoming edge
-     */
-    void setIncoming(final Edge incoming) {
-        this.incoming = incoming;
-    }
-
-    /** Get incoming edge.
+    /**
+     * Get incoming edge.
+     *
      * @return incoming edge
      */
     public Edge getIncoming() {
         return incoming;
     }
 
-    /** Set outgoing edge.
+    /**
+     * Set incoming edge.
      * <p>
-     * The circle supporting the outgoing edge is automatically bound
+     * The circle supporting the incoming edge is automatically bound
      * with the instance.
      * </p>
-     * @param outgoing outgoing edge
+     *
+     * @param incoming incoming edge
      */
-    void setOutgoing(final Edge outgoing) {
-        this.outgoing = outgoing;
+    void setIncoming(final Edge incoming) {
+        this.incoming = incoming;
     }
 
-    /** Get outgoing edge.
+    /**
+     * Get outgoing edge.
+     *
      * @return outgoing edge
      */
     public Edge getOutgoing() {
         return outgoing;
+    }
+
+    /**
+     * Set outgoing edge.
+     * <p>
+     * The circle supporting the outgoing edge is automatically bound
+     * with the instance.
+     * </p>
+     *
+     * @param outgoing outgoing edge
+     */
+    void setOutgoing(final Edge outgoing) {
+        this.outgoing = outgoing;
     }
 
 }

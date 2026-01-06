@@ -27,11 +27,7 @@ import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.ode.AbstractFieldIntegrator;
-import org.hipparchus.ode.FieldEquationsMapper;
-import org.hipparchus.ode.FieldExpandableODE;
-import org.hipparchus.ode.FieldODEState;
-import org.hipparchus.ode.FieldODEStateAndDerivative;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.nonstiff.interpolators.RungeKuttaFieldStateInterpolator;
 import org.hipparchus.util.MathArrays;
 
@@ -51,62 +47,85 @@ import org.hipparchus.util.MathArrays;
  *       |  b1   b2  ...   bs-1  bs
  * </pre>
  *
+ * @param <T> the type of the field elements
  * @see EulerFieldIntegrator
  * @see ClassicalRungeKuttaFieldIntegrator
  * @see GillFieldIntegrator
  * @see MidpointFieldIntegrator
- * @param <T> the type of the field elements
  */
 
 public abstract class FixedStepRungeKuttaFieldIntegrator<T extends CalculusFieldElement<T>>
-    extends AbstractFieldIntegrator<T> implements FieldExplicitRungeKuttaIntegrator<T> {
+        extends AbstractFieldIntegrator<T> implements FieldExplicitRungeKuttaIntegrator<T> {
 
-    /** Time steps from Butcher array (without the first zero). */
+    /**
+     * Time steps from Butcher array (without the first zero).
+     */
     private final T[] c;
 
-    /** Internal weights from Butcher array (without the first empty row). */
+    /**
+     * Internal weights from Butcher array (without the first empty row).
+     */
     private final T[][] a;
 
-    /** External weights for the high order method from Butcher array. */
+    /**
+     * External weights for the high order method from Butcher array.
+     */
     private final T[] b;
-
-    /** Time steps from Butcher array (without the first zero). */
-    private double[] realC = new double[0];
-
-    /** Internal weights from Butcher array (without the first empty row). Real version, optional. */
-    private double[][] realA = new double[0][];
-
-    /** External weights for the high order method from Butcher array. Real version, optional. */
-    private double[] realB = new double[0];
-
-    /** Integration step. */
+    /**
+     * Integration step.
+     */
     private final T step;
-
-    /** Flag setting whether coefficients in Butcher array are interpreted as Field or real numbers. */
+    /**
+     * Time steps from Butcher array (without the first zero).
+     */
+    private double[] realC = new double[0];
+    /**
+     * Internal weights from Butcher array (without the first empty row). Real version, optional.
+     */
+    private double[][] realA = new double[0][];
+    /**
+     * External weights for the high order method from Butcher array. Real version, optional.
+     */
+    private double[] realB = new double[0];
+    /**
+     * Flag setting whether coefficients in Butcher array are interpreted as Field or real numbers.
+     */
     private boolean usingFieldCoefficients;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a Runge-Kutta integrator with the given
      * step. The default step handler does nothing.
+     *
      * @param field field to which the time and state vector elements belong
-     * @param name name of the method
-     * @param step integration step
+     * @param name  name of the method
+     * @param step  integration step
      */
     protected FixedStepRungeKuttaFieldIntegrator(final Field<T> field, final String name, final T step) {
         super(field, name);
-        this.c    = getC();
-        this.a    = getA();
-        this.b    = getB();
+        this.c = getC();
+        this.a = getA();
+        this.b = getB();
         this.step = step.abs();
         this.usingFieldCoefficients = false;
         setStepSize(getDefaultStep());
     }
 
-    /** Getter for the default, positive step-size assigned at constructor level.
+    /**
+     * Getter for the default, positive step-size assigned at constructor level.
+     *
      * @return step
      */
     public T getDefaultStep() {
         return this.step;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isUsingFieldCoefficients() {
+        return usingFieldCoefficients;
     }
 
     /**
@@ -118,24 +137,22 @@ public abstract class FixedStepRungeKuttaFieldIntegrator<T extends CalculusField
         this.usingFieldCoefficients = usingFieldCoefficients;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    public boolean isUsingFieldCoefficients() {
-        return usingFieldCoefficients;
-    }
-
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getNumberOfStages() {
         return b.length;
     }
 
-    /** Create an interpolator.
-     * @param forward integration direction indicator
-     * @param yDotK slopes at the intermediate points
+    /**
+     * Create an interpolator.
+     *
+     * @param forward             integration direction indicator
+     * @param yDotK               slopes at the intermediate points
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param mapper equations mapper for the all equations
+     * @param globalCurrentState  end of the global step
+     * @param mapper              equations mapper for the all equations
      * @return external weights for the high order method from Butcher array
      */
     protected abstract RungeKuttaFieldStateInterpolator<T> createInterpolator(boolean forward, T[][] yDotK,
@@ -143,7 +160,9 @@ public abstract class FixedStepRungeKuttaFieldIntegrator<T extends CalculusField
                                                                               FieldODEStateAndDerivative<T> globalCurrentState,
                                                                               FieldEquationsMapper<T> mapper);
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected FieldODEStateAndDerivative<T> initIntegration(FieldExpandableODE<T> eqn, FieldODEState<T> s0, T t) {
         if (!isUsingFieldCoefficients()) {
@@ -154,19 +173,21 @@ public abstract class FixedStepRungeKuttaFieldIntegrator<T extends CalculusField
         return super.initIntegration(eqn, s0, t);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldODEStateAndDerivative<T> integrate(final FieldExpandableODE<T> equations,
                                                    final FieldODEState<T> initialState, final T finalTime)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         sanityChecks(initialState, finalTime);
         setStepStart(initIntegration(equations, initialState, finalTime));
         final boolean forward = finalTime.subtract(initialState.getTime()).getReal() > 0;
 
         // create some internal working arrays
-        final int   stages = getNumberOfStages();
-        final T[][] yDotK  = MathArrays.buildArray(getField(), stages, -1);
+        final int stages = getNumberOfStages();
+        final T[][] yDotK = MathArrays.buildArray(getField(), stages, -1);
         MathArrays.buildArray(getField(), equations.getMapper().getTotalDimension());
 
         // set up integration control objects
@@ -190,7 +211,7 @@ public abstract class FixedStepRungeKuttaFieldIntegrator<T extends CalculusField
 
             // first stage
             final T[] y = getStepStart().getCompleteState();
-            yDotK[0]    = getStepStart().getCompleteDerivative();
+            yDotK[0] = getStepStart().getCompleteDerivative();
 
             // next stages
             final T[] yTmp;
@@ -206,21 +227,21 @@ public abstract class FixedStepRungeKuttaFieldIntegrator<T extends CalculusField
 
             incrementEvaluations(stages - 1);
 
-            final T stepEnd   = getStepStart().getTime().add(getStepSize());
+            final T stepEnd = getStepStart().getTime().add(getStepSize());
             final T[] yDotTmp = computeDerivatives(stepEnd, yTmp);
             final FieldODEStateAndDerivative<T> stateTmp = equations.getMapper().mapStateAndDerivative(stepEnd, yTmp, yDotTmp);
 
             // discrete events handling
             setStepStart(acceptStep(createInterpolator(forward, yDotK, getStepStart(), stateTmp, equations.getMapper()),
-                                    finalTime));
+                    finalTime));
 
             if (!isLastStep()) {
 
                 // stepsize control for next step
-                final T  nextT      = getStepStart().getTime().add(getStepSize());
+                final T nextT = getStepStart().getTime().add(getStepSize());
                 final boolean nextIsLast = forward ?
-                                           (nextT.subtract(finalTime).getReal() >= 0) :
-                                           (nextT.subtract(finalTime).getReal() <= 0);
+                        (nextT.subtract(finalTime).getReal() >= 0) :
+                        (nextT.subtract(finalTime).getReal() <= 0);
                 if (nextIsLast) {
                     setStepSize(finalTime.subtract(getStepStart().getTime()));
                 }

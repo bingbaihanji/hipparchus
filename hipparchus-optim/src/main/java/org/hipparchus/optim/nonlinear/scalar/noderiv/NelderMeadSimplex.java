@@ -21,31 +21,47 @@
  */
 package org.hipparchus.optim.nonlinear.scalar.noderiv;
 
-import java.util.Comparator;
-
 import org.hipparchus.analysis.MultivariateFunction;
 import org.hipparchus.optim.PointValuePair;
+
+import java.util.Comparator;
 
 /**
  * This class implements the Nelder-Mead simplex algorithm.
  *
  */
 public class NelderMeadSimplex extends AbstractSimplex {
-    /** Default value for {@link #rho}: {@value}. */
+    /**
+     * Default value for {@link #rho}: {@value}.
+     */
     private static final double DEFAULT_RHO = 1;
-    /** Default value for {@link #khi}: {@value}. */
+    /**
+     * Default value for {@link #khi}: {@value}.
+     */
     private static final double DEFAULT_KHI = 2;
-    /** Default value for {@link #gamma}: {@value}. */
+    /**
+     * Default value for {@link #gamma}: {@value}.
+     */
     private static final double DEFAULT_GAMMA = 0.5;
-    /** Default value for {@link #sigma}: {@value}. */
+    /**
+     * Default value for {@link #sigma}: {@value}.
+     */
     private static final double DEFAULT_SIGMA = 0.5;
-    /** Reflection coefficient. */
+    /**
+     * Reflection coefficient.
+     */
     private final double rho;
-    /** Expansion coefficient. */
+    /**
+     * Expansion coefficient.
+     */
     private final double khi;
-    /** Contraction coefficient. */
+    /**
+     * Contraction coefficient.
+     */
     private final double gamma;
-    /** Shrinkage coefficient. */
+    /**
+     * Shrinkage coefficient.
+     */
     private final double sigma;
 
     /**
@@ -64,26 +80,26 @@ public class NelderMeadSimplex extends AbstractSimplex {
      * The default coefficients are 1.0 for rho, 2.0 for khi and 0.5
      * for both gamma and sigma.
      *
-     * @param n Dimension of the simplex.
+     * @param n          Dimension of the simplex.
      * @param sideLength Length of the sides of the default (hypercube)
-     * simplex. See {@link AbstractSimplex#AbstractSimplex(int,double)}.
+     *                   simplex. See {@link AbstractSimplex#AbstractSimplex(int, double)}.
      */
     public NelderMeadSimplex(final int n, double sideLength) {
         this(n, sideLength,
-             DEFAULT_RHO, DEFAULT_KHI, DEFAULT_GAMMA, DEFAULT_SIGMA);
+                DEFAULT_RHO, DEFAULT_KHI, DEFAULT_GAMMA, DEFAULT_SIGMA);
     }
 
     /**
      * Build a Nelder-Mead simplex with specified coefficients.
      *
-     * @param n Dimension of the simplex. See
-     * {@link AbstractSimplex#AbstractSimplex(int,double)}.
+     * @param n          Dimension of the simplex. See
+     *                   {@link AbstractSimplex#AbstractSimplex(int, double)}.
      * @param sideLength Length of the sides of the default (hypercube)
-     * simplex. See {@link AbstractSimplex#AbstractSimplex(int,double)}.
-     * @param rho Reflection coefficient.
-     * @param khi Expansion coefficient.
-     * @param gamma Contraction coefficient.
-     * @param sigma Shrinkage coefficient.
+     *                   simplex. See {@link AbstractSimplex#AbstractSimplex(int, double)}.
+     * @param rho        Reflection coefficient.
+     * @param khi        Expansion coefficient.
+     * @param gamma      Contraction coefficient.
+     * @param sigma      Shrinkage coefficient.
      */
     public NelderMeadSimplex(final int n, double sideLength,
                              final double rho, final double khi,
@@ -99,10 +115,10 @@ public class NelderMeadSimplex extends AbstractSimplex {
     /**
      * Build a Nelder-Mead simplex with specified coefficients.
      *
-     * @param n Dimension of the simplex. See
-     * {@link AbstractSimplex#AbstractSimplex(int)}.
-     * @param rho Reflection coefficient.
-     * @param khi Expansion coefficient.
+     * @param n     Dimension of the simplex. See
+     *              {@link AbstractSimplex#AbstractSimplex(int)}.
+     * @param rho   Reflection coefficient.
+     * @param khi   Expansion coefficient.
      * @param gamma Contraction coefficient.
      * @param sigma Shrinkage coefficient.
      */
@@ -118,7 +134,7 @@ public class NelderMeadSimplex extends AbstractSimplex {
      * for both gamma and sigma.
      *
      * @param steps Steps along the canonical axes representing box edges.
-     * They may be negative but not zero. See
+     *              They may be negative but not zero. See
      */
     public NelderMeadSimplex(final double[] steps) {
         this(steps, DEFAULT_RHO, DEFAULT_KHI, DEFAULT_GAMMA, DEFAULT_SIGMA);
@@ -128,10 +144,10 @@ public class NelderMeadSimplex extends AbstractSimplex {
      * Build a Nelder-Mead simplex with specified coefficients.
      *
      * @param steps Steps along the canonical axes representing box edges.
-     * They may be negative but not zero. See
-     * {@link AbstractSimplex#AbstractSimplex(double[])}.
-     * @param rho Reflection coefficient.
-     * @param khi Expansion coefficient.
+     *              They may be negative but not zero. See
+     *              {@link AbstractSimplex#AbstractSimplex(double[])}.
+     * @param rho   Reflection coefficient.
+     * @param khi   Expansion coefficient.
      * @param gamma Contraction coefficient.
      * @param sigma Shrinkage coefficient.
      * @throws IllegalArgumentException if one of the steps is zero.
@@ -153,7 +169,7 @@ public class NelderMeadSimplex extends AbstractSimplex {
      * for both gamma and sigma.
      *
      * @param referenceSimplex Reference simplex. See
-     * {@link AbstractSimplex#AbstractSimplex(double[][])}.
+     *                         {@link AbstractSimplex#AbstractSimplex(double[][])}.
      */
     public NelderMeadSimplex(final double[][] referenceSimplex) {
         this(referenceSimplex, DEFAULT_RHO, DEFAULT_KHI, DEFAULT_GAMMA, DEFAULT_SIGMA);
@@ -163,15 +179,13 @@ public class NelderMeadSimplex extends AbstractSimplex {
      * Build a Nelder-Mead simplex with specified coefficients.
      *
      * @param referenceSimplex Reference simplex. See
-     * {@link AbstractSimplex#AbstractSimplex(double[][])}.
-     * @param rho Reflection coefficient.
-     * @param khi Expansion coefficient.
-     * @param gamma Contraction coefficient.
-     * @param sigma Shrinkage coefficient.
-     * @throws org.hipparchus.exception.MathIllegalArgumentException
-     * if the reference simplex does not contain at least one point.
-     * @throws org.hipparchus.exception.MathIllegalArgumentException
-     * if there is a dimension mismatch in the reference simplex.
+     *                         {@link AbstractSimplex#AbstractSimplex(double[][])}.
+     * @param rho              Reflection coefficient.
+     * @param khi              Expansion coefficient.
+     * @param gamma            Contraction coefficient.
+     * @param sigma            Shrinkage coefficient.
+     * @throws org.hipparchus.exception.MathIllegalArgumentException if the reference simplex does not contain at least one point.
+     * @throws org.hipparchus.exception.MathIllegalArgumentException if there is a dimension mismatch in the reference simplex.
      */
     public NelderMeadSimplex(final double[][] referenceSimplex,
                              final double rho, final double khi,
@@ -184,7 +198,9 @@ public class NelderMeadSimplex extends AbstractSimplex {
         this.sigma = sigma;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void iterate(final MultivariateFunction evaluationFunction,
                         final Comparator<PointValuePair> comparator) {
@@ -217,10 +233,10 @@ public class NelderMeadSimplex extends AbstractSimplex {
             xR[j] = centroid[j] + rho * (centroid[j] - xWorst[j]);
         }
         final PointValuePair reflected
-            = new PointValuePair(xR, evaluationFunction.value(xR), false);
+                = new PointValuePair(xR, evaluationFunction.value(xR), false);
 
         if (comparator.compare(best, reflected) <= 0 &&
-            comparator.compare(reflected, secondBest) < 0) {
+                comparator.compare(reflected, secondBest) < 0) {
             // Accept the reflected point.
             replaceWorstPoint(reflected, comparator);
         } else if (comparator.compare(reflected, best) < 0) {
@@ -230,7 +246,7 @@ public class NelderMeadSimplex extends AbstractSimplex {
                 xE[j] = centroid[j] + khi * (xR[j] - centroid[j]);
             }
             final PointValuePair expanded
-                = new PointValuePair(xE, evaluationFunction.value(xE), false);
+                    = new PointValuePair(xE, evaluationFunction.value(xE), false);
 
             if (comparator.compare(expanded, reflected) < 0) {
                 // Accept the expansion point.
@@ -247,7 +263,7 @@ public class NelderMeadSimplex extends AbstractSimplex {
                     xC[j] = centroid[j] + gamma * (xR[j] - centroid[j]);
                 }
                 final PointValuePair outContracted
-                    = new PointValuePair(xC, evaluationFunction.value(xC), false);
+                        = new PointValuePair(xC, evaluationFunction.value(xC), false);
                 if (comparator.compare(outContracted, reflected) <= 0) {
                     // Accept the contraction point.
                     replaceWorstPoint(outContracted, comparator);
@@ -260,7 +276,7 @@ public class NelderMeadSimplex extends AbstractSimplex {
                     xC[j] = centroid[j] - gamma * (centroid[j] - xWorst[j]);
                 }
                 final PointValuePair inContracted
-                    = new PointValuePair(xC, evaluationFunction.value(xC), false);
+                        = new PointValuePair(xC, evaluationFunction.value(xC), false);
 
                 if (comparator.compare(inContracted, worst) < 0) {
                     // Accept the contraction point.

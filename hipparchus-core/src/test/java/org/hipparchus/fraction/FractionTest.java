@@ -32,16 +32,11 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
+ *
  */
 class FractionTest {
 
@@ -99,47 +94,47 @@ class FractionTest {
     // MATH-179
     @Test
     void testDoubleConstructor() {
-        customAssertFraction(1, 2, new Fraction((double)1 / (double)2));
-        customAssertFraction(1, 3, new Fraction((double)1 / (double)3));
-        customAssertFraction(2, 3, new Fraction((double)2 / (double)3));
-        customAssertFraction(1, 4, new Fraction((double)1 / (double)4));
-        customAssertFraction(3, 4, new Fraction((double)3 / (double)4));
-        customAssertFraction(1, 5, new Fraction((double)1 / (double)5));
-        customAssertFraction(2, 5, new Fraction((double)2 / (double)5));
-        customAssertFraction(3, 5, new Fraction((double)3 / (double)5));
-        customAssertFraction(4, 5, new Fraction((double)4 / (double)5));
-        customAssertFraction(1, 6, new Fraction((double)1 / (double)6));
-        customAssertFraction(5, 6, new Fraction((double)5 / (double)6));
-        customAssertFraction(1, 7, new Fraction((double)1 / (double)7));
-        customAssertFraction(2, 7, new Fraction((double)2 / (double)7));
-        customAssertFraction(3, 7, new Fraction((double)3 / (double)7));
-        customAssertFraction(4, 7, new Fraction((double)4 / (double)7));
-        customAssertFraction(5, 7, new Fraction((double)5 / (double)7));
-        customAssertFraction(6, 7, new Fraction((double)6 / (double)7));
-        customAssertFraction(1, 8, new Fraction((double)1 / (double)8));
-        customAssertFraction(3, 8, new Fraction((double)3 / (double)8));
-        customAssertFraction(5, 8, new Fraction((double)5 / (double)8));
-        customAssertFraction(7, 8, new Fraction((double)7 / (double)8));
-        customAssertFraction(1, 9, new Fraction((double)1 / (double)9));
-        customAssertFraction(2, 9, new Fraction((double)2 / (double)9));
-        customAssertFraction(4, 9, new Fraction((double)4 / (double)9));
-        customAssertFraction(5, 9, new Fraction((double)5 / (double)9));
-        customAssertFraction(7, 9, new Fraction((double)7 / (double)9));
-        customAssertFraction(8, 9, new Fraction((double)8 / (double)9));
-        customAssertFraction(1, 10, new Fraction((double)1 / (double)10));
-        customAssertFraction(3, 10, new Fraction((double)3 / (double)10));
-        customAssertFraction(7, 10, new Fraction((double)7 / (double)10));
-        customAssertFraction(9, 10, new Fraction((double)9 / (double)10));
-        customAssertFraction(1, 11, new Fraction((double)1 / (double)11));
-        customAssertFraction(2, 11, new Fraction((double)2 / (double)11));
-        customAssertFraction(3, 11, new Fraction((double)3 / (double)11));
-        customAssertFraction(4, 11, new Fraction((double)4 / (double)11));
-        customAssertFraction(5, 11, new Fraction((double)5 / (double)11));
-        customAssertFraction(6, 11, new Fraction((double)6 / (double)11));
-        customAssertFraction(7, 11, new Fraction((double)7 / (double)11));
-        customAssertFraction(8, 11, new Fraction((double)8 / (double)11));
-        customAssertFraction(9, 11, new Fraction((double)9 / (double)11));
-        customAssertFraction(10, 11, new Fraction((double)10 / (double)11));
+        customAssertFraction(1, 2, new Fraction((double) 1 / (double) 2));
+        customAssertFraction(1, 3, new Fraction((double) 1 / (double) 3));
+        customAssertFraction(2, 3, new Fraction((double) 2 / (double) 3));
+        customAssertFraction(1, 4, new Fraction((double) 1 / (double) 4));
+        customAssertFraction(3, 4, new Fraction((double) 3 / (double) 4));
+        customAssertFraction(1, 5, new Fraction((double) 1 / (double) 5));
+        customAssertFraction(2, 5, new Fraction((double) 2 / (double) 5));
+        customAssertFraction(3, 5, new Fraction((double) 3 / (double) 5));
+        customAssertFraction(4, 5, new Fraction((double) 4 / (double) 5));
+        customAssertFraction(1, 6, new Fraction((double) 1 / (double) 6));
+        customAssertFraction(5, 6, new Fraction((double) 5 / (double) 6));
+        customAssertFraction(1, 7, new Fraction((double) 1 / (double) 7));
+        customAssertFraction(2, 7, new Fraction((double) 2 / (double) 7));
+        customAssertFraction(3, 7, new Fraction((double) 3 / (double) 7));
+        customAssertFraction(4, 7, new Fraction((double) 4 / (double) 7));
+        customAssertFraction(5, 7, new Fraction((double) 5 / (double) 7));
+        customAssertFraction(6, 7, new Fraction((double) 6 / (double) 7));
+        customAssertFraction(1, 8, new Fraction((double) 1 / (double) 8));
+        customAssertFraction(3, 8, new Fraction((double) 3 / (double) 8));
+        customAssertFraction(5, 8, new Fraction((double) 5 / (double) 8));
+        customAssertFraction(7, 8, new Fraction((double) 7 / (double) 8));
+        customAssertFraction(1, 9, new Fraction((double) 1 / (double) 9));
+        customAssertFraction(2, 9, new Fraction((double) 2 / (double) 9));
+        customAssertFraction(4, 9, new Fraction((double) 4 / (double) 9));
+        customAssertFraction(5, 9, new Fraction((double) 5 / (double) 9));
+        customAssertFraction(7, 9, new Fraction((double) 7 / (double) 9));
+        customAssertFraction(8, 9, new Fraction((double) 8 / (double) 9));
+        customAssertFraction(1, 10, new Fraction((double) 1 / (double) 10));
+        customAssertFraction(3, 10, new Fraction((double) 3 / (double) 10));
+        customAssertFraction(7, 10, new Fraction((double) 7 / (double) 10));
+        customAssertFraction(9, 10, new Fraction((double) 9 / (double) 10));
+        customAssertFraction(1, 11, new Fraction((double) 1 / (double) 11));
+        customAssertFraction(2, 11, new Fraction((double) 2 / (double) 11));
+        customAssertFraction(3, 11, new Fraction((double) 3 / (double) 11));
+        customAssertFraction(4, 11, new Fraction((double) 4 / (double) 11));
+        customAssertFraction(5, 11, new Fraction((double) 5 / (double) 11));
+        customAssertFraction(6, 11, new Fraction((double) 6 / (double) 11));
+        customAssertFraction(7, 11, new Fraction((double) 7 / (double) 11));
+        customAssertFraction(8, 11, new Fraction((double) 8 / (double) 11));
+        customAssertFraction(9, 11, new Fraction((double) 9 / (double) 11));
+        customAssertFraction(10, 11, new Fraction((double) 10 / (double) 11));
     }
 
     // MATH-181
@@ -169,7 +164,7 @@ class FractionTest {
     void testSignum() {
         assertEquals(-1, new Fraction(4, -5).signum());
         assertEquals(-1, new Fraction(-4, 5).signum());
-        assertEquals( 0, new Fraction(0).signum());
+        assertEquals(0, new Fraction(0).signum());
         assertEquals(+1, new Fraction(-4, -5).signum());
         assertEquals(+1, new Fraction(4, 5).signum());
     }
@@ -205,9 +200,9 @@ class FractionTest {
         // the first  one is approximately PI - 3.07e-18
         // the second one is approximately PI + 1.936e-17
         Fraction pi1 = new Fraction(1068966896, 340262731);
-        Fraction pi2 = new Fraction( 411557987, 131002976);
+        Fraction pi2 = new Fraction(411557987, 131002976);
         assertEquals(-1, pi1.compareTo(pi2));
-        assertEquals( 1, pi2.compareTo(pi1));
+        assertEquals(1, pi2.compareTo(pi1));
         assertEquals(0.0, pi1.doubleValue() - pi2.doubleValue(), 1.0e-20);
     }
 
@@ -226,7 +221,7 @@ class FractionTest {
         Fraction second = new Fraction(1, 3);
 
         assertEquals(0.5f, first.floatValue(), 0.0f);
-        assertEquals((float)(1.0 / 3.0), second.floatValue(), 0.0f);
+        assertEquals((float) (1.0 / 3.0), second.floatValue(), 0.0f);
     }
 
     @Test
@@ -320,7 +315,8 @@ class FractionTest {
         try {
             f = f.reciprocal();
             fail("expecting MathRuntimeException");
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
         // large values
         f = new Fraction(Integer.MAX_VALUE, 1);
@@ -344,16 +340,17 @@ class FractionTest {
         assertEquals(3, f.getDenominator());
 
         // large values
-        f = new Fraction(Integer.MAX_VALUE-1, Integer.MAX_VALUE);
+        f = new Fraction(Integer.MAX_VALUE - 1, Integer.MAX_VALUE);
         f = f.negate();
-        assertEquals(Integer.MIN_VALUE+2, f.getNumerator());
+        assertEquals(Integer.MIN_VALUE + 2, f.getNumerator());
         assertEquals(Integer.MAX_VALUE, f.getDenominator());
 
         f = new Fraction(Integer.MIN_VALUE, 1);
         try {
             f = f.negate();
             fail("expecting MathRuntimeException");
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
     }
 
     @Test
@@ -375,29 +372,30 @@ class FractionTest {
         assertEquals(Integer.MAX_VALUE, f.getNumerator());
         assertEquals(1, f.getDenominator());
 
-        f1 = new Fraction(-1, 13*13*2*2);
-        f2 = new Fraction(-2, 13*17*2);
+        f1 = new Fraction(-1, 13 * 13 * 2 * 2);
+        f2 = new Fraction(-2, 13 * 17 * 2);
         f = f1.add(f2);
-        assertEquals(13*13*17*2*2, f.getDenominator());
-        assertEquals(-17 - 2*13*2, f.getNumerator());
+        assertEquals(13 * 13 * 17 * 2 * 2, f.getDenominator());
+        assertEquals(-17 - 2 * 13 * 2, f.getNumerator());
 
         try {
             f.add(null);
             fail("expecting NullArgumentException");
-        } catch (NullArgumentException ex) {}
+        } catch (NullArgumentException ex) {
+        }
 
         // if this fraction is added naively, it will overflow.
         // check that it doesn't.
-        f1 = new Fraction(1,32768*3);
-        f2 = new Fraction(1,59049);
+        f1 = new Fraction(1, 32768 * 3);
+        f2 = new Fraction(1, 59049);
         f = f1.add(f2);
         assertEquals(52451, f.getNumerator());
         assertEquals(1934917632, f.getDenominator());
 
         f1 = new Fraction(Integer.MIN_VALUE, 3);
-        f2 = new Fraction(1,3);
+        f2 = new Fraction(1, 3);
         f = f1.add(f2);
-        assertEquals(Integer.MIN_VALUE+1, f.getNumerator());
+        assertEquals(Integer.MIN_VALUE + 1, f.getNumerator());
         assertEquals(3, f.getDenominator());
 
         f1 = new Fraction(Integer.MAX_VALUE - 1, 1);
@@ -409,34 +407,39 @@ class FractionTest {
         try {
             f = f.add(Fraction.ONE); // should overflow
             fail("expecting MathRuntimeException but got: " + f.toString());
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
         // denominator should not be a multiple of 2 or 3 to trigger overflow
         f1 = new Fraction(Integer.MIN_VALUE, 5);
-        f2 = new Fraction(-1,5);
+        f2 = new Fraction(-1, 5);
         try {
             f = f1.add(f2); // should overflow
             fail("expecting MathRuntimeException but got: " + f.toString());
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
         try {
-            f= new Fraction(-Integer.MAX_VALUE, 1);
+            f = new Fraction(-Integer.MAX_VALUE, 1);
             f = f.add(f);
             fail("expecting MathRuntimeException");
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
         try {
-            f= new Fraction(-Integer.MAX_VALUE, 1);
+            f = new Fraction(-Integer.MAX_VALUE, 1);
             f = f.add(f);
             fail("expecting MathRuntimeException");
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
-        f1 = new Fraction(3,327680);
-        f2 = new Fraction(2,59049);
+        f1 = new Fraction(3, 327680);
+        f2 = new Fraction(2, 59049);
         try {
             f = f1.add(f2); // should overflow
             fail("expecting MathRuntimeException but got: " + f.toString());
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
     }
 
     @Test
@@ -454,7 +457,8 @@ class FractionTest {
         try {
             f1.divide(f2);
             fail("expecting MathRuntimeException");
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
         f1 = new Fraction(0, 5);
         f2 = new Fraction(2, 7);
@@ -481,21 +485,24 @@ class FractionTest {
         try {
             f.divide(null);
             fail("NullArgumentException");
-        } catch (NullArgumentException ex) {}
+        } catch (NullArgumentException ex) {
+        }
 
         try {
             f1 = new Fraction(1, Integer.MAX_VALUE);
             f = f1.divide(f1.reciprocal());  // should overflow
             fail("expecting MathRuntimeException");
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
         try {
             f1 = new Fraction(1, -Integer.MAX_VALUE);
             f = f1.divide(f1.reciprocal());  // should overflow
             fail("expecting MathRuntimeException");
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
         f1 = new Fraction(6, 35);
-        f  = f1.divide(15);
+        f = f1.divide(15);
         assertEquals(2, f.getNumerator());
         assertEquals(175, f.getDenominator());
 
@@ -520,10 +527,11 @@ class FractionTest {
         try {
             f.multiply(null);
             fail("expecting NullArgumentException");
-        } catch (NullArgumentException ex) {}
+        } catch (NullArgumentException ex) {
+        }
 
         f1 = new Fraction(6, 35);
-        f  = f1.multiply(15);
+        f = f1.multiply(15);
         assertEquals(18, f.getNumerator());
         assertEquals(7, f.getDenominator());
     }
@@ -538,33 +546,34 @@ class FractionTest {
         customAssertFraction(1, 6, b.subtract(a));
         customAssertFraction(0, 1, b.subtract(b));
 
-        Fraction f = new Fraction(1,1);
+        Fraction f = new Fraction(1, 1);
         try {
             f.subtract(null);
             fail("expecting NullArgumentException");
-        } catch (NullArgumentException ex) {}
+        } catch (NullArgumentException ex) {
+        }
 
         // if this fraction is subtracted naively, it will overflow.
         // check that it doesn't.
-        Fraction f1 = new Fraction(1,32768*3);
-        Fraction f2 = new Fraction(1,59049);
+        Fraction f1 = new Fraction(1, 32768 * 3);
+        Fraction f2 = new Fraction(1, 59049);
         f = f1.subtract(f2);
         assertEquals(-13085, f.getNumerator());
         assertEquals(1934917632, f.getDenominator());
 
         f1 = new Fraction(Integer.MIN_VALUE, 3);
-        f2 = new Fraction(1,3).negate();
+        f2 = new Fraction(1, 3).negate();
         f = f1.subtract(f2);
-        assertEquals(Integer.MIN_VALUE+1, f.getNumerator());
+        assertEquals(Integer.MIN_VALUE + 1, f.getNumerator());
         assertEquals(3, f.getDenominator());
 
         f1 = new Fraction(Integer.MAX_VALUE, 1);
         f2 = Fraction.ONE;
         f = f1.subtract(f2);
-        assertEquals(Integer.MAX_VALUE-1, f.getNumerator());
+        assertEquals(Integer.MAX_VALUE - 1, f.getNumerator());
         assertEquals(1, f.getDenominator());
         f = f1.subtract(1);
-        assertEquals(Integer.MAX_VALUE-1, f.getNumerator());
+        assertEquals(Integer.MAX_VALUE - 1, f.getNumerator());
         assertEquals(1, f.getDenominator());
 
         try {
@@ -572,82 +581,87 @@ class FractionTest {
             f2 = new Fraction(1, Integer.MAX_VALUE - 1);
             f = f1.subtract(f2);
             fail("expecting MathRuntimeException");  //should overflow
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
         // denominator should not be a multiple of 2 or 3 to trigger overflow
         f1 = new Fraction(Integer.MIN_VALUE, 5);
-        f2 = new Fraction(1,5);
+        f2 = new Fraction(1, 5);
         try {
             f = f1.subtract(f2); // should overflow
             fail("expecting MathRuntimeException but got: " + f.toString());
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
         try {
-            f= new Fraction(Integer.MIN_VALUE, 1);
+            f = new Fraction(Integer.MIN_VALUE, 1);
             f = f.subtract(Fraction.ONE);
             fail("expecting MathRuntimeException");
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
         try {
-            f= new Fraction(Integer.MAX_VALUE, 1);
+            f = new Fraction(Integer.MAX_VALUE, 1);
             f = f.subtract(Fraction.ONE.negate());
             fail("expecting MathRuntimeException");
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
 
-        f1 = new Fraction(3,327680);
-        f2 = new Fraction(2,59049);
+        f1 = new Fraction(3, 327680);
+        f2 = new Fraction(2, 59049);
         try {
             f = f1.subtract(f2); // should overflow
             fail("expecting MathRuntimeException but got: " + f.toString());
-        } catch (MathRuntimeException ex) {}
+        } catch (MathRuntimeException ex) {
+        }
     }
 
     @SuppressWarnings("unlikely-arg-type")
     @Test
     void testEqualsAndHashCode() {
-        Fraction zero  = new Fraction(0,1);
+        Fraction zero = new Fraction(0, 1);
         Fraction nullFraction = null;
         assertEquals(zero, zero);
         assertNotEquals(zero, nullFraction);
         assertNotEquals(zero, Double.valueOf(0));
-        Fraction zero2 = new Fraction(0,2);
+        Fraction zero2 = new Fraction(0, 2);
         assertEquals(zero, zero2);
         assertEquals(zero.hashCode(), zero2.hashCode());
-        Fraction one = new Fraction(1,1);
-        assertFalse((one.equals(zero) ||zero.equals(one)));
+        Fraction one = new Fraction(1, 1);
+        assertFalse((one.equals(zero) || zero.equals(one)));
     }
 
     @Test
     void testGCD() {
-      Fraction first = new Fraction(1, 3);
-      Fraction second = new Fraction(2, 5);
-      Fraction third = new Fraction(3, 7);
-      Fraction gcd1 = first.gcd(second);
+        Fraction first = new Fraction(1, 3);
+        Fraction second = new Fraction(2, 5);
+        Fraction third = new Fraction(3, 7);
+        Fraction gcd1 = first.gcd(second);
         assertEquals(gcd1, Fraction.getReducedFraction(1, 15));
-      Fraction gcd2 = gcd1.gcd(third);
+        Fraction gcd2 = gcd1.gcd(third);
         assertEquals(gcd2, Fraction.getReducedFraction(1, 105));
 
-      // example from https://math.stackexchange.com/a/151089
-      Fraction x = new Fraction(3, 7);
-      Fraction y = new Fraction(12, 22);
-      Fraction gcd = x.gcd(y);
+        // example from https://math.stackexchange.com/a/151089
+        Fraction x = new Fraction(3, 7);
+        Fraction y = new Fraction(12, 22);
+        Fraction gcd = x.gcd(y);
         assertEquals(gcd, Fraction.getReducedFraction(3, 77));
 
-      x = new Fraction(13, 6);
-      y = new Fraction(3, 4);
-      gcd = x.gcd(y);
+        x = new Fraction(13, 6);
+        y = new Fraction(3, 4);
+        gcd = x.gcd(y);
         assertEquals(gcd, Fraction.getReducedFraction(1, 12));
 
     }
 
     @Test
     void testLCM() {
-      Fraction first = new Fraction(1, 3);
-      Fraction second = new Fraction(2, 5);
-      Fraction third = new Fraction(3, 7);
-      Fraction lcm1 = first.lcm(second);
+        Fraction first = new Fraction(1, 3);
+        Fraction second = new Fraction(2, 5);
+        Fraction third = new Fraction(3, 7);
+        Fraction lcm1 = first.lcm(second);
         assertEquals(lcm1, Fraction.getReducedFraction(2, 1));
-      Fraction lcm2 = lcm1.lcm(third);
+        Fraction lcm2 = lcm1.lcm(third);
         assertEquals(lcm2, Fraction.getReducedFraction(6, 1));
     }
 
@@ -663,9 +677,9 @@ class FractionTest {
             // expected
         }
         assertEquals(-1, Fraction.getReducedFraction
-            (2, Integer.MIN_VALUE).getNumerator());
+                (2, Integer.MIN_VALUE).getNumerator());
         assertEquals(-1, Fraction.getReducedFraction
-            (1, -1).getNumerator());
+                (1, -1).getNumerator());
     }
 
     @Test
@@ -683,9 +697,9 @@ class FractionTest {
     @Test
     void testSerial() {
         Fraction[] fractions = {
-            new Fraction(3, 4), Fraction.ONE, Fraction.ZERO,
-            new Fraction(17), new Fraction(FastMath.PI, 1000),
-            new Fraction(-5, 2)
+                new Fraction(3, 4), Fraction.ONE, Fraction.ZERO,
+                new Fraction(17), new Fraction(FastMath.PI, 1000),
+                new Fraction(-5, 2)
         };
         for (Fraction fraction : fractions) {
             assertEquals(fraction, UnitTestUtils.serializeAndRecover(fraction));
@@ -700,32 +714,32 @@ class FractionTest {
         // 1, 0, 1,  7, 106, 113,  33102,  33215,  66317,  99532, 265381,  364913, 1360120, 1725033, 25510582,  52746197, 78256779
         List<Fraction> convergents = Fraction.convergents(FastMath.PI, 20).collect(Collectors.toList());
         assertEquals(13, convergents.size());
-        assertEquals(new Fraction(       3,        1), convergents.get( 0));
-        assertEquals(new Fraction(      22,        7), convergents.get( 1));
-        assertEquals(new Fraction(     333,      106), convergents.get( 2));
-        assertEquals(new Fraction(     355,      113), convergents.get( 3));
-        assertEquals(new Fraction(  103993,    33102), convergents.get( 4));
-        assertEquals(new Fraction(  104348,    33215), convergents.get( 5));
-        assertEquals(new Fraction(  208341,    66317), convergents.get( 6));
-        assertEquals(new Fraction(  312689,    99532), convergents.get( 7));
-        assertEquals(new Fraction(  833719,   265381), convergents.get( 8));
-        assertEquals(new Fraction( 1146408,   364913), convergents.get( 9));
-        assertEquals(new Fraction( 4272943,  1360120), convergents.get(10));
-        assertEquals(new Fraction( 5419351,  1725033), convergents.get(11));
+        assertEquals(new Fraction(3, 1), convergents.get(0));
+        assertEquals(new Fraction(22, 7), convergents.get(1));
+        assertEquals(new Fraction(333, 106), convergents.get(2));
+        assertEquals(new Fraction(355, 113), convergents.get(3));
+        assertEquals(new Fraction(103993, 33102), convergents.get(4));
+        assertEquals(new Fraction(104348, 33215), convergents.get(5));
+        assertEquals(new Fraction(208341, 66317), convergents.get(6));
+        assertEquals(new Fraction(312689, 99532), convergents.get(7));
+        assertEquals(new Fraction(833719, 265381), convergents.get(8));
+        assertEquals(new Fraction(1146408, 364913), convergents.get(9));
+        assertEquals(new Fraction(4272943, 1360120), convergents.get(10));
+        assertEquals(new Fraction(5419351, 1725033), convergents.get(11));
         assertEquals(new Fraction(80143857, 25510582), convergents.get(12));
     }
 
     @Test
     void testLimitedConvergents() {
         double value = FastMath.PI;
-        assertEquals(new Fraction(  208341,    66317),
+        assertEquals(new Fraction(208341, 66317),
                 Fraction.convergent(value, 7, (p, q) -> Precision.equals(p / (double) q, value, 1)).getKey());
     }
 
     @Test
     void testTruncatedConvergents() {
         final double value = FastMath.PI;
-        assertEquals(new Fraction(   355,   113),
+        assertEquals(new Fraction(355, 113),
                 Fraction.convergent(value, 20, (p, q) -> FastMath.abs(p / (double) q - value) < 1.0e-6).getKey());
         assertEquals(new Fraction(312689, 99532),
                 Fraction.convergent(value, 20, (p, q) -> FastMath.abs(p / (double) q - value) < 1.0e-10).getKey());

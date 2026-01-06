@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Test cases for the {@link Mean} class.
  */
-public class MeanTest extends StorelessUnivariateStatisticAbstractTest{
+public class MeanTest extends StorelessUnivariateStatisticAbstractTest {
 
     @Override
     public Mean getUnivariateStatistic() {
@@ -42,7 +42,9 @@ public class MeanTest extends StorelessUnivariateStatisticAbstractTest{
         return this.mean;
     }
 
-    /** Expected value for the testArray defined in UnivariateStatisticAbstractTest */
+    /**
+     * Expected value for the testArray defined in UnivariateStatisticAbstractTest
+     */
     public double expectedWeightedValue() {
         return this.weightedMean;
     }
@@ -59,11 +61,11 @@ public class MeanTest extends StorelessUnivariateStatisticAbstractTest{
     void testWeightedMean() {
         Mean mean = getUnivariateStatistic();
         assertEquals(expectedWeightedValue(),
-                     mean.evaluate(testArray, testWeightsArray, 0, testArray.length),
-                     getTolerance());
+                mean.evaluate(testArray, testWeightsArray, 0, testArray.length),
+                getTolerance());
         assertEquals(expectedValue(),
-                     mean.evaluate(testArray, identicalWeightsArray, 0, testArray.length),
-                     getTolerance());
+                mean.evaluate(testArray, identicalWeightsArray, 0, testArray.length),
+                getTolerance());
     }
 
 }

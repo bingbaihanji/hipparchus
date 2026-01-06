@@ -33,9 +33,9 @@ public class AxisCheckerTest {
 
         final RegularIndexer indexer = new AxisChecker<>(D1::getX, 1.0e-15).checkGridData(data);
 
-        Assertions.assertEquals(1.0, indexer.getMin(),  1.0e-15);
-        Assertions.assertEquals(4.0, indexer.getMax(),  1.0e-15);
-        Assertions.assertEquals(  4, indexer.getN());
+        Assertions.assertEquals(1.0, indexer.getMin(), 1.0e-15);
+        Assertions.assertEquals(4.0, indexer.getMax(), 1.0e-15);
+        Assertions.assertEquals(4, indexer.getN());
         Assertions.assertEquals(1.0, indexer.getStep(), 1.0e-15);
 
         Assertions.assertEquals(0, indexer.index(1.0));
@@ -54,15 +54,15 @@ public class AxisCheckerTest {
     public void testBiDimensional() {
 
         final List<D2> data = Arrays.asList(new D2(0.0, 2.0), new D2(4.0, 1.0), new D2(2.0, 4.0), new D2(2.0, 2.0),
-                                            new D2(2.0, 3.0), new D2(2.0, 1.0), new D2(0.0, 4.0), new D2(0.0, 3.0),
-                                            new D2(4.0, 2.0), new D2(0.0, 1.0), new D2(4.0, 4.0), new D2(4.0, 3.0));
+                new D2(2.0, 3.0), new D2(2.0, 1.0), new D2(0.0, 4.0), new D2(0.0, 3.0),
+                new D2(4.0, 2.0), new D2(0.0, 1.0), new D2(4.0, 4.0), new D2(4.0, 3.0));
 
         final RegularIndexer xIndexer = new AxisChecker<>(D2::getX, 1.0e-15).checkGridData(data);
         final RegularIndexer yIndexer = new AxisChecker<>(D2::getY, 1.0e-15).checkGridData(data);
 
-        Assertions.assertEquals(0.0, xIndexer.getMin(),  1.0e-15);
-        Assertions.assertEquals(4.0, xIndexer.getMax(),  1.0e-15);
-        Assertions.assertEquals(  3, xIndexer.getN());
+        Assertions.assertEquals(0.0, xIndexer.getMin(), 1.0e-15);
+        Assertions.assertEquals(4.0, xIndexer.getMax(), 1.0e-15);
+        Assertions.assertEquals(3, xIndexer.getN());
         Assertions.assertEquals(2.0, xIndexer.getStep(), 1.0e-15);
 
         Assertions.assertEquals(0, xIndexer.index(0.0));
@@ -73,9 +73,9 @@ public class AxisCheckerTest {
         Assertions.assertEquals(2.0, xIndexer.coordinate(1), 1.0e-15);
         Assertions.assertEquals(4.0, xIndexer.coordinate(2), 1.0e-15);
 
-        Assertions.assertEquals(1.0, yIndexer.getMin(),  1.0e-15);
-        Assertions.assertEquals(4.0, yIndexer.getMax(),  1.0e-15);
-        Assertions.assertEquals(  4, yIndexer.getN());
+        Assertions.assertEquals(1.0, yIndexer.getMin(), 1.0e-15);
+        Assertions.assertEquals(4.0, yIndexer.getMax(), 1.0e-15);
+        Assertions.assertEquals(4, yIndexer.getN());
         Assertions.assertEquals(1.0, yIndexer.getStep(), 1.0e-15);
 
         Assertions.assertEquals(0, yIndexer.index(1.0));
@@ -106,13 +106,13 @@ public class AxisCheckerTest {
     public void testDuplicatedNode() {
 
         final List<D2> data = Arrays.asList(new D2(0.0, 2.0), new D2(4.0, 1.0), new D2(2.0, 4.0), new D2(2.0, 2.0),
-                                            new D2(2.0, 3.0), new D2(2.0, 1.0), new D2(0.0, 3.0), new D2(0.0, 3.0),
-                                            new D2(4.0, 2.0), new D2(0.0, 1.0), new D2(4.0, 4.0), new D2(4.0, 3.0));
+                new D2(2.0, 3.0), new D2(2.0, 1.0), new D2(0.0, 3.0), new D2(0.0, 3.0),
+                new D2(4.0, 2.0), new D2(0.0, 1.0), new D2(4.0, 4.0), new D2(4.0, 3.0));
 
         final RegularIndexer xIndexer = new AxisChecker<>(D2::getX, 1.0e-15).checkGridData(data);
-        Assertions.assertEquals(0.0, xIndexer.getMin(),  1.0e-15);
-        Assertions.assertEquals(4.0, xIndexer.getMax(),  1.0e-15);
-        Assertions.assertEquals(  3, xIndexer.getN());
+        Assertions.assertEquals(0.0, xIndexer.getMin(), 1.0e-15);
+        Assertions.assertEquals(4.0, xIndexer.getMax(), 1.0e-15);
+        Assertions.assertEquals(3, xIndexer.getN());
         Assertions.assertEquals(2.0, xIndexer.getStep(), 1.0e-15);
 
         Assertions.assertEquals(0, xIndexer.index(0.0));
@@ -133,16 +133,16 @@ public class AxisCheckerTest {
     @Test
     public void testOffsetPoint() {
 
-        final List<D2> data = Arrays.asList(new D2(0.0,   2.0), new D2(4.0, 1.0), new D2(2.0, 4.0), new D2(2.0, 2.0),
-                                            new D2(2.001, 3.0), new D2(2.0, 1.0), new D2(0.0, 3.0), new D2(0.0, 4.0),
-                                            new D2(4.0,   2.0), new D2(0.0, 1.0), new D2(4.0, 4.0), new D2(4.0, 3.0));
+        final List<D2> data = Arrays.asList(new D2(0.0, 2.0), new D2(4.0, 1.0), new D2(2.0, 4.0), new D2(2.0, 2.0),
+                new D2(2.001, 3.0), new D2(2.0, 1.0), new D2(0.0, 3.0), new D2(0.0, 4.0),
+                new D2(4.0, 2.0), new D2(0.0, 1.0), new D2(4.0, 4.0), new D2(4.0, 3.0));
         try {
             new AxisChecker<>(D2::getX, 1.0e-15).checkGridData(data);
             Assertions.fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             Assertions.assertEquals(LocalizedCoreFormats.MISALIGNED_GRID_POINT, miae.getSpecifier());
-            Assertions.assertEquals(1,      miae.getParts()[0]);
-            Assertions.assertEquals(2.0,    (Double) miae.getParts()[1], 1.0e-15);
+            Assertions.assertEquals(1, miae.getParts()[0]);
+            Assertions.assertEquals(2.0, (Double) miae.getParts()[1], 1.0e-15);
             Assertions.assertEquals(1.0e-3, (Double) miae.getParts()[2], 1.0e-15);
         }
     }

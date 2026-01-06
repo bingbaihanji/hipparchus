@@ -29,24 +29,22 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class TriDiagonalTransformerTest {
 
     private double[][] testSquare5 = {
-            { 1, 2, 3, 1, 1 },
-            { 2, 1, 1, 3, 1 },
-            { 3, 1, 1, 1, 2 },
-            { 1, 3, 1, 2, 1 },
-            { 1, 1, 2, 1, 3 }
+            {1, 2, 3, 1, 1},
+            {2, 1, 1, 3, 1},
+            {3, 1, 1, 1, 2},
+            {1, 3, 1, 2, 1},
+            {1, 1, 2, 1, 3}
     };
 
     private double[][] testSquare3 = {
-            { 1, 3, 4 },
-            { 3, 2, 2 },
-            { 4, 2, 0 }
+            {1, 3, 4},
+            {3, 2, 2},
+            {4, 2, 0}
     };
 
     @Test
@@ -67,9 +65,9 @@ class TriDiagonalTransformerTest {
 
     private void checkAEqualQTQt(RealMatrix matrix) {
         TriDiagonalTransformer transformer = new TriDiagonalTransformer(matrix);
-        RealMatrix q  = transformer.getQ();
+        RealMatrix q = transformer.getQ();
         RealMatrix qT = transformer.getQT();
-        RealMatrix t  = transformer.getT();
+        RealMatrix t = transformer.getT();
         double norm = q.multiply(t).multiply(qT).subtract(matrix).getNorm1();
         assertEquals(0, norm, 4.0e-15);
     }
@@ -88,9 +86,9 @@ class TriDiagonalTransformerTest {
         }
         RealMatrix matrix = MatrixUtils.createRealMatrix(modifiedData);
         TriDiagonalTransformer transformer = new TriDiagonalTransformer(matrix);
-        RealMatrix q  = transformer.getQ();
+        RealMatrix q = transformer.getQ();
         RealMatrix qT = transformer.getQT();
-        RealMatrix t  = transformer.getT();
+        RealMatrix t = transformer.getT();
         double norm = q.multiply(t).multiply(qT).subtract(MatrixUtils.createRealMatrix(data)).getNorm1();
         assertEquals(0, norm, 4.0e-15);
     }
@@ -109,7 +107,7 @@ class TriDiagonalTransformerTest {
 
     private void checkOrthogonal(RealMatrix m) {
         RealMatrix mTm = m.transposeMultiply(m);
-        RealMatrix id  = MatrixUtils.createRealIdentityMatrix(mTm.getRowDimension());
+        RealMatrix id = MatrixUtils.createRealIdentityMatrix(mTm.getRowDimension());
         assertEquals(0, mTm.subtract(id).getNorm1(), 1.0e-15);
     }
 
@@ -134,34 +132,34 @@ class TriDiagonalTransformerTest {
     @Test
     void testMatricesValues5() {
         checkMatricesValues(testSquare5,
-                            new double[][] {
-                                { 1.0,  0.0,                 0.0,                  0.0,                   0.0 },
-                                { 0.0, -0.5163977794943222,  0.016748280772542083, 0.839800693771262,     0.16669620021405473 },
-                                { 0.0, -0.7745966692414833, -0.4354553000860955,  -0.44989322880603355,  -0.08930153582895772 },
-                                { 0.0, -0.2581988897471611,  0.6364346693566014,  -0.30263204032131164,   0.6608313651342882 },
-                                { 0.0, -0.2581988897471611,  0.6364346693566009,  -0.027289660803112598, -0.7263191580755246 }
-                            },
-                            new double[] { 1, 4.4, 1.433099579242636, -0.89537362758743, 2.062274048344794 },
-                            new double[] { -FastMath.sqrt(15), -3.0832882879592476, 0.6082710842351517, 1.1786086405912128 });
+                new double[][]{
+                        {1.0, 0.0, 0.0, 0.0, 0.0},
+                        {0.0, -0.5163977794943222, 0.016748280772542083, 0.839800693771262, 0.16669620021405473},
+                        {0.0, -0.7745966692414833, -0.4354553000860955, -0.44989322880603355, -0.08930153582895772},
+                        {0.0, -0.2581988897471611, 0.6364346693566014, -0.30263204032131164, 0.6608313651342882},
+                        {0.0, -0.2581988897471611, 0.6364346693566009, -0.027289660803112598, -0.7263191580755246}
+                },
+                new double[]{1, 4.4, 1.433099579242636, -0.89537362758743, 2.062274048344794},
+                new double[]{-FastMath.sqrt(15), -3.0832882879592476, 0.6082710842351517, 1.1786086405912128});
     }
 
     @Test
     void testMatricesValues3() {
         checkMatricesValues(testSquare3,
-                            new double[][] {
-                                {  1.0,  0.0,  0.0 },
-                                {  0.0, -0.6,  0.8 },
-                                {  0.0, -0.8, -0.6 },
-                            },
-                            new double[] { 1, 2.64, -0.64 },
-                            new double[] { -5, -1.52 });
+                new double[][]{
+                        {1.0, 0.0, 0.0},
+                        {0.0, -0.6, 0.8},
+                        {0.0, -0.8, -0.6},
+                },
+                new double[]{1, 2.64, -0.64},
+                new double[]{-5, -1.52});
     }
 
     private void checkMatricesValues(double[][] matrix, double[][] qRef,
                                      double[] mainDiagnonal,
                                      double[] secondaryDiagonal) {
         TriDiagonalTransformer transformer =
-            new TriDiagonalTransformer(MatrixUtils.createRealMatrix(matrix));
+                new TriDiagonalTransformer(MatrixUtils.createRealMatrix(matrix));
 
         // check values against known references
         RealMatrix q = transformer.getQ();

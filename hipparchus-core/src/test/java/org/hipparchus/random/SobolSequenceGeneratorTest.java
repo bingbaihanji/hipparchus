@@ -27,23 +27,21 @@ import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SobolSequenceGeneratorTest {
 
     private final double[][] referenceValues = {
-            { 0.0, 0.0, 0.0 },
-            { 0.5, 0.5, 0.5 },
-            { 0.75, 0.25, 0.25 },
-            { 0.25, 0.75, 0.75 },
-            { 0.375, 0.375, 0.625 },
-            { 0.875, 0.875, 0.125 },
-            { 0.625, 0.125, 0.875 },
-            { 0.125, 0.625, 0.375 },
-            { 0.1875, 0.3125, 0.9375 },
-            { 0.6875, 0.8125, 0.4375 }
+            {0.0, 0.0, 0.0},
+            {0.5, 0.5, 0.5},
+            {0.75, 0.25, 0.25},
+            {0.25, 0.75, 0.75},
+            {0.375, 0.375, 0.625},
+            {0.875, 0.875, 0.125},
+            {0.625, 0.125, 0.875},
+            {0.125, 0.625, 0.375},
+            {0.1875, 0.3125, 0.9375},
+            {0.6875, 0.8125, 0.4375}
     };
 
     private SobolSequenceGenerator generator;
@@ -80,7 +78,7 @@ class SobolSequenceGeneratorTest {
     }
 
     @Test
-    void testConstructor2() throws Exception{
+    void testConstructor2() throws Exception {
         try {
             final String RESOURCE_NAME = "/assets/org/hipparchus/random/new-joe-kuo-6.21201";
             final InputStream is = getClass().getResourceAsStream(RESOURCE_NAME);

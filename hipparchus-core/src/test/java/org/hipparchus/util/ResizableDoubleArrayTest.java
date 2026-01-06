@@ -23,11 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * This class contains test cases for the ResizableDoubleArray.
@@ -41,14 +37,14 @@ class ResizableDoubleArrayTest {
 
     @AfterEach
     void tearDown()
-        throws Exception {
+            throws Exception {
         da = null;
         ra = null;
     }
 
     @BeforeEach
     void setUp()
-        throws Exception {
+            throws Exception {
         da = new ResizableDoubleArray();
         ra = new ResizableDoubleArray();
     }
@@ -75,7 +71,7 @@ class ResizableDoubleArrayTest {
         testDa = new ResizableDoubleArray((double[]) null);
         assertEquals(0, testDa.getNumElements());
 
-        double[] initialArray = new double[] { 0, 1, 2 };
+        double[] initialArray = new double[]{0, 1, 2};
 
         testDa = new ResizableDoubleArray(initialArray);
         assertEquals(3, testDa.getNumElements());
@@ -135,7 +131,7 @@ class ResizableDoubleArrayTest {
         assertEquals(testDa, copyDa);
 
         // JIRA: MATH-1252
-        final double[] values = { 1 };
+        final double[] values = {1};
         testDa = new ResizableDoubleArray(values);
         assertArrayEquals(values, testDa.getElements(), 0);
         assertEquals(1, testDa.getNumElements());
@@ -145,7 +141,7 @@ class ResizableDoubleArrayTest {
     @Test
     void testGetValues() {
         double[] controlArray = {
-            2.0, 4.0, 6.0
+                2.0, 4.0, 6.0
         };
 
         da.addElement(2.0);
@@ -156,8 +152,8 @@ class ResizableDoubleArrayTest {
 
         for (int i = 0; i < da.getNumElements(); i++) {
             assertEquals(testArray[i],
-                         controlArray[i], Double.MIN_VALUE, "The testArray values should equal the controlArray values, " +
-                         "index i: " + i + " does not match");
+                    controlArray[i], Double.MIN_VALUE, "The testArray values should equal the controlArray values, " +
+                            "index i: " + i + " does not match");
         }
     }
 
@@ -175,14 +171,14 @@ class ResizableDoubleArrayTest {
         da.addElement(1212.0);
 
         assertEquals(-2.0,
-                     Arrays.stream(da.getElements()).min().getAsDouble(),
-                     Double.MIN_VALUE,
-                     "Min should be -2.0");
+                Arrays.stream(da.getElements()).min().getAsDouble(),
+                Double.MIN_VALUE,
+                "Min should be -2.0");
 
         assertEquals(1212.0,
-                     Arrays.stream(da.getElements()).max().getAsDouble(),
-                     Double.MIN_VALUE,
-                     "Max should be 1212.0");
+                Arrays.stream(da.getElements()).max().getAsDouble(),
+                Double.MIN_VALUE,
+                "Max should be 1212.0");
     }
 
     @Test
@@ -202,9 +198,9 @@ class ResizableDoubleArrayTest {
         assertEquals(0.0, da.getElement(760), Double.MIN_VALUE, "Uninitialized Elements are default value of 0.0, index 766 wasn't");
 
         assertEquals(3.4,
-                     da.getElement(1000), Double.MIN_VALUE, "The 1000th index should be 3.4, it isn't");
+                da.getElement(1000), Double.MIN_VALUE, "The 1000th index should be 3.4, it isn't");
         assertEquals(2.0,
-                     da.getElement(0), Double.MIN_VALUE, "The 0th index should be 2.0, it isn't");
+                da.getElement(0), Double.MIN_VALUE, "The 0th index should be 2.0, it isn't");
     }
 
     @Test
@@ -254,12 +250,12 @@ class ResizableDoubleArrayTest {
         assertEquals(1000, da.getNumElements(), "Number of elements should be equal to 1000 after adding 1000 values");
 
         assertEquals(56.0,
-                     da.getElement(56), Double.MIN_VALUE, "The element at the 56th index should be 56");
+                da.getElement(56), Double.MIN_VALUE, "The element at the 56th index should be 56");
 
         assertEquals(1024,
-                     da.getCapacity(),
-                     "Internal Storage length should be 1024 if we started out with initial capacity of " +
-                     "16 and an expansion factor of 2.0");
+                da.getCapacity(),
+                "Internal Storage length should be 1024 if we started out with initial capacity of " +
+                        "16 and an expansion factor of 2.0");
     }
 
     @Test
@@ -267,21 +263,21 @@ class ResizableDoubleArrayTest {
         ResizableDoubleArray testDa = new ResizableDoubleArray();
 
         // MULTIPLICATIVE_MODE
-        testDa.addElements(new double[] { 4, 5, 6 });
+        testDa.addElements(new double[]{4, 5, 6});
         assertEquals(3, testDa.getNumElements(), 0);
         assertEquals(4, testDa.getElement(0), 0);
         assertEquals(5, testDa.getElement(1), 0);
         assertEquals(6, testDa.getElement(2), 0);
 
-        testDa.addElements(new double[] { 4, 5, 6 });
+        testDa.addElements(new double[]{4, 5, 6});
         assertEquals(6, testDa.getNumElements());
 
         // ADDITIVE_MODE (x's are occupied storage locations, 0's are open)
         testDa = new ResizableDoubleArray(2, 2.0, 2.5, ResizableDoubleArray.ExpansionMode.ADDITIVE);
         assertEquals(2, testDa.getCapacity());
-        testDa.addElements(new double[] { 1d }); // x,0
-        testDa.addElements(new double[] { 2d }); // x,x
-        testDa.addElements(new double[] { 3d }); // x,x,x,0 -- expanded
+        testDa.addElements(new double[]{1d}); // x,0
+        testDa.addElements(new double[]{2d}); // x,x
+        testDa.addElements(new double[]{3d}); // x,x,x,0 -- expanded
         assertEquals(1d, testDa.getElement(0), 0);
         assertEquals(2d, testDa.getElement(1), 0);
         assertEquals(3d, testDa.getElement(2), 0);
@@ -300,16 +296,16 @@ class ResizableDoubleArrayTest {
         ra.addElementRolling(2.0);
 
         assertEquals(6,
-                     ra.getNumElements(),
-                     "There should be 6 elements in the eda");
+                ra.getNumElements(),
+                "There should be 6 elements in the eda");
         assertEquals(2.0,
-                     Arrays.stream(ra.getElements()).max().getAsDouble(),
-                     Double.MIN_VALUE,
-                     "The max element should be 2.0");
+                Arrays.stream(ra.getElements()).max().getAsDouble(),
+                Double.MIN_VALUE,
+                "The max element should be 2.0");
         assertEquals(1.0,
-                     Arrays.stream(ra.getElements()).min().getAsDouble(),
-                     Double.MIN_VALUE,
-                     "The min element should be 1.0");
+                Arrays.stream(ra.getElements()).min().getAsDouble(),
+                Double.MIN_VALUE,
+                "The min element should be 1.0");
 
         for (int i = 0; i < 1024; i++) {
             ra.addElementRolling(i);
@@ -413,7 +409,7 @@ class ResizableDoubleArrayTest {
         eDA2.addElement(2.0);
 
         assertEquals(iterations + 1, eDA2.getNumElements(), "Number of elements should be equals to " +
-                     (iterations + 1));
+                (iterations + 1));
     }
 
     @Test
@@ -434,10 +430,10 @@ class ResizableDoubleArrayTest {
         eDA3.addElement(2.0);
 
         assertEquals(iterations + 1, eDA3.getNumElements(), "Number of elements should be equals to " +
-                     (iterations + 1));
+                (iterations + 1));
 
         assertEquals(3.0f,
-                     eDA3.getExpansionFactor(), Double.MIN_VALUE, "Expansion factor should equal 3.0");
+                eDA3.getExpansionFactor(), Double.MIN_VALUE, "Expansion factor should equal 3.0");
     }
 
     @Test
@@ -524,7 +520,7 @@ class ResizableDoubleArrayTest {
     @SuppressWarnings("unlikely-arg-type")
     @Test
     void testEqualsAndHashCode()
-        throws Exception {
+            throws Exception {
 
         // Wrong type
         ResizableDoubleArray first = new ResizableDoubleArray();

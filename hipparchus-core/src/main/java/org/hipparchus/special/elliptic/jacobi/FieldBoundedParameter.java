@@ -19,22 +19,32 @@ package org.hipparchus.special.elliptic.jacobi;
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.special.elliptic.legendre.LegendreEllipticIntegral;
 
-/** Algorithm for computing the principal Jacobi functions for parameter m in [0; 1].
+/**
+ * Algorithm for computing the principal Jacobi functions for parameter m in [0; 1].
+ *
  * @param <T> the type of the field elements
  * @since 2.0
  */
 class FieldBoundedParameter<T extends CalculusFieldElement<T>> extends FieldJacobiElliptic<T> {
 
-    /** Jacobi θ functions. */
+    /**
+     * Jacobi θ functions.
+     */
     private final FieldJacobiTheta<T> jacobiTheta;
 
-    /** Value of Jacobi θ functions at origin. */
+    /**
+     * Value of Jacobi θ functions at origin.
+     */
     private final FieldTheta<T> t0;
 
-    /** Scaling factor. */
+    /**
+     * Scaling factor.
+     */
     private final T scaling;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param m parameter of the Jacobi elliptic function
      */
     FieldBoundedParameter(final T m) {
@@ -42,16 +52,17 @@ class FieldBoundedParameter<T extends CalculusFieldElement<T>> extends FieldJaco
         super(m);
 
         // compute nome
-        final T q   = LegendreEllipticIntegral.nome(m);
+        final T q = LegendreEllipticIntegral.nome(m);
 
         // prepare underlying Jacobi θ functions
         this.jacobiTheta = new FieldJacobiTheta<>(q);
-        this.t0          = jacobiTheta.values(m.getField().getZero());
-        this.scaling     = LegendreEllipticIntegral.bigK(m).reciprocal().multiply(m.getPi().multiply(0.5));
+        this.t0 = jacobiTheta.values(m.getField().getZero());
+        this.scaling = LegendreEllipticIntegral.bigK(m).reciprocal().multiply(m.getPi().multiply(0.5));
 
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * The algorithm for evaluating the functions is based on {@link FieldJacobiTheta
      * Jacobi theta functions}.

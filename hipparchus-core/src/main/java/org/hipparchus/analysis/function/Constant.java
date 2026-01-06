@@ -30,23 +30,30 @@ import org.hipparchus.analysis.differentiation.UnivariateDifferentiableFunction;
  *
  */
 public class Constant implements UnivariateDifferentiableFunction {
-    /** Constant. */
+    /**
+     * Constant.
+     */
     private final double c;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param c Constant.
      */
     public Constant(double c) {
         this.c = c;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double value(double x) {
         return c;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public <T extends Derivative<T>> T value(T t) {

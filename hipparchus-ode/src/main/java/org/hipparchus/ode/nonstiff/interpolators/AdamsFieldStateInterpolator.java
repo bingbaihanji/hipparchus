@@ -22,8 +22,6 @@
 
 package org.hipparchus.ode.nonstiff.interpolators;
 
-import java.util.Arrays;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.linear.Array2DRowFieldMatrix;
 import org.hipparchus.ode.FieldEquationsMapper;
@@ -33,45 +31,53 @@ import org.hipparchus.ode.nonstiff.AdamsMoultonFieldIntegrator;
 import org.hipparchus.ode.sampling.AbstractFieldODEStateInterpolator;
 import org.hipparchus.util.MathArrays;
 
+import java.util.Arrays;
+
 /**
  * This class implements an interpolator for Adams integrators using Nordsieck representation.
  *
  * <p>This interpolator computes dense output around the current point.
  * The interpolation equation is based on Taylor series formulas.
  *
+ * @param <T> the type of the field elements
  * @see AdamsBashforthFieldIntegrator
  * @see AdamsMoultonFieldIntegrator
- * @param <T> the type of the field elements
  */
 
 public class AdamsFieldStateInterpolator<T extends CalculusFieldElement<T>> extends AbstractFieldODEStateInterpolator<T> {
 
-    /** Step size used in the first scaled derivative and Nordsieck vector. */
-    private T scalingH;
-
-    /** Reference state.
+    /**
+     * Reference state.
      * <p>Sometimes, the reference state is the same as globalPreviousState,
      * sometimes it is the same as globalCurrentState, so we use a separate
      * field to avoid any confusion.
      * </p>
      */
     private final FieldODEStateAndDerivative<T> reference;
-
-    /** First scaled derivative. */
+    /**
+     * First scaled derivative.
+     */
     private final T[] scaled;
-
-    /** Nordsieck vector. */
+    /**
+     * Nordsieck vector.
+     */
     private final Array2DRowFieldMatrix<T> nordsieck;
+    /**
+     * Step size used in the first scaled derivative and Nordsieck vector.
+     */
+    private T scalingH;
 
-    /** Simple constructor.
-     * @param stepSize step size used in the scaled and Nordsieck arrays
-     * @param reference reference state from which Taylor expansion are estimated
-     * @param scaled first scaled derivative
-     * @param nordsieck Nordsieck vector
-     * @param isForward integration direction indicator
+    /**
+     * Simple constructor.
+     *
+     * @param stepSize            step size used in the scaled and Nordsieck arrays
+     * @param reference           reference state from which Taylor expansion are estimated
+     * @param scaled              first scaled derivative
+     * @param nordsieck           Nordsieck vector
+     * @param isForward           integration direction indicator
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param equationsMapper mapper for ODE equations primary and secondary components
+     * @param globalCurrentState  end of the global step
+     * @param equationsMapper     mapper for ODE equations primary and secondary components
      */
     public AdamsFieldStateInterpolator(final T stepSize, final FieldODEStateAndDerivative<T> reference,
                                        final T[] scaled, final Array2DRowFieldMatrix<T> nordsieck,
@@ -83,17 +89,19 @@ public class AdamsFieldStateInterpolator<T extends CalculusFieldElement<T>> exte
                 globalPreviousState, globalCurrentState, equationsMapper);
     }
 
-    /** Simple constructor.
-     * @param stepSize step size used in the scaled and Nordsieck arrays
-     * @param reference reference state from which Taylor expansion are estimated
-     * @param scaled first scaled derivative
-     * @param nordsieck Nordsieck vector
-     * @param isForward integration direction indicator
+    /**
+     * Simple constructor.
+     *
+     * @param stepSize            step size used in the scaled and Nordsieck arrays
+     * @param reference           reference state from which Taylor expansion are estimated
+     * @param scaled              first scaled derivative
+     * @param nordsieck           Nordsieck vector
+     * @param isForward           integration direction indicator
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param softPreviousState start of the restricted step
-     * @param softCurrentState end of the restricted step
-     * @param equationsMapper mapper for ODE equations primary and secondary components
+     * @param globalCurrentState  end of the global step
+     * @param softPreviousState   start of the restricted step
+     * @param softCurrentState    end of the restricted step
+     * @param equationsMapper     mapper for ODE equations primary and secondary components
      */
     private AdamsFieldStateInterpolator(final T stepSize, final FieldODEStateAndDerivative<T> reference,
                                         final T[] scaled, final Array2DRowFieldMatrix<T> nordsieck,
@@ -104,68 +112,24 @@ public class AdamsFieldStateInterpolator<T extends CalculusFieldElement<T>> exte
                                         final FieldODEStateAndDerivative<T> softCurrentState,
                                         final FieldEquationsMapper<T> equationsMapper) {
         super(isForward, globalPreviousState, globalCurrentState,
-              softPreviousState, softCurrentState, equationsMapper);
-        this.scalingH  = stepSize;
+                softPreviousState, softCurrentState, equationsMapper);
+        this.scalingH = stepSize;
         this.reference = reference;
-        this.scaled    = scaled.clone();
+        this.scaled = scaled.clone();
         this.nordsieck = new Array2DRowFieldMatrix<>(nordsieck.getData(), false);
     }
 
-    /** Create a new instance.
-     * @param newForward integration direction indicator
-     * @param newGlobalPreviousState start of the global step
-     * @param newGlobalCurrentState end of the global step
-     * @param newSoftPreviousState start of the restricted step
-     * @param newSoftCurrentState end of the restricted step
-     * @param newMapper equations mapper for the all equations
-     * @return a new instance
-     */
-    @Override
-    protected AdamsFieldStateInterpolator<T> create(boolean newForward,
-                                                    FieldODEStateAndDerivative<T> newGlobalPreviousState,
-                                                    FieldODEStateAndDerivative<T> newGlobalCurrentState,
-                                                    FieldODEStateAndDerivative<T> newSoftPreviousState,
-                                                    FieldODEStateAndDerivative<T> newSoftCurrentState,
-                                                    FieldEquationsMapper<T> newMapper) {
-        return new AdamsFieldStateInterpolator<>(scalingH, reference, scaled, nordsieck,
-                                                  newForward,
-                                                  newGlobalPreviousState, newGlobalCurrentState,
-                                                  newSoftPreviousState, newSoftCurrentState,
-                                                  newMapper);
-
-    }
-
-    /** Get the first scaled derivative.
-     * @return first scaled derivative
-     */
-    public T[] getScaled() {
-        return scaled.clone();
-    }
-
-    /** Get the Nordsieck vector.
-     * @return Nordsieck vector
-     */
-    public Array2DRowFieldMatrix<T> getNordsieck() {
-        return new Array2DRowFieldMatrix<>(nordsieck.getData());
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected FieldODEStateAndDerivative<T> computeInterpolatedStateAndDerivatives(final FieldEquationsMapper<T> equationsMapper,
-                                                                                   final T time, final T theta,
-                                                                                   final T thetaH, final T oneMinusThetaH) {
-        return taylor(equationsMapper, reference, time, scalingH, scaled, nordsieck);
-    }
-
-    /** Estimate state by applying Taylor formula.
+    /**
+     * Estimate state by applying Taylor formula.
+     *
      * @param equationsMapper mapper for ODE equations primary and secondary components
-     * @param reference reference state
-     * @param time time at which state must be estimated
-     * @param stepSize step size used in the scaled and Nordsieck arrays
-     * @param scaled first scaled derivative
-     * @param nordsieck Nordsieck vector
+     * @param reference       reference state
+     * @param time            time at which state must be estimated
+     * @param stepSize        step size used in the scaled and Nordsieck arrays
+     * @param scaled          first scaled derivative
+     * @param nordsieck       Nordsieck vector
+     * @param <S>             the type of the field elements
      * @return estimated state
-     * @param <S> the type of the field elements
      */
     public static <S extends CalculusFieldElement<S>> FieldODEStateAndDerivative<S> taylor(final FieldEquationsMapper<S> equationsMapper,
                                                                                            final FieldODEStateAndDerivative<S> reference,
@@ -190,7 +154,7 @@ public class AdamsFieldStateInterpolator<T extends CalculusFieldElement<T>> exte
             final S power = normalizedAbscissa.pow(order);
             for (int j = 0; j < nDataI.length; ++j) {
                 final S d = nDataI[j].multiply(power);
-                stateVariation[j]          = stateVariation[j].add(d);
+                stateVariation[j] = stateVariation[j].add(d);
                 estimatedDerivatives[j] = estimatedDerivatives[j].add(d.multiply(order));
             }
         }
@@ -200,11 +164,65 @@ public class AdamsFieldStateInterpolator<T extends CalculusFieldElement<T>> exte
             stateVariation[j] = stateVariation[j].add(scaled[j].multiply(normalizedAbscissa));
             estimatedState[j] = estimatedState[j].add(stateVariation[j]);
             estimatedDerivatives[j] =
-                estimatedDerivatives[j].add(scaled[j].multiply(normalizedAbscissa)).divide(x);
+                    estimatedDerivatives[j].add(scaled[j].multiply(normalizedAbscissa)).divide(x);
         }
 
         return equationsMapper.mapStateAndDerivative(time, estimatedState, estimatedDerivatives);
 
+    }
+
+    /**
+     * Create a new instance.
+     *
+     * @param newForward             integration direction indicator
+     * @param newGlobalPreviousState start of the global step
+     * @param newGlobalCurrentState  end of the global step
+     * @param newSoftPreviousState   start of the restricted step
+     * @param newSoftCurrentState    end of the restricted step
+     * @param newMapper              equations mapper for the all equations
+     * @return a new instance
+     */
+    @Override
+    protected AdamsFieldStateInterpolator<T> create(boolean newForward,
+                                                    FieldODEStateAndDerivative<T> newGlobalPreviousState,
+                                                    FieldODEStateAndDerivative<T> newGlobalCurrentState,
+                                                    FieldODEStateAndDerivative<T> newSoftPreviousState,
+                                                    FieldODEStateAndDerivative<T> newSoftCurrentState,
+                                                    FieldEquationsMapper<T> newMapper) {
+        return new AdamsFieldStateInterpolator<>(scalingH, reference, scaled, nordsieck,
+                newForward,
+                newGlobalPreviousState, newGlobalCurrentState,
+                newSoftPreviousState, newSoftCurrentState,
+                newMapper);
+
+    }
+
+    /**
+     * Get the first scaled derivative.
+     *
+     * @return first scaled derivative
+     */
+    public T[] getScaled() {
+        return scaled.clone();
+    }
+
+    /**
+     * Get the Nordsieck vector.
+     *
+     * @return Nordsieck vector
+     */
+    public Array2DRowFieldMatrix<T> getNordsieck() {
+        return new Array2DRowFieldMatrix<>(nordsieck.getData());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected FieldODEStateAndDerivative<T> computeInterpolatedStateAndDerivatives(final FieldEquationsMapper<T> equationsMapper,
+                                                                                   final T time, final T theta,
+                                                                                   final T thetaH, final T oneMinusThetaH) {
+        return taylor(equationsMapper, reference, time, scalingH, scaled, nordsieck);
     }
 
 }

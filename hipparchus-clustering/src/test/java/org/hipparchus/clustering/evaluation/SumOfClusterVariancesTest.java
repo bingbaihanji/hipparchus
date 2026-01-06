@@ -31,9 +31,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SumOfClusterVariancesTest {
 
@@ -46,16 +44,16 @@ class SumOfClusterVariancesTest {
 
     @Test
     void testScore() {
-        final DoublePoint[] points1 = new DoublePoint[] {
-                new DoublePoint(new double[] { 1 }),
-                new DoublePoint(new double[] { 2 }),
-                new DoublePoint(new double[] { 3 })
+        final DoublePoint[] points1 = new DoublePoint[]{
+                new DoublePoint(new double[]{1}),
+                new DoublePoint(new double[]{2}),
+                new DoublePoint(new double[]{3})
         };
 
-        final DoublePoint[] points2 = new DoublePoint[] {
-                new DoublePoint(new double[] { 1 }),
-                new DoublePoint(new double[] { 5 }),
-                new DoublePoint(new double[] { 10 })
+        final DoublePoint[] points2 = new DoublePoint[]{
+                new DoublePoint(new double[]{1}),
+                new DoublePoint(new double[]{5}),
+                new DoublePoint(new double[]{10})
         };
 
         final List<Cluster<DoublePoint>> clusters = new ArrayList<Cluster<DoublePoint>>();
@@ -66,7 +64,7 @@ class SumOfClusterVariancesTest {
         }
         clusters.add(cluster1);
 
-        assertEquals(1.0/3.0, evaluator.score(clusters), 1e-6);
+        assertEquals(1.0 / 3.0, evaluator.score(clusters), 1e-6);
 
         final Cluster<DoublePoint> cluster2 = new Cluster<DoublePoint>();
         for (DoublePoint p : points2) {

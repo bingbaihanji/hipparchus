@@ -37,9 +37,9 @@ class AbstractSQPOptimizerTest {
         final TwiceDifferentiableFunction multivariateFunction = new RosenbrockFunction();
         final ObjectiveFunction objectiveFunction = new ObjectiveFunction(multivariateFunction);
         testSQPOptimizer.parseOptimizationData(objectiveFunction);
-        final RealVector expectedVector = MatrixUtils.createRealVector(new double[] { 1 });
+        final RealVector expectedVector = MatrixUtils.createRealVector(new double[]{1});
         // WHEN
-        final RealVector actualVector = testSQPOptimizer.lagrangianGradX(expectedVector, null,null, null);
+        final RealVector actualVector = testSQPOptimizer.lagrangianGradX(expectedVector, null, null, null);
         // THEN
         for (int i = 0; i < expectedVector.getDimension(); i++) {
             assertEquals(expectedVector.getEntry(i), actualVector.getEntry(i), 0);

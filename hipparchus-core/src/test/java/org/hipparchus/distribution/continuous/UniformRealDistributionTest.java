@@ -45,70 +45,88 @@ public class UniformRealDistributionTest extends RealDistributionAbstractTest {
 
     //--- Implementations for abstract methods --------------------------------
 
-    /** Creates the default uniform real distribution instance to use in tests. */
+    /**
+     * Creates the default uniform real distribution instance to use in tests.
+     */
     @Override
     public UniformRealDistribution makeDistribution() {
         return new UniformRealDistribution(-0.5, 1.25);
     }
 
-    /** Creates the default cumulative probability distribution test input values */
+    /**
+     * Creates the default cumulative probability distribution test input values
+     */
     @Override
     public double[] makeCumulativeTestPoints() {
-        return new double[] {-0.5001, -0.5, -0.4999, -0.25, -0.0001, 0.0,
-                             0.0001, 0.25, 1.0, 1.2499, 1.25, 1.2501};
+        return new double[]{-0.5001, -0.5, -0.4999, -0.25, -0.0001, 0.0,
+                0.0001, 0.25, 1.0, 1.2499, 1.25, 1.2501};
     }
 
-    /** Creates the default cumulative probability density test expected values */
+    /**
+     * Creates the default cumulative probability density test expected values
+     */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] {0.0, 0.0, 0.0001, 0.25/1.75, 0.4999/1.75,
-                             0.5/1.75, 0.5001/1.75, 0.75/1.75, 1.5/1.75,
-                             1.7499/1.75, 1.0, 1.0};
+        return new double[]{0.0, 0.0, 0.0001, 0.25 / 1.75, 0.4999 / 1.75,
+                0.5 / 1.75, 0.5001 / 1.75, 0.75 / 1.75, 1.5 / 1.75,
+                1.7499 / 1.75, 1.0, 1.0};
     }
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     @Override
     public double[] makeDensityTestValues() {
         double d = 1 / 1.75;
-        return new double[] {0, d, d, d, d, d, d, d, d, d, d, 0};
+        return new double[]{0, d, d, d, d, d, d, d, d, d, d, 0};
     }
 
     //--- Additional test cases -----------------------------------------------
 
-    /** Test lower bound getter. */
+    /**
+     * Test lower bound getter.
+     */
     @Test
     void testGetLowerBound() {
         UniformRealDistribution distribution = makeDistribution();
         assertEquals(-0.5, distribution.getSupportLowerBound(), 0);
     }
 
-    /** Test upper bound getter. */
+    /**
+     * Test upper bound getter.
+     */
     @Test
     void testGetUpperBound() {
         UniformRealDistribution distribution = makeDistribution();
         assertEquals(1.25, distribution.getSupportUpperBound(), 0);
     }
 
-    /** Test pre-condition for equal lower/upper bound. */
+    /**
+     * Test pre-condition for equal lower/upper bound.
+     */
     @Test
     void testPreconditions1() {
         assertThrows(MathIllegalArgumentException.class, () -> new UniformRealDistribution(0, 0));
     }
 
-    /** Test pre-condition for lower bound larger than upper bound. */
+    /**
+     * Test pre-condition for lower bound larger than upper bound.
+     */
     @Test
     void testPreconditions2() {
         assertThrows(MathIllegalArgumentException.class, () -> new UniformRealDistribution(1, 0));
     }
 
-    /** Test mean/variance. */
+    /**
+     * Test mean/variance.
+     */
     @Test
     void testMeanVariance() {
         UniformRealDistribution dist;
 
         dist = new UniformRealDistribution(0, 1);
         assertEquals(0.5, dist.getNumericalMean(), 0);
-        assertEquals(dist.getNumericalVariance(), 1/12.0, 0);
+        assertEquals(dist.getNumericalVariance(), 1 / 12.0, 0);
 
         dist = new UniformRealDistribution(-1.5, 0.6);
         assertEquals(dist.getNumericalMean(), -0.45, 0);

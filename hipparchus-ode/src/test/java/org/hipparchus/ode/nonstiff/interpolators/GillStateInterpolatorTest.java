@@ -28,16 +28,16 @@ class GillStateInterpolatorTest extends RungeKuttaStateInterpolatorAbstractTest 
 
     @Override
     protected RungeKuttaStateInterpolator
-        createInterpolator(boolean forward, double[][] yDotK,
-                           ODEStateAndDerivative globalPreviousState,
-                           ODEStateAndDerivative globalCurrentState,
-                           ODEStateAndDerivative softPreviousState,
-                           ODEStateAndDerivative softCurrentState,
-                           EquationsMapper mapper) {
+    createInterpolator(boolean forward, double[][] yDotK,
+                       ODEStateAndDerivative globalPreviousState,
+                       ODEStateAndDerivative globalCurrentState,
+                       ODEStateAndDerivative softPreviousState,
+                       ODEStateAndDerivative softCurrentState,
+                       EquationsMapper mapper) {
         return new GillStateInterpolator(forward, yDotK,
-                                        globalPreviousState, globalCurrentState,
-                                        softPreviousState, softCurrentState,
-                                        mapper);
+                globalPreviousState, globalCurrentState,
+                softPreviousState, softCurrentState,
+                mapper);
     }
 
     @Override

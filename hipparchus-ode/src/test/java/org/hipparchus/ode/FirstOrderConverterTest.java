@@ -45,14 +45,14 @@ class FirstOrderConverterTest {
 
     @Test
     void testDecreasingSteps()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         double previousError = Double.NaN;
         for (int i = 0; i < 10; ++i) {
 
-            double step  = FastMath.pow(2.0, -(i + 1));
+            double step = FastMath.pow(2.0, -(i + 1));
             double error = integrateWithSpecifiedStep(4.0, 0.0, 1.0, step)
-                            - FastMath.sin(4.0);
+                    - FastMath.sin(4.0);
             if (i > 0) {
                 assertTrue(FastMath.abs(error) < FastMath.abs(previousError));
             }
@@ -63,22 +63,34 @@ class FirstOrderConverterTest {
 
     @Test
     void testSmallStep()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         double error = integrateWithSpecifiedStep(4.0, 0.0, 1.0, 1.0e-4)
-                        - FastMath.sin(4.0);
+                - FastMath.sin(4.0);
         assertTrue(FastMath.abs(error) < 1.0e-10);
     }
 
     @Test
     void testBigStep()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         double error = integrateWithSpecifiedStep(4.0, 0.0, 1.0, 0.5)
-                        - FastMath.sin(4.0);
+                - FastMath.sin(4.0);
         assertTrue(FastMath.abs(error) > 0.1);
     }
 
+    private double integrateWithSpecifiedStep(double omega,
+                                              double t0, double t,
+                                              double step) throws MathIllegalArgumentException, MathIllegalStateException {
+        double[] y0 = new double[2];
+        y0[0] = FastMath.sin(omega * t0);
+        y0[1] = omega * FastMath.cos(omega * t0);
+        ClassicalRungeKuttaIntegrator i = new ClassicalRungeKuttaIntegrator(step);
+        final ODEStateAndDerivative finalstate =
+                i.integrate(new FirstOrderConverter(new Equations(1, omega)), new ODEState(t0, y0), t);
+        return finalstate.getPrimaryState()[0];
+    }
+
     private static class Equations
-    implements SecondOrderODE {
+            implements SecondOrderODE {
 
         private int n;
 
@@ -101,18 +113,6 @@ class FirstOrderConverterTest {
             return yDDot;
         }
 
-    }
-
-    private double integrateWithSpecifiedStep(double omega,
-                                              double t0, double t,
-                                              double step) throws MathIllegalArgumentException, MathIllegalStateException {
-        double[] y0 = new double[2];
-        y0[0] = FastMath.sin(omega * t0);
-        y0[1] = omega * FastMath.cos(omega * t0);
-        ClassicalRungeKuttaIntegrator i = new ClassicalRungeKuttaIntegrator(step);
-        final ODEStateAndDerivative finalstate =
-                        i.integrate(new FirstOrderConverter(new Equations(1, omega)), new ODEState(t0, y0), t);
-        return finalstate.getPrimaryState()[0];
     }
 
 }

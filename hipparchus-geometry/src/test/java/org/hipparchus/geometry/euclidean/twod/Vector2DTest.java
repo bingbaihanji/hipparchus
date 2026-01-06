@@ -34,21 +34,16 @@ import org.junit.jupiter.api.Test;
 import java.text.NumberFormat;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class Vector2DTest {
 
     @Test
     void testConstructors() {
-        final double p40 =  4.0;
-        final double p20 =  2.0;
-        final double p25 =  2.5;
-        final double p10 =  1.0;
+        final double p40 = 4.0;
+        final double p20 = 2.0;
+        final double p25 = 2.5;
+        final double p10 = 1.0;
         final double m05 = -0.5;
         final double m30 = -3.0;
         check(new Vector2D(p25, m05), 2.5, -0.5, 1.0e-15);
@@ -68,38 +63,38 @@ class Vector2DTest {
         check(new Vector2D(p20, new Vector2D(2.5, -0.5)), 5.0, -1.0, 1.0e-15);
         check(new Vector2D(2, new Vector2D(p25, m05)), 5.0, -1.0, 1.0e-15);
         check(new Vector2D(p20, new Vector2D(p25, m05), m30, new Vector2D(m05, p40)),
-              6.5, -13.0, 1.0e-15);
+                6.5, -13.0, 1.0e-15);
         check(new Vector2D(p20, new Vector2D(2.5, -0.5), m30, new Vector2D(-0.5, 4.0)),
-              6.5, -13.0, 1.0e-15);
+                6.5, -13.0, 1.0e-15);
         check(new Vector2D(2.0, new Vector2D(p25, m05), -3.0, new Vector2D(m05, p40)),
-              6.5, -13.0, 1.0e-15);
+                6.5, -13.0, 1.0e-15);
         check(new Vector2D(p20, new Vector2D(p25, m05), m30, new Vector2D(m05, p40),
-                           p40, new Vector2D(p25, m30)),
-              16.5, -25.0, 1.0e-15);
+                        p40, new Vector2D(p25, m30)),
+                16.5, -25.0, 1.0e-15);
         check(new Vector2D(p20, new Vector2D(2.5, -0.5), m30, new Vector2D(-0.5, 4.0),
-                           p40, new Vector2D(2.5, -3.0)),
-              16.5, -25.0, 1.0e-15);
+                        p40, new Vector2D(2.5, -3.0)),
+                16.5, -25.0, 1.0e-15);
         check(new Vector2D(2.0, new Vector2D(p25, m05), -3.0, new Vector2D(m05, p40),
-                           4.0, new Vector2D(p25, m30)),
-              16.5, -25.0, 1.0e-15);
+                        4.0, new Vector2D(p25, m30)),
+                16.5, -25.0, 1.0e-15);
         check(new Vector2D(p20, new Vector2D(p25, m05), m30, new Vector2D(m05, p40),
-                           p40, new Vector2D(p25, m30), p10, new Vector2D(p10, p10)),
-              17.5, -24.0, 1.0e-15);
+                        p40, new Vector2D(p25, m30), p10, new Vector2D(p10, p10)),
+                17.5, -24.0, 1.0e-15);
         check(new Vector2D(p20, new Vector2D(2.5, -0.5), m30, new Vector2D(-0.5, 4.0),
-                           p40, new Vector2D(2.5, -3.0), p10, new Vector2D(1.0, 1.0)),
-              17.5, -24.0, 1.0e-15);
+                        p40, new Vector2D(2.5, -3.0), p10, new Vector2D(1.0, 1.0)),
+                17.5, -24.0, 1.0e-15);
         check(new Vector2D(2.0, new Vector2D(p25, m05), -3.0, new Vector2D(m05, p40),
-                           4.0, new Vector2D(p25, m30),  1.0, new Vector2D(p10, p10)),
-              17.5, -24.0, 1.0e-15);
+                        4.0, new Vector2D(p25, m30), 1.0, new Vector2D(p10, p10)),
+                17.5, -24.0, 1.0e-15);
     }
 
     @Test
     void testConstants() {
-        check(Vector2D.ZERO,    0.0,  0.0, 1.0e-15);
-        check(Vector2D.PLUS_I,   1.0,  0.0, 1.0e-15);
-        check(Vector2D.MINUS_I, -1.0,  0.0, 1.0e-15);
-        check(Vector2D.PLUS_J,   0.0,  1.0, 1.0e-15);
-        check(Vector2D.MINUS_J,  0.0, -1.0, 1.0e-15);
+        check(Vector2D.ZERO, 0.0, 0.0, 1.0e-15);
+        check(Vector2D.PLUS_I, 1.0, 0.0, 1.0e-15);
+        check(Vector2D.MINUS_I, -1.0, 0.0, 1.0e-15);
+        check(Vector2D.PLUS_J, 0.0, 1.0, 1.0e-15);
+        check(Vector2D.MINUS_J, 0.0, -1.0, 1.0e-15);
         check(Vector2D.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, 1.0e-15);
         check(Vector2D.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, 1.0e-15);
         assertTrue(Double.isNaN(Vector2D.NaN.getX()));
@@ -111,8 +106,8 @@ class Vector2DTest {
     @Test
     void testToMethods() {
         final Vector2D v = new Vector2D(2.5, -0.5);
-        assertEquals( 2,   v.toArray().length);
-        assertEquals( 2.5, v.toArray()[0], 1.0e-15);
+        assertEquals(2, v.toArray().length);
+        assertEquals(2.5, v.toArray()[0], 1.0e-15);
         assertEquals(-0.5, v.toArray()[1], 1.0e-15);
         assertEquals("{2.5; -0.5}", v.toString().replaceAll(",", "."));
         assertEquals("{2,5; -0,5}", v.toString(NumberFormat.getInstance(Locale.FRENCH)));
@@ -121,41 +116,41 @@ class Vector2DTest {
     @Test
     void testNorms() {
         final Vector2D v = new Vector2D(3.0, -4.0);
-        assertEquals( 7.0, v.getNorm1(),   1.0e-15);
-        assertEquals( 5.0, v.getNorm(),    1.0e-15);
-        assertEquals(25.0, v.getNorm2Sq(),  1.0e-15);
-        assertEquals( 4.0, v.getNormInf(), 1.0e-15);
+        assertEquals(7.0, v.getNorm1(), 1.0e-15);
+        assertEquals(5.0, v.getNorm(), 1.0e-15);
+        assertEquals(25.0, v.getNorm2Sq(), 1.0e-15);
+        assertEquals(4.0, v.getNormInf(), 1.0e-15);
     }
 
     @Deprecated
     @Test
     void testNormSq() {
         final Vector2D v = new Vector2D(3.0, -4.0);
-        assertEquals( v.getNorm2Sq(), v.getNormSq());
+        assertEquals(v.getNorm2Sq(), v.getNormSq());
     }
 
     @Test
     void testDistances() {
-        final Vector2D u = new Vector2D( 2.0, -2.0);
-        final Vector2D v = new Vector2D(-1.0,  2.0);
-        assertEquals( 7.0, Vector2D.distance1(u, v),   1.0e-15);
-        assertEquals( 5.0, Vector2D.distance(u, v),    1.0e-15);
-        assertEquals(25.0, Vector2D.distanceSq(u, v),  1.0e-15);
-        assertEquals( 4.0, Vector2D.distanceInf(u, v), 1.0e-15);
+        final Vector2D u = new Vector2D(2.0, -2.0);
+        final Vector2D v = new Vector2D(-1.0, 2.0);
+        assertEquals(7.0, Vector2D.distance1(u, v), 1.0e-15);
+        assertEquals(5.0, Vector2D.distance(u, v), 1.0e-15);
+        assertEquals(25.0, Vector2D.distanceSq(u, v), 1.0e-15);
+        assertEquals(4.0, Vector2D.distanceInf(u, v), 1.0e-15);
     }
 
     @Test
     void testAdd() {
-        final Vector2D u = new Vector2D( 2.0, -2.0);
-        final Vector2D v = new Vector2D(-1.0,  2.0);
+        final Vector2D u = new Vector2D(2.0, -2.0);
+        final Vector2D v = new Vector2D(-1.0, 2.0);
         check(u.add(v), 1.0, 0.0, 1.0e-15);
         check(u.add(5.0, v), -3.0, 8.0, 1.0e-15);
     }
 
     @Test
     void testSubtract() {
-        final Vector2D u = new Vector2D( 2.0, -2.0);
-        final Vector2D v = new Vector2D( 1.0, -2.0);
+        final Vector2D u = new Vector2D(2.0, -2.0);
+        final Vector2D v = new Vector2D(1.0, -2.0);
         check(u.subtract(v), 1.0, 0.0, 1.0e-15);
         check(u.subtract(5, v), -3.0, 8.0, 1.0e-15);
     }
@@ -182,17 +177,17 @@ class Vector2DTest {
         final double alpha = 0.01;
         final SinCos sc = FastMath.sinCos(alpha);
         assertEquals(alpha,
-                     Vector2D.angle(new Vector2D(sc.cos(), sc.sin()), Vector2D.PLUS_I),
-                     1.0e-15);
+                Vector2D.angle(new Vector2D(sc.cos(), sc.sin()), Vector2D.PLUS_I),
+                1.0e-15);
         assertEquals(FastMath.PI - alpha,
-                     Vector2D.angle(new Vector2D(-sc.cos(), sc.sin()), Vector2D.PLUS_I),
-                     1.0e-15);
+                Vector2D.angle(new Vector2D(-sc.cos(), sc.sin()), Vector2D.PLUS_I),
+                1.0e-15);
         assertEquals(MathUtils.SEMI_PI - alpha,
-                     Vector2D.angle(new Vector2D(sc.sin(), sc.cos()), Vector2D.PLUS_I),
-                     1.0e-15);
+                Vector2D.angle(new Vector2D(sc.sin(), sc.cos()), Vector2D.PLUS_I),
+                1.0e-15);
         assertEquals(MathUtils.SEMI_PI + alpha,
-                     Vector2D.angle(new Vector2D(-sc.sin(), sc.cos()), Vector2D.PLUS_I),
-                     1.0e-15);
+                Vector2D.angle(new Vector2D(-sc.sin(), sc.cos()), Vector2D.PLUS_I),
+                1.0e-15);
     }
 
 
@@ -290,29 +285,29 @@ class Vector2DTest {
     @Test
     void testOrientation() {
         assertTrue(Vector2D.orientation(new Vector2D(0, 0),
-                                               new Vector2D(1, 0),
-                                               new Vector2D(1, 1)) > 0);
+                new Vector2D(1, 0),
+                new Vector2D(1, 1)) > 0);
         assertTrue(Vector2D.orientation(new Vector2D(1, 0),
-                                               new Vector2D(0, 0),
-                                               new Vector2D(1, 1)) < 0);
+                new Vector2D(0, 0),
+                new Vector2D(1, 1)) < 0);
         assertEquals(0.0,
-                            Vector2D.orientation(new Vector2D(0, 0),
-                                                 new Vector2D(1, 0),
-                                                 new Vector2D(1, 0)),
-                            1.0e-15);
+                Vector2D.orientation(new Vector2D(0, 0),
+                        new Vector2D(1, 0),
+                        new Vector2D(1, 0)),
+                1.0e-15);
         assertEquals(0.0,
-                            Vector2D.orientation(new Vector2D(0, 0),
-                                                 new Vector2D(1, 0),
-                                                 new Vector2D(2, 0)),
-                            1.0e-15);
+                Vector2D.orientation(new Vector2D(0, 0),
+                        new Vector2D(1, 0),
+                        new Vector2D(2, 0)),
+                1.0e-15);
     }
 
     @Test
     void testArithmeticBlending() {
 
         // Given
-        final Vector2D v1 = new Vector2D(1,2);
-        final Vector2D v2 = new Vector2D(3,4);
+        final Vector2D v1 = new Vector2D(1, 2);
+        final Vector2D v2 = new Vector2D(3, 4);
 
         final double blendingValue = 0.7;
 
@@ -326,8 +321,8 @@ class Vector2DTest {
     @Test
     void testMoveTowards() {
         check(new Vector2D(5.0, -1.0).moveTowards(new Vector2D(3.0, 4.0), 0.0), 5.0, -1.0, 1.0e-15);
-        check(new Vector2D(5.0, -1.0).moveTowards(new Vector2D(3.0, 4.0), 0.5), 4.0,  1.5, 1.0e-15);
-        check(new Vector2D(5.0, -1.0).moveTowards(new Vector2D(3.0, 4.0), 1.0), 3.0,  4.0, 1.0e-15);
+        check(new Vector2D(5.0, -1.0).moveTowards(new Vector2D(3.0, 4.0), 0.5), 4.0, 1.5, 1.0e-15);
+        check(new Vector2D(5.0, -1.0).moveTowards(new Vector2D(3.0, 4.0), 1.0), 3.0, 4.0, 1.0e-15);
     }
 
     private void check(final Vector2D v, final double x, final double y, final double tol) {

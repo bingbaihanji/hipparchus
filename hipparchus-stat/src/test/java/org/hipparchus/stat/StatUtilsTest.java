@@ -29,9 +29,7 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link StatUtils} class.
@@ -39,8 +37,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 final class StatUtilsTest {
 
     private static final double ONE = 1;
-    private static final float  TWO = 2;
-    private static final int    THREE = 3;
+    private static final float TWO = 2;
+    private static final int THREE = 3;
     private static final double MEAN = 2;
     private static final double SUMSQ = 18;
     private static final double SUM = 8;
@@ -50,10 +48,12 @@ final class StatUtilsTest {
     private static final double TOLERANCE = 10E-15;
     private static final double NAN = Double.NaN;
 
-    /** test stats */
+    /**
+     * test stats
+     */
     @Test
     void testStats() {
-        double[] values = new double[] { ONE, TWO, TWO, THREE };
+        double[] values = new double[]{ONE, TWO, TWO, THREE};
         assertEquals(SUM, StatUtils.sum(values), TOLERANCE, "sum");
         assertEquals(SUMSQ, StatUtils.sumSq(values), TOLERANCE, "sumsq");
         assertEquals(VAR, StatUtils.variance(values), TOLERANCE, "var");
@@ -68,21 +68,21 @@ final class StatUtilsTest {
         double[] values = new double[0];
 
         assertTrue(Double.isNaN(StatUtils.mean(values)),
-                   "Mean of n = 0 set should be NaN");
+                "Mean of n = 0 set should be NaN");
         assertTrue(Double.isNaN(StatUtils.variance(values)),
-                   "Variance of n = 0 set should be NaN");
+                "Variance of n = 0 set should be NaN");
 
-        values = new double[] { ONE };
+        values = new double[]{ONE};
 
         assertEquals(ONE,
-                     StatUtils.mean(values), 0.0, "Mean of n = 1 set should be value of single item n1");
+                StatUtils.mean(values), 0.0, "Mean of n = 1 set should be value of single item n1");
         assertEquals(0,
-                     StatUtils.variance(values), 0.0, "Variance of n = 1 set should be zero");
+                StatUtils.variance(values), 0.0, "Variance of n = 1 set should be zero");
     }
 
     @Test
     void testArrayIndexConditions() {
-        double[] values = { 1.0, 2.0, 3.0, 4.0 };
+        double[] values = {1.0, 2.0, 3.0, 4.0};
 
         assertEquals(5.0, StatUtils.sum(values, 1, 2), Double.MIN_VALUE, "Sum not expected");
         assertEquals(3.0, StatUtils.sum(values, 0, 2), Double.MIN_VALUE, "Sum not expected");
@@ -123,17 +123,17 @@ final class StatUtilsTest {
         }
 
         // test empty
-        x = new double[] {};
+        x = new double[]{};
         UnitTestUtils.customAssertEquals(0, StatUtils.sumSq(x), TOLERANCE);
         UnitTestUtils.customAssertEquals(0, StatUtils.sumSq(x, 0, 0), TOLERANCE);
 
         // test one
-        x = new double[] {TWO};
+        x = new double[]{TWO};
         UnitTestUtils.customAssertEquals(4, StatUtils.sumSq(x), TOLERANCE);
         UnitTestUtils.customAssertEquals(4, StatUtils.sumSq(x, 0, 1), TOLERANCE);
 
         // test many
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(18, StatUtils.sumSq(x), TOLERANCE);
         UnitTestUtils.customAssertEquals(8, StatUtils.sumSq(x, 1, 2), TOLERANCE);
     }
@@ -158,17 +158,17 @@ final class StatUtilsTest {
         }
 
         // test empty
-        x = new double[] {};
+        x = new double[]{};
         UnitTestUtils.customAssertEquals(1, StatUtils.product(x), TOLERANCE);
         UnitTestUtils.customAssertEquals(1, StatUtils.product(x, 0, 0), TOLERANCE);
 
         // test one
-        x = new double[] {TWO};
+        x = new double[]{TWO};
         UnitTestUtils.customAssertEquals(TWO, StatUtils.product(x), TOLERANCE);
         UnitTestUtils.customAssertEquals(TWO, StatUtils.product(x, 0, 1), TOLERANCE);
 
         // test many
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(12, StatUtils.product(x), TOLERANCE);
         UnitTestUtils.customAssertEquals(4, StatUtils.product(x, 1, 2), TOLERANCE);
     }
@@ -193,17 +193,17 @@ final class StatUtilsTest {
         }
 
         // test empty
-        x = new double[] {};
+        x = new double[]{};
         UnitTestUtils.customAssertEquals(0, StatUtils.sumLog(x), TOLERANCE);
         UnitTestUtils.customAssertEquals(0, StatUtils.sumLog(x, 0, 0), TOLERANCE);
 
         // test one
-        x = new double[] {TWO};
+        x = new double[]{TWO};
         UnitTestUtils.customAssertEquals(FastMath.log(TWO), StatUtils.sumLog(x), TOLERANCE);
         UnitTestUtils.customAssertEquals(FastMath.log(TWO), StatUtils.sumLog(x, 0, 1), TOLERANCE);
 
         // test many
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(FastMath.log(ONE) + 2.0 * FastMath.log(TWO) + FastMath.log(THREE), StatUtils.sumLog(x), TOLERANCE);
         UnitTestUtils.customAssertEquals(2.0 * FastMath.log(TWO), StatUtils.sumLog(x, 1, 2), TOLERANCE);
     }
@@ -220,15 +220,15 @@ final class StatUtilsTest {
         }
 
         // test empty
-        x = new double[] {};
+        x = new double[]{};
         UnitTestUtils.customAssertEquals(Double.NaN, StatUtils.mean(x, 0, 0), TOLERANCE);
 
         // test one
-        x = new double[] {TWO};
+        x = new double[]{TWO};
         UnitTestUtils.customAssertEquals(TWO, StatUtils.mean(x, 0, 1), TOLERANCE);
 
         // test many
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(2.5, StatUtils.mean(x, 2, 2), TOLERANCE);
     }
 
@@ -244,19 +244,19 @@ final class StatUtilsTest {
         }
 
         // test empty
-        x = new double[] {};
+        x = new double[]{};
         UnitTestUtils.customAssertEquals(Double.NaN, StatUtils.variance(x, 0, 0), TOLERANCE);
 
         // test one
-        x = new double[] {TWO};
+        x = new double[]{TWO};
         UnitTestUtils.customAssertEquals(0.0, StatUtils.variance(x, 0, 1), TOLERANCE);
 
         // test many
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(0.5, StatUtils.variance(x, 2, 2), TOLERANCE);
 
         // test precomputed mean
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(0.5, StatUtils.variance(x, 2.5, 2, 2), TOLERANCE);
     }
 
@@ -272,19 +272,19 @@ final class StatUtilsTest {
         }
 
         // test empty
-        x = new double[] {};
+        x = new double[]{};
         UnitTestUtils.customAssertEquals(Double.NaN, StatUtils.populationVariance(x, 0, 0), TOLERANCE);
 
         // test one
-        x = new double[] {TWO};
+        x = new double[]{TWO};
         UnitTestUtils.customAssertEquals(0.0, StatUtils.populationVariance(x, 0, 1), TOLERANCE);
 
         // test many
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(0.25, StatUtils.populationVariance(x, 0, 2), TOLERANCE);
 
         // test precomputed mean
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(0.25, StatUtils.populationVariance(x, 2.5, 2, 2), TOLERANCE);
     }
 
@@ -300,31 +300,31 @@ final class StatUtilsTest {
         }
 
         // test empty
-        x = new double[] {};
+        x = new double[]{};
         UnitTestUtils.customAssertEquals(Double.NaN, StatUtils.max(x, 0, 0), TOLERANCE);
 
         // test one
-        x = new double[] {TWO};
+        x = new double[]{TWO};
         UnitTestUtils.customAssertEquals(TWO, StatUtils.max(x, 0, 1), TOLERANCE);
 
         // test many
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(THREE, StatUtils.max(x, 1, 3), TOLERANCE);
 
         // test first nan is ignored
-        x = new double[] {NAN, TWO, THREE};
+        x = new double[]{NAN, TWO, THREE};
         UnitTestUtils.customAssertEquals(THREE, StatUtils.max(x), TOLERANCE);
 
         // test middle nan is ignored
-        x = new double[] {ONE, NAN, THREE};
+        x = new double[]{ONE, NAN, THREE};
         UnitTestUtils.customAssertEquals(THREE, StatUtils.max(x), TOLERANCE);
 
         // test last nan is ignored
-        x = new double[] {ONE, TWO, NAN};
+        x = new double[]{ONE, TWO, NAN};
         UnitTestUtils.customAssertEquals(TWO, StatUtils.max(x), TOLERANCE);
 
         // test all nan returns nan
-        x = new double[] {NAN, NAN, NAN};
+        x = new double[]{NAN, NAN, NAN};
         UnitTestUtils.customAssertEquals(NAN, StatUtils.max(x), TOLERANCE);
     }
 
@@ -340,31 +340,31 @@ final class StatUtilsTest {
         }
 
         // test empty
-        x = new double[] {};
+        x = new double[]{};
         UnitTestUtils.customAssertEquals(Double.NaN, StatUtils.min(x, 0, 0), TOLERANCE);
 
         // test one
-        x = new double[] {TWO};
+        x = new double[]{TWO};
         UnitTestUtils.customAssertEquals(TWO, StatUtils.min(x, 0, 1), TOLERANCE);
 
         // test many
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(TWO, StatUtils.min(x, 1, 3), TOLERANCE);
 
         // test first nan is ignored
-        x = new double[] {NAN, TWO, THREE};
+        x = new double[]{NAN, TWO, THREE};
         UnitTestUtils.customAssertEquals(TWO, StatUtils.min(x), TOLERANCE);
 
         // test middle nan is ignored
-        x = new double[] {ONE, NAN, THREE};
+        x = new double[]{ONE, NAN, THREE};
         UnitTestUtils.customAssertEquals(ONE, StatUtils.min(x), TOLERANCE);
 
         // test last nan is ignored
-        x = new double[] {ONE, TWO, NAN};
+        x = new double[]{ONE, TWO, NAN};
         UnitTestUtils.customAssertEquals(ONE, StatUtils.min(x), TOLERANCE);
 
         // test all nan returns nan
-        x = new double[] {NAN, NAN, NAN};
+        x = new double[]{NAN, NAN, NAN};
         UnitTestUtils.customAssertEquals(NAN, StatUtils.min(x), TOLERANCE);
     }
 
@@ -388,17 +388,17 @@ final class StatUtilsTest {
         }
 
         // test empty
-        x = new double[] {};
+        x = new double[]{};
         UnitTestUtils.customAssertEquals(Double.NaN, StatUtils.percentile(x, 25), TOLERANCE);
         UnitTestUtils.customAssertEquals(Double.NaN, StatUtils.percentile(x, 0, 0, 25), TOLERANCE);
 
         // test one
-        x = new double[] {TWO};
+        x = new double[]{TWO};
         UnitTestUtils.customAssertEquals(TWO, StatUtils.percentile(x, 25), TOLERANCE);
         UnitTestUtils.customAssertEquals(TWO, StatUtils.percentile(x, 0, 1, 25), TOLERANCE);
 
         // test many
-        x = new double[] {ONE, TWO, TWO, THREE};
+        x = new double[]{ONE, TWO, TWO, THREE};
         UnitTestUtils.customAssertEquals(2.5, StatUtils.percentile(x, 70), TOLERANCE);
         UnitTestUtils.customAssertEquals(2.5, StatUtils.percentile(x, 1, 3, 62.5), TOLERANCE);
     }
@@ -413,7 +413,7 @@ final class StatUtilsTest {
         assertEquals(StatUtils.sumDifference(sample1, sample2), StatUtils.sum(diff), TOLERANCE);
         assertEquals(meanDifference, StatUtils.mean(diff), TOLERANCE);
         assertEquals(StatUtils.varianceDifference(sample1, sample2, meanDifference),
-                     StatUtils.variance(diff), TOLERANCE);
+                StatUtils.variance(diff), TOLERANCE);
         try {
             StatUtils.meanDifference(sample1, small);
             fail("Expecting MathIllegalArgumentException");
@@ -444,11 +444,11 @@ final class StatUtilsTest {
         } catch (NullArgumentException ex) {
             // expected
         }
-        test = new double[] {2, 4, 6, 8};
+        test = new double[]{2, 4, 6, 8};
         assertEquals(FastMath.exp(0.25d * StatUtils.sumLog(test)),
-                     StatUtils.geometricMean(test), Double.MIN_VALUE);
+                StatUtils.geometricMean(test), Double.MIN_VALUE);
         assertEquals(FastMath.exp(0.5 * StatUtils.sumLog(test, 0, 2)),
-                     StatUtils.geometricMean(test, 0, 2), Double.MIN_VALUE);
+                StatUtils.geometricMean(test, 0, 2), Double.MIN_VALUE);
     }
 
     /**
@@ -456,9 +456,9 @@ final class StatUtilsTest {
      */
     @Test
     void testNormalize1() {
-        double[] sample = { 50, 100 };
+        double[] sample = {50, 100};
         double[]
-                        expectedSample = { -25 / FastMath.sqrt(1250), 25 / FastMath.sqrt(1250) };
+                expectedSample = {-25 / FastMath.sqrt(1250), 25 / FastMath.sqrt(1250)};
         double[] out = StatUtils.normalize(sample);
         for (int i = 0; i < out.length; i++) {
             assertTrue(Precision.equals(out[i], expectedSample[i], 1));
@@ -512,7 +512,7 @@ final class StatUtilsTest {
         assertEquals(2, modeNan.length);
 
         final double[] infInfested = {0, 0, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY,
-            Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, 2, 2, 3, 5};
+                Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, 2, 2, 3, 5};
         final double[] modeInf = StatUtils.mode(infInfested);
         assertEquals(Double.NEGATIVE_INFINITY, modeInf[0], Double.MIN_VALUE);
         assertEquals(0, modeInf[1], Double.MIN_VALUE);

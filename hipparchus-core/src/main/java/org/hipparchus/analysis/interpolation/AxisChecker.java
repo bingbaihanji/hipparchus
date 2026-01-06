@@ -45,7 +45,7 @@ import java.util.function.ToDoubleFunction;
  * </pre>
  * <p>
  * In this case, the grid is two-dimensional, with the x-axis having m steps
- *  ranging from x₁ to xₘ and the y-axis having n steps ranging from y₁ to yₙ.
+ * ranging from x₁ to xₘ and the y-axis having n steps ranging from y₁ to yₙ.
  * </p>
  * <p>
  * In this case, users could store the entries in some custom container
@@ -57,18 +57,25 @@ import java.util.function.ToDoubleFunction;
  *   RegularIndexer xIndexer = new AxisChecker<>(Entry::getX(), toleranceX).checkGridData(data);
  *   RegularIndexer yIndexer = new AxisChecker<>(Entry::getY(), toleranceY).checkGridData(data);
  * }</pre>
+ *
  * @param <T> grid data type
  * @since 4.1
  */
 public class AxisChecker<T> {
 
-    /** Coordinate extractor. */
+    /**
+     * Coordinate extractor.
+     */
     private final ToDoubleFunction<T> extractor;
 
-    /** Tolerance below which extracted coordinates are considered equal. */
+    /**
+     * Tolerance below which extracted coordinates are considered equal.
+     */
     private final double tolerance;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param extractor coordinate extractor
      * @param tolerance tolerance below which extracted coordinates are considered equal
      */
@@ -77,11 +84,13 @@ public class AxisChecker<T> {
         this.tolerance = tolerance;
     }
 
-    /** Check grid data for regularity (i.e., regular sampling, no missing points,
+    /**
+     * Check grid data for regularity (i.e., regular sampling, no missing points,
      * same number of points at all coordinates…).
      * <p>
      * The check for one axis performs two passes over the full grid data.
      * </p>
+     *
      * @param gridData grid data to check
      * @return regular sampling for the axis configured at construction
      */
@@ -90,8 +99,8 @@ public class AxisChecker<T> {
         // first pass, extract statistics
         double currentMin = Double.POSITIVE_INFINITY;
         double currentMax = Double.NEGATIVE_INFINITY;
-        int    minCount   = 0;
-        int    size       = 0;
+        int minCount = 0;
+        int size = 0;
         for (final T t : gridData) {
             final double coordinate = extractor.applyAsDouble(t);
             if (Double.isNaN(coordinate)) {
@@ -101,7 +110,7 @@ public class AxisChecker<T> {
             if (coordinate < currentMin - tolerance) {
                 // this is a new minimum, we reset counter
                 currentMin = coordinate;
-                minCount   = 1;
+                minCount = 1;
             } else if (coordinate - currentMin < tolerance) {
                 // we found again an already known minimum, update the count
                 ++minCount;
@@ -116,11 +125,11 @@ public class AxisChecker<T> {
         final int[] count = new int[regularIndexer.getN()];
         for (final T t : gridData) {
             final double coordinate = extractor.applyAsDouble(t);
-            final int    index      = regularIndexer.index(coordinate);
-            final double expected   = regularIndexer.coordinate(index);
+            final int index = regularIndexer.index(coordinate);
+            final double expected = regularIndexer.coordinate(index);
             if (FastMath.abs(coordinate - expected) > tolerance) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.MISALIGNED_GRID_POINT,
-                                                       index, expected, coordinate - expected);
+                        index, expected, coordinate - expected);
             }
             count[index]++;
         }

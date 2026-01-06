@@ -42,9 +42,11 @@ import static org.junit.jupiter.api.Assertions.fail;
  * parameters throw the expected exceptions.
  *
  */
-public abstract class RealTransformerAbstractTest <T> {
+public abstract class RealTransformerAbstractTest<T> {
 
-    /** The common seed of all random number generators used in this test. */
+    /**
+     * The common seed of all random number generators used in this test.
+     */
     private final static long SEED = 20110119L;
 
     /**
@@ -59,7 +61,7 @@ public abstract class RealTransformerAbstractTest <T> {
      * trigger a {@link MathIllegalArgumentException}.
      *
      * @param i the index of the invalid data size ({@code 0 <= i <}
-     * {@link #getNumberOfInvalidDataSizes()}
+     *          {@link #getNumberOfInvalidDataSizes()}
      * @return an invalid data size
      */
     abstract int getInvalidDataSize(int i);
@@ -96,7 +98,7 @@ public abstract class RealTransformerAbstractTest <T> {
      * specified index).
      *
      * @param i the index of the valid data size ({@code 0 <= i <}
-     * {@link #getNumberOfValidDataSizes()}
+     *          {@link #getNumberOfValidDataSizes()}
      * @return a valid data size
      */
     abstract int getValidDataSize(int i);
@@ -134,7 +136,7 @@ public abstract class RealTransformerAbstractTest <T> {
     /**
      * Returns the expected transform of the specified real data array.
      *
-     * @param x the real data array to be transformed
+     * @param x    the real data array to be transformed
      * @param type the type of transform (forward, inverse) to be performed
      * @return the expected transform
      */
@@ -142,6 +144,7 @@ public abstract class RealTransformerAbstractTest <T> {
 
     /**
      * Initialize subclass parameters.
+     *
      * @param normalization normalization to use
      */
     abstract void init(T normalization);
@@ -333,7 +336,7 @@ public abstract class RealTransformerAbstractTest <T> {
      */
 
     private void doTestTransformReal(final int n, final double tol,
-        final TransformType type) {
+                                     final TransformType type) {
         final RealTransformer transformer = createRealTransformer();
         final double[] x = createRealData(n);
         final double[] expected = transform(x, type);
@@ -346,7 +349,7 @@ public abstract class RealTransformerAbstractTest <T> {
     }
 
     private void doTestTransformFunction(final int n, final double tol,
-        final TransformType type) {
+                                         final TransformType type) {
         final RealTransformer transformer = createRealTransformer();
         final UnivariateFunction f = getValidFunction();
         final double a = getValidLowerBound();

@@ -29,25 +29,31 @@ package org.hipparchus.exception;
  *
  */
 public class MathIllegalArgumentException extends MathRuntimeException {
-    /** Serializable version Id. */
+    /**
+     * Serializable version Id.
+     */
     private static final long serialVersionUID = -6024911025449780478L;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param pattern Message pattern explaining the cause of the error.
-     * @param args Arguments.
+     * @param args    Arguments.
      */
-    public MathIllegalArgumentException(Localizable pattern, Object ... args) {
+    public MathIllegalArgumentException(Localizable pattern, Object... args) {
         super(pattern, args);
     }
 
-    /** Simple constructor.
-     * @param cause root cause.
+    /**
+     * Simple constructor.
+     *
+     * @param cause     root cause.
      * @param specifier format specifier (to be translated).
-     * @param parts parts to insert in the format (no translation).
+     * @param parts     parts to insert in the format (no translation).
      * @since 1.4
      */
     public MathIllegalArgumentException(final Throwable cause, final Localizable specifier,
-                                        final Object ... parts) {
+                                        final Object... parts) {
         super(cause, specifier, parts);
     }
 

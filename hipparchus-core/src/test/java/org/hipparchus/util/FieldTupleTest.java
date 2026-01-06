@@ -22,9 +22,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class FieldTupleTest extends CalculusFieldElementAbstractTest<FieldTuple<Binary64>> {
     public static final Binary64 X = new Binary64(1.2345);
@@ -58,14 +56,14 @@ public class FieldTupleTest extends CalculusFieldElementAbstractTest<FieldTuple<
     void testComponents() {
         assertEquals(2, PLUS_ZERO.getDimension());
         final FieldTuple<Binary64> oneToFive = new FieldTuple<>(new Binary64(1),
-                                                                          new Binary64(2),
-                                                                          new Binary64(3),
-                                                                          new Binary64(4),
-                                                                          new Binary64(5));
+                new Binary64(2),
+                new Binary64(3),
+                new Binary64(4),
+                new Binary64(5));
         assertEquals(5, oneToFive.getDimension());
-        assertArrayEquals(new Binary64[] {
-            new Binary64(1), new Binary64(2), new Binary64(3), new Binary64(4), new Binary64(5) },
-                                 oneToFive.getComponents());
+        assertArrayEquals(new Binary64[]{
+                        new Binary64(1), new Binary64(2), new Binary64(3), new Binary64(4), new Binary64(5)},
+                oneToFive.getComponents());
         assertEquals(1, oneToFive.getComponent(0).getReal(), 1.0e-10);
         assertEquals(2, oneToFive.getComponent(1).getReal(), 1.0e-10);
         assertEquals(3, oneToFive.getComponent(2).getReal(), 1.0e-10);
@@ -77,22 +75,22 @@ public class FieldTupleTest extends CalculusFieldElementAbstractTest<FieldTuple<
     void testEquals() {
         assertNotEquals(PLUS_ZERO, null);
         assertEquals(PLUS_ZERO, PLUS_ZERO);
-        assertEquals(PLUS_X,    PLUS_X);
-        assertEquals(PLUS_Y,    PLUS_Y);
-        assertEquals(MINUS_X,   MINUS_X);
-        assertEquals(MINUS_Y,   MINUS_Y);
-        assertNotEquals(PLUS_X,  new FieldTuple<>(new Binary64(1),
-                                                         new Binary64(2),
-                                                         new Binary64(3),
-                                                         new Binary64(4),
-                                                         new Binary64(5)));
-        assertNotEquals(PLUS_X,  new FieldTuple<>(PLUS_X.getComponent(0), new Binary64(999.999)));
+        assertEquals(PLUS_X, PLUS_X);
+        assertEquals(PLUS_Y, PLUS_Y);
+        assertEquals(MINUS_X, MINUS_X);
+        assertEquals(MINUS_Y, MINUS_Y);
+        assertNotEquals(PLUS_X, new FieldTuple<>(new Binary64(1),
+                new Binary64(2),
+                new Binary64(3),
+                new Binary64(4),
+                new Binary64(5)));
+        assertNotEquals(PLUS_X, new FieldTuple<>(PLUS_X.getComponent(0), new Binary64(999.999)));
         assertNotEquals(null, PLUS_ZERO.getField());
-        assertNotEquals(PLUS_X.getField(),  new FieldTuple<>(new Binary64(1),
-                        new Binary64(2),
-                        new Binary64(3),
-                        new Binary64(4),
-                        new Binary64(5)).getField());
+        assertNotEquals(PLUS_X.getField(), new FieldTuple<>(new Binary64(1),
+                new Binary64(2),
+                new Binary64(3),
+                new Binary64(4),
+                new Binary64(5)).getField());
         assertEquals(PLUS_ZERO.getField(), MINUS_Y.getField());
     }
 
@@ -290,11 +288,11 @@ public class FieldTupleTest extends CalculusFieldElementAbstractTest<FieldTuple<
     @Test
     public void testIsSmall() {
         Assertions.assertTrue(new FieldTuple<>(new Binary64(1.0e-13), new Binary64(2.5e-13)).
-                              isSmall(new FieldTuple<>(new Binary64(1.0), new Binary64(1.0)), 1.0e-12));
+                isSmall(new FieldTuple<>(new Binary64(1.0), new Binary64(1.0)), 1.0e-12));
         Assertions.assertFalse(new FieldTuple<>(new Binary64(1.0e-11), new Binary64(2.5e-13)).
-                               isSmall(new FieldTuple<>(new Binary64(1.0), new Binary64(1.0)), 1.0e-12));
+                isSmall(new FieldTuple<>(new Binary64(1.0), new Binary64(1.0)), 1.0e-12));
         Assertions.assertFalse(new FieldTuple<>(new Binary64(1.0e-13), new Binary64(2.5e-11)).
-                               isSmall(new FieldTuple<>(new Binary64(1.0), new Binary64(1.0)), 1.0e-12));
+                isSmall(new FieldTuple<>(new Binary64(1.0), new Binary64(1.0)), 1.0e-12));
     }
 
 }

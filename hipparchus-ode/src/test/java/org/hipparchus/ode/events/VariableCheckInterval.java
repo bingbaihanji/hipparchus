@@ -29,7 +29,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Tests for variable check interval.
+/**
+ * Tests for variable check interval.
  */
 public class VariableCheckInterval implements OrdinaryDifferentialEquation {
 
@@ -45,16 +46,16 @@ public class VariableCheckInterval implements OrdinaryDifferentialEquation {
         double tZero = 7.0;
         double width = 0.25;
         doTest(tZero, width,
-               (s, isForward) -> {
-                   if (s.getTime() < tZero - 0.5 * width) {
-                       return tZero - 0.25 * width - s.getTime();
-                   } else if (s.getTime() > tZero + 0.5 * width) {
-                       return s.getTime() - (tZero + 0.25 * width);
-                   } else {
-                       return width / 25;
-                   }
-               },
-               21);
+                (s, isForward) -> {
+                    if (s.getTime() < tZero - 0.5 * width) {
+                        return tZero - 0.25 * width - s.getTime();
+                    } else if (s.getTime() > tZero + 0.5 * width) {
+                        return s.getTime() - (tZero + 0.25 * width);
+                    } else {
+                        return width / 25;
+                    }
+                },
+                21);
     }
 
     private void doTest(final double tZero, final double width, final AdaptableInterval checkInterval,
@@ -67,46 +68,54 @@ public class VariableCheckInterval implements OrdinaryDifferentialEquation {
         double tEnd = 9.75;
         double[] y = {0.0, 0.0};
         final ODEStateAndDerivative finalState =
-                        integrator.integrate(this, new ODEState(t, y), tEnd);
+                integrator.integrate(this, new ODEState(t, y), tEnd);
         t = finalState.getTime();
         assertEquals(tZero, finalState.getTime(), e);
         assertEquals(expectedCalls, evt.count);
-     }
+    }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     public int getDimension() {
         return 2;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     public double[] computeDerivatives(double t, double[] y) {
-        return new double[] { 1.0, 2.0 };
+        return new double[]{1.0, 2.0};
     }
 
-    /** State events for this unit test. */
+    /**
+     * State events for this unit test.
+     */
     private class Event implements ODEEventDetector {
 
-        private final AdaptableInterval             maxCheck;
-        private final int                           maxIter;
+        private final AdaptableInterval maxCheck;
+        private final int maxIter;
         private final BracketingNthOrderBrentSolver solver;
-        private final double                        tZero;
-        private final double                        width;
-        private       int                           count;
+        private final double tZero;
+        private final double width;
+        private int count;
 
-        /** Constructor for the {@link Event} class.
-         * @param maxCheck maximum checking interval
+        /**
+         * Constructor for the {@link Event} class.
+         *
+         * @param maxCheck  maximum checking interval
          * @param threshold convergence threshold (s)
-         * @param maxIter maximum number of iterations in the event time search
-         * @param tZero time of zero crossing event
-         * @param width width of variation interval
+         * @param maxIter   maximum number of iterations in the event time search
+         * @param tZero     time of zero crossing event
+         * @param width     width of variation interval
          */
         public Event(final AdaptableInterval maxCheck, final double threshold, final int maxIter,
                      final double tZero, final double width) {
-            this.maxCheck  = maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
-            this.tZero     = tZero;
-            this.width     = width;
+            this.maxCheck = maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.tZero = tZero;
+            this.width = width;
         }
 
         public AdaptableInterval getMaxCheckInterval() {
@@ -125,14 +134,18 @@ public class VariableCheckInterval implements OrdinaryDifferentialEquation {
             return (state, detector, increasing) -> Action.STOP;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         public double g(final ODEStateAndDerivative s) {
             ++count;
             final double t = s.getTime();
             return FastMath.max(-0.5 * width, FastMath.min(0.5 * width, t - tZero));
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         public void init(final ODEStateAndDerivative initialState, final double finalTime) {
             count = 0;
         }

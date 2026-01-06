@@ -48,7 +48,9 @@ public class ProductTest extends StorelessUnivariateStatisticAbstractTest {
         return this.product;
     }
 
-    /** Expected value for the testArray defined in UnivariateStatisticAbstractTest */
+    /**
+     * Expected value for the testArray defined in UnivariateStatisticAbstractTest
+     */
     public double expectedWeightedValue() {
         return this.weightedProduct;
     }
@@ -73,13 +75,13 @@ public class ProductTest extends StorelessUnivariateStatisticAbstractTest {
     void testWeightedProduct() {
         Product product = new Product();
         assertEquals(expectedWeightedValue(),
-                     product.evaluate(testArray, testWeightsArray, 0, testArray.length),getTolerance());
+                product.evaluate(testArray, testWeightsArray, 0, testArray.length), getTolerance());
         assertEquals(expectedValue(),
-                     product.evaluate(testArray, unitWeightsArray, 0, testArray.length), getTolerance());
+                product.evaluate(testArray, unitWeightsArray, 0, testArray.length), getTolerance());
     }
 
     @Override
-    protected void checkClearValue(StorelessUnivariateStatistic statistic){
+    protected void checkClearValue(StorelessUnivariateStatistic statistic) {
         assertEquals(1, statistic.getResult(), 0);
     }
 

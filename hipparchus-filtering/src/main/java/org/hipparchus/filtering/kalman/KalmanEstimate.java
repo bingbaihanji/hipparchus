@@ -18,23 +18,31 @@ package org.hipparchus.filtering.kalman;
 
 import org.hipparchus.linear.RealMatrix;
 
-/** Interface representing a Kalman estimate.
+/**
+ * Interface representing a Kalman estimate.
+ *
  * @since 4.0
  */
 public interface KalmanEstimate {
 
-    /** Get the current predicted state.
+    /**
+     * Get the current predicted state.
+     *
      * @return current predicted state
      */
     ProcessEstimate getPredicted();
 
-    /** Get the current corrected state.
+    /**
+     * Get the current corrected state.
+     *
      * @return current corrected state
      */
     ProcessEstimate getCorrected();
 
-    /** Get the cross-covariance between the previous state and the prediction.
+    /**
+     * Get the cross-covariance between the previous state and the prediction.
      * Not required for forward filtering, but required for the smoother.
+     *
      * @return cross-covariance
      */
     RealMatrix getStateCrossCovariance();

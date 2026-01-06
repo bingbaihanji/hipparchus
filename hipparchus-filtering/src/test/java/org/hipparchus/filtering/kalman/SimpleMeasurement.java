@@ -26,8 +26,8 @@ public class SimpleMeasurement implements Measurement {
     private final RealMatrix covariance;
 
     public SimpleMeasurement(final double time, final RealVector value, final RealMatrix covariance) {
-        this.time       = time;
-        this.value      = value;
+        this.time = time;
+        this.value = value;
         this.covariance = covariance;
     }
 

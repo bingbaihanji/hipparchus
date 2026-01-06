@@ -22,8 +22,6 @@
 
 package org.hipparchus.ode.events;
 
-import java.util.Arrays;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.analysis.solvers.BracketedRealFieldUnivariateSolver;
@@ -31,7 +29,10 @@ import org.hipparchus.ode.FieldODEState;
 import org.hipparchus.ode.FieldODEStateAndDerivative;
 import org.hipparchus.util.MathArrays;
 
-/** Wrapper used to detect only increasing or decreasing events.
+import java.util.Arrays;
+
+/**
+ * Wrapper used to detect only increasing or decreasing events.
  *
  * <p>General {@link FieldODEEventDetector events} are defined implicitly
  * by a {@link FieldODEEventDetector#g(FieldODEStateAndDerivative) g function} crossing
@@ -67,56 +68,74 @@ import org.hipparchus.util.MathArrays;
  */
 
 public class FieldEventSlopeFilter<T extends FieldODEEventDetector<E>, E extends CalculusFieldElement<E>>
-    extends AbstractFieldODEDetector<FieldEventSlopeFilter<T, E>, E> {
+        extends AbstractFieldODEDetector<FieldEventSlopeFilter<T, E>, E> {
 
-    /** Number of past transformers updates stored. */
+    /**
+     * Number of past transformers updates stored.
+     */
     private static final int HISTORY_SIZE = 100;
 
-    /** Wrapped event detector.
+    /**
+     * Wrapped event detector.
+     *
      * @since 3.0
      */
     private final T rawDetector;
 
-    /** Filter to use. */
+    /**
+     * Filter to use.
+     */
     private final FilterType filter;
 
-    /** Transformers of the g function. */
+    /**
+     * Transformers of the g function.
+     */
     private final Transformer[] transformers;
 
-    /** Update time of the transformers. */
+    /**
+     * Update time of the transformers.
+     */
     private final E[] updates;
 
-    /** Indicator for forward integration. */
+    /**
+     * Indicator for forward integration.
+     */
     private boolean forward;
 
-    /** Extreme time encountered so far. */
+    /**
+     * Extreme time encountered so far.
+     */
     private E extremeT;
 
-    /** Wrap a {@link FieldODEEventDetector eve,t detector}.
-     * @param field field to which array elements belong
+    /**
+     * Wrap a {@link FieldODEEventDetector eve,t detector}.
+     *
+     * @param field       field to which array elements belong
      * @param rawDetector event detector to wrap
-     * @param filter filter to use
+     * @param filter      filter to use
      */
     public FieldEventSlopeFilter(final Field<E> field, final T rawDetector, final FilterType filter) {
         this(field,
-             rawDetector.getMaxCheckInterval(), rawDetector.getMaxIterationCount(),
-             rawDetector.getSolver(), new LocalHandler<>(rawDetector.getHandler()),
-             rawDetector, filter);
+                rawDetector.getMaxCheckInterval(), rawDetector.getMaxIterationCount(),
+                rawDetector.getSolver(), new LocalHandler<>(rawDetector.getHandler()),
+                rawDetector, filter);
     }
 
-    /** Private constructor with full parameters.
+    /**
+     * Private constructor with full parameters.
      * <p>
      * This constructor is private as users are expected to use the builder
      * API with the various {@code withXxx()} methods to set up the instance
      * in a readable manner without using a huge amount of parameters.
      * </p>
-     * @param field field to which array elements belong
-     * @param maxCheck maximum checking interval (s)
-     * @param maxIter maximum number of iterations in the event time search
-     * @param solver solver to user for locating event
-     * @param handler event handler to call at event occurrences
+     *
+     * @param field       field to which array elements belong
+     * @param maxCheck    maximum checking interval (s)
+     * @param maxIter     maximum number of iterations in the event time search
+     * @param solver      solver to user for locating event
+     * @param handler     event handler to call at event occurrences
      * @param rawDetector event detector to wrap
-     * @param filter filter to use
+     * @param filter      filter to use
      */
     private FieldEventSlopeFilter(final Field<E> field,
                                   final FieldAdaptableInterval<E> maxCheck, final int maxIter,
@@ -124,13 +143,15 @@ public class FieldEventSlopeFilter<T extends FieldODEEventDetector<E>, E extends
                                   final FieldODEEventHandler<E> handler,
                                   final T rawDetector, final FilterType filter) {
         super(maxCheck, maxIter, solver, handler);
-        this.rawDetector  = rawDetector;
-        this.filter       = filter;
+        this.rawDetector = rawDetector;
+        this.filter = filter;
         this.transformers = new Transformer[HISTORY_SIZE];
-        this.updates      = MathArrays.buildArray(field, HISTORY_SIZE);
+        this.updates = MathArrays.buildArray(field, HISTORY_SIZE);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected FieldEventSlopeFilter<T, E> create(final FieldAdaptableInterval<E> newMaxCheck, final int newMaxIter,
                                                  final BracketedRealFieldUnivariateSolver<E> newSolver,
@@ -141,13 +162,16 @@ public class FieldEventSlopeFilter<T extends FieldODEEventDetector<E>, E extends
 
     /**
      * Get the wrapped raw detector.
+     *
      * @return the wrapped raw detector
      */
     public T getDetector() {
         return rawDetector;
     }
 
-    /**  {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void init(final FieldODEStateAndDerivative<E> initialState, E finalTime) {
         super.init(initialState, finalTime);
@@ -156,27 +180,33 @@ public class FieldEventSlopeFilter<T extends FieldODEEventDetector<E>, E extends
         rawDetector.init(initialState, finalTime);
 
         // initialize events triggering logic
-        forward  = finalTime.subtract(initialState.getTime()).getReal() >= 0;
+        forward = finalTime.subtract(initialState.getTime()).getReal() >= 0;
         extremeT = finalTime.getField().getZero().newInstance(forward ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY);
         Arrays.fill(transformers, Transformer.UNINITIALIZED);
         Arrays.fill(updates, extremeT);
 
     }
 
-    /**  {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void reset(final FieldODEStateAndDerivative<E> intermediateState, final E finalTime) {
         super.reset(intermediateState, finalTime);
         rawDetector.reset(intermediateState, finalTime);
     }
 
-    /**  {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isForward() {
         return forward;
     }
 
-    /**  {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public E g(final FieldODEStateAndDerivative<E> state) {
 
@@ -190,7 +220,7 @@ public class FieldEventSlopeFilter<T extends FieldODEEventDetector<E>, E extends
 
                 // check if a new rough root has been crossed
                 final Transformer previous = transformers[last];
-                final Transformer next     = filter.selectTransformer(previous, rawG.getReal(), forward);
+                final Transformer next = filter.selectTransformer(previous, rawG.getReal(), forward);
                 if (next != previous) {
                     // there is a root somewhere between extremeT and t.
                     // the new transformer is valid for t (this is how we have just computed
@@ -198,9 +228,9 @@ public class FieldEventSlopeFilter<T extends FieldODEEventDetector<E>, E extends
                     // it was already valid before t and even up to previous time. We store
                     // the switch at extremeT for safety, to ensure the previous transformer
                     // is not applied too close of the root
-                    System.arraycopy(updates,      1, updates,      0, last);
+                    System.arraycopy(updates, 1, updates, 0, last);
                     System.arraycopy(transformers, 1, transformers, 0, last);
-                    updates[last]      = extremeT;
+                    updates[last] = extremeT;
                     transformers[last] = next;
                 }
 
@@ -229,7 +259,7 @@ public class FieldEventSlopeFilter<T extends FieldODEEventDetector<E>, E extends
 
                 // check if a new rough root has been crossed
                 final Transformer previous = transformers[0];
-                final Transformer next     = filter.selectTransformer(previous, rawG.getReal(), forward);
+                final Transformer next = filter.selectTransformer(previous, rawG.getReal(), forward);
                 if (next != previous) {
                     // there is a root somewhere between extremeT and t.
                     // the new transformer is valid for t (this is how we have just computed
@@ -237,9 +267,9 @@ public class FieldEventSlopeFilter<T extends FieldODEEventDetector<E>, E extends
                     // it was already valid before t and even up to previous time. We store
                     // the switch at extremeT for safety, to ensure the previous transformer
                     // is not applied too close of the root
-                    System.arraycopy(updates,      0, updates,      1, updates.length - 1);
+                    System.arraycopy(updates, 0, updates, 1, updates.length - 1);
                     System.arraycopy(transformers, 0, transformers, 1, transformers.length - 1);
-                    updates[0]      = extremeT;
+                    updates[0] = extremeT;
                     transformers[0] = next;
                 }
 
@@ -262,45 +292,53 @@ public class FieldEventSlopeFilter<T extends FieldODEEventDetector<E>, E extends
                 return transformers[updates.length - 1].transformed(rawG);
 
             }
-       }
+        }
 
     }
 
-    /** Local handler.
+    /**
+     * Local handler.
+     *
      * @param <T> type of the event detector
      * @param <E> the type of the field elements
      */
     private static class LocalHandler<T extends FieldODEEventDetector<E>, E extends CalculusFieldElement<E>>
-        implements FieldODEEventHandler<E> {
+            implements FieldODEEventHandler<E> {
 
-        /** Raw handler. */
+        /**
+         * Raw handler.
+         */
         private final FieldODEEventHandler<E> rawHandler;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param rawHandler raw handler
          */
         LocalHandler(final FieldODEEventHandler<E> rawHandler) {
             this.rawHandler = rawHandler;
         }
 
-        /**  {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Action eventOccurred(final FieldODEStateAndDerivative<E> state,
                                     final FieldODEEventDetector<E> detector,
                                     final boolean increasing) {
             // delegate to raw handler, fixing increasing status on the fly
-            @SuppressWarnings("unchecked")
-            final FieldEventSlopeFilter<T, E> esf = (FieldEventSlopeFilter<T, E>) detector;
+            @SuppressWarnings("unchecked") final FieldEventSlopeFilter<T, E> esf = (FieldEventSlopeFilter<T, E>) detector;
             return rawHandler.eventOccurred(state, esf, esf.filter.isTriggeredOnIncreasing());
         }
 
-        /**  {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public FieldODEState<E> resetState(final FieldODEEventDetector<E> detector,
                                            final FieldODEStateAndDerivative<E> state) {
             // delegate to raw handler
-            @SuppressWarnings("unchecked")
-            final FieldEventSlopeFilter<T, E> esf = (FieldEventSlopeFilter<T, E>) detector;
+            @SuppressWarnings("unchecked") final FieldEventSlopeFilter<T, E> esf = (FieldEventSlopeFilter<T, E>) detector;
             return rawHandler.resetState(esf, state);
         }
 

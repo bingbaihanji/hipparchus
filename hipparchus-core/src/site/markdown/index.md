@@ -22,13 +22,13 @@ library. All other modules depends on it.
 
 The core features provided by this module are:
 
-  * [Analysis](analysis.html)
-  * [Complex numbers](complex.html)
-  * [Probability distributions](distribution.html)
-  * [Exceptions management](exceptions.html)
-  * [Fractions](fraction.html)
-  * [Linear algebra](linear.html)
-  * [Pseudo-random numbers generators](random.html)
-  * [Special functions](special.html)
-  * [Utilities](utilities.html)
+* [Analysis](analysis.html)
+* [Complex numbers](complex.html)
+* [Probability distributions](distribution.html)
+* [Exceptions management](exceptions.html)
+* [Fractions](fraction.html)
+* [Linear algebra](linear.html)
+* [Pseudo-random numbers generators](random.html)
+* [Special functions](special.html)
+* [Utilities](utilities.html)
 

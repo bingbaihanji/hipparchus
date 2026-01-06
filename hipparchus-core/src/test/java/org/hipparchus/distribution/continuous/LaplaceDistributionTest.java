@@ -54,24 +54,24 @@ public class LaplaceDistributionTest extends RealDistributionAbstractTest {
 
     @Override
     public double[] makeCumulativeTestPoints() {
-        return new double[] {
-            -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5
+        return new double[]{
+                -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5
         };
     }
 
     @Override
     public double[] makeDensityTestValues() {
-        return new double[] {
-            0.003368973, 0.009157819, 0.024893534, 0.067667642, 0.183939721,
-            0.500000000, 0.183939721, 0.067667642, 0.024893534, 0.009157819, 0.003368973
+        return new double[]{
+                0.003368973, 0.009157819, 0.024893534, 0.067667642, 0.183939721,
+                0.500000000, 0.183939721, 0.067667642, 0.024893534, 0.009157819, 0.003368973
         };
     }
 
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] {
-            0.003368973, 0.009157819, 0.024893534, 0.067667642, 0.183939721,
-            0.500000000, 0.816060279, 0.932332358, 0.975106466, 0.990842181, 0.996631027
+        return new double[]{
+                0.003368973, 0.009157819, 0.024893534, 0.067667642, 0.183939721,
+                0.500000000, 0.816060279, 0.932332358, 0.975106466, 0.990842181, 0.996631027
         };
     }
 

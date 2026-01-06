@@ -23,6 +23,7 @@
 package org.hipparchus.stat.data;
 
 /**
+ *
  */
 public class LotteryTest extends CertifiedDataAbstractTest {
 

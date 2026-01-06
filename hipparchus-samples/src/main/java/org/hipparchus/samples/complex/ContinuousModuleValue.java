@@ -20,21 +20,26 @@ package org.hipparchus.samples.complex;
 import org.hipparchus.complex.Complex;
 import org.hipparchus.util.FastMath;
 
-/** Classical method for domain coloring.
+/**
+ * Classical method for domain coloring.
  * <p>
  * Value represents module.
  * </p>
  */
 public class ContinuousModuleValue extends DomainColoring {
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param saturation constant saturation
      */
     protected ContinuousModuleValue(final double saturation) {
         super(saturation);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double value(final Complex z) {
         final double module = z.norm();

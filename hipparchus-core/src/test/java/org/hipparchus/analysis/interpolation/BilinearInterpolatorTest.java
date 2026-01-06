@@ -36,12 +36,12 @@ class BilinearInterpolatorTest {
 
         double xMin = 0.0;
         double xMax = 7.0;
-        int    nx   = 15;
+        int nx = 15;
         double[] xVal = createLinearGrid(xMin, xMax, nx);
 
         double yMin = -5.0;
         double yMax = +5.0;
-        int    ny   = 11;
+        int ny = 11;
         double[] yVal = createLinearGrid(yMin, yMax, ny);
 
         BivariateFunction f = (x, y) -> 3.5;
@@ -63,12 +63,12 @@ class BilinearInterpolatorTest {
 
         double xMin = -5.0;
         double xMax = +5.0;
-        int    nx   = 11;
+        int nx = 11;
         double[] xVal = createLinearGrid(xMin, xMax, nx);
 
         double yMin = 0.0;
         double yMax = 7.0;
-        int    ny   = 15;
+        int ny = 15;
         double[] yVal = createLinearGrid(yMin, yMax, ny);
 
         BivariateFunction f = (x, y) -> 2 * x - y;
@@ -95,12 +95,12 @@ class BilinearInterpolatorTest {
 
         double xMin = -5.0;
         double xMax = +5.0;
-        int    nx   = 11;
+        int nx = 11;
         double[] xVal = createLinearGrid(xMin, xMax, nx);
 
         double yMin = 0.0;
         double yMax = 7.0;
-        int    ny   = 15;
+        int ny = 15;
         double[] yVal = createLinearGrid(yMin, yMax, ny);
 
         BivariateFunction f = (x, y) -> (3 * x - 2) * (6 - 0.5 * y);
@@ -119,8 +119,8 @@ class BilinearInterpolatorTest {
 
     @Test
     void testSinCos() {
-        doTestSinCos(  10,   10, 1.8e-2);
-        doTestSinCos( 100,  100, 1.5e-4);
+        doTestSinCos(10, 10, 1.8e-2);
+        doTestSinCos(100, 100, 1.5e-4);
         doTestSinCos(1000, 1000, 1.4e-6);
     }
 
@@ -206,7 +206,7 @@ class BilinearInterpolatorTest {
 
             final Binary64 x64 = new Binary64(x);
             final Binary64 y64 = new Binary64(y);
-            maxError = FastMath.max(maxError, FastMath.abs(fT.value(x64, y64).getReal()- bif.value(x64, y64).getReal()));
+            maxError = FastMath.max(maxError, FastMath.abs(fT.value(x64, y64).getReal() - bif.value(x64, y64).getReal()));
         }
 
         assertEquals(0.0, maxError, tol);

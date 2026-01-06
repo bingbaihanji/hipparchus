@@ -36,9 +36,7 @@ import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for {@link BrentSolver Brent} solver.
@@ -155,7 +153,7 @@ final class BrentSolverTest {
         // Very large bracket around 1 for testing fast growth behaviour.
         result = solver.solve(100, f, 0.85, 5);
         //System.out.println(
-       //     "Root: " + result + " Evaluations: " + solver.getEvaluations());
+        //     "Root: " + result + " Evaluations: " + solver.getEvaluations());
         assertEquals(1.0, result, solver.getAbsoluteAccuracy());
         assertTrue(solver.getEvaluations() <= 15);
 
@@ -224,8 +222,8 @@ final class BrentSolverTest {
 
         // invalid guess (it *is* a root, but outside of the range)
         try {
-          result = solver.solve(100, f, 0.6, 7.0, 0.0);
-          fail("a MathIllegalArgumentException was expected");
+            result = solver.solve(100, f, 0.6, 7.0, 0.0);
+            fail("a MathIllegalArgumentException was expected");
         } catch (MathIllegalArgumentException iae) {
             // expected behaviour
         }
@@ -253,20 +251,20 @@ final class BrentSolverTest {
     @Test
     void testMath832() {
         final UnivariateFunction f = new UnivariateFunction() {
-                private final UnivariateDifferentiableFunction sqrt = new Sqrt();
-                private final UnivariateDifferentiableFunction inv = new Inverse();
-                private final UnivariateDifferentiableFunction func
+            private final UnivariateDifferentiableFunction sqrt = new Sqrt();
+            private final UnivariateDifferentiableFunction inv = new Inverse();
+            private final UnivariateDifferentiableFunction func
                     = FunctionUtils.add(FunctionUtils.multiply(new Constant(1e2), sqrt),
-                                        FunctionUtils.multiply(new Constant(1e6), inv),
-                                        FunctionUtils.multiply(new Constant(1e4),
-                                                               FunctionUtils.compose(inv, sqrt)));
-                private final DSFactory factory = new DSFactory(1, 1);
+                    FunctionUtils.multiply(new Constant(1e6), inv),
+                    FunctionUtils.multiply(new Constant(1e4),
+                            FunctionUtils.compose(inv, sqrt)));
+            private final DSFactory factory = new DSFactory(1, 1);
 
-                public double value(double x) {
-                    return func.value(factory.variable(0, x)).getPartialDerivative(1);
-                }
+            public double value(double x) {
+                return func.value(factory.variable(0, x)).getPartialDerivative(1);
+            }
 
-            };
+        };
 
         BrentSolver solver = new BrentSolver();
         final double result = solver.solve(99, f, 1, 1e30, 1 + 1e-10);

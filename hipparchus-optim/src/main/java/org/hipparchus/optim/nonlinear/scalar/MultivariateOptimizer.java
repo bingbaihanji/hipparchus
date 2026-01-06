@@ -33,13 +33,19 @@ import org.hipparchus.optim.PointValuePair;
  *
  */
 public abstract class MultivariateOptimizer
-    extends BaseMultivariateOptimizer<PointValuePair> {
-    /** Objective function. */
+        extends BaseMultivariateOptimizer<PointValuePair> {
+    /**
+     * Objective function.
+     */
     private MultivariateFunction function;
-    /** Type of optimization. */
+    /**
+     * Type of optimization.
+     */
     private GoalType goal;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param checker Convergence checker.
      */
     protected MultivariateOptimizer(ConvergenceChecker<PointValuePair> checker) {
@@ -50,19 +56,19 @@ public abstract class MultivariateOptimizer
      * {@inheritDoc}
      *
      * @param optData Optimization data. In addition to those documented in
-     * {@link BaseMultivariateOptimizer#parseOptimizationData(OptimizationData[])
-     * BaseMultivariateOptimizer}, this method will register the following data:
-     * <ul>
-     *  <li>{@link ObjectiveFunction}</li>
-     *  <li>{@link GoalType}</li>
-     * </ul>
+     *                {@link BaseMultivariateOptimizer#parseOptimizationData(OptimizationData[])
+     *                BaseMultivariateOptimizer}, this method will register the following data:
+     *                <ul>
+     *                 <li>{@link ObjectiveFunction}</li>
+     *                 <li>{@link GoalType}</li>
+     *                </ul>
      * @return {@inheritDoc}
      * @throws MathIllegalStateException if the maximal number of
-     * evaluations is exceeded.
+     *                                   evaluations is exceeded.
      */
     @Override
     public PointValuePair optimize(OptimizationData... optData)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
         // Set up base class and perform computation.
         return super.optimize(optData);
     }
@@ -72,11 +78,11 @@ public abstract class MultivariateOptimizer
      * characterize the problem.
      *
      * @param optData Optimization data.
-     * The following data will be looked for:
-     * <ul>
-     *  <li>{@link ObjectiveFunction}</li>
-     *  <li>{@link GoalType}</li>
-     * </ul>
+     *                The following data will be looked for:
+     *                <ul>
+     *                 <li>{@link ObjectiveFunction}</li>
+     *                 <li>{@link GoalType}</li>
+     *                </ul>
      */
     @Override
     protected void parseOptimizationData(OptimizationData... optData) {
@@ -97,7 +103,9 @@ public abstract class MultivariateOptimizer
         }
     }
 
-    /** Get optimization type.
+    /**
+     * Get optimization type.
+     *
      * @return the optimization type.
      */
     public GoalType getGoalType() {
@@ -112,7 +120,7 @@ public abstract class MultivariateOptimizer
      * @param params Point at which the objective function must be evaluated.
      * @return the objective function value at the specified point.
      * @throws MathIllegalStateException if the maximal number of
-     * evaluations is exceeded.
+     *                                   evaluations is exceeded.
      */
     public double computeObjectiveValue(double[] params) {
         super.incrementEvaluationCount();

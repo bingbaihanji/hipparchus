@@ -29,11 +29,7 @@ import org.hipparchus.random.RandomGenerator;
 import org.hipparchus.random.Well1024a;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link OpenMapRealMatrix} class.
@@ -42,80 +38,85 @@ import static org.junit.jupiter.api.Assertions.fail;
 final class SparseRealMatrixTest {
 
     // 3 x 3 identity matrix
-    protected double[][] id = { { 1d, 0d, 0d }, { 0d, 1d, 0d }, { 0d, 0d, 1d } };
+    protected double[][] id = {{1d, 0d, 0d}, {0d, 1d, 0d}, {0d, 0d, 1d}};
     // Test data for group operations
-    protected double[][] testData = { { 1d, 2d, 3d }, { 2d, 5d, 3d },
-            { 1d, 0d, 8d } };
-    protected double[][] testDataLU = { { 2d, 5d, 3d }, { .5d, -2.5d, 6.5d },
-            { 0.5d, 0.2d, .2d } };
-    protected double[][] testDataPlus2 = { { 3d, 4d, 5d }, { 4d, 7d, 5d },
-            { 3d, 2d, 10d } };
-    protected double[][] testDataMinus = { { -1d, -2d, -3d },
-            { -2d, -5d, -3d }, { -1d, 0d, -8d } };
-    protected double[] testDataRow1 = { 1d, 2d, 3d };
-    protected double[] testDataCol3 = { 3d, 3d, 8d };
-    protected double[][] testDataInv = { { -40d, 16d, 9d }, { 13d, -5d, -3d },
-            { 5d, -2d, -1d } };
-    protected double[] preMultTest = { 8, 12, 33 };
-    protected double[][] testData2 = { { 1d, 2d, 3d }, { 2d, 5d, 3d } };
-    protected double[][] testData2T = { { 1d, 2d }, { 2d, 5d }, { 3d, 3d } };
-    protected double[][] testDataPlusInv = { { -39d, 18d, 12d },
-            { 15d, 0d, 0d }, { 6d, -2d, 7d } };
+    protected double[][] testData = {{1d, 2d, 3d}, {2d, 5d, 3d},
+            {1d, 0d, 8d}};
+    protected double[][] testDataLU = {{2d, 5d, 3d}, {.5d, -2.5d, 6.5d},
+            {0.5d, 0.2d, .2d}};
+    protected double[][] testDataPlus2 = {{3d, 4d, 5d}, {4d, 7d, 5d},
+            {3d, 2d, 10d}};
+    protected double[][] testDataMinus = {{-1d, -2d, -3d},
+            {-2d, -5d, -3d}, {-1d, 0d, -8d}};
+    protected double[] testDataRow1 = {1d, 2d, 3d};
+    protected double[] testDataCol3 = {3d, 3d, 8d};
+    protected double[][] testDataInv = {{-40d, 16d, 9d}, {13d, -5d, -3d},
+            {5d, -2d, -1d}};
+    protected double[] preMultTest = {8, 12, 33};
+    protected double[][] testData2 = {{1d, 2d, 3d}, {2d, 5d, 3d}};
+    protected double[][] testData2T = {{1d, 2d}, {2d, 5d}, {3d, 3d}};
+    protected double[][] testDataPlusInv = {{-39d, 18d, 12d},
+            {15d, 0d, 0d}, {6d, -2d, 7d}};
 
     // lu decomposition tests
-    protected double[][] luData = { { 2d, 3d, 3d }, { 0d, 5d, 7d }, { 6d, 9d, 8d } };
-    protected double[][] luDataLUDecomposition = { { 6d, 9d, 8d },
-            { 0d, 5d, 7d }, { 0.33333333333333, 0d, 0.33333333333333 } };
+    protected double[][] luData = {{2d, 3d, 3d}, {0d, 5d, 7d}, {6d, 9d, 8d}};
+    protected double[][] luDataLUDecomposition = {{6d, 9d, 8d},
+            {0d, 5d, 7d}, {0.33333333333333, 0d, 0.33333333333333}};
 
     // singular matrices
-    protected double[][] singular = { { 2d, 3d }, { 2d, 3d } };
-    protected double[][] bigSingular = { { 1d, 2d, 3d, 4d },
-            { 2d, 5d, 3d, 4d }, { 7d, 3d, 256d, 1930d }, { 3d, 7d, 6d, 8d } }; // 4th
+    protected double[][] singular = {{2d, 3d}, {2d, 3d}};
+    protected double[][] bigSingular = {{1d, 2d, 3d, 4d},
+            {2d, 5d, 3d, 4d}, {7d, 3d, 256d, 1930d}, {3d, 7d, 6d, 8d}}; // 4th
 
     // row
     // =
     // 1st
     // +
     // 2nd
-    protected double[][] detData = { { 1d, 2d, 3d }, { 4d, 5d, 6d },
-            { 7d, 8d, 10d } };
-    protected double[][] detData2 = { { 1d, 3d }, { 2d, 4d } };
+    protected double[][] detData = {{1d, 2d, 3d}, {4d, 5d, 6d},
+            {7d, 8d, 10d}};
+    protected double[][] detData2 = {{1d, 3d}, {2d, 4d}};
 
     // vectors
-    protected double[] testVector = { 1, 2, 3 };
-    protected double[] testVector2 = { 1, 2, 3, 4 };
+    protected double[] testVector = {1, 2, 3};
+    protected double[] testVector2 = {1, 2, 3, 4};
 
     // submatrix accessor tests
-    protected double[][] subTestData = { { 1, 2, 3, 4 },
-            { 1.5, 2.5, 3.5, 4.5 }, { 2, 4, 6, 8 }, { 4, 5, 6, 7 } };
+    protected double[][] subTestData = {{1, 2, 3, 4},
+            {1.5, 2.5, 3.5, 4.5}, {2, 4, 6, 8}, {4, 5, 6, 7}};
 
     // array selections
-    protected double[][] subRows02Cols13 = { { 2, 4 }, { 4, 8 } };
-    protected double[][] subRows03Cols12 = { { 2, 3 }, { 5, 6 } };
-    protected double[][] subRows03Cols123 = { { 2, 3, 4 }, { 5, 6, 7 } };
+    protected double[][] subRows02Cols13 = {{2, 4}, {4, 8}};
+    protected double[][] subRows03Cols12 = {{2, 3}, {5, 6}};
+    protected double[][] subRows03Cols123 = {{2, 3, 4}, {5, 6, 7}};
 
     // effective permutations
-    protected double[][] subRows20Cols123 = { { 4, 6, 8 }, { 2, 3, 4 } };
-    protected double[][] subRows31Cols31 = { { 7, 5 }, { 4.5, 2.5 } };
+    protected double[][] subRows20Cols123 = {{4, 6, 8}, {2, 3, 4}};
+    protected double[][] subRows31Cols31 = {{7, 5}, {4.5, 2.5}};
 
     // contiguous ranges
-    protected double[][] subRows01Cols23 = { { 3, 4 }, { 3.5, 4.5 } };
-    protected double[][] subRows23Cols00 = { { 2 }, { 4 } };
-    protected double[][] subRows00Cols33 = { { 4 } };
+    protected double[][] subRows01Cols23 = {{3, 4}, {3.5, 4.5}};
+    protected double[][] subRows23Cols00 = {{2}, {4}};
+    protected double[][] subRows00Cols33 = {{4}};
 
     // row matrices
-    protected double[][] subRow0 = { { 1, 2, 3, 4 } };
-    protected double[][] subRow3 = { { 4, 5, 6, 7 } };
+    protected double[][] subRow0 = {{1, 2, 3, 4}};
+    protected double[][] subRow3 = {{4, 5, 6, 7}};
 
     // column matrices
-    protected double[][] subColumn1 = { { 2 }, { 2.5 }, { 4 }, { 5 } };
-    protected double[][] subColumn3 = { { 4 }, { 4.5 }, { 8 }, { 7 } };
+    protected double[][] subColumn1 = {{2}, {2.5}, {4}, {5}};
+    protected double[][] subColumn3 = {{4}, {4.5}, {8}, {7}};
 
     // tolerances
     protected double entryTolerance = 10E-16;
     protected double normTolerance = 10E-14;
+    private double[][] d3 = new double[][]{{1, 2, 3, 4}, {5, 6, 7, 8}};
+    private double[][] d4 = new double[][]{{1}, {2}, {3}, {4}};
+    private double[][] d5 = new double[][]{{30}, {70}};
 
-    /** test dimensions */
+    /**
+     * test dimensions
+     */
     @Test
     void testDimensions() {
         OpenMapRealMatrix m = createSparseMatrix(testData);
@@ -128,7 +129,9 @@ final class SparseRealMatrixTest {
         assertFalse(m2.isSquare(), "testData2 is not square");
     }
 
-    /** test copy functions */
+    /**
+     * test copy functions
+     */
     @Test
     void testCopyFunctions() {
         OpenMapRealMatrix m1 = createSparseMatrix(testData);
@@ -141,7 +144,9 @@ final class SparseRealMatrixTest {
         assertEquals((m4), m3);
     }
 
-    /** test add */
+    /**
+     * test add
+     */
     @Test
     void testAdd() {
         OpenMapRealMatrix m = createSparseMatrix(testData);
@@ -151,13 +156,15 @@ final class SparseRealMatrixTest {
         for (int row = 0; row < m.getRowDimension(); row++) {
             for (int col = 0; col < m.getColumnDimension(); col++) {
                 assertEquals(mDataPlusInv.getEntry(row, col), mPlusMInv.getEntry(row, col),
-                    entryTolerance,
-                    "sum entry entry");
+                        entryTolerance,
+                        "sum entry entry");
             }
         }
     }
 
-    /** test add failure */
+    /**
+     * test add failure
+     */
     @Test
     void testAddFail() {
         OpenMapRealMatrix m = createSparseMatrix(testData);
@@ -170,7 +177,11 @@ final class SparseRealMatrixTest {
         }
     }
 
-    /** test norm */
+    // Additional Test for Array2DRowRealMatrixTest.testMultiply
+
+    /**
+     * test norm
+     */
     @Test
     void testNorm() {
         OpenMapRealMatrix m = createSparseMatrix(testData);
@@ -181,13 +192,15 @@ final class SparseRealMatrixTest {
         assertEquals(10d, m2.getNormInfty(), entryTolerance, "testData2 norm");
     }
 
-    /** test m-n = m + -n */
+    /**
+     * test m-n = m + -n
+     */
     @Test
     void testPlusMinus() {
         OpenMapRealMatrix m = createSparseMatrix(testData);
         OpenMapRealMatrix n = createSparseMatrix(testDataInv);
         customAssertClose("m-n = m + -n", m.subtract(n),
-                          n.scalarMultiply(-1d).add(m), entryTolerance);
+                n.scalarMultiply(-1d).add(m), entryTolerance);
         try {
             m.subtract(createSparseMatrix(testData2));
             fail("Expecting illegalArgumentException");
@@ -196,7 +209,9 @@ final class SparseRealMatrixTest {
         }
     }
 
-    /** test multiply */
+    /**
+     * test multiply
+     */
     @Test
     void testMultiply() {
         OpenMapRealMatrix m = createSparseMatrix(testData);
@@ -204,17 +219,17 @@ final class SparseRealMatrixTest {
         OpenMapRealMatrix identity = createSparseMatrix(id);
         OpenMapRealMatrix m2 = createSparseMatrix(testData2);
         customAssertClose("inverse multiply", m.multiply(mInv), identity,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("inverse multiply", m.multiply(new BlockRealMatrix(testDataInv)), identity,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("inverse multiply", mInv.multiply(m), identity,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity multiply", m.multiply(identity), m,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity multiply", identity.multiply(mInv), mInv,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity multiply", m2.multiply(identity), m2,
-                          entryTolerance);
+                entryTolerance);
         try {
             m.multiply(createSparseMatrix(bigSingular));
             fail("Expecting illegalArgumentException");
@@ -222,12 +237,6 @@ final class SparseRealMatrixTest {
             // ignored
         }
     }
-
-    // Additional Test for Array2DRowRealMatrixTest.testMultiply
-
-    private double[][] d3 = new double[][] { { 1, 2, 3, 4 }, { 5, 6, 7, 8 } };
-    private double[][] d4 = new double[][] { { 1 }, { 2 }, { 3 }, { 4 } };
-    private double[][] d5 = new double[][] { { 30 }, { 70 } };
 
     @Test
     void testMultiply2() {
@@ -253,8 +262,8 @@ final class SparseRealMatrixTest {
                     final OpenMapRealMatrix b = new OpenMapRealMatrix(interm, cols);
                     b.walkInOptimizedOrder(randomSetter);
                     assertEquals(0.0,
-                                        a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).getNorm1(),
-                                        1.0e-15);
+                            a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).getNorm1(),
+                            1.0e-15);
                 }
             }
         }
@@ -288,8 +297,8 @@ final class SparseRealMatrixTest {
                     final OpenMapRealMatrix b = new OpenMapRealMatrix(rows, interm);
                     b.walkInOptimizedOrder(randomSetter);
                     assertEquals(0.0,
-                                        a.transposeMultiply(b).subtract(a.transpose().multiply(b)).getNorm1(),
-                                        4.0e-13);
+                            a.transposeMultiply(b).subtract(a.transpose().multiply(b)).getNorm1(),
+                            4.0e-13);
                 }
             }
         }
@@ -307,7 +316,9 @@ final class SparseRealMatrixTest {
         }
     }
 
-    /** test trace */
+    /**
+     * test trace
+     */
     @Test
     void testTrace() {
         RealMatrix m = createSparseMatrix(id);
@@ -321,20 +332,24 @@ final class SparseRealMatrixTest {
         }
     }
 
-    /** test sclarAdd */
+    /**
+     * test sclarAdd
+     */
     @Test
     void testScalarAdd() {
         RealMatrix m = createSparseMatrix(testData);
         customAssertClose("scalar add", createSparseMatrix(testDataPlus2),
-                          m.scalarAdd(2d), entryTolerance);
+                m.scalarAdd(2d), entryTolerance);
     }
 
-    /** test operate */
+    /**
+     * test operate
+     */
     @Test
     void testOperate() {
         RealMatrix m = createSparseMatrix(id);
         customAssertClose("identity operate", testVector, m.operate(testVector),
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity operate", testVector, m.operate(
                 new ArrayRealVector(testVector)).toArray(), entryTolerance);
         m = createSparseMatrix(bigSingular);
@@ -346,19 +361,23 @@ final class SparseRealMatrixTest {
         }
     }
 
-    /** test issue MATH-209 */
+    /**
+     * test issue MATH-209
+     */
     @Test
     void testMath209() {
-        RealMatrix a = createSparseMatrix(new double[][] {
-                { 1, 2 }, { 3, 4 }, { 5, 6 } });
-        double[] b = a.operate(new double[] { 1, 1 });
+        RealMatrix a = createSparseMatrix(new double[][]{
+                {1, 2}, {3, 4}, {5, 6}});
+        double[] b = a.operate(new double[]{1, 1});
         assertEquals(a.getRowDimension(), b.length);
         assertEquals(3.0, b[0], 1.0e-12);
         assertEquals(7.0, b[1], 1.0e-12);
         assertEquals(11.0, b[2], 1.0e-12);
     }
 
-    /** test transpose */
+    /**
+     * test transpose
+     */
     @Test
     void testTranspose() {
         RealMatrix m = createSparseMatrix(testData);
@@ -370,14 +389,16 @@ final class SparseRealMatrixTest {
         customAssertClose("transpose", mt, m.transpose(), normTolerance);
     }
 
-    /** test preMultiply by vector */
+    /**
+     * test preMultiply by vector
+     */
     @Test
     void testPremultiplyVector() {
         RealMatrix m = createSparseMatrix(testData);
         customAssertClose("premultiply", m.preMultiply(testVector), preMultTest,
-                          normTolerance);
+                normTolerance);
         customAssertClose("premultiply", m.preMultiply(
-            new ArrayRealVector(testVector).toArray()), preMultTest, normTolerance);
+                new ArrayRealVector(testVector).toArray()), preMultTest, normTolerance);
         m = createSparseMatrix(bigSingular);
         try {
             m.preMultiply(testVector);
@@ -398,13 +419,13 @@ final class SparseRealMatrixTest {
         OpenMapRealMatrix mInv = createSparseMatrix(testDataInv);
         OpenMapRealMatrix identity = createSparseMatrix(id);
         customAssertClose("inverse multiply", m.preMultiply(mInv), identity,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("inverse multiply", mInv.preMultiply(m), identity,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity multiply", m.preMultiply(identity), m,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity multiply", identity.preMultiply(mInv), mInv,
-                          entryTolerance);
+                entryTolerance);
         try {
             m.preMultiply(createSparseMatrix(bigSingular));
             fail("Expecting illegalArgumentException");
@@ -444,14 +465,16 @@ final class SparseRealMatrixTest {
         }
     }
 
-    /** test examples in user guide */
+    /**
+     * test examples in user guide
+     */
     @Test
     void testExamples() {
         // Create a real matrix with two rows and three columns
-        double[][] matrixData = { { 1d, 2d, 3d }, { 2d, 5d, 3d } };
+        double[][] matrixData = {{1d, 2d, 3d}, {2d, 5d, 3d}};
         RealMatrix m = createSparseMatrix(matrixData);
         // One more with three rows, two columns
-        double[][] matrixData2 = { { 1d, 2d }, { 2d, 5d }, { 1d, 7d } };
+        double[][] matrixData2 = {{1d, 2d}, {2d, 5d}, {1d, 7d}};
         RealMatrix n = createSparseMatrix(matrixData2);
         // Now multiply m by n
         RealMatrix p = m.multiply(n);
@@ -463,10 +486,10 @@ final class SparseRealMatrixTest {
         assertEquals(2, pInverse.getColumnDimension());
 
         // Solve example
-        double[][] coefficientsData = { { 2, 3, -2 }, { -1, 7, 6 },
-                { 4, -3, -5 } };
+        double[][] coefficientsData = {{2, 3, -2}, {-1, 7, 6},
+                {4, -3, -5}};
         RealMatrix coefficients = createSparseMatrix(coefficientsData);
-        RealVector constants = new ArrayRealVector(new double[]{ 1, -2, 1 }, false);
+        RealVector constants = new ArrayRealVector(new double[]{1, -2, 1}, false);
         RealVector solution = new LUDecomposition(coefficients).getSolver().solve(constants);
         final double cst0 = constants.getEntry(0);
         final double cst1 = constants.getEntry(1);
@@ -496,23 +519,23 @@ final class SparseRealMatrixTest {
         assertEquals(mRows00Cols33, m.getSubMatrix(0, 0, 3, 3), "Rows00Cols33");
         assertEquals(mRows01Cols23, m.getSubMatrix(0, 1, 2, 3), "Rows01Cols23");
         assertEquals(mRows02Cols13,
-            m.getSubMatrix(new int[] { 0, 2 }, new int[] { 1, 3 }),
-            "Rows02Cols13");
+                m.getSubMatrix(new int[]{0, 2}, new int[]{1, 3}),
+                "Rows02Cols13");
         assertEquals(mRows03Cols12,
-            m.getSubMatrix(new int[] { 0, 3 }, new int[] { 1, 2 }),
-            "Rows03Cols12");
+                m.getSubMatrix(new int[]{0, 3}, new int[]{1, 2}),
+                "Rows03Cols12");
         assertEquals(mRows03Cols123,
-            m.getSubMatrix(new int[] { 0, 3 }, new int[] { 1, 2, 3 }),
-            "Rows03Cols123");
+                m.getSubMatrix(new int[]{0, 3}, new int[]{1, 2, 3}),
+                "Rows03Cols123");
         assertEquals(mRows20Cols123,
-            m.getSubMatrix(new int[] { 2, 0 }, new int[] { 1, 2, 3 }),
-            "Rows20Cols123");
+                m.getSubMatrix(new int[]{2, 0}, new int[]{1, 2, 3}),
+                "Rows20Cols123");
         assertEquals(mRows31Cols31,
-            m.getSubMatrix(new int[] { 3, 1 }, new int[] { 3, 1 }),
-            "Rows31Cols31");
+                m.getSubMatrix(new int[]{3, 1}, new int[]{3, 1}),
+                "Rows31Cols31");
         assertEquals(mRows31Cols31,
-            m.getSubMatrix(new int[] { 3, 1 }, new int[] { 3, 1 }),
-            "Rows31Cols31");
+                m.getSubMatrix(new int[]{3, 1}, new int[]{3, 1}),
+                "Rows31Cols31");
 
         try {
             m.getSubMatrix(1, 0, 2, 4);
@@ -539,13 +562,13 @@ final class SparseRealMatrixTest {
             // expected
         }
         try {
-            m.getSubMatrix(new int[] {}, new int[] { 0 });
+            m.getSubMatrix(new int[]{}, new int[]{0});
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
         try {
-            m.getSubMatrix(new int[] { 0 }, new int[] { 4 });
+            m.getSubMatrix(new int[]{0}, new int[]{4});
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
@@ -662,7 +685,7 @@ final class SparseRealMatrixTest {
     void testToString() {
         OpenMapRealMatrix m = createSparseMatrix(testData);
         assertEquals("OpenMapRealMatrix{{1.0,2.0,3.0},{2.0,5.0,3.0},{1.0,0.0,8.0}}",
-            m.toString());
+                m.toString());
         m = new OpenMapRealMatrix(1, 1);
         assertEquals("OpenMapRealMatrix{{0.0}}", m.toString());
     }
@@ -671,27 +694,27 @@ final class SparseRealMatrixTest {
     void testSetSubMatrix() {
         OpenMapRealMatrix m = createSparseMatrix(testData);
         m.setSubMatrix(detData2, 1, 1);
-        RealMatrix expected = createSparseMatrix(new double[][] {
-                { 1.0, 2.0, 3.0 }, { 2.0, 1.0, 3.0 }, { 1.0, 2.0, 4.0 } });
+        RealMatrix expected = createSparseMatrix(new double[][]{
+                {1.0, 2.0, 3.0}, {2.0, 1.0, 3.0}, {1.0, 2.0, 4.0}});
         assertEquals(expected, m);
 
         m.setSubMatrix(detData2, 0, 0);
-        expected = createSparseMatrix(new double[][] {
-                { 1.0, 3.0, 3.0 }, { 2.0, 4.0, 3.0 }, { 1.0, 2.0, 4.0 } });
+        expected = createSparseMatrix(new double[][]{
+                {1.0, 3.0, 3.0}, {2.0, 4.0, 3.0}, {1.0, 2.0, 4.0}});
         assertEquals(expected, m);
 
         m.setSubMatrix(testDataPlus2, 0, 0);
-        expected = createSparseMatrix(new double[][] {
-                { 3.0, 4.0, 5.0 }, { 4.0, 7.0, 5.0 }, { 3.0, 2.0, 10.0 } });
+        expected = createSparseMatrix(new double[][]{
+                {3.0, 4.0, 5.0}, {4.0, 7.0, 5.0}, {3.0, 2.0, 10.0}});
         assertEquals(expected, m);
 
         // javadoc example
         OpenMapRealMatrix matrix =
-            createSparseMatrix(new double[][] {
-        { 1, 2, 3, 4 }, { 5, 6, 7, 8 }, { 9, 0, 1, 2 } });
-        matrix.setSubMatrix(new double[][] { { 3, 4 }, { 5, 6 } }, 1, 1);
-        expected = createSparseMatrix(new double[][] {
-                { 1, 2, 3, 4 }, { 5, 3, 4, 8 }, { 9, 5, 6, 2 } });
+                createSparseMatrix(new double[][]{
+                        {1, 2, 3, 4}, {5, 6, 7, 8}, {9, 0, 1, 2}});
+        matrix.setSubMatrix(new double[][]{{3, 4}, {5, 6}}, 1, 1);
+        expected = createSparseMatrix(new double[][]{
+                {1, 2, 3, 4}, {5, 3, 4, 8}, {9, 5, 6, 2}});
         assertEquals(expected, matrix);
 
         // dimension overflow
@@ -731,7 +754,7 @@ final class SparseRealMatrixTest {
 
         // ragged
         try {
-            m.setSubMatrix(new double[][] { { 1 }, { 2, 3 } }, 0, 0);
+            m.setSubMatrix(new double[][]{{1}, {2, 3}}, 0, 0);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -739,7 +762,7 @@ final class SparseRealMatrixTest {
 
         // empty
         try {
-            m.setSubMatrix(new double[][] { {} }, 0, 0);
+            m.setSubMatrix(new double[][]{{}}, 0, 0);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -748,20 +771,24 @@ final class SparseRealMatrixTest {
     }
 
     @Test
-    void testSerial()  {
+    void testSerial() {
         OpenMapRealMatrix m = createSparseMatrix(testData);
-        assertEquals(m,UnitTestUtils.serializeAndRecover(m));
+        assertEquals(m, UnitTestUtils.serializeAndRecover(m));
     }
 
     // --------------- -----------------Protected methods
 
-    /** verifies that two matrices are close (1-norm) */
+    /**
+     * verifies that two matrices are close (1-norm)
+     */
     protected void customAssertClose(String msg, RealMatrix m, RealMatrix n,
                                      double tolerance) {
         assertTrue(m.subtract(n).getNorm1() < tolerance, msg);
     }
 
-    /** verifies that two vectors are close (sup norm) */
+    /**
+     * verifies that two vectors are close (sup norm)
+     */
     protected void customAssertClose(String msg, double[] m, double[] n,
                                      double tolerance) {
         if (m.length != n.length) {

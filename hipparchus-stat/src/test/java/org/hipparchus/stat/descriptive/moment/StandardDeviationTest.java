@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Test cases for the {@link StandardDeviation} class.
  */
-public class StandardDeviationTest extends StorelessUnivariateStatisticAbstractTest{
+public class StandardDeviationTest extends StorelessUnivariateStatisticAbstractTest {
 
     @Override
     public StandardDeviation getUnivariateStatistic() {
@@ -60,7 +60,7 @@ public class StandardDeviationTest extends StorelessUnivariateStatisticAbstractT
      */
     @Test
     void testPopulation() {
-        double[] values = { -1.0d, 3.1d, 4.0d, -2.1d, 22d, 11.7d, 3d, 14d };
+        double[] values = {-1.0d, 3.1d, 4.0d, -2.1d, 22d, 11.7d, 3d, 14d};
         double sigma = populationStandardDeviation(values);
         SecondMoment m = new SecondMoment();
         m.incrementAll(values);  // side effect is to add values

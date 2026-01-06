@@ -69,7 +69,9 @@ class MathRuntimeExceptionTest {
         }
     }
 
-    /** Check the bracketing exception message uses full precision. */
+    /**
+     * Check the bracketing exception message uses full precision.
+     */
     @Test
     void testGetMessageDecimalFormatUnsupportedLocale() {
         // setup
@@ -85,10 +87,12 @@ class MathRuntimeExceptionTest {
         String expected = "interval does not bracket a root: " +
                 "f(1.0000000000000002E0) = -22.250738585072014E-309, " +
                 "f(999.9999999999999E-3) = -1.2345678901234566E-9";
-        assertThat( message, CoreMatchers.is( expected) );
+        assertThat(message, CoreMatchers.is(expected));
     }
 
-    /** Check the bracketing exception message uses full precision. */
+    /**
+     * Check the bracketing exception message uses full precision.
+     */
     @Test
     void testGetMessageDecimalFormatSupportedLocale() {
         // setup
@@ -102,9 +106,9 @@ class MathRuntimeExceptionTest {
 
         // verify
         String expected = "l'intervalle n'encadre pas une racine : " +
-                          "f(1,0000000000000002E0) = -22,250738585072014E-309, " +
-                          "f(999,9999999999999E-3) = -1,2345678901234566E-9";
-        assertThat( message, CoreMatchers.is( expected) );
+                "f(1,0000000000000002E0) = -22,250738585072014E-309, " +
+                "f(999,9999999999999E-3) = -1,2345678901234566E-9";
+        assertThat(message, CoreMatchers.is(expected));
     }
 
 }

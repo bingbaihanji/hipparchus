@@ -33,6 +33,9 @@ public class HalfNormalDistributionTest extends RealDistributionAbstractTest {
 
     //-------------- Implementations for abstract methods -----------------------
 
+    // --------------------- Override tolerance  --------------
+    protected double defaultTolerance = 1e-9;
+
     /* Creates the default real distribution instance to use in tests. */
     /* The scale parameter is set to 1.0 to allow a comparison with the SciPy implementation */
     @Override
@@ -40,34 +43,37 @@ public class HalfNormalDistributionTest extends RealDistributionAbstractTest {
         return new HalfNormalDistribution(1.0);
     }
 
-    /** Creates the default cumulative probability distribution test input values */
+    /**
+     * Creates the default cumulative probability distribution test input values
+     */
     @Override
     public double[] makeCumulativeTestPoints() {
         // quantiles computed using SciPy
-        return new double[] { 1.2533144654324165e-03, 1.2533469508069276e-02, 3.1337982021426479e-02,
-                              6.2706777943213846e-02, 1.2566134685507416e-01, 3.2905267314919255e+00,
-                              2.5758293035489004e+00, 2.2414027276049469e+00, 1.9599639845400540e+00,
-                              1.6448536269514722e+00};
+        return new double[]{1.2533144654324165e-03, 1.2533469508069276e-02, 3.1337982021426479e-02,
+                6.2706777943213846e-02, 1.2566134685507416e-01, 3.2905267314919255e+00,
+                2.5758293035489004e+00, 2.2414027276049469e+00, 1.9599639845400540e+00,
+                1.6448536269514722e+00};
     }
 
-    /** Creates the default cumulative probability density test expected values */
+    /**
+     * Creates the default cumulative probability density test expected values
+     */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] {0.001, 0.01, 0.025, 0.05, 0.1, 0.999, 0.990, 0.975, 0.950, 0.900};
+        return new double[]{0.001, 0.01, 0.025, 0.05, 0.1, 0.999, 0.990, 0.975, 0.950, 0.900};
     }
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     @Override
     public double[] makeDensityTestValues() {
         // Computed with SciPy
-        return new double[] {0.7978839341457147, 0.7978218942756774, 0.7974928680849483,
-                             0.7963174049782371, 0.7916097569752335, 0.0035543806938539,
-                             0.0289194860538348, 0.0647168003177488, 0.1168901396100708,
-                             0.2062712807507428};
+        return new double[]{0.7978839341457147, 0.7978218942756774, 0.7974928680849483,
+                0.7963174049782371, 0.7916097569752335, 0.0035543806938539,
+                0.0289194860538348, 0.0647168003177488, 0.1168901396100708,
+                0.2062712807507428};
     }
-
-    // --------------------- Override tolerance  --------------
-    protected double defaultTolerance = 1e-9;
 
     @BeforeEach
     @Override
@@ -82,12 +88,12 @@ public class HalfNormalDistributionTest extends RealDistributionAbstractTest {
         HalfNormalDistribution distribution = (HalfNormalDistribution) getDistribution();
         double mu = distribution.getMean();
         double sigma = distribution.getStandardDeviation();
-        setCumulativeTestPoints( new double[] {mu - sigma, mu, mu + sigma, mu + 2 * sigma,
-                                               mu + 3 * sigma, mu + 4 * sigma, mu + 5 * sigma});
+        setCumulativeTestPoints(new double[]{mu - sigma, mu, mu + sigma, mu + 2 * sigma,
+                mu + 3 * sigma, mu + 4 * sigma, mu + 5 * sigma});
         // Quantiles computed using SciPy
-        setCumulativeTestValues(new double[] {0.1546652072068792, 0.5750625163166381,
-                                              0.8386946523497458, 0.9548769004203032, 0.9908477853495347,
-                                              0.9986686071007622, 0.9998621173822465});
+        setCumulativeTestValues(new double[]{0.1546652072068792, 0.5750625163166381,
+                0.8386946523497458, 0.9548769004203032, 0.9908477853495347,
+                0.9986686071007622, 0.9998621173822465});
         verifyCumulativeProbabilities();
     }
 
@@ -99,16 +105,16 @@ public class HalfNormalDistributionTest extends RealDistributionAbstractTest {
 
     @Test
     void testInverseCumulativeProbabilityExtremes() {
-        setInverseCumulativeTestPoints(new double[] {0, 1});
+        setInverseCumulativeTestPoints(new double[]{0, 1});
         setInverseCumulativeTestValues(
-                new double[] {0.0, Double.POSITIVE_INFINITY});
+                new double[]{0.0, Double.POSITIVE_INFINITY});
         verifyInverseCumulativeProbabilities();
     }
 
     @Test
     void testGetMean() {
         double mean;
-        mean = FastMath.sqrt(2.0)/FastMath.sqrt(FastMath.PI);
+        mean = FastMath.sqrt(2.0) / FastMath.sqrt(FastMath.PI);
         HalfNormalDistribution distribution = (HalfNormalDistribution) getDistribution();
         assertEquals(mean, distribution.getMean(), 0);
     }
@@ -116,7 +122,7 @@ public class HalfNormalDistributionTest extends RealDistributionAbstractTest {
     @Test
     void testGetStandardDeviation() {
         double sd;
-        sd = FastMath.sqrt(1.0-2.0/FastMath.PI);
+        sd = FastMath.sqrt(1.0 - 2.0 / FastMath.PI);
         HalfNormalDistribution distribution = (HalfNormalDistribution) getDistribution();
         assertEquals(sd, distribution.getStandardDeviation(), 0);
     }
@@ -128,9 +134,9 @@ public class HalfNormalDistributionTest extends RealDistributionAbstractTest {
 
     @Test
     void testDensity() {
-        double [] x = new double[]{0.5, 1.0, 2.0, 4.0};
+        double[] x = new double[]{0.5, 1.0, 2.0, 4.0};
         checkDensity(1.0, x, new double[]{7.0413065352859905e-01, 4.8394144903828673e-01, 1.0798193302637613e-01,
-                                          2.6766045152977074e-04});
+                2.6766045152977074e-04});
     }
 
     private void checkDensity(double scale, double[] x, double[] expected) {
@@ -148,20 +154,20 @@ public class HalfNormalDistributionTest extends RealDistributionAbstractTest {
         HalfNormalDistribution dist;
 
         dist = new HalfNormalDistribution(1.0);
-        mean = FastMath.sqrt(2.0)/FastMath.sqrt(FastMath.PI);
-        sd = FastMath.sqrt(1.0-2.0/FastMath.PI);
+        mean = FastMath.sqrt(2.0) / FastMath.sqrt(FastMath.PI);
+        sd = FastMath.sqrt(1.0 - 2.0 / FastMath.PI);
         assertEquals(mean, dist.getNumericalMean(), tol);
-        assertEquals(sd*sd, dist.getNumericalVariance(), tol);
+        assertEquals(sd * sd, dist.getNumericalVariance(), tol);
 
         dist = new HalfNormalDistribution(1.4);
-        mean = 1.4*FastMath.sqrt(2.0)/FastMath.sqrt(FastMath.PI);
-        sd = 1.4*FastMath.sqrt(1.0-2.0/FastMath.PI);
+        mean = 1.4 * FastMath.sqrt(2.0) / FastMath.sqrt(FastMath.PI);
+        sd = 1.4 * FastMath.sqrt(1.0 - 2.0 / FastMath.PI);
         assertEquals(mean, dist.getNumericalMean(), tol);
         assertEquals(dist.getNumericalVariance(), sd * sd, tol);
 
         dist = new HalfNormalDistribution(10.4);
-        mean = 10.4*FastMath.sqrt(2.0)/FastMath.sqrt(FastMath.PI);
-        sd = 10.4*FastMath.sqrt(1.0-2.0/FastMath.PI);
+        mean = 10.4 * FastMath.sqrt(2.0) / FastMath.sqrt(FastMath.PI);
+        sd = 10.4 * FastMath.sqrt(1.0 - 2.0 / FastMath.PI);
         assertEquals(dist.getNumericalMean(), mean, tol);
         assertEquals(dist.getNumericalVariance(), sd * sd, tol);
     }

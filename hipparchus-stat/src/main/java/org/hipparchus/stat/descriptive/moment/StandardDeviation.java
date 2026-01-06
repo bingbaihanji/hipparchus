@@ -21,13 +21,13 @@
  */
 package org.hipparchus.stat.descriptive.moment;
 
-import java.io.Serializable;
-
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.NullArgumentException;
 import org.hipparchus.stat.descriptive.AbstractStorelessUnivariateStatistic;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathUtils;
+
+import java.io.Serializable;
 
 /**
  * Computes the sample standard deviation.
@@ -48,12 +48,16 @@ import org.hipparchus.util.MathUtils;
  * <code>clear()</code> method, it must be synchronized externally.
  */
 public class StandardDeviation extends AbstractStorelessUnivariateStatistic
-    implements Serializable {
+        implements Serializable {
 
-    /** Serializable version identifier */
+    /**
+     * Serializable version identifier
+     */
     private static final long serialVersionUID = 20150412L;
 
-    /** Wrapped Variance instance */
+    /**
+     * Wrapped Variance instance
+     */
     private final Variance variance;
 
     /**
@@ -80,8 +84,8 @@ public class StandardDeviation extends AbstractStorelessUnivariateStatistic
      * use the bias-corrected, or "sample" formula.  See {@link Variance} for
      * details.
      *
-     * @param isBiasCorrected  whether or not the variance computation will use
-     * the bias-corrected formula
+     * @param isBiasCorrected whether or not the variance computation will use
+     *                        the bias-corrected formula
      */
     public StandardDeviation(boolean isBiasCorrected) {
         this(new Variance(isBiasCorrected));
@@ -94,9 +98,9 @@ public class StandardDeviation extends AbstractStorelessUnivariateStatistic
      * {@link Variance} used in computing results will use the bias-corrected,
      * or "sample" formula. See {@link Variance} for details.
      *
-     * @param isBiasCorrected  whether or not the variance computation will use
-     * the bias-corrected formula
-     * @param m2 the external moment
+     * @param isBiasCorrected whether or not the variance computation will use
+     *                        the bias-corrected formula
+     * @param m2              the external moment
      */
     public StandardDeviation(boolean isBiasCorrected, SecondMoment m2) {
         this(new Variance(isBiasCorrected, m2));
@@ -104,6 +108,7 @@ public class StandardDeviation extends AbstractStorelessUnivariateStatistic
 
     /**
      * Create a new instance with the given variance.
+     *
      * @param variance the variance to use
      */
     private StandardDeviation(Variance variance) {
@@ -122,25 +127,33 @@ public class StandardDeviation extends AbstractStorelessUnivariateStatistic
         this.variance = original.variance.copy();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void increment(final double d) {
         variance.increment(d);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public long getN() {
         return variance.getN();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getResult() {
         return FastMath.sqrt(variance.getResult());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void clear() {
         variance.clear();
@@ -156,15 +169,15 @@ public class StandardDeviation extends AbstractStorelessUnivariateStatistic
      * Does not change the internal state of the statistic.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the standard deviation of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     @Override
     public double evaluate(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException  {
+            throws MathIllegalArgumentException {
         return FastMath.sqrt(variance.evaluate(values, begin, length));
     }
 
@@ -183,16 +196,16 @@ public class StandardDeviation extends AbstractStorelessUnivariateStatistic
      * Does not change the internal state of the statistic.
      *
      * @param values the input array
-     * @param mean the precomputed mean value
-     * @param begin index of the first array element to include
+     * @param mean   the precomputed mean value
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the standard deviation of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public double evaluate(final double[] values, final double mean,
                            final int begin, final int length)
-        throws MathIllegalArgumentException  {
+            throws MathIllegalArgumentException {
         return FastMath.sqrt(variance.evaluate(values, mean, begin, length));
     }
 
@@ -211,16 +224,18 @@ public class StandardDeviation extends AbstractStorelessUnivariateStatistic
      * Does not change the internal state of the statistic.
      *
      * @param values the input array
-     * @param mean the precomputed mean value
+     * @param mean   the precomputed mean value
      * @return the standard deviation of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null
      */
     public double evaluate(final double[] values, final double mean)
-        throws MathIllegalArgumentException  {
+            throws MathIllegalArgumentException {
         return FastMath.sqrt(variance.evaluate(values, mean));
     }
 
-    /** Check if bias is corrected.
+    /**
+     * Check if bias is corrected.
+     *
      * @return Returns the isBiasCorrected.
      */
     public boolean isBiasCorrected() {
@@ -238,7 +253,9 @@ public class StandardDeviation extends AbstractStorelessUnivariateStatistic
         return new StandardDeviation(variance.withBiasCorrection(biasCorrection));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public StandardDeviation copy() {
         return new StandardDeviation(this);

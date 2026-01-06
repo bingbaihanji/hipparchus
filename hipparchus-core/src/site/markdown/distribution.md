@@ -14,16 +14,19 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Probability Distributions
+
 ## Overview
+
 The distributions package provides a framework and implementations for some commonly used
 probability distributions. Continuous univariate distributions are represented by implementations of
 the [RealDistribution](../apidocs/org/hipparchus/distribution/RealDistribution.html)
-interface.  Discrete distributions implement
+interface. Discrete distributions implement
 [IntegerDistribution](../apidocs/org/hipparchus/distribution/IntegerDistribution.html)
 (values must be mapped to integers) and there is an
 [EnumeratedDistribution](../apidocs/org/hipparchus/distribution/EnumeratedDistribution.html)
-class representing discrete distributions with a finite, enumerated set of values.  Finally, multivariate
+class representing discrete distributions with a finite, enumerated set of values. Finally, multivariate
 real-valued distributions can be represented via the
 [MultivariateRealDistribution](../apidocs/org/hipparchus/distribution/MultiVariateRealDistribution.html)
 interface.
@@ -45,7 +48,7 @@ distributed as `f`, i.e., `f.cumulativeProbability(...)` represents the distribu
 function of `f`. If `f` is continuous, (implementing the `RealDistribution` interface)
 the probability density function of `f` is represented by `f.density(...)`.
 For discrete `f` (implementing `IntegerDistribution`), the probability
-mass function is represented by `f.probability(...)`.  Continuous
+mass function is represented by `f.probability(...)`. Continuous
 distributions also implement `probability(...)` with the same
 definition (`f.probability(x)` represents `P(X = x)`
 where `X` is distributed as `f`), though in the continuous
@@ -56,14 +59,14 @@ case, this will usually be identically 0.
     double upperTail = 1.0 - t.cumulativeProbability(2.75); // P(T(29) >= 2.75)
 
 Inverse distribution functions can be computed using the
-`inverseCumulativeProbability` methods.  For continuous `f`
+`inverseCumulativeProbability` methods. For continuous `f`
 and `p` a probability, `f.inverseCumulativeProbability(p)` returns
 
 * inf\{x in R | P\(X≤x\) ≥ p\} for 0 < p < 1,
 * inf\{x in R | P\(X≤x\) > 0\} for p = 0.
 
 For discrete `f`, the definition is the same, with `Z` (the integers)
-in place of `R`.  Note that in the discrete case, the &ge; in the definition
+in place of `R`. Note that in the discrete case, the &ge; in the definition
 can make a difference when `p` is an attained value of the distribution.
 
 <!--

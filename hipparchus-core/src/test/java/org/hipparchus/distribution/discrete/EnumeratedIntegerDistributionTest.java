@@ -30,10 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test class for {@link EnumeratedIntegerDistribution}.
@@ -79,12 +76,12 @@ public class EnumeratedIntegerDistributionTest {
         } catch (MathRuntimeException e) {
         }
         try {
-          new EnumeratedIntegerDistribution(new int[]{1, 2}, new double[]{0.0, Double.NaN});
+            new EnumeratedIntegerDistribution(new int[]{1, 2}, new double[]{0.0, Double.NaN});
             fail("Expected MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
         }
         try {
-        new EnumeratedIntegerDistribution(new int[]{1, 2}, new double[]{0.0, Double.POSITIVE_INFINITY});
+            new EnumeratedIntegerDistribution(new int[]{1, 2}, new double[]{0.0, Double.POSITIVE_INFINITY});
             fail("Expected NotFiniteNumberException");
         } catch (MathIllegalArgumentException e) {
         }
@@ -159,7 +156,7 @@ public class EnumeratedIntegerDistributionTest {
 
     @Test
     void testCreateFromIntegers() {
-        final int[] data = new int[] {0, 1, 1, 2, 2, 2};
+        final int[] data = new int[]{0, 1, 1, 2, 2, 2};
         EnumeratedIntegerDistribution distribution = new EnumeratedIntegerDistribution(data);
         assertEquals(0.5, distribution.probability(2), 0);
         assertEquals(0.5, distribution.cumulativeProbability(1), 0);
@@ -167,8 +164,8 @@ public class EnumeratedIntegerDistributionTest {
 
     @Test
     void testGetPmf() {
-        final int[] values = new int[] {0,1,2,3,4};
-        final double[] masses = new double[] {0.2, 0.2, 0.4, 0.1, 0.1};
+        final int[] values = new int[]{0, 1, 2, 3, 4};
+        final double[] masses = new double[]{0.2, 0.2, 0.4, 0.1, 0.1};
         final EnumeratedIntegerDistribution distribution = new EnumeratedIntegerDistribution(values, masses);
         final List<Pair<Integer, Double>> pmf = distribution.getPmf();
         assertEquals(5, pmf.size());

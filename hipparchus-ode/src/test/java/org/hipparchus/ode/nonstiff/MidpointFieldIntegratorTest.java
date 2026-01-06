@@ -112,7 +112,7 @@ class MidpointFieldIntegratorTest extends RungeKuttaFieldIntegratorAbstractTest 
     @Override
     @Test
     public void testPartialDerivatives() {
-        doTestPartialDerivatives(1.7e-4, new double[] { 1.0e-3, 2.8e-4, 3.8e-5, 2.8e-4, 2.8e-4 });
+        doTestPartialDerivatives(1.7e-4, new double[]{1.0e-3, 2.8e-4, 3.8e-5, 2.8e-4, 2.8e-4});
     }
 
     @Test

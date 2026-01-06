@@ -18,18 +18,26 @@
 package org.hipparchus.analysis.polynomials;
 
 
-/** Class for handling Jacobi polynomials keys.
+/**
+ * Class for handling Jacobi polynomials keys.
+ *
  * @since 3.1
  */
 public class JacobiKey {
 
-    /** First exponent. */
+    /**
+     * First exponent.
+     */
     private final int v;
 
-    /** Second exponent. */
+    /**
+     * Second exponent.
+     */
     private final int w;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param v first exponent
      * @param w second exponent
      */
@@ -38,7 +46,9 @@ public class JacobiKey {
         this.w = w;
     }
 
-    /** Get hash code.
+    /**
+     * Get hash code.
+     *
      * @return hash code
      */
     @Override
@@ -46,7 +56,9 @@ public class JacobiKey {
         return (v << 16) ^ w;
     }
 
-    /** Check if the instance represent the same key as another instance.
+    /**
+     * Check if the instance represent the same key as another instance.
+     *
      * @param key other key
      * @return true if the instance and the other key refer to the same polynomial
      */

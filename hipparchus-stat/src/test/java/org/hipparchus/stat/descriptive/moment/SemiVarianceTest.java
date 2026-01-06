@@ -31,9 +31,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link SemiVariance} class.
@@ -48,9 +46,9 @@ public class SemiVarianceTest extends UnivariateStatisticAbstractTest {
         // the SemiVariance class. This is not the same as calculating
         // the variance of the values that are below / above the cutoff.
         double val =
-            Arrays.stream(testArray)
-                  .filter(x -> x < this.mean)
-                  .reduce(0, (x, y) -> x + (y - this.mean) * (y - this.mean));
+                Arrays.stream(testArray)
+                        .filter(x -> x < this.mean)
+                        .reduce(0, (x, y) -> x + (y - this.mean) * (y - this.mean));
 
         this.semiVariance = val / (testArray.length - 1);
     }
@@ -86,7 +84,7 @@ public class SemiVarianceTest extends UnivariateStatisticAbstractTest {
     @Test
     void testSingleDown() {
         SemiVariance sv = new SemiVariance();
-        double[] values = { 50.0d };
+        double[] values = {50.0d};
         double singletest = sv.evaluate(values);
         assertEquals(0.0d, singletest, 0);
     }
@@ -94,25 +92,25 @@ public class SemiVarianceTest extends UnivariateStatisticAbstractTest {
     @Test
     void testSingleUp() {
         SemiVariance sv = new SemiVariance(SemiVariance.UPSIDE_VARIANCE);
-        double[] values = { 50.0d };
+        double[] values = {50.0d};
         double singletest = sv.evaluate(values);
         assertEquals(0.0d, singletest, 0);
     }
 
     @Test
     void testSample() {
-        final double[] values = { -2.0d, 2.0d, 4.0d, -2.0d, 22.0d, 11.0d, 3.0d, 14.0d, 5.0d };
+        final double[] values = {-2.0d, 2.0d, 4.0d, -2.0d, 22.0d, 11.0d, 3.0d, 14.0d, 5.0d};
         final int length = values.length;
         final double mean = StatUtils.mean(values); // 6.333...
         SemiVariance sv = getUnivariateStatistic(); // Default bias correction is true
         final double downsideSemiVariance = sv.evaluate(values); // Downside is the default
-        assertEquals(UnitTestUtils.sumSquareDev(new double[] {-2d, 2d, 4d, -2d, 3d, 5d}, mean) / (length - 1),
-                     downsideSemiVariance, 1E-14);
+        assertEquals(UnitTestUtils.sumSquareDev(new double[]{-2d, 2d, 4d, -2d, 3d, 5d}, mean) / (length - 1),
+                downsideSemiVariance, 1E-14);
 
         sv = sv.withVarianceDirection(SemiVariance.UPSIDE_VARIANCE);
         final double upsideSemiVariance = sv.evaluate(values);
-        assertEquals(UnitTestUtils.sumSquareDev(new double[] {22d, 11d, 14d}, mean) / (length - 1),
-                     upsideSemiVariance, 1E-14);
+        assertEquals(UnitTestUtils.sumSquareDev(new double[]{22d, 11d, 14d}, mean) / (length - 1),
+                upsideSemiVariance, 1E-14);
 
         // Verify that upper + lower semivariance against the mean sum to variance
         assertEquals(StatUtils.variance(values), downsideSemiVariance + upsideSemiVariance, 10e-12);
@@ -120,7 +118,7 @@ public class SemiVarianceTest extends UnivariateStatisticAbstractTest {
 
     @Test
     void testPopulation() {
-        double[] values = { -2.0d, 2.0d, 4.0d, -2.0d, 22.0d, 11.0d, 3.0d, 14.0d, 5.0d };
+        double[] values = {-2.0d, 2.0d, 4.0d, -2.0d, 22.0d, 11.0d, 3.0d, 14.0d, 5.0d};
         SemiVariance sv = new SemiVariance(false);
 
         double singletest = sv.evaluate(values);
@@ -133,17 +131,17 @@ public class SemiVarianceTest extends UnivariateStatisticAbstractTest {
 
     @Test
     void testNonMeanCutoffs() {
-        double[] values = { -2.0d, 2.0d, 4.0d, -2.0d, 22.0d, 11.0d, 3.0d, 14.0d, 5.0d };
+        double[] values = {-2.0d, 2.0d, 4.0d, -2.0d, 22.0d, 11.0d, 3.0d, 14.0d, 5.0d};
         SemiVariance sv = new SemiVariance(false); // Turn off bias correction - use df = length
 
         double singletest = sv.evaluate(values, 1.0d, SemiVariance.DOWNSIDE_VARIANCE, false, 0, values.length);
-        assertEquals(UnitTestUtils.sumSquareDev(new double[] { -2d, -2d }, 1.0d) / values.length,
-                     singletest, 0.01d);
+        assertEquals(UnitTestUtils.sumSquareDev(new double[]{-2d, -2d}, 1.0d) / values.length,
+                singletest, 0.01d);
 
         singletest = sv.evaluate(values, 3.0d, SemiVariance.UPSIDE_VARIANCE, false, 0, values.length);
-        assertEquals(UnitTestUtils.sumSquareDev(new double[] { 4d, 22d, 11d, 14d, 5d }, 3.0d) / values.length,
-                     singletest,
-                     0.01d);
+        assertEquals(UnitTestUtils.sumSquareDev(new double[]{4d, 22d, 11d, 14d, 5d}, 3.0d) / values.length,
+                singletest,
+                0.01d);
     }
 
     /**
@@ -151,7 +149,7 @@ public class SemiVarianceTest extends UnivariateStatisticAbstractTest {
      */
     @Test
     void testVarianceDecompMeanCutoff() {
-        double[] values = { -2.0d, 2.0d, 4.0d, -2.0d, 22.0d, 11.0d, 3.0d, 14.0d, 5.0d };
+        double[] values = {-2.0d, 2.0d, 4.0d, -2.0d, 22.0d, 11.0d, 3.0d, 14.0d, 5.0d};
         double variance = StatUtils.variance(values);
         SemiVariance sv = new SemiVariance(true); // Bias corrected
         sv = sv.withVarianceDirection(SemiVariance.DOWNSIDE_VARIANCE);
@@ -168,7 +166,7 @@ public class SemiVarianceTest extends UnivariateStatisticAbstractTest {
      */
     @Test
     void testVarianceDecompNonMeanCutoff() {
-        double[] values = { -2.0d, 2.0d, 4.0d, -2.0d, 22.0d, 11.0d, 3.0d, 14.0d, 5.0d };
+        double[] values = {-2.0d, 2.0d, 4.0d, -2.0d, 22.0d, 11.0d, 3.0d, 14.0d, 5.0d};
         double target = 0;
         double totalSumOfSquares = UnitTestUtils.sumSquareDev(values, target);
         SemiVariance sv = new SemiVariance(true); // Bias corrected

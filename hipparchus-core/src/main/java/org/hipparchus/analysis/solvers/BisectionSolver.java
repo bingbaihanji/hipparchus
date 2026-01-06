@@ -32,7 +32,9 @@ import org.hipparchus.util.FastMath;
  *
  */
 public class BisectionSolver extends AbstractUnivariateSolver {
-    /** Default absolute accuracy. */
+    /**
+     * Default absolute accuracy.
+     */
     private static final double DEFAULT_ABSOLUTE_ACCURACY = 1e-6;
 
     /**
@@ -41,6 +43,7 @@ public class BisectionSolver extends AbstractUnivariateSolver {
     public BisectionSolver() {
         this(DEFAULT_ABSOLUTE_ACCURACY);
     }
+
     /**
      * Construct a solver.
      *
@@ -49,6 +52,7 @@ public class BisectionSolver extends AbstractUnivariateSolver {
     public BisectionSolver(double absoluteAccuracy) {
         super(absoluteAccuracy);
     }
+
     /**
      * Construct a solver.
      *
@@ -65,7 +69,7 @@ public class BisectionSolver extends AbstractUnivariateSolver {
      */
     @Override
     protected double doSolve()
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
         double min = getMin();
         double max = getMax();
         verifyInterval(min, max);

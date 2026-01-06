@@ -56,22 +56,25 @@ import org.hipparchus.exception.NullArgumentException;
  *
  * @param <T> the type of the field elements
  */
-public interface FieldVector<T extends FieldElement<T>>  {
+public interface FieldVector<T extends FieldElement<T>> {
 
     /**
      * Get the type of field elements of the vector.
+     *
      * @return type of field elements of the vector
      */
     Field<T> getField();
 
     /**
      * Returns a (deep) copy of this.
+     *
      * @return vector copy
      */
     FieldVector<T> copy();
 
     /**
      * Compute the sum of {@code this} and {@code v}.
+     *
      * @param v vector to be added
      * @return {@code this + v}
      * @throws MathIllegalArgumentException if {@code v} is not the same size as {@code this}
@@ -80,6 +83,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Compute {@code this} minus {@code v}.
+     *
      * @param v vector to be subtracted
      * @return {@code this - v}
      * @throws MathIllegalArgumentException if {@code v} is not the same size as {@code this}
@@ -88,6 +92,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Map an addition operation to each entry.
+     *
      * @param d value to be added to each entry
      * @return {@code this + d}
      * @throws NullArgumentException if {@code d} is {@code null}.
@@ -97,6 +102,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
     /**
      * Map an addition operation to each entry.
      * <p>The instance <strong>is</strong> changed by this method.</p>
+     *
      * @param d value to be added to each entry
      * @return for convenience, return {@code this}
      * @throws NullArgumentException if {@code d} is {@code null}.
@@ -105,6 +111,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Map a subtraction operation to each entry.
+     *
      * @param d value to be subtracted to each entry
      * @return {@code this - d}
      * @throws NullArgumentException if {@code d} is {@code null}
@@ -114,6 +121,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
     /**
      * Map a subtraction operation to each entry.
      * <p>The instance <strong>is</strong> changed by this method.</p>
+     *
      * @param d value to be subtracted to each entry
      * @return for convenience, return {@code this}
      * @throws NullArgumentException if {@code d} is {@code null}
@@ -122,6 +130,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Map a multiplication operation to each entry.
+     *
      * @param d value to multiply all entries by
      * @return {@code this * d}
      * @throws NullArgumentException if {@code d} is {@code null}.
@@ -131,6 +140,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
     /**
      * Map a multiplication operation to each entry.
      * <p>The instance <strong>is</strong> changed by this method.</p>
+     *
      * @param d value to multiply all entries by
      * @return for convenience, return {@code this}
      * @throws NullArgumentException if {@code d} is {@code null}.
@@ -139,27 +149,30 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Map a division operation to each entry.
+     *
      * @param d value to divide all entries by
      * @return {@code this / d}
      * @throws NullArgumentException if {@code d} is {@code null}.
-     * @throws MathRuntimeException if {@code d} is zero.
+     * @throws MathRuntimeException  if {@code d} is zero.
      */
     FieldVector<T> mapDivide(T d)
-        throws NullArgumentException, MathRuntimeException;
+            throws NullArgumentException, MathRuntimeException;
 
     /**
      * Map a division operation to each entry.
      * <p>The instance <strong>is</strong> changed by this method.</p>
+     *
      * @param d value to divide all entries by
      * @return for convenience, return {@code this}
      * @throws NullArgumentException if {@code d} is {@code null}.
-     * @throws MathRuntimeException if {@code d} is zero.
+     * @throws MathRuntimeException  if {@code d} is zero.
      */
     FieldVector<T> mapDivideToSelf(T d)
-        throws NullArgumentException, MathRuntimeException;
+            throws NullArgumentException, MathRuntimeException;
 
     /**
      * Map the 1/x function to each entry.
+     *
      * @return a vector containing the result of applying the function to each entry.
      * @throws MathRuntimeException if one of the entries is zero.
      */
@@ -168,6 +181,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
     /**
      * Map the 1/x function to each entry.
      * <p>The instance <strong>is</strong> changed by this method.</p>
+     *
      * @return for convenience, return {@code this}
      * @throws MathRuntimeException if one of the entries is zero.
      */
@@ -175,25 +189,28 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Element-by-element multiplication.
+     *
      * @param v vector by which instance elements must be multiplied
      * @return a vector containing {@code this[i] * v[i]} for all {@code i}
      * @throws MathIllegalArgumentException if {@code v} is not the same size as {@code this}
      */
     FieldVector<T> ebeMultiply(FieldVector<T> v)
-        throws MathIllegalArgumentException;
+            throws MathIllegalArgumentException;
 
     /**
      * Element-by-element division.
+     *
      * @param v vector by which instance elements must be divided
      * @return a vector containing {@code this[i] / v[i]} for all {@code i}
      * @throws MathIllegalArgumentException if {@code v} is not the same size as {@code this}
-     * @throws MathRuntimeException if one entry of {@code v} is zero.
+     * @throws MathRuntimeException         if one entry of {@code v} is zero.
      */
     FieldVector<T> ebeDivide(FieldVector<T> v)
-        throws MathIllegalArgumentException, MathRuntimeException;
+            throws MathIllegalArgumentException, MathRuntimeException;
 
     /**
      * Compute the dot product.
+     *
      * @param v vector with which dot product should be computed
      * @return the scalar dot product of {@code this} and {@code v}
      * @throws MathIllegalArgumentException if {@code v} is not the same size as {@code this}
@@ -202,16 +219,18 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Find the orthogonal projection of this vector onto another vector.
+     *
      * @param v vector onto which {@code this} must be projected
      * @return projection of {@code this} onto {@code v}
      * @throws MathIllegalArgumentException if {@code v} is not the same size as {@code this}
-     * @throws MathRuntimeException if {@code v} is the null vector.
+     * @throws MathRuntimeException         if {@code v} is the null vector.
      */
     FieldVector<T> projection(FieldVector<T> v)
-        throws MathIllegalArgumentException, MathRuntimeException;
+            throws MathIllegalArgumentException, MathRuntimeException;
 
     /**
      * Compute the outer product.
+     *
      * @param v vector with which outer product should be computed
      * @return the matrix outer product between instance and v
      */
@@ -229,6 +248,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Set a single element.
+     *
      * @param index element index.
      * @param value new value for the element.
      * @throws MathIllegalArgumentException if the index is not valid.
@@ -238,12 +258,14 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Returns the size of the vector.
+     *
      * @return size
      */
     int getDimension();
 
     /**
      * Construct a vector by appending a vector to this vector.
+     *
      * @param v vector to append to this one.
      * @return a new vector
      */
@@ -251,6 +273,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Construct a vector by appending a T to this vector.
+     *
      * @param d T to append.
      * @return a new vector
      */
@@ -258,25 +281,28 @@ public interface FieldVector<T extends FieldElement<T>>  {
 
     /**
      * Get a subvector from consecutive elements.
+     *
      * @param index index of first element.
-     * @param n number of elements to be retrieved.
+     * @param n     number of elements to be retrieved.
      * @return a vector containing n elements.
      * @throws MathIllegalArgumentException if the index is not valid.
      * @throws MathIllegalArgumentException if the number of elements if not positive.
      */
     FieldVector<T> getSubVector(int index, int n)
-        throws MathIllegalArgumentException;
+            throws MathIllegalArgumentException;
 
     /**
      * Set a set of consecutive elements.
+     *
      * @param index index of first element to be set.
-     * @param v vector containing the values to set.
+     * @param v     vector containing the values to set.
      * @throws MathIllegalArgumentException if the index is not valid.
      */
     void setSubVector(int index, FieldVector<T> v) throws MathIllegalArgumentException;
 
     /**
      * Set all elements to a single value.
+     *
      * @param value single value to set for all elements
      */
     void set(T value);
@@ -285,6 +311,7 @@ public interface FieldVector<T extends FieldElement<T>>  {
      * Convert the vector to a T array.
      * <p>The array is independent from vector data, it's elements
      * are copied.</p>
+     *
      * @return array containing a copy of vector elements
      */
     T[] toArray();

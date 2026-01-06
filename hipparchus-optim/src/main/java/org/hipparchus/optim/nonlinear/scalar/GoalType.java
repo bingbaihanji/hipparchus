@@ -29,8 +29,12 @@ import org.hipparchus.optim.OptimizationData;
  *
  */
 public enum GoalType implements OptimizationData {
-    /** Maximization. */
+    /**
+     * Maximization.
+     */
     MAXIMIZE,
-    /** Minimization. */
+    /**
+     * Minimization.
+     */
     MINIMIZE
 }

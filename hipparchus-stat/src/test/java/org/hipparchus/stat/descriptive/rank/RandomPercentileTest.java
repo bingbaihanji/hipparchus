@@ -42,10 +42,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.SplittableRandom;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link RandomPercentileTest} class.
@@ -54,9 +51,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class RandomPercentileTest extends
         StorelessUnivariateStatisticAbstractTest {
 
-    protected double tolerance = 10E-12;
-
+    final int TINY = 10, SMALL = 50, NOMINAL = 100, MEDIUM = 500,
+            STANDARD = 1000, BIG = 10000, VERY_BIG = 50000, LARGE = 1000000,
+            VERY_LARGE = 10000000;
     private final RandomGenerator randomGenerator = new Well19937c(1000);
+    protected double tolerance = 10E-12;
 
     @Override
     public RandomPercentile getUnivariateStatistic() {
@@ -130,7 +129,7 @@ public class RandomPercentileTest extends
 
     @Test
     void testPercentileSmallSample() {
-        double[] d = new double[] { 1, 3, 2, 4 };
+        double[] d = new double[]{1, 3, 2, 4};
         final RandomPercentile randomPercentile = new RandomPercentile();
         randomPercentile.incrementAll(d);
         Percentile p = new Percentile(30d);
@@ -138,18 +137,18 @@ public class RandomPercentileTest extends
         p = new Percentile(25);
         assertEquals(p.evaluate(d), randomPercentile.getResult(25d), 1.0e-5);
         p = new Percentile(75);
-        assertEquals(p.evaluate(d),randomPercentile.getResult(75d), 1.0e-5);
+        assertEquals(p.evaluate(d), randomPercentile.getResult(75d), 1.0e-5);
         p = new Percentile(50);
-        assertEquals(p.evaluate(d),randomPercentile.getResult(50d), 1.0e-5);
+        assertEquals(p.evaluate(d), randomPercentile.getResult(50d), 1.0e-5);
     }
 
     @Test
     void testNonPositiveEpsilon() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             double[] d =
-                new double[]{95.1772, 95.1567, 95.1937, 95.1959, 95.1442,
-                    95.0610, 95.1591, 95.1195, 95.1772, 95.0925, 95.1990,
-                    95.1682};
+                    new double[]{95.1772, 95.1567, 95.1937, 95.1959, 95.1442,
+                            95.0610, 95.1591, 95.1195, 95.1772, 95.0925, 95.1990,
+                            95.1682};
             RandomPercentile p = new RandomPercentile(0);
             p.evaluate(d, 0, d.length);
         });
@@ -158,9 +157,9 @@ public class RandomPercentileTest extends
     @Test
     void testNISTExample() {
         double[] d =
-                new double[] { 95.1772, 95.1567, 95.1937, 95.1959, 95.1442,
+                new double[]{95.1772, 95.1567, 95.1937, 95.1959, 95.1442,
                         95.0610, 95.1591, 95.1195, 95.1772, 95.0925, 95.1990,
-                        95.1682 };
+                        95.1682};
         assertEquals(95.1981, new RandomPercentile().evaluate(90d, d), 1.0e-4);
         assertEquals(95.061, new RandomPercentile().evaluate(0d, d), 0);
         assertEquals(95.1990, new RandomPercentile().evaluate(100d, d, 0, d.length), 0);
@@ -175,7 +174,7 @@ public class RandomPercentileTest extends
     @Test
     void testSingleton() {
         RandomPercentile percentile = new RandomPercentile();
-        double[] singletonArray = new double[] { 1d };
+        double[] singletonArray = new double[]{1d};
         assertEquals(1d, percentile.evaluate(singletonArray), 0);
         assertEquals(1d, percentile.evaluate(singletonArray, 0, 1), 0);
         percentile = new RandomPercentile();
@@ -189,18 +188,18 @@ public class RandomPercentileTest extends
     @Test
     void testSpecialValues() {
         RandomPercentile percentile = new RandomPercentile();
-        double[] specialValues = new double[] { 0d, 1d, 2d, 3d, 4d, Double.NaN };
+        double[] specialValues = new double[]{0d, 1d, 2d, 3d, 4d, Double.NaN};
         assertEquals(2d, percentile.evaluate(specialValues), 0);
         specialValues =
-            new double[] { Double.NEGATIVE_INFINITY, 1d, 2d, 3d, Double.NaN, Double.POSITIVE_INFINITY };
+                new double[]{Double.NEGATIVE_INFINITY, 1d, 2d, 3d, Double.NaN, Double.POSITIVE_INFINITY};
         assertEquals(2d, percentile.evaluate(specialValues), 0);
         specialValues =
-            new double[] { 1d, 1d, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
+                new double[]{1d, 1d, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY};
         assertTrue(Double.isInfinite(percentile.evaluate(specialValues)));
-        specialValues = new double[] { 1d, 1d, Double.NaN, Double.NaN };
+        specialValues = new double[]{1d, 1d, Double.NaN, Double.NaN};
         assertFalse(Double.isNaN(percentile.evaluate(specialValues)));
         specialValues =
-            new double[] { 1d, 1d, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY };
+                new double[]{1d, 1d, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY};
         percentile = new RandomPercentile();
         assertTrue(Double.isNaN(percentile.evaluate(specialValues)));
     }
@@ -223,14 +222,14 @@ public class RandomPercentileTest extends
     private void doTestAggregateSmallSamples(double epsilon, double expected) {
         SplittableRandom seeds = new SplittableRandom(0x218560e08c8df220l);
 
-        RandomPercentile rp1   = new RandomPercentile(epsilon, new Well19937c(seeds.nextLong()));
-        double[]         data1 = new double[] { 3, 5, -2, 7, 14, 6 };
-        for (double d : data1 ) {
+        RandomPercentile rp1 = new RandomPercentile(epsilon, new Well19937c(seeds.nextLong()));
+        double[] data1 = new double[]{3, 5, -2, 7, 14, 6};
+        for (double d : data1) {
             rp1.accept(d);
         }
-        RandomPercentile rp2   = new RandomPercentile(epsilon, new Well19937c(seeds.nextLong()));
-        double[]         data2 = new double[] { 9, 12, 15 };
-        for (double d : data2 ) {
+        RandomPercentile rp2 = new RandomPercentile(epsilon, new Well19937c(seeds.nextLong()));
+        double[] data2 = new double[]{9, 12, 15};
+        for (double d : data2) {
             rp2.accept(d);
         }
 
@@ -251,8 +250,8 @@ public class RandomPercentileTest extends
         }
         UnitTestUtils.customAssertEquals(sorted, buffer.getData(), Double.MIN_VALUE);
         assertFalse(buffer.hasCapacity());
-        assertEquals(StatUtils.min(testArray),buffer.min(), Double.MIN_VALUE);
-        assertEquals(StatUtils.max(testArray),buffer.max(), Double.MIN_VALUE);
+        assertEquals(StatUtils.min(testArray), buffer.min(), Double.MIN_VALUE);
+        assertEquals(StatUtils.max(testArray), buffer.max(), Double.MIN_VALUE);
     }
 
     @Test
@@ -266,13 +265,13 @@ public class RandomPercentileTest extends
         assertFalse(buffer.hasCapacity());
         final double[] data = buffer.getData();
         for (int i = 0; i < 10; i++) {
-           assertTrue(data[i] < 4 * (i + 1));
-           assertTrue(data[i] >= 4 * i);
-           // Rank of 4n should be n for n = 1, ..., 10.
-           assertEquals(i + 1, buffer.rankOf((i + 1) * 4));
-           // Check boundary ranks
-           assertEquals(0, buffer.rankOf(-1));
-           assertEquals(10, buffer.rankOf(100));
+            assertTrue(data[i] < 4 * (i + 1));
+            assertTrue(data[i] >= 4 * i);
+            // Rank of 4n should be n for n = 1, ..., 10.
+            assertEquals(i + 1, buffer.rankOf((i + 1) * 4));
+            // Check boundary ranks
+            assertEquals(0, buffer.rankOf(-1));
+            assertEquals(10, buffer.rankOf(100));
         }
     }
 
@@ -294,16 +293,16 @@ public class RandomPercentileTest extends
         buffer1.mergeWith(buffer2.getInstance()); // Need to pass the real thing for buffer2
 
         // Both should now have level 1, buffer1 should be full, buffer2 should be free
-        assertEquals(1,buffer1.getLevel());
+        assertEquals(1, buffer1.getLevel());
         assertFalse(buffer1.hasCapacity());
-        assertEquals(1,buffer2.getLevel());
+        assertEquals(1, buffer2.getLevel());
         assertTrue(buffer2.hasCapacity());
 
         // Check the contents of buffer1 - should be the merged contents of both
         final double[] data = buffer1.getData();
         int nSmall = 0;
         for (double value : data) {
-            assertTrue(value >=0 && value < 40);
+            assertTrue(value >= 0 && value < 40);
             if (value < 20) {
                 nSmall++;
             }
@@ -343,7 +342,7 @@ public class RandomPercentileTest extends
         final double[] data = buffer2.getData();
         int nSmall = 0;
         for (double value : data) {
-            assertTrue(value >=0 && value < 100);
+            assertTrue(value >= 0 && value < 100);
             if (value < 20) {
                 nSmall++;
             }
@@ -355,89 +354,9 @@ public class RandomPercentileTest extends
         buffer2.checkSorted();
     }
 
-    static class BufferMock {
-        private Object instance;
-        private Method consumeMethod;
-        private Method getDataMethod;
-        private Method hasCapacityMethod;
-        private Method minMethod;
-        private Method maxMethod;
-        private Method rankOfMethod;
-        private Method getLevelMethod;
-        private Method mergeWithMethod;
-        private Method mergeIntoMethod;
-        @SuppressWarnings({ "unchecked", "rawtypes" })
-        public BufferMock(int size, int level, RandomGenerator randomGenerator) throws Exception {
-            final Class[] classes = RandomPercentile.class.getDeclaredClasses();
-            for (Class cls : classes) {
-                if (cls.getName().endsWith("$Buffer")) {
-                   Constructor constructor = cls.getDeclaredConstructor(Integer.TYPE, Integer.TYPE, RandomGenerator.class);
-                   instance = constructor.newInstance(size, level, randomGenerator);
-                   consumeMethod = cls.getDeclaredMethod("consume", Double.TYPE);
-                   getDataMethod = cls.getDeclaredMethod("getData");
-                   hasCapacityMethod = cls.getDeclaredMethod("hasCapacity");
-                   minMethod = cls.getDeclaredMethod("min");
-                   maxMethod = cls.getDeclaredMethod("max");
-                   rankOfMethod = cls.getDeclaredMethod("rankOf", Double.TYPE);
-                   getLevelMethod = cls.getDeclaredMethod("getLevel");
-                   mergeWithMethod = cls.getDeclaredMethod("mergeWith", cls);
-                   mergeIntoMethod = cls.getDeclaredMethod("mergeInto", cls);
-                }
-            }
-        }
-
-        public void consume(double value) throws Exception {
-            consumeMethod.invoke(instance, value);
-        }
-
-        public boolean hasCapacity() throws Exception {
-            return (boolean) hasCapacityMethod.invoke(instance);
-        }
-
-        public double[] getData() throws Exception {
-            return (double[]) getDataMethod.invoke(instance);
-        }
-
-        public double min() throws Exception {
-            return (double) minMethod.invoke(instance);
-        }
-
-        public double max() throws Exception {
-            return (double) maxMethod.invoke(instance);
-        }
-
-        public int rankOf(double value) throws Exception {
-            return (int) rankOfMethod.invoke(instance, value);
-        }
-
-        public int getLevel() throws Exception {
-            return (int) getLevelMethod.invoke(instance);
-        }
-
-        public void mergeWith(Object other) throws Exception {
-            mergeWithMethod.invoke(instance, other);
-        }
-
-        public void mergeInto(Object other) throws Exception {
-            mergeIntoMethod.invoke(instance, other);
-        }
-
-        public Object getInstance() {
-            return instance;
-        }
-
-        public void checkSorted() throws Exception {
-            final double[] data = getData();
-            final double[] copy = Arrays.copyOf(data, data.length);
-            Arrays.sort(copy);
-            UnitTestUtils.customAssertEquals(data, copy, Double.MIN_VALUE);
-        }
-
-    }
-
     @Test
     void testArrayExample() {
-        assertEquals(this.percentile95, new RandomPercentile().evaluate(95d,testArray), getTolerance());
+        assertEquals(this.percentile95, new RandomPercentile().evaluate(95d, testArray), getTolerance());
     }
 
     @Test
@@ -522,7 +441,7 @@ public class RandomPercentileTest extends
             double percentage = FastMath.abs(a - b) / max;
             double deviation = delta;
             assertTrue(percentage < deviation, String.format("Deviated = %f and is beyond %f as a=%f,  b=%f",
-                                     percentage, deviation, a, b));
+                    percentage, deviation, a, b));
         }
     }
 
@@ -530,31 +449,31 @@ public class RandomPercentileTest extends
      * Checks to make sure that the actual quantile position (normalized rank) of value
      * is within tolerance of quantile
      *
-     * @param data data array
-     * @param value value to test
-     * @param quantile purported quantile
+     * @param data      data array
+     * @param value     value to test
+     * @param quantile  purported quantile
      * @param tolerance max difference between actual quantile of value and quantile
      */
     private void checkQuantileError(double[] data, double value, double quantile, double tolerance,
                                     double referenceValue) {
-         final double n = (double) data.length;
-         int nLess = 0;
-         for (double val : data) {
-             if (val < value) {
-                 nLess++;
-             }
-         }
-         if (Double.isNaN(referenceValue)) {
-             assertTrue(Double.isNaN(value));
-         } else if (Double.isInfinite(value)) {
-             assertEquals(value, referenceValue);
-         } else {
-             assertTrue(FastMath.abs(quantile - (double) nLess / n) < tolerance,
-                        "Quantile error exceeded: value returned = " + value +
-                        " Reference value = " + referenceValue +
-                        " quantile = " + quantile + " n = " + n +
-                        " error = " + (quantile - (double) nLess / n));
-         }
+        final double n = (double) data.length;
+        int nLess = 0;
+        for (double val : data) {
+            if (val < value) {
+                nLess++;
+            }
+        }
+        if (Double.isNaN(referenceValue)) {
+            assertTrue(Double.isNaN(value));
+        } else if (Double.isInfinite(value)) {
+            assertEquals(value, referenceValue);
+        } else {
+            assertTrue(FastMath.abs(quantile - (double) nLess / n) < tolerance,
+                    "Quantile error exceeded: value returned = " + value +
+                            " Reference value = " + referenceValue +
+                            " quantile = " + quantile + " n = " + n +
+                            " error = " + (quantile - (double) nLess / n));
+        }
     }
 
 
@@ -595,18 +514,18 @@ public class RandomPercentileTest extends
         if (test.length < LARGE) {
             customAssertValues(randomEstimated.getResult(percentile), referenceValue, delta);
         } else {
-            checkQuantileError(test,randomEstimated.getResult(percentile), percentile / 100, delta, referenceValue);
+            checkQuantileError(test, randomEstimated.getResult(percentile), percentile / 100, delta, referenceValue);
         }
     }
 
     @Test
     void testCannedDataSet() {
         Integer[] seedInput =
-                new Integer[] { 283, 285, 298, 304, 310, 31, 319, 32, 33, 339,
+                new Integer[]{283, 285, 298, 304, 310, 31, 319, 32, 33, 339,
                         342, 348, 350, 354, 354, 357, 36, 36, 369, 37, 37, 375,
                         378, 383, 390, 396, 405, 408, 41, 414, 419, 416, 42,
                         420, 430, 430, 432, 444, 447, 447, 449, 45, 451, 456,
-                        468, 470, 471, 474, 600, 695, 70, 83, 97, 109, 113, 128 };
+                        468, 470, 471, 474, 600, 695, 70, 83, 97, 109, 113, 128};
         Integer[] input = new Integer[seedInput.length * 100];
         for (int i = 0; i < input.length; i++) {
             input[i] = seedInput[i % seedInput.length] + i;
@@ -665,9 +584,9 @@ public class RandomPercentileTest extends
 
     @Test
     void test0PercentileValuesWithFewerThan5Values() {
-        double[] test = { 1d, 2d, 3d, 4d };
+        double[] test = {1d, 2d, 3d, 4d};
         RandomPercentile p = new RandomPercentile();
-        assertEquals(1d, p.evaluate(0d,test), 0);
+        assertEquals(1d, p.evaluate(0d, test), 0);
     }
 
     @Test
@@ -686,11 +605,6 @@ public class RandomPercentileTest extends
     void testMaxValuesRetained1Epsilon() {
         assertThrows(MathIllegalArgumentException.class, () -> RandomPercentile.maxValuesRetained(1));
     }
-
-
-    final int TINY = 10, SMALL = 50, NOMINAL = 100, MEDIUM = 500,
-              STANDARD = 1000, BIG = 10000, VERY_BIG = 50000, LARGE = 1000000,
-              VERY_LARGE = 10000000;
 
     private void doDistributionTest(RealDistribution distribution) {
         double[] data;
@@ -737,7 +651,7 @@ public class RandomPercentileTest extends
         doDistributionTest(new NormalDistribution(4000, 50));
         doDistributionTest(new LogNormalDistribution(4000, 50));
         doDistributionTest(new ExponentialDistribution(4000));
-        doDistributionTest(new GammaDistribution(5d,1d));
+        doDistributionTest(new GammaDistribution(5d, 1d));
     }
 
     /**
@@ -747,7 +661,7 @@ public class RandomPercentileTest extends
     void testDistributionStreaming() {
         checkQuartiles(new NormalDistribution(), 1000000, 5E-4);
         checkQuartiles(new ExponentialDistribution(1), 600000, 5E-4);
-        checkQuartiles(new GammaDistribution(4d,2d), 600000, 5E-4);
+        checkQuartiles(new GammaDistribution(4d, 2d), 600000, 5E-4);
     }
 
     /**
@@ -774,9 +688,9 @@ public class RandomPercentileTest extends
     /**
      * Verify the quantile-accuracy contract using a large sample from dist.
      *
-     * @param dist distribution to generate sample data from
+     * @param dist       distribution to generate sample data from
      * @param sampleSize size of the generated sample
-     * @param tolerance normalized rank error tolerance (epsilon in contract)
+     * @param tolerance  normalized rank error tolerance (epsilon in contract)
      */
     private void checkQuartiles(RealDistribution dist, int sampleSize, double tolerance) {
         final long seed = 1000;
@@ -809,8 +723,89 @@ public class RandomPercentileTest extends
                 ct3++;
             }
         }
-        assertEquals(0.25, ct1/sampleSize, tolerance);
-        assertEquals(0.5, ct2/sampleSize, tolerance);
-        assertEquals(0.75, ct3/sampleSize, tolerance);
+        assertEquals(0.25, ct1 / sampleSize, tolerance);
+        assertEquals(0.5, ct2 / sampleSize, tolerance);
+        assertEquals(0.75, ct3 / sampleSize, tolerance);
+    }
+
+    static class BufferMock {
+        private Object instance;
+        private Method consumeMethod;
+        private Method getDataMethod;
+        private Method hasCapacityMethod;
+        private Method minMethod;
+        private Method maxMethod;
+        private Method rankOfMethod;
+        private Method getLevelMethod;
+        private Method mergeWithMethod;
+        private Method mergeIntoMethod;
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        public BufferMock(int size, int level, RandomGenerator randomGenerator) throws Exception {
+            final Class[] classes = RandomPercentile.class.getDeclaredClasses();
+            for (Class cls : classes) {
+                if (cls.getName().endsWith("$Buffer")) {
+                    Constructor constructor = cls.getDeclaredConstructor(Integer.TYPE, Integer.TYPE, RandomGenerator.class);
+                    instance = constructor.newInstance(size, level, randomGenerator);
+                    consumeMethod = cls.getDeclaredMethod("consume", Double.TYPE);
+                    getDataMethod = cls.getDeclaredMethod("getData");
+                    hasCapacityMethod = cls.getDeclaredMethod("hasCapacity");
+                    minMethod = cls.getDeclaredMethod("min");
+                    maxMethod = cls.getDeclaredMethod("max");
+                    rankOfMethod = cls.getDeclaredMethod("rankOf", Double.TYPE);
+                    getLevelMethod = cls.getDeclaredMethod("getLevel");
+                    mergeWithMethod = cls.getDeclaredMethod("mergeWith", cls);
+                    mergeIntoMethod = cls.getDeclaredMethod("mergeInto", cls);
+                }
+            }
+        }
+
+        public void consume(double value) throws Exception {
+            consumeMethod.invoke(instance, value);
+        }
+
+        public boolean hasCapacity() throws Exception {
+            return (boolean) hasCapacityMethod.invoke(instance);
+        }
+
+        public double[] getData() throws Exception {
+            return (double[]) getDataMethod.invoke(instance);
+        }
+
+        public double min() throws Exception {
+            return (double) minMethod.invoke(instance);
+        }
+
+        public double max() throws Exception {
+            return (double) maxMethod.invoke(instance);
+        }
+
+        public int rankOf(double value) throws Exception {
+            return (int) rankOfMethod.invoke(instance, value);
+        }
+
+        public int getLevel() throws Exception {
+            return (int) getLevelMethod.invoke(instance);
+        }
+
+        public void mergeWith(Object other) throws Exception {
+            mergeWithMethod.invoke(instance, other);
+        }
+
+        public void mergeInto(Object other) throws Exception {
+            mergeIntoMethod.invoke(instance, other);
+        }
+
+        public Object getInstance() {
+            return instance;
+        }
+
+        public void checkSorted() throws Exception {
+            final double[] data = getData();
+            final double[] copy = Arrays.copyOf(data, data.length);
+            Arrays.sort(copy);
+            UnitTestUtils.customAssertEquals(data, copy, Double.MIN_VALUE);
+        }
+
     }
 }

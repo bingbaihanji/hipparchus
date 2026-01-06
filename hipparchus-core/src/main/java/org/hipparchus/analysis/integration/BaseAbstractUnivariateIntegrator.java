@@ -36,40 +36,64 @@ import org.hipparchus.util.MathUtils;
  */
 public abstract class BaseAbstractUnivariateIntegrator implements UnivariateIntegrator {
 
-    /** Default absolute accuracy. */
+    /**
+     * Default absolute accuracy.
+     */
     public static final double DEFAULT_ABSOLUTE_ACCURACY = 1.0e-15;
 
-    /** Default relative accuracy. */
+    /**
+     * Default relative accuracy.
+     */
     public static final double DEFAULT_RELATIVE_ACCURACY = 1.0e-6;
 
-    /** Default minimal iteration count. */
+    /**
+     * Default minimal iteration count.
+     */
     public static final int DEFAULT_MIN_ITERATIONS_COUNT = 3;
 
-    /** Default maximal iteration count. */
+    /**
+     * Default maximal iteration count.
+     */
     public static final int DEFAULT_MAX_ITERATIONS_COUNT = Integer.MAX_VALUE;
 
-    /** The iteration count. */
+    /**
+     * The iteration count.
+     */
     protected final Incrementor iterations;
 
-    /** Maximum absolute error. */
+    /**
+     * Maximum absolute error.
+     */
     private final double absoluteAccuracy;
 
-    /** Maximum relative error. */
+    /**
+     * Maximum relative error.
+     */
     private final double relativeAccuracy;
 
-    /** minimum number of iterations */
+    /**
+     * minimum number of iterations
+     */
     private final int minimalIterationCount;
 
-    /** The functions evaluation count. */
+    /**
+     * The functions evaluation count.
+     */
     private Incrementor evaluations;
 
-    /** Function to integrate. */
+    /**
+     * Function to integrate.
+     */
     private UnivariateFunction function;
 
-    /** Lower bound for the interval. */
+    /**
+     * Lower bound for the interval.
+     */
     private double min;
 
-    /** Upper bound for the interval. */
+    /**
+     * Upper bound for the interval.
+     */
     private double max;
 
     /**
@@ -98,36 +122,36 @@ public abstract class BaseAbstractUnivariateIntegrator implements UnivariateInte
      *       advised to use the default value supplied by the algorithm.</li>
      * </ul>
      *
-     * @param relativeAccuracy relative accuracy of the result
-     * @param absoluteAccuracy absolute accuracy of the result
+     * @param relativeAccuracy      relative accuracy of the result
+     * @param absoluteAccuracy      absolute accuracy of the result
      * @param minimalIterationCount minimum number of iterations
      * @param maximalIterationCount maximum number of iterations
-     * @exception MathIllegalArgumentException if minimal number of iterations
-     * is not strictly positive
-     * @exception MathIllegalArgumentException if maximal number of iterations
-     * is lesser than or equal to the minimal number of iterations
+     * @throws MathIllegalArgumentException if minimal number of iterations
+     *                                      is not strictly positive
+     * @throws MathIllegalArgumentException if maximal number of iterations
+     *                                      is lesser than or equal to the minimal number of iterations
      */
     protected BaseAbstractUnivariateIntegrator(final double relativeAccuracy,
                                                final double absoluteAccuracy,
                                                final int minimalIterationCount,
                                                final int maximalIterationCount)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // accuracy settings
-        this.relativeAccuracy      = relativeAccuracy;
-        this.absoluteAccuracy      = absoluteAccuracy;
+        this.relativeAccuracy = relativeAccuracy;
+        this.absoluteAccuracy = absoluteAccuracy;
 
         // iterations count settings
         if (minimalIterationCount <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED,
-                                                   minimalIterationCount, 0);
+                    minimalIterationCount, 0);
         }
         if (maximalIterationCount <= minimalIterationCount) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED,
-                                                   maximalIterationCount, minimalIterationCount);
+                    maximalIterationCount, minimalIterationCount);
         }
         this.minimalIterationCount = minimalIterationCount;
-        this.iterations            = new Incrementor(maximalIterationCount);
+        this.iterations = new Incrementor(maximalIterationCount);
 
         // prepare evaluations counter, but do not set it yet
         evaluations = new Incrementor();
@@ -136,75 +160,93 @@ public abstract class BaseAbstractUnivariateIntegrator implements UnivariateInte
 
     /**
      * Construct an integrator with given accuracies.
+     *
      * @param relativeAccuracy relative accuracy of the result
      * @param absoluteAccuracy absolute accuracy of the result
      */
     protected BaseAbstractUnivariateIntegrator(final double relativeAccuracy,
-                                           final double absoluteAccuracy) {
+                                               final double absoluteAccuracy) {
         this(relativeAccuracy, absoluteAccuracy,
-             DEFAULT_MIN_ITERATIONS_COUNT, DEFAULT_MAX_ITERATIONS_COUNT);
+                DEFAULT_MIN_ITERATIONS_COUNT, DEFAULT_MAX_ITERATIONS_COUNT);
     }
 
     /**
      * Construct an integrator with given iteration counts.
+     *
      * @param minimalIterationCount minimum number of iterations
      * @param maximalIterationCount maximum number of iterations
-     * @exception MathIllegalArgumentException if minimal number of iterations
-     * is not strictly positive
-     * @exception MathIllegalArgumentException if maximal number of iterations
-     * is lesser than or equal to the minimal number of iterations
+     * @throws MathIllegalArgumentException if minimal number of iterations
+     *                                      is not strictly positive
+     * @throws MathIllegalArgumentException if maximal number of iterations
+     *                                      is lesser than or equal to the minimal number of iterations
      */
     protected BaseAbstractUnivariateIntegrator(final int minimalIterationCount,
-                                           final int maximalIterationCount)
-        throws MathIllegalArgumentException {
+                                               final int maximalIterationCount)
+            throws MathIllegalArgumentException {
         this(DEFAULT_RELATIVE_ACCURACY, DEFAULT_ABSOLUTE_ACCURACY,
-             minimalIterationCount, maximalIterationCount);
+                minimalIterationCount, maximalIterationCount);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getRelativeAccuracy() {
         return relativeAccuracy;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getAbsoluteAccuracy() {
         return absoluteAccuracy;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getMinimalIterationCount() {
         return minimalIterationCount;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getMaximalIterationCount() {
         return iterations.getMaximalCount();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getEvaluations() {
         return evaluations.getCount();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getIterations() {
         return iterations.getCount();
     }
 
-    /** Get the lower bound.
+    /**
+     * Get the lower bound.
+     *
      * @return the lower bound.
      */
     protected double getMin() {
         return min;
     }
 
-    /** Get the upper bound.
+    /**
+     * Get the upper bound.
+     *
      * @return the upper bound.
      */
     protected double getMax() {
@@ -217,10 +259,10 @@ public abstract class BaseAbstractUnivariateIntegrator implements UnivariateInte
      * @param point Point at which the objective function must be evaluated.
      * @return the objective function value at specified point.
      * @throws MathIllegalStateException if the maximal number of function
-     * evaluations is exceeded.
+     *                                   evaluations is exceeded.
      */
     protected double computeObjectiveValue(final double point)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
         evaluations.increment();
         return function.value(point);
     }
@@ -231,16 +273,16 @@ public abstract class BaseAbstractUnivariateIntegrator implements UnivariateInte
      * {@code solve} methods.
      *
      * @param maxEval Maximum number of evaluations.
-     * @param f the integrand function
-     * @param lower the min bound for the interval
-     * @param upper the upper bound for the interval
-     * @throws NullArgumentException if {@code f} is {@code null}.
+     * @param f       the integrand function
+     * @param lower   the min bound for the interval
+     * @param upper   the upper bound for the interval
+     * @throws NullArgumentException        if {@code f} is {@code null}.
      * @throws MathIllegalArgumentException if {@code min >= max}.
      */
     protected void setup(final int maxEval,
                          final UnivariateFunction f,
                          final double lower, final double upper)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
 
         // Checks.
         MathUtils.checkNotNull(f);
@@ -254,11 +296,13 @@ public abstract class BaseAbstractUnivariateIntegrator implements UnivariateInte
         iterations.reset();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double integrate(final int maxEval, final UnivariateFunction f,
                             final double lower, final double upper)
-        throws MathIllegalArgumentException, MathIllegalStateException, NullArgumentException {
+            throws MathIllegalArgumentException, MathIllegalStateException, NullArgumentException {
 
         // Initialization.
         setup(maxEval, f, lower, upper);
@@ -274,11 +318,11 @@ public abstract class BaseAbstractUnivariateIntegrator implements UnivariateInte
      *
      * @return the root.
      * @throws MathIllegalStateException if the maximal number of evaluations
-     * is exceeded.
+     *                                   is exceeded.
      * @throws MathIllegalStateException if the maximum iteration count is exceeded
-     * or the integrator detects convergence problems otherwise
+     *                                   or the integrator detects convergence problems otherwise
      */
     protected abstract double doIntegrate()
-        throws MathIllegalStateException;
+            throws MathIllegalStateException;
 
 }

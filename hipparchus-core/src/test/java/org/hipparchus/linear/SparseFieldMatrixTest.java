@@ -33,11 +33,7 @@ import org.hipparchus.util.Binary64;
 import org.hipparchus.util.Binary64Field;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link SparseFieldMatrix} class.
@@ -45,67 +41,67 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 public class SparseFieldMatrixTest {
     // 3 x 3 identity matrix
-    protected Fraction[][] id = { {new Fraction(1), new Fraction(0), new Fraction(0) }, { new Fraction(0), new Fraction(1), new Fraction(0) }, { new Fraction(0), new Fraction(0), new Fraction(1) } };
+    protected Fraction[][] id = {{new Fraction(1), new Fraction(0), new Fraction(0)}, {new Fraction(0), new Fraction(1), new Fraction(0)}, {new Fraction(0), new Fraction(0), new Fraction(1)}};
     // Test data for group operations
-    protected Fraction[][] testData = { { new Fraction(1), new Fraction(2), new Fraction(3) }, { new Fraction(2), new Fraction(5), new Fraction(3) },
-            { new Fraction(1), new Fraction(0), new Fraction(8) } };
+    protected Fraction[][] testData = {{new Fraction(1), new Fraction(2), new Fraction(3)}, {new Fraction(2), new Fraction(5), new Fraction(3)},
+            {new Fraction(1), new Fraction(0), new Fraction(8)}};
     protected Fraction[][] testDataLU = null;
-    protected Fraction[][] testDataPlus2 = { { new Fraction(3), new Fraction(4), new Fraction(5) }, { new Fraction(4), new Fraction(7), new Fraction(5) },
-            { new Fraction(3), new Fraction(2), new Fraction(10) } };
-    protected Fraction[][] testDataMinus = { { new Fraction(-1), new Fraction(-2), new Fraction(-3) },
-            { new Fraction(-2), new Fraction(-5), new Fraction(-3) }, { new Fraction(-1), new Fraction(0), new Fraction(-8) } };
-    protected Fraction[] testDataRow1 = { new Fraction(1), new Fraction(2), new Fraction(3) };
-    protected Fraction[] testDataCol3 = { new Fraction(3), new Fraction(3), new Fraction(8) };
-    protected Fraction[][] testDataInv = { { new Fraction(-40), new Fraction(16), new Fraction(9) }, { new Fraction(13), new Fraction(-5), new Fraction(-3) },
-            { new Fraction(5), new Fraction(-2), new Fraction(-1) } };
-    protected Fraction[] preMultTest = { new Fraction(8), new Fraction(12), new Fraction(33) };
-    protected Fraction[][] testData2 = { { new Fraction(1), new Fraction(2), new Fraction(3) }, { new Fraction(2), new Fraction(5), new Fraction(3) } };
-    protected Fraction[][] testData2T = { { new Fraction(1), new Fraction(2) }, { new Fraction(2), new Fraction(5) }, { new Fraction(3), new Fraction(3) } };
-    protected Fraction[][] testDataPlusInv = { { new Fraction(-39), new Fraction(18), new Fraction(12) },
-            { new Fraction(15), new Fraction(0), new Fraction(0) }, { new Fraction(6), new Fraction(-2), new Fraction(7) } };
+    protected Fraction[][] testDataPlus2 = {{new Fraction(3), new Fraction(4), new Fraction(5)}, {new Fraction(4), new Fraction(7), new Fraction(5)},
+            {new Fraction(3), new Fraction(2), new Fraction(10)}};
+    protected Fraction[][] testDataMinus = {{new Fraction(-1), new Fraction(-2), new Fraction(-3)},
+            {new Fraction(-2), new Fraction(-5), new Fraction(-3)}, {new Fraction(-1), new Fraction(0), new Fraction(-8)}};
+    protected Fraction[] testDataRow1 = {new Fraction(1), new Fraction(2), new Fraction(3)};
+    protected Fraction[] testDataCol3 = {new Fraction(3), new Fraction(3), new Fraction(8)};
+    protected Fraction[][] testDataInv = {{new Fraction(-40), new Fraction(16), new Fraction(9)}, {new Fraction(13), new Fraction(-5), new Fraction(-3)},
+            {new Fraction(5), new Fraction(-2), new Fraction(-1)}};
+    protected Fraction[] preMultTest = {new Fraction(8), new Fraction(12), new Fraction(33)};
+    protected Fraction[][] testData2 = {{new Fraction(1), new Fraction(2), new Fraction(3)}, {new Fraction(2), new Fraction(5), new Fraction(3)}};
+    protected Fraction[][] testData2T = {{new Fraction(1), new Fraction(2)}, {new Fraction(2), new Fraction(5)}, {new Fraction(3), new Fraction(3)}};
+    protected Fraction[][] testDataPlusInv = {{new Fraction(-39), new Fraction(18), new Fraction(12)},
+            {new Fraction(15), new Fraction(0), new Fraction(0)}, {new Fraction(6), new Fraction(-2), new Fraction(7)}};
 
     // lu decomposition tests
-    protected Fraction[][] luData = { { new Fraction(2), new Fraction(3), new Fraction(3) }, { new Fraction(0), new Fraction(5), new Fraction(7) }, { new Fraction(6), new Fraction(9), new Fraction(8) } };
+    protected Fraction[][] luData = {{new Fraction(2), new Fraction(3), new Fraction(3)}, {new Fraction(0), new Fraction(5), new Fraction(7)}, {new Fraction(6), new Fraction(9), new Fraction(8)}};
     protected Fraction[][] luDataLUDecomposition = null;
 
     // singular matrices
-    protected Fraction[][] singular = { { new Fraction(2), new Fraction(3) }, { new Fraction(2), new Fraction(3) } };
-    protected Fraction[][] bigSingular = { { new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4) },
-            { new Fraction(2), new Fraction(5), new Fraction(3), new Fraction(4) }, { new Fraction(7), new Fraction(3), new Fraction(256), new Fraction(1930) }, { new Fraction(3), new Fraction(7), new Fraction(6), new Fraction(8) } }; // 4th
+    protected Fraction[][] singular = {{new Fraction(2), new Fraction(3)}, {new Fraction(2), new Fraction(3)}};
+    protected Fraction[][] bigSingular = {{new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)},
+            {new Fraction(2), new Fraction(5), new Fraction(3), new Fraction(4)}, {new Fraction(7), new Fraction(3), new Fraction(256), new Fraction(1930)}, {new Fraction(3), new Fraction(7), new Fraction(6), new Fraction(8)}}; // 4th
 
     // row
     // =
     // 1st
     // +
     // 2nd
-    protected Fraction[][] detData = { { new Fraction(1), new Fraction(2), new Fraction(3) }, { new Fraction(4), new Fraction(5), new Fraction(6) },
-            { new Fraction(7), new Fraction(8), new Fraction(10) } };
-    protected Fraction[][] detData2 = { { new Fraction(1), new Fraction(3) }, { new Fraction(2), new Fraction(4) } };
+    protected Fraction[][] detData = {{new Fraction(1), new Fraction(2), new Fraction(3)}, {new Fraction(4), new Fraction(5), new Fraction(6)},
+            {new Fraction(7), new Fraction(8), new Fraction(10)}};
+    protected Fraction[][] detData2 = {{new Fraction(1), new Fraction(3)}, {new Fraction(2), new Fraction(4)}};
 
     // vectors
-    protected Fraction[] testVector = { new Fraction(1), new Fraction(2), new Fraction(3) };
-    protected Fraction[] testVector2 = { new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4) };
+    protected Fraction[] testVector = {new Fraction(1), new Fraction(2), new Fraction(3)};
+    protected Fraction[] testVector2 = {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)};
 
     // submatrix accessor tests
     protected Fraction[][] subTestData = null;
 
     // array selections
-    protected Fraction[][] subRows02Cols13 = { {new Fraction(2), new Fraction(4) }, { new Fraction(4), new Fraction(8) } };
-    protected Fraction[][] subRows03Cols12 = { { new Fraction(2), new Fraction(3) }, { new Fraction(5), new Fraction(6) } };
-    protected Fraction[][] subRows03Cols123 = { { new Fraction(2), new Fraction(3), new Fraction(4) }, { new Fraction(5), new Fraction(6), new Fraction(7) } };
+    protected Fraction[][] subRows02Cols13 = {{new Fraction(2), new Fraction(4)}, {new Fraction(4), new Fraction(8)}};
+    protected Fraction[][] subRows03Cols12 = {{new Fraction(2), new Fraction(3)}, {new Fraction(5), new Fraction(6)}};
+    protected Fraction[][] subRows03Cols123 = {{new Fraction(2), new Fraction(3), new Fraction(4)}, {new Fraction(5), new Fraction(6), new Fraction(7)}};
 
     // effective permutations
-    protected Fraction[][] subRows20Cols123 = { { new Fraction(4), new Fraction(6), new Fraction(8) }, { new Fraction(2), new Fraction(3), new Fraction(4) } };
+    protected Fraction[][] subRows20Cols123 = {{new Fraction(4), new Fraction(6), new Fraction(8)}, {new Fraction(2), new Fraction(3), new Fraction(4)}};
     protected Fraction[][] subRows31Cols31 = null;
 
     // contiguous ranges
     protected Fraction[][] subRows01Cols23 = null;
-    protected Fraction[][] subRows23Cols00 = { { new Fraction(2) }, { new Fraction(4) } };
-    protected Fraction[][] subRows00Cols33 = { { new Fraction(4) } };
+    protected Fraction[][] subRows23Cols00 = {{new Fraction(2)}, {new Fraction(4)}};
+    protected Fraction[][] subRows00Cols33 = {{new Fraction(4)}};
 
     // row matrices
-    protected Fraction[][] subRow0 = { { new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4) } };
-    protected Fraction[][] subRow3 = { { new Fraction(4), new Fraction(5), new Fraction(6), new Fraction(7) } };
+    protected Fraction[][] subRow0 = {{new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)}};
+    protected Fraction[][] subRow3 = {{new Fraction(4), new Fraction(5), new Fraction(6), new Fraction(7)}};
 
     // column matrices
     protected Fraction[][] subColumn1 = null;
@@ -115,21 +111,26 @@ public class SparseFieldMatrixTest {
     protected double entryTolerance = 10E-16;
     protected double normTolerance = 10E-14;
     protected Field<Fraction> field = FractionField.getInstance();
+    private Fraction[][] d3 = new Fraction[][]{{new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)}, {new Fraction(5), new Fraction(6), new Fraction(7), new Fraction(8)}};
+    private Fraction[][] d4 = new Fraction[][]{{new Fraction(1)}, {new Fraction(2)}, {new Fraction(3)}, {new Fraction(4)}};
+    private Fraction[][] d5 = new Fraction[][]{{new Fraction(30)}, {new Fraction(70)}};
 
     public SparseFieldMatrixTest() {
-            testDataLU = new Fraction[][]{ { new Fraction(2), new Fraction(5), new Fraction(3) }, { new Fraction(.5d), new Fraction(-2.5d), new Fraction(6.5d) },
-                    { new Fraction(0.5d), new Fraction(0.2d), new Fraction(.2d) } };
-            luDataLUDecomposition = new Fraction[][]{ { new Fraction(6), new Fraction(9), new Fraction(8) },
-                { new Fraction(0), new Fraction(5), new Fraction(7) }, { new Fraction(0.33333333333333), new Fraction(0), new Fraction(0.33333333333333) } };
-            subTestData = new Fraction [][]{ { new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4) },
-                    { new Fraction(1.5), new Fraction(2.5), new Fraction(3.5), new Fraction(4.5) }, { new Fraction(2), new Fraction(4), new Fraction(6), new Fraction(8) }, { new Fraction(4), new Fraction(5), new Fraction(6), new Fraction(7) } };
-            subRows31Cols31 = new Fraction[][]{ { new Fraction(7), new Fraction(5) }, { new Fraction(4.5), new Fraction(2.5) } };
-            subRows01Cols23 = new Fraction[][]{ { new Fraction(3), new Fraction(4) }, { new Fraction(3.5), new Fraction(4.5) } };
-            subColumn1 = new Fraction [][]{ { new Fraction(2) }, { new Fraction(2.5) }, { new Fraction(4) }, { new Fraction(5) } };
-            subColumn3 = new Fraction[][]{ { new Fraction(4) }, { new Fraction(4.5) }, { new Fraction(8) }, { new Fraction(7) } };
+        testDataLU = new Fraction[][]{{new Fraction(2), new Fraction(5), new Fraction(3)}, {new Fraction(.5d), new Fraction(-2.5d), new Fraction(6.5d)},
+                {new Fraction(0.5d), new Fraction(0.2d), new Fraction(.2d)}};
+        luDataLUDecomposition = new Fraction[][]{{new Fraction(6), new Fraction(9), new Fraction(8)},
+                {new Fraction(0), new Fraction(5), new Fraction(7)}, {new Fraction(0.33333333333333), new Fraction(0), new Fraction(0.33333333333333)}};
+        subTestData = new Fraction[][]{{new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)},
+                {new Fraction(1.5), new Fraction(2.5), new Fraction(3.5), new Fraction(4.5)}, {new Fraction(2), new Fraction(4), new Fraction(6), new Fraction(8)}, {new Fraction(4), new Fraction(5), new Fraction(6), new Fraction(7)}};
+        subRows31Cols31 = new Fraction[][]{{new Fraction(7), new Fraction(5)}, {new Fraction(4.5), new Fraction(2.5)}};
+        subRows01Cols23 = new Fraction[][]{{new Fraction(3), new Fraction(4)}, {new Fraction(3.5), new Fraction(4.5)}};
+        subColumn1 = new Fraction[][]{{new Fraction(2)}, {new Fraction(2.5)}, {new Fraction(4)}, {new Fraction(5)}};
+        subColumn3 = new Fraction[][]{{new Fraction(4)}, {new Fraction(4.5)}, {new Fraction(8)}, {new Fraction(7)}};
     }
 
-    /** test dimensions */
+    /**
+     * test dimensions
+     */
     @Test
     void testDimensions() {
         SparseFieldMatrix<Fraction> m = createSparseMatrix(testData);
@@ -142,7 +143,9 @@ public class SparseFieldMatrixTest {
         assertFalse(m2.isSquare(), "testData2 is not square");
     }
 
-    /** test copy functions */
+    /**
+     * test copy functions
+     */
     @Test
     void testCopyFunctions() {
         SparseFieldMatrix<Fraction> m1 = createSparseMatrix(testData);
@@ -155,7 +158,9 @@ public class SparseFieldMatrixTest {
         assertEquals((m4), m3);
     }
 
-    /** test add */
+    /**
+     * test add
+     */
     @Test
     void testAdd() {
         SparseFieldMatrix<Fraction> m = createSparseMatrix(testData);
@@ -165,13 +170,17 @@ public class SparseFieldMatrixTest {
         for (int row = 0; row < m.getRowDimension(); row++) {
             for (int col = 0; col < m.getColumnDimension(); col++) {
                 assertEquals(mDataPlusInv.getEntry(row, col).doubleValue(), mPlusMInv.getEntry(row, col).doubleValue(),
-                    entryTolerance,
-                    "sum entry entry");
+                        entryTolerance,
+                        "sum entry entry");
             }
         }
     }
 
-    /** test add failure */
+    // Additional Test for Array2DRowRealMatrixTest.testMultiply
+
+    /**
+     * test add failure
+     */
     @Test
     void testAddFail() {
         SparseFieldMatrix<Fraction> m = createSparseMatrix(testData);
@@ -184,14 +193,15 @@ public class SparseFieldMatrixTest {
         }
     }
 
-
-    /** test m-n = m + -n */
+    /**
+     * test m-n = m + -n
+     */
     @Test
     void testPlusMinus() {
         SparseFieldMatrix<Fraction> m = createSparseMatrix(testData);
         SparseFieldMatrix<Fraction> n = createSparseMatrix(testDataInv);
         customAssertClose("m-n = m + -n", m.subtract(n),
-                          n.scalarMultiply(new Fraction(-1)).add(m), entryTolerance);
+                n.scalarMultiply(new Fraction(-1)).add(m), entryTolerance);
         try {
             m.subtract(createSparseMatrix(testData2));
             fail("Expecting illegalArgumentException");
@@ -200,7 +210,9 @@ public class SparseFieldMatrixTest {
         }
     }
 
-    /** test multiply */
+    /**
+     * test multiply
+     */
     @Test
     void testMultiply() {
         SparseFieldMatrix<Fraction> m = createSparseMatrix(testData);
@@ -208,17 +220,17 @@ public class SparseFieldMatrixTest {
         SparseFieldMatrix<Fraction> identity = createSparseMatrix(id);
         SparseFieldMatrix<Fraction> m2 = createSparseMatrix(testData2);
         customAssertClose("inverse multiply", m.multiply(mInv), identity,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("inverse multiply", m.multiply(new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), testDataInv)), identity,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("inverse multiply", mInv.multiply(m), identity,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity multiply", m.multiply(identity), m,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity multiply", identity.multiply(mInv), mInv,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity multiply", m2.multiply(identity), m2,
-                          entryTolerance);
+                entryTolerance);
         try {
             m.multiply(createSparseMatrix(bigSingular));
             fail("Expecting illegalArgumentException");
@@ -226,12 +238,6 @@ public class SparseFieldMatrixTest {
             // ignored
         }
     }
-
-    // Additional Test for Array2DRowRealMatrixTest.testMultiply
-
-    private Fraction[][] d3 = new Fraction[][] { { new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4) }, { new Fraction(5), new Fraction(6), new Fraction(7), new Fraction(8) } };
-    private Fraction[][] d4 = new Fraction[][] { { new Fraction(1) }, { new Fraction(2) }, { new Fraction(3) }, { new Fraction(4) } };
-    private Fraction[][] d5 = new Fraction[][] { { new Fraction(30) }, { new Fraction(70) } };
 
     @Test
     void testMultiply2() {
@@ -261,7 +267,7 @@ public class SparseFieldMatrixTest {
                 for (int interm = 1; interm <= 64; interm += 7) {
                     final SparseFieldMatrix<Binary64> b = new SparseFieldMatrix<>(Binary64Field.getInstance(), interm, cols);
                     b.walkInOptimizedOrder(randomSetter);
-                   a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).walkInOptimizedOrder(zeroChecker);
+                    a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).walkInOptimizedOrder(zeroChecker);
                 }
             }
         }
@@ -271,7 +277,7 @@ public class SparseFieldMatrixTest {
     void testMultiplyTransposedWrongDimensions() {
         try {
             new SparseFieldMatrix<>(Binary64Field.getInstance(), 2, 3).
-            multiplyTransposed(new SparseFieldMatrix<>(Binary64Field.getInstance(), 3, 2));
+                    multiplyTransposed(new SparseFieldMatrix<>(Binary64Field.getInstance(), 3, 2));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, miae.getSpecifier());
@@ -300,7 +306,7 @@ public class SparseFieldMatrixTest {
                 for (int interm = 1; interm <= 64; interm += 7) {
                     final SparseFieldMatrix<Binary64> b = new SparseFieldMatrix<>(Binary64Field.getInstance(), rows, interm);
                     b.walkInOptimizedOrder(randomSetter);
-                   a.transposeMultiply(b).subtract(a.transpose().multiply(b)).walkInOptimizedOrder(zeroChecker);
+                    a.transposeMultiply(b).subtract(a.transpose().multiply(b)).walkInOptimizedOrder(zeroChecker);
                 }
             }
         }
@@ -310,7 +316,7 @@ public class SparseFieldMatrixTest {
     void testTransposeMultiplyWrongDimensions() {
         try {
             new SparseFieldMatrix<>(Binary64Field.getInstance(), 2, 3).
-            transposeMultiply(new SparseFieldMatrix<>(Binary64Field.getInstance(), 3, 2));
+                    transposeMultiply(new SparseFieldMatrix<>(Binary64Field.getInstance(), 3, 2));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, miae.getSpecifier());
@@ -319,7 +325,9 @@ public class SparseFieldMatrixTest {
         }
     }
 
-    /** test trace */
+    /**
+     * test trace
+     */
     @Test
     void testTrace() {
         FieldMatrix<Fraction> m = createSparseMatrix(id);
@@ -333,20 +341,24 @@ public class SparseFieldMatrixTest {
         }
     }
 
-    /** test sclarAdd */
+    /**
+     * test sclarAdd
+     */
     @Test
     void testScalarAdd() {
         FieldMatrix<Fraction> m = createSparseMatrix(testData);
         customAssertClose("scalar add", createSparseMatrix(testDataPlus2),
-                          m.scalarAdd(new Fraction(2)), entryTolerance);
+                m.scalarAdd(new Fraction(2)), entryTolerance);
     }
 
-    /** test operate */
+    /**
+     * test operate
+     */
     @Test
     void testOperate() {
         FieldMatrix<Fraction> m = createSparseMatrix(id);
         customAssertClose("identity operate", testVector, m.operate(testVector),
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity operate", testVector, m.operate(
                 new ArrayFieldVector<Fraction>(testVector)).toArray(), entryTolerance);
         m = createSparseMatrix(bigSingular);
@@ -358,19 +370,23 @@ public class SparseFieldMatrixTest {
         }
     }
 
-    /** test issue MATH-209 */
+    /**
+     * test issue MATH-209
+     */
     @Test
     void testMath209() {
-        FieldMatrix<Fraction> a = createSparseMatrix(new Fraction[][] {
-                { new Fraction(1), new Fraction(2) }, { new Fraction(3), new Fraction(4) }, { new Fraction(5), new Fraction(6) } });
-        Fraction[] b = a.operate(new Fraction[] { new Fraction(1), new Fraction(1) });
+        FieldMatrix<Fraction> a = createSparseMatrix(new Fraction[][]{
+                {new Fraction(1), new Fraction(2)}, {new Fraction(3), new Fraction(4)}, {new Fraction(5), new Fraction(6)}});
+        Fraction[] b = a.operate(new Fraction[]{new Fraction(1), new Fraction(1)});
         assertEquals(a.getRowDimension(), b.length);
         assertEquals(3.0, b[0].doubleValue(), 1.0e-12);
         assertEquals(7.0, b[1].doubleValue(), 1.0e-12);
         assertEquals(11.0, b[2].doubleValue(), 1.0e-12);
     }
 
-    /** test transpose */
+    /**
+     * test transpose
+     */
     @Test
     void testTranspose() {
         FieldMatrix<Fraction> m = createSparseMatrix(testData);
@@ -382,14 +398,16 @@ public class SparseFieldMatrixTest {
         customAssertClose("transpose", mt, m.transpose(), normTolerance);
     }
 
-    /** test preMultiply by vector */
+    /**
+     * test preMultiply by vector
+     */
     @Test
     void testPremultiplyVector() {
         FieldMatrix<Fraction> m = createSparseMatrix(testData);
         customAssertClose("premultiply", m.preMultiply(testVector), preMultTest,
-                          normTolerance);
+                normTolerance);
         customAssertClose("premultiply", m.preMultiply(
-            new ArrayFieldVector<Fraction>(testVector).toArray()), preMultTest, normTolerance);
+                new ArrayFieldVector<Fraction>(testVector).toArray()), preMultTest, normTolerance);
         m = createSparseMatrix(bigSingular);
         try {
             m.preMultiply(testVector);
@@ -410,13 +428,13 @@ public class SparseFieldMatrixTest {
         SparseFieldMatrix<Fraction> mInv = createSparseMatrix(testDataInv);
         SparseFieldMatrix<Fraction> identity = createSparseMatrix(id);
         customAssertClose("inverse multiply", m.preMultiply(mInv), identity,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("inverse multiply", mInv.preMultiply(m), identity,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity multiply", m.preMultiply(identity), m,
-                          entryTolerance);
+                entryTolerance);
         customAssertClose("identity multiply", identity.preMultiply(mInv), mInv,
-                          entryTolerance);
+                entryTolerance);
         try {
             m.preMultiply(createSparseMatrix(bigSingular));
             fail("Expecting illegalArgumentException");
@@ -456,14 +474,16 @@ public class SparseFieldMatrixTest {
         }
     }
 
-    /** test examples in user guide */
+    /**
+     * test examples in user guide
+     */
     @Test
     void testExamples() {
         // Create a real matrix with two rows and three columns
-        Fraction[][] matrixData = { { new Fraction(1), new Fraction(2), new Fraction(3) }, { new Fraction(2), new Fraction(5), new Fraction(3) } };
+        Fraction[][] matrixData = {{new Fraction(1), new Fraction(2), new Fraction(3)}, {new Fraction(2), new Fraction(5), new Fraction(3)}};
         FieldMatrix<Fraction> m = createSparseMatrix(matrixData);
         // One more with three rows, two columns
-        Fraction[][] matrixData2 = { { new Fraction(1), new Fraction(2) }, { new Fraction(2), new Fraction(5) }, { new Fraction(1), new Fraction(7) } };
+        Fraction[][] matrixData2 = {{new Fraction(1), new Fraction(2)}, {new Fraction(2), new Fraction(5)}, {new Fraction(1), new Fraction(7)}};
         FieldMatrix<Fraction> n = createSparseMatrix(matrixData2);
         // Now multiply m by n
         FieldMatrix<Fraction> p = m.multiply(n);
@@ -475,19 +495,19 @@ public class SparseFieldMatrixTest {
         assertEquals(2, pInverse.getColumnDimension());
 
         // Solve example
-        Fraction[][] coefficientsData = { { new Fraction(2), new Fraction(3), new Fraction(-2) }, { new Fraction(-1), new Fraction(7), new Fraction(6) },
-                { new Fraction(4), new Fraction(-3), new Fraction(-5) } };
+        Fraction[][] coefficientsData = {{new Fraction(2), new Fraction(3), new Fraction(-2)}, {new Fraction(-1), new Fraction(7), new Fraction(6)},
+                {new Fraction(4), new Fraction(-3), new Fraction(-5)}};
         FieldMatrix<Fraction> coefficients = createSparseMatrix(coefficientsData);
-        Fraction[] constants = { new Fraction(1), new Fraction(-2), new Fraction(1) };
+        Fraction[] constants = {new Fraction(1), new Fraction(-2), new Fraction(1)};
         Fraction[] solution;
         solution = new FieldLUDecomposition<Fraction>(coefficients)
-            .getSolver()
-            .solve(new ArrayFieldVector<Fraction>(constants, false)).toArray();
+                .getSolver()
+                .solve(new ArrayFieldVector<Fraction>(constants, false)).toArray();
         assertEquals((new Fraction(2).multiply((solution[0])).add(new Fraction(3).multiply(solution[1])).subtract(new Fraction(2).multiply(solution[2]))).doubleValue(),
                 constants[0].doubleValue(), 1E-12);
         assertEquals(((new Fraction(-1).multiply(solution[0])).add(new Fraction(7).multiply(solution[1])).add(new Fraction(6).multiply(solution[2]))).doubleValue(),
                 constants[1].doubleValue(), 1E-12);
-        assertEquals(((new Fraction(4).multiply(solution[0])).subtract(new Fraction(3).multiply( solution[1])).subtract(new Fraction(5).multiply(solution[2]))).doubleValue(),
+        assertEquals(((new Fraction(4).multiply(solution[0])).subtract(new Fraction(3).multiply(solution[1])).subtract(new Fraction(5).multiply(solution[2]))).doubleValue(),
                 constants[2].doubleValue(), 1E-12);
 
     }
@@ -508,23 +528,23 @@ public class SparseFieldMatrixTest {
         assertEquals(mRows00Cols33, m.getSubMatrix(0, 0, 3, 3), "Rows00Cols33");
         assertEquals(mRows01Cols23, m.getSubMatrix(0, 1, 2, 3), "Rows01Cols23");
         assertEquals(mRows02Cols13,
-            m.getSubMatrix(new int[] { 0, 2 }, new int[] { 1, 3 }),
-            "Rows02Cols13");
+                m.getSubMatrix(new int[]{0, 2}, new int[]{1, 3}),
+                "Rows02Cols13");
         assertEquals(mRows03Cols12,
-            m.getSubMatrix(new int[] { 0, 3 }, new int[] { 1, 2 }),
-            "Rows03Cols12");
+                m.getSubMatrix(new int[]{0, 3}, new int[]{1, 2}),
+                "Rows03Cols12");
         assertEquals(mRows03Cols123,
-            m.getSubMatrix(new int[] { 0, 3 }, new int[] { 1, 2, 3 }),
-            "Rows03Cols123");
+                m.getSubMatrix(new int[]{0, 3}, new int[]{1, 2, 3}),
+                "Rows03Cols123");
         assertEquals(mRows20Cols123,
-            m.getSubMatrix(new int[] { 2, 0 }, new int[] { 1, 2, 3 }),
-            "Rows20Cols123");
+                m.getSubMatrix(new int[]{2, 0}, new int[]{1, 2, 3}),
+                "Rows20Cols123");
         assertEquals(mRows31Cols31,
-            m.getSubMatrix(new int[] { 3, 1 }, new int[] { 3, 1 }),
-            "Rows31Cols31");
+                m.getSubMatrix(new int[]{3, 1}, new int[]{3, 1}),
+                "Rows31Cols31");
         assertEquals(mRows31Cols31,
-            m.getSubMatrix(new int[] { 3, 1 }, new int[] { 3, 1 }),
-            "Rows31Cols31");
+                m.getSubMatrix(new int[]{3, 1}, new int[]{3, 1}),
+                "Rows31Cols31");
 
         try {
             m.getSubMatrix(1, 0, 2, 4);
@@ -551,13 +571,13 @@ public class SparseFieldMatrixTest {
             // expected
         }
         try {
-            m.getSubMatrix(new int[] {}, new int[] { 0 });
+            m.getSubMatrix(new int[]{}, new int[]{0});
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
         try {
-            m.getSubMatrix(new int[] { 0 }, new int[] { 4 });
+            m.getSubMatrix(new int[]{0}, new int[]{4});
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
@@ -685,27 +705,27 @@ public class SparseFieldMatrixTest {
     void testSetSubMatrix() {
         SparseFieldMatrix<Fraction> m = createSparseMatrix(testData);
         m.setSubMatrix(detData2, 1, 1);
-        FieldMatrix<Fraction> expected = createSparseMatrix(new Fraction[][] {
-                { new Fraction(1), new Fraction(2), new Fraction(3) }, { new Fraction(2), new Fraction(1), new Fraction(3) }, { new Fraction(1), new Fraction(2), new Fraction(4) } });
+        FieldMatrix<Fraction> expected = createSparseMatrix(new Fraction[][]{
+                {new Fraction(1), new Fraction(2), new Fraction(3)}, {new Fraction(2), new Fraction(1), new Fraction(3)}, {new Fraction(1), new Fraction(2), new Fraction(4)}});
         assertEquals(expected, m);
 
         m.setSubMatrix(detData2, 0, 0);
-        expected = createSparseMatrix(new Fraction[][] {
-                { new Fraction(1), new Fraction(3), new Fraction(3) }, { new Fraction(2), new Fraction(4), new Fraction(3) }, { new Fraction(1), new Fraction(2), new Fraction(4) } });
+        expected = createSparseMatrix(new Fraction[][]{
+                {new Fraction(1), new Fraction(3), new Fraction(3)}, {new Fraction(2), new Fraction(4), new Fraction(3)}, {new Fraction(1), new Fraction(2), new Fraction(4)}});
         assertEquals(expected, m);
 
         m.setSubMatrix(testDataPlus2, 0, 0);
-        expected = createSparseMatrix(new Fraction[][] {
-                { new Fraction(3), new Fraction(4), new Fraction(5) }, { new Fraction(4), new Fraction(7), new Fraction(5) }, { new Fraction(3), new Fraction(2), new Fraction(10) } });
+        expected = createSparseMatrix(new Fraction[][]{
+                {new Fraction(3), new Fraction(4), new Fraction(5)}, {new Fraction(4), new Fraction(7), new Fraction(5)}, {new Fraction(3), new Fraction(2), new Fraction(10)}});
         assertEquals(expected, m);
 
         // javadoc example
         SparseFieldMatrix<Fraction> matrix =
-            createSparseMatrix(new Fraction[][] {
-        { new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4) }, { new Fraction(5), new Fraction(6), new Fraction(7), new Fraction(8) }, { new Fraction(9), new Fraction(0), new Fraction(1), new Fraction(2) } });
-        matrix.setSubMatrix(new Fraction[][] { { new Fraction(3), new Fraction(4) }, { new Fraction(5), new Fraction(6) } }, 1, 1);
-        expected = createSparseMatrix(new Fraction[][] {
-                { new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4) }, { new Fraction(5), new Fraction(3), new Fraction(4), new Fraction(8) }, { new Fraction(9), new Fraction(5), new Fraction(6), new Fraction(2) } });
+                createSparseMatrix(new Fraction[][]{
+                        {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)}, {new Fraction(5), new Fraction(6), new Fraction(7), new Fraction(8)}, {new Fraction(9), new Fraction(0), new Fraction(1), new Fraction(2)}});
+        matrix.setSubMatrix(new Fraction[][]{{new Fraction(3), new Fraction(4)}, {new Fraction(5), new Fraction(6)}}, 1, 1);
+        expected = createSparseMatrix(new Fraction[][]{
+                {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)}, {new Fraction(5), new Fraction(3), new Fraction(4), new Fraction(8)}, {new Fraction(9), new Fraction(5), new Fraction(6), new Fraction(2)}});
         assertEquals(expected, matrix);
 
         // dimension overflow
@@ -745,7 +765,7 @@ public class SparseFieldMatrixTest {
 
         // ragged
         try {
-            m.setSubMatrix(new Fraction[][] { { new Fraction(1) }, { new Fraction(2), new Fraction(3) } }, 0, 0);
+            m.setSubMatrix(new Fraction[][]{{new Fraction(1)}, {new Fraction(2), new Fraction(3)}}, 0, 0);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -753,7 +773,7 @@ public class SparseFieldMatrixTest {
 
         // empty
         try {
-            m.setSubMatrix(new Fraction[][] { {} }, 0, 0);
+            m.setSubMatrix(new Fraction[][]{{}}, 0, 0);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -762,18 +782,22 @@ public class SparseFieldMatrixTest {
 
     // --------------- -----------------Protected methods
 
-    /** verifies that two matrices are close (1-norm) */
+    /**
+     * verifies that two matrices are close (1-norm)
+     */
     protected void customAssertClose(String msg, FieldMatrix<Fraction> m, FieldMatrix<Fraction> n,
                                      double tolerance) {
-        for(int i=0; i < m.getRowDimension(); i++){
-            for(int j=0; j < m.getColumnDimension(); j++){
-                assertEquals(m.getEntry(i,j).doubleValue(), n.getEntry(i,j).doubleValue(), tolerance, msg);
+        for (int i = 0; i < m.getRowDimension(); i++) {
+            for (int j = 0; j < m.getColumnDimension(); j++) {
+                assertEquals(m.getEntry(i, j).doubleValue(), n.getEntry(i, j).doubleValue(), tolerance, msg);
             }
 
         }
     }
 
-    /** verifies that two vectors are close (sup norm) */
+    /**
+     * verifies that two vectors are close (sup norm)
+     */
     protected void customAssertClose(String msg, Fraction[] m, Fraction[] n,
                                      double tolerance) {
         if (m.length != n.length) {

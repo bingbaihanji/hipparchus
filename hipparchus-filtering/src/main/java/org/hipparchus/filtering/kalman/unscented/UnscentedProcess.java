@@ -26,40 +26,49 @@ import org.hipparchus.linear.RealVector;
  * This interface must be implemented by users to represent the behavior
  * of the process to be estimated
  * </p>
+ *
  * @param <T> the type of the measurements
  * @see UnscentedKalmanFilter
  * @see org.hipparchus.filtering.kalman.unscented.UnscentedProcess
  * @since 2.2
  */
-public interface UnscentedProcess<T extends Measurement>  {
+public interface UnscentedProcess<T extends Measurement> {
 
-    /** Get the state evolution between two times.
+    /**
+     * Get the state evolution between two times.
+     *
      * @param previousTime time of the previous state
-     * @param sigmaPoints sigma points
-     * @param measurement measurement to process
+     * @param sigmaPoints  sigma points
+     * @param measurement  measurement to process
      * @return states evolution
      */
     UnscentedEvolution getEvolution(double previousTime, RealVector[] sigmaPoints, T measurement);
 
-    /** Get the process noise covariance corresponding to the state evolution between two times.
-     * @param previousTime time of the previous state
+    /**
+     * Get the process noise covariance corresponding to the state evolution between two times.
+     *
+     * @param previousTime   time of the previous state
      * @param predictedState predicted state
-     * @param measurement measurement to process
+     * @param measurement    measurement to process
      * @return states evolution
      */
     RealMatrix getProcessNoiseMatrix(double previousTime, RealVector predictedState, T measurement);
 
-    /** Get the state evolution between two times.
+    /**
+     * Get the state evolution between two times.
+     *
      * @param predictedSigmaPoints predicted state sigma points
-     * @param measurement measurement to process
+     * @param measurement          measurement to process
      * @return predicted measurement sigma points
      */
     RealVector[] getPredictedMeasurements(RealVector[] predictedSigmaPoints, T measurement);
 
-    /** Get the innovation brought by a measurement.
-     * @param measurement measurement to process
-     * @param predictedMeasurement predicted measurement
-     * @param predictedState predicted state
+    /**
+     * Get the innovation brought by a measurement.
+     *
+     * @param measurement                measurement to process
+     * @param predictedMeasurement       predicted measurement
+     * @param predictedState             predicted state
      * @param innovationCovarianceMatrix innovation covariance matrix
      * @return innovation brought by a measurement, may be null if measurement should be rejected
      */

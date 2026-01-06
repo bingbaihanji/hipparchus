@@ -16,22 +16,30 @@
  */
 package org.hipparchus.util;
 
-/** Holder for both sine and cosine values.
+/**
+ * Holder for both sine and cosine values.
  * <p>
  * This class is a simple container, it does not provide any computational method.
  * </p>
+ *
  * @see FastMath#sinCos(double)
  * @since 1.3
  */
 public class SinCos {
 
-    /** Value of the sine. */
+    /**
+     * Value of the sine.
+     */
     private final double sin;
 
-    /** Value of the cosine. */
+    /**
+     * Value of the cosine.
+     */
     private final double cos;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param sin value of the sine
      * @param cos value of the cosine
      */
@@ -40,40 +48,48 @@ public class SinCos {
         this.cos = cos;
     }
 
-    /** Get the value of the sine.
+    /**
+     * Compute sine and cosine of angles sum.
+     *
+     * @param scAlpha \((\sin \alpha, \cos \alpha)\)
+     * @param scBeta  \((\sin \beta, \cos \beta)\)
+     * @return \((\sin \alpha+\beta, \cos \alpha+\beta)\)
+     * @since 1.8
+     */
+    public static SinCos sum(final SinCos scAlpha, final SinCos scBeta) {
+        return new SinCos(MathArrays.linearCombination(scAlpha.sin, scBeta.cos, scAlpha.cos, scBeta.sin),
+                MathArrays.linearCombination(scAlpha.cos, scBeta.cos, -scAlpha.sin, scBeta.sin));
+    }
+
+    /**
+     * Compute sine and cosine of angles difference.
+     *
+     * @param scAlpha \((\sin \alpha, \cos \alpha)\)
+     * @param scBeta  \((\sin \beta, \cos \beta)\)
+     * @return \((\sin \alpha+\beta, \cos \alpha-\beta)\)
+     * @since 1.8
+     */
+    public static SinCos difference(final SinCos scAlpha, final SinCos scBeta) {
+        return new SinCos(MathArrays.linearCombination(scAlpha.sin, scBeta.cos, -scAlpha.cos, scBeta.sin),
+                MathArrays.linearCombination(scAlpha.cos, scBeta.cos, scAlpha.sin, scBeta.sin));
+    }
+
+    /**
+     * Get the value of the sine.
+     *
      * @return value of the sine
      */
     public double sin() {
         return sin;
     }
 
-    /** Get the value of the cosine.
+    /**
+     * Get the value of the cosine.
+     *
      * @return value of the cosine
      */
     public double cos() {
         return cos;
-    }
-
-    /** Compute sine and cosine of angles sum.
-     * @param scAlpha \((\sin \alpha, \cos \alpha)\)
-     * @param scBeta \((\sin \beta, \cos \beta)\)
-     * @return \((\sin \alpha+\beta, \cos \alpha+\beta)\)
-     * @since 1.8
-     */
-    public static SinCos sum(final SinCos scAlpha, final SinCos scBeta) {
-        return new SinCos(MathArrays.linearCombination(scAlpha.sin, scBeta.cos,  scAlpha.cos, scBeta.sin),
-                          MathArrays.linearCombination(scAlpha.cos, scBeta.cos, -scAlpha.sin, scBeta.sin));
-    }
-
-    /** Compute sine and cosine of angles difference.
-     * @param scAlpha \((\sin \alpha, \cos \alpha)\)
-     * @param scBeta \((\sin \beta, \cos \beta)\)
-     * @return \((\sin \alpha+\beta, \cos \alpha-\beta)\)
-     * @since 1.8
-     */
-    public static SinCos difference(final SinCos scAlpha, final SinCos scBeta) {
-        return new SinCos(MathArrays.linearCombination(scAlpha.sin, scBeta.cos, -scAlpha.cos, scBeta.sin),
-                          MathArrays.linearCombination(scAlpha.cos, scBeta.cos,  scAlpha.sin, scBeta.sin));
     }
 
 }

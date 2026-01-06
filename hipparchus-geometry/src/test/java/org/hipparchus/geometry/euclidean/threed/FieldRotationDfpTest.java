@@ -38,34 +38,34 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FieldRotationDfpTest {
+
+    private DfpField field;
 
     @Test
     void testIssue304Cardan() {
         for (final RotationConvention convention : RotationConvention.values()) {
             for (final RotationOrder order : Arrays.asList(RotationOrder.XYZ,
-                                                           RotationOrder.XZY,
-                                                           RotationOrder.YXZ,
-                                                           RotationOrder.YZX,
-                                                           RotationOrder.ZXY,
-                                                           RotationOrder.ZYX)) {
+                    RotationOrder.XZY,
+                    RotationOrder.YXZ,
+                    RotationOrder.YZX,
+                    RotationOrder.ZXY,
+                    RotationOrder.ZYX)) {
 
                 // first singularity
                 FieldRotation<Dfp> singularPlus =
-                    new FieldRotation<>(order, convention,
-                                        field.getZero(), field.getPi().multiply(0.5), field.getZero().newInstance(0.125));
+                        new FieldRotation<>(order, convention,
+                                field.getZero(), field.getPi().multiply(0.5), field.getZero().newInstance(0.125));
                 assertEquals(0.0, singularPlus.getAngles(order, convention)[0].getReal(), 1.0e-20);
                 assertEquals(MathUtils.SEMI_PI, singularPlus.getAngles(order, convention)[1].getReal(), 1.0e-20);
                 assertEquals(0.125, singularPlus.getAngles(order, convention)[2].getReal(), 1.0e-20);
 
                 // second singularity
                 FieldRotation<Dfp> singularMinus =
-                    new FieldRotation<>(order, convention,
-                                        field.getZero(), field.getPi().multiply(-0.5), field.getZero().newInstance(0.125));
+                        new FieldRotation<>(order, convention,
+                                field.getZero(), field.getPi().multiply(-0.5), field.getZero().newInstance(0.125));
                 assertEquals(0.0, singularMinus.getAngles(order, convention)[0].getReal(), 1.0e-20);
                 assertEquals(-MathUtils.SEMI_PI, singularMinus.getAngles(order, convention)[1].getReal(), 1.0e-20);
                 assertEquals(0.125, singularMinus.getAngles(order, convention)[2].getReal(), 1.0e-20);
@@ -78,24 +78,24 @@ class FieldRotationDfpTest {
     void testIssue304Euler() {
         for (final RotationConvention convention : RotationConvention.values()) {
             for (final RotationOrder order : Arrays.asList(RotationOrder.XYX,
-                                                           RotationOrder.XZX,
-                                                           RotationOrder.YXY,
-                                                           RotationOrder.YZY,
-                                                           RotationOrder.ZXZ,
-                                                           RotationOrder.ZYZ)) {
+                    RotationOrder.XZX,
+                    RotationOrder.YXY,
+                    RotationOrder.YZY,
+                    RotationOrder.ZXZ,
+                    RotationOrder.ZYZ)) {
 
                 // first singularity
                 FieldRotation<Dfp> singularZero =
-                    new FieldRotation<>(order, convention,
-                                        field.getZero().newInstance(0.125), field.getZero(), field.getZero() );
+                        new FieldRotation<>(order, convention,
+                                field.getZero().newInstance(0.125), field.getZero(), field.getZero());
                 assertEquals(0.125, singularZero.getAngles(order, convention)[0].getReal(), 1.0e-20);
                 assertEquals(0.0, singularZero.getAngles(order, convention)[1].getReal(), 1.0e-20);
                 assertEquals(0.0, singularZero.getAngles(order, convention)[2].getReal(), 1.0e-20);
 
                 // second singularity
                 FieldRotation<Dfp> singularPi =
-                    new FieldRotation<>(order, convention,
-                                        field.getZero().newInstance(0.125), field.getPi(), field.getZero());
+                        new FieldRotation<>(order, convention,
+                                field.getZero().newInstance(0.125), field.getPi(), field.getZero());
                 assertEquals(0.125, singularPi.getAngles(order, convention)[0].getReal(), 1.0e-20);
                 assertEquals(FastMath.PI, singularPi.getAngles(order, convention)[1].getReal(), 1.0e-20);
                 assertEquals(0.0, singularPi.getAngles(order, convention)[2].getReal(), 1.0e-20);
@@ -137,35 +137,35 @@ class FieldRotationDfpTest {
     void testAxisAngleVectorOperator() throws MathIllegalArgumentException {
 
         FieldRotation<Dfp> r = new FieldRotation<>(createAxis(10, 10, 10),
-                                                   createAngle(2 * FastMath.PI / 3) ,
-                                                   RotationConvention.VECTOR_OPERATOR);
+                createAngle(2 * FastMath.PI / 3),
+                RotationConvention.VECTOR_OPERATOR);
         checkVector(r.applyTo(createVector(1, 0, 0)), createVector(0, 1, 0));
         checkVector(r.applyTo(createVector(0, 1, 0)), createVector(0, 0, 1));
         checkVector(r.applyTo(createVector(0, 0, 1)), createVector(1, 0, 0));
         double s = 1 / FastMath.sqrt(3);
-        checkVector(r.getAxis(RotationConvention.VECTOR_OPERATOR), createVector( s,  s,  s));
+        checkVector(r.getAxis(RotationConvention.VECTOR_OPERATOR), createVector(s, s, s));
         checkVector(r.getAxis(RotationConvention.FRAME_TRANSFORM), createVector(-s, -s, -s));
         checkAngle(r.getAngle(), 2 * FastMath.PI / 3);
 
         try {
             new FieldRotation<>(createAxis(0, 0, 0),
-                                createAngle(2 * FastMath.PI / 3),
-                                RotationConvention.VECTOR_OPERATOR);
+                    createAngle(2 * FastMath.PI / 3),
+                    RotationConvention.VECTOR_OPERATOR);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedGeometryFormats.ZERO_NORM_FOR_ROTATION_AXIS, e.getSpecifier());
         }
 
         r = new FieldRotation<>(createAxis(0, 0, 1),
-                                createAngle(1.5 * FastMath.PI),
-                                RotationConvention.VECTOR_OPERATOR);
+                createAngle(1.5 * FastMath.PI),
+                RotationConvention.VECTOR_OPERATOR);
         checkVector(r.getAxis(RotationConvention.VECTOR_OPERATOR), createVector(0, 0, -1));
         checkVector(r.getAxis(RotationConvention.FRAME_TRANSFORM), createVector(0, 0, +1));
         checkAngle(r.getAngle(), MathUtils.SEMI_PI);
 
         r = new FieldRotation<>(createAxis(0, 1, 0),
-                                createAngle(FastMath.PI),
-                                RotationConvention.VECTOR_OPERATOR);
+                createAngle(FastMath.PI),
+                RotationConvention.VECTOR_OPERATOR);
         checkVector(r.getAxis(RotationConvention.VECTOR_OPERATOR), createVector(0, +1, 0));
         checkVector(r.getAxis(RotationConvention.FRAME_TRANSFORM), createVector(0, -1, 0));
         checkAngle(r.getAngle(), FastMath.PI);
@@ -179,35 +179,35 @@ class FieldRotationDfpTest {
     void testAxisAngleFrameTransform() throws MathIllegalArgumentException {
 
         FieldRotation<Dfp> r = new FieldRotation<>(createAxis(10, 10, 10),
-                                                   createAngle(2 * FastMath.PI / 3) ,
-                                                   RotationConvention.FRAME_TRANSFORM);
+                createAngle(2 * FastMath.PI / 3),
+                RotationConvention.FRAME_TRANSFORM);
         checkVector(r.applyTo(createVector(1, 0, 0)), createVector(0, 0, 1));
         checkVector(r.applyTo(createVector(0, 1, 0)), createVector(1, 0, 0));
         checkVector(r.applyTo(createVector(0, 0, 1)), createVector(0, 1, 0));
         double s = 1 / FastMath.sqrt(3);
-        checkVector(r.getAxis(RotationConvention.FRAME_TRANSFORM), createVector( s,  s,  s));
+        checkVector(r.getAxis(RotationConvention.FRAME_TRANSFORM), createVector(s, s, s));
         checkVector(r.getAxis(RotationConvention.VECTOR_OPERATOR), createVector(-s, -s, -s));
         checkAngle(r.getAngle(), 2 * FastMath.PI / 3);
 
         try {
             new FieldRotation<>(createAxis(0, 0, 0),
-                                createAngle(2 * FastMath.PI / 3),
-                                RotationConvention.FRAME_TRANSFORM);
+                    createAngle(2 * FastMath.PI / 3),
+                    RotationConvention.FRAME_TRANSFORM);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedGeometryFormats.ZERO_NORM_FOR_ROTATION_AXIS, e.getSpecifier());
         }
 
         r = new FieldRotation<>(createAxis(0, 0, 1),
-                                createAngle(1.5 * FastMath.PI),
-                                RotationConvention.FRAME_TRANSFORM);
+                createAngle(1.5 * FastMath.PI),
+                RotationConvention.FRAME_TRANSFORM);
         checkVector(r.getAxis(RotationConvention.FRAME_TRANSFORM), createVector(0, 0, -1));
         checkVector(r.getAxis(RotationConvention.VECTOR_OPERATOR), createVector(0, 0, +1));
         checkAngle(r.getAngle(), MathUtils.SEMI_PI);
 
         r = new FieldRotation<>(createAxis(0, 1, 0),
-                                createAngle(FastMath.PI),
-                                RotationConvention.FRAME_TRANSFORM);
+                createAngle(FastMath.PI),
+                RotationConvention.FRAME_TRANSFORM);
         checkVector(r.getAxis(RotationConvention.FRAME_TRANSFORM), createVector(0, +1, 0));
         checkVector(r.getAxis(RotationConvention.VECTOR_OPERATOR), createVector(0, -1, 0));
         checkAngle(r.getAngle(), FastMath.PI);
@@ -231,9 +231,9 @@ class FieldRotationDfpTest {
         checkRotationDS(rTr, 1, 0, 0, 0);
         assertEquals(r.getAngle().getReal(), reverted.getAngle().getReal(), 1.0e-15);
         assertEquals(-1,
-                            FieldVector3D.dotProduct(r.getAxis(RotationConvention.VECTOR_OPERATOR),
-                                                     reverted.getAxis(RotationConvention.VECTOR_OPERATOR)).getReal(),
-                            1.0e-15);
+                FieldVector3D.dotProduct(r.getAxis(RotationConvention.VECTOR_OPERATOR),
+                        reverted.getAxis(RotationConvention.VECTOR_OPERATOR)).getReal(),
+                1.0e-15);
     }
 
     @Test
@@ -250,9 +250,9 @@ class FieldRotationDfpTest {
         checkRotationDS(rTr, 1, 0, 0, 0);
         assertEquals(r.getAngle().getReal(), reverted.getAngle().getReal(), 1.0e-15);
         assertEquals(-1,
-                            FieldVector3D.dotProduct(r.getAxis(RotationConvention.VECTOR_OPERATOR),
-                                                     reverted.getAxis(RotationConvention.VECTOR_OPERATOR)).getReal(),
-                            1.0e-15);
+                FieldVector3D.dotProduct(r.getAxis(RotationConvention.VECTOR_OPERATOR),
+                        reverted.getAxis(RotationConvention.VECTOR_OPERATOR)).getReal(),
+                1.0e-15);
     }
 
     @Test
@@ -269,9 +269,9 @@ class FieldRotationDfpTest {
         checkRotationDS(rTr, 1, 0, 0, 0);
         assertEquals(r.getAngle().getReal(), reverted.getAngle().getReal(), 1.0e-15);
         assertEquals(-1,
-                            FieldVector3D.dotProduct(r.getAxis(RotationConvention.FRAME_TRANSFORM),
-                                                     reverted.getAxis(RotationConvention.FRAME_TRANSFORM)).getReal(),
-                            1.0e-15);
+                FieldVector3D.dotProduct(r.getAxis(RotationConvention.FRAME_TRANSFORM),
+                        reverted.getAxis(RotationConvention.FRAME_TRANSFORM)).getReal(),
+                1.0e-15);
     }
 
     @Test
@@ -314,9 +314,9 @@ class FieldRotationDfpTest {
         checkAngle(r.getAngle(), FastMath.PI);
 
         double sqrt = FastMath.sqrt(2) / 2;
-        r = new FieldRotation<>(createVector(1, 0, 0),  createVector(0, 1, 0),
-                                createVector(0.5, 0.5,  sqrt),
-                                createVector(0.5, 0.5, -sqrt));
+        r = new FieldRotation<>(createVector(1, 0, 0), createVector(0, 1, 0),
+                createVector(0.5, 0.5, sqrt),
+                createVector(0.5, 0.5, -sqrt));
         checkRotationDS(r, sqrt, 0.5, 0.5, 0);
 
         r = new FieldRotation<>(u1, u2, u1, FieldVector3D.crossProduct(u1, u2));
@@ -335,12 +335,12 @@ class FieldRotationDfpTest {
 
     @Test
     void testMatrix()
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         try {
-            createRotation(new double[][] {
-                { 0.0, 1.0, 0.0 },
-                { 1.0, 0.0, 0.0 }
+            createRotation(new double[][]{
+                    {0.0, 1.0, 0.0},
+                    {1.0, 0.0, 0.0}
             }, 1.0e-7);
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException nrme) {
@@ -348,10 +348,10 @@ class FieldRotationDfpTest {
         }
 
         try {
-            createRotation(new double[][] {
-                {  0.445888,  0.797184, -0.407040 },
-                {  0.821760, -0.184320,  0.539200 },
-                { -0.354816,  0.574912,  0.737280 }
+            createRotation(new double[][]{
+                    {0.445888, 0.797184, -0.407040},
+                    {0.821760, -0.184320, 0.539200},
+                    {-0.354816, 0.574912, 0.737280}
             }, 1.0e-7);
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException nrme) {
@@ -359,55 +359,55 @@ class FieldRotationDfpTest {
         }
 
         try {
-            createRotation(new double[][] {
-                {  0.4,  0.8, -0.4 },
-                { -0.4,  0.6,  0.7 },
-                {  0.8, -0.2,  0.5 }
+            createRotation(new double[][]{
+                    {0.4, 0.8, -0.4},
+                    {-0.4, 0.6, 0.7},
+                    {0.8, -0.2, 0.5}
             }, 1.0e-15);
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException nrme) {
             // expected behavior
         }
 
-        checkRotationDS(createRotation(new double[][] {
-            {  0.445888,  0.797184, -0.407040 },
-            { -0.354816,  0.574912,  0.737280 },
-            {  0.821760, -0.184320,  0.539200 }
-        }, 1.0e-10),
-        0.8, 0.288, 0.384, 0.36);
+        checkRotationDS(createRotation(new double[][]{
+                        {0.445888, 0.797184, -0.407040},
+                        {-0.354816, 0.574912, 0.737280},
+                        {0.821760, -0.184320, 0.539200}
+                }, 1.0e-10),
+                0.8, 0.288, 0.384, 0.36);
 
-        checkRotationDS(createRotation(new double[][] {
-            {  0.539200,  0.737280,  0.407040 },
-            {  0.184320, -0.574912,  0.797184 },
-            {  0.821760, -0.354816, -0.445888 }
-        }, 1.0e-10),
-        0.36, 0.8, 0.288, 0.384);
+        checkRotationDS(createRotation(new double[][]{
+                        {0.539200, 0.737280, 0.407040},
+                        {0.184320, -0.574912, 0.797184},
+                        {0.821760, -0.354816, -0.445888}
+                }, 1.0e-10),
+                0.36, 0.8, 0.288, 0.384);
 
-        checkRotationDS(createRotation(new double[][] {
-            { -0.445888,  0.797184, -0.407040 },
-            {  0.354816,  0.574912,  0.737280 },
-            {  0.821760,  0.184320, -0.539200 }
-        }, 1.0e-10),
-        0.384, 0.36, 0.8, 0.288);
+        checkRotationDS(createRotation(new double[][]{
+                        {-0.445888, 0.797184, -0.407040},
+                        {0.354816, 0.574912, 0.737280},
+                        {0.821760, 0.184320, -0.539200}
+                }, 1.0e-10),
+                0.384, 0.36, 0.8, 0.288);
 
-        checkRotationDS(createRotation(new double[][] {
-            { -0.539200,  0.737280,  0.407040 },
-            { -0.184320, -0.574912,  0.797184 },
-            {  0.821760,  0.354816,  0.445888 }
-        }, 1.0e-10),
-        0.288, 0.384, 0.36, 0.8);
+        checkRotationDS(createRotation(new double[][]{
+                        {-0.539200, 0.737280, 0.407040},
+                        {-0.184320, -0.574912, 0.797184},
+                        {0.821760, 0.354816, 0.445888}
+                }, 1.0e-10),
+                0.288, 0.384, 0.36, 0.8);
 
-        double[][] m1 = { { 0.0, 1.0, 0.0 },
-            { 0.0, 0.0, 1.0 },
-            { 1.0, 0.0, 0.0 } };
+        double[][] m1 = {{0.0, 1.0, 0.0},
+                {0.0, 0.0, 1.0},
+                {1.0, 0.0, 0.0}};
         FieldRotation<Dfp> r = createRotation(m1, 1.0e-7);
         checkVector(r.applyTo(createVector(1, 0, 0)), createVector(0, 0, 1));
         checkVector(r.applyTo(createVector(0, 1, 0)), createVector(1, 0, 0));
         checkVector(r.applyTo(createVector(0, 0, 1)), createVector(0, 1, 0));
 
-        double[][] m2 = { { 0.83203, -0.55012, -0.07139 },
-            { 0.48293,  0.78164, -0.39474 },
-            { 0.27296,  0.29396,  0.91602 } };
+        double[][] m2 = {{0.83203, -0.55012, -0.07139},
+                {0.48293, 0.78164, -0.39474},
+                {0.27296, 0.29396, 0.91602}};
         r = createRotation(m2, 1.0e-12);
 
         Dfp[][] m3 = r.getMatrix();
@@ -444,8 +444,8 @@ class FieldRotationDfpTest {
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 3; ++j) {
                 double m3tm3 = m3[i][0].getReal() * m3[j][0].getReal() +
-                               m3[i][1].getReal() * m3[j][1].getReal() +
-                               m3[i][2].getReal() * m3[j][2].getReal();
+                        m3[i][1].getReal() * m3[j][1].getReal() +
+                        m3[i][2].getReal() * m3[j][2].getReal();
                 if (i == j) {
                     assertTrue(FastMath.abs(m3tm3 - 1.0) < 1.0e-10);
                 } else {
@@ -455,22 +455,22 @@ class FieldRotationDfpTest {
         }
 
         checkVector(r.applyTo(createVector(1, 0, 0)),
-                    new FieldVector3D<>(m3[0][0], m3[1][0], m3[2][0]));
+                new FieldVector3D<>(m3[0][0], m3[1][0], m3[2][0]));
         checkVector(r.applyTo(createVector(0, 1, 0)),
-                    new FieldVector3D<>(m3[0][1], m3[1][1], m3[2][1]));
+                new FieldVector3D<>(m3[0][1], m3[1][1], m3[2][1]));
         checkVector(r.applyTo(createVector(0, 0, 1)),
-                    new FieldVector3D<>(m3[0][2], m3[1][2], m3[2][2]));
+                new FieldVector3D<>(m3[0][2], m3[1][2], m3[2][2]));
 
-        double[][] m4 = { { 1.0,  0.0,  0.0 },
-            { 0.0, -1.0,  0.0 },
-            { 0.0,  0.0, -1.0 } };
+        double[][] m4 = {{1.0, 0.0, 0.0},
+                {0.0, -1.0, 0.0},
+                {0.0, 0.0, -1.0}};
         r = createRotation(m4, 1.0e-7);
         checkAngle(r.getAngle(), FastMath.PI);
 
         try {
-            double[][] m5 = { { 0.0, 0.0, 1.0 },
-                { 0.0, 1.0, 0.0 },
-                { 1.0, 0.0, 0.0 } };
+            double[][] m5 = {{0.0, 0.0, 1.0},
+                    {0.0, 1.0, 0.0},
+                    {1.0, 0.0, 0.0}};
             r = createRotation(m5, 1.0e-7);
             fail("got " + r + ", should have caught an exception");
         } catch (MathIllegalArgumentException e) {
@@ -481,14 +481,14 @@ class FieldRotationDfpTest {
 
     @Test
     void testAngles()
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
 
         DfpField field = new DfpField(15);
 
         for (RotationConvention convention : RotationConvention.values()) {
             RotationOrder[] CardanOrders = {
-                RotationOrder.XYZ, RotationOrder.XZY, RotationOrder.YXZ,
-                RotationOrder.YZX, RotationOrder.ZXY, RotationOrder.ZYX
+                    RotationOrder.XYZ, RotationOrder.XZY, RotationOrder.YXZ,
+                    RotationOrder.YZX, RotationOrder.ZXY, RotationOrder.ZYX
             };
 
             for (final RotationOrder cardanOrder : CardanOrders) {
@@ -496,10 +496,10 @@ class FieldRotationDfpTest {
                     for (double alpha2 = -1.55; alpha2 < 1.55; alpha2 += 0.8) {
                         for (double alpha3 = 0.1; alpha3 < 6.2; alpha3 += 2.0) {
                             FieldRotation<Dfp> r = new FieldRotation<>(cardanOrder,
-                                                                       convention,
-                                                                       field.newDfp(alpha1),
-                                                                       field.newDfp(alpha2),
-                                                                       field.newDfp(alpha3));
+                                    convention,
+                                    field.newDfp(alpha1),
+                                    field.newDfp(alpha2),
+                                    field.newDfp(alpha3));
                             Dfp[] angles = r.getAngles(cardanOrder, convention);
                             checkAngle(angles[0], alpha1);
                             checkAngle(angles[1], alpha2);
@@ -510,8 +510,8 @@ class FieldRotationDfpTest {
             }
 
             RotationOrder[] EulerOrders = {
-                RotationOrder.XYX, RotationOrder.XZX, RotationOrder.YXY,
-                RotationOrder.YZY, RotationOrder.ZXZ, RotationOrder.ZYZ
+                    RotationOrder.XYX, RotationOrder.XZX, RotationOrder.YXY,
+                    RotationOrder.YZY, RotationOrder.ZXZ, RotationOrder.ZYZ
             };
 
             for (final RotationOrder eulerOrder : EulerOrders) {
@@ -519,10 +519,10 @@ class FieldRotationDfpTest {
                     for (double alpha2 = 0.05; alpha2 < 3.1; alpha2 += 0.8) {
                         for (double alpha3 = 0.1; alpha3 < 6.2; alpha3 += 2.0) {
                             FieldRotation<Dfp> r = new FieldRotation<>(eulerOrder,
-                                                                       convention,
-                                                                       field.newDfp(alpha1),
-                                                                       field.newDfp(alpha2),
-                                                                       field.newDfp(alpha3));
+                                    convention,
+                                    field.newDfp(alpha1),
+                                    field.newDfp(alpha2),
+                                    field.newDfp(alpha3));
                             Dfp[] angles = r.getAngles(eulerOrder, convention);
                             checkAngle(angles[0], alpha1);
                             checkAngle(angles[1], alpha2);
@@ -541,32 +541,32 @@ class FieldRotationDfpTest {
         DfpField field = new DfpField(20);
         for (RotationConvention convention : RotationConvention.values()) {
             RotationOrder[] CardanOrders = {
-                RotationOrder.XYZ, RotationOrder.XZY, RotationOrder.YXZ,
-                RotationOrder.YZX, RotationOrder.ZXY, RotationOrder.ZYX
+                    RotationOrder.XYZ, RotationOrder.XZY, RotationOrder.YXZ,
+                    RotationOrder.YZX, RotationOrder.ZXY, RotationOrder.ZYX
             };
 
             double[] singularCardanAngle = {
-                -FastMath.PI / 2, -FastMath.PI / 2 + 1.0e-12, -FastMath.PI / 2 + 1.0e-10,
-                FastMath.PI / 2 - 1.0e-10, FastMath.PI / 2 - 1.0e-12, FastMath.PI / 2
+                    -FastMath.PI / 2, -FastMath.PI / 2 + 1.0e-12, -FastMath.PI / 2 + 1.0e-10,
+                    FastMath.PI / 2 - 1.0e-10, FastMath.PI / 2 - 1.0e-12, FastMath.PI / 2
             };
             for (final RotationOrder cardanOrder : CardanOrders) {
                 for (final double v : singularCardanAngle) {
                     FieldRotation<Dfp> r = new FieldRotation<>(cardanOrder, convention,
-                                                               field.newDfp(0.1), field.newDfp(v), field.newDfp(0.3));
+                            field.newDfp(0.1), field.newDfp(v), field.newDfp(0.3));
                     assertEquals(v, r.getAngles(cardanOrder, convention)[1].getReal(), 4.5e-16);
                 }
             }
 
             RotationOrder[] EulerOrders = {
-                RotationOrder.XYX, RotationOrder.XZX, RotationOrder.YXY,
-                RotationOrder.YZY, RotationOrder.ZXZ, RotationOrder.ZYZ
+                    RotationOrder.XYX, RotationOrder.XZX, RotationOrder.YXY,
+                    RotationOrder.YZY, RotationOrder.ZXZ, RotationOrder.ZYZ
             };
 
-            double[] singularEulerAngle = { 0, 1.0e-12, 1.0e-10, FastMath.PI - 1.0e-10, FastMath.PI - 1.0e-12, FastMath.PI };
+            double[] singularEulerAngle = {0, 1.0e-12, 1.0e-10, FastMath.PI - 1.0e-10, FastMath.PI - 1.0e-12, FastMath.PI};
             for (final RotationOrder eulerOrder : EulerOrders) {
                 for (final double v : singularEulerAngle) {
                     FieldRotation<Dfp> r = new FieldRotation<>(eulerOrder, convention,
-                                                               field.newDfp(0.1), field.newDfp(v), field.newDfp(0.3));
+                            field.newDfp(0.1), field.newDfp(v), field.newDfp(0.3));
                     assertEquals(v, r.getAngles(eulerOrder, convention)[1].getReal(), 1.0e-24);
                 }
             }
@@ -578,12 +578,12 @@ class FieldRotationDfpTest {
     void testQuaternion() throws MathIllegalArgumentException {
 
         FieldRotation<Dfp> r1 = new FieldRotation<>(createVector(2, -3, 5),
-                                                    createAngle(1.7),
-                                                    RotationConvention.VECTOR_OPERATOR);
+                createAngle(1.7),
+                RotationConvention.VECTOR_OPERATOR);
         double n = 23.5;
         FieldRotation<Dfp> r2 = new FieldRotation<>(r1.getQ0().multiply(n), r1.getQ1().multiply(n),
-                                                    r1.getQ2().multiply(n), r1.getQ3().multiply(n),
-                                                    true);
+                r1.getQ2().multiply(n), r1.getQ3().multiply(n),
+                true);
         for (double x = -0.9; x < 0.9; x += 0.2) {
             for (double y = -0.9; y < 0.9; y += 0.2) {
                 for (double z = -0.9; z < 0.9; z += 0.2) {
@@ -593,28 +593,28 @@ class FieldRotationDfpTest {
             }
         }
 
-        r1 = createRotation(0.288,  0.384,  0.36,  0.8, false);
+        r1 = createRotation(0.288, 0.384, 0.36, 0.8, false);
         checkRotationDS(r1,
-                        -r1.getQ0().getReal(), -r1.getQ1().getReal(),
-                        -r1.getQ2().getReal(), -r1.getQ3().getReal());
+                -r1.getQ0().getReal(), -r1.getQ1().getReal(),
+                -r1.getQ2().getReal(), -r1.getQ3().getReal());
 
     }
 
     @Test
     void testApplyToRotation() throws MathIllegalArgumentException {
 
-        FieldRotation<Dfp> r1       = new FieldRotation<>(createVector(2, -3, 5),
-                                                          createAngle(1.7),
-                                                          RotationConvention.VECTOR_OPERATOR);
-        FieldRotation<Dfp> r2       = new FieldRotation<>(createVector(-1, 3, 2),
-                                                          createAngle(0.3),
-                                                          RotationConvention.VECTOR_OPERATOR);
-        FieldRotation<Dfp> r3       = r2.applyTo(r1);
+        FieldRotation<Dfp> r1 = new FieldRotation<>(createVector(2, -3, 5),
+                createAngle(1.7),
+                RotationConvention.VECTOR_OPERATOR);
+        FieldRotation<Dfp> r2 = new FieldRotation<>(createVector(-1, 3, 2),
+                createAngle(0.3),
+                RotationConvention.VECTOR_OPERATOR);
+        FieldRotation<Dfp> r3 = r2.applyTo(r1);
         FieldRotation<Dfp> r3Double = r2.applyTo(new Rotation(r1.getQ0().getReal(),
-                                                      r1.getQ1().getReal(),
-                                                      r1.getQ2().getReal(),
-                                                      r1.getQ3().getReal(),
-                                                      false));
+                r1.getQ1().getReal(),
+                r1.getQ2().getReal(),
+                r1.getQ3().getReal(),
+                false));
 
         for (double x = -0.9; x < 0.9; x += 0.2) {
             for (double y = -0.9; y < 0.9; y += 0.2) {
@@ -631,19 +631,19 @@ class FieldRotationDfpTest {
     @Test
     void testComposeVectorOperator() throws MathIllegalArgumentException {
 
-        FieldRotation<Dfp> r1       = new FieldRotation<>(createVector(2, -3, 5),
-                                                          createAngle(1.7),
-                                                          RotationConvention.VECTOR_OPERATOR);
-        FieldRotation<Dfp> r2       = new FieldRotation<>(createVector(-1, 3, 2),
-                                                          createAngle(0.3),
-                                                          RotationConvention.VECTOR_OPERATOR);
-        FieldRotation<Dfp> r3       = r2.compose(r1, RotationConvention.VECTOR_OPERATOR);
+        FieldRotation<Dfp> r1 = new FieldRotation<>(createVector(2, -3, 5),
+                createAngle(1.7),
+                RotationConvention.VECTOR_OPERATOR);
+        FieldRotation<Dfp> r2 = new FieldRotation<>(createVector(-1, 3, 2),
+                createAngle(0.3),
+                RotationConvention.VECTOR_OPERATOR);
+        FieldRotation<Dfp> r3 = r2.compose(r1, RotationConvention.VECTOR_OPERATOR);
         FieldRotation<Dfp> r3Double = r2.compose(new Rotation(r1.getQ0().getReal(),
-                                                      r1.getQ1().getReal(),
-                                                      r1.getQ2().getReal(),
-                                                      r1.getQ3().getReal(),
-                                                      false),
-                                                 RotationConvention.VECTOR_OPERATOR);
+                        r1.getQ1().getReal(),
+                        r1.getQ2().getReal(),
+                        r1.getQ3().getReal(),
+                        false),
+                RotationConvention.VECTOR_OPERATOR);
 
         for (double x = -0.9; x < 0.9; x += 0.2) {
             for (double y = -0.9; y < 0.9; y += 0.2) {
@@ -660,19 +660,19 @@ class FieldRotationDfpTest {
     @Test
     void testComposeFrameTransform() throws MathIllegalArgumentException {
 
-        FieldRotation<Dfp> r1       = new FieldRotation<>(createVector(2, -3, 5),
-                                                          createAngle(1.7),
-                                                          RotationConvention.FRAME_TRANSFORM);
-        FieldRotation<Dfp> r2       = new FieldRotation<>(createVector(-1, 3, 2),
-                                                          createAngle(0.3),
-                                                          RotationConvention.FRAME_TRANSFORM);
-        FieldRotation<Dfp> r3       = r2.compose(r1, RotationConvention.FRAME_TRANSFORM);
+        FieldRotation<Dfp> r1 = new FieldRotation<>(createVector(2, -3, 5),
+                createAngle(1.7),
+                RotationConvention.FRAME_TRANSFORM);
+        FieldRotation<Dfp> r2 = new FieldRotation<>(createVector(-1, 3, 2),
+                createAngle(0.3),
+                RotationConvention.FRAME_TRANSFORM);
+        FieldRotation<Dfp> r3 = r2.compose(r1, RotationConvention.FRAME_TRANSFORM);
         FieldRotation<Dfp> r3Double = r2.compose(new Rotation(r1.getQ0().getReal(),
-                                                      r1.getQ1().getReal(),
-                                                      r1.getQ2().getReal(),
-                                                      r1.getQ3().getReal(),
-                                                      false),
-                                                 RotationConvention.FRAME_TRANSFORM);
+                        r1.getQ1().getReal(),
+                        r1.getQ2().getReal(),
+                        r1.getQ3().getReal(),
+                        false),
+                RotationConvention.FRAME_TRANSFORM);
         FieldRotation<Dfp> r4 = r1.compose(r2, RotationConvention.VECTOR_OPERATOR);
         assertEquals(0.0, FieldRotation.distance(r3, r4).getReal(), 1.0e-15);
 
@@ -692,17 +692,17 @@ class FieldRotationDfpTest {
     void testApplyInverseToRotation() throws MathIllegalArgumentException {
 
         FieldRotation<Dfp> r1 = new FieldRotation<>(createVector(2, -3, 5),
-                                                    createAngle(1.7),
-                                                    RotationConvention.VECTOR_OPERATOR);
+                createAngle(1.7),
+                RotationConvention.VECTOR_OPERATOR);
         FieldRotation<Dfp> r2 = new FieldRotation<>(createVector(-1, 3, 2),
-                                                    createAngle(0.3),
-                                                    RotationConvention.VECTOR_OPERATOR);
+                createAngle(0.3),
+                RotationConvention.VECTOR_OPERATOR);
         FieldRotation<Dfp> r3 = r2.applyInverseTo(r1);
         FieldRotation<Dfp> r3Double = r2.applyInverseTo(new Rotation(r1.getQ0().getReal(),
-                                                             r1.getQ1().getReal(),
-                                                             r1.getQ2().getReal(),
-                                                             r1.getQ3().getReal(),
-                                                             false));
+                r1.getQ1().getReal(),
+                r1.getQ2().getReal(),
+                r1.getQ3().getReal(),
+                false));
 
         for (double x = -0.9; x < 0.9; x += 0.2) {
             for (double y = -0.9; y < 0.9; y += 0.2) {
@@ -720,18 +720,18 @@ class FieldRotationDfpTest {
     void testComposeInverseVectorOperator() throws MathIllegalArgumentException {
 
         FieldRotation<Dfp> r1 = new FieldRotation<>(createVector(2, -3, 5),
-                                                    createAngle(1.7),
-                                                    RotationConvention.VECTOR_OPERATOR);
+                createAngle(1.7),
+                RotationConvention.VECTOR_OPERATOR);
         FieldRotation<Dfp> r2 = new FieldRotation<>(createVector(-1, 3, 2),
-                                                    createAngle(0.3),
-                                                    RotationConvention.VECTOR_OPERATOR);
+                createAngle(0.3),
+                RotationConvention.VECTOR_OPERATOR);
         FieldRotation<Dfp> r3 = r2.composeInverse(r1, RotationConvention.VECTOR_OPERATOR);
         FieldRotation<Dfp> r3Double = r2.composeInverse(new Rotation(r1.getQ0().getReal(),
-                                                             r1.getQ1().getReal(),
-                                                             r1.getQ2().getReal(),
-                                                             r1.getQ3().getReal(),
-                                                             false),
-                                                        RotationConvention.VECTOR_OPERATOR);
+                        r1.getQ1().getReal(),
+                        r1.getQ2().getReal(),
+                        r1.getQ3().getReal(),
+                        false),
+                RotationConvention.VECTOR_OPERATOR);
 
         for (double x = -0.9; x < 0.9; x += 0.2) {
             for (double y = -0.9; y < 0.9; y += 0.2) {
@@ -749,18 +749,18 @@ class FieldRotationDfpTest {
     void testComposeInverseFrameTransform() throws MathIllegalArgumentException {
 
         FieldRotation<Dfp> r1 = new FieldRotation<>(createVector(2, -3, 5),
-                                                    createAngle(1.7),
-                                                    RotationConvention.FRAME_TRANSFORM);
+                createAngle(1.7),
+                RotationConvention.FRAME_TRANSFORM);
         FieldRotation<Dfp> r2 = new FieldRotation<>(createVector(-1, 3, 2),
-                                                    createAngle(0.3),
-                                                    RotationConvention.FRAME_TRANSFORM);
+                createAngle(0.3),
+                RotationConvention.FRAME_TRANSFORM);
         FieldRotation<Dfp> r3 = r2.composeInverse(r1, RotationConvention.FRAME_TRANSFORM);
         FieldRotation<Dfp> r3Double = r2.composeInverse(new Rotation(r1.getQ0().getReal(),
-                                                             r1.getQ1().getReal(),
-                                                             r1.getQ2().getReal(),
-                                                             r1.getQ3().getReal(),
-                                                             false),
-                                                        RotationConvention.FRAME_TRANSFORM);
+                        r1.getQ1().getReal(),
+                        r1.getQ2().getReal(),
+                        r1.getQ3().getReal(),
+                        false),
+                RotationConvention.FRAME_TRANSFORM);
         FieldRotation<Dfp> r4 = r1.revert().composeInverse(r2.revert(), RotationConvention.VECTOR_OPERATOR);
         assertEquals(0.0, FieldRotation.distance(r3, r4).getReal(), 1.0e-15);
 
@@ -784,22 +784,22 @@ class FieldRotationDfpTest {
         for (int i = 0; i < 10; ++i) {
             double[] unit = g.nextVector();
             FieldRotation<Dfp> r = new FieldRotation<>(createVector(unit[0], unit[1], unit[2]),
-                                                       createAngle(random.nextDouble()),
-                                                       RotationConvention.VECTOR_OPERATOR);
+                    createAngle(random.nextDouble()),
+                    RotationConvention.VECTOR_OPERATOR);
 
             for (double x = -0.9; x < 0.9; x += 0.4) {
                 for (double y = -0.9; y < 0.9; y += 0.4) {
                     for (double z = -0.9; z < 0.9; z += 0.4) {
-                        FieldVector3D<Dfp> uds   = createVector(x, y, z);
-                        FieldVector3D<Dfp> ruds  = r.applyTo(uds);
+                        FieldVector3D<Dfp> uds = createVector(x, y, z);
+                        FieldVector3D<Dfp> ruds = r.applyTo(uds);
                         FieldVector3D<Dfp> rIuds = r.applyInverseTo(uds);
-                        Vector3D   u     = new Vector3D(x, y, z);
-                        FieldVector3D<Dfp> ru    = r.applyTo(u);
-                        FieldVector3D<Dfp> rIu   = r.applyInverseTo(u);
+                        Vector3D u = new Vector3D(x, y, z);
+                        FieldVector3D<Dfp> ru = r.applyTo(u);
+                        FieldVector3D<Dfp> rIu = r.applyInverseTo(u);
                         Dfp[] ruArray = new Dfp[3];
-                        r.applyTo(new double[] { x, y, z}, ruArray);
+                        r.applyTo(new double[]{x, y, z}, ruArray);
                         Dfp[] rIuArray = new Dfp[3];
-                        r.applyInverseTo(new double[] { x, y, z}, rIuArray);
+                        r.applyInverseTo(new double[]{x, y, z}, rIuArray);
                         checkVector(ruds, ru);
                         checkVector(ruds, new FieldVector3D<>(ruArray));
                         checkVector(rIuds, rIu);
@@ -820,16 +820,16 @@ class FieldRotationDfpTest {
         for (int i = 0; i < 10; ++i) {
             double[] unit1 = g.nextVector();
             Rotation r1 = new Rotation(new Vector3D(unit1[0], unit1[1], unit1[2]),
-                                      random.nextDouble(), RotationConvention.VECTOR_OPERATOR);
+                    random.nextDouble(), RotationConvention.VECTOR_OPERATOR);
             FieldRotation<Dfp> r1Prime = new FieldRotation<>(field.newDfp(r1.getQ0()),
-                                                             field.newDfp(r1.getQ1()),
-                                                             field.newDfp(r1.getQ2()),
-                                                             field.newDfp(r1.getQ3()),
-                                                             false);
+                    field.newDfp(r1.getQ1()),
+                    field.newDfp(r1.getQ2()),
+                    field.newDfp(r1.getQ3()),
+                    false);
             double[] unit2 = g.nextVector();
             FieldRotation<Dfp> r2 = new FieldRotation<>(createVector(unit2[0], unit2[1], unit2[2]),
-                                                        createAngle(random.nextDouble()),
-                                                        RotationConvention.VECTOR_OPERATOR);
+                    createAngle(random.nextDouble()),
+                    RotationConvention.VECTOR_OPERATOR);
 
             FieldRotation<Dfp> rA = FieldRotation.applyTo(r1, r2);
             FieldRotation<Dfp> rB = r1Prime.compose(r2, RotationConvention.VECTOR_OPERATOR);
@@ -840,7 +840,7 @@ class FieldRotationDfpTest {
                 for (double y = -0.9; y < 0.9; y += 0.4) {
                     for (double z = -0.9; z < 0.9; z += 0.4) {
 
-                        FieldVector3D<Dfp> uds   = createVector(x, y, z);
+                        FieldVector3D<Dfp> uds = createVector(x, y, z);
                         checkVector(r1Prime.applyTo(uds), FieldRotation.applyTo(r1, uds));
                         checkVector(r1Prime.applyInverseTo(uds), FieldRotation.applyInverseTo(r1, uds));
                         checkVector(rA.applyTo(uds), rB.applyTo(uds));
@@ -859,8 +859,8 @@ class FieldRotationDfpTest {
     void testArray() throws MathIllegalArgumentException {
 
         FieldRotation<Dfp> r = new FieldRotation<>(createAxis(2, -3, 5),
-                                                   createAngle(1.7),
-                                                   RotationConvention.VECTOR_OPERATOR);
+                createAngle(1.7),
+                RotationConvention.VECTOR_OPERATOR);
 
         for (double x = -0.9; x < 0.9; x += 0.2) {
             for (double y = -0.9; y < 0.9; y += 0.2) {
@@ -868,7 +868,7 @@ class FieldRotationDfpTest {
                     FieldVector3D<Dfp> u = createVector(x, y, z);
                     FieldVector3D<Dfp> v = r.applyTo(u);
                     Dfp[] out = new Dfp[3];
-                    r.applyTo(new Dfp[] { u.getX(), u.getY(), u.getZ() }, out);
+                    r.applyTo(new Dfp[]{u.getX(), u.getY(), u.getZ()}, out);
                     assertEquals(v.getX().getReal(), out[0].getReal(), 1.0e-10);
                     assertEquals(v.getY().getReal(), out[1].getReal(), 1.0e-10);
                     assertEquals(v.getZ().getReal(), out[2].getReal(), 1.0e-10);
@@ -885,17 +885,17 @@ class FieldRotationDfpTest {
     @Test
     void testApplyInverseTo() throws MathIllegalArgumentException {
 
-        Dfp[] in      = new Dfp[3];
-        Dfp[] out     = new Dfp[3];
+        Dfp[] in = new Dfp[3];
+        Dfp[] out = new Dfp[3];
         Dfp[] rebuilt = new Dfp[3];
         FieldRotation<Dfp> r = new FieldRotation<>(createVector(2, -3, 5),
-                                                   createAngle(1.7),
-                                                   RotationConvention.VECTOR_OPERATOR);
+                createAngle(1.7),
+                RotationConvention.VECTOR_OPERATOR);
         for (double lambda = 0; lambda < 6.2; lambda += 0.2) {
             for (double phi = -1.55; phi < 1.55; phi += 0.2) {
                 FieldVector3D<Dfp> u = createVector(FastMath.cos(lambda) * FastMath.cos(phi),
-                                          FastMath.sin(lambda) * FastMath.cos(phi),
-                                          FastMath.sin(phi));
+                        FastMath.sin(lambda) * FastMath.cos(phi),
+                        FastMath.sin(phi));
                 r.applyInverseTo(r.applyTo(u));
                 checkVector(u, r.applyInverseTo(r.applyTo(u)));
                 checkVector(u, r.applyTo(r.applyInverseTo(u)));
@@ -914,8 +914,8 @@ class FieldRotationDfpTest {
         for (double lambda = 0; lambda < 6.2; lambda += 0.2) {
             for (double phi = -1.55; phi < 1.55; phi += 0.2) {
                 FieldVector3D<Dfp> u = createVector(FastMath.cos(lambda) * FastMath.cos(phi),
-                                          FastMath.sin(lambda) * FastMath.cos(phi),
-                                          FastMath.sin(phi));
+                        FastMath.sin(lambda) * FastMath.cos(phi),
+                        FastMath.sin(phi));
                 checkVector(u, r.applyInverseTo(r.applyTo(u)));
                 checkVector(u, r.applyTo(r.applyInverseTo(u)));
             }
@@ -925,8 +925,8 @@ class FieldRotationDfpTest {
         for (double lambda = 0; lambda < 6.2; lambda += 0.2) {
             for (double phi = -1.55; phi < 1.55; phi += 0.2) {
                 FieldVector3D<Dfp> u = createVector(FastMath.cos(lambda) * FastMath.cos(phi),
-                                          FastMath.sin(lambda) * FastMath.cos(phi),
-                                          FastMath.sin(phi));
+                        FastMath.sin(lambda) * FastMath.cos(phi),
+                        FastMath.sin(phi));
                 checkVector(u, r.applyInverseTo(r.applyTo(u)));
                 checkVector(u, r.applyTo(r.applyInverseTo(u)));
             }
@@ -935,16 +935,16 @@ class FieldRotationDfpTest {
     }
 
     @Test
-    void testIssue639() throws MathRuntimeException{
-        FieldVector3D<Dfp> u1 = createVector(-1321008684645961.0 /  268435456.0,
-                                   -5774608829631843.0 /  268435456.0,
-                                   -3822921525525679.0 / 4294967296.0);
-        FieldVector3D<Dfp> u2 =createVector( -5712344449280879.0 /    2097152.0,
-                                   -2275058564560979.0 /    1048576.0,
-                                   4423475992255071.0 /      65536.0);
-        FieldRotation<Dfp> rot = new FieldRotation<>(u1, u2, createVector(1, 0, 0),createVector(0, 0, 1));
-        assertEquals( 0.6228370359608200639829222, rot.getQ0().getReal(), 1.0e-15);
-        assertEquals( 0.0257707621456498790029987, rot.getQ1().getReal(), 1.0e-15);
+    void testIssue639() throws MathRuntimeException {
+        FieldVector3D<Dfp> u1 = createVector(-1321008684645961.0 / 268435456.0,
+                -5774608829631843.0 / 268435456.0,
+                -3822921525525679.0 / 4294967296.0);
+        FieldVector3D<Dfp> u2 = createVector(-5712344449280879.0 / 2097152.0,
+                -2275058564560979.0 / 1048576.0,
+                4423475992255071.0 / 65536.0);
+        FieldRotation<Dfp> rot = new FieldRotation<>(u1, u2, createVector(1, 0, 0), createVector(0, 0, 1));
+        assertEquals(0.6228370359608200639829222, rot.getQ0().getReal(), 1.0e-15);
+        assertEquals(0.0257707621456498790029987, rot.getQ1().getReal(), 1.0e-15);
         assertEquals(-0.0000000002503012255839931, rot.getQ2().getReal(), 1.0e-15);
         assertEquals(-0.7819270390861109450724902, rot.getQ3().getReal(), 1.0e-15);
     }
@@ -959,9 +959,9 @@ class FieldRotationDfpTest {
 
         FieldRotation<Dfp> quat = new FieldRotation<>(u1, u2, v1, v2);
         double q2 = quat.getQ0().getReal() * quat.getQ0().getReal() +
-                    quat.getQ1().getReal() * quat.getQ1().getReal() +
-                    quat.getQ2().getReal() * quat.getQ2().getReal() +
-                    quat.getQ3().getReal() * quat.getQ3().getReal();
+                quat.getQ1().getReal() * quat.getQ1().getReal() +
+                quat.getQ2().getReal() * quat.getQ2().getReal() +
+                quat.getQ3().getReal() * quat.getQ3().getReal();
         assertEquals(1.0, q2, 1.0e-14);
         assertEquals(0.0, FieldVector3D.angle(v1, quat.applyTo(u1)).getReal(), 1.0e-14);
         assertEquals(0.0, FieldVector3D.angle(v2, quat.applyTo(u2)).getReal(), 1.0e-14);
@@ -978,12 +978,12 @@ class FieldRotationDfpTest {
     }
 
     private FieldRotation<Dfp> createRotation(double q0, double q1, double q2, double q3,
-                                      boolean needsNormalization) {
+                                              boolean needsNormalization) {
         return new FieldRotation<>(field.newDfp(q0),
-                                   field.newDfp(q1),
-                                   field.newDfp(q2),
-                                   field.newDfp(q3),
-                                   needsNormalization);
+                field.newDfp(q1),
+                field.newDfp(q2),
+                field.newDfp(q3),
+                needsNormalization);
     }
 
     private FieldRotation<Dfp> createRotation(double[][] m, double threshold) {
@@ -1023,7 +1023,5 @@ class FieldRotationDfpTest {
     void tearDown() {
         field = null;
     }
-
-    private DfpField field;
 
 }

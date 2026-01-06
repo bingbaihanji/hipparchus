@@ -21,25 +21,26 @@ import org.hipparchus.complex.Complex;
 import org.hipparchus.complex.FieldComplex;
 import org.hipparchus.util.FastMath;
 
-/** Elliptic integrals in Carlson symmetric form.
+/**
+ * Elliptic integrals in Carlson symmetric form.
  * <p>
  * This utility class computes the various symmetric elliptic
  * integrals defined as:
  * \[
- *   \left\{\begin{align}
- *   R_F(x,y,z)   &amp;= \frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{s(t)}\\
- *   R_J(x,y,z,p) &amp;= \frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{s(t)(t+p)}\\
- *   R_G(x,y,z)   &amp;= \frac{1}{4}\int_{0}^{\infty}\frac{1}{s(t)}
-                     \left(\frac{x}{t+x}+\frac{y}{t+y}+\frac{z}{t+z}\right)t\mathrm{d}t\\
- *   R_D(x,y,z)   &amp;= R_J(x,y,z,z)\\
- *   R_C(x,y)     &amp;= R_F(x,y,y)
- *   \end{align}\right.
+ * \left\{\begin{align}
+ * R_F(x,y,z)   &amp;= \frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{s(t)}\\
+ * R_J(x,y,z,p) &amp;= \frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{s(t)(t+p)}\\
+ * R_G(x,y,z)   &amp;= \frac{1}{4}\int_{0}^{\infty}\frac{1}{s(t)}
+ * \left(\frac{x}{t+x}+\frac{y}{t+y}+\frac{z}{t+z}\right)t\mathrm{d}t\\
+ * R_D(x,y,z)   &amp;= R_J(x,y,z,z)\\
+ * R_C(x,y)     &amp;= R_F(x,y,y)
+ * \end{align}\right.
  * \]
  * </p>
  * <p>
  * where
  * \[
- *   s(t) = \sqrt{t+x}\sqrt{t+y}\sqrt{t+z}
+ * s(t) = \sqrt{t+x}\sqrt{t+y}\sqrt{t+z}
  * \]
  * </p>
  * <p>
@@ -59,22 +60,26 @@ import org.hipparchus.util.FastMath;
  * for a thorough explanation.
  * </em>
  * </p>
+ *
  * @since 2.0
  */
 public class CarlsonEllipticIntegral {
 
-    /** Private constructor for a utility class.
+    /**
+     * Private constructor for a utility class.
      */
     private CarlsonEllipticIntegral() {
     }
 
-    /** Compute Carlson elliptic integral R<sub>C</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>C</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>C</sub>is defined as
      * \[
-     *   R_C(x,y,z)=R_F(x,y,y)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}(t+y)}
+     * R_C(x,y,z)=R_F(x,y,y)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}(t+y)}
      * \]
      * </p>
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @return Carlson elliptic integral R<sub>C</sub>
@@ -90,15 +95,17 @@ public class CarlsonEllipticIntegral {
         }
     }
 
-    /** Compute Carlson elliptic integral R<sub>C</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>C</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>C</sub>is defined as
      * \[
-     *   R_C(x,y,z)=R_F(x,y,y)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}(t+y)}
+     * R_C(x,y,z)=R_F(x,y,y)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}(t+y)}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
      * @param <T> type of the field elements
      * @return Carlson elliptic integral R<sub>C</sub>
      */
@@ -113,13 +120,15 @@ public class CarlsonEllipticIntegral {
         }
     }
 
-    /** Compute Carlson elliptic integral R<sub>C</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>C</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>C</sub>is defined as
      * \[
-     *   R_C(x,y,z)=R_F(x,y,y)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}(t+y)}
+     * R_C(x,y,z)=R_F(x,y,y)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}(t+y)}
      * \]
      * </p>
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @return Carlson elliptic integral R<sub>C</sub>
@@ -135,15 +144,17 @@ public class CarlsonEllipticIntegral {
         }
     }
 
-    /** Compute Carlson elliptic integral R<sub>C</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>C</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>C</sub>is defined as
      * \[
-     *   R_C(x,y,z)=R_F(x,y,y)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}(t+y)}
+     * R_C(x,y,z)=R_F(x,y,y)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}(t+y)}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
      * @param <T> type of the field elements
      * @return Carlson elliptic integral R<sub>C</sub>
      */
@@ -158,13 +169,15 @@ public class CarlsonEllipticIntegral {
         }
     }
 
-    /** Compute Carlson elliptic integral R<sub>F</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>F</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>F</sub> is defined as
      * \[
-     *   R_F(x,y,z)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}}
+     * R_F(x,y,z)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}}
      * \]
      * </p>
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z third symmetric variable of the integral
@@ -174,16 +187,18 @@ public class CarlsonEllipticIntegral {
         return new RfRealDuplication(x, y, z).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>F</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>F</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>F</sub> is defined as
      * \[
-     *   R_F(x,y,z)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}}
+     * R_F(x,y,z)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   third symmetric variable of the integral
      * @param <T> type of the field elements
      * @return Carlson elliptic integral R<sub>F</sub>
      */
@@ -191,13 +206,15 @@ public class CarlsonEllipticIntegral {
         return new RfFieldDuplication<>(x, y, z).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>F</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>F</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>F</sub> is defined as
      * \[
-     *   R_F(x,y,z)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}}
+     * R_F(x,y,z)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}}
      * \]
      * </p>
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z third symmetric variable of the integral
@@ -207,16 +224,18 @@ public class CarlsonEllipticIntegral {
         return new RfFieldDuplication<>(x, y, z).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>F</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>F</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>F</sub> is defined as
      * \[
-     *   R_F(x,y,z)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}}
+     * R_F(x,y,z)=\frac{1}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   third symmetric variable of the integral
      * @param <T> type of the field elements
      * @return Carlson elliptic integral R<sub>F</sub>
      */
@@ -224,13 +243,15 @@ public class CarlsonEllipticIntegral {
         return new RfFieldDuplication<>(x, y, z).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>J</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>J</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>J</sub> is defined as
      * \[
-     *   R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
+     * R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
      * \]
      * </p>
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z third symmetric variable of the integral
@@ -242,17 +263,19 @@ public class CarlsonEllipticIntegral {
         return rJ(x, y, z, p, delta);
     }
 
-    /** Compute Carlson elliptic integral R<sub>J</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>J</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>J</sub> is defined as
      * \[
-     *   R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
+     * R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
-     * @param p fourth <em>not</em> symmetric variable of the integral
+     *
+     * @param x     first symmetric variable of the integral
+     * @param y     second symmetric variable of the integral
+     * @param z     third symmetric variable of the integral
+     * @param p     fourth <em>not</em> symmetric variable of the integral
      * @param delta precomputed value of (p-x)(p-y)(p-z)
      * @return Carlson elliptic integral R<sub>J</sub>
      */
@@ -260,51 +283,57 @@ public class CarlsonEllipticIntegral {
         return new RjRealDuplication(x, y, z, p, delta).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>J</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>J</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>J</sub> is defined as
      * \[
-     *   R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
+     * R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
-     * @param p fourth <em>not</em> symmetric variable of the integral
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   third symmetric variable of the integral
+     * @param p   fourth <em>not</em> symmetric variable of the integral
      * @param <T> type of the field elements
      * @return Carlson elliptic integral R<sub>J</sub>
      */
     public static <T extends CalculusFieldElement<T>> T rJ(final T x, final T y, final T z, final T p) {
         final T delta = p.subtract(x).multiply(p.subtract(y)).multiply(p.subtract(z));
-        return new RjFieldDuplication<>(x, y, z, p, delta). integral();
+        return new RjFieldDuplication<>(x, y, z, p, delta).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>J</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>J</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>J</sub> is defined as
      * \[
-     *   R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
+     * R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
-     * @param p fourth <em>not</em> symmetric variable of the integral
+     *
+     * @param x     first symmetric variable of the integral
+     * @param y     second symmetric variable of the integral
+     * @param z     third symmetric variable of the integral
+     * @param p     fourth <em>not</em> symmetric variable of the integral
      * @param delta precomputed value of (p-x)(p-y)(p-z)
-     * @param <T> type of the field elements
+     * @param <T>   type of the field elements
      * @return Carlson elliptic integral R<sub>J</sub>
      */
     public static <T extends CalculusFieldElement<T>> T rJ(final T x, final T y, final T z, final T p, final T delta) {
         return new RjFieldDuplication<>(x, y, z, p, delta).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>J</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>J</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>J</sub> is defined as
      * \[
-     *   R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
+     * R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
      * \]
      * </p>
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z third symmetric variable of the integral
@@ -316,17 +345,19 @@ public class CarlsonEllipticIntegral {
         return new RjFieldDuplication<>(x, y, z, p, delta).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>J</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>J</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>J</sub> is defined as
      * \[
-     *   R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
+     * R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
-     * @param p fourth <em>not</em> symmetric variable of the integral
+     *
+     * @param x     first symmetric variable of the integral
+     * @param y     second symmetric variable of the integral
+     * @param z     third symmetric variable of the integral
+     * @param p     fourth <em>not</em> symmetric variable of the integral
      * @param delta precomputed value of (p-x)(p-y)(p-z)
      * @return Carlson elliptic integral R<sub>J</sub>
      */
@@ -334,17 +365,19 @@ public class CarlsonEllipticIntegral {
         return new RjFieldDuplication<>(x, y, z, p, delta).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>J</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>J</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>J</sub> is defined as
      * \[
-     *   R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
+     * R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
-     * @param p fourth <em>not</em> symmetric variable of the integral
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   third symmetric variable of the integral
+     * @param p   fourth <em>not</em> symmetric variable of the integral
      * @param <T> type of the field elements
      * @return Carlson elliptic integral R<sub>J</sub>
      */
@@ -354,19 +387,21 @@ public class CarlsonEllipticIntegral {
         return new RjFieldDuplication<>(x, y, z, p, delta).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>J</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>J</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>J</sub> is defined as
      * \[
-     *   R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
+     * R_J(x,y,z,p)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+p)}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
-     * @param p fourth <em>not</em> symmetric variable of the integral
+     *
+     * @param x     first symmetric variable of the integral
+     * @param y     second symmetric variable of the integral
+     * @param z     third symmetric variable of the integral
+     * @param p     fourth <em>not</em> symmetric variable of the integral
      * @param delta precomputed value of (p-x)(p-y)(p-z)
-     * @param <T> type of the field elements
+     * @param <T>   type of the field elements
      * @return Carlson elliptic integral R<sub>J</sub>
      */
     public static <T extends CalculusFieldElement<T>> FieldComplex<T> rJ(final FieldComplex<T> x, final FieldComplex<T> y,
@@ -375,13 +410,15 @@ public class CarlsonEllipticIntegral {
         return new RjFieldDuplication<>(x, y, z, p, delta).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>D</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>D</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>D</sub> is defined as
      * \[
-     *   R_D(x,y,z)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+z)}
+     * R_D(x,y,z)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+z)}
      * \]
      * </p>
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z third symmetric variable of the integral
@@ -391,16 +428,18 @@ public class CarlsonEllipticIntegral {
         return new RdRealDuplication(x, y, z).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>D</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>D</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>D</sub> is defined as
      * \[
-     *   R_D(x,y,z)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+z)}
+     * R_D(x,y,z)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+z)}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   third symmetric variable of the integral
      * @param <T> type of the field elements
      * @return Carlson elliptic integral R<sub>D</sub>
      */
@@ -408,13 +447,15 @@ public class CarlsonEllipticIntegral {
         return new RdFieldDuplication<>(x, y, z).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>D</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>D</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>D</sub> is defined as
      * \[
-     *   R_D(x,y,z)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+z)}
+     * R_D(x,y,z)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+z)}
      * \]
      * </p>
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z third symmetric variable of the integral
@@ -424,16 +465,18 @@ public class CarlsonEllipticIntegral {
         return new RdFieldDuplication<>(x, y, z).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>D</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>D</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>D</sub> is defined as
      * \[
-     *   R_D(x,y,z)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+z)}
+     * R_D(x,y,z)=\frac{3}{2}\int_{0}^{\infty}\frac{\mathrm{d}t}{\sqrt{t+x}\sqrt{t+y}\sqrt{t+z}(t+z)}
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   third symmetric variable of the integral
      * @param <T> type of the field elements
      * @return Carlson elliptic integral R<sub>D</sub>
      */
@@ -442,14 +485,16 @@ public class CarlsonEllipticIntegral {
         return new RdFieldDuplication<>(x, y, z).integral();
     }
 
-    /** Compute Carlson elliptic integral R<sub>G</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>G</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>G</sub>is defined as
      * \[
-     *   R_{G}(x,y,z)=\frac{1}{4}\int_{0}^{\infty}\frac{1}{s(t)}
-     *                \left(\frac{x}{t+x}+\frac{y}{t+y}+\frac{z}{t+z}\right)t\mathrm{d}t
+     * R_{G}(x,y,z)=\frac{1}{4}\int_{0}^{\infty}\frac{1}{s(t)}
+     * \left(\frac{x}{t+x}+\frac{y}{t+y}+\frac{z}{t+z}\right)t\mathrm{d}t
      * \]
      * </p>
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z second symmetric variable of the integral
@@ -459,17 +504,19 @@ public class CarlsonEllipticIntegral {
         return generalComputeRg(x, y, z);
     }
 
-    /** Compute Carlson elliptic integral R<sub>G</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>G</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>G</sub>is defined as
      * \[
-     *   R_{G}(x,y,z)=\frac{1}{4}\int_{0}^{\infty}\frac{1}{s(t)}
-     *                \left(\frac{x}{t+x}+\frac{y}{t+y}+\frac{z}{t+z}\right)t\mathrm{d}t
+     * R_{G}(x,y,z)=\frac{1}{4}\int_{0}^{\infty}\frac{1}{s(t)}
+     * \left(\frac{x}{t+x}+\frac{y}{t+y}+\frac{z}{t+z}\right)t\mathrm{d}t
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z second symmetric variable of the integral
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   second symmetric variable of the integral
      * @param <T> type of the field elements
      * @return Carlson elliptic integral R<sub>G</sub>
      */
@@ -477,14 +524,16 @@ public class CarlsonEllipticIntegral {
         return generalComputeRg(x, y, z);
     }
 
-    /** Compute Carlson elliptic integral R<sub>G</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>G</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>G</sub>is defined as
      * \[
-     *   R_{G}(x,y,z)=\frac{1}{4}\int_{0}^{\infty}\frac{1}{s(t)}
-     *                \left(\frac{x}{t+x}+\frac{y}{t+y}+\frac{z}{t+z}\right)t\mathrm{d}t
+     * R_{G}(x,y,z)=\frac{1}{4}\int_{0}^{\infty}\frac{1}{s(t)}
+     * \left(\frac{x}{t+x}+\frac{y}{t+y}+\frac{z}{t+z}\right)t\mathrm{d}t
      * \]
      * </p>
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z second symmetric variable of the integral
@@ -494,17 +543,19 @@ public class CarlsonEllipticIntegral {
         return generalComputeRg(x, y, z);
     }
 
-    /** Compute Carlson elliptic integral R<sub>G</sub>.
+    /**
+     * Compute Carlson elliptic integral R<sub>G</sub>.
      * <p>
      * The Carlson elliptic integral R<sub>G</sub>is defined as
      * \[
-     *   R_{G}(x,y,z)=\frac{1}{4}\int_{0}^{\infty}\frac{1}{s(t)}
-     *                \left(\frac{x}{t+x}+\frac{y}{t+y}+\frac{z}{t+z}\right)t\mathrm{d}t
+     * R_{G}(x,y,z)=\frac{1}{4}\int_{0}^{\infty}\frac{1}{s(t)}
+     * \left(\frac{x}{t+x}+\frac{y}{t+y}+\frac{z}{t+z}\right)t\mathrm{d}t
      * \]
      * </p>
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z second symmetric variable of the integral
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   second symmetric variable of the integral
      * @param <T> type of the field elements
      * @return Carlson elliptic integral R<sub>G</sub>
      */
@@ -514,7 +565,9 @@ public class CarlsonEllipticIntegral {
         return generalComputeRg(x, y, z);
     }
 
-    /** Compute Carlson elliptic integral R<sub>G</sub> in the general case.
+    /**
+     * Compute Carlson elliptic integral R<sub>G</sub> in the general case.
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z third symmetric variable of the integral
@@ -545,10 +598,12 @@ public class CarlsonEllipticIntegral {
         }
     }
 
-    /** Compute Carlson elliptic integral R<sub>G</sub> in the general case.
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
+    /**
+     * Compute Carlson elliptic integral R<sub>G</sub> in the general case.
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   third symmetric variable of the integral
      * @param <T> type of the field elements (really {@link Complex} or {@link FieldComplex})
      * @return Carlson elliptic integral R<sub>G</sub>
      */
@@ -580,7 +635,9 @@ public class CarlsonEllipticIntegral {
         }
     }
 
-    /** Compute Carlson elliptic integral R<sub>G</sub> with already permuted variables to avoid cancellations.
+    /**
+     * Compute Carlson elliptic integral R<sub>G</sub> with already permuted variables to avoid cancellations.
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z third symmetric variable of the integral
@@ -595,10 +652,12 @@ public class CarlsonEllipticIntegral {
         }
     }
 
-    /** Compute Carlson elliptic integral R<sub>G</sub> with already permuted variables to avoid cancellations.
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
+    /**
+     * Compute Carlson elliptic integral R<sub>G</sub> with already permuted variables to avoid cancellations.
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   third symmetric variable of the integral
      * @param <T> type of the field elements (really {@link Complex} or {@link FieldComplex})
      * @return Carlson elliptic integral R<sub>G</sub>
      */
@@ -611,12 +670,14 @@ public class CarlsonEllipticIntegral {
         }
     }
 
-    /** Compute Carlson elliptic integral R<sub>G</sub> with non-zero third variable.
+    /**
+     * Compute Carlson elliptic integral R<sub>G</sub> with non-zero third variable.
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      * @param z third symmetric variable of the integral
-     * @see <a href="https://dlmf.nist.gov/19.21#E10">Digital Library of Mathematical Functions, equation 19.21.10</a>
      * @return Carlson elliptic integral R<sub>G</sub>
+     * @see <a href="https://dlmf.nist.gov/19.21#E10">Digital Library of Mathematical Functions, equation 19.21.10</a>
      */
     private static double safeComputeRg(final double x, final double y, final double z) {
 
@@ -634,13 +695,15 @@ public class CarlsonEllipticIntegral {
 
     }
 
-    /** Compute Carlson elliptic integral R<sub>G</sub> with non-zero third variable.
-     * @param x first symmetric variable of the integral
-     * @param y second symmetric variable of the integral
-     * @param z third symmetric variable of the integral
+    /**
+     * Compute Carlson elliptic integral R<sub>G</sub> with non-zero third variable.
+     *
+     * @param x   first symmetric variable of the integral
+     * @param y   second symmetric variable of the integral
+     * @param z   third symmetric variable of the integral
      * @param <T> type of the field elements (really {@link Complex} or {@link FieldComplex})
-     * @see <a href="https://dlmf.nist.gov/19.21#E10">Digital Library of Mathematical Functions, equation 19.21.10</a>
      * @return Carlson elliptic integral R<sub>G</sub>
+     * @see <a href="https://dlmf.nist.gov/19.21#E10">Digital Library of Mathematical Functions, equation 19.21.10</a>
      */
     private static <T extends CalculusFieldElement<T>> T safeComputeRg(final T x, final T y, final T z) {
 

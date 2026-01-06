@@ -21,9 +21,9 @@
  */
 package org.hipparchus.geometry.euclidean.twod.hull;
 
-import java.util.Collection;
-
 import org.hipparchus.geometry.euclidean.twod.Vector2D;
+
+import java.util.Collection;
 
 /**
  * Test class for AklToussaintHeuristic.

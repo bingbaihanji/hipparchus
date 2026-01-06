@@ -21,9 +21,9 @@
  */
 package org.hipparchus.clustering.distance;
 
-import java.io.Serializable;
-
 import org.hipparchus.exception.MathIllegalArgumentException;
+
+import java.io.Serializable;
 
 /**
  * Interface for distance measures of n-dimensional vectors.

@@ -24,22 +24,7 @@ import org.hipparchus.analysis.solvers.BracketingNthOrderBrentSolver;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.ode.DenseOutputModel;
-import org.hipparchus.ode.ExpandableODE;
-import org.hipparchus.ode.LocalizedODEFormats;
-import org.hipparchus.ode.ODEIntegrator;
-import org.hipparchus.ode.ODEState;
-import org.hipparchus.ode.ODEStateAndDerivative;
-import org.hipparchus.ode.OrdinaryDifferentialEquation;
-import org.hipparchus.ode.SecondaryODE;
-import org.hipparchus.ode.TestProblem1;
-import org.hipparchus.ode.TestProblem2;
-import org.hipparchus.ode.TestProblem3;
-import org.hipparchus.ode.TestProblem4;
-import org.hipparchus.ode.TestProblem5;
-import org.hipparchus.ode.TestProblem6;
-import org.hipparchus.ode.TestProblemAbstract;
-import org.hipparchus.ode.TestProblemHandler;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.events.Action;
 import org.hipparchus.ode.events.AdaptableInterval;
 import org.hipparchus.ode.events.ODEEventDetector;
@@ -50,19 +35,11 @@ import org.hipparchus.ode.sampling.StepInterpolatorTestUtils;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.*;
 import java.util.Random;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class RungeKuttaIntegratorAbstractTest {
 
@@ -73,10 +50,10 @@ public abstract class RungeKuttaIntegratorAbstractTest {
 
     protected void doTestMissedEndEvent(final double epsilonT,
                                         final double epsilonY)
-        throws MathIllegalArgumentException, MathIllegalStateException {
-        final double   t0     = 1878250320.0000029;
-        final double   tEvent = 1878250379.9999986;
-        final double[] k      = new double[] { 1.0e-4, 1.0e-5, 1.0e-6 };
+            throws MathIllegalArgumentException, MathIllegalStateException {
+        final double t0 = 1878250320.0000029;
+        final double tEvent = 1878250379.9999986;
+        final double[] k = new double[]{1.0e-4, 1.0e-5, 1.0e-6};
         OrdinaryDifferentialEquation ode = new OrdinaryDifferentialEquation() {
 
             public int getDimension() {
@@ -94,14 +71,14 @@ public abstract class RungeKuttaIntegratorAbstractTest {
 
         FixedStepRungeKuttaIntegrator integrator = createIntegrator(60.0);
 
-        double[] y0   = new double[k.length];
+        double[] y0 = new double[k.length];
         for (int i = 0; i < y0.length; ++i) {
             y0[i] = i;
         }
 
         ODEStateAndDerivative result = integrator.integrate(new ExpandableODE(ode),
-                                                            new ODEState(t0, y0),
-                                                            tEvent);
+                new ODEState(t0, y0),
+                tEvent);
         assertEquals(tEvent, result.getTime(), epsilonT);
         double[] y = result.getPrimaryState();
         for (int i = 0; i < y.length; ++i) {
@@ -110,17 +87,21 @@ public abstract class RungeKuttaIntegratorAbstractTest {
 
         integrator.addEventDetector(new ODEEventDetector() {
             public AdaptableInterval getMaxCheckInterval() {
-                return (s, isForward)-> Double.POSITIVE_INFINITY;
+                return (s, isForward) -> Double.POSITIVE_INFINITY;
             }
+
             public int getMaxIterationCount() {
                 return 100;
             }
+
             public BracketedUnivariateSolver<UnivariateFunction> getSolver() {
                 return new BracketingNthOrderBrentSolver(0, 1.0e-20, 0, 5);
             }
+
             public double g(ODEStateAndDerivative state) {
                 return state.getTime() - tEvent;
             }
+
             public ODEEventHandler getHandler() {
                 return (state, detector, increasing) -> {
                     assertEquals(tEvent, state.getTime(), epsilonT);
@@ -129,8 +110,8 @@ public abstract class RungeKuttaIntegratorAbstractTest {
             }
         });
         result = integrator.integrate(new ExpandableODE(ode),
-                                      new ODEState(t0, y0),
-                                      tEvent + 120);
+                new ODEState(t0, y0),
+                tEvent + 120);
         assertEquals(tEvent + 120, result.getTime(), epsilonT);
         y = result.getPrimaryState();
         for (int i = 0; i < y.length; ++i) {
@@ -144,22 +125,22 @@ public abstract class RungeKuttaIntegratorAbstractTest {
 
     protected void doTestSanityChecks() {
         FixedStepRungeKuttaIntegrator integrator = createIntegrator(0.01);
-        try  {
+        try {
             TestProblem1 pb = new TestProblem1();
             integrator.integrate(new ExpandableODE(pb),
-                                 new ODEState(0.0, new double[pb.getDimension() + 10]),
-                                 1.0);
+                    new ODEState(0.0, new double[pb.getDimension() + 10]),
+                    1.0);
             fail("an exception should have been thrown");
-        } catch(MathIllegalArgumentException ie) {
+        } catch (MathIllegalArgumentException ie) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, ie.getSpecifier());
         }
-        try  {
+        try {
             TestProblem1 pb = new TestProblem1();
             integrator.integrate(new ExpandableODE(pb),
-                                 new ODEState(0.0, new double[pb.getDimension()]),
-                                 0.0);
+                    new ODEState(0.0, new double[pb.getDimension()]),
+                    0.0);
             fail("an exception should have been thrown");
-        } catch(MathIllegalArgumentException ie) {
+        } catch (MathIllegalArgumentException ie) {
             assertEquals(LocalizedODEFormats.TOO_SMALL_INTEGRATION_INTERVAL, ie.getSpecifier());
         }
     }
@@ -170,16 +151,16 @@ public abstract class RungeKuttaIntegratorAbstractTest {
     protected void doTestDecreasingSteps(final double safetyValueFactor,
                                          final double safetyTimeFactor,
                                          final double epsilonT)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
-        TestProblemAbstract[] allProblems = new TestProblemAbstract[] {
-            new TestProblem1(), new TestProblem2(), new TestProblem3(),
-            new TestProblem4(), new TestProblem5(), new TestProblem6()
+        TestProblemAbstract[] allProblems = new TestProblemAbstract[]{
+                new TestProblem1(), new TestProblem2(), new TestProblem3(),
+                new TestProblem4(), new TestProblem5(), new TestProblem6()
         };
-        for (TestProblemAbstract pb :  allProblems) {
+        for (TestProblemAbstract pb : allProblems) {
 
             double previousValueError = Double.NaN;
-            double previousTimeError  = Double.NaN;
+            double previousTimeError = Double.NaN;
             for (int i = 4; i < 10; ++i) {
 
                 double step = FastMath.scalb(pb.getFinalTime() - pb.getInitialState().getTime(), -i);
@@ -194,8 +175,8 @@ public abstract class RungeKuttaIntegratorAbstractTest {
                 }
                 assertEquals(functions.length, integ.getEventDetectors().size());
                 ODEStateAndDerivative stop = integ.integrate(new ExpandableODE(pb),
-                                                                     pb.getInitialState(),
-                                                                     pb.getFinalTime());
+                        pb.getInitialState(),
+                        pb.getFinalTime());
                 if (functions.length == 0) {
                     assertEquals(pb.getFinalTime(), stop.getTime(), epsilonT);
                 }
@@ -241,9 +222,9 @@ public abstract class RungeKuttaIntegratorAbstractTest {
         integ.addStepHandler(handler);
         integ.integrate(new ExpandableODE(pb), pb.getInitialState(), pb.getFinalTime());
 
-        assertEquals(0, handler.getLastError(),         epsilonLast);
+        assertEquals(0, handler.getLastError(), epsilonLast);
         assertEquals(0, handler.getMaximalValueError(), epsilonMaxValue);
-        assertEquals(0, handler.getMaximalTimeError(),  epsilonMaxTime);
+        assertEquals(0, handler.getMaximalTimeError(), epsilonMaxTime);
         assertEquals(name, integ.getName());
 
     }
@@ -255,7 +236,7 @@ public abstract class RungeKuttaIntegratorAbstractTest {
                                  final double belowMaxValue,
                                  final double epsilonMaxTime,
                                  final String name)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         TestProblem1 pb = new TestProblem1();
         double step = 0.2 * (pb.getFinalTime() - pb.getInitialState().getTime());
@@ -265,9 +246,9 @@ public abstract class RungeKuttaIntegratorAbstractTest {
         integ.addStepHandler(handler);
         integ.integrate(new ExpandableODE(pb), pb.getInitialState(), pb.getFinalTime());
 
-        assertTrue(handler.getLastError()         > belowLast);
+        assertTrue(handler.getLastError() > belowLast);
         assertTrue(handler.getMaximalValueError() > belowMaxValue);
-        assertEquals(0, handler.getMaximalTimeError(),  epsilonMaxTime);
+        assertEquals(0, handler.getMaximalTimeError(), epsilonMaxTime);
         assertEquals(name, integ.getName());
 
     }
@@ -279,7 +260,7 @@ public abstract class RungeKuttaIntegratorAbstractTest {
                                   final double epsilonMaxValue,
                                   final double epsilonMaxTime,
                                   final String name)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         TestProblem5 pb = new TestProblem5();
         double step = FastMath.abs(0.001 * (pb.getFinalTime() - pb.getInitialState().getTime()));
@@ -289,9 +270,9 @@ public abstract class RungeKuttaIntegratorAbstractTest {
         integ.addStepHandler(handler);
         integ.integrate(new ExpandableODE(pb), pb.getInitialState(), pb.getFinalTime());
 
-        assertEquals(0, handler.getLastError(),         epsilonLast);
+        assertEquals(0, handler.getLastError(), epsilonLast);
         assertEquals(0, handler.getMaximalValueError(), epsilonMaxValue);
-        assertEquals(0, handler.getMaximalTimeError(),  epsilonMaxTime);
+        assertEquals(0, handler.getMaximalTimeError(), epsilonMaxTime);
         assertEquals(name, integ.getName());
 
     }
@@ -300,9 +281,9 @@ public abstract class RungeKuttaIntegratorAbstractTest {
     public abstract void testKepler();
 
     protected void doTestKepler(double expectedMaxError, double epsilon)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
-        final TestProblem3 pb  = new TestProblem3(0.9);
+        final TestProblem3 pb = new TestProblem3(0.9);
         double step = 0.0003 * (pb.getFinalTime() - pb.getInitialState().getTime());
 
         FixedStepRungeKuttaIntegrator integ = createIntegrator(step);
@@ -312,52 +293,26 @@ public abstract class RungeKuttaIntegratorAbstractTest {
         integ.integrate(expandable, pb.getInitialState(), pb.getFinalTime());
     }
 
-    private static class KeplerHandler implements ODEStepHandler {
-        private double maxError;
-        private final TestProblem3 pb;
-        private final double expectedMaxError;
-        private final double epsilon;
-        public KeplerHandler(TestProblem3 pb, double expectedMaxError, double epsilon) {
-            this.pb               = pb;
-            this.expectedMaxError = expectedMaxError;
-            this.epsilon          = epsilon;
-            this.maxError         = 0;
-        }
-        public void init(ODEStateAndDerivative state0, double t) {
-            maxError = 0;
-        }
-        public void handleStep(ODEStateInterpolator interpolator) {
-
-            ODEStateAndDerivative current = interpolator.getCurrentState();
-            double[] theoreticalY  = pb.computeTheoreticalState(current.getTime());
-            double dx = current.getPrimaryState()[0] - theoreticalY[0];
-            double dy = current.getPrimaryState()[1] - theoreticalY[1];
-            maxError = FastMath.max(maxError, dx * dx + dy * dy);
-        }
-        public void finish(ODEStateAndDerivative finalState) {
-            assertEquals(expectedMaxError, maxError, epsilon);
-        }
-    }
-
     @Test
     public abstract void testStepSize();
 
     protected void doTestStepSize(final double epsilon)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         final double finalTime = 5.0;
         final double step = 1.23456;
         FixedStepRungeKuttaIntegrator integ = createIntegrator(step);
         integ.addStepHandler(interpolator -> {
             if (interpolator.getCurrentState().getTime() < finalTime - 0.001) {
                 assertEquals(step,
-                                    interpolator.getCurrentState().getTime() - interpolator.getPreviousState().getTime(),
-                                    epsilon);
+                        interpolator.getCurrentState().getTime() - interpolator.getPreviousState().getTime(),
+                        epsilon);
             }
         });
         integ.integrate(new ExpandableODE(new OrdinaryDifferentialEquation() {
             public double[] computeDerivatives(double t, double[] y) {
-                return new double[] { 1.0 };
+                return new double[]{1.0};
             }
+
             public int getDimension() {
                 return 1;
             }
@@ -369,19 +324,19 @@ public abstract class RungeKuttaIntegratorAbstractTest {
 
     protected void doTestSingleStep(final double epsilon) {
 
-        final TestProblem3 pb  = new TestProblem3(0.9);
+        final TestProblem3 pb = new TestProblem3(0.9);
         double h = 0.0003 * (pb.getFinalTime() - pb.getInitialState().getTime());
 
         FixedStepRungeKuttaIntegrator integ = createIntegrator(Double.NaN);
-        double   t = pb.getInitialState().getTime();
+        double t = pb.getInitialState().getTime();
         double[] y = pb.getInitialState().getPrimaryState();
         for (int i = 0; i < 100; ++i) {
-            y  = integ.singleStep(pb, t, y, t + h);
+            y = integ.singleStep(pb, t, y, t + h);
             t += h;
         }
         double[] yth = pb.computeTheoreticalState(t);
-        double dx    = y[0] - yth[0];
-        double dy    = y[1] - yth[1];
+        double dx = y[0] - yth[0];
+        double dy = y[1] - yth[1];
         double error = dx * dx + dy * dy;
         assertEquals(0.0, error, epsilon);
     }
@@ -392,9 +347,9 @@ public abstract class RungeKuttaIntegratorAbstractTest {
     protected void doTestTooLargeFirstStep() {
 
         FixedStepRungeKuttaIntegrator integ = createIntegrator(0.5);
-        final double   t0 = 0;
-        final double[] y0 = new double[] { 1.0 };
-        final double   t  = 0.001;
+        final double t0 = 0;
+        final double[] y0 = new double[]{1.0};
+        final double t = 0.001;
         OrdinaryDifferentialEquation equations = new OrdinaryDifferentialEquation() {
 
             public int getDimension() {
@@ -403,8 +358,8 @@ public abstract class RungeKuttaIntegratorAbstractTest {
 
             public double[] computeDerivatives(double t, double[] y) {
                 assertTrue(t >= FastMath.nextAfter(t0, Double.NEGATIVE_INFINITY));
-                assertTrue(t <= FastMath.nextAfter(t,  Double.POSITIVE_INFINITY));
-                return new double[] { -100 * y[0] };
+                assertTrue(t <= FastMath.nextAfter(t, Double.POSITIVE_INFINITY));
+                return new double[]{-100 * y[0]};
             }
 
         };
@@ -418,19 +373,19 @@ public abstract class RungeKuttaIntegratorAbstractTest {
 
     protected void doTestUnstableDerivative(double epsilon) {
         final StepProblem stepProblem = new StepProblem((s, isForward) -> 999.0, 1.0e+12, 1000000, 0.0, 1.0, 2.0).
-                        withMaxCheck(1.0).
-                        withMaxIter(1000).
-                        withThreshold(1.0e-12);
-        assertEquals(1.0,     stepProblem.getMaxCheckInterval().currentInterval(null, true), 1.0e-15);
-        assertEquals(1000,    stepProblem.getMaxIterationCount());
+                withMaxCheck(1.0).
+                withMaxIter(1000).
+                withThreshold(1.0e-12);
+        assertEquals(1.0, stepProblem.getMaxCheckInterval().currentInterval(null, true), 1.0e-15);
+        assertEquals(1000, stepProblem.getMaxIterationCount());
         assertEquals(1.0e-12, stepProblem.getSolver().getAbsoluteAccuracy(), 1.0e-25);
         assertNotNull(stepProblem.getHandler());
         FixedStepRungeKuttaIntegrator integ = createIntegrator(0.3);
-      integ.addEventDetector(stepProblem);
-      ODEStateAndDerivative result = integ.integrate(new ExpandableODE(stepProblem),
-                                                     new ODEState(0, new double[1]),
-                                                     10.0);
-      assertEquals(8.0, result.getPrimaryState()[0], epsilon);
+        integ.addEventDetector(stepProblem);
+        ODEStateAndDerivative result = integ.integrate(new ExpandableODE(stepProblem),
+                new ODEState(0, new double[1]),
+                10.0);
+        assertEquals(8.0, result.getPrimaryState()[0], epsilon);
     }
 
     @Test
@@ -462,7 +417,7 @@ public abstract class RungeKuttaIntegratorAbstractTest {
                 // the main equation from within the additional equation
                 // it is not the proper way, but it is intended to check
                 // additional equations *can* change main equation
-                return new double[] { 0.5 * y[1], -0.5 * y[0] };
+                return new double[]{0.5 * y[1], -0.5 * y[0]};
             }
 
         };
@@ -483,7 +438,7 @@ public abstract class RungeKuttaIntegratorAbstractTest {
                     // and the control changes the primary state
                     primaryDot[i] *= 2;
                 }
-                return new double[] { -1 };
+                return new double[]{-1};
             }
 
         };
@@ -497,7 +452,7 @@ public abstract class RungeKuttaIntegratorAbstractTest {
             for (int i = 0; i <= 10; ++i) {
                 double tPrev = interpolator.getPreviousState().getTime();
                 double tCurr = interpolator.getCurrentState().getTime();
-                double t     = (tPrev * (10 - i) + tCurr * i) / 10;
+                double t = (tPrev * (10 - i) + tCurr * i) / 10;
                 ODEStateAndDerivative state = interpolator.getInterpolatedState(t);
                 assertEquals(2, state.getPrimaryStateDimension());
                 assertEquals(1, state.getNumberOfSecondaryStates());
@@ -505,20 +460,20 @@ public abstract class RungeKuttaIntegratorAbstractTest {
                 assertEquals(1, state.getSecondaryStateDimension(1));
                 assertEquals(3, state.getCompleteStateDimension());
                 max[0] = FastMath.max(max[0],
-                                      FastMath.abs(FastMath.sin(t) - state.getPrimaryState()[0]));
+                        FastMath.abs(FastMath.sin(t) - state.getPrimaryState()[0]));
                 max[0] = FastMath.max(max[0],
-                                      FastMath.abs(FastMath.cos(t) - state.getPrimaryState()[1]));
+                        FastMath.abs(FastMath.cos(t) - state.getPrimaryState()[1]));
                 max[1] = FastMath.max(max[1],
-                                      FastMath.abs(1 - t - state.getSecondaryState(1)[0]));
+                        FastMath.abs(1 - t - state.getSecondaryState(1)[0]));
             }
         });
 
-        double[] primary0 = new double[] { 0.0, 1.0 };
-        double[][] secondary0 =  new double[][] { { 1.0 } };
+        double[] primary0 = new double[]{0.0, 1.0};
+        double[][] secondary0 = new double[][]{{1.0}};
         ODEState initialState = new ODEState(0.0, primary0, secondary0);
 
         ODEStateAndDerivative finalState =
-                        integrator.integrate(expandable, initialState, 10.0);
+                integrator.integrate(expandable, initialState, 10.0);
         assertEquals(10.0, finalState.getTime(), 1.0e-12);
         assertEquals(0, max[0], epsilonSinCos);
         assertEquals(0, max[1], epsilonLinear);
@@ -533,10 +488,11 @@ public abstract class RungeKuttaIntegratorAbstractTest {
                 public int getDimension() {
                     return 1;
                 }
+
                 public double[] computeDerivatives(double t, double[] y) {
-                    return new double[] { FastMath.log(t) };
+                    return new double[]{FastMath.log(t)};
                 }
-            }, new ODEState(1.0, new double[] { 1.0 }), -1.0);
+            }, new ODEState(1.0, new double[]{1.0}), -1.0);
             fail("an exception should have been thrown");
         } catch (MathIllegalStateException mise) {
             assertEquals(LocalizedODEFormats.NAN_APPEARING_DURING_INTEGRATION, mise.getSpecifier());
@@ -557,17 +513,17 @@ public abstract class RungeKuttaIntegratorAbstractTest {
             integ.integrate(pb, pb.getInitialState(), pb.getFinalTime());
 
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            ObjectOutputStream    oos = new ObjectOutputStream(bos);
+            ObjectOutputStream oos = new ObjectOutputStream(bos);
             for (ODEStepHandler handler : integ.getStepHandlers()) {
                 oos.writeObject(handler);
             }
 
-            assertTrue(bos.size () >  9 * expectedSize / 10, "size = " + bos.size ());
-            assertTrue(bos.size () < 11 * expectedSize / 10, "size = " + bos.size ());
+            assertTrue(bos.size() > 9 * expectedSize / 10, "size = " + bos.size());
+            assertTrue(bos.size() < 11 * expectedSize / 10, "size = " + bos.size());
 
-            ByteArrayInputStream  bis = new ByteArrayInputStream(bos.toByteArray());
-            ObjectInputStream     ois = new ObjectInputStream(bis);
-            DenseOutputModel cm  = (DenseOutputModel) ois.readObject();
+            ByteArrayInputStream bis = new ByteArrayInputStream(bos.toByteArray());
+            ObjectInputStream ois = new ObjectInputStream(bis);
+            DenseOutputModel cm = (DenseOutputModel) ois.readObject();
 
             Random random = new Random(347588535632l);
             double maxError = 0.0;
@@ -575,7 +531,7 @@ public abstract class RungeKuttaIntegratorAbstractTest {
                 double r = random.nextDouble();
                 double time = r * pb.getInitialTime() + (1.0 - r) * pb.getFinalTime();
                 double[] interpolatedY = cm.getInterpolatedState(time).getPrimaryState();
-                double[] theoreticalY  = pb.computeTheoreticalState(time);
+                double[] theoreticalY = pb.computeTheoreticalState(time);
                 double dx = interpolatedY[0] - theoreticalY[0];
                 double dy = interpolatedY[1] - theoreticalY[1];
                 double error = dx * dx + dy * dy;
@@ -597,6 +553,37 @@ public abstract class RungeKuttaIntegratorAbstractTest {
         final double defaultStep = 60.;
         FixedStepRungeKuttaIntegrator integrator = createIntegrator(defaultStep);
         assertEquals(defaultStep, integrator.getDefaultStep(), 0.);
+    }
+
+    private static class KeplerHandler implements ODEStepHandler {
+        private final TestProblem3 pb;
+        private final double expectedMaxError;
+        private final double epsilon;
+        private double maxError;
+
+        public KeplerHandler(TestProblem3 pb, double expectedMaxError, double epsilon) {
+            this.pb = pb;
+            this.expectedMaxError = expectedMaxError;
+            this.epsilon = epsilon;
+            this.maxError = 0;
+        }
+
+        public void init(ODEStateAndDerivative state0, double t) {
+            maxError = 0;
+        }
+
+        public void handleStep(ODEStateInterpolator interpolator) {
+
+            ODEStateAndDerivative current = interpolator.getCurrentState();
+            double[] theoreticalY = pb.computeTheoreticalState(current.getTime());
+            double dx = current.getPrimaryState()[0] - theoreticalY[0];
+            double dy = current.getPrimaryState()[1] - theoreticalY[1];
+            maxError = FastMath.max(maxError, dx * dx + dy * dy);
+        }
+
+        public void finish(ODEStateAndDerivative finalState) {
+            assertEquals(expectedMaxError, maxError, epsilon);
+        }
     }
 
 }

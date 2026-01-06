@@ -14,12 +14,15 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Filtering
+
 ## Overview
+
 The filtering package provides classes useful for real-time process estimation:
 
-  * linear Kalman filter for linear processes
-  * extended Kalman filter for non-linear processes
+* linear Kalman filter for linear processes
+* extended Kalman filter for non-linear processes
 
 ![Kalman class diagram](images/userguide/kalman.png)
 
@@ -30,7 +33,8 @@ Depending on the type of process (linear or non-linear), a different type of Kal
 filter should be used (see below), and different interfaces must be implemented
 by users to model their process.
 
-In both cases, users must implement the general [Measurement](../apidocs/org/hipparchus/filtering/kalman/Measurement.html)
+In both cases, users must implement the
+general [Measurement](../apidocs/org/hipparchus/filtering/kalman/Measurement.html)
 interface, and their implementation will be used as the parameterized type T in the filter.
 
 In both cases, once users have created a Kalman filter of the appropriate type, they will feed it with
@@ -43,28 +47,29 @@ In both cases, the user-implemented process can decide if a measurement should b
 the corrected process estimate will be the same as the predicted state estimate.
 
 ## Linear processes
+
 Linear processes with command are governed by the evolution equation on state \\(x_k\\):
 
 \\[
-  x_k = A_{k-1} x_{k-1} + B_{k-1} u_{k-1} + w_{k-1}
-\\]
-
- where
-
-  * \\(A_{k-1}\\) is the state transition matrix in the absence of control
-  * \\(B_{k-1}\\) is the control matrix
-  * \\(u_{k-1}\\) is the command
-  * \\(w_{k-1}\\) is the process noise, which has covariance matrix \\(Q_{k-1}\\)
-
-and by the measurement equation on measurement \\(z_k\\):
-\\[
-  z_k = H_k x_k + r_k
+x_k = A_{k-1} x_{k-1} + B_{k-1} u_{k-1} + w_{k-1}
 \\]
 
 where
 
-  * \\(H_k\\) is the measurement matrix
-  * \\(r_{k-1}\\) is the measurement noise, which has covariance matrix \\(R_k\\)
+* \\(A_{k-1}\\) is the state transition matrix in the absence of control
+* \\(B_{k-1}\\) is the control matrix
+* \\(u_{k-1}\\) is the command
+* \\(w_{k-1}\\) is the process noise, which has covariance matrix \\(Q_{k-1}\\)
+
+and by the measurement equation on measurement \\(z_k\\):
+\\[
+z_k = H_k x_k + r_k
+\\]
+
+where
+
+* \\(H_k\\) is the measurement matrix
+* \\(r_{k-1}\\) is the measurement noise, which has covariance matrix \\(R_k\\)
 
 In order to estimate the state of a linear process, users must implement
 the [LinearProcess](../apidocs/org/hipparchus/filtering/kalman/linear/LinearProcess.html) interface
@@ -76,26 +81,27 @@ If a measurement should be ignored, a null measurement Jacobian matrix should be
 instance returned by the linear process.
 
 ## Non-linear processes
+
 Non-linear processes with command are governed by the evolution equation on state \\(x_k\\):
 
 \\[
-  x_k = f(x_{k-1}) + w_{k-1}
-\\]
-
- where
-
-  * \\(f\\) is an evolution function
-  * \\(w_{k-1}\\) is the process noise, which has covariance matrix \\(Q_{k-1}\\)
-
-and by the measurement equation on measurement \\(z_k\\):
-\\[
-  z_k = m(x_k) + r_k
+x_k = f(x_{k-1}) + w_{k-1}
 \\]
 
 where
 
-  * \\(m\\) is a measurement function
-  * \\(r_{k-1}\\) is the measurement noise, which has covariance matrix \\(R_k\\)
+* \\(f\\) is an evolution function
+* \\(w_{k-1}\\) is the process noise, which has covariance matrix \\(Q_{k-1}\\)
+
+and by the measurement equation on measurement \\(z_k\\):
+\\[
+z_k = m(x_k) + r_k
+\\]
+
+where
+
+* \\(m\\) is a measurement function
+* \\(r_{k-1}\\) is the measurement noise, which has covariance matrix \\(R_k\\)
 
 In order to estimate the state of a non-linear process, users must implement
 the [NonLinearProcess](../apidocs/org/hipparchus/filtering/kalman/extended/NonLinearProcess.html) interface

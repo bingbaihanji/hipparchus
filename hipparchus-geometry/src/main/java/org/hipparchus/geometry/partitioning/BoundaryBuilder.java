@@ -24,32 +24,38 @@ package org.hipparchus.geometry.partitioning;
 import org.hipparchus.geometry.Point;
 import org.hipparchus.geometry.Space;
 
-/** Visitor building boundary shell tree.
+/**
+ * Visitor building boundary shell tree.
  * <p>
  * The boundary shell is represented as {@link BoundaryAttribute boundary attributes}
  * at each internal node.
  * </p>
+ *
  * @param <S> Type of the space.
  * @param <P> Type of the points in space.
  * @param <H> Type of the hyperplane.
  * @param <I> Type of the sub-hyperplane.
  */
 class BoundaryBuilder<S extends Space, P extends Point<S, P>, H extends Hyperplane<S, P, H, I>, I extends SubHyperplane<S, P, H, I>>
-    implements BSPTreeVisitor<S, P, H, I> {
+        implements BSPTreeVisitor<S, P, H, I> {
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Order visitOrder(BSPTree<S, P, H, I> node) {
         return Order.PLUS_MINUS_SUB;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void visitInternalNode(BSPTree<S, P, H, I> node) {
 
-        I                    plusOutside = null;
-        I                    plusInside  = null;
-        NodesSet<S, P, H, I> splitters   = null;
+        I plusOutside = null;
+        I plusInside = null;
+        NodesSet<S, P, H, I> splitters = null;
 
         // characterize the cut sub-hyperplane,
         // first with respect to the plus sub-tree
@@ -99,7 +105,9 @@ class BoundaryBuilder<S extends Space, P extends Point<S, P>, H extends Hyperpla
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void visitLeafNode(BSPTree<S, P, H, I> node) {
     }

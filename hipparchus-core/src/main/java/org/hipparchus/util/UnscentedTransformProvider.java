@@ -23,13 +23,15 @@ import org.hipparchus.linear.RealVector;
 
 /**
  * Provider for unscented transform.
+ *
  * @since 2.2
  */
 public interface UnscentedTransformProvider {
 
     /**
      * Perform the unscented transform from a state and its covariance.
-     * @param state process state
+     *
+     * @param state      process state
      * @param covariance covariance associated with the process state
      * @return an array containing the sigma points of the unscented transform
      */
@@ -44,6 +46,7 @@ public interface UnscentedTransformProvider {
      * <p>
      * It corresponds to Equation 17 of "Wan, E. A., &amp; Van Der Merwe, R. The unscented Kalman filter for nonlinear estimation"
      * </p>
+     *
      * @param sigmaPoints input samples
      * @return weighted mean state
      */
@@ -68,7 +71,8 @@ public interface UnscentedTransformProvider {
         return weightedMean;
     }
 
-    /** Computes the unscented covariance matrix from a weighted mean state and a set of sigma points.
+    /**
+     * Computes the unscented covariance matrix from a weighted mean state and a set of sigma points.
      * <p>
      * This method can be used for computing both the predicted state
      * covariance matrix and the innovation covariance matrix in an Unscented Kalman filter.
@@ -76,8 +80,9 @@ public interface UnscentedTransformProvider {
      * <p>
      * It corresponds to Equation 18 of "Wan, E. A., &amp; Van Der Merwe, R. The unscented Kalman filter for nonlinear estimation"
      * </p>
+     *
      * @param sigmaPoints input sigma points
-     * @param meanState weighted mean state
+     * @param meanState   weighted mean state
      * @return the unscented covariance matrix
      */
     default RealMatrix getUnscentedCovariance(RealVector[] sigmaPoints, RealVector meanState) {
@@ -104,6 +109,7 @@ public interface UnscentedTransformProvider {
 
     /**
      * Perform the inverse unscented transform from an array of sigma points.
+     *
      * @param sigmaPoints array containing the sigma points of the unscented transform
      * @return mean state and associated covariance
      */
@@ -118,12 +124,14 @@ public interface UnscentedTransformProvider {
 
     /**
      * Get the covariance weights.
+     *
      * @return the covariance weights
      */
     RealVector getWc();
 
     /**
      * Get the mean weights.
+     *
      * @return the mean weights
      */
     RealVector getWm();

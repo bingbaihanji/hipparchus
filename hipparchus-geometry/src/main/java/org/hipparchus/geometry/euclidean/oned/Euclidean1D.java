@@ -22,43 +22,52 @@
 
 package org.hipparchus.geometry.euclidean.oned;
 
-import java.io.Serializable;
-
 import org.hipparchus.exception.MathRuntimeException;
 import org.hipparchus.geometry.LocalizedGeometryFormats;
 import org.hipparchus.geometry.Space;
+
+import java.io.Serializable;
 
 /**
  * This class implements a one-dimensional space.
  */
 public class Euclidean1D implements Serializable, Space {
 
-    /** Serializable version identifier. */
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = -1178039568877797126L;
 
-    /** Private constructor for the singleton.
+    /**
+     * Private constructor for the singleton.
      */
     private Euclidean1D() {
     }
 
-    /** Get the unique instance.
+    /**
+     * Get the unique instance.
+     *
      * @return the unique instance
      */
     public static Euclidean1D getInstance() {
         return LazyHolder.INSTANCE;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getDimension() {
         return 1;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * As the 1-dimension Euclidean space does not have proper sub-spaces,
      * this method always throws a {@link NoSubSpaceException}
      * </p>
+     *
      * @return nothing
      * @throws NoSubSpaceException in all cases
      */
@@ -68,34 +77,44 @@ public class Euclidean1D implements Serializable, Space {
     }
 
     // CHECKSTYLE: stop HideUtilityClassConstructor
-    /** Holder for the instance.
-     * <p>We use here the Initialization On Demand Holder Idiom.</p>
-     */
-    private static class LazyHolder {
-        /** Cached field instance. */
-        private static final Euclidean1D INSTANCE = new Euclidean1D();
-    }
-    // CHECKSTYLE: resume HideUtilityClassConstructor
 
-    /** Handle deserialization of the singleton.
+    /**
+     * Handle deserialization of the singleton.
+     *
      * @return the singleton instance
      */
     private Object readResolve() {
         // return the singleton instance
         return LazyHolder.INSTANCE;
     }
+    // CHECKSTYLE: resume HideUtilityClassConstructor
 
-    /** Specialized exception for inexistent sub-space.
+    /**
+     * Holder for the instance.
+     * <p>We use here the Initialization On Demand Holder Idiom.</p>
+     */
+    private static class LazyHolder {
+        /**
+         * Cached field instance.
+         */
+        private static final Euclidean1D INSTANCE = new Euclidean1D();
+    }
+
+    /**
+     * Specialized exception for inexistent sub-space.
      * <p>
      * This exception is thrown when attempting to get the sub-space of a one-dimensional space
      * </p>
      */
     public static class NoSubSpaceException extends MathRuntimeException {
 
-        /** Serializable UID. */
+        /**
+         * Serializable UID.
+         */
         private static final long serialVersionUID = 20140225L;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
          */
         public NoSubSpaceException() {
             super(LocalizedGeometryFormats.NOT_SUPPORTED_IN_DIMENSION_N, 1);

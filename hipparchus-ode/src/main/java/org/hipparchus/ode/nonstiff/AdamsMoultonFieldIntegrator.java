@@ -22,10 +22,8 @@
 
 package org.hipparchus.ode.nonstiff;
 
-import java.util.Arrays;
-
-import org.hipparchus.Field;
 import org.hipparchus.CalculusFieldElement;
+import org.hipparchus.Field;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.linear.Array2DRowFieldMatrix;
@@ -37,6 +35,8 @@ import org.hipparchus.ode.LocalizedODEFormats;
 import org.hipparchus.ode.nonstiff.interpolators.AdamsFieldStateInterpolator;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
+
+import java.util.Arrays;
 
 
 /**
@@ -177,56 +177,62 @@ import org.hipparchus.util.MathUtils;
  */
 public class AdamsMoultonFieldIntegrator<T extends CalculusFieldElement<T>> extends AdamsFieldIntegrator<T> {
 
-    /** Name of integration scheme. */
+    /**
+     * Name of integration scheme.
+     */
     public static final String METHOD_NAME = AdamsMoultonIntegrator.METHOD_NAME;
 
     /**
      * Build an Adams-Moulton integrator with the given order and error control parameters.
-     * @param field field to which the time and state vector elements belong
-     * @param nSteps number of steps of the method excluding the one being computed
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param field                 field to which the time and state vector elements belong
+     * @param nSteps                number of steps of the method excluding the one being computed
+     * @param minStep               minimal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
+     * @param maxStep               maximal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
      * @param scalAbsoluteTolerance allowed absolute error
      * @param scalRelativeTolerance allowed relative error
-     * @exception MathIllegalArgumentException if order is 1 or less
+     * @throws MathIllegalArgumentException if order is 1 or less
      */
     public AdamsMoultonFieldIntegrator(final Field<T> field, final int nSteps,
                                        final double minStep, final double maxStep,
                                        final double scalAbsoluteTolerance,
                                        final double scalRelativeTolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(field, METHOD_NAME, nSteps, nSteps + 1, minStep, maxStep,
-              scalAbsoluteTolerance, scalRelativeTolerance);
+                scalAbsoluteTolerance, scalRelativeTolerance);
     }
 
     /**
      * Build an Adams-Moulton integrator with the given order and error control parameters.
-     * @param field field to which the time and state vector elements belong
-     * @param nSteps number of steps of the method excluding the one being computed
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param field                field to which the time and state vector elements belong
+     * @param nSteps               number of steps of the method excluding the one being computed
+     * @param minStep              minimal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
+     * @param maxStep              maximal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
      * @param vecAbsoluteTolerance allowed absolute error
      * @param vecRelativeTolerance allowed relative error
-     * @exception IllegalArgumentException if order is 1 or less
+     * @throws IllegalArgumentException if order is 1 or less
      */
     public AdamsMoultonFieldIntegrator(final Field<T> field, final int nSteps,
                                        final double minStep, final double maxStep,
                                        final double[] vecAbsoluteTolerance,
                                        final double[] vecRelativeTolerance)
-        throws IllegalArgumentException {
+            throws IllegalArgumentException {
         super(field, METHOD_NAME, nSteps, nSteps + 1, minStep, maxStep,
-              vecAbsoluteTolerance, vecRelativeTolerance);
+                vecAbsoluteTolerance, vecRelativeTolerance);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected double errorEstimation(final T[] previousState, final T predictedTime,
                                      final T[] predictedState, final T[] predictedScaled,
@@ -234,12 +240,14 @@ public class AdamsMoultonFieldIntegrator<T extends CalculusFieldElement<T>> exte
         final double error = predictedNordsieck.walkInOptimizedOrder(new Corrector(previousState, predictedScaled, predictedState)).getReal();
         if (Double.isNaN(error)) {
             throw new MathIllegalStateException(LocalizedODEFormats.NAN_APPEARING_DURING_INTEGRATION,
-                                                predictedTime.getReal());
+                    predictedTime.getReal());
         }
         return error;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected AdamsFieldStateInterpolator<T> finalizeStep(final T stepSize, final T[] predictedY,
                                                           final T[] predictedScaled, final Array2DRowFieldMatrix<T> predictedNordsieck,
@@ -258,15 +266,16 @@ public class AdamsMoultonFieldIntegrator<T extends CalculusFieldElement<T>> exte
         updateHighOrderDerivativesPhase2(predictedScaled, correctedScaled, predictedNordsieck);
 
         final FieldODEStateAndDerivative<T> updatedStepEnd =
-                        equationsMapper.mapStateAndDerivative(globalCurrentState.getTime(), predictedY, correctedYDot);
+                equationsMapper.mapStateAndDerivative(globalCurrentState.getTime(), predictedY, correctedYDot);
         return new AdamsFieldStateInterpolator<>(getStepSize(), updatedStepEnd,
-                                                          correctedScaled, predictedNordsieck, isForward,
-                                                          getStepStart(), updatedStepEnd,
-                                                          equationsMapper);
+                correctedScaled, predictedNordsieck, isForward,
+                getStepStart(), updatedStepEnd,
+                equationsMapper);
 
     }
 
-    /** Corrector for current state in Adams-Moulton method.
+    /**
+     * Corrector for current state in Adams-Moulton method.
      * <p>
      * This visitor implements the Taylor series formula:
      * <pre>
@@ -276,41 +285,55 @@ public class AdamsMoultonFieldIntegrator<T extends CalculusFieldElement<T>> exte
      */
     private class Corrector implements FieldMatrixPreservingVisitor<T> {
 
-        /** Previous state. */
+        /**
+         * Previous state.
+         */
         private final T[] previous;
 
-        /** Current scaled first derivative. */
+        /**
+         * Current scaled first derivative.
+         */
         private final T[] scaled;
 
-        /** Current state before correction. */
+        /**
+         * Current state before correction.
+         */
         private final T[] before;
 
-        /** Current state after correction. */
+        /**
+         * Current state after correction.
+         */
         private final T[] after;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
          * <p>
          * All arrays will be stored by reference to caller arrays.
          * </p>
+         *
          * @param previous previous state
-         * @param scaled current scaled first derivative
-         * @param state state to correct (will be overwritten after visit)
+         * @param scaled   current scaled first derivative
+         * @param state    state to correct (will be overwritten after visit)
          */
         Corrector(final T[] previous, final T[] scaled, final T[] state) {
             this.previous = previous; // NOPMD - array reference storage is intentional and documented here
-            this.scaled   = scaled;   // NOPMD - array reference storage is intentional and documented here
-            this.after    = state;    // NOPMD - array reference storage is intentional and documented here
-            this.before   = state.clone();
+            this.scaled = scaled;   // NOPMD - array reference storage is intentional and documented here
+            this.after = state;    // NOPMD - array reference storage is intentional and documented here
+            this.before = state.clone();
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void start(int rows, int columns,
                           int startRow, int endRow, int startColumn, int endColumn) {
             Arrays.fill(after, getField().getZero());
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void visit(int row, int column, T value) {
             if ((row & 0x1) == 0) {
@@ -326,6 +349,7 @@ public class AdamsMoultonFieldIntegrator<T extends CalculusFieldElement<T>> exte
          * considered to be an error, which must be normalized according to
          * error control settings. If the normalized value is greater than 1,
          * the correction was too large and the step must be rejected.</p>
+         *
          * @return the normalized correction, if greater than 1, the step
          * must be rejected
          */
@@ -337,7 +361,7 @@ public class AdamsMoultonFieldIntegrator<T extends CalculusFieldElement<T>> exte
             for (int i = 0; i < after.length; ++i) {
                 after[i] = after[i].add(previous[i].add(scaled[i]));
                 if (i < helper.getMainSetDimension()) {
-                    final T tol   = helper.getTolerance(i, MathUtils.max(previous[i].abs(), after[i].abs()));
+                    final T tol = helper.getTolerance(i, MathUtils.max(previous[i].abs(), after[i].abs()));
                     final T ratio = after[i].subtract(before[i]).divide(tol); // (corrected-predicted)/tol
                     error = error.add(ratio.multiply(ratio));
                 }

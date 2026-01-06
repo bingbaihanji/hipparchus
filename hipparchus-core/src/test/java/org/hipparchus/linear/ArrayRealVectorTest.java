@@ -24,11 +24,7 @@ package org.hipparchus.linear;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link ArrayRealVector} class.
@@ -166,11 +162,11 @@ public class ArrayRealVectorTest extends RealVectorAbstractTest {
     @Test
     void testPredicates() {
 
-        assertEquals(create(new double[] { Double.NaN, 1, 2 }).hashCode(),
-                     create(new double[] { 0, Double.NaN, 2 }).hashCode());
+        assertEquals(create(new double[]{Double.NaN, 1, 2}).hashCode(),
+                create(new double[]{0, Double.NaN, 2}).hashCode());
 
-        assertTrue(create(new double[] { Double.NaN, 1, 2 }).hashCode() !=
-                   create(new double[] { 0, 1, 2 }).hashCode());
+        assertTrue(create(new double[]{Double.NaN, 1, 2}).hashCode() !=
+                create(new double[]{0, 1, 2}).hashCode());
     }
 
     @Test

@@ -28,16 +28,16 @@ import org.hipparchus.util.Binary64;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests the PolynomialFunction implementation of a UnivariateFunction.
  *
  */
 public final class PolynomialFunctionTest {
-    /** Error tolerance for tests */
+    /**
+     * Error tolerance for tests
+     */
     protected double tolerance = 1e-12;
 
     /**
@@ -47,7 +47,7 @@ public final class PolynomialFunctionTest {
      */
     @Test
     void testConstants() {
-        double[] c = { 2.5 };
+        double[] c = {2.5};
         PolynomialFunction f = new PolynomialFunction(c);
 
         // verify that we are equal to c[0] at several (nonsymmetric) places
@@ -68,13 +68,13 @@ public final class PolynomialFunctionTest {
      *
      * <p>This will test the function f(x) = 3*x - 1.5</p>
      * <p>This will have the values
-     *  <tt>f(0) = -1.5, f(-1) = -4.5, f(-2.5) = -9,
-     *      f(0.5) = 0, f(1.5) = 3</tt> and {@code f(3) = 7.5}
+     * <tt>f(0) = -1.5, f(-1) = -4.5, f(-2.5) = -9,
+     * f(0.5) = 0, f(1.5) = 3</tt> and {@code f(3) = 7.5}
      * </p>
      */
     @Test
     void testLinear() {
-        double[] c = { -1.5, 3 };
+        double[] c = {-1.5, 3};
         PolynomialFunction f = new PolynomialFunction(c);
 
         // verify that we are equal to c[0] when x=0
@@ -98,7 +98,7 @@ public final class PolynomialFunctionTest {
      */
     @Test
     void testQuadratic() {
-        double[] c = { -2, -3, 2 };
+        double[] c = {-2, -3, 2};
         PolynomialFunction f = new PolynomialFunction(c);
 
         // verify that we are equal to c[0] when x=0
@@ -114,11 +114,11 @@ public final class PolynomialFunctionTest {
 
     /**
      * This will test the quintic function
-     *   f(x) = x^2(x-5)(x+3)(x-1) = x^5 - 3x^4 -13x^3 + 15x^2</p>
+     * f(x) = x^2(x-5)(x+3)(x-1) = x^5 - 3x^4 -13x^3 + 15x^2</p>
      */
     @Test
     void testQuintic() {
-        double[] c = { 0, 0, 15, -13, -3, 1 };
+        double[] c = {0, 0, 15, -13, -3, 1};
         PolynomialFunction f = new PolynomialFunction(c);
 
         // verify that we are equal to c[0] when x=0
@@ -143,9 +143,9 @@ public final class PolynomialFunctionTest {
      */
     @Test
     void testfirstDerivativeComparison() {
-        double[] f_coeff = { 3, 6, -2, 1 };
-        double[] g_coeff = { 6, -4, 3 };
-        double[] h_coeff = { -4, 6 };
+        double[] f_coeff = {3, 6, -2, 1};
+        double[] g_coeff = {6, -4, 3};
+        double[] h_coeff = {-4, 6};
 
         PolynomialFunction f = new PolynomialFunction(f_coeff);
         PolynomialFunction g = new PolynomialFunction(g_coeff);
@@ -160,38 +160,38 @@ public final class PolynomialFunctionTest {
 
         // compare g' = h
         assertEquals(g.polynomialDerivative().value(FastMath.PI), h.value(FastMath.PI), tolerance);
-        assertEquals(g.polynomialDerivative().value(FastMath.E),  h.value(FastMath.E),  tolerance);
+        assertEquals(g.polynomialDerivative().value(FastMath.E), h.value(FastMath.E), tolerance);
     }
 
     @Test
     void testString() {
-        PolynomialFunction p = new PolynomialFunction(new double[] { -5, 3, 1 });
+        PolynomialFunction p = new PolynomialFunction(new double[]{-5, 3, 1});
         checkPolynomial(p, "-5 + 3 x + x^2");
-        checkPolynomial(new PolynomialFunction(new double[] { 0, -2, 3 }),
-                        "-2 x + 3 x^2");
-        checkPolynomial(new PolynomialFunction(new double[] { 1, -2, 3 }),
-                      "1 - 2 x + 3 x^2");
-        checkPolynomial(new PolynomialFunction(new double[] { 0,  2, 3 }),
-                       "2 x + 3 x^2");
-        checkPolynomial(new PolynomialFunction(new double[] { 1,  2, 3 }),
-                     "1 + 2 x + 3 x^2");
-        checkPolynomial(new PolynomialFunction(new double[] { 1,  0, 3 }),
-                     "1 + 3 x^2");
-        checkPolynomial(new PolynomialFunction(new double[] { 0 }),
-                     "0");
+        checkPolynomial(new PolynomialFunction(new double[]{0, -2, 3}),
+                "-2 x + 3 x^2");
+        checkPolynomial(new PolynomialFunction(new double[]{1, -2, 3}),
+                "1 - 2 x + 3 x^2");
+        checkPolynomial(new PolynomialFunction(new double[]{0, 2, 3}),
+                "2 x + 3 x^2");
+        checkPolynomial(new PolynomialFunction(new double[]{1, 2, 3}),
+                "1 + 2 x + 3 x^2");
+        checkPolynomial(new PolynomialFunction(new double[]{1, 0, 3}),
+                "1 + 3 x^2");
+        checkPolynomial(new PolynomialFunction(new double[]{0}),
+                "0");
     }
 
     @Test
     void testAddition() {
-        PolynomialFunction p1 = new PolynomialFunction(new double[] { -2, 1 });
-        PolynomialFunction p2 = new PolynomialFunction(new double[] { 2, -1, 0 });
+        PolynomialFunction p1 = new PolynomialFunction(new double[]{-2, 1});
+        PolynomialFunction p2 = new PolynomialFunction(new double[]{2, -1, 0});
         checkNullPolynomial(p1.add(p2));
 
         p2 = p1.add(p1);
         checkPolynomial(p2, "-4 + 2 x");
 
-        p1 = new PolynomialFunction(new double[] { 1, -4, 2 });
-        p2 = new PolynomialFunction(new double[] { -1, 3, -2 });
+        p1 = new PolynomialFunction(new double[]{1, -4, 2});
+        p2 = new PolynomialFunction(new double[]{-1, 3, -2});
         p1 = p1.add(p2);
         assertEquals(1, p1.degree());
         checkPolynomial(p1, "-x");
@@ -199,15 +199,15 @@ public final class PolynomialFunctionTest {
 
     @Test
     void testSubtraction() {
-        PolynomialFunction p1 = new PolynomialFunction(new double[] { -2, 1 });
+        PolynomialFunction p1 = new PolynomialFunction(new double[]{-2, 1});
         checkNullPolynomial(p1.subtract(p1));
 
-        PolynomialFunction p2 = new PolynomialFunction(new double[] { -2, 6 });
+        PolynomialFunction p2 = new PolynomialFunction(new double[]{-2, 6});
         p2 = p2.subtract(p1);
         checkPolynomial(p2, "5 x");
 
-        p1 = new PolynomialFunction(new double[] { 1, -4, 2 });
-        p2 = new PolynomialFunction(new double[] { -1, 3, 2 });
+        p1 = new PolynomialFunction(new double[]{1, -4, 2});
+        p2 = new PolynomialFunction(new double[]{-1, 3, 2});
         p1 = p1.subtract(p2);
         assertEquals(1, p1.degree());
         checkPolynomial(p1, "2 - 7 x");
@@ -215,11 +215,11 @@ public final class PolynomialFunctionTest {
 
     @Test
     void testMultiplication() {
-        PolynomialFunction p1 = new PolynomialFunction(new double[] { -3, 2 });
-        PolynomialFunction p2 = new PolynomialFunction(new double[] { 3, 2, 1 });
+        PolynomialFunction p1 = new PolynomialFunction(new double[]{-3, 2});
+        PolynomialFunction p2 = new PolynomialFunction(new double[]{3, 2, 1});
         checkPolynomial(p1.multiply(p2), "-9 + x^2 + 2 x^3");
 
-        p1 = new PolynomialFunction(new double[] { 0, 1 });
+        p1 = new PolynomialFunction(new double[]{0, 1});
         p2 = p1;
         for (int i = 2; i < 10; ++i) {
             p2 = p2.multiply(p1);
@@ -229,7 +229,7 @@ public final class PolynomialFunctionTest {
 
     @Test
     void testSerial() {
-        PolynomialFunction p2 = new PolynomialFunction(new double[] { 3, 2, 1 });
+        PolynomialFunction p2 = new PolynomialFunction(new double[]{3, 2, 1});
         assertEquals(p2, UnitTestUtils.serializeAndRecover(p2));
     }
 
@@ -242,9 +242,9 @@ public final class PolynomialFunctionTest {
      */
     @Test
     void testMath341() {
-        double[] f_coeff = { 3, 6, -2, 1 };
-        double[] g_coeff = { 6, -4, 3 };
-        double[] h_coeff = { -4, 6 };
+        double[] f_coeff = {3, 6, -2, 1};
+        double[] g_coeff = {6, -4, 3};
+        double[] h_coeff = {-4, 6};
 
         PolynomialFunction f = new PolynomialFunction(f_coeff);
         PolynomialFunction g = new PolynomialFunction(g_coeff);
@@ -259,7 +259,7 @@ public final class PolynomialFunctionTest {
 
         // compare g' = h
         assertEquals(g.polynomialDerivative().value(FastMath.PI), h.value(FastMath.PI), tolerance);
-        assertEquals(g.polynomialDerivative().value(FastMath.E),  h.value(FastMath.E),  tolerance);
+        assertEquals(g.polynomialDerivative().value(FastMath.E), h.value(FastMath.E), tolerance);
     }
 
     @Test
@@ -310,12 +310,12 @@ public final class PolynomialFunctionTest {
         // -x^2
         final double[] coeff = {0, 0, -1};
         final PolynomialFunction p = new PolynomialFunction(coeff);
-        assertEquals(-2d/3d, p.integrate(-1, 1),Double.MIN_VALUE);
+        assertEquals(-2d / 3d, p.integrate(-1, 1), Double.MIN_VALUE);
 
         // x(x-1)(x+1) - should integrate to 0 over [-1,1]
-        final PolynomialFunction p2 = new PolynomialFunction(new double[] {0, 1}).
-                multiply(new PolynomialFunction(new double[]{-1,1})).
-                         multiply(new PolynomialFunction(new double[] {1, 1}));
+        final PolynomialFunction p2 = new PolynomialFunction(new double[]{0, 1}).
+                multiply(new PolynomialFunction(new double[]{-1, 1})).
+                multiply(new PolynomialFunction(new double[]{1, 1}));
         assertEquals(0, p2.integrate(-1, 1), Double.MIN_VALUE);
     }
 
@@ -341,8 +341,8 @@ public final class PolynomialFunctionTest {
 
     private void checkInverseDifferentiation(PolynomialFunction p) {
         assertArrayEquals(p.getCoefficients(),
-                                 p.antiDerivative().polynomialDerivative().getCoefficients(),
-                                 1e-12);
+                p.antiDerivative().polynomialDerivative().getCoefficients(),
+                1e-12);
     }
 
     private void checkNullPolynomial(PolynomialFunction p) {

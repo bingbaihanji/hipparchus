@@ -18,30 +18,42 @@ package org.hipparchus.special.elliptic.jacobi;
 
 import org.hipparchus.CalculusFieldElement;
 
-/** Values of {@link FieldJacobiTheta Jacobi theta} functions.
+/**
+ * Values of {@link FieldJacobiTheta Jacobi theta} functions.
  * <p>
  * This is a container for the four Jacobi theta functions
  * θ₁(z|τ), θ₂(z|τ), θ₃(z|τ), and θ₄(z|τ).
  * </p>
+ *
  * @param <T> the type of the field elements
  * @see FieldJacobiTheta
  * @since 2.0
  */
 public class FieldTheta<T extends CalculusFieldElement<T>> {
 
-    /** Value of the θ₁(z|τ) function. */
+    /**
+     * Value of the θ₁(z|τ) function.
+     */
     private final T theta1;
 
-    /** Value of the θ₂(z|τ) function. */
+    /**
+     * Value of the θ₂(z|τ) function.
+     */
     private final T theta2;
 
-    /** Value of the θ₃(z|τ) function. */
+    /**
+     * Value of the θ₃(z|τ) function.
+     */
     private final T theta3;
 
-    /** Value of the θ₄(z|τ) function. */
+    /**
+     * Value of the θ₄(z|τ) function.
+     */
     private final T theta4;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param theta1 value of the θ₁(z|τ) function
      * @param theta2 value of the θ₂(z|τ) function
      * @param theta3 value of the θ₃(z|τ) function
@@ -55,28 +67,36 @@ public class FieldTheta<T extends CalculusFieldElement<T>> {
         this.theta4 = theta4;
     }
 
-    /** Get the value of the θ₁(z|τ) function.
+    /**
+     * Get the value of the θ₁(z|τ) function.
+     *
      * @return θ₁(z|τ)
      */
     public T theta1() {
         return theta1;
     }
 
-    /** Get the value of the θ₂(z|τ) function.
+    /**
+     * Get the value of the θ₂(z|τ) function.
+     *
      * @return θ₂(z|τ)
      */
     public T theta2() {
         return theta2;
     }
 
-    /** Get the value of the θ₃(z|τ) function.
+    /**
+     * Get the value of the θ₃(z|τ) function.
+     *
      * @return θ₃(z|τ)
      */
     public T theta3() {
         return theta3;
     }
 
-    /** Get the value of the θ₄(z|τ) function.
+    /**
+     * Get the value of the θ₄(z|τ) function.
+     *
      * @return θ₄(z|τ)
      */
     public T theta4() {

@@ -22,11 +22,7 @@
 package org.hipparchus.analysis.polynomials;
 
 import org.hipparchus.CalculusFieldElement;
-import org.hipparchus.analysis.differentiation.DSFactory;
-import org.hipparchus.analysis.differentiation.DerivativeStructure;
-import org.hipparchus.analysis.differentiation.Gradient;
-import org.hipparchus.analysis.differentiation.UnivariateDerivative1;
-import org.hipparchus.analysis.differentiation.UnivariateDerivative2;
+import org.hipparchus.analysis.differentiation.*;
 import org.hipparchus.complex.Complex;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.random.RandomDataGenerator;
@@ -42,7 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *
  */
 final class FieldPolynomialFunctionTest {
-    /** Error tolerance for tests */
+    /**
+     * Error tolerance for tests
+     */
     protected double tolerance = 1e-12;
 
     /**
@@ -73,13 +71,13 @@ final class FieldPolynomialFunctionTest {
      *
      * <p>This will test the function f(x) = 3*x - 1.5</p>
      * <p>This will have the values
-     *  <tt>f(0) = -1.5, f(-1) = -4.5, f(-2.5) = -9,
-     *      f(0.5) = 0, f(1.5) = 3</tt> and {@code f(3) = 7.5}
+     * <tt>f(0) = -1.5, f(-1) = -4.5, f(-2.5) = -9,
+     * f(0.5) = 0, f(1.5) = 3</tt> and {@code f(3) = 7.5}
      * </p>
      */
     @Test
     void testLinear() {
-       FieldPolynomialFunction<Binary64> f = buildD64(-1.5, 3);
+        FieldPolynomialFunction<Binary64> f = buildD64(-1.5, 3);
 
         // verify that we are equal to c[0] when x=0
         assertEquals(-1.5, f.value(new Binary64(0)).getReal(), tolerance);
@@ -117,7 +115,7 @@ final class FieldPolynomialFunctionTest {
 
     /**
      * This will test the quintic function
-     *   f(x) = x^2(x-5)(x+3)(x-1) = x^5 - 3x^4 -13x^3 + 15x^2</p>
+     * f(x) = x^2(x-5)(x+3)(x-1) = x^5 - 3x^4 -13x^3 + 15x^2</p>
      */
     @Test
     void testQuintic() {
@@ -145,9 +143,9 @@ final class FieldPolynomialFunctionTest {
      */
     @Test
     void testfirstDerivativeComparison() {
-        double[] f_coeff = { 3, 6, -2, 1 };
-        double[] g_coeff = { 6, -4, 3 };
-        double[] h_coeff = { -4, 6 };
+        double[] f_coeff = {3, 6, -2, 1};
+        double[] g_coeff = {6, -4, 3};
+        double[] h_coeff = {-4, 6};
 
         FieldPolynomialFunction<Binary64> f = buildD64(f_coeff);
         FieldPolynomialFunction<Binary64> g = buildD64(g_coeff);
@@ -162,20 +160,20 @@ final class FieldPolynomialFunctionTest {
 
         // compare g' = h
         assertEquals(g.polynomialDerivative().value(FastMath.PI).getReal(), h.value(FastMath.PI).getReal(), tolerance);
-        assertEquals(g.polynomialDerivative().value(FastMath.E).getReal(),  h.value(FastMath.E).getReal(),  tolerance);
+        assertEquals(g.polynomialDerivative().value(FastMath.E).getReal(), h.value(FastMath.E).getReal(), tolerance);
     }
 
     @Test
     void testAddition() {
-        FieldPolynomialFunction<Binary64> p1 = buildD64( -2, 1 );
-        FieldPolynomialFunction<Binary64> p2 = buildD64( 2, -1, 0 );
+        FieldPolynomialFunction<Binary64> p1 = buildD64(-2, 1);
+        FieldPolynomialFunction<Binary64> p2 = buildD64(2, -1, 0);
         checkNullPolynomial(p1.add(p2));
 
         p2 = p1.add(p1);
         checkCoeffs(Double.MIN_VALUE, p2, -4, 2);
 
-        p1 = buildD64( 1, -4, 2 );
-        p2 = buildD64( -1, 3, -2 );
+        p1 = buildD64(1, -4, 2);
+        p2 = buildD64(-1, 3, -2);
         p1 = p1.add(p2);
         assertEquals(1, p1.degree());
         checkCoeffs(Double.MIN_VALUE, p1, 0, -1);
@@ -183,15 +181,15 @@ final class FieldPolynomialFunctionTest {
 
     @Test
     void testSubtraction() {
-        FieldPolynomialFunction<Binary64> p1 = buildD64( -2, 1 );
+        FieldPolynomialFunction<Binary64> p1 = buildD64(-2, 1);
         checkNullPolynomial(p1.subtract(p1));
 
-        FieldPolynomialFunction<Binary64> p2 = buildD64( -2, 6 );
+        FieldPolynomialFunction<Binary64> p2 = buildD64(-2, 6);
         p2 = p2.subtract(p1);
         checkCoeffs(Double.MIN_VALUE, p2, 0, 5);
 
-        p1 = buildD64( 1, -4, 2 );
-        p2 = buildD64( -1, 3, 2 );
+        p1 = buildD64(1, -4, 2);
+        p2 = buildD64(-1, 3, 2);
         p1 = p1.subtract(p2);
         assertEquals(1, p1.degree());
         checkCoeffs(Double.MIN_VALUE, p1, 2, -7);
@@ -199,11 +197,11 @@ final class FieldPolynomialFunctionTest {
 
     @Test
     void testMultiplication() {
-        FieldPolynomialFunction<Binary64> p1 = buildD64( -3, 2 );
-        FieldPolynomialFunction<Binary64> p2 = buildD64( 3, 2, 1 );
+        FieldPolynomialFunction<Binary64> p1 = buildD64(-3, 2);
+        FieldPolynomialFunction<Binary64> p2 = buildD64(3, 2, 1);
         checkCoeffs(Double.MIN_VALUE, p1.multiply(p2), -9, 0, 1, 2);
 
-        p1 = buildD64( 0, 1 );
+        p1 = buildD64(0, 1);
         p2 = p1;
         for (int i = 2; i < 10; ++i) {
             p2 = p2.multiply(p1);
@@ -222,9 +220,9 @@ final class FieldPolynomialFunctionTest {
      */
     @Test
     void testMath341() {
-        double[] f_coeff = { 3, 6, -2, 1 };
-        double[] g_coeff = { 6, -4, 3 };
-        double[] h_coeff = { -4, 6 };
+        double[] f_coeff = {3, 6, -2, 1};
+        double[] g_coeff = {6, -4, 3};
+        double[] h_coeff = {-4, 6};
 
         FieldPolynomialFunction<Binary64> f = buildD64(f_coeff);
         FieldPolynomialFunction<Binary64> g = buildD64(g_coeff);
@@ -239,7 +237,7 @@ final class FieldPolynomialFunctionTest {
 
         // compare g' = h
         assertEquals(g.polynomialDerivative().value(FastMath.PI).getReal(), h.value(FastMath.PI).getReal(), tolerance);
-        assertEquals(g.polynomialDerivative().value(FastMath.E).getReal(),  h.value(FastMath.E).getReal(),  tolerance);
+        assertEquals(g.polynomialDerivative().value(FastMath.E).getReal(), h.value(FastMath.E).getReal(), tolerance);
     }
 
     @Test
@@ -287,12 +285,12 @@ final class FieldPolynomialFunctionTest {
         // -x^2
         final double[] coeff = {0, 0, -1};
         final FieldPolynomialFunction<Binary64> p = buildD64(coeff);
-        assertEquals(-2d/3d, p.integrate(-1, 1).getReal(),Double.MIN_VALUE);
+        assertEquals(-2d / 3d, p.integrate(-1, 1).getReal(), Double.MIN_VALUE);
 
         // x(x-1)(x+1) - should integrate to 0 over [-1,1]
         final FieldPolynomialFunction<Binary64> p2 = buildD64(0, 1).
-                                                      multiply(buildD64(-1, 1)).
-                                                      multiply(buildD64(1, 1));
+                multiply(buildD64(-1, 1)).
+                multiply(buildD64(1, 1));
         assertEquals(0, p2.integrate(-1, 1).getReal(), Double.MIN_VALUE);
     }
 
@@ -322,28 +320,28 @@ final class FieldPolynomialFunctionTest {
     @Test
     void testIssue259WithGradient() {
         final double nonZeroParameterForQuadraticCoeff = -1.;
-        final Gradient[] coefficients = buildUnivariateGradientCoefficients(1.,2., nonZeroParameterForQuadraticCoeff);
+        final Gradient[] coefficients = buildUnivariateGradientCoefficients(1., 2., nonZeroParameterForQuadraticCoeff);
         templateIssue259DisappearingCoefficients(coefficients);
     }
 
     @Test
     void testIssue259WithDerivativeStructure() {
         final double nonZeroParameterForQuadraticCoeff = -1.;
-        final DerivativeStructure[] coefficients = buildUnivariateDSCoefficients(1.,2., nonZeroParameterForQuadraticCoeff);
+        final DerivativeStructure[] coefficients = buildUnivariateDSCoefficients(1., 2., nonZeroParameterForQuadraticCoeff);
         templateIssue259DisappearingCoefficients(coefficients);
     }
 
     @Test
     void testIssue259WithUnivariateDerivative1() {
         final double nonZeroParameterForQuadraticCoeff = -1.;
-        final UnivariateDerivative1[] coefficients = buildUnivariateDerivative1Coefficients(1.,2., nonZeroParameterForQuadraticCoeff);
+        final UnivariateDerivative1[] coefficients = buildUnivariateDerivative1Coefficients(1., 2., nonZeroParameterForQuadraticCoeff);
         templateIssue259DisappearingCoefficients(coefficients);
     }
 
     @Test
     void testIssue259WithUnivariateDerivative2() {
         final double nonZeroParameterForQuadraticCoeff = -1.;
-        final UnivariateDerivative2[] coefficients = buildUnivariateDerivative2Coefficients(1.,2., nonZeroParameterForQuadraticCoeff);
+        final UnivariateDerivative2[] coefficients = buildUnivariateDerivative2Coefficients(1., 2., nonZeroParameterForQuadraticCoeff);
         templateIssue259DisappearingCoefficients(coefficients);
     }
 
@@ -379,7 +377,7 @@ final class FieldPolynomialFunctionTest {
         }
     }
 
-    private FieldPolynomialFunction<Binary64> buildD64(double...c) {
+    private FieldPolynomialFunction<Binary64> buildD64(double... c) {
         Binary64[] array = new Binary64[c.length];
         for (int i = 0; i < c.length; ++i) {
             array[i] = new Binary64(c[i]);
@@ -387,7 +385,7 @@ final class FieldPolynomialFunctionTest {
         return new FieldPolynomialFunction<>(array);
     }
 
-    private Complex[] buildImaginaryCoefficients(double...c) {
+    private Complex[] buildImaginaryCoefficients(double... c) {
         Complex[] array = new Complex[c.length];
         for (int i = 0; i < c.length; ++i) {
             array[i] = new Complex(0., c[i]);
@@ -395,7 +393,7 @@ final class FieldPolynomialFunctionTest {
         return array;
     }
 
-    private DerivativeStructure[] buildUnivariateDSCoefficients(double...c) {
+    private DerivativeStructure[] buildUnivariateDSCoefficients(double... c) {
         DerivativeStructure[] array = new DerivativeStructure[c.length];
         final DSFactory factory = new DSFactory(1, 1);
         for (int i = 0; i < c.length; ++i) {
@@ -404,7 +402,7 @@ final class FieldPolynomialFunctionTest {
         return array;
     }
 
-    private Gradient[] buildUnivariateGradientCoefficients(double...c) {
+    private Gradient[] buildUnivariateGradientCoefficients(double... c) {
         Gradient[] array = new Gradient[c.length];
         for (int i = 0; i < c.length; ++i) {
             array[i] = Gradient.variable(1, 0, 0.).multiply(c[i]);
@@ -412,7 +410,7 @@ final class FieldPolynomialFunctionTest {
         return array;
     }
 
-    private UnivariateDerivative1[] buildUnivariateDerivative1Coefficients(double...c) {
+    private UnivariateDerivative1[] buildUnivariateDerivative1Coefficients(double... c) {
         UnivariateDerivative1[] array = new UnivariateDerivative1[c.length];
         for (int i = 0; i < c.length; ++i) {
             array[i] = new UnivariateDerivative1(0., c[i]);
@@ -420,7 +418,7 @@ final class FieldPolynomialFunctionTest {
         return array;
     }
 
-    private UnivariateDerivative2[] buildUnivariateDerivative2Coefficients(double...c) {
+    private UnivariateDerivative2[] buildUnivariateDerivative2Coefficients(double... c) {
         UnivariateDerivative2[] array = new UnivariateDerivative2[c.length];
         for (int i = 0; i < c.length; ++i) {
             array[i] = new UnivariateDerivative2(0., c[i], 0.);

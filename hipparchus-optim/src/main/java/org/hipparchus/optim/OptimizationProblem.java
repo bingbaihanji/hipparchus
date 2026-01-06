@@ -28,8 +28,8 @@ import org.hipparchus.util.Incrementor;
  * criteria.
  *
  * @param <P> The type of value the {@link #getConvergenceChecker() convergence
- *               checker} will operate on. It should include the value of the model
- *               function and point where it was evaluated.
+ *            checker} will operate on. It should include the value of the model
+ *            function and point where it was evaluated.
  */
 public interface OptimizationProblem<P> {
     /**

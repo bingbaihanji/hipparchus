@@ -23,15 +23,22 @@ import org.hipparchus.ode.FieldODEState;
 /**
  * Class to hold the data related to an event occurrence that is needed to decide how
  * to modify integration.
+ *
  * @param <T> the type of the field elements
  */
 public class FieldEventOccurrence<T extends CalculusFieldElement<T>> {
 
-    /** User requested action. */
+    /**
+     * User requested action.
+     */
     private final Action action;
-    /** New state for a reset action. */
+    /**
+     * New state for a reset action.
+     */
     private final FieldODEState<T> newState;
-    /** The time to stop propagation if the action is a stop event. */
+    /**
+     * The time to stop propagation if the action is a stop event.
+     */
     private final T stopTime;
 
     /**

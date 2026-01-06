@@ -71,28 +71,44 @@ import org.hipparchus.util.Precision;
  */
 public class EigenDecompositionSymmetric {
 
-    /** Default epsilon value to use for internal epsilon **/
+    /**
+     * Default epsilon value to use for internal epsilon
+     **/
     public static final double DEFAULT_EPSILON = 1e-12;
 
-    /** Maximum number of iterations accepted in the implicit QL transformation */
+    /**
+     * Maximum number of iterations accepted in the implicit QL transformation
+     */
     private static final byte MAX_ITER = 30;
 
-    /** Internally used epsilon criteria. */
+    /**
+     * Internally used epsilon criteria.
+     */
     private final double epsilon;
 
-    /** Eigenvalues. */
+    /**
+     * Eigenvalues.
+     */
     private double[] eigenvalues;
 
-    /** Eigenvectors. */
+    /**
+     * Eigenvectors.
+     */
     private ArrayRealVector[] eigenvectors;
 
-    /** Cached value of V. */
+    /**
+     * Cached value of V.
+     */
     private RealMatrix cachedV;
 
-    /** Cached value of D. */
+    /**
+     * Cached value of D.
+     */
     private DiagonalMatrix cachedD;
 
-    /** Cached value of Vt. */
+    /**
+     * Cached value of Vt.
+     */
     private RealMatrix cachedVt;
 
     /**
@@ -101,10 +117,11 @@ public class EigenDecompositionSymmetric {
      * This constructor uses the {@link #DEFAULT_EPSILON default epsilon} and
      * decreasing order for eigenvalues.
      * </p>
+     *
      * @param matrix Matrix to decompose.
      * @throws MathIllegalStateException if the algorithm fails to converge.
-     * @throws MathRuntimeException if the decomposition of a general matrix
-     * results in a matrix with zero norm
+     * @throws MathRuntimeException      if the decomposition of a general matrix
+     *                                   results in a matrix with zero norm
      */
     public EigenDecompositionSymmetric(final RealMatrix matrix) {
         this(matrix, DEFAULT_EPSILON, true);
@@ -115,17 +132,17 @@ public class EigenDecompositionSymmetric {
      * <p>
      * Supports decomposition of a general matrix since 3.1.
      *
-     * @param matrix Matrix to decompose.
-     * @param epsilon Epsilon used for internal tests (e.g. is singular, eigenvalue ratio, etc.)
+     * @param matrix     Matrix to decompose.
+     * @param epsilon    Epsilon used for internal tests (e.g. is singular, eigenvalue ratio, etc.)
      * @param decreasing if true, eigenvalues will be sorted in decreasing order
      * @throws MathIllegalStateException if the algorithm fails to converge.
-     * @throws MathRuntimeException if the decomposition of a general matrix
-     * results in a matrix with zero norm
+     * @throws MathRuntimeException      if the decomposition of a general matrix
+     *                                   results in a matrix with zero norm
      * @since 3.0
      */
     public EigenDecompositionSymmetric(final RealMatrix matrix,
                                        final double epsilon, final boolean decreasing)
-        throws MathRuntimeException {
+            throws MathRuntimeException {
 
         this.epsilon = epsilon;
         MatrixUtils.checkSymmetric(matrix, epsilon);
@@ -134,9 +151,9 @@ public class EigenDecompositionSymmetric {
         final TriDiagonalTransformer transformer = new TriDiagonalTransformer(matrix);
 
         findEigenVectors(transformer.getMainDiagonalRef(),
-                         transformer.getSecondaryDiagonalRef(),
-                         transformer.getQ().getData(),
-                         decreasing);
+                transformer.getSecondaryDiagonalRef(),
+                transformer.getQ().getData(),
+                decreasing);
 
     }
 
@@ -149,7 +166,8 @@ public class EigenDecompositionSymmetric {
      * This constructor uses the {@link #DEFAULT_EPSILON default epsilon} and
      * decreasing order for eigenvalues.
      * </p>
-     * @param main Main diagonal of the symmetric tridiagonal form.
+     *
+     * @param main      Main diagonal of the symmetric tridiagonal form.
      * @param secondary Secondary of the tridiagonal form.
      * @throws MathIllegalStateException if the algorithm fails to converge.
      */
@@ -161,9 +179,9 @@ public class EigenDecompositionSymmetric {
      * Calculates the eigen decomposition of the symmetric tridiagonal
      * matrix.  The Householder matrix is assumed to be the identity matrix.
      *
-     * @param main Main diagonal of the symmetric tridiagonal form.
-     * @param secondary Secondary of the tridiagonal form.
-     * @param epsilon Epsilon used for internal tests (e.g. is singular, eigenvalue ratio, etc.)
+     * @param main       Main diagonal of the symmetric tridiagonal form.
+     * @param secondary  Secondary of the tridiagonal form.
+     * @param epsilon    Epsilon used for internal tests (e.g. is singular, eigenvalue ratio, etc.)
      * @param decreasing if true, eigenvalues will be sorted in decreasing order
      * @throws MathIllegalStateException if the algorithm fails to converge.
      * @since 3.0
@@ -205,10 +223,10 @@ public class EigenDecompositionSymmetric {
     /**
      * Gets the diagonal matrix D of the decomposition.
      * D is a diagonal matrix.
-     * @return the D matrix.
      *
+     * @return the D matrix.
      * @see #getEigenvalues()
-      */
+     */
     public DiagonalMatrix getD() {
 
         if (cachedD == null) {
@@ -225,7 +243,9 @@ public class EigenDecompositionSymmetric {
      *
      * @return the epsilon value.
      */
-    public double getEpsilon() { return epsilon; }
+    public double getEpsilon() {
+        return epsilon;
+    }
 
     /**
      * Gets the transpose of the matrix V of the decomposition.
@@ -255,7 +275,6 @@ public class EigenDecompositionSymmetric {
      * Gets a copy of the eigenvalues of the original matrix.
      *
      * @return a copy of the eigenvalues of the original matrix.
-     *
      * @see #getD()
      * @see #getEigenvalue(int)
      */
@@ -269,7 +288,6 @@ public class EigenDecompositionSymmetric {
      * @param i index of the eigenvalue (counting from 0)
      * @return real part of the i<sup>th</sup> eigenvalue of the original
      * matrix.
-     *
      * @see #getD()
      * @see #getEigenvalues()
      */
@@ -283,6 +301,7 @@ public class EigenDecompositionSymmetric {
      * Note that if the the i<sup>th</sup> is complex this method will throw
      * an exception.
      * </p>
+     *
      * @param i Index of the eigenvector (counting from 0).
      * @return a copy of the i<sup>th</sup> eigenvector of the original matrix.
      * @see #getD()
@@ -310,7 +329,7 @@ public class EigenDecompositionSymmetric {
      *
      * @return the square-root of the matrix.
      * @throws MathRuntimeException if the matrix is not
-     * symmetric or not positive definite.
+     *                              symmetric or not positive definite.
      */
     public RealMatrix getSquareRoot() {
 
@@ -330,175 +349,27 @@ public class EigenDecompositionSymmetric {
 
     }
 
-    /** Gets a solver for finding the \(A \times X = B\) solution in exact linear sense.
+    /**
+     * Gets a solver for finding the \(A \times X = B\) solution in exact linear sense.
+     *
      * @return a solver
      */
     public DecompositionSolver getSolver() {
         return new Solver();
     }
 
-    /** Specialized solver. */
-    private class Solver implements DecompositionSolver {
-
-        /**
-         * Solves the linear equation \(A \times X = B\)for symmetric matrices A.
-         * <p>
-         * This method only finds exact linear solutions, i.e. solutions for
-         * which ||A &times; X - B|| is exactly 0.
-         * </p>
-         *
-         * @param b Right-hand side of the equation \(A \times X = B\).
-         * @return a Vector X that minimizes the 2-norm of \(A \times X - B\).
-         *
-         * @throws MathIllegalArgumentException if the matrices dimensions do not match.
-         * @throws MathIllegalArgumentException if the decomposed matrix is singular.
-         */
-        @Override
-        public RealVector solve(final RealVector b) {
-            if (!isNonSingular()) {
-                throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
-            }
-
-            final int m = eigenvalues.length;
-            if (b.getDimension() != m) {
-                throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                       b.getDimension(), m);
-            }
-
-            final double[] bp = new double[m];
-            for (int i = 0; i < m; ++i) {
-                final ArrayRealVector v = eigenvectors[i];
-                final double[] vData = v.getDataRef();
-                final double s = v.dotProduct(b) / eigenvalues[i];
-                for (int j = 0; j < m; ++j) {
-                    bp[j] += s * vData[j];
-                }
-            }
-
-            return new ArrayRealVector(bp, false);
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public RealMatrix solve(RealMatrix b) {
-
-            if (!isNonSingular()) {
-                throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
-            }
-
-            final int m = eigenvalues.length;
-            if (b.getRowDimension() != m) {
-                throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                       b.getRowDimension(), m);
-            }
-
-            final int nColB = b.getColumnDimension();
-            final double[][] bp = new double[m][nColB];
-            final double[] tmpCol = new double[m];
-            for (int k = 0; k < nColB; ++k) {
-                for (int i = 0; i < m; ++i) {
-                    tmpCol[i] = b.getEntry(i, k);
-                    bp[i][k]  = 0;
-                }
-                for (int i = 0; i < m; ++i) {
-                    final ArrayRealVector v = eigenvectors[i];
-                    final double[] vData = v.getDataRef();
-                    double s = 0;
-                    for (int j = 0; j < m; ++j) {
-                        s += v.getEntry(j) * tmpCol[j];
-                    }
-                    s /= eigenvalues[i];
-                    for (int j = 0; j < m; ++j) {
-                        bp[j][k] += s * vData[j];
-                    }
-                }
-            }
-
-            return new Array2DRowRealMatrix(bp, false);
-
-        }
-
-        /**
-         * Checks whether the decomposed matrix is non-singular.
-         *
-         * @return true if the decomposed matrix is non-singular.
-         */
-        @Override
-        public boolean isNonSingular() {
-            double largestEigenvalueNorm = 0.0;
-            // Looping over all values (in case they are not sorted in decreasing
-            // order of their norm).
-            for (double v : eigenvalues) {
-                largestEigenvalueNorm = FastMath.max(largestEigenvalueNorm, FastMath.abs(v));
-            }
-            // Corner case: zero matrix, all exactly 0 eigenvalues
-            if (largestEigenvalueNorm == 0.0) {
-                return false;
-            }
-            for (double eigenvalue : eigenvalues) {
-                // Looking for eigenvalues that are 0, where we consider anything much much smaller
-                // than the largest eigenvalue to be effectively 0.
-                if (Precision.equals(FastMath.abs(eigenvalue) / largestEigenvalueNorm, 0, epsilon)) {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        /**
-         * Get the inverse of the decomposed matrix.
-         *
-         * @return the inverse matrix.
-         * @throws MathIllegalArgumentException if the decomposed matrix is singular.
-         */
-        @Override
-        public RealMatrix getInverse() {
-            if (!isNonSingular()) {
-                throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
-            }
-
-            final int m = eigenvalues.length;
-            final double[][] invData = new double[m][m];
-
-            for (int i = 0; i < m; ++i) {
-                final double[] invI = invData[i];
-                for (int j = 0; j < m; ++j) {
-                    double invIJ = 0;
-                    for (int k = 0; k < m; ++k) {
-                        final double[] vK = eigenvectors[k].getDataRef();
-                        invIJ += vK[i] * vK[j] / eigenvalues[k];
-                    }
-                    invI[j] = invIJ;
-                }
-            }
-            return MatrixUtils.createRealMatrix(invData);
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public int getRowDimension() {
-            return eigenvalues.length;
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public int getColumnDimension() {
-            return eigenvalues.length;
-        }
-
-    }
-
     /**
      * Find eigenvalues and eigenvectors (Dubrulle et al., 1971)
-     * @param main main diagonal of the tridiagonal matrix
-     * @param secondary secondary diagonal of the tridiagonal matrix
+     *
+     * @param main              main diagonal of the tridiagonal matrix
+     * @param secondary         secondary diagonal of the tridiagonal matrix
      * @param householderMatrix Householder matrix of the transformation
-     * @param decreasing if true, eigenvalues will be sorted in decreasing order
-     * to tridiagonal form.
+     * @param decreasing        if true, eigenvalues will be sorted in decreasing order
+     *                          to tridiagonal form.
      */
     private void findEigenVectors(final double[] main, final double[] secondary,
                                   final double[][] householderMatrix, final boolean decreasing) {
-        final double[][]z = householderMatrix.clone();
+        final double[][] z = householderMatrix.clone();
         final int n = main.length;
         eigenvalues = new double[n];
         final double[] e = new double[n];
@@ -521,12 +392,12 @@ public class EigenDecompositionSymmetric {
         }
         // Make null any main and secondary value too small to be significant
         if (maxAbsoluteValue != 0) {
-            for (int i=0; i < n; i++) {
+            for (int i = 0; i < n; i++) {
                 if (FastMath.abs(eigenvalues[i]) <= Precision.EPSILON * maxAbsoluteValue) {
                     eigenvalues[i] = 0;
                 }
                 if (FastMath.abs(e[i]) <= Precision.EPSILON * maxAbsoluteValue) {
-                    e[i]=0;
+                    e[i] = 0;
                 }
             }
         }
@@ -537,7 +408,7 @@ public class EigenDecompositionSymmetric {
             do {
                 for (m = j; m < n - 1; m++) {
                     double delta = FastMath.abs(eigenvalues[m]) +
-                        FastMath.abs(eigenvalues[m + 1]);
+                            FastMath.abs(eigenvalues[m + 1]);
                     if (FastMath.abs(e[m]) + delta == delta) {
                         break;
                     }
@@ -545,7 +416,7 @@ public class EigenDecompositionSymmetric {
                 if (m != j) {
                     if (its == MAX_ITER) {
                         throw new MathIllegalStateException(LocalizedCoreFormats.CONVERGENCE_FAILED,
-                                                            MAX_ITER);
+                                MAX_ITER);
                     }
                     its++;
                     double q = (eigenvalues[j + 1] - eigenvalues[j]) / (2 * e[j]);
@@ -631,7 +502,7 @@ public class EigenDecompositionSymmetric {
         }
         // Make null any eigen value too small to be significant
         if (maxAbsoluteValue != 0.0) {
-            for (int i=0; i < n; i++) {
+            for (int i = 0; i < n; i++) {
                 if (FastMath.abs(eigenvalues[i]) < Precision.EPSILON * maxAbsoluteValue) {
                     eigenvalues[i] = 0;
                 }
@@ -644,6 +515,164 @@ public class EigenDecompositionSymmetric {
                 eigenvectors[i].setEntry(j, z[j][i]);
             }
         }
+    }
+
+    /**
+     * Specialized solver.
+     */
+    private class Solver implements DecompositionSolver {
+
+        /**
+         * Solves the linear equation \(A \times X = B\)for symmetric matrices A.
+         * <p>
+         * This method only finds exact linear solutions, i.e. solutions for
+         * which ||A &times; X - B|| is exactly 0.
+         * </p>
+         *
+         * @param b Right-hand side of the equation \(A \times X = B\).
+         * @return a Vector X that minimizes the 2-norm of \(A \times X - B\).
+         * @throws MathIllegalArgumentException if the matrices dimensions do not match.
+         * @throws MathIllegalArgumentException if the decomposed matrix is singular.
+         */
+        @Override
+        public RealVector solve(final RealVector b) {
+            if (!isNonSingular()) {
+                throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
+            }
+
+            final int m = eigenvalues.length;
+            if (b.getDimension() != m) {
+                throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
+                        b.getDimension(), m);
+            }
+
+            final double[] bp = new double[m];
+            for (int i = 0; i < m; ++i) {
+                final ArrayRealVector v = eigenvectors[i];
+                final double[] vData = v.getDataRef();
+                final double s = v.dotProduct(b) / eigenvalues[i];
+                for (int j = 0; j < m; ++j) {
+                    bp[j] += s * vData[j];
+                }
+            }
+
+            return new ArrayRealVector(bp, false);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public RealMatrix solve(RealMatrix b) {
+
+            if (!isNonSingular()) {
+                throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
+            }
+
+            final int m = eigenvalues.length;
+            if (b.getRowDimension() != m) {
+                throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
+                        b.getRowDimension(), m);
+            }
+
+            final int nColB = b.getColumnDimension();
+            final double[][] bp = new double[m][nColB];
+            final double[] tmpCol = new double[m];
+            for (int k = 0; k < nColB; ++k) {
+                for (int i = 0; i < m; ++i) {
+                    tmpCol[i] = b.getEntry(i, k);
+                    bp[i][k] = 0;
+                }
+                for (int i = 0; i < m; ++i) {
+                    final ArrayRealVector v = eigenvectors[i];
+                    final double[] vData = v.getDataRef();
+                    double s = 0;
+                    for (int j = 0; j < m; ++j) {
+                        s += v.getEntry(j) * tmpCol[j];
+                    }
+                    s /= eigenvalues[i];
+                    for (int j = 0; j < m; ++j) {
+                        bp[j][k] += s * vData[j];
+                    }
+                }
+            }
+
+            return new Array2DRowRealMatrix(bp, false);
+
+        }
+
+        /**
+         * Checks whether the decomposed matrix is non-singular.
+         *
+         * @return true if the decomposed matrix is non-singular.
+         */
+        @Override
+        public boolean isNonSingular() {
+            double largestEigenvalueNorm = 0.0;
+            // Looping over all values (in case they are not sorted in decreasing
+            // order of their norm).
+            for (double v : eigenvalues) {
+                largestEigenvalueNorm = FastMath.max(largestEigenvalueNorm, FastMath.abs(v));
+            }
+            // Corner case: zero matrix, all exactly 0 eigenvalues
+            if (largestEigenvalueNorm == 0.0) {
+                return false;
+            }
+            for (double eigenvalue : eigenvalues) {
+                // Looking for eigenvalues that are 0, where we consider anything much much smaller
+                // than the largest eigenvalue to be effectively 0.
+                if (Precision.equals(FastMath.abs(eigenvalue) / largestEigenvalueNorm, 0, epsilon)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /**
+         * Get the inverse of the decomposed matrix.
+         *
+         * @return the inverse matrix.
+         * @throws MathIllegalArgumentException if the decomposed matrix is singular.
+         */
+        @Override
+        public RealMatrix getInverse() {
+            if (!isNonSingular()) {
+                throw new MathIllegalArgumentException(LocalizedCoreFormats.SINGULAR_MATRIX);
+            }
+
+            final int m = eigenvalues.length;
+            final double[][] invData = new double[m][m];
+
+            for (int i = 0; i < m; ++i) {
+                final double[] invI = invData[i];
+                for (int j = 0; j < m; ++j) {
+                    double invIJ = 0;
+                    for (int k = 0; k < m; ++k) {
+                        final double[] vK = eigenvectors[k].getDataRef();
+                        invIJ += vK[i] * vK[j] / eigenvalues[k];
+                    }
+                    invI[j] = invIJ;
+                }
+            }
+            return MatrixUtils.createRealMatrix(invData);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public int getRowDimension() {
+            return eigenvalues.length;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public int getColumnDimension() {
+            return eigenvalues.length;
+        }
+
     }
 
 }

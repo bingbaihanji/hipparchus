@@ -21,36 +21,19 @@
  */
 package org.hipparchus.samples;
 
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.awt.RenderingHints;
-import java.awt.geom.Rectangle2D;
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.JTextArea;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.geometry.euclidean.twod.Vector2D;
-import org.hipparchus.random.HaltonSequenceGenerator;
-import org.hipparchus.random.JDKRandomGenerator;
-import org.hipparchus.random.MersenneTwister;
-import org.hipparchus.random.RandomGenerator;
-import org.hipparchus.random.RandomVectorGenerator;
-import org.hipparchus.random.SobolSequenceGenerator;
-import org.hipparchus.random.UncorrelatedRandomVectorGenerator;
-import org.hipparchus.random.UniformRandomGenerator;
+import org.hipparchus.random.*;
 import org.hipparchus.samples.ExampleUtils.ExampleFrame;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Pair;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Plots 2D samples drawn from various pseudo / quasi-random generators.
@@ -58,19 +41,23 @@ import org.hipparchus.util.Pair;
 // CHECKSTYLE: stop HideUtilityClassConstructor
 public class LowDiscrepancyGeneratorComparison {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public LowDiscrepancyGeneratorComparison() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** Generate points within a circle.
-     * @param samples number of points
+    /**
+     * Generate points within a circle.
+     *
+     * @param samples   number of points
      * @param generator random generator to generate points
      * @return generated points
      */
@@ -96,8 +83,10 @@ public class LowDiscrepancyGeneratorComparison {
         return circlePoints;
     }
 
-    /** Generate points.
-     * @param samples number of points
+    /**
+     * Generate points.
+     *
+     * @param samples   number of points
      * @param generator random generator to generate points
      * @return generated points
      */
@@ -112,7 +101,9 @@ public class LowDiscrepancyGeneratorComparison {
         return normalize(points);
     }
 
-    /** Normalize points.
+    /**
+     * Normalize points.
+     *
      * @param input input points
      * @return normalized points in the [-1, 1 ] range
      */
@@ -150,11 +141,23 @@ public class LowDiscrepancyGeneratorComparison {
         return points;
     }
 
-    /** Main frame for displaying low discrepancy points. */
+    /**
+     * Program entry point.
+     *
+     * @param args program arguments (unused here)
+     */
+    public static void main(String[] args) {
+        ExampleUtils.showExampleFrame(new Display());
+    }
+
+    /**
+     * Main frame for displaying low discrepancy points.
+     */
     @SuppressWarnings("serial")
     public static class Display extends ExampleFrame {
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
          */
         public Display() {
             setTitle("Hipparchus: Pseudo/Quasi-random examples");
@@ -162,7 +165,7 @@ public class LowDiscrepancyGeneratorComparison {
 
             setLayout(new GridBagLayout());
 
-            int[] datasets = new int[] { 256, 1000, 2500, 1000 };
+            int[] datasets = new int[]{256, 1000, 2500, 1000};
             List<Pair<String, RandomVectorGenerator>> generators = new ArrayList<>();
 
             generators.add(new Pair<>("Uncorrelated\nUniform(JDK)",
@@ -240,30 +243,40 @@ public class LowDiscrepancyGeneratorComparison {
         }
     }
 
-    /** Plotting component. */
+    /**
+     * Plotting component.
+     */
     @SuppressWarnings("serial")
     public static class Plot extends JComponent {
 
-        /** Padding. */
+        /**
+         * Padding.
+         */
         private static final double PAD = 10;
 
-        /** Points to plot. */
+        /**
+         * Points to plot.
+         */
         private List<Vector2D> points;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param points points to plot
          */
         public Plot(final List<Vector2D> points) {
             this.points = points;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            Graphics2D g2 = (Graphics2D)g;
+            Graphics2D g2 = (Graphics2D) g;
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                                RenderingHints.VALUE_ANTIALIAS_ON);
+                    RenderingHints.VALUE_ANTIALIAS_ON);
 
             int w = getWidth();
             int h = getHeight();
@@ -280,30 +293,27 @@ public class LowDiscrepancyGeneratorComparison {
             }
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Dimension getPreferredSize() {
             return new Dimension(140, 140);
         }
 
-        /** Transform a point.
-         * @param point initial point
-         * @param width plot width
+        /**
+         * Transform a point.
+         *
+         * @param point  initial point
+         * @param width  plot width
          * @param height plot height
          * @return transformed point
          */
         private Vector2D transform(Vector2D point, int width, int height) {
             double[] arr = point.toArray();
-            return new Vector2D(new double[] { PAD + (arr[0] + 1) / 2.0 * (width - 2 * PAD),
-                                                  height - PAD - (arr[1] + 1) / 2.0 * (height - 2 * PAD) });
+            return new Vector2D(new double[]{PAD + (arr[0] + 1) / 2.0 * (width - 2 * PAD),
+                    height - PAD - (arr[1] + 1) / 2.0 * (height - 2 * PAD)});
         }
-    }
-
-    /** Program entry point.
-     * @param args program arguments (unused here)
-     */
-    public static void main(String[] args) {
-        ExampleUtils.showExampleFrame(new Display());
     }
 
 }

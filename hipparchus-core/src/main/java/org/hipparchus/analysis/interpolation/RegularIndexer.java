@@ -21,64 +21,84 @@ import org.hipparchus.util.MathUtils;
 
 /**
  * Helper for sampled data along a regular grid.
+ *
  * @see AxisChecker
  * @since 4.1
  */
 public class RegularIndexer {
 
-    /** Minimum value. */
+    /**
+     * Minimum value.
+     */
     private final double min;
 
-    /** Maximum value. */
+    /**
+     * Maximum value.
+     */
     private final double max;
 
-    /** Number of points (including min and max). */
+    /**
+     * Number of points (including min and max).
+     */
     private final int n;
 
-    /** Step size. */
+    /**
+     * Step size.
+     */
     private final double step;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param min minimum value
      * @param max maximum value
-     * @param n number of points (including min and max)
+     * @param n   number of points (including min and max)
      */
     public RegularIndexer(final double min, final double max, final int n) {
-        this.min  = min;
-        this.max  = max;
-        this.n    = n;
+        this.min = min;
+        this.max = max;
+        this.n = n;
         this.step = (max - min) / (n - 1);
     }
 
-    /** Get the minimum coordinate.
+    /**
+     * Get the minimum coordinate.
+     *
      * @return minimum coordinate
      */
     public double getMin() {
         return min;
     }
 
-    /** Get the maximum coordinate.
+    /**
+     * Get the maximum coordinate.
+     *
      * @return maximum coordinate
      */
     public double getMax() {
         return max;
     }
 
-    /** Get the number of different coordinates.
+    /**
+     * Get the number of different coordinates.
+     *
      * @return number of different coordinates (including {@link #getMin()} and {@link #getMax()})
      */
     public int getN() {
         return n;
     }
 
-    /** Get the step size between two successive coordinates.
+    /**
+     * Get the step size between two successive coordinates.
+     *
      * @return step size between two successive coordinates
      */
     public double getStep() {
         return step;
     }
 
-    /** Get index corresponding to coordinate.
+    /**
+     * Get index corresponding to coordinate.
      * <p>
      * The method rounds to the closest index, so it may be called with
      * {@code coordinate} slightly overshooting nominal range. If called
@@ -88,6 +108,7 @@ public class RegularIndexer {
      * and {@link #getMax()} + {@link #getStep()}/2, it will return {@link #getN()} - 1.
      * If called outside of this extended range, it will throw an exception.
      * </p>
+     *
      * @param coordinate coordinate
      * @return index corresponding to coordinate (i.e. {@code 0} for {@code min}, {@code n-1} for {@code max})
      */
@@ -97,7 +118,9 @@ public class RegularIndexer {
         return index;
     }
 
-    /** Get coordinates corresponding to index.
+    /**
+     * Get coordinates corresponding to index.
+     *
      * @param index index
      * @return coordinate (i.e. {@code min} for {@code 0}, {@code max} for {@code n-1})
      */
@@ -105,8 +128,8 @@ public class RegularIndexer {
         MathUtils.checkRangeInclusive(index, 0, n - 1);
         // we count from the closest end to avoid numerical noise
         return index < n / 2 ?
-               min + index * step :
-               max - (n - 1 - index) * step;
+                min + index * step :
+                max - (n - 1 - index) * step;
     }
 
 }

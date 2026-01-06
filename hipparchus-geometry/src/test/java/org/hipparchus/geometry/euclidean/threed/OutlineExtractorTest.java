@@ -41,11 +41,11 @@ class OutlineExtractorTest {
         assertEquals(1, outline.length);
         assertEquals(4, outline[0].length);
 
-        Vector2D[] expected = new Vector2D[] {
-            new Vector2D(0.0, 0.0),
-            new Vector2D(0.0, 1.0),
-            new Vector2D(1.0, 1.0),
-            new Vector2D(1.0, 0.0)
+        Vector2D[] expected = new Vector2D[]{
+                new Vector2D(0.0, 0.0),
+                new Vector2D(0.0, 1.0),
+                new Vector2D(1.0, 1.0),
+                new Vector2D(1.0, 0.0)
         };
         for (final Vector2D vertex : outline[0]) {
             for (int j = 0; j < expected.length; ++j) {
@@ -60,10 +60,10 @@ class OutlineExtractorTest {
 
         // observed from a diagonal, the cube appears as an hexagon
         Rotation r = new Rotation(Vector3D.PLUS_I, Vector3D.PLUS_J,
-                                  new Vector3D(1, 1, 0), new Vector3D(0, 1, 1));
+                new Vector3D(1, 1, 0), new Vector3D(0, 1, 1));
         Vector2D[][] outlineSkew = new OutlineExtractor(r.applyTo(Vector3D.PLUS_I),
-                                                        r.applyTo(Vector3D.PLUS_J)).
-                                   getOutline(tree);
+                r.applyTo(Vector3D.PLUS_J)).
+                getOutline(tree);
         assertEquals(1, outlineSkew.length);
         int n = outlineSkew[0].length;
         assertEquals(6, n);
@@ -78,14 +78,14 @@ class OutlineExtractorTest {
     @Test
     void testHolesInFacet() {
         double tolerance = 1.0e-10;
-        PolyhedronsSet cube       = new PolyhedronsSet(-1.0, 1.0, -1.0, 1.0, -1.0, 1.0, tolerance);
+        PolyhedronsSet cube = new PolyhedronsSet(-1.0, 1.0, -1.0, 1.0, -1.0, 1.0, tolerance);
         PolyhedronsSet tubeAlongX = new PolyhedronsSet(-2.0, 2.0, -0.5, 0.5, -0.5, 0.5, tolerance);
         PolyhedronsSet tubeAlongY = new PolyhedronsSet(-0.5, 0.5, -2.0, 2.0, -0.5, 0.5, tolerance);
         PolyhedronsSet tubeAlongZ = new PolyhedronsSet(-0.5, 0.5, -0.5, 0.5, -2.0, 2.0, tolerance);
         RegionFactory<Euclidean3D, Vector3D, Plane, SubPlane> factory = new RegionFactory<>();
         PolyhedronsSet cubeWithHoles = (PolyhedronsSet) factory.difference(cube,
-                                                                           factory.union(tubeAlongX,
-                                                                                         factory.union(tubeAlongY, tubeAlongZ)));
+                factory.union(tubeAlongX,
+                        factory.union(tubeAlongY, tubeAlongZ)));
         assertEquals(4.0, cubeWithHoles.getSize(), 1.0e-10);
         Vector2D[][] outline = new OutlineExtractor(Vector3D.PLUS_I, Vector3D.PLUS_J).getOutline(cubeWithHoles);
         assertEquals(2, outline.length);

@@ -35,7 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *
  */
 final class RegulaFalsiSolverTest extends BaseSecantSolverAbstractTest {
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected UnivariateSolver getSolver() {
         UnivariateSolver solver = new RegulaFalsiSolver();
@@ -43,13 +45,15 @@ final class RegulaFalsiSolverTest extends BaseSecantSolverAbstractTest {
         return solver;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected int[] getQuinticEvalCounts() {
         // While the Regula Falsi method guarantees convergence, convergence
         // may be extremely slow. The last test case does not converge within
         // even a million iterations. As such, it was disabled.
-        return new int[] {3, 7, 8, 19, 18, 11, 67, 55, 288, 151, -1};
+        return new int[]{3, 7, 8, 19, 18, 11, 67, 55, 288, 151, -1};
     }
 
     @Test

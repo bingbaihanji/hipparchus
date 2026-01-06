@@ -29,4 +29,5 @@ package org.hipparchus.optim;
  * they need.
  *
  */
-public interface OptimizationData {}
+public interface OptimizationData {
+}

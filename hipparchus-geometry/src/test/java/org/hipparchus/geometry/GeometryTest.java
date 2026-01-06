@@ -52,10 +52,10 @@ public class GeometryTest {
     @Test
     void testBarycenter2D() {
         final List<Vector2D> points = Arrays.asList(new Vector2D(740.0, 1070.0),
-                                                    new Vector2D(1010.0, 1330.0),
-                                                    new Vector2D(1240.0, 1160.0),
-                                                    new Vector2D(1250.0,  800.0),
-                                                    new Vector2D( 890.0,  720.0));
+                new Vector2D(1010.0, 1330.0),
+                new Vector2D(1240.0, 1160.0),
+                new Vector2D(1250.0, 800.0),
+                new Vector2D(890.0, 720.0));
         final Vector2D naive = barycenterNaive2D(points);
         CombinatoricsUtils.
                 permutations(points).
@@ -66,10 +66,10 @@ public class GeometryTest {
 
     @Test
     void testBarycenter3D() {
-        final List<Vector3D> points = Arrays.asList(new Vector3D( 740.0, 1070.0, -12.0),
-                                                    new Vector3D(1010.0, 1330.0,   0.0),
-                                                    new Vector3D(1240.0, 1160.0,   6.0),
-                                                    new Vector3D(1250.0,  800.0,   6.0));
+        final List<Vector3D> points = Arrays.asList(new Vector3D(740.0, 1070.0, -12.0),
+                new Vector3D(1010.0, 1330.0, 0.0),
+                new Vector3D(1240.0, 1160.0, 6.0),
+                new Vector3D(1250.0, 800.0, 6.0));
         final Vector3D naive = barycenterNaive3D(points);
         CombinatoricsUtils.
                 permutations(points).

@@ -31,15 +31,9 @@ import org.hipparchus.util.FieldSinCos;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient> {
 
@@ -188,7 +182,7 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
 
     @Test
     void testPrimitiveMultiply() {
-        checkF0F1(SparseGradient.createVariable(0, 1.0).multiply(5),  5.0, 5.0, 0.0, 0.0);
+        checkF0F1(SparseGradient.createVariable(0, 1.0).multiply(5), 5.0, 5.0, 0.0, 0.0);
         checkF0F1(SparseGradient.createVariable(1, 2.0).multiply(5), 10.0, 0.0, 5.0, 0.0);
         checkF0F1(SparseGradient.createVariable(2, 3.0).multiply(5), 15.0, 0.0, 0.0, 5.0);
     }
@@ -227,8 +221,8 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
             SparseGradient y = SparseGradient.createVariable(1, 2.0);
             SparseGradient z = SparseGradient.createVariable(2, 3.0);
             List<SparseGradient> list = Arrays.asList(x, y, z,
-                                                      x.add(y).add(z),
-                                                      x.multiply(y).multiply(z));
+                    x.add(y).add(z),
+                    x.multiply(y).multiply(z));
 
             if (n == 0) {
                 for (SparseGradient sg : list) {
@@ -258,15 +252,15 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
             SparseGradient y = SparseGradient.createVariable(1, 0.2);
             SparseGradient z = SparseGradient.createVariable(2, 0.3);
             List<SparseGradient> list = Arrays.asList(x, y, z,
-                                                      x.add(y).add(z),
-                                                      x.multiply(y).multiply(z));
+                    x.add(y).add(z),
+                    x.multiply(y).multiply(z));
 
             for (SparseGradient sg : list) {
                 // the special case a = 0 is included here
-                for (double a : new double[] { 0.0, 0.1, 1.0, 2.0, 5.0 }) {
+                for (double a : new double[]{0.0, 0.1, 1.0, 2.0, 5.0}) {
                     SparseGradient reference = (a == 0) ?
-                                               x.getField().getZero() :
-                                               SparseGradient.createConstant(a).pow(sg);
+                            x.getField().getZero() :
+                            SparseGradient.createConstant(a).pow(sg);
                     SparseGradient result = SparseGradient.pow(a, sg);
                     assertEquals(reference, result);
                 }
@@ -311,15 +305,15 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
             SparseGradient sgX = SparseGradient.createVariable(0, x);
             for (double y = 0; y < 2; y += 0.2) {
                 SparseGradient sgY = SparseGradient.createVariable(1, y);
-                for (double z = 0; z >- 2; z -= 0.2) {
+                for (double z = 0; z > -2; z -= 0.2) {
                     SparseGradient sgZ = SparseGradient.createVariable(2, z);
 
                     // f(x, y, z) = x + 5 x y - 2 z + (8 z x - y)^3
                     SparseGradient sg =
                             sgZ.linearCombination(1, sgX,
-                                                  5, sgX.multiply(sgY),
-                                                 -2, sgZ,
-                                                 1, sgZ.linearCombination(8, sgZ.multiply(sgX), -1, sgY).pow(3));
+                                    5, sgX.multiply(sgY),
+                                    -2, sgZ,
+                                    1, sgZ.linearCombination(8, sgZ.multiply(sgX), -1, sgY).pow(3));
                     double f = x + 5 * x * y - 2 * z + FastMath.pow(8 * z * x - y, 3);
                     assertEquals(f, sg.getValue(), FastMath.abs(epsilon * f));
 
@@ -352,27 +346,27 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
     @Test
     void testTrigo() {
         double epsilon = 2.0e-12;
-            for (double x = 0.1; x < 1.2; x += 0.1) {
-                SparseGradient sgX = SparseGradient.createVariable(0, x);
-                for (double y = 0.1; y < 1.2; y += 0.1) {
-                    SparseGradient sgY = SparseGradient.createVariable(1, y);
-                    for (double z = 0.1; z < 1.2; z += 0.1) {
-                        SparseGradient sgZ = SparseGradient.createVariable(2, z);
-                        SparseGradient f = sgX.divide(sgY.cos().add(sgZ.tan())).sin();
-                        double a = FastMath.cos(y) + FastMath.tan(z);
-                        double f0 = FastMath.sin(x / a);
-                        assertEquals(f0, f.getValue(), FastMath.abs(epsilon * f0));
-                        double dfdx = FastMath.cos(x / a) / a;
-                        assertEquals(dfdx, f.getDerivative(0), FastMath.abs(epsilon * dfdx));
-                        double dfdy =  x * FastMath.sin(y) * dfdx / a;
-                        assertEquals(dfdy, f.getDerivative(1), FastMath.abs(epsilon * dfdy));
-                        double cz = FastMath.cos(z);
-                        double cz2 = cz * cz;
-                        double dfdz = -x * dfdx / (a * cz2);
-                        assertEquals(dfdz, f.getDerivative(2), FastMath.abs(epsilon * dfdz));
-                    }
+        for (double x = 0.1; x < 1.2; x += 0.1) {
+            SparseGradient sgX = SparseGradient.createVariable(0, x);
+            for (double y = 0.1; y < 1.2; y += 0.1) {
+                SparseGradient sgY = SparseGradient.createVariable(1, y);
+                for (double z = 0.1; z < 1.2; z += 0.1) {
+                    SparseGradient sgZ = SparseGradient.createVariable(2, z);
+                    SparseGradient f = sgX.divide(sgY.cos().add(sgZ.tan())).sin();
+                    double a = FastMath.cos(y) + FastMath.tan(z);
+                    double f0 = FastMath.sin(x / a);
+                    assertEquals(f0, f.getValue(), FastMath.abs(epsilon * f0));
+                    double dfdx = FastMath.cos(x / a) / a;
+                    assertEquals(dfdx, f.getDerivative(0), FastMath.abs(epsilon * dfdx));
+                    double dfdy = x * FastMath.sin(y) * dfdx / a;
+                    assertEquals(dfdy, f.getDerivative(1), FastMath.abs(epsilon * dfdy));
+                    double cz = FastMath.cos(z);
+                    double cz2 = cz * cz;
+                    double dfdz = -x * dfdx / (a * cz2);
+                    assertEquals(dfdz, f.getDerivative(2), FastMath.abs(epsilon * dfdz));
                 }
             }
+        }
     }
 
     @Test
@@ -390,7 +384,7 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
     void testRootNSingularity() {
         for (int n = 2; n < 10; ++n) {
             SparseGradient sgZero = SparseGradient.createVariable(0, 0.0);
-            SparseGradient rootN  = sgZero.rootN(n);
+            SparseGradient rootN = sgZero.rootN(n);
             assertEquals(0.0, rootN.getValue(), 1.0e-5);
             assertTrue(Double.isInfinite(rootN.getDerivative(0)));
             assertTrue(rootN.getDerivative(0) > 0);
@@ -467,7 +461,7 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
         assertEquals(sgX.getValue() / hypot.getValue(), hypot.getDerivative(0), 1.0e-10);
         assertEquals(sgY.getValue() / hypot.getValue(), hypot.getDerivative(1), 1.0e-10);
 
-        SparseGradient sqrt  = sgX.multiply(sgX).add(sgY.multiply(sgY)).sqrt();
+        SparseGradient sqrt = sgX.multiply(sgX).add(sgY.multiply(sgY)).sqrt();
         assertTrue(Double.isInfinite(sqrt.getValue()));
 
     }
@@ -479,37 +473,37 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
         SparseGradient sgLarge = SparseGradient.createVariable(1, -4.0e25);
 
         assertEquals(sgLarge.abs().getValue(),
-                            SparseGradient.hypot(sgSmall, sgLarge).getValue(),
-                            1.0e-10);
+                SparseGradient.hypot(sgSmall, sgLarge).getValue(),
+                1.0e-10);
         assertEquals(0,
-                            SparseGradient.hypot(sgSmall, sgLarge).getDerivative(0),
-                            1.0e-10);
+                SparseGradient.hypot(sgSmall, sgLarge).getDerivative(0),
+                1.0e-10);
         assertEquals(-1,
-                            SparseGradient.hypot(sgSmall, sgLarge).getDerivative(1),
-                            1.0e-10);
+                SparseGradient.hypot(sgSmall, sgLarge).getDerivative(1),
+                1.0e-10);
 
         assertEquals(sgLarge.abs().getValue(),
-                            SparseGradient.hypot(sgLarge, sgSmall).getValue(),
-                            1.0e-10);
+                SparseGradient.hypot(sgLarge, sgSmall).getValue(),
+                1.0e-10);
         assertEquals(0,
-                            SparseGradient.hypot(sgLarge, sgSmall).getDerivative(0),
-                            1.0e-10);
+                SparseGradient.hypot(sgLarge, sgSmall).getDerivative(0),
+                1.0e-10);
         assertEquals(-1,
-                            SparseGradient.hypot(sgLarge, sgSmall).getDerivative(1),
-                            1.0e-10);
+                SparseGradient.hypot(sgLarge, sgSmall).getDerivative(1),
+                1.0e-10);
 
     }
 
     @Test
     void testHypotSpecial() {
         assertTrue(Double.isNaN(SparseGradient.hypot(SparseGradient.createVariable(0, Double.NaN),
-                                                                 SparseGradient.createVariable(0, +3.0e250)).getValue()));
+                SparseGradient.createVariable(0, +3.0e250)).getValue()));
         assertTrue(Double.isNaN(SparseGradient.hypot(SparseGradient.createVariable(0, +3.0e250),
-                                                                 SparseGradient.createVariable(0, Double.NaN)).getValue()));
+                SparseGradient.createVariable(0, Double.NaN)).getValue()));
         assertTrue(Double.isInfinite(SparseGradient.hypot(SparseGradient.createVariable(0, Double.POSITIVE_INFINITY),
-                                                                      SparseGradient.createVariable(0, +3.0e250)).getValue()));
+                SparseGradient.createVariable(0, +3.0e250)).getValue()));
         assertTrue(Double.isInfinite(SparseGradient.hypot(SparseGradient.createVariable(0, +3.0e250),
-                                                                      SparseGradient.createVariable(0, Double.POSITIVE_INFINITY)).getValue()));
+                SparseGradient.createVariable(0, Double.POSITIVE_INFINITY)).getValue()));
     }
 
     @Test
@@ -699,24 +693,24 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
 
         SparseGradient pp =
                 SparseGradient.atan2(SparseGradient.createVariable(1, +0.0),
-                                          SparseGradient.createVariable(1, +0.0));
+                        SparseGradient.createVariable(1, +0.0));
         assertEquals(0, pp.getValue(), 1.0e-15);
         assertEquals(+1, FastMath.copySign(1, pp.getValue()), 1.0e-15);
 
         SparseGradient pn =
                 SparseGradient.atan2(SparseGradient.createVariable(1, +0.0),
-                                          SparseGradient.createVariable(1, -0.0));
+                        SparseGradient.createVariable(1, -0.0));
         assertEquals(FastMath.PI, pn.getValue(), 1.0e-15);
 
         SparseGradient np =
                 SparseGradient.atan2(SparseGradient.createVariable(1, -0.0),
-                                          SparseGradient.createVariable(1, +0.0));
+                        SparseGradient.createVariable(1, +0.0));
         assertEquals(0, np.getValue(), 1.0e-15);
         assertEquals(-1, FastMath.copySign(1, np.getValue()), 1.0e-15);
 
         SparseGradient nn =
                 SparseGradient.atan2(SparseGradient.createVariable(1, -0.0),
-                                          SparseGradient.createVariable(1, -0.0));
+                        SparseGradient.createVariable(1, -0.0));
         assertEquals(-FastMath.PI, nn.getValue(), 1.0e-15);
 
     }
@@ -810,7 +804,7 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
                     for (double dx = -0.2; dx < 0.2; dx += 0.2) {
                         for (double dy = -0.2; dy < 0.2; dy += 0.1) {
                             for (double dz = -0.2; dz < 0.2; dz += 0.1) {
-                                double ref = 3 * (x + dx) + 5 * (y + dy) -2 * (z + dz);
+                                double ref = 3 * (x + dx) + 5 * (y + dy) - 2 * (z + dz);
                                 assertEquals(ref, f.taylor(dx, dy, dz), 3.0e-15);
                             }
                         }
@@ -822,20 +816,20 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
 
     @Test
     void testTaylorAtan2() {
-        double x0 =  0.1;
+        double x0 = 0.1;
         double y0 = -0.3;
-            SparseGradient sgX   = SparseGradient.createVariable(0, x0);
-            SparseGradient sgY   = SparseGradient.createVariable(1, y0);
-            SparseGradient atan2 = SparseGradient.atan2(sgY, sgX);
-            double maxError = 0;
-            for (double dx = -0.05; dx < 0.05; dx += 0.001) {
-                for (double dy = -0.05; dy < 0.05; dy += 0.001) {
-                    double ref = FastMath.atan2(y0 + dy, x0 + dx);
-                    maxError = FastMath.max(maxError, FastMath.abs(ref - atan2.taylor(dx, dy)));
-                }
+        SparseGradient sgX = SparseGradient.createVariable(0, x0);
+        SparseGradient sgY = SparseGradient.createVariable(1, y0);
+        SparseGradient atan2 = SparseGradient.atan2(sgY, sgX);
+        double maxError = 0;
+        for (double dx = -0.05; dx < 0.05; dx += 0.001) {
+            for (double dy = -0.05; dy < 0.05; dy += 0.001) {
+                double ref = FastMath.atan2(y0 + dy, x0 + dx);
+                maxError = FastMath.max(maxError, FastMath.abs(ref - atan2.taylor(dx, dy)));
             }
-            double expectedError = 0.0241;
-            assertEquals(expectedError, maxError, 0.01 * expectedError);
+        }
+        double expectedError = 0.0241;
+        assertEquals(expectedError, maxError, 0.01 * expectedError);
     }
 
     @Test
@@ -865,21 +859,21 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
 
         SparseGradient minusOne = SparseGradient.createVariable(0, -1.0);
         assertEquals(-1.0, minusOne.sign().getValue(), 1.0e-15);
-        assertEquals( 0.0, minusOne.sign().getDerivative(0), 1.0e-15);
+        assertEquals(0.0, minusOne.sign().getDerivative(0), 1.0e-15);
 
         SparseGradient plusOne = SparseGradient.createVariable(0, +1.0);
         assertEquals(+1.0, plusOne.sign().getValue(), 1.0e-15);
-        assertEquals( 0.0, plusOne.sign().getDerivative(0), 1.0e-15);
+        assertEquals(0.0, plusOne.sign().getDerivative(0), 1.0e-15);
 
         SparseGradient minusZero = SparseGradient.createVariable(0, -0.0);
         assertEquals(-0.0, minusZero.sign().getValue(), 1.0e-15);
         assertTrue(Double.doubleToLongBits(minusZero.sign().getValue()) < 0);
-        assertEquals( 0.0, minusZero.sign().getDerivative(0), 1.0e-15);
+        assertEquals(0.0, minusZero.sign().getDerivative(0), 1.0e-15);
 
         SparseGradient plusZero = SparseGradient.createVariable(0, +0.0);
         assertEquals(+0.0, plusZero.sign().getValue(), 1.0e-15);
         assertEquals(0, Double.doubleToLongBits(plusZero.sign().getValue()));
-        assertEquals( 0.0, plusZero.sign().getDerivative(0), 1.0e-15);
+        assertEquals(0.0, plusZero.sign().getDerivative(0), 1.0e-15);
 
     }
 
@@ -965,7 +959,7 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
     @Test
     void testCompose() {
         PolynomialFunction poly =
-                new PolynomialFunction(new double[] { 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 });
+                new PolynomialFunction(new double[]{1.0, 2.0, 3.0, 4.0, 5.0, 6.0});
         for (double x = 0.1; x < 1.2; x += 0.001) {
             SparseGradient sgX = SparseGradient.createVariable(0, x);
             SparseGradient sgY1 = sgX.getField().getZero();
@@ -980,23 +974,23 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
 
     @Test
     void testField() {
-            SparseGradient x = SparseGradient.createVariable(0, 1.0);
-            checkF0F1(x.getField().getZero(), 0.0, 0.0, 0.0, 0.0);
-            checkF0F1(x.getField().getOne(), 1.0, 0.0, 0.0, 0.0);
-            assertEquals(SparseGradient.class, x.getField().getRuntimeClass());
+        SparseGradient x = SparseGradient.createVariable(0, 1.0);
+        checkF0F1(x.getField().getZero(), 0.0, 0.0, 0.0, 0.0);
+        checkF0F1(x.getField().getOne(), 1.0, 0.0, 0.0, 0.0);
+        assertEquals(SparseGradient.class, x.getField().getRuntimeClass());
     }
 
     @Test
     void testLinearCombination1DSDS() {
-        final SparseGradient[] a = new SparseGradient[] {
-            SparseGradient.createVariable(0, -1321008684645961.0 / 268435456.0),
-            SparseGradient.createVariable(1, -5774608829631843.0 / 268435456.0),
-            SparseGradient.createVariable(2, -7645843051051357.0 / 8589934592.0)
+        final SparseGradient[] a = new SparseGradient[]{
+                SparseGradient.createVariable(0, -1321008684645961.0 / 268435456.0),
+                SparseGradient.createVariable(1, -5774608829631843.0 / 268435456.0),
+                SparseGradient.createVariable(2, -7645843051051357.0 / 8589934592.0)
         };
-        final SparseGradient[] b = new SparseGradient[] {
-            SparseGradient.createVariable(3, -5712344449280879.0 / 2097152.0),
-            SparseGradient.createVariable(4, -4550117129121957.0 / 2097152.0),
-            SparseGradient.createVariable(5, 8846951984510141.0 / 131072.0)
+        final SparseGradient[] b = new SparseGradient[]{
+                SparseGradient.createVariable(3, -5712344449280879.0 / 2097152.0),
+                SparseGradient.createVariable(4, -4550117129121957.0 / 2097152.0),
+                SparseGradient.createVariable(5, 8846951984510141.0 / 131072.0)
         };
 
         final SparseGradient abSumInline = a[0].linearCombination(a[0], b[0], a[1], b[1], a[2], b[2]);
@@ -1015,20 +1009,20 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
 
     @Test
     void testLinearCombination1DoubleDS() {
-        final double[] a = new double[] {
-            -1321008684645961.0 / 268435456.0,
-            -5774608829631843.0 / 268435456.0,
-            -7645843051051357.0 / 8589934592.0
+        final double[] a = new double[]{
+                -1321008684645961.0 / 268435456.0,
+                -5774608829631843.0 / 268435456.0,
+                -7645843051051357.0 / 8589934592.0
         };
-        final SparseGradient[] b = new SparseGradient[] {
-            SparseGradient.createVariable(0, -5712344449280879.0 / 2097152.0),
-            SparseGradient.createVariable(1, -4550117129121957.0 / 2097152.0),
-            SparseGradient.createVariable(2, 8846951984510141.0 / 131072.0)
+        final SparseGradient[] b = new SparseGradient[]{
+                SparseGradient.createVariable(0, -5712344449280879.0 / 2097152.0),
+                SparseGradient.createVariable(1, -4550117129121957.0 / 2097152.0),
+                SparseGradient.createVariable(2, 8846951984510141.0 / 131072.0)
         };
 
         final SparseGradient abSumInline = b[0].linearCombination(a[0], b[0],
-                                                                       a[1], b[1],
-                                                                       a[2], b[2]);
+                a[1], b[1],
+                a[2], b[2]);
         final SparseGradient abSumArray = b[0].linearCombination(a, b);
 
         assertEquals(abSumInline.getValue(), abSumArray.getValue(), 1.0e-15);
@@ -1055,15 +1049,15 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
 
             SparseGradient lin = u[0].linearCombination(u[0], v[0], u[1], v[1]);
             double ref = u[0].getValue() * v[0].getValue() +
-                         u[1].getValue() * v[1].getValue();
+                    u[1].getValue() * v[1].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(v[0].getValue(), lin.getDerivative(0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(v[1].getValue(), lin.getDerivative(1), 1.0e-15 * FastMath.abs(v[1].getValue()));
 
             lin = u[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2]);
             ref = u[0].getValue() * v[0].getValue() +
-                  u[1].getValue() * v[1].getValue() +
-                  u[2].getValue() * v[2].getValue();
+                    u[1].getValue() * v[1].getValue() +
+                    u[2].getValue() * v[2].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(v[0].getValue(), lin.getDerivative(0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(v[1].getValue(), lin.getDerivative(1), 1.0e-15 * FastMath.abs(v[1].getValue()));
@@ -1071,9 +1065,9 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
 
             lin = u[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2], u[3], v[3]);
             ref = u[0].getValue() * v[0].getValue() +
-                  u[1].getValue() * v[1].getValue() +
-                  u[2].getValue() * v[2].getValue() +
-                  u[3].getValue() * v[3].getValue();
+                    u[1].getValue() * v[1].getValue() +
+                    u[2].getValue() * v[2].getValue() +
+                    u[3].getValue() * v[3].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(v[0].getValue(), lin.getDerivative(0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(v[1].getValue(), lin.getDerivative(1), 1.0e-15 * FastMath.abs(v[1].getValue()));
@@ -1099,15 +1093,15 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
 
             SparseGradient lin = v[0].linearCombination(u[0], v[0], u[1], v[1]);
             double ref = u[0] * v[0].getValue() +
-                         u[1] * v[1].getValue();
+                    u[1] * v[1].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0], lin.getDerivative(0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(u[1], lin.getDerivative(1), 1.0e-15 * FastMath.abs(v[1].getValue()));
 
             lin = v[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2]);
             ref = u[0] * v[0].getValue() +
-                  u[1] * v[1].getValue() +
-                  u[2] * v[2].getValue();
+                    u[1] * v[1].getValue() +
+                    u[2] * v[2].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0], lin.getDerivative(0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(u[1], lin.getDerivative(1), 1.0e-15 * FastMath.abs(v[1].getValue()));
@@ -1115,9 +1109,9 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
 
             lin = v[0].linearCombination(u[0], v[0], u[1], v[1], u[2], v[2], u[3], v[3]);
             ref = u[0] * v[0].getValue() +
-                  u[1] * v[1].getValue() +
-                  u[2] * v[2].getValue() +
-                  u[3] * v[3].getValue();
+                    u[1] * v[1].getValue() +
+                    u[2] * v[2].getValue() +
+                    u[3] * v[3].getValue();
             assertEquals(ref, lin.getValue(), 1.0e-15 * FastMath.abs(ref));
             assertEquals(u[0], lin.getDerivative(0), 1.0e-15 * FastMath.abs(v[0].getValue()));
             assertEquals(u[1], lin.getDerivative(1), 1.0e-15 * FastMath.abs(v[1].getValue()));
@@ -1155,7 +1149,7 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
         List<int[]> pairs = new ArrayList<>();
         for (int parameters = 1; parameters < 5; ++parameters) {
             for (int order = 0; order < 3; ++order) {
-                pairs.add(new int[] { parameters, order });
+                pairs.add(new int[]{parameters, order});
             }
         }
         Map<Field<?>, Integer> map = new HashMap<>();
@@ -1180,12 +1174,12 @@ class SparseGradientTest extends CalculusFieldElementAbstractTest<SparseGradient
     @Test
     public void testIsSmall() {
         Assertions.assertTrue(SparseGradient.createVariable(3, 2.5).multiply(1.0e-13).
-                              isSmall(SparseGradient.createVariable(3, 2.5), 1.0e-12));
+                isSmall(SparseGradient.createVariable(3, 2.5), 1.0e-12));
         Assertions.assertFalse(SparseGradient.createVariable(3, 2.5).multiply(1.0e-11).
-                              isSmall(SparseGradient.createVariable(3, 2.5), 1.0e-12));
+                isSmall(SparseGradient.createVariable(3, 2.5), 1.0e-12));
     }
 
-    private void checkF0F1(SparseGradient sg, double value, double...derivatives) {
+    private void checkF0F1(SparseGradient sg, double value, double... derivatives) {
 
         // check value
         assertEquals(value, sg.getValue(), 1.0e-13);

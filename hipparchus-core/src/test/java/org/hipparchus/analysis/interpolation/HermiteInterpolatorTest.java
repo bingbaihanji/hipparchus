@@ -31,48 +31,46 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class HermiteInterpolatorTest {
 
     @Test
     void testZero() {
         HermiteInterpolator interpolator = new HermiteInterpolator();
-        interpolator.addSamplePoint(0.0, new double[] { 0.0 });
+        interpolator.addSamplePoint(0.0, new double[]{0.0});
         DSFactory factory = new DSFactory(1, 1);
         for (double x = -10; x < 10; x += 1.0) {
             DerivativeStructure y = interpolator.value(factory.variable(0, x))[0];
             assertEquals(0.0, y.getValue(), 1.0e-15);
             assertEquals(0.0, y.getPartialDerivative(1), 1.0e-15);
         }
-        checkPolynomial(new PolynomialFunction(new double[] { 0.0 }),
-                        interpolator.getPolynomials()[0]);
+        checkPolynomial(new PolynomialFunction(new double[]{0.0}),
+                interpolator.getPolynomials()[0]);
     }
 
     @Test
     void testQuadratic() {
         HermiteInterpolator interpolator = new HermiteInterpolator();
-        interpolator.addSamplePoint(0.0, new double[] { 2.0 });
-        interpolator.addSamplePoint(1.0, new double[] { 0.0 });
-        interpolator.addSamplePoint(2.0, new double[] { 0.0 });
+        interpolator.addSamplePoint(0.0, new double[]{2.0});
+        interpolator.addSamplePoint(1.0, new double[]{0.0});
+        interpolator.addSamplePoint(2.0, new double[]{0.0});
         DSFactory factory = new DSFactory(1, 1);
         for (double x = -10; x < 10; x += 1.0) {
             DerivativeStructure y = interpolator.value(factory.variable(0, x))[0];
             assertEquals((x - 1.0) * (x - 2.0), y.getValue(), 1.0e-15);
             assertEquals(2 * x - 3.0, y.getPartialDerivative(1), 1.0e-15);
         }
-        checkPolynomial(new PolynomialFunction(new double[] { 2.0, -3.0, 1.0 }),
-                        interpolator.getPolynomials()[0]);
+        checkPolynomial(new PolynomialFunction(new double[]{2.0, -3.0, 1.0}),
+                interpolator.getPolynomials()[0]);
     }
 
     @Test
     void testMixedDerivatives() {
         HermiteInterpolator interpolator = new HermiteInterpolator();
-        interpolator.addSamplePoint(0.0, new double[] { 1.0 }, new double[] { 2.0 });
-        interpolator.addSamplePoint(1.0, new double[] { 4.0 });
-        interpolator.addSamplePoint(2.0, new double[] { 5.0 }, new double[] { 2.0 });
+        interpolator.addSamplePoint(0.0, new double[]{1.0}, new double[]{2.0});
+        interpolator.addSamplePoint(1.0, new double[]{4.0});
+        interpolator.addSamplePoint(2.0, new double[]{5.0}, new double[]{2.0});
         DSFactory factory = new DSFactory(1, 1);
         assertEquals(4, interpolator.getPolynomials()[0].degree());
         DerivativeStructure y0 = interpolator.value(factory.variable(0, 0.0))[0];
@@ -88,8 +86,8 @@ class HermiteInterpolatorTest {
         double[][] d2 = interpolator.derivatives(2.0, 1);
         assertEquals(5.0, d2[0][0], 1.0e-15);
         assertEquals(2.0, d2[1][0], 1.0e-15);
-        checkPolynomial(new PolynomialFunction(new double[] { 1.0, 2.0, 4.0, -4.0, 1.0 }),
-                        interpolator.getPolynomials()[0]);
+        checkPolynomial(new PolynomialFunction(new double[]{1.0, 2.0, 4.0, -4.0, 1.0}),
+                interpolator.getPolynomials()[0]);
     }
 
     @Test
@@ -141,11 +139,11 @@ class HermiteInterpolatorTest {
         for (int i = 0; i < 100; ++i) {
 
             int maxDegree = 0;
-            PolynomialFunction[] p      = new PolynomialFunction[5];
+            PolynomialFunction[] p = new PolynomialFunction[5];
             PolynomialFunction[] pPrime = new PolynomialFunction[5];
             for (int k = 0; k < p.length; ++k) {
                 int degree = random.nextInt(7);
-                p[k]      = randomPolynomial(degree, random);
+                p[k] = randomPolynomial(degree, random);
                 pPrime[k] = p[k].polynomialDerivative();
                 maxDegree = FastMath.max(maxDegree, degree);
             }
@@ -153,10 +151,10 @@ class HermiteInterpolatorTest {
             HermiteInterpolator interpolator = new HermiteInterpolator();
             for (int j = 0; j < 1 + maxDegree / 2; ++j) {
                 double x = 0.1 * j;
-                double[] values      = new double[p.length];
+                double[] values = new double[p.length];
                 double[] derivatives = new double[p.length];
                 for (int k = 0; k < p.length; ++k) {
-                    values[k]      = p[k].value(x);
+                    values[k] = p[k].value(x);
                     derivatives[k] = pPrime[k].value(x);
                 }
                 interpolator.addSamplePoint(x, values, derivatives);
@@ -184,13 +182,13 @@ class HermiteInterpolatorTest {
     void testSine() {
         HermiteInterpolator interpolator = new HermiteInterpolator();
         for (double x = 0; x < FastMath.PI; x += 0.5) {
-            interpolator.addSamplePoint(x, new double[] { FastMath.sin(x) });
+            interpolator.addSamplePoint(x, new double[]{FastMath.sin(x)});
         }
         DSFactory factory = new DSFactory(1, 2);
         for (double x = 0.1; x <= 2.9; x += 0.01) {
             DerivativeStructure y = interpolator.value(factory.variable(0, x))[0];
-            assertEquals( FastMath.sin(x), y.getValue(), 3.5e-5);
-            assertEquals( FastMath.cos(x), y.getPartialDerivative(1), 1.3e-4);
+            assertEquals(FastMath.sin(x), y.getValue(), 3.5e-5);
+            assertEquals(FastMath.cos(x), y.getPartialDerivative(1), 1.3e-4);
             assertEquals(-FastMath.sin(x), y.getPartialDerivative(2), 2.9e-3);
         }
     }
@@ -199,7 +197,7 @@ class HermiteInterpolatorTest {
     void testSquareRoot() {
         HermiteInterpolator interpolator = new HermiteInterpolator();
         for (double x = 1.0; x < 3.6; x += 0.5) {
-            interpolator.addSamplePoint(x, new double[] { FastMath.sqrt(x) });
+            interpolator.addSamplePoint(x, new double[]{FastMath.sqrt(x)});
         }
         DSFactory factory = new DSFactory(1, 1);
         for (double x = 1.1; x < 3.5; x += 0.01) {
@@ -214,9 +212,9 @@ class HermiteInterpolatorTest {
         // this test corresponds to the example from Wikipedia page:
         // http://en.wikipedia.org/wiki/Hermite_interpolation
         HermiteInterpolator interpolator = new HermiteInterpolator();
-        interpolator.addSamplePoint(-1, new double[] { 2 }, new double[] { -8 }, new double[] { 56 });
-        interpolator.addSamplePoint( 0, new double[] { 1 }, new double[] {  0 }, new double[] {  0 });
-        interpolator.addSamplePoint( 1, new double[] { 2 }, new double[] {  8 }, new double[] { 56 });
+        interpolator.addSamplePoint(-1, new double[]{2}, new double[]{-8}, new double[]{56});
+        interpolator.addSamplePoint(0, new double[]{1}, new double[]{0}, new double[]{0});
+        interpolator.addSamplePoint(1, new double[]{2}, new double[]{8}, new double[]{56});
         DSFactory factory = new DSFactory(1, 1);
         for (double x = -1.0; x <= 1.0; x += 0.125) {
             DerivativeStructure y = interpolator.value(factory.variable(0, x))[0];
@@ -226,8 +224,8 @@ class HermiteInterpolatorTest {
             assertEquals(x8 + 1, y.getValue(), 1.0e-15);
             assertEquals(8 * x4 * x2 * x, y.getPartialDerivative(1), 1.0e-15);
         }
-        checkPolynomial(new PolynomialFunction(new double[] { 1, 0, 0, 0, 0, 0, 0, 0, 1 }),
-                        interpolator.getPolynomials()[0]);
+        checkPolynomial(new PolynomialFunction(new double[]{1, 0, 0, 0, 0, 0, 0, 0, 1}),
+                interpolator.getPolynomials()[0]);
     }
 
     @Test
@@ -235,9 +233,9 @@ class HermiteInterpolatorTest {
         // this test corresponds to the example from Wikipedia page:
         // http://en.wikipedia.org/wiki/Hermite_interpolation
         HermiteInterpolator interpolator = new HermiteInterpolator();
-        interpolator.addSamplePoint(-1, new double[] { 2 }, new double[] { -8 }, new double[] { 56 });
-        interpolator.addSamplePoint( 0, new double[] { 1 }, new double[] {  0 }, new double[] {  0 });
-        interpolator.addSamplePoint( 1, new double[] { 2 }, new double[] {  8 }, new double[] { 56 });
+        interpolator.addSamplePoint(-1, new double[]{2}, new double[]{-8}, new double[]{56});
+        interpolator.addSamplePoint(0, new double[]{1}, new double[]{0}, new double[]{0});
+        interpolator.addSamplePoint(1, new double[]{2}, new double[]{8}, new double[]{56});
         for (double x = -1.0; x <= 1.0; x += 0.125) {
             Gradient y = interpolator.value(Gradient.variable(1, 0, x))[0];
             double x2 = x * x;
@@ -246,26 +244,26 @@ class HermiteInterpolatorTest {
             assertEquals(x8 + 1, y.getValue(), 1.0e-15);
             assertEquals(8 * x4 * x2 * x, y.getPartialDerivative(0), 1.0e-15);
         }
-        checkPolynomial(new PolynomialFunction(new double[] { 1, 0, 0, 0, 0, 0, 0, 0, 1 }),
-                        interpolator.getPolynomials()[0]);
+        checkPolynomial(new PolynomialFunction(new double[]{1, 0, 0, 0, 0, 0, 0, 0, 1}),
+                interpolator.getPolynomials()[0]);
     }
 
     @Test
     void testOnePointParabola() {
         HermiteInterpolator interpolator = new HermiteInterpolator();
-        interpolator.addSamplePoint(0, new double[] { 1 }, new double[] { 1 }, new double[] { 2 });
+        interpolator.addSamplePoint(0, new double[]{1}, new double[]{1}, new double[]{2});
         DSFactory factory = new DSFactory(1, 1);
         for (double x = -1.0; x <= 1.0; x += 0.125) {
             DerivativeStructure y = interpolator.value(factory.variable(0, x))[0];
             assertEquals(1 + x * (1 + x), y.getValue(), 1.0e-15);
             assertEquals(1 + 2 * x, y.getPartialDerivative(1), 1.0e-15);
         }
-        checkPolynomial(new PolynomialFunction(new double[] { 1, 1, 1 }),
-                        interpolator.getPolynomials()[0]);
+        checkPolynomial(new PolynomialFunction(new double[]{1, 1, 1}),
+                interpolator.getPolynomials()[0]);
     }
 
     private PolynomialFunction randomPolynomial(int degree, Random random) {
-        double[] coeff = new double[ 1 + degree];
+        double[] coeff = new double[1 + degree];
         for (int j = 0; j < degree; ++j) {
             coeff[j] = random.nextDouble();
         }

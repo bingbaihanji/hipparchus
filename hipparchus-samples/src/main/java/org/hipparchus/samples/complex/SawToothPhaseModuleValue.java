@@ -21,7 +21,8 @@ import org.hipparchus.complex.Complex;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathUtils;
 
-/** Domain coloring enhancing both phase and module changes.
+/**
+ * Domain coloring enhancing both phase and module changes.
  * <p>
  * Value encodes both phase and module using two sawtooth functions.
  * </p>
@@ -32,20 +33,28 @@ import org.hipparchus.util.MathUtils;
  */
 public class SawToothPhaseModuleValue extends DomainColoring {
 
-    /** Minimum brightness. */
+    /**
+     * Minimum brightness.
+     */
     private final double minBrightness;
 
-    /** Maximum brightness. */
+    /**
+     * Maximum brightness.
+     */
     private final double maxBrightness;
 
-    /** Number of lines per cycle. */
+    /**
+     * Number of lines per cycle.
+     */
     private final int nbLines;
 
-    /** Simple constructor.
-     * @param saturation constant saturation
+    /**
+     * Simple constructor.
+     *
+     * @param saturation    constant saturation
      * @param minBrightness minimum brightness
      * @param maxBrightness maximum brightness
-     * @param nbLines number of lines per cycle
+     * @param nbLines       number of lines per cycle
      */
     protected SawToothPhaseModuleValue(final double saturation,
                                        final double minBrightness, final double maxBrightness,
@@ -53,10 +62,12 @@ public class SawToothPhaseModuleValue extends DomainColoring {
         super(saturation);
         this.minBrightness = minBrightness;
         this.maxBrightness = maxBrightness;
-        this.nbLines       = nbLines;
+        this.nbLines = nbLines;
     }
 
-    /** Compute periodic fractional brightness.
+    /**
+     * Compute periodic fractional brightness.
+     *
      * @param x continuous value
      * @param s scaling factor
      * @return fractional brightness
@@ -66,7 +77,9 @@ public class SawToothPhaseModuleValue extends DomainColoring {
         return minBrightness + (maxBrightness - minBrightness) * (f - FastMath.floor(f));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double value(final Complex z) {
         final double module = z.norm();

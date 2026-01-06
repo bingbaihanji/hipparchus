@@ -33,14 +33,7 @@ import org.junit.jupiter.api.Test;
 
 import java.text.DecimalFormat;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link Array2DRowRealMatrix} class.
@@ -49,92 +42,98 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 final class Array2DRowRealMatrixTest {
 
+    static private final RealMatrixFormat f = new RealMatrixFormat("", "",
+            "\n", "", "", "\t\t", new DecimalFormat(
+            " ##############0.0000;-##############0.0000"));
+    private final double[][] d3 = new double[][]{{1, 2, 3, 4}, {5, 6, 7, 8}};
+    private final double[][] d4 = new double[][]{{1}, {2}, {3}, {4}};
+    private final double[][] d5 = new double[][]{{30}, {70}};
     // 3 x 3 identity matrix
-    protected double[][] id = { {1d,0d,0d}, {0d,1d,0d}, {0d,0d,1d} };
-
+    protected double[][] id = {{1d, 0d, 0d}, {0d, 1d, 0d}, {0d, 0d, 1d}};
     // Test data for group operations
-    protected double[][] testData = { {1d,2d,3d}, {2d,5d,3d}, {1d,0d,8d} };
+    protected double[][] testData = {{1d, 2d, 3d}, {2d, 5d, 3d}, {1d, 0d, 8d}};
     protected double[][] testDataLU = {{2d, 5d, 3d}, {.5d, -2.5d, 6.5d}, {0.5d, 0.2d, .2d}};
-    protected double[][] testDataPlus2 = { {3d,4d,5d}, {4d,7d,5d}, {3d,2d,10d} };
-    protected double[][] testDataMinus = { {-1d,-2d,-3d}, {-2d,-5d,-3d},
-       {-1d,0d,-8d} };
-    protected double[] testDataRow1 = {1d,2d,3d};
-    protected double[] testDataCol3 = {3d,3d,8d};
+    protected double[][] testDataPlus2 = {{3d, 4d, 5d}, {4d, 7d, 5d}, {3d, 2d, 10d}};
+    protected double[][] testDataMinus = {{-1d, -2d, -3d}, {-2d, -5d, -3d},
+            {-1d, 0d, -8d}};
+    protected double[] testDataRow1 = {1d, 2d, 3d};
+    protected double[] testDataCol3 = {3d, 3d, 8d};
     protected double[][] testDataInv =
-        { {-40d,16d,9d}, {13d,-5d,-3d}, {5d,-2d,-1d} };
-    protected double[] preMultTest = {8,12,33};
-    protected double[][] testData2 ={ {1d,2d,3d}, {2d,5d,3d}};
-    protected double[][] testData2T = { {1d,2d}, {2d,5d}, {3d,3d}};
+            {{-40d, 16d, 9d}, {13d, -5d, -3d}, {5d, -2d, -1d}};
+    protected double[] preMultTest = {8, 12, 33};
+    protected double[][] testData2 = {{1d, 2d, 3d}, {2d, 5d, 3d}};
+    protected double[][] testData2T = {{1d, 2d}, {2d, 5d}, {3d, 3d}};
     protected double[][] testDataPlusInv =
-        { {-39d,18d,12d}, {15d,0d,0d}, {6d,-2d,7d} };
-
+            {{-39d, 18d, 12d}, {15d, 0d, 0d}, {6d, -2d, 7d}};
     // lu decomposition tests
-    protected double[][] luData = { {2d,3d,3d}, {0d,5d,7d}, {6d,9d,8d} };
-    protected double[][] luDataLUDecomposition = { {6d,9d,8d}, {0d,5d,7d},
-            {0.33333333333333,0d,0.33333333333333} };
-
+    protected double[][] luData = {{2d, 3d, 3d}, {0d, 5d, 7d}, {6d, 9d, 8d}};
+    protected double[][] luDataLUDecomposition = {{6d, 9d, 8d}, {0d, 5d, 7d},
+            {0.33333333333333, 0d, 0.33333333333333}};
     // singular matrices
-    protected double[][] singular = { {2d,3d}, {2d,3d} };
-    protected double[][] bigSingular = {{1d,2d,3d,4d}, {2d,5d,3d,4d},
-        {7d,3d,256d,1930d}, {3d,7d,6d,8d}}; // 4th row = 1st + 2nd
-    protected double[][] detData = { {1d,2d,3d}, {4d,5d,6d}, {7d,8d,10d} };
-    protected double[][] detData2 = { {1d, 3d}, {2d, 4d}};
-
+    protected double[][] singular = {{2d, 3d}, {2d, 3d}};
+    protected double[][] bigSingular = {{1d, 2d, 3d, 4d}, {2d, 5d, 3d, 4d},
+            {7d, 3d, 256d, 1930d}, {3d, 7d, 6d, 8d}}; // 4th row = 1st + 2nd
+    protected double[][] detData = {{1d, 2d, 3d}, {4d, 5d, 6d}, {7d, 8d, 10d}};
+    protected double[][] detData2 = {{1d, 3d}, {2d, 4d}};
     // vectors
-    protected double[] testVector = {1,2,3};
-    protected double[] testVector2 = {1,2,3,4};
-
+    protected double[] testVector = {1, 2, 3};
+    protected double[] testVector2 = {1, 2, 3, 4};
     // submatrix accessor tests
     protected double[][] subTestData = {{1, 2, 3, 4}, {1.5, 2.5, 3.5, 4.5},
             {2, 4, 6, 8}, {4, 5, 6, 7}};
     // array selections
-    protected double[][] subRows02Cols13 = { {2, 4}, {4, 8}};
-    protected double[][] subRows03Cols12 = { {2, 3}, {5, 6}};
-    protected double[][] subRows03Cols123 = { {2, 3, 4} , {5, 6, 7}};
+    protected double[][] subRows02Cols13 = {{2, 4}, {4, 8}};
+    protected double[][] subRows03Cols12 = {{2, 3}, {5, 6}};
+    protected double[][] subRows03Cols123 = {{2, 3, 4}, {5, 6, 7}};
     // effective permutations
-    protected double[][] subRows20Cols123 = { {4, 6, 8} , {2, 3, 4}};
+    protected double[][] subRows20Cols123 = {{4, 6, 8}, {2, 3, 4}};
     protected double[][] subRows31Cols31 = {{7, 5}, {4.5, 2.5}};
     // contiguous ranges
-    protected double[][] subRows01Cols23 = {{3,4} , {3.5, 4.5}};
-    protected double[][] subRows23Cols00 = {{2} , {4}};
+    protected double[][] subRows01Cols23 = {{3, 4}, {3.5, 4.5}};
+    protected double[][] subRows23Cols00 = {{2}, {4}};
     protected double[][] subRows00Cols33 = {{4}};
     // row matrices
-    protected double[][] subRow0 = {{1,2,3,4}};
-    protected double[][] subRow3 = {{4,5,6,7}};
+    protected double[][] subRow0 = {{1, 2, 3, 4}};
+    protected double[][] subRow3 = {{4, 5, 6, 7}};
     // column matrices
     protected double[][] subColumn1 = {{2}, {2.5}, {4}, {5}};
     protected double[][] subColumn3 = {{4}, {4.5}, {8}, {7}};
-
     // tolerances
     protected double entryTolerance = 10E-16;
     protected double normTolerance = 10E-14;
     protected double powerTolerance = 10E-16;
 
-    /** test dimensions */
+    /**
+     * test dimensions
+     */
     @Test
     void testDimensions() {
         Array2DRowRealMatrix m = new Array2DRowRealMatrix(testData);
         Array2DRowRealMatrix m2 = new Array2DRowRealMatrix(testData2);
-        assertEquals(3,m.getRowDimension(),"testData row dimension");
-        assertEquals(3,m.getColumnDimension(),"testData column dimension");
-        assertTrue(m.isSquare(),"testData is square");
+        assertEquals(3, m.getRowDimension(), "testData row dimension");
+        assertEquals(3, m.getColumnDimension(), "testData column dimension");
+        assertTrue(m.isSquare(), "testData is square");
         assertEquals(2, m2.getRowDimension(), "testData2 row dimension");
         assertEquals(3, m2.getColumnDimension(), "testData2 column dimension");
         assertFalse(m2.isSquare(), "testData2 is not square");
     }
 
-    /** test copy functions */
+    /**
+     * test copy functions
+     */
     @Test
     void testCopyFunctions() {
         Array2DRowRealMatrix m1 = new Array2DRowRealMatrix(testData);
         Array2DRowRealMatrix m2 = new Array2DRowRealMatrix(m1.getData());
-        assertEquals(m2,m1);
+        assertEquals(m2, m1);
         Array2DRowRealMatrix m3 = new Array2DRowRealMatrix(testData);
         Array2DRowRealMatrix m4 = new Array2DRowRealMatrix(m3.getData(), false);
-        assertEquals(m4,m3);
+        assertEquals(m4, m3);
     }
 
-    /** test add */
+    /**
+     * test add
+     */
     @Test
     void testAdd() {
         Array2DRowRealMatrix m = new Array2DRowRealMatrix(testData);
@@ -143,14 +142,16 @@ final class Array2DRowRealMatrixTest {
         double[][] sumEntries = mPlusMInv.getData();
         for (int row = 0; row < m.getRowDimension(); row++) {
             for (int col = 0; col < m.getColumnDimension(); col++) {
-                assertEquals(testDataPlusInv[row][col],sumEntries[row][col],
+                assertEquals(testDataPlusInv[row][col], sumEntries[row][col],
                         entryTolerance,
                         "sum entry entry");
             }
         }
     }
 
-    /** test add failure */
+    /**
+     * test add failure
+     */
     @Test
     void testAddFail() {
         Array2DRowRealMatrix m = new Array2DRowRealMatrix(testData);
@@ -163,18 +164,24 @@ final class Array2DRowRealMatrixTest {
         }
     }
 
-    /** test norm */
+    //Additional Test for Array2DRowRealMatrixTest.testMultiply
+
+    /**
+     * test norm
+     */
     @Test
     void testNorm() {
         Array2DRowRealMatrix m = new Array2DRowRealMatrix(testData);
         Array2DRowRealMatrix m2 = new Array2DRowRealMatrix(testData2);
-        assertEquals(10d,m.getNormInfty(),entryTolerance,"testData norm");
-        assertEquals(10d,m2.getNormInfty(),entryTolerance,"testData2 norm");
-        assertEquals(14d,m.getNorm1(),entryTolerance,"testData norm");
-        assertEquals(7d,m2.getNorm1(),entryTolerance,"testData2 norm");
+        assertEquals(10d, m.getNormInfty(), entryTolerance, "testData norm");
+        assertEquals(10d, m2.getNormInfty(), entryTolerance, "testData2 norm");
+        assertEquals(14d, m.getNorm1(), entryTolerance, "testData norm");
+        assertEquals(7d, m2.getNorm1(), entryTolerance, "testData2 norm");
     }
 
-    /** test Frobenius norm */
+    /**
+     * test Frobenius norm
+     */
     @Test
     void testFrobeniusNorm() {
         Array2DRowRealMatrix m = new Array2DRowRealMatrix(testData);
@@ -183,13 +190,15 @@ final class Array2DRowRealMatrixTest {
         assertEquals(FastMath.sqrt(52.0), m2.getFrobeniusNorm(), entryTolerance, "testData2 Frobenius norm");
     }
 
-    /** test m-n = m + -n */
+    /**
+     * test m-n = m + -n
+     */
     @Test
     void testPlusMinus() {
         Array2DRowRealMatrix m = new Array2DRowRealMatrix(testData);
         Array2DRowRealMatrix m2 = new Array2DRowRealMatrix(testDataInv);
         UnitTestUtils.customAssertEquals("m-n = m + -n", m.subtract(m2),
-                                         m2.scalarMultiply(-1d).add(m), entryTolerance);
+                m2.scalarMultiply(-1d).add(m), entryTolerance);
         try {
             m.subtract(new Array2DRowRealMatrix(testData2));
             fail("Expecting illegalArgumentException");
@@ -198,7 +207,9 @@ final class Array2DRowRealMatrixTest {
         }
     }
 
-    /** test multiply */
+    /**
+     * test multiply
+     */
     @Test
     void testMultiply() {
         Array2DRowRealMatrix m = new Array2DRowRealMatrix(testData);
@@ -206,15 +217,15 @@ final class Array2DRowRealMatrixTest {
         Array2DRowRealMatrix identity = new Array2DRowRealMatrix(id);
         Array2DRowRealMatrix m2 = new Array2DRowRealMatrix(testData2);
         UnitTestUtils.customAssertEquals("inverse multiply", m.multiply(mInv),
-                                         identity, entryTolerance);
+                identity, entryTolerance);
         UnitTestUtils.customAssertEquals("inverse multiply", mInv.multiply(m),
-                                         identity, entryTolerance);
+                identity, entryTolerance);
         UnitTestUtils.customAssertEquals("identity multiply", m.multiply(identity),
-                                         m, entryTolerance);
+                m, entryTolerance);
         UnitTestUtils.customAssertEquals("identity multiply", identity.multiply(mInv),
-                                         mInv, entryTolerance);
+                mInv, entryTolerance);
         UnitTestUtils.customAssertEquals("identity multiply", m2.multiply(identity),
-                                         m2, entryTolerance);
+                m2, entryTolerance);
         try {
             m.multiply(new Array2DRowRealMatrix(bigSingular));
             fail("Expecting illegalArgumentException");
@@ -223,18 +234,12 @@ final class Array2DRowRealMatrixTest {
         }
     }
 
-    //Additional Test for Array2DRowRealMatrixTest.testMultiply
-
-    private final double[][] d3 = new double[][] {{1,2,3,4},{5,6,7,8}};
-    private final double[][] d4 = new double[][] {{1},{2},{3},{4}};
-    private final double[][] d5 = new double[][] {{30},{70}};
-
     @Test
     void testMultiply2() {
-       RealMatrix m3 = new Array2DRowRealMatrix(d3);
-       RealMatrix m4 = new Array2DRowRealMatrix(d4);
-       RealMatrix m5 = new Array2DRowRealMatrix(d5);
-       UnitTestUtils.customAssertEquals("m3*m4=m5", m3.multiply(m4), m5, entryTolerance);
+        RealMatrix m3 = new Array2DRowRealMatrix(d3);
+        RealMatrix m4 = new Array2DRowRealMatrix(d4);
+        RealMatrix m5 = new Array2DRowRealMatrix(d5);
+        UnitTestUtils.customAssertEquals("m3*m4=m5", m3.multiply(m4), m5, entryTolerance);
     }
 
     @Test
@@ -253,8 +258,8 @@ final class Array2DRowRealMatrixTest {
                     final Array2DRowRealMatrix b = new Array2DRowRealMatrix(interm, cols);
                     b.walkInOptimizedOrder(randomSetter);
                     assertEquals(0.0,
-                                        a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).getNorm1(),
-                                        1.0e-15);
+                            a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).getNorm1(),
+                            1.0e-15);
                 }
             }
         }
@@ -276,8 +281,8 @@ final class Array2DRowRealMatrixTest {
                     final BlockRealMatrix b = new BlockRealMatrix(interm, cols);
                     b.walkInOptimizedOrder(randomSetter);
                     assertEquals(0.0,
-                                        a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).getNorm1(),
-                                        1.0e-15);
+                            a.multiplyTransposed(b).subtract(a.multiply(b.transpose())).getNorm1(),
+                            1.0e-15);
                 }
             }
         }
@@ -311,8 +316,8 @@ final class Array2DRowRealMatrixTest {
                     final Array2DRowRealMatrix b = new Array2DRowRealMatrix(rows, interm);
                     b.walkInOptimizedOrder(randomSetter);
                     assertEquals(0.0,
-                                        a.transposeMultiply(b).subtract(a.transpose().multiply(b)).getNorm1(),
-                                        1.0e-15);
+                            a.transposeMultiply(b).subtract(a.transpose().multiply(b)).getNorm1(),
+                            1.0e-15);
                 }
             }
         }
@@ -334,8 +339,8 @@ final class Array2DRowRealMatrixTest {
                     final BlockRealMatrix b = new BlockRealMatrix(rows, interm);
                     b.walkInOptimizedOrder(randomSetter);
                     assertEquals(0.0,
-                                        a.transposeMultiply(b).subtract(a.transpose().multiply(b)).getNorm1(),
-                                        1.0e-15);
+                            a.transposeMultiply(b).subtract(a.transpose().multiply(b)).getNorm1(),
+                            1.0e-15);
                 }
             }
         }
@@ -361,18 +366,18 @@ final class Array2DRowRealMatrixTest {
         Array2DRowRealMatrix identity = new Array2DRowRealMatrix(id);
 
         UnitTestUtils.customAssertEquals("m^0", m.power(0),
-                                         identity, entryTolerance);
+                identity, entryTolerance);
         UnitTestUtils.customAssertEquals("mInv^0", mInv.power(0),
-                                         identity, entryTolerance);
+                identity, entryTolerance);
         UnitTestUtils.customAssertEquals("mPlusInv^0", mPlusInv.power(0),
-                                         identity, entryTolerance);
+                identity, entryTolerance);
 
         UnitTestUtils.customAssertEquals("m^1", m.power(1),
-                                         m, entryTolerance);
+                m, entryTolerance);
         UnitTestUtils.customAssertEquals("mInv^1", mInv.power(1),
-                                         mInv, entryTolerance);
+                mInv, entryTolerance);
         UnitTestUtils.customAssertEquals("mPlusInv^1", mPlusInv.power(1),
-                                         mPlusInv, entryTolerance);
+                mPlusInv, entryTolerance);
 
         RealMatrix C1 = m.copy();
         RealMatrix C2 = mInv.copy();
@@ -384,11 +389,11 @@ final class Array2DRowRealMatrixTest {
             C3 = C3.multiply(mPlusInv);
 
             UnitTestUtils.customAssertEquals("m^" + i, m.power(i),
-                                             C1, entryTolerance);
+                    C1, entryTolerance);
             UnitTestUtils.customAssertEquals("mInv^" + i, mInv.power(i),
-                                             C2, entryTolerance);
+                    C2, entryTolerance);
             UnitTestUtils.customAssertEquals("mPlusInv^" + i, mPlusInv.power(i),
-                                             C3, entryTolerance);
+                    C3, entryTolerance);
         }
 
         try {
@@ -407,11 +412,13 @@ final class Array2DRowRealMatrixTest {
         }
     }
 
-    /** test trace */
+    /**
+     * test trace
+     */
     @Test
     void testTrace() {
         RealMatrix m = new Array2DRowRealMatrix(id);
-        assertEquals(3d,m.getTrace(),entryTolerance,"identity trace");
+        assertEquals(3d, m.getTrace(), entryTolerance, "identity trace");
         m = new Array2DRowRealMatrix(testData2);
         try {
             m.getTrace();
@@ -421,22 +428,26 @@ final class Array2DRowRealMatrixTest {
         }
     }
 
-    /** test sclarAdd */
+    /**
+     * test sclarAdd
+     */
     @Test
     void testScalarAdd() {
         RealMatrix m = new Array2DRowRealMatrix(testData);
         UnitTestUtils.customAssertEquals("scalar add", new Array2DRowRealMatrix(testDataPlus2),
-                                         m.scalarAdd(2d), entryTolerance);
+                m.scalarAdd(2d), entryTolerance);
     }
 
-    /** test operate */
+    /**
+     * test operate
+     */
     @Test
     void testOperate() {
         RealMatrix m = new Array2DRowRealMatrix(id);
         UnitTestUtils.customAssertEquals("identity operate", testVector,
-                                         m.operate(testVector), entryTolerance);
+                m.operate(testVector), entryTolerance);
         UnitTestUtils.customAssertEquals("identity operate", testVector,
-                                         m.operate(new ArrayRealVector(testVector)).toArray(), entryTolerance);
+                m.operate(new ArrayRealVector(testVector)).toArray(), entryTolerance);
         m = new Array2DRowRealMatrix(bigSingular);
         try {
             m.operate(testVector);
@@ -446,20 +457,24 @@ final class Array2DRowRealMatrixTest {
         }
     }
 
-    /** test issue MATH-209 */
+    /**
+     * test issue MATH-209
+     */
     @Test
     void testMath209() {
-        RealMatrix a = new Array2DRowRealMatrix(new double[][] {
-                { 1, 2 }, { 3, 4 }, { 5, 6 }
+        RealMatrix a = new Array2DRowRealMatrix(new double[][]{
+                {1, 2}, {3, 4}, {5, 6}
         }, false);
-        double[] b = a.operate(new double[] { 1, 1 });
+        double[] b = a.operate(new double[]{1, 1});
         assertEquals(a.getRowDimension(), b.length);
-        assertEquals( 3.0, b[0], 1.0e-12);
-        assertEquals( 7.0, b[1], 1.0e-12);
+        assertEquals(3.0, b[0], 1.0e-12);
+        assertEquals(7.0, b[1], 1.0e-12);
         assertEquals(11.0, b[2], 1.0e-12);
     }
 
-    /** test transpose */
+    /**
+     * test transpose
+     */
     @Test
     void testTranspose() {
         RealMatrix m = new Array2DRowRealMatrix(testData);
@@ -471,14 +486,16 @@ final class Array2DRowRealMatrixTest {
         UnitTestUtils.customAssertEquals("transpose", mt, m.transpose(), normTolerance);
     }
 
-    /** test preMultiply by vector */
+    /**
+     * test preMultiply by vector
+     */
     @Test
     void testPremultiplyVector() {
         RealMatrix m = new Array2DRowRealMatrix(testData);
         UnitTestUtils.customAssertEquals("premultiply", m.preMultiply(testVector),
-                                         preMultTest, normTolerance);
+                preMultTest, normTolerance);
         UnitTestUtils.customAssertEquals("premultiply", m.preMultiply(new ArrayRealVector(testVector).toArray()),
-                                         preMultTest, normTolerance);
+                preMultTest, normTolerance);
         m = new Array2DRowRealMatrix(bigSingular);
         try {
             m.preMultiply(testVector);
@@ -499,13 +516,13 @@ final class Array2DRowRealMatrixTest {
         Array2DRowRealMatrix mInv = new Array2DRowRealMatrix(testDataInv);
         Array2DRowRealMatrix identity = new Array2DRowRealMatrix(id);
         UnitTestUtils.customAssertEquals("inverse multiply", m.preMultiply(mInv),
-                                         identity, entryTolerance);
+                identity, entryTolerance);
         UnitTestUtils.customAssertEquals("inverse multiply", mInv.preMultiply(m),
-                                         identity, entryTolerance);
+                identity, entryTolerance);
         UnitTestUtils.customAssertEquals("identity multiply", m.preMultiply(identity),
-                                         m, entryTolerance);
+                m, entryTolerance);
         UnitTestUtils.customAssertEquals("identity multiply", identity.preMultiply(mInv),
-                                         mInv, entryTolerance);
+                mInv, entryTolerance);
         try {
             m.preMultiply(new Array2DRowRealMatrix(bigSingular));
             fail("Expecting illegalArgumentException");
@@ -545,14 +562,16 @@ final class Array2DRowRealMatrixTest {
         }
     }
 
-    /** test examples in user guide */
+    /**
+     * test examples in user guide
+     */
     @Test
     void testExamples() {
         // Create a real matrix with two rows and three columns
-        double[][] matrixData = { {1d,2d,3d}, {2d,5d,3d}};
+        double[][] matrixData = {{1d, 2d, 3d}, {2d, 5d, 3d}};
         RealMatrix m = new Array2DRowRealMatrix(matrixData);
         // One more with three rows, two columns
-        double[][] matrixData2 = { {1d,2d}, {2d,5d}, {1d, 7d}};
+        double[][] matrixData2 = {{1d, 2d}, {2d, 5d}, {1d, 7d}};
         RealMatrix n = new Array2DRowRealMatrix(matrixData2);
         // Now multiply m by n
         RealMatrix p = m.multiply(n);
@@ -574,30 +593,30 @@ final class Array2DRowRealMatrixTest {
         final double sol0 = solution.getEntry(0);
         final double sol1 = solution.getEntry(1);
         final double sol2 = solution.getEntry(2);
-        assertEquals(2 * sol0 + 3 * sol1 -2 * sol2, cst0, 1E-12);
+        assertEquals(2 * sol0 + 3 * sol1 - 2 * sol2, cst0, 1E-12);
         assertEquals(-1 * sol0 + 7 * sol1 + 6 * sol2, cst1, 1E-12);
-        assertEquals(4 * sol0 - 3 * sol1 -5 * sol2, cst2, 1E-12);
+        assertEquals(4 * sol0 - 3 * sol1 - 5 * sol2, cst2, 1E-12);
     }
 
     // test submatrix accessors
     @Test
     void testGetSubMatrix() {
         RealMatrix m = new Array2DRowRealMatrix(subTestData);
-        checkGetSubMatrix(m, subRows23Cols00,  2 , 3 , 0, 0, false);
-        checkGetSubMatrix(m, subRows00Cols33,  0 , 0 , 3, 3, false);
-        checkGetSubMatrix(m, subRows01Cols23,  0 , 1 , 2, 3, false);
-        checkGetSubMatrix(m, subRows02Cols13,  new int[] { 0, 2 }, new int[] { 1, 3 },    false);
-        checkGetSubMatrix(m, subRows03Cols12,  new int[] { 0, 3 }, new int[] { 1, 2 },    false);
-        checkGetSubMatrix(m, subRows03Cols123, new int[] { 0, 3 }, new int[] { 1, 2, 3 }, false);
-        checkGetSubMatrix(m, subRows20Cols123, new int[] { 2, 0 }, new int[] { 1, 2, 3 }, false);
-        checkGetSubMatrix(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 },    false);
-        checkGetSubMatrix(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 },    false);
-        checkGetSubMatrix(m, null,  1, 0, 2, 4, true);
+        checkGetSubMatrix(m, subRows23Cols00, 2, 3, 0, 0, false);
+        checkGetSubMatrix(m, subRows00Cols33, 0, 0, 3, 3, false);
+        checkGetSubMatrix(m, subRows01Cols23, 0, 1, 2, 3, false);
+        checkGetSubMatrix(m, subRows02Cols13, new int[]{0, 2}, new int[]{1, 3}, false);
+        checkGetSubMatrix(m, subRows03Cols12, new int[]{0, 3}, new int[]{1, 2}, false);
+        checkGetSubMatrix(m, subRows03Cols123, new int[]{0, 3}, new int[]{1, 2, 3}, false);
+        checkGetSubMatrix(m, subRows20Cols123, new int[]{2, 0}, new int[]{1, 2, 3}, false);
+        checkGetSubMatrix(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1}, false);
+        checkGetSubMatrix(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1}, false);
+        checkGetSubMatrix(m, null, 1, 0, 2, 4, true);
         checkGetSubMatrix(m, null, -1, 1, 2, 2, true);
-        checkGetSubMatrix(m, null,  1, 0, 2, 2, true);
-        checkGetSubMatrix(m, null,  1, 0, 2, 4, true);
-        checkGetSubMatrix(m, null, new int[] {},    new int[] { 0 }, true);
-        checkGetSubMatrix(m, null, new int[] { 0 }, new int[] { 4 }, true);
+        checkGetSubMatrix(m, null, 1, 0, 2, 2, true);
+        checkGetSubMatrix(m, null, 1, 0, 2, 4, true);
+        checkGetSubMatrix(m, null, new int[]{}, new int[]{0}, true);
+        checkGetSubMatrix(m, null, new int[]{0}, new int[]{4}, true);
     }
 
     private void checkGetSubMatrix(RealMatrix m, double[][] reference,
@@ -635,27 +654,27 @@ final class Array2DRowRealMatrixTest {
     @Test
     void testCopySubMatrix() {
         RealMatrix m = new Array2DRowRealMatrix(subTestData);
-        checkCopy(m, subRows23Cols00,  2 , 3 , 0, 0, false);
-        checkCopy(m, subRows00Cols33,  0 , 0 , 3, 3, false);
-        checkCopy(m, subRows01Cols23,  0 , 1 , 2, 3, false);
-        checkCopy(m, subRows02Cols13,  new int[] { 0, 2 }, new int[] { 1, 3 },    false);
-        checkCopy(m, subRows03Cols12,  new int[] { 0, 3 }, new int[] { 1, 2 },    false);
-        checkCopy(m, subRows03Cols123, new int[] { 0, 3 }, new int[] { 1, 2, 3 }, false);
-        checkCopy(m, subRows20Cols123, new int[] { 2, 0 }, new int[] { 1, 2, 3 }, false);
-        checkCopy(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 },    false);
-        checkCopy(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 },    false);
+        checkCopy(m, subRows23Cols00, 2, 3, 0, 0, false);
+        checkCopy(m, subRows00Cols33, 0, 0, 3, 3, false);
+        checkCopy(m, subRows01Cols23, 0, 1, 2, 3, false);
+        checkCopy(m, subRows02Cols13, new int[]{0, 2}, new int[]{1, 3}, false);
+        checkCopy(m, subRows03Cols12, new int[]{0, 3}, new int[]{1, 2}, false);
+        checkCopy(m, subRows03Cols123, new int[]{0, 3}, new int[]{1, 2, 3}, false);
+        checkCopy(m, subRows20Cols123, new int[]{2, 0}, new int[]{1, 2, 3}, false);
+        checkCopy(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1}, false);
+        checkCopy(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1}, false);
 
-        checkCopy(m, null,  1, 0, 2, 4, true);
+        checkCopy(m, null, 1, 0, 2, 4, true);
         checkCopy(m, null, -1, 1, 2, 2, true);
-        checkCopy(m, null,  1, 0, 2, 2, true);
-        checkCopy(m, null,  1, 0, 2, 4, true);
-        checkCopy(m, null, new int[] {},    new int[] { 0 }, true);
-        checkCopy(m, null, new int[] { 0 }, new int[] { 4 }, true);
+        checkCopy(m, null, 1, 0, 2, 2, true);
+        checkCopy(m, null, 1, 0, 2, 4, true);
+        checkCopy(m, null, new int[]{}, new int[]{0}, true);
+        checkCopy(m, null, new int[]{0}, new int[]{4}, true);
 
         // rectangular check
-        double[][] copy = new double[][] { { 0, 0, 0 }, { 0, 0 } };
+        double[][] copy = new double[][]{{0, 0, 0}, {0, 0}};
         checkCopy(m, copy, 0, 1, 0, 2, true);
-        checkCopy(m, copy, new int[] { 0, 1 }, new int[] { 0, 1, 2 }, true);
+        checkCopy(m, copy, new int[]{0, 1}, new int[]{0, 1, 2}, true);
     }
 
     private void checkCopy(RealMatrix m, double[][] reference,
@@ -663,7 +682,7 @@ final class Array2DRowRealMatrixTest {
                            boolean mustFail) {
         try {
             double[][] sub = (reference == null) ?
-                             new double[1][1] : createIdenticalCopy(reference);
+                    new double[1][1] : createIdenticalCopy(reference);
             m.copySubMatrix(startRow, endRow, startColumn, endColumn, sub);
             assertEquals(new Array2DRowRealMatrix(reference), new Array2DRowRealMatrix(sub));
             if (mustFail) {
@@ -1009,37 +1028,37 @@ final class Array2DRowRealMatrixTest {
     @Test
     void testSetSubMatrix() {
         Array2DRowRealMatrix m = new Array2DRowRealMatrix(testData);
-        m.setSubMatrix(detData2,1,1);
+        m.setSubMatrix(detData2, 1, 1);
         RealMatrix expected = MatrixUtils.createRealMatrix
-            (new double[][] {{1.0,2.0,3.0},{2.0,1.0,3.0},{1.0,2.0,4.0}});
+                (new double[][]{{1.0, 2.0, 3.0}, {2.0, 1.0, 3.0}, {1.0, 2.0, 4.0}});
         assertEquals(expected, m);
 
-        m.setSubMatrix(detData2,0,0);
+        m.setSubMatrix(detData2, 0, 0);
         expected = MatrixUtils.createRealMatrix
-            (new double[][] {{1.0,3.0,3.0},{2.0,4.0,3.0},{1.0,2.0,4.0}});
+                (new double[][]{{1.0, 3.0, 3.0}, {2.0, 4.0, 3.0}, {1.0, 2.0, 4.0}});
         assertEquals(expected, m);
 
-        m.setSubMatrix(testDataPlus2,0,0);
+        m.setSubMatrix(testDataPlus2, 0, 0);
         expected = MatrixUtils.createRealMatrix
-            (new double[][] {{3.0,4.0,5.0},{4.0,7.0,5.0},{3.0,2.0,10.0}});
+                (new double[][]{{3.0, 4.0, 5.0}, {4.0, 7.0, 5.0}, {3.0, 2.0, 10.0}});
         assertEquals(expected, m);
 
         // dimension overflow
         try {
-            m.setSubMatrix(testData,1,1);
+            m.setSubMatrix(testData, 1, 1);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
         }
         // dimension underflow
         try {
-            m.setSubMatrix(testData,-1,1);
+            m.setSubMatrix(testData, -1, 1);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
         }
         try {
-            m.setSubMatrix(testData,1,-1);
+            m.setSubMatrix(testData, 1, -1);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -1047,20 +1066,20 @@ final class Array2DRowRealMatrixTest {
 
         // null
         try {
-            m.setSubMatrix(null,1,1);
+            m.setSubMatrix(null, 1, 1);
             fail("expecting NullArgumentException");
         } catch (NullArgumentException e) {
             // expected
         }
         Array2DRowRealMatrix m2 = new Array2DRowRealMatrix();
         try {
-            m2.setSubMatrix(testData,0,1);
+            m2.setSubMatrix(testData, 0, 1);
             fail("expecting MathIllegalStateException");
         } catch (MathIllegalStateException e) {
             // expected
         }
         try {
-            m2.setSubMatrix(testData,1,0);
+            m2.setSubMatrix(testData, 1, 0);
             fail("expecting MathIllegalStateException");
         } catch (MathIllegalStateException e) {
             // expected
@@ -1068,7 +1087,7 @@ final class Array2DRowRealMatrixTest {
 
         // ragged
         try {
-            m.setSubMatrix(new double[][] {{1}, {2, 3}}, 0, 0);
+            m.setSubMatrix(new double[][]{{1}, {2, 3}}, 0, 0);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -1076,7 +1095,7 @@ final class Array2DRowRealMatrixTest {
 
         // empty
         try {
-            m.setSubMatrix(new double[][] {{}}, 0, 0);
+            m.setSubMatrix(new double[][]{{}}, 0, 0);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -1085,7 +1104,7 @@ final class Array2DRowRealMatrixTest {
 
     @Test
     void testWalk() {
-        int rows    = 150;
+        int rows = 150;
         int columns = 75;
 
         RealMatrix m = new Array2DRowRealMatrix(rows, columns);
@@ -1170,54 +1189,34 @@ final class Array2DRowRealMatrixTest {
     }
 
     @Test
-    void testSerial()  {
+    void testSerial() {
         Array2DRowRealMatrix m = new Array2DRowRealMatrix(testData);
-        assertEquals(m,UnitTestUtils.serializeAndRecover(m));
+        assertEquals(m, UnitTestUtils.serializeAndRecover(m));
     }
 
-
-    private static class SetVisitor extends DefaultRealMatrixChangingVisitor {
-        @Override
-        public double visit(int i, int j, double value) {
-            return i + j / 1024.0;
-        }
-    }
-
-    private static class GetVisitor extends DefaultRealMatrixPreservingVisitor {
-        private int count = 0;
-        @Override
-        public void visit(int i, int j, double value) {
-            ++count;
-            assertEquals(i + j / 1024.0, value, 0.0);
-        }
-        public int getCount() {
-            return count;
-        }
-    }
-
-    //--------------- -----------------Protected methods
-
-    /** extracts the l  and u matrices from compact lu representation */
+    /**
+     * extracts the l  and u matrices from compact lu representation
+     */
     protected void splitLU(RealMatrix lu, double[][] lowerData, double[][] upperData) {
         if (!lu.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   lu.getRowDimension(), lu.getColumnDimension());
+                    lu.getRowDimension(), lu.getColumnDimension());
         }
         if (lowerData.length != lowerData[0].length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   lowerData.length, lowerData[0].length);
+                    lowerData.length, lowerData[0].length);
         }
         if (upperData.length != upperData[0].length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   upperData.length, upperData[0].length);
+                    upperData.length, upperData[0].length);
         }
         if (lowerData.length != upperData.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   lowerData.length, upperData.length);
+                    lowerData.length, upperData.length);
         }
         if (lowerData.length != lu.getRowDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   lowerData.length, lu.getRowDimension());
+                    lowerData.length, lu.getRowDimension());
         }
 
         int n = lu.getRowDimension();
@@ -1237,15 +1236,19 @@ final class Array2DRowRealMatrixTest {
         }
     }
 
-    /** Returns the result of applying the given row permutation to the matrix */
+    //--------------- -----------------Protected methods
+
+    /**
+     * Returns the result of applying the given row permutation to the matrix
+     */
     protected RealMatrix permuteRows(RealMatrix matrix, int[] permutation) {
         if (!matrix.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   matrix.getRowDimension(), matrix.getColumnDimension());
+                    matrix.getRowDimension(), matrix.getColumnDimension());
         }
         if (matrix.getRowDimension() != permutation.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   matrix.getRowDimension(), permutation.length);
+                    matrix.getRowDimension(), permutation.length);
         }
 
         int n = matrix.getRowDimension();
@@ -1259,6 +1262,29 @@ final class Array2DRowRealMatrixTest {
         return new Array2DRowRealMatrix(out);
     }
 
+    @Test
+    void testKroneckerProduct() {
+        // AA = [-3 2;1 1];
+        // BB = [1 0;0 1];
+
+        RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{-3, 2},
+                {1, 1}});
+        Array2DRowRealMatrix A_ = (Array2DRowRealMatrix) A;
+
+        RealMatrix B = MatrixUtils.createRealMatrix(new double[][]{{1, 0},
+                {0, 1}});
+
+        RealMatrix C = A_.kroneckerProduct(B);
+
+        assertNotNull(C);
+
+        RealMatrix C_expected = MatrixUtils.createRealMatrix(new double[][]{
+                {-3, 0, 2, 0}, {-0, -3, 0, 2}, {1, 0, 1, 0},
+                {0, 1, 0, 1}});
+        assertEquals(f.format(C_expected), f.format(C.scalarAdd(0)));
+
+    }
+
 //    /** Useful for debugging */
 //    private void dumpMatrix(RealMatrix m) {
 //          for (int i = 0; i < m.getRowDimension(); i++) {
@@ -1270,47 +1296,20 @@ final class Array2DRowRealMatrixTest {
 //          }
 //    }
 
-    static private final RealMatrixFormat f = new RealMatrixFormat("", "",
-                                                                   "\n", "", "", "\t\t", new DecimalFormat(
-                                                                                   " ##############0.0000;-##############0.0000"));
-
-    @Test
-    void testKroneckerProduct() {
-        // AA = [-3 2;1 1];
-        // BB = [1 0;0 1];
-
-        RealMatrix A = MatrixUtils.createRealMatrix(new double[][] { { -3, 2 },
-            { 1, 1 } });
-        Array2DRowRealMatrix A_ = (Array2DRowRealMatrix) A;
-
-        RealMatrix B = MatrixUtils.createRealMatrix(new double[][] { { 1, 0 },
-            { 0, 1 } });
-
-        RealMatrix C = A_.kroneckerProduct(B);
-
-        assertNotNull(C);
-
-        RealMatrix C_expected = MatrixUtils.createRealMatrix(new double[][] {
-            { -3, 0, 2, 0 }, { -0, -3, 0, 2 }, { 1, 0, 1, 0 },
-            { 0, 1, 0, 1 } });
-        assertEquals(f.format(C_expected), f.format(C.scalarAdd(0)));
-
-    }
-
     @Test
     void testStack() {
         // AA = [-3 2;1 1];
 
-        RealMatrix A = MatrixUtils.createRealMatrix(new double[][] { { -3, 2 },
-            { 1, 1 } });
+        RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{-3, 2},
+                {1, 1}});
         Array2DRowRealMatrix A_ = (Array2DRowRealMatrix) A;
 
         RealMatrix C = A_.stack();
 
         assertNotNull(C);
 
-        RealMatrix C_expected = MatrixUtils.createRealMatrix(new double[][] {
-            { -3 }, { 1 }, { 2 }, { 1 } });
+        RealMatrix C_expected = MatrixUtils.createRealMatrix(new double[][]{
+                {-3}, {1}, {2}, {1}});
         assertEquals(f.format(C_expected), f.format(C));
 
     }
@@ -1319,16 +1318,16 @@ final class Array2DRowRealMatrixTest {
     void testUnstackSquare() {
         // AA = [-3 ;2;1; 1];
 
-        RealMatrix A = MatrixUtils.createRealMatrix(new double[][] { { -3 },
-            { 1 }, { 2 }, { 1 } });
+        RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{-3},
+                {1}, {2}, {1}});
         Array2DRowRealMatrix A_ = (Array2DRowRealMatrix) A;
 
         RealMatrix C = A_.unstackSquare();
 
         assertNotNull(C);
 
-        RealMatrix C_expected = MatrixUtils.createRealMatrix(new double[][] {
-            { -3, 2 }, { 1, 1 } });
+        RealMatrix C_expected = MatrixUtils.createRealMatrix(new double[][]{
+                {-3, 2}, {1, 1}});
         assertEquals(f.format(C_expected), f.format(C));
 
     }
@@ -1339,11 +1338,32 @@ final class Array2DRowRealMatrixTest {
             // AA = [-3 ;2;1; 1;1];
 
             RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{-3},
-                {1}, {2}, {1}, {1}});
+                    {1}, {2}, {1}, {1}});
             Array2DRowRealMatrix A_ = (Array2DRowRealMatrix) A;
 
             A_.unstackSquare();
         });
+    }
+
+    private static class SetVisitor extends DefaultRealMatrixChangingVisitor {
+        @Override
+        public double visit(int i, int j, double value) {
+            return i + j / 1024.0;
+        }
+    }
+
+    private static class GetVisitor extends DefaultRealMatrixPreservingVisitor {
+        private int count = 0;
+
+        @Override
+        public void visit(int i, int j, double value) {
+            ++count;
+            assertEquals(i + j / 1024.0, value, 0.0);
+        }
+
+        public int getCount() {
+            return count;
+        }
     }
 }
 

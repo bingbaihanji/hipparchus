@@ -16,6 +16,7 @@
  */
 /**
  * Implementations of Jacobi elliptic functions.
+ *
  * @since 2.0
  */
 package org.hipparchus.special.elliptic.jacobi;

@@ -43,7 +43,9 @@ public class SumTest extends StorelessUnivariateStatisticAbstractTest {
         return this.sum;
     }
 
-    /** Expected value for the testArray defined in UnivariateStatisticAbstractTest */
+    /**
+     * Expected value for the testArray defined in UnivariateStatisticAbstractTest
+     */
     public double expectedWeightedValue() {
         return this.weightedSum;
     }
@@ -66,9 +68,9 @@ public class SumTest extends StorelessUnivariateStatisticAbstractTest {
     void testWeightedSum() {
         Sum sum = new Sum();
         assertEquals(expectedWeightedValue(),
-                     sum.evaluate(testArray, testWeightsArray, 0, testArray.length), getTolerance());
+                sum.evaluate(testArray, testWeightsArray, 0, testArray.length), getTolerance());
         assertEquals(expectedValue(),
-                     sum.evaluate(testArray, unitWeightsArray, 0, testArray.length), getTolerance());
+                sum.evaluate(testArray, unitWeightsArray, 0, testArray.length), getTolerance());
     }
 
     @Override

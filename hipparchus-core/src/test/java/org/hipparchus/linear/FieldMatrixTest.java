@@ -27,8 +27,8 @@ class FieldMatrixTest {
 
     @Test
     void testDefaultMultiplyTransposed() {
-        FieldMatrix<Binary64> a = createMatrix(new double[][] { {1d,2d,3d}, {2d,5d,3d}, {1d,0d,8d} });
-        FieldMatrix<Binary64> b = createMatrix(new double[][] { {4d, -5d, 6d} });
+        FieldMatrix<Binary64> a = createMatrix(new double[][]{{1d, 2d, 3d}, {2d, 5d, 3d}, {1d, 0d, 8d}});
+        FieldMatrix<Binary64> b = createMatrix(new double[][]{{4d, -5d, 6d}});
         FieldMatrix<Binary64> abTRef = a.multiplyTransposed(b);
         DefaultMatrix dma = new DefaultMatrix(a);
         DefaultMatrix dmb = new DefaultMatrix(b);
@@ -43,8 +43,8 @@ class FieldMatrixTest {
 
     @Test
     void testDefaultTransposeMultiply() {
-        FieldMatrix<Binary64> a = createMatrix(new double[][] { {1d,2d,3d}, {2d,5d,3d}, {1d,0d,8d} });
-        FieldMatrix<Binary64> b = createMatrix(new double[][] { {4d}, {-5d}, {6d} });
+        FieldMatrix<Binary64> a = createMatrix(new double[][]{{1d, 2d, 3d}, {2d, 5d, 3d}, {1d, 0d, 8d}});
+        FieldMatrix<Binary64> b = createMatrix(new double[][]{{4d}, {-5d}, {6d}});
         FieldMatrix<Binary64> aTbRef = a.transposeMultiply(b);
         DefaultMatrix dma = new DefaultMatrix(a);
         DefaultMatrix dmb = new DefaultMatrix(b);
@@ -59,20 +59,20 @@ class FieldMatrixTest {
 
     @Test
     void testDefaultMap() {
-        FieldMatrix<Binary64> a = createMatrix(new double[][] { {1d,2d,3d}, {2d,5d,3d}, {1d,0d,8d} });
+        FieldMatrix<Binary64> a = createMatrix(new double[][]{{1d, 2d, 3d}, {2d, 5d, 3d}, {1d, 0d, 8d}});
         FieldMatrix<Binary64> result = a.add(a.map(Binary64::negate));
         result.walkInOptimizedOrder(new FieldMatrixPreservingVisitor<Binary64>() {
-            
+
             @Override
             public void visit(int row, int column, Binary64 value) {
                 assertEquals(0.0, value.getReal(), 1.0e-10);
             }
-            
+
             @Override
             public void start(int rows, int columns, int startRow, int endRow,
                               int startColumn, int endColumn) {
             }
-            
+
             @Override
             public Binary64 end() {
                 return Binary64Field.getInstance().getZero();
@@ -103,10 +103,21 @@ class FieldMatrixTest {
         final FieldMatrix<Binary64> blendedMatrix = matrix1.blendArithmeticallyWith(matrix2, blendingValue);
 
         // Then
-        assertEquals(1.65 , blendedMatrix.getEntry(0,0).getReal(), 1.0e-15);
-        assertEquals(3.3  , blendedMatrix.getEntry(0,1).getReal(), 1.0e-15);
-        assertEquals(6.9  , blendedMatrix.getEntry(1,0).getReal(), 1.0e-15);
-        assertEquals(11.8 , blendedMatrix.getEntry(1,1).getReal(), 1.0e-15);
+        assertEquals(1.65, blendedMatrix.getEntry(0, 0).getReal(), 1.0e-15);
+        assertEquals(3.3, blendedMatrix.getEntry(0, 1).getReal(), 1.0e-15);
+        assertEquals(6.9, blendedMatrix.getEntry(1, 0).getReal(), 1.0e-15);
+        assertEquals(11.8, blendedMatrix.getEntry(1, 1).getReal(), 1.0e-15);
+    }
+
+    private FieldMatrix<Binary64> createMatrix(double[][] a) {
+        FieldMatrix<Binary64> m = MatrixUtils.createFieldMatrix(Binary64Field.getInstance(),
+                a.length, a[0].length);
+        for (int i = 0; i < m.getRowDimension(); ++i) {
+            for (int j = 0; j < m.getColumnDimension(); ++j) {
+                m.setEntry(i, j, new Binary64(a[i][j]));
+            }
+        }
+        return m;
     }
 
     // local class that does NOT override multiplyTransposed nor transposeMultiply nor map nor mapToSelf
@@ -114,6 +125,7 @@ class FieldMatrixTest {
     private class DefaultMatrix extends AbstractFieldMatrix<Binary64> {
 
         FieldMatrix<Binary64> m;
+
         public DefaultMatrix(FieldMatrix<Binary64> m) {
             super(Binary64Field.getInstance());
             this.m = m;
@@ -159,17 +171,6 @@ class FieldMatrixTest {
             return m.getEntry(row, column);
         }
 
-    }
-
-    private FieldMatrix<Binary64> createMatrix(double[][] a) {
-        FieldMatrix<Binary64> m = MatrixUtils.createFieldMatrix(Binary64Field.getInstance(),
-                                                                 a.length, a[0].length);
-        for (int i = 0; i < m.getRowDimension(); ++i) {
-            for (int j = 0; j < m.getColumnDimension(); ++j) {
-                m.setEntry(i, j, new Binary64(a[i][j]));
-            }
-        }
-        return m;
     }
 
 }

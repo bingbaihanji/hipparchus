@@ -32,127 +32,140 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class FieldQRDecompositionTest {
-    private double[][] testData3x3NonSingular = {
-            { 12, -51, 4 },
-            { 6, 167, -68 },
-            { -4, 24, -41 }, };
-
-    private double[][] testData3x3Singular = {
-            { 1, 4, 7, },
-            { 2, 5, 8, },
-            { 3, 6, 9, }, };
-
-    private double[][] testData3x4 = {
-            { 12, -51, 4, 1 },
-            { 6, 167, -68, 2 },
-            { -4, 24, -41, 3 }, };
-
-    private double[][] testData4x3 = {
-            { 12, -51, 4, },
-            { 6, 167, -68, },
-            { -4, 24, -41, },
-            { -5, 34, 7, }, };
-
+    private static final double entryTolerance = 10e-16;
+    private static final double normTolerance = 10e-14;
     Gradient zero = Gradient.variable(1, 0, 0.);
     Field<Gradient> GradientField = zero.getField();
-    private static final double entryTolerance = 10e-16;
+    private double[][] testData3x3NonSingular = {
+            {12, -51, 4},
+            {6, 167, -68},
+            {-4, 24, -41},};
+    private double[][] testData3x3Singular = {
+            {1, 4, 7,},
+            {2, 5, 8,},
+            {3, 6, 9,},};
+    private double[][] testData3x4 = {
+            {12, -51, 4, 1},
+            {6, 167, -68, 2},
+            {-4, 24, -41, 3},};
+    private double[][] testData4x3 = {
+            {12, -51, 4,},
+            {6, 167, -68,},
+            {-4, 24, -41,},
+            {-5, 34, 7,},};
 
-    private static final double normTolerance = 10e-14;
-
-    /**Testing if the dimensions are correct.*/
+    /**
+     * Testing if the dimensions are correct.
+     */
     @Test
     void testDimensions() {
         doTestDimensions(GradientField);
-        doTestDimensions(Binary64Field.getInstance());   
+        doTestDimensions(Binary64Field.getInstance());
     }
 
-    /**Testing if is impossible to solve QR.*/
+    /**
+     * Testing if is impossible to solve QR.
+     */
     @Test
-    void testQRSingular(){
+    void testQRSingular() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             QRSingular(GradientField);
             QRSingular(Binary64Field.getInstance());
         });
     }
 
-    /**Testing if Q is orthogonal*/
+    /**
+     * Testing if Q is orthogonal
+     */
     @Test
-    void testQOrthogonal(){
+    void testQOrthogonal() {
         QOrthogonal(GradientField);
         QOrthogonal(Binary64Field.getInstance());
     }
 
-    /**Testing if A = Q * R*/
+    /**
+     * Testing if A = Q * R
+     */
     @Test
-    void testAEqualQR(){
+    void testAEqualQR() {
         AEqualQR(GradientField);
         AEqualQR(Binary64Field.getInstance());
     }
 
-    /**Testing if R is upper triangular.*/
+    /**
+     * Testing if R is upper triangular.
+     */
     @Test
-    void testRUpperTriangular(){
+    void testRUpperTriangular() {
         RUpperTriangular(GradientField);
         RUpperTriangular(Binary64Field.getInstance());
     }
 
-    /**Testing if H is trapezoidal.*/
+    /**
+     * Testing if H is trapezoidal.
+     */
     @Test
-    void testHTrapezoidal(){
+    void testHTrapezoidal() {
         HTrapezoidal(GradientField);
         HTrapezoidal(Binary64Field.getInstance());
     }
 
-    /**Testing the values of the matrices.*/
+    /**
+     * Testing the values of the matrices.
+     */
     @Test
-    void testMatricesValues(){
+    void testMatricesValues() {
         MatricesValues(GradientField);
         MatricesValues(Binary64Field.getInstance());
     }
 
-    /**Testing if there is an error inverting a non invertible matrix.*/
+    /**
+     * Testing if there is an error inverting a non invertible matrix.
+     */
     @Test
-    void testNonInvertible(){
+    void testNonInvertible() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             NonInvertible(GradientField);
             NonInvertible(Binary64Field.getInstance());
         });
     }
 
-    /**Testing to invert a tall and skinny matrix.*/
+    /**
+     * Testing to invert a tall and skinny matrix.
+     */
     @Test
-    void testInvertTallSkinny(){
+    void testInvertTallSkinny() {
         InvertTallSkinny(GradientField);
         InvertTallSkinny(Binary64Field.getInstance());
     }
 
-    /**Testing to invert a short and wide matrix.*/
+    /**
+     * Testing to invert a short and wide matrix.
+     */
     @Test
-    void testInvertShortWide(){
+    void testInvertShortWide() {
         InvertShortWide(GradientField);
         InvertShortWide(Binary64Field.getInstance());
     }
 
-    private <T extends CalculusFieldElement<T>> void doTestDimensions(Field<T> field){
-        T[][] data3x3NS= convert(field, testData3x3NonSingular ); 
-        T[][] data3x4= convert(field, testData3x4            );
-        T[][] data4x3= convert(field, testData4x3            );
-        checkDimension(MatrixUtils.createFieldMatrix( data3x3NS));
+    private <T extends CalculusFieldElement<T>> void doTestDimensions(Field<T> field) {
+        T[][] data3x3NS = convert(field, testData3x3NonSingular);
+        T[][] data3x4 = convert(field, testData3x4);
+        T[][] data4x3 = convert(field, testData4x3);
+        checkDimension(MatrixUtils.createFieldMatrix(data3x3NS));
 
-        checkDimension(MatrixUtils.createFieldMatrix( data4x3));
+        checkDimension(MatrixUtils.createFieldMatrix(data4x3));
 
-        checkDimension(MatrixUtils.createFieldMatrix( data3x4));
+        checkDimension(MatrixUtils.createFieldMatrix(data3x4));
 
         Random r = new Random(643895747384642l);
-        int    p = (5 * BlockFieldMatrix.BLOCK_SIZE) / 4;
-        int    q = (7 * BlockFieldMatrix.BLOCK_SIZE) / 4;
-        checkDimension(createTestMatrix(field,r, p, q));
+        int p = (5 * BlockFieldMatrix.BLOCK_SIZE) / 4;
+        int q = (7 * BlockFieldMatrix.BLOCK_SIZE) / 4;
+        checkDimension(createTestMatrix(field, r, p, q));
         checkDimension(createTestMatrix(field, r, q, p));
 
     }
@@ -161,89 +174,89 @@ class FieldQRDecompositionTest {
         int rows = m.getRowDimension();
         int columns = m.getColumnDimension();
         FieldQRDecomposition<T> qr = new FieldQRDecomposition<T>(m);
-        assertEquals(rows,    qr.getQ().getRowDimension());
-        assertEquals(rows,    qr.getQ().getColumnDimension());
-        assertEquals(rows,    qr.getR().getRowDimension());
+        assertEquals(rows, qr.getQ().getRowDimension());
+        assertEquals(rows, qr.getQ().getColumnDimension());
+        assertEquals(rows, qr.getR().getRowDimension());
         assertEquals(columns, qr.getR().getColumnDimension());
     }
 
-    private  <T extends CalculusFieldElement<T>> void AEqualQR(Field<T> field) {
-        T[][] data3x3NS= convert(field, testData3x3NonSingular ); 
-        T[][] data3x3S= convert(field, testData3x3Singular    );
-        T[][] data3x4= convert(field, testData3x4            );
-        T[][] data4x3= convert(field, testData4x3            );
-        checkAEqualQR(MatrixUtils.createFieldMatrix( data3x3NS));
+    private <T extends CalculusFieldElement<T>> void AEqualQR(Field<T> field) {
+        T[][] data3x3NS = convert(field, testData3x3NonSingular);
+        T[][] data3x3S = convert(field, testData3x3Singular);
+        T[][] data3x4 = convert(field, testData3x4);
+        T[][] data4x3 = convert(field, testData4x3);
+        checkAEqualQR(MatrixUtils.createFieldMatrix(data3x3NS));
 
-        checkAEqualQR(MatrixUtils.createFieldMatrix( data3x3S));
+        checkAEqualQR(MatrixUtils.createFieldMatrix(data3x3S));
 
-        checkAEqualQR(MatrixUtils.createFieldMatrix( data3x4));
+        checkAEqualQR(MatrixUtils.createFieldMatrix(data3x4));
 
-        checkAEqualQR(MatrixUtils.createFieldMatrix( data4x3));
+        checkAEqualQR(MatrixUtils.createFieldMatrix(data4x3));
 
         Random r = new Random(643895747384642l);
-        int    p = (5 * BlockFieldMatrix.BLOCK_SIZE) / 4;
-        int    q = (7 * BlockFieldMatrix.BLOCK_SIZE) / 4;
+        int p = (5 * BlockFieldMatrix.BLOCK_SIZE) / 4;
+        int q = (7 * BlockFieldMatrix.BLOCK_SIZE) / 4;
         checkAEqualQR(createTestMatrix(field, r, p, q));
 
         checkAEqualQR(createTestMatrix(field, r, q, p));
 
     }
 
-    private  <T extends CalculusFieldElement<T>> void checkAEqualQR(FieldMatrix<T> m) {
+    private <T extends CalculusFieldElement<T>> void checkAEqualQR(FieldMatrix<T> m) {
         FieldQRDecomposition<T> qr = new FieldQRDecomposition<>(m);
         T norm = norm(qr.getQ().multiply(qr.getR()).subtract(m));
         assertEquals(0, norm.getReal(), normTolerance);
     }
 
-    private  <T extends CalculusFieldElement<T>> void QOrthogonal(Field<T> field) {
-        T[][] data3x3NS= convert(field, testData3x3NonSingular ); 
-        T[][] data3x3S= convert(field, testData3x3Singular    );
-        T[][] data3x4= convert(field, testData3x4            );
-        T[][] data4x3= convert(field, testData4x3            );
-        checkQOrthogonal(MatrixUtils.createFieldMatrix( data3x3NS));
+    private <T extends CalculusFieldElement<T>> void QOrthogonal(Field<T> field) {
+        T[][] data3x3NS = convert(field, testData3x3NonSingular);
+        T[][] data3x3S = convert(field, testData3x3Singular);
+        T[][] data3x4 = convert(field, testData3x4);
+        T[][] data4x3 = convert(field, testData4x3);
+        checkQOrthogonal(MatrixUtils.createFieldMatrix(data3x3NS));
 
-        checkQOrthogonal(MatrixUtils.createFieldMatrix( data3x3S));
+        checkQOrthogonal(MatrixUtils.createFieldMatrix(data3x3S));
 
-        checkQOrthogonal(MatrixUtils.createFieldMatrix( data3x4));
+        checkQOrthogonal(MatrixUtils.createFieldMatrix(data3x4));
 
-        checkQOrthogonal(MatrixUtils.createFieldMatrix( data4x3));
+        checkQOrthogonal(MatrixUtils.createFieldMatrix(data4x3));
 
         Random r = new Random(643895747384642l);
-        int    p = (5 * BlockFieldMatrix.BLOCK_SIZE) / 4;
-        int    q = (7 * BlockFieldMatrix.BLOCK_SIZE) / 4;
+        int p = (5 * BlockFieldMatrix.BLOCK_SIZE) / 4;
+        int q = (7 * BlockFieldMatrix.BLOCK_SIZE) / 4;
         checkQOrthogonal(createTestMatrix(field, r, p, q));
 
         checkQOrthogonal(createTestMatrix(field, r, q, p));
 
     }
 
-    private  <T extends CalculusFieldElement<T>> void checkQOrthogonal(FieldMatrix<T> m) {
+    private <T extends CalculusFieldElement<T>> void checkQOrthogonal(FieldMatrix<T> m) {
         FieldQRDecomposition<T> qr = new FieldQRDecomposition<T>(m);
-        FieldMatrix<T> eye = MatrixUtils.createFieldIdentityMatrix(m.getField(),m.getRowDimension());
+        FieldMatrix<T> eye = MatrixUtils.createFieldIdentityMatrix(m.getField(), m.getRowDimension());
         T norm = norm(qr.getQT().multiply(qr.getQ()).subtract(eye));
         assertEquals(0, norm.getReal(), normTolerance);
     }
 
-    private  <T extends CalculusFieldElement<T>> void RUpperTriangular(Field<T> field) {
-        T[][] data3x3NS= convert(field, testData3x3NonSingular ); 
-        T[][] data3x3S= convert(field, testData3x3Singular    );
-        T[][] data3x4= convert(field, testData3x4            );
-        T[][] data4x3= convert(field, testData4x3            );
-        FieldMatrix<T> matrix = MatrixUtils.createFieldMatrix( data3x3NS);
+    private <T extends CalculusFieldElement<T>> void RUpperTriangular(Field<T> field) {
+        T[][] data3x3NS = convert(field, testData3x3NonSingular);
+        T[][] data3x3S = convert(field, testData3x3Singular);
+        T[][] data3x4 = convert(field, testData3x4);
+        T[][] data4x3 = convert(field, testData4x3);
+        FieldMatrix<T> matrix = MatrixUtils.createFieldMatrix(data3x3NS);
         checkUpperTriangular(new FieldQRDecomposition<T>(matrix).getR());
 
-        matrix = MatrixUtils.createFieldMatrix( data3x3S);
+        matrix = MatrixUtils.createFieldMatrix(data3x3S);
         checkUpperTriangular(new FieldQRDecomposition<T>(matrix).getR());
 
-        matrix = MatrixUtils.createFieldMatrix( data3x4);
+        matrix = MatrixUtils.createFieldMatrix(data3x4);
         checkUpperTriangular(new FieldQRDecomposition<T>(matrix).getR());
 
-        matrix = MatrixUtils.createFieldMatrix( data4x3);
+        matrix = MatrixUtils.createFieldMatrix(data4x3);
         checkUpperTriangular(new FieldQRDecomposition<T>(matrix).getR());
 
         Random r = new Random(643895747384642l);
-        int    p = (5 * BlockFieldMatrix.BLOCK_SIZE) / 4;
-        int    q = (7 * BlockFieldMatrix.BLOCK_SIZE) / 4;
+        int p = (5 * BlockFieldMatrix.BLOCK_SIZE) / 4;
+        int q = (7 * BlockFieldMatrix.BLOCK_SIZE) / 4;
         matrix = createTestMatrix(field, r, p, q);
         checkUpperTriangular(new FieldQRDecomposition<T>(matrix).getR());
 
@@ -252,7 +265,7 @@ class FieldQRDecompositionTest {
 
     }
 
-    private  <T extends CalculusFieldElement<T>> void checkUpperTriangular(FieldMatrix<T> m) {
+    private <T extends CalculusFieldElement<T>> void checkUpperTriangular(FieldMatrix<T> m) {
         m.walkInOptimizedOrder(new DefaultFieldMatrixPreservingVisitor<T>(m.getField().getZero()) {
             @Override
             public void visit(int row, int column, T value) {
@@ -264,25 +277,25 @@ class FieldQRDecompositionTest {
     }
 
     private <T extends CalculusFieldElement<T>> void HTrapezoidal(Field<T> field) {
-        T[][] data3x3NS= convert(field, testData3x3NonSingular ); 
-        T[][] data3x3S= convert(field, testData3x3Singular    );
-        T[][] data3x4= convert(field, testData3x4            );
-        T[][] data4x3= convert(field, testData4x3            );
-        FieldMatrix<T> matrix = MatrixUtils.createFieldMatrix( data3x3NS);
+        T[][] data3x3NS = convert(field, testData3x3NonSingular);
+        T[][] data3x3S = convert(field, testData3x3Singular);
+        T[][] data3x4 = convert(field, testData3x4);
+        T[][] data4x3 = convert(field, testData4x3);
+        FieldMatrix<T> matrix = MatrixUtils.createFieldMatrix(data3x3NS);
         checkTrapezoidal(new FieldQRDecomposition<T>(matrix).getH());
 
-        matrix = MatrixUtils.createFieldMatrix( data3x3S);
+        matrix = MatrixUtils.createFieldMatrix(data3x3S);
         checkTrapezoidal(new FieldQRDecomposition<T>(matrix).getH());
 
-        matrix = MatrixUtils.createFieldMatrix( data3x4);
+        matrix = MatrixUtils.createFieldMatrix(data3x4);
         checkTrapezoidal(new FieldQRDecomposition<T>(matrix).getH());
 
-        matrix = MatrixUtils.createFieldMatrix( data4x3);
+        matrix = MatrixUtils.createFieldMatrix(data4x3);
         checkTrapezoidal(new FieldQRDecomposition<T>(matrix).getH());
 
         Random r = new Random(643895747384642l);
-        int    p = (5 * BlockFieldMatrix.BLOCK_SIZE) / 4;
-        int    q = (7 * BlockFieldMatrix.BLOCK_SIZE) / 4;
+        int p = (5 * BlockFieldMatrix.BLOCK_SIZE) / 4;
+        int q = (7 * BlockFieldMatrix.BLOCK_SIZE) / 4;
         matrix = createTestMatrix(field, r, p, q);
         checkTrapezoidal(new FieldQRDecomposition<T>(matrix).getH());
 
@@ -291,7 +304,7 @@ class FieldQRDecompositionTest {
 
     }
 
-    private  <T extends CalculusFieldElement<T>> void checkTrapezoidal(FieldMatrix<T> m) {
+    private <T extends CalculusFieldElement<T>> void checkTrapezoidal(FieldMatrix<T> m) {
         m.walkInOptimizedOrder(new DefaultFieldMatrixPreservingVisitor<T>(m.getField().getZero()) {
             @Override
             public void visit(int row, int column, T value) {
@@ -301,25 +314,25 @@ class FieldQRDecompositionTest {
             }
         });
     }
-    
-    private  <T extends CalculusFieldElement<T>> void MatricesValues(Field<T> field) {
-        T[][] data3x3NS= convert(field, testData3x3NonSingular ); 
+
+    private <T extends CalculusFieldElement<T>> void MatricesValues(Field<T> field) {
+        T[][] data3x3NS = convert(field, testData3x3NonSingular);
         FieldQRDecomposition<T> qr =
-            new FieldQRDecomposition<T>(MatrixUtils.createFieldMatrix( data3x3NS));
-        FieldMatrix<T> qRef = MatrixUtils.createFieldMatrix( convert(field,new double[][] {
-                { -12.0 / 14.0,   69.0 / 175.0,  -58.0 / 175.0 },
-                {  -6.0 / 14.0, -158.0 / 175.0,    6.0 / 175.0 },
-                {   4.0 / 14.0,  -30.0 / 175.0, -165.0 / 175.0 }
+                new FieldQRDecomposition<T>(MatrixUtils.createFieldMatrix(data3x3NS));
+        FieldMatrix<T> qRef = MatrixUtils.createFieldMatrix(convert(field, new double[][]{
+                {-12.0 / 14.0, 69.0 / 175.0, -58.0 / 175.0},
+                {-6.0 / 14.0, -158.0 / 175.0, 6.0 / 175.0},
+                {4.0 / 14.0, -30.0 / 175.0, -165.0 / 175.0}
         }));
-        FieldMatrix<T> rRef = MatrixUtils.createFieldMatrix( convert(field, new double[][] {
-                { -14.0,  -21.0, 14.0 },
-                {   0.0, -175.0, 70.0 },
-                {   0.0,    0.0, 35.0 }
+        FieldMatrix<T> rRef = MatrixUtils.createFieldMatrix(convert(field, new double[][]{
+                {-14.0, -21.0, 14.0},
+                {0.0, -175.0, 70.0},
+                {0.0, 0.0, 35.0}
         }));
-        FieldMatrix<T> hRef = MatrixUtils.createFieldMatrix( convert(field,new double[][] {
-                { 26.0 / 14.0, 0.0, 0.0 },
-                {  6.0 / 14.0, 648.0 / 325.0, 0.0 },
-                { -4.0 / 14.0,  36.0 / 325.0, 2.0 }
+        FieldMatrix<T> hRef = MatrixUtils.createFieldMatrix(convert(field, new double[][]{
+                {26.0 / 14.0, 0.0, 0.0},
+                {6.0 / 14.0, 648.0 / 325.0, 0.0},
+                {-4.0 / 14.0, 36.0 / 325.0, 2.0}
         }));
 
         // check values against known references
@@ -339,59 +352,59 @@ class FieldQRDecompositionTest {
 
     }
 
-    private  <T extends CalculusFieldElement<T>> void NonInvertible(Field<T> field) {
-        T[][] data3x3S= convert(field, testData3x3Singular    );
+    private <T extends CalculusFieldElement<T>> void NonInvertible(Field<T> field) {
+        T[][] data3x3S = convert(field, testData3x3Singular);
         FieldQRDecomposition<T> qr =
-            new FieldQRDecomposition<T>(MatrixUtils.createFieldMatrix( data3x3S));
+                new FieldQRDecomposition<T>(MatrixUtils.createFieldMatrix(data3x3S));
         qr.getSolver().getInverse();
     }
 
-    private  <T extends CalculusFieldElement<T>> void InvertTallSkinny(Field<T> field) {
-        T[][] data4x3= convert(field, testData4x3            );
-        FieldMatrix<T> a     = MatrixUtils.createFieldMatrix(data4x3);
+    private <T extends CalculusFieldElement<T>> void InvertTallSkinny(Field<T> field) {
+        T[][] data4x3 = convert(field, testData4x3);
+        FieldMatrix<T> a = MatrixUtils.createFieldMatrix(data4x3);
         FieldDecompositionSolver<T> solver = new FieldQRDecomposer<>(field.getZero()).decompose(a);
-        FieldMatrix<T> pinv  = solver.getInverse();
+        FieldMatrix<T> pinv = solver.getInverse();
         assertEquals(0, norm(pinv.multiply(a).subtract(MatrixUtils.createFieldIdentityMatrix(field, 3))).getReal(), 1.0e-6);
-        assertEquals(testData4x3.length,    solver.getRowDimension());
+        assertEquals(testData4x3.length, solver.getRowDimension());
         assertEquals(testData4x3[0].length, solver.getColumnDimension());
     }
 
-    private  <T extends CalculusFieldElement<T>> void InvertShortWide(Field<T> field) {
-        T[][] data3x4= convert(field, testData3x4            );
-        FieldMatrix<T> a = MatrixUtils.createFieldMatrix( data3x4);
+    private <T extends CalculusFieldElement<T>> void InvertShortWide(Field<T> field) {
+        T[][] data3x4 = convert(field, testData3x4);
+        FieldMatrix<T> a = MatrixUtils.createFieldMatrix(data3x4);
         FieldDecompositionSolver<T> solver = new FieldQRDecomposition<T>(a).getSolver();
-        FieldMatrix<T> pinv  = solver.getInverse();
-        assertEquals(0,norm( a.multiply(pinv).subtract(MatrixUtils.createFieldIdentityMatrix(field, 3))).getReal(), 1.0e-6);
-        assertEquals(0,norm( pinv.multiply(a).getSubMatrix(0, 2, 0, 2).subtract(MatrixUtils.createFieldIdentityMatrix(field, 3))).getReal(), 1.0e-6);
-        assertEquals(testData3x4.length,    solver.getRowDimension());
+        FieldMatrix<T> pinv = solver.getInverse();
+        assertEquals(0, norm(a.multiply(pinv).subtract(MatrixUtils.createFieldIdentityMatrix(field, 3))).getReal(), 1.0e-6);
+        assertEquals(0, norm(pinv.multiply(a).getSubMatrix(0, 2, 0, 2).subtract(MatrixUtils.createFieldIdentityMatrix(field, 3))).getReal(), 1.0e-6);
+        assertEquals(testData3x4.length, solver.getRowDimension());
         assertEquals(testData3x4[0].length, solver.getColumnDimension());
     }
 
-    private  <T extends CalculusFieldElement<T>> FieldMatrix<T> createTestMatrix(Field<T> field, final Random r, final int rows, final int columns) {
+    private <T extends CalculusFieldElement<T>> FieldMatrix<T> createTestMatrix(Field<T> field, final Random r, final int rows, final int columns) {
         FieldMatrix<T> m = MatrixUtils.createFieldMatrix(field, rows, columns);
-        m.walkInOptimizedOrder(new DefaultFieldMatrixChangingVisitor<T>(field.getOne()){
+        m.walkInOptimizedOrder(new DefaultFieldMatrixChangingVisitor<T>(field.getOne()) {
             @Override
-            public T visit(int row, int column,T value) {
+            public T visit(int row, int column, T value) {
                 return field.getZero().add(2.0 * r.nextDouble() - 1.0);
             }
         });
         return m;
     }
 
-    private  <T extends CalculusFieldElement<T>> void QRSingular(Field<T> field) {
-        final FieldMatrix<T> a = MatrixUtils.createFieldMatrix(convert( field, new double[][] {
-            { 1, 6, 4 }, { 2, 4, -1 }, { -1, 2, 5 }
+    private <T extends CalculusFieldElement<T>> void QRSingular(Field<T> field) {
+        final FieldMatrix<T> a = MatrixUtils.createFieldMatrix(convert(field, new double[][]{
+                {1, 6, 4}, {2, 4, -1}, {-1, 2, 5}
         }));
-        T[] vv = MathArrays.buildArray(field,3);
+        T[] vv = MathArrays.buildArray(field, 3);
         vv[0] = field.getZero().add(5);
         vv[1] = field.getZero().add(6);
         vv[2] = field.getZero().add(1);
-        
+
         final FieldVector<T> b = new ArrayFieldVector<T>(field, vv);
         new FieldQRDecomposition<T>(a, field.getZero().add(1.0e-15)).getSolver().solve(b);
     }
-    
-    private <T extends CalculusFieldElement<T>> T norm(FieldMatrix<T> FM ){
+
+    private <T extends CalculusFieldElement<T>> T norm(FieldMatrix<T> FM) {
         return walkInColumnOrder(FM, new FieldMatrixPreservingVisitor<T>() {
 
             /** Last row index. */
@@ -409,8 +422,8 @@ class FieldQRDecompositionTest {
                               final int startRow, final int endRow,
                               final int startColumn, final int endColumn) {
                 this.endRow = endRow;
-                columnSum   = FM.getField().getZero();
-                maxColSum   = FM.getField().getZero();
+                columnSum = FM.getField().getZero();
+                maxColSum = FM.getField().getZero();
             }
 
             /** {@inheritDoc} */
@@ -418,7 +431,7 @@ class FieldQRDecompositionTest {
             public void visit(final int row, final int column, final T value) {
                 columnSum = columnSum.add(value).abs();
                 if (row == endRow) {
-                    maxColSum = (maxColSum.getReal() > columnSum.getReal()) ? maxColSum : columnSum ;
+                    maxColSum = (maxColSum.getReal() > columnSum.getReal()) ? maxColSum : columnSum;
                     columnSum = FM.getField().getZero();
                 }
             }
@@ -431,9 +444,9 @@ class FieldQRDecompositionTest {
 
         });
     }
-    
+
     private <T extends CalculusFieldElement<T>> T walkInColumnOrder(FieldMatrix<T> FM, FieldMatrixPreservingVisitor<T> visitor) {
-        final int rows    = FM.getRowDimension();
+        final int rows = FM.getRowDimension();
         final int columns = FM.getColumnDimension();
         visitor.start(rows, columns, 0, rows - 1, 0, columns - 1);
         for (int column = 0; column < columns; ++column) {
@@ -443,16 +456,16 @@ class FieldQRDecompositionTest {
         }
         return visitor.end();
     }
-    
-    private <T extends CalculusFieldElement<T>> T[][] convert(Field<T> field, double[][] value){
+
+    private <T extends CalculusFieldElement<T>> T[][] convert(Field<T> field, double[][] value) {
         T[][] res = MathArrays.buildArray(field, value.length, value[0].length);
-        for (int ii = 0; ii < (value.length); ii++){
-            for (int jj = 0; jj < (value[0].length); jj++){
+        for (int ii = 0; ii < (value.length); ii++) {
+            for (int jj = 0; jj < (value[0].length); jj++) {
                 res[ii][jj] = field.getZero().add(value[ii][jj]);
             }
         }
         return res;
-        
+
     }
 
 

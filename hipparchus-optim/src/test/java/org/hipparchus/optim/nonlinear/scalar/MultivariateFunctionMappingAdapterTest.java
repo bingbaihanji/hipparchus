@@ -38,23 +38,23 @@ class MultivariateFunctionMappingAdapterTest {
     void testStartSimplexInsideRange() {
         final BiQuadratic biQuadratic = new BiQuadratic(2.0, 2.5, 1.0, 3.0, 2.0, 3.0);
         final MultivariateFunctionMappingAdapter wrapped
-            = new MultivariateFunctionMappingAdapter(biQuadratic,
-                                                     biQuadratic.getLower(),
-                                                     biQuadratic.getUpper());
+                = new MultivariateFunctionMappingAdapter(biQuadratic,
+                biQuadratic.getLower(),
+                biQuadratic.getUpper());
 
         SimplexOptimizer optimizer = new SimplexOptimizer(1e-10, 1e-30);
-        final AbstractSimplex simplex = new NelderMeadSimplex(new double[][] {
-                wrapped.boundedToUnbounded(new double[] { 1.5, 2.75 }),
-                wrapped.boundedToUnbounded(new double[] { 1.5, 2.95 }),
-                wrapped.boundedToUnbounded(new double[] { 1.7, 2.90 })
-            });
+        final AbstractSimplex simplex = new NelderMeadSimplex(new double[][]{
+                wrapped.boundedToUnbounded(new double[]{1.5, 2.75}),
+                wrapped.boundedToUnbounded(new double[]{1.5, 2.95}),
+                wrapped.boundedToUnbounded(new double[]{1.7, 2.90})
+        });
 
         final PointValuePair optimum
-            = optimizer.optimize(new MaxEval(300),
-                                 new ObjectiveFunction(wrapped),
-                                 simplex,
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(wrapped.boundedToUnbounded(new double[] { 1.5, 2.25 })));
+                = optimizer.optimize(new MaxEval(300),
+                new ObjectiveFunction(wrapped),
+                simplex,
+                GoalType.MINIMIZE,
+                new InitialGuess(wrapped.boundedToUnbounded(new double[]{1.5, 2.25})));
         final double[] bounded = wrapped.unboundedToBounded(optimum.getPoint());
 
         assertEquals(biQuadratic.getBoundedXOptimum(), bounded[0], 2e-7);
@@ -65,23 +65,23 @@ class MultivariateFunctionMappingAdapterTest {
     void testOptimumOutsideRange() {
         final BiQuadratic biQuadratic = new BiQuadratic(4.0, 0.0, 1.0, 3.0, 2.0, 3.0);
         final MultivariateFunctionMappingAdapter wrapped
-            = new MultivariateFunctionMappingAdapter(biQuadratic,
-                                                     biQuadratic.getLower(),
-                                                     biQuadratic.getUpper());
+                = new MultivariateFunctionMappingAdapter(biQuadratic,
+                biQuadratic.getLower(),
+                biQuadratic.getUpper());
 
         SimplexOptimizer optimizer = new SimplexOptimizer(1e-10, 1e-30);
-        final AbstractSimplex simplex = new NelderMeadSimplex(new double[][] {
-                wrapped.boundedToUnbounded(new double[] { 1.5, 2.75 }),
-                wrapped.boundedToUnbounded(new double[] { 1.5, 2.95 }),
-                wrapped.boundedToUnbounded(new double[] { 1.7, 2.90 })
-            });
+        final AbstractSimplex simplex = new NelderMeadSimplex(new double[][]{
+                wrapped.boundedToUnbounded(new double[]{1.5, 2.75}),
+                wrapped.boundedToUnbounded(new double[]{1.5, 2.95}),
+                wrapped.boundedToUnbounded(new double[]{1.7, 2.90})
+        });
 
         final PointValuePair optimum
-            = optimizer.optimize(new MaxEval(100),
-                                 new ObjectiveFunction(wrapped),
-                                 simplex,
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(wrapped.boundedToUnbounded(new double[] { 1.5, 2.25 })));
+                = optimizer.optimize(new MaxEval(100),
+                new ObjectiveFunction(wrapped),
+                simplex,
+                GoalType.MINIMIZE,
+                new InitialGuess(wrapped.boundedToUnbounded(new double[]{1.5, 2.25})));
         final double[] bounded = wrapped.unboundedToBounded(optimum.getPoint());
 
         assertEquals(biQuadratic.getBoundedXOptimum(), bounded[0], 2e-7);
@@ -91,26 +91,26 @@ class MultivariateFunctionMappingAdapterTest {
     @Test
     void testUnbounded() {
         final BiQuadratic biQuadratic = new BiQuadratic(4.0, 0.0,
-                                                        Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
-                                                        Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
+                Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
+                Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
         final MultivariateFunctionMappingAdapter wrapped
-            = new MultivariateFunctionMappingAdapter(biQuadratic,
-                                                     biQuadratic.getLower(),
-                                                     biQuadratic.getUpper());
+                = new MultivariateFunctionMappingAdapter(biQuadratic,
+                biQuadratic.getLower(),
+                biQuadratic.getUpper());
 
         SimplexOptimizer optimizer = new SimplexOptimizer(1e-10, 1e-30);
-        final AbstractSimplex simplex = new NelderMeadSimplex(new double[][] {
-                wrapped.boundedToUnbounded(new double[] { 1.5, 2.75 }),
-                wrapped.boundedToUnbounded(new double[] { 1.5, 2.95 }),
-                wrapped.boundedToUnbounded(new double[] { 1.7, 2.90 })
-            });
+        final AbstractSimplex simplex = new NelderMeadSimplex(new double[][]{
+                wrapped.boundedToUnbounded(new double[]{1.5, 2.75}),
+                wrapped.boundedToUnbounded(new double[]{1.5, 2.95}),
+                wrapped.boundedToUnbounded(new double[]{1.7, 2.90})
+        });
 
         final PointValuePair optimum
-            = optimizer.optimize(new MaxEval(300),
-                                 new ObjectiveFunction(wrapped),
-                                 simplex,
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(wrapped.boundedToUnbounded(new double[] { 1.5, 2.25 })));
+                = optimizer.optimize(new MaxEval(300),
+                new ObjectiveFunction(wrapped),
+                simplex,
+                GoalType.MINIMIZE,
+                new InitialGuess(wrapped.boundedToUnbounded(new double[]{1.5, 2.25})));
         final double[] bounded = wrapped.unboundedToBounded(optimum.getPoint());
 
         assertEquals(biQuadratic.getBoundedXOptimum(), bounded[0], 2e-7);
@@ -120,26 +120,26 @@ class MultivariateFunctionMappingAdapterTest {
     @Test
     void testHalfBounded() {
         final BiQuadratic biQuadratic = new BiQuadratic(4.0, 4.0,
-                                                        1.0, Double.POSITIVE_INFINITY,
-                                                        Double.NEGATIVE_INFINITY, 3.0);
+                1.0, Double.POSITIVE_INFINITY,
+                Double.NEGATIVE_INFINITY, 3.0);
         final MultivariateFunctionMappingAdapter wrapped
-            = new MultivariateFunctionMappingAdapter(biQuadratic,
-                                                     biQuadratic.getLower(),
-                                                     biQuadratic.getUpper());
+                = new MultivariateFunctionMappingAdapter(biQuadratic,
+                biQuadratic.getLower(),
+                biQuadratic.getUpper());
 
         SimplexOptimizer optimizer = new SimplexOptimizer(1e-13, 1e-30);
-        final AbstractSimplex simplex = new NelderMeadSimplex(new double[][] {
-                wrapped.boundedToUnbounded(new double[] { 1.5, 2.75 }),
-                wrapped.boundedToUnbounded(new double[] { 1.5, 2.95 }),
-                wrapped.boundedToUnbounded(new double[] { 1.7, 2.90 })
-            });
+        final AbstractSimplex simplex = new NelderMeadSimplex(new double[][]{
+                wrapped.boundedToUnbounded(new double[]{1.5, 2.75}),
+                wrapped.boundedToUnbounded(new double[]{1.5, 2.95}),
+                wrapped.boundedToUnbounded(new double[]{1.7, 2.90})
+        });
 
         final PointValuePair optimum
-            = optimizer.optimize(new MaxEval(200),
-                                 new ObjectiveFunction(wrapped),
-                                 simplex,
-                                 GoalType.MINIMIZE,
-                                 new InitialGuess(wrapped.boundedToUnbounded(new double[] { 1.5, 2.25 })));
+                = optimizer.optimize(new MaxEval(200),
+                new ObjectiveFunction(wrapped),
+                simplex,
+                GoalType.MINIMIZE,
+                new InitialGuess(wrapped.boundedToUnbounded(new double[]{1.5, 2.25})));
         final double[] bounded = wrapped.unboundedToBounded(optimum.getPoint());
 
         assertEquals(biQuadratic.getBoundedXOptimum(), bounded[0], 1e-7);
@@ -161,10 +161,10 @@ class MultivariateFunctionMappingAdapterTest {
                            final double yMin, final double yMax) {
             this.xOptimum = xOptimum;
             this.yOptimum = yOptimum;
-            this.xMin     = xMin;
-            this.xMax     = xMax;
-            this.yMin     = yMin;
-            this.yMax     = yMax;
+            this.xMin = xMin;
+            this.xMax = xMax;
+            this.yMin = yMin;
+            this.yMax = yMax;
         }
 
         public double value(double[] point) {
@@ -181,11 +181,11 @@ class MultivariateFunctionMappingAdapterTest {
         }
 
         public double[] getLower() {
-            return new double[] { xMin, yMin };
+            return new double[]{xMin, yMin};
         }
 
         public double[] getUpper() {
-            return new double[] { xMax, yMax };
+            return new double[]{xMax, yMax};
         }
 
         public double getBoundedXOptimum() {

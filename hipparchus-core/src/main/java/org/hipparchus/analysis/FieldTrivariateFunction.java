@@ -21,14 +21,16 @@ import org.hipparchus.Field;
 
 /**
  * An interface representing a trivariate field function.
+ *
  * @since 4.1
  */
 @FunctionalInterface
-public interface FieldTrivariateFunction
-{
+public interface FieldTrivariateFunction {
 
-    /** Convert to a {@link CalculusFieldTrivariateFunction} with a specific type.
-     * @param <T> the type of the field elements
+    /**
+     * Convert to a {@link CalculusFieldTrivariateFunction} with a specific type.
+     *
+     * @param <T>   the type of the field elements
      * @param field field for the argument and value
      * @return converted function
      */
@@ -39,9 +41,9 @@ public interface FieldTrivariateFunction
     /**
      * Compute the value for the function.
      *
-     * @param x x-coordinate of the interpolation point.
-     * @param y y-coordinate of the interpolation point.
-     * @param z z-coordinate of the interpolation point.
+     * @param x   x-coordinate of the interpolation point.
+     * @param y   y-coordinate of the interpolation point.
+     * @param z   z-coordinate of the interpolation point.
      * @param <T> type of the field elements
      * @return the value.
      */

@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  */
 public class SequentialGaussNewtonOptimizerWithCholeskyTest
-    extends AbstractSequentialLeastSquaresOptimizerAbstractTest {
+        extends AbstractSequentialLeastSquaresOptimizerAbstractTest {
 
     @Override
     public int getMaxIterations() {
@@ -48,9 +48,9 @@ public class SequentialGaussNewtonOptimizerWithCholeskyTest
     @Override
     public void defineOptimizer(Evaluation evaluation) {
         this.optimizer = new SequentialGaussNewtonOptimizer().
-                         withDecomposer(new CholeskyDecomposer(1.0e-11, 1.0e-11)).
-                         withFormNormalEquations(true).
-                         withEvaluation(evaluation);
+                withDecomposer(new CholeskyDecomposer(1.0e-11, 1.0e-11)).
+                withFormNormalEquations(true).
+                withEvaluation(evaluation);
     }
 
     @Override
@@ -64,7 +64,7 @@ public class SequentialGaussNewtonOptimizerWithCholeskyTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 
@@ -79,7 +79,7 @@ public class SequentialGaussNewtonOptimizerWithCholeskyTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 
@@ -87,17 +87,17 @@ public class SequentialGaussNewtonOptimizerWithCholeskyTest
     void testMaxEvaluations() throws Exception {
         try {
             CircleVectorial circle = new CircleVectorial();
-            circle.addPoint( 30.0,  68.0);
-            circle.addPoint( 50.0,  -6.0);
+            circle.addPoint(30.0, 68.0);
+            circle.addPoint(50.0, -6.0);
             circle.addPoint(110.0, -20.0);
-            circle.addPoint( 35.0,  15.0);
-            circle.addPoint( 45.0,  97.0);
+            circle.addPoint(35.0, 15.0);
+            circle.addPoint(45.0, 97.0);
 
             LeastSquaresProblem lsp = builder(circle)
-                            .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
-                            .maxIterations(Integer.MAX_VALUE)
-                            .start(new double[]{98.680, 47.345})
-                            .build();
+                    .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
+                    .maxIterations(Integer.MAX_VALUE)
+                    .start(new double[]{98.680, 47.345})
+                    .build();
 
             defineOptimizer(null);
             optimizer.optimize(lsp);
@@ -108,11 +108,10 @@ public class SequentialGaussNewtonOptimizerWithCholeskyTest
     }
 
 
-
     @Override
     @Test
     public void testHahn1()
-                    throws IOException {
+            throws IOException {
         try {
             /*
              * TODO This test leads to a singular problem with the Gauss-Newton
@@ -122,7 +121,7 @@ public class SequentialGaussNewtonOptimizerWithCholeskyTest
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 

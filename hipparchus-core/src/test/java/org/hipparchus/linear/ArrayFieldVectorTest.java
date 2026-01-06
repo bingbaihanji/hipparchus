@@ -33,11 +33,7 @@ import java.io.Serializable;
 import java.lang.reflect.Array;
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link ArrayFieldVector} class.
@@ -54,214 +50,18 @@ class ArrayFieldVectorTest {
     protected Fraction[] vec1 = {new Fraction(1), new Fraction(2), new Fraction(3)};
     protected Fraction[] vec2 = {new Fraction(4), new Fraction(5), new Fraction(6)};
     protected Fraction[] vec3 = {new Fraction(7), new Fraction(8), new Fraction(9)};
-    protected Fraction[] vec4 = { new Fraction(1), new Fraction(2), new Fraction(3),
-                                  new Fraction(4), new Fraction(5), new Fraction(6),
-                                  new Fraction(7), new Fraction(8), new Fraction(9)};
+    protected Fraction[] vec4 = {new Fraction(1), new Fraction(2), new Fraction(3),
+            new Fraction(4), new Fraction(5), new Fraction(6),
+            new Fraction(7), new Fraction(8), new Fraction(9)};
     protected Fraction[] vec_null = {Fraction.ZERO, Fraction.ZERO, Fraction.ZERO};
     protected Fraction[] dvec1 = {new Fraction(1), new Fraction(2), new Fraction(3),
-                                  new Fraction(4), new Fraction(5), new Fraction(6),
-                                  new Fraction(7), new Fraction(8), new Fraction(9)};
+            new Fraction(4), new Fraction(5), new Fraction(6),
+            new Fraction(7), new Fraction(8), new Fraction(9)};
     protected Fraction[][] mat1 = {
             {new Fraction(1), new Fraction(2), new Fraction(3)},
             {new Fraction(4), new Fraction(5), new Fraction(6)},
             {new Fraction(7), new Fraction(8), new Fraction(9)}
     };
-
-    // Testclass to test the FieldVector<Fraction> interface
-    // only with enough content to support the test
-    public static class FieldVectorTestImpl<T extends FieldElement<T>>
-        implements FieldVector<T>, Serializable {
-
-        private static final long serialVersionUID = 3970959016014158539L;
-
-        private final Field<T> field;
-
-        /** Entries of the vector. */
-        protected T[] data;
-
-        /** Build an array of elements.
-         * @param length size of the array to build
-         * @return a new array
-         */
-        @SuppressWarnings("unchecked") // field is of type T
-        private T[] buildArray(final int length) {
-            return (T[]) Array.newInstance(field.getRuntimeClass(), length);
-        }
-
-        public FieldVectorTestImpl(T[] d) {
-            field = d[0].getField();
-            data = d.clone();
-        }
-
-        public Field<T> getField() {
-            return field;
-        }
-
-        private UnsupportedOperationException unsupported() {
-            return new UnsupportedOperationException("Not supported, unneeded for test purposes");
-        }
-
-        public FieldVector<T> copy() {
-            throw unsupported();
-        }
-
-        public FieldVector<T> add(FieldVector<T> v) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> add(T[] v) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> subtract(FieldVector<T> v) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> subtract(T[] v) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> mapAdd(T d) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> mapAddToSelf(T d) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> mapSubtract(T d) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> mapSubtractToSelf(T d) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> mapMultiply(T d) {
-            T[] out = buildArray(data.length);
-            for (int i = 0; i < data.length; i++) {
-                out[i] = data[i].multiply(d);
-            }
-            return new FieldVectorTestImpl<T>(out);
-        }
-
-        public FieldVector<T> mapMultiplyToSelf(T d) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> mapDivide(T d) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> mapDivideToSelf(T d) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> mapInv() {
-            throw unsupported();
-        }
-
-        public FieldVector<T> mapInvToSelf() {
-            throw unsupported();
-        }
-
-        public FieldVector<T> ebeMultiply(FieldVector<T> v) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> ebeMultiply(T[] v) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> ebeDivide(FieldVector<T> v) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> ebeDivide(T[] v) {
-            throw unsupported();
-        }
-
-        public T[] getData() {
-            return data.clone();
-        }
-
-        public T dotProduct(FieldVector<T> v) {
-            T dot = field.getZero();
-            for (int i = 0; i < data.length; i++) {
-                dot = dot.add(data[i].multiply(v.getEntry(i)));
-            }
-            return dot;
-        }
-
-        public T dotProduct(T[] v) {
-            T dot = field.getZero();
-            for (int i = 0; i < data.length; i++) {
-                dot = dot.add(data[i].multiply(v[i]));
-            }
-            return dot;
-        }
-
-        public FieldVector<T> projection(FieldVector<T> v) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> projection(T[] v) {
-            throw unsupported();
-        }
-
-        public FieldMatrix<T> outerProduct(FieldVector<T> v) {
-            throw unsupported();
-        }
-
-        public FieldMatrix<T> outerProduct(T[] v) {
-            throw unsupported();
-        }
-
-        public T getEntry(int index) {
-            return data[index];
-        }
-
-        public int getDimension() {
-            return data.length;
-        }
-
-        public FieldVector<T> append(FieldVector<T> v) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> append(T d) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> append(T[] a) {
-            throw unsupported();
-        }
-
-        public FieldVector<T> getSubVector(int index, int n) {
-            throw unsupported();
-        }
-
-        public void setEntry(int index, T value) {
-            throw unsupported();
-        }
-
-        public void setSubVector(int index, FieldVector<T> v) {
-            throw unsupported();
-        }
-
-        public void setSubVector(int index, T[] v) {
-            throw unsupported();
-        }
-
-        public void set(T value) {
-            throw unsupported();
-        }
-
-        public T[] toArray() {
-            return data.clone();
-        }
-
-    }
 
     @Test
     void testConstructors() {
@@ -438,57 +238,57 @@ class ArrayFieldVectorTest {
         //octave =  v1 .+ 2.0
         FieldVector<Fraction> v_mapAdd = v1.mapAdd(new Fraction(2));
         Fraction[] result_mapAdd = {new Fraction(3), new Fraction(4), new Fraction(5)};
-        checkArray("compare vectors" ,result_mapAdd,v_mapAdd.toArray());
+        checkArray("compare vectors", result_mapAdd, v_mapAdd.toArray());
 
         //octave =  v1 .+ 2.0
         FieldVector<Fraction> v_mapAddToSelf = v1.copy();
         v_mapAddToSelf.mapAddToSelf(new Fraction(2));
         Fraction[] result_mapAddToSelf = {new Fraction(3), new Fraction(4), new Fraction(5)};
-        checkArray("compare vectors" ,result_mapAddToSelf,v_mapAddToSelf.toArray());
+        checkArray("compare vectors", result_mapAddToSelf, v_mapAddToSelf.toArray());
 
         //octave =  v1 .- 2.0
         FieldVector<Fraction> v_mapSubtract = v1.mapSubtract(new Fraction(2));
         Fraction[] result_mapSubtract = {new Fraction(-1), Fraction.ZERO, new Fraction(1)};
-        checkArray("compare vectors" ,result_mapSubtract,v_mapSubtract.toArray());
+        checkArray("compare vectors", result_mapSubtract, v_mapSubtract.toArray());
 
         //octave =  v1 .- 2.0
         FieldVector<Fraction> v_mapSubtractToSelf = v1.copy();
         v_mapSubtractToSelf.mapSubtractToSelf(new Fraction(2));
         Fraction[] result_mapSubtractToSelf = {new Fraction(-1), Fraction.ZERO, new Fraction(1)};
-        checkArray("compare vectors" ,result_mapSubtractToSelf,v_mapSubtractToSelf.toArray());
+        checkArray("compare vectors", result_mapSubtractToSelf, v_mapSubtractToSelf.toArray());
 
         //octave =  v1 .* 2.0
         FieldVector<Fraction> v_mapMultiply = v1.mapMultiply(new Fraction(2));
         Fraction[] result_mapMultiply = {new Fraction(2), new Fraction(4), new Fraction(6)};
-        checkArray("compare vectors" ,result_mapMultiply,v_mapMultiply.toArray());
+        checkArray("compare vectors", result_mapMultiply, v_mapMultiply.toArray());
 
         //octave =  v1 .* 2.0
         FieldVector<Fraction> v_mapMultiplyToSelf = v1.copy();
         v_mapMultiplyToSelf.mapMultiplyToSelf(new Fraction(2));
         Fraction[] result_mapMultiplyToSelf = {new Fraction(2), new Fraction(4), new Fraction(6)};
-        checkArray("compare vectors" ,result_mapMultiplyToSelf,v_mapMultiplyToSelf.toArray());
+        checkArray("compare vectors", result_mapMultiplyToSelf, v_mapMultiplyToSelf.toArray());
 
         //octave =  v1 ./ 2.0
         FieldVector<Fraction> v_mapDivide = v1.mapDivide(new Fraction(2));
         Fraction[] result_mapDivide = {new Fraction(1, 2), new Fraction(1), new Fraction(3, 2)};
-        checkArray("compare vectors" ,result_mapDivide,v_mapDivide.toArray());
+        checkArray("compare vectors", result_mapDivide, v_mapDivide.toArray());
 
         //octave =  v1 ./ 2.0
         FieldVector<Fraction> v_mapDivideToSelf = v1.copy();
         v_mapDivideToSelf.mapDivideToSelf(new Fraction(2));
         Fraction[] result_mapDivideToSelf = {new Fraction(1, 2), new Fraction(1), new Fraction(3, 2)};
-        checkArray("compare vectors" ,result_mapDivideToSelf,v_mapDivideToSelf.toArray());
+        checkArray("compare vectors", result_mapDivideToSelf, v_mapDivideToSelf.toArray());
 
         //octave =  v1 .^-1
         FieldVector<Fraction> v_mapInv = v1.mapInv();
-        Fraction[] result_mapInv = {new Fraction(1),new Fraction(1, 2),new Fraction(1, 3)};
-        checkArray("compare vectors" ,result_mapInv,v_mapInv.toArray());
+        Fraction[] result_mapInv = {new Fraction(1), new Fraction(1, 2), new Fraction(1, 3)};
+        checkArray("compare vectors", result_mapInv, v_mapInv.toArray());
 
         //octave =  v1 .^-1
         FieldVector<Fraction> v_mapInvToSelf = v1.copy();
         v_mapInvToSelf.mapInvToSelf();
-        Fraction[] result_mapInvToSelf = {new Fraction(1),new Fraction(1, 2),new Fraction(1, 3)};
-        checkArray("compare vectors" ,result_mapInvToSelf,v_mapInvToSelf.toArray());
+        Fraction[] result_mapInvToSelf = {new Fraction(1), new Fraction(1, 2), new Fraction(1, 3)};
+        checkArray("compare vectors", result_mapInvToSelf, v_mapInvToSelf.toArray());
 
     }
 
@@ -503,53 +303,53 @@ class ArrayFieldVectorTest {
         //octave =  v1 + v2
         ArrayFieldVector<Fraction> v_add = v1.add(v2);
         Fraction[] result_add = {new Fraction(5), new Fraction(7), new Fraction(9)};
-        checkArray("compare vect" ,v_add.toArray(),result_add);
+        checkArray("compare vect", v_add.toArray(), result_add);
 
         FieldVectorTestImpl<Fraction> vt2 = new FieldVectorTestImpl<Fraction>(vec2);
         FieldVector<Fraction> v_add_i = v1.add(vt2);
         Fraction[] result_add_i = {new Fraction(5), new Fraction(7), new Fraction(9)};
-        checkArray("compare vect" ,v_add_i.toArray(),result_add_i);
+        checkArray("compare vect", v_add_i.toArray(), result_add_i);
 
         //octave =  v1 - v2
         ArrayFieldVector<Fraction> v_subtract = v1.subtract(v2);
         Fraction[] result_subtract = {new Fraction(-3), new Fraction(-3), new Fraction(-3)};
-        checkArray("compare vect" ,v_subtract.toArray(),result_subtract);
+        checkArray("compare vect", v_subtract.toArray(), result_subtract);
 
         FieldVector<Fraction> v_subtract_i = v1.subtract(vt2);
         Fraction[] result_subtract_i = {new Fraction(-3), new Fraction(-3), new Fraction(-3)};
-        checkArray("compare vect" ,v_subtract_i.toArray(),result_subtract_i);
+        checkArray("compare vect", v_subtract_i.toArray(), result_subtract_i);
 
         // octave v1 .* v2
-        ArrayFieldVector<Fraction>  v_ebeMultiply = v1.ebeMultiply(v2);
+        ArrayFieldVector<Fraction> v_ebeMultiply = v1.ebeMultiply(v2);
         Fraction[] result_ebeMultiply = {new Fraction(4), new Fraction(10), new Fraction(18)};
-        checkArray("compare vect" ,v_ebeMultiply.toArray(),result_ebeMultiply);
+        checkArray("compare vect", v_ebeMultiply.toArray(), result_ebeMultiply);
 
-        FieldVector<Fraction>  v_ebeMultiply_2 = v1.ebeMultiply(v2_t);
+        FieldVector<Fraction> v_ebeMultiply_2 = v1.ebeMultiply(v2_t);
         Fraction[] result_ebeMultiply_2 = {new Fraction(4), new Fraction(10), new Fraction(18)};
-        checkArray("compare vect" ,v_ebeMultiply_2.toArray(),result_ebeMultiply_2);
+        checkArray("compare vect", v_ebeMultiply_2.toArray(), result_ebeMultiply_2);
 
         // octave v1 ./ v2
-        ArrayFieldVector<Fraction>  v_ebeDivide = v1.ebeDivide(v2);
+        ArrayFieldVector<Fraction> v_ebeDivide = v1.ebeDivide(v2);
         Fraction[] result_ebeDivide = {new Fraction(1, 4), new Fraction(2, 5), new Fraction(1, 2)};
-        checkArray("compare vect" ,v_ebeDivide.toArray(),result_ebeDivide);
+        checkArray("compare vect", v_ebeDivide.toArray(), result_ebeDivide);
 
-        FieldVector<Fraction>  v_ebeDivide_2 = v1.ebeDivide(v2_t);
+        FieldVector<Fraction> v_ebeDivide_2 = v1.ebeDivide(v2_t);
         Fraction[] result_ebeDivide_2 = {new Fraction(1, 4), new Fraction(2, 5), new Fraction(1, 2)};
-        checkArray("compare vect" ,v_ebeDivide_2.toArray(),result_ebeDivide_2);
+        checkArray("compare vect", v_ebeDivide_2.toArray(), result_ebeDivide_2);
 
         // octave  dot(v1,v2)
-        Fraction dot =  v1.dotProduct(v2);
+        Fraction dot = v1.dotProduct(v2);
         assertEquals(new Fraction(32), dot, "compare val ");
 
         // octave  dot(v1,v2_t)
-        Fraction dot_2 =  v1.dotProduct(v2_t);
+        Fraction dot_2 = v1.dotProduct(v2_t);
         assertEquals(new Fraction(32), dot_2, "compare val ");
 
         FieldMatrix<Fraction> m_outerProduct = v1.outerProduct(v2);
-        assertEquals(new Fraction(4), m_outerProduct.getEntry(0,0), "compare val ");
+        assertEquals(new Fraction(4), m_outerProduct.getEntry(0, 0), "compare val ");
 
         FieldMatrix<Fraction> m_outerProduct_2 = v1.outerProduct(v2_t);
-        assertEquals(new Fraction(4), m_outerProduct_2.getEntry(0,0), "compare val ");
+        assertEquals(new Fraction(4), m_outerProduct_2.getEntry(0, 0), "compare val ");
 
         ArrayFieldVector<Fraction> v_projection = v1.projection(v2);
         Fraction[] result_projection = {new Fraction(128, 77), new Fraction(160, 77), new Fraction(192, 77)};
@@ -559,7 +359,7 @@ class ArrayFieldVectorTest {
         Fraction[] result_projection_2 = {new Fraction(128, 77), new Fraction(160, 77), new Fraction(192, 77)};
         checkArray("compare vect", v_projection_2.toArray(), result_projection_2);
 
-     }
+    }
 
     @Test
     void testMisc() {
@@ -567,8 +367,8 @@ class ArrayFieldVectorTest {
         ArrayFieldVector<Fraction> v4 = new ArrayFieldVector<Fraction>(vec4);
         FieldVector<Fraction> v4_2 = new ArrayFieldVector<Fraction>(vec4);
 
-        assertEquals("{1; 2; 3}",  v1.toString());
-        assertEquals("{1; 2; 3; 4; 5; 6; 7; 8; 9}",  v4.toString());
+        assertEquals("{1; 2; 3}", v1.toString());
+        assertEquals("{1; 2; 3; 4; 5; 6; 7; 8; 9}", v4.toString());
 
         /*
          Fraction[] dout1 = v1.copyOut();
@@ -582,7 +382,7 @@ class ArrayFieldVectorTest {
             // expected behavior
         }
 
-       try {
+        try {
             v1.checkVectorDimensions(v4);
             fail("MathIllegalArgumentException expected");
         } catch (MathIllegalArgumentException ex) {
@@ -599,9 +399,9 @@ class ArrayFieldVectorTest {
     }
 
     @Test
-    void testSerial()  {
+    void testSerial() {
         ArrayFieldVector<Fraction> v = new ArrayFieldVector<Fraction>(vec1);
-        assertEquals(v,UnitTestUtils.serializeAndRecover(v));
+        assertEquals(v, UnitTestUtils.serializeAndRecover(v));
     }
 
     @Test
@@ -637,14 +437,14 @@ class ArrayFieldVectorTest {
     @Test
     void testOuterProduct() {
         final ArrayFieldVector<Fraction> u
-            = new ArrayFieldVector<Fraction>(FractionField.getInstance(),
-                                             new Fraction[] {new Fraction(1),
-                                                             new Fraction(2),
-                                                             new Fraction(-3)});
+                = new ArrayFieldVector<Fraction>(FractionField.getInstance(),
+                new Fraction[]{new Fraction(1),
+                        new Fraction(2),
+                        new Fraction(-3)});
         final ArrayFieldVector<Fraction> v
-            = new ArrayFieldVector<Fraction>(FractionField.getInstance(),
-                                             new Fraction[] {new Fraction(4),
-                                                             new Fraction(-2)});
+                = new ArrayFieldVector<Fraction>(FractionField.getInstance(),
+                new Fraction[]{new Fraction(4),
+                        new Fraction(-2)});
 
         final FieldMatrix<Fraction> uv = u.outerProduct(v);
 
@@ -657,27 +457,27 @@ class ArrayFieldVectorTest {
         assertEquals(new Fraction(6).doubleValue(), uv.getEntry(2, 1).doubleValue(), tol);
     }
 
-    /** verifies that two vectors are equals */
+    /**
+     * verifies that two vectors are equals
+     */
     protected void checkArray(String msg, Fraction[] m, Fraction[] n) {
         if (m.length != n.length) {
             fail("vectors have different lengths");
         }
         for (int i = 0; i < m.length; i++) {
-            assertEquals(m[i],n[i],msg + " " +  i + " elements differ");
+            assertEquals(m[i], n[i], msg + " " + i + " elements differ");
         }
     }
 
-    /*
-     * TESTS OF THE VISITOR PATTERN
+    /**
+     * The whole vector is visited.
      */
-
-    /** The whole vector is visited. */
     @Test
     void testWalkInDefaultOrderPreservingVisitor1() {
-        final Fraction[] data = new Fraction[] {
-            Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
-            Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
-            Fraction.ZERO, Fraction.ZERO, new Fraction(3)
+        final Fraction[] data = new Fraction[]{
+                Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
+                Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
+                Fraction.ZERO, Fraction.ZERO, new Fraction(3)
         };
         final ArrayFieldVector<Fraction> v = new ArrayFieldVector<Fraction>(data);
         final FieldVectorPreservingVisitor<Fraction> visitor;
@@ -706,7 +506,13 @@ class ArrayFieldVectorTest {
         v.walkInDefaultOrder(visitor);
     }
 
-    /** Visiting an invalid subvector. */
+    /*
+     * TESTS OF THE VISITOR PATTERN
+     */
+
+    /**
+     * Visiting an invalid subvector.
+     */
     @Test
     void testWalkInDefaultOrderPreservingVisitor2() {
         final ArrayFieldVector<Fraction> v = create(5);
@@ -757,13 +563,15 @@ class ArrayFieldVectorTest {
         }
     }
 
-    /** Visiting a valid subvector. */
+    /**
+     * Visiting a valid subvector.
+     */
     @Test
     void testWalkInDefaultOrderPreservingVisitor3() {
-        final Fraction[] data = new Fraction[] {
-            Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
-            Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
-            Fraction.ZERO, Fraction.ZERO, new Fraction(3)
+        final Fraction[] data = new Fraction[]{
+                Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
+                Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
+                Fraction.ZERO, Fraction.ZERO, new Fraction(3)
         };
         final ArrayFieldVector<Fraction> v = new ArrayFieldVector<Fraction>(data);
         final int expectedStart = 2;
@@ -794,13 +602,15 @@ class ArrayFieldVectorTest {
         v.walkInDefaultOrder(visitor, expectedStart, expectedEnd);
     }
 
-    /** The whole vector is visited. */
+    /**
+     * The whole vector is visited.
+     */
     @Test
     void testWalkInOptimizedOrderPreservingVisitor1() {
-        final Fraction[] data = new Fraction[] {
-            Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
-            Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
-            Fraction.ZERO, Fraction.ZERO, new Fraction(3)
+        final Fraction[] data = new Fraction[]{
+                Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
+                Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
+                Fraction.ZERO, Fraction.ZERO, new Fraction(3)
         };
         final ArrayFieldVector<Fraction> v = new ArrayFieldVector<Fraction>(data);
         final FieldVectorPreservingVisitor<Fraction> visitor;
@@ -823,7 +633,7 @@ class ArrayFieldVectorTest {
             public Fraction end() {
                 for (int i = 0; i < data.length; i++) {
                     assertTrue(visited[i],
-                                      "entry " + i + "has not been visited");
+                            "entry " + i + "has not been visited");
                 }
                 return Fraction.ZERO;
             }
@@ -831,7 +641,9 @@ class ArrayFieldVectorTest {
         v.walkInOptimizedOrder(visitor);
     }
 
-    /** Visiting an invalid subvector. */
+    /**
+     * Visiting an invalid subvector.
+     */
     @Test
     void testWalkInOptimizedOrderPreservingVisitor2() {
         final ArrayFieldVector<Fraction> v = create(5);
@@ -882,13 +694,15 @@ class ArrayFieldVectorTest {
         }
     }
 
-    /** Visiting a valid subvector. */
+    /**
+     * Visiting a valid subvector.
+     */
     @Test
     void testWalkInOptimizedOrderPreservingVisitor3() {
-        final Fraction[] data = new Fraction[] {
-            Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
-            Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
-            Fraction.ZERO, Fraction.ZERO, new Fraction(3)
+        final Fraction[] data = new Fraction[]{
+                Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
+                Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
+                Fraction.ZERO, Fraction.ZERO, new Fraction(3)
         };
         final ArrayFieldVector<Fraction> v = new ArrayFieldVector<Fraction>(data);
         final int expectedStart = 2;
@@ -913,7 +727,7 @@ class ArrayFieldVectorTest {
             public Fraction end() {
                 for (int i = expectedStart; i <= expectedEnd; i++) {
                     assertTrue(visited[i],
-                                      "entry " + i + "has not been visited");
+                            "entry " + i + "has not been visited");
                 }
                 return Fraction.ZERO;
             }
@@ -921,13 +735,15 @@ class ArrayFieldVectorTest {
         v.walkInOptimizedOrder(visitor, expectedStart, expectedEnd);
     }
 
-    /** The whole vector is visited. */
+    /**
+     * The whole vector is visited.
+     */
     @Test
     void testWalkInDefaultOrderChangingVisitor1() {
-        final Fraction[] data = new Fraction[] {
-            Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
-            Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
-            Fraction.ZERO, Fraction.ZERO, new Fraction(3)
+        final Fraction[] data = new Fraction[]{
+                Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
+                Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
+                Fraction.ZERO, Fraction.ZERO, new Fraction(3)
         };
         final ArrayFieldVector<Fraction> v = new ArrayFieldVector<Fraction>(data);
         final FieldVectorChangingVisitor<Fraction> visitor;
@@ -960,7 +776,9 @@ class ArrayFieldVectorTest {
         }
     }
 
-    /** Visiting an invalid subvector. */
+    /**
+     * Visiting an invalid subvector.
+     */
     @Test
     void testWalkInDefaultOrderChangingVisitor2() {
         final ArrayFieldVector<Fraction> v = create(5);
@@ -1011,13 +829,15 @@ class ArrayFieldVectorTest {
         }
     }
 
-    /** Visiting a valid subvector. */
+    /**
+     * Visiting a valid subvector.
+     */
     @Test
     void testWalkInDefaultOrderChangingVisitor3() {
-        final Fraction[] data = new Fraction[] {
-            Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
-            Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
-            Fraction.ZERO, Fraction.ZERO, new Fraction(3)
+        final Fraction[] data = new Fraction[]{
+                Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
+                Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
+                Fraction.ZERO, Fraction.ZERO, new Fraction(3)
         };
         final ArrayFieldVector<Fraction> v = new ArrayFieldVector<Fraction>(data);
         final int expectedStart = 2;
@@ -1052,13 +872,15 @@ class ArrayFieldVectorTest {
         }
     }
 
-    /** The whole vector is visited. */
+    /**
+     * The whole vector is visited.
+     */
     @Test
     void testWalkInOptimizedOrderChangingVisitor1() {
-        final Fraction[] data = new Fraction[] {
-            Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
-            Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
-            Fraction.ZERO, Fraction.ZERO, new Fraction(3)
+        final Fraction[] data = new Fraction[]{
+                Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
+                Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
+                Fraction.ZERO, Fraction.ZERO, new Fraction(3)
         };
         final ArrayFieldVector<Fraction> v = new ArrayFieldVector<Fraction>(data);
         final FieldVectorChangingVisitor<Fraction> visitor;
@@ -1082,7 +904,7 @@ class ArrayFieldVectorTest {
             public Fraction end() {
                 for (int i = 0; i < data.length; i++) {
                     assertTrue(visited[i],
-                                      "entry " + i + "has not been visited");
+                            "entry " + i + "has not been visited");
                 }
                 return Fraction.ZERO;
             }
@@ -1093,7 +915,9 @@ class ArrayFieldVectorTest {
         }
     }
 
-    /** Visiting an invalid subvector. */
+    /**
+     * Visiting an invalid subvector.
+     */
     @Test
     void testWalkInOptimizedOrderChangingVisitor2() {
         final ArrayFieldVector<Fraction> v = create(5);
@@ -1144,13 +968,15 @@ class ArrayFieldVectorTest {
         }
     }
 
-    /** Visiting a valid subvector. */
+    /**
+     * Visiting a valid subvector.
+     */
     @Test
     void testWalkInOptimizedOrderChangingVisitor3() {
-        final Fraction[] data = new Fraction[] {
-            Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
-            Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
-            Fraction.ZERO, Fraction.ZERO, new Fraction(3)
+        final Fraction[] data = new Fraction[]{
+                Fraction.ZERO, Fraction.ONE, Fraction.ZERO,
+                Fraction.ZERO, Fraction.TWO, Fraction.ZERO,
+                Fraction.ZERO, Fraction.ZERO, new Fraction(3)
         };
         final ArrayFieldVector<Fraction> v = new ArrayFieldVector<Fraction>(data);
         final int expectedStart = 2;
@@ -1176,7 +1002,7 @@ class ArrayFieldVectorTest {
             public Fraction end() {
                 for (int i = expectedStart; i <= expectedEnd; i++) {
                     assertTrue(visited[i],
-                                      "entry " + i + "has not been visited");
+                            "entry " + i + "has not been visited");
                 }
                 return Fraction.ZERO;
             }
@@ -1193,5 +1019,205 @@ class ArrayFieldVectorTest {
             t[i] = Fraction.ZERO;
         }
         return new ArrayFieldVector<Fraction>(t);
+    }
+
+    // Testclass to test the FieldVector<Fraction> interface
+    // only with enough content to support the test
+    public static class FieldVectorTestImpl<T extends FieldElement<T>>
+            implements FieldVector<T>, Serializable {
+
+        private static final long serialVersionUID = 3970959016014158539L;
+
+        private final Field<T> field;
+
+        /**
+         * Entries of the vector.
+         */
+        protected T[] data;
+
+        public FieldVectorTestImpl(T[] d) {
+            field = d[0].getField();
+            data = d.clone();
+        }
+
+        /**
+         * Build an array of elements.
+         *
+         * @param length size of the array to build
+         * @return a new array
+         */
+        @SuppressWarnings("unchecked") // field is of type T
+        private T[] buildArray(final int length) {
+            return (T[]) Array.newInstance(field.getRuntimeClass(), length);
+        }
+
+        public Field<T> getField() {
+            return field;
+        }
+
+        private UnsupportedOperationException unsupported() {
+            return new UnsupportedOperationException("Not supported, unneeded for test purposes");
+        }
+
+        public FieldVector<T> copy() {
+            throw unsupported();
+        }
+
+        public FieldVector<T> add(FieldVector<T> v) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> add(T[] v) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> subtract(FieldVector<T> v) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> subtract(T[] v) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> mapAdd(T d) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> mapAddToSelf(T d) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> mapSubtract(T d) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> mapSubtractToSelf(T d) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> mapMultiply(T d) {
+            T[] out = buildArray(data.length);
+            for (int i = 0; i < data.length; i++) {
+                out[i] = data[i].multiply(d);
+            }
+            return new FieldVectorTestImpl<T>(out);
+        }
+
+        public FieldVector<T> mapMultiplyToSelf(T d) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> mapDivide(T d) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> mapDivideToSelf(T d) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> mapInv() {
+            throw unsupported();
+        }
+
+        public FieldVector<T> mapInvToSelf() {
+            throw unsupported();
+        }
+
+        public FieldVector<T> ebeMultiply(FieldVector<T> v) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> ebeMultiply(T[] v) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> ebeDivide(FieldVector<T> v) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> ebeDivide(T[] v) {
+            throw unsupported();
+        }
+
+        public T[] getData() {
+            return data.clone();
+        }
+
+        public T dotProduct(FieldVector<T> v) {
+            T dot = field.getZero();
+            for (int i = 0; i < data.length; i++) {
+                dot = dot.add(data[i].multiply(v.getEntry(i)));
+            }
+            return dot;
+        }
+
+        public T dotProduct(T[] v) {
+            T dot = field.getZero();
+            for (int i = 0; i < data.length; i++) {
+                dot = dot.add(data[i].multiply(v[i]));
+            }
+            return dot;
+        }
+
+        public FieldVector<T> projection(FieldVector<T> v) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> projection(T[] v) {
+            throw unsupported();
+        }
+
+        public FieldMatrix<T> outerProduct(FieldVector<T> v) {
+            throw unsupported();
+        }
+
+        public FieldMatrix<T> outerProduct(T[] v) {
+            throw unsupported();
+        }
+
+        public T getEntry(int index) {
+            return data[index];
+        }
+
+        public int getDimension() {
+            return data.length;
+        }
+
+        public FieldVector<T> append(FieldVector<T> v) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> append(T d) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> append(T[] a) {
+            throw unsupported();
+        }
+
+        public FieldVector<T> getSubVector(int index, int n) {
+            throw unsupported();
+        }
+
+        public void setEntry(int index, T value) {
+            throw unsupported();
+        }
+
+        public void setSubVector(int index, FieldVector<T> v) {
+            throw unsupported();
+        }
+
+        public void setSubVector(int index, T[] v) {
+            throw unsupported();
+        }
+
+        public void set(T value) {
+            throw unsupported();
+        }
+
+        public T[] toArray() {
+            return data.clone();
+        }
+
     }
 }

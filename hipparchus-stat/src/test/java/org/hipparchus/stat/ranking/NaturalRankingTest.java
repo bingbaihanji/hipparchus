@@ -37,13 +37,13 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class NaturalRankingTest {
 
-    private final double[] exampleData = { 20, 17, 30, 42.3, 17, 50,
-            Double.NaN, Double.NEGATIVE_INFINITY, 17 };
-    private final double[] tiesFirst = { 0, 0, 2, 1, 4 };
-    private final double[] tiesLast = { 4, 4, 1, 0 };
-    private final double[] multipleNaNs = { 0, 1, Double.NaN, Double.NaN };
-    private final double[] multipleTies = { 3, 2, 5, 5, 6, 6, 1 };
-    private final double[] allSame = { 0, 0, 0, 0 };
+    private final double[] exampleData = {20, 17, 30, 42.3, 17, 50,
+            Double.NaN, Double.NEGATIVE_INFINITY, 17};
+    private final double[] tiesFirst = {0, 0, 2, 1, 4};
+    private final double[] tiesLast = {4, 4, 1, 0};
+    private final double[] multipleNaNs = {0, 1, Double.NaN, Double.NaN};
+    private final double[] multipleTies = {3, 2, 5, 5, 6, 6, 1};
+    private final double[] allSame = {0, 0, 0, 0};
 
     @Test
     void testDefault() { // Ties averaged, NaNs failed
@@ -58,10 +58,10 @@ class NaturalRankingTest {
         }
 
         ranks = ranking.rank(tiesFirst);
-        double[] correctRanks = new double[] { 1.5, 1.5, 4, 3, 5 };
+        double[] correctRanks = new double[]{1.5, 1.5, 4, 3, 5};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesLast);
-        correctRanks = new double[] { 3.5, 3.5, 2, 1 };
+        correctRanks = new double[]{3.5, 3.5, 2, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
 
         try {
@@ -72,10 +72,10 @@ class NaturalRankingTest {
         }
 
         ranks = ranking.rank(multipleTies);
-        correctRanks = new double[] { 3, 2, 4.5, 4.5, 6.5, 6.5, 1 };
+        correctRanks = new double[]{3, 2, 4.5, 4.5, 6.5, 6.5, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(allSame);
-        correctRanks = new double[] { 2.5, 2.5, 2.5, 2.5 };
+        correctRanks = new double[]{2.5, 2.5, 2.5, 2.5};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
     }
 
@@ -83,22 +83,22 @@ class NaturalRankingTest {
     void testNaNsMaximalTiesMinimum() {
         NaturalRanking ranking = new NaturalRanking(NaNStrategy.MAXIMAL, TiesStrategy.MINIMUM);
         double[] ranks = ranking.rank(exampleData);
-        double[] correctRanks = { 5, 2, 6, 7, 2, 8, 9, 1, 2 };
+        double[] correctRanks = {5, 2, 6, 7, 2, 8, 9, 1, 2};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesFirst);
-        correctRanks = new double[] { 1, 1, 4, 3, 5 };
+        correctRanks = new double[]{1, 1, 4, 3, 5};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesLast);
-        correctRanks = new double[] { 3, 3, 2, 1 };
+        correctRanks = new double[]{3, 3, 2, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(multipleNaNs);
-        correctRanks = new double[] { 1, 2, 3, 3 };
+        correctRanks = new double[]{1, 2, 3, 3};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(multipleTies);
-        correctRanks = new double[] { 3, 2, 4, 4, 6, 6, 1 };
+        correctRanks = new double[]{3, 2, 4, 4, 6, 6, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(allSame);
-        correctRanks = new double[] { 1, 1, 1, 1 };
+        correctRanks = new double[]{1, 1, 1, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
     }
 
@@ -107,22 +107,22 @@ class NaturalRankingTest {
         NaturalRanking ranking = new NaturalRanking(NaNStrategy.REMOVED,
                 TiesStrategy.SEQUENTIAL);
         double[] ranks = ranking.rank(exampleData);
-        double[] correctRanks = { 5, 2, 6, 7, 3, 8, 1, 4 };
+        double[] correctRanks = {5, 2, 6, 7, 3, 8, 1, 4};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesFirst);
-        correctRanks = new double[] { 1, 2, 4, 3, 5 };
+        correctRanks = new double[]{1, 2, 4, 3, 5};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesLast);
-        correctRanks = new double[] { 3, 4, 2, 1 };
+        correctRanks = new double[]{3, 4, 2, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(multipleNaNs);
-        correctRanks = new double[] { 1, 2 };
+        correctRanks = new double[]{1, 2};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(multipleTies);
-        correctRanks = new double[] { 3, 2, 4, 5, 6, 7, 1 };
+        correctRanks = new double[]{3, 2, 4, 5, 6, 7, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(allSame);
-        correctRanks = new double[] { 1, 2, 3, 4 };
+        correctRanks = new double[]{1, 2, 3, 4};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
     }
 
@@ -131,22 +131,22 @@ class NaturalRankingTest {
         NaturalRanking ranking = new NaturalRanking(NaNStrategy.MINIMAL,
                 TiesStrategy.MAXIMUM);
         double[] ranks = ranking.rank(exampleData);
-        double[] correctRanks = { 6, 5, 7, 8, 5, 9, 2, 2, 5 };
+        double[] correctRanks = {6, 5, 7, 8, 5, 9, 2, 2, 5};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesFirst);
-        correctRanks = new double[] { 2, 2, 4, 3, 5 };
+        correctRanks = new double[]{2, 2, 4, 3, 5};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesLast);
-        correctRanks = new double[] { 4, 4, 2, 1 };
+        correctRanks = new double[]{4, 4, 2, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(multipleNaNs);
-        correctRanks = new double[] { 3, 4, 2, 2 };
+        correctRanks = new double[]{3, 4, 2, 2};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(multipleTies);
-        correctRanks = new double[] { 3, 2, 5, 5, 7, 7, 1 };
+        correctRanks = new double[]{3, 2, 5, 5, 7, 7, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(allSame);
-        correctRanks = new double[] { 4, 4, 4, 4 };
+        correctRanks = new double[]{4, 4, 4, 4};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
     }
 
@@ -154,22 +154,22 @@ class NaturalRankingTest {
     void testNaNsMinimalTiesAverage() {
         NaturalRanking ranking = new NaturalRanking(NaNStrategy.MINIMAL);
         double[] ranks = ranking.rank(exampleData);
-        double[] correctRanks = { 6, 4, 7, 8, 4, 9, 1.5, 1.5, 4 };
+        double[] correctRanks = {6, 4, 7, 8, 4, 9, 1.5, 1.5, 4};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesFirst);
-        correctRanks = new double[] { 1.5, 1.5, 4, 3, 5 };
+        correctRanks = new double[]{1.5, 1.5, 4, 3, 5};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesLast);
-        correctRanks = new double[] { 3.5, 3.5, 2, 1 };
+        correctRanks = new double[]{3.5, 3.5, 2, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(multipleNaNs);
-        correctRanks = new double[] { 3, 4, 1.5, 1.5 };
+        correctRanks = new double[]{3, 4, 1.5, 1.5};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(multipleTies);
-        correctRanks = new double[] { 3, 2, 4.5, 4.5, 6.5, 6.5, 1 };
+        correctRanks = new double[]{3, 2, 4.5, 4.5, 6.5, 6.5, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranks = ranking.rank(allSame);
-        correctRanks = new double[] { 2.5, 2.5, 2.5, 2.5 };
+        correctRanks = new double[]{2.5, 2.5, 2.5, 2.5};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
     }
 
@@ -180,35 +180,35 @@ class NaturalRankingTest {
         NaturalRanking ranking = new NaturalRanking(NaNStrategy.FIXED,
                 randomGenerator);
         double[] ranks = ranking.rank(exampleData);
-        double[][] correctRanks = { {5}, {2, 3, 4}, {6}, {7}, {2, 3, 4}, {8}, {Double.NaN}, {1}, {2, 3, 4} };
+        double[][] correctRanks = {{5}, {2, 3, 4}, {6}, {7}, {2, 3, 4}, {8}, {Double.NaN}, {1}, {2, 3, 4}};
         UnitTestUtils.customAssertContains(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesFirst);
-        correctRanks = new double[][] { {1, 2}, {1, 2}, {4}, {3}, {5} };
+        correctRanks = new double[][]{{1, 2}, {1, 2}, {4}, {3}, {5}};
         UnitTestUtils.customAssertContains(correctRanks, ranks, 0d);
         ranks = ranking.rank(tiesLast);
-        correctRanks = new double[][] { {3, 4}, {3, 4}, {2}, {1} };
+        correctRanks = new double[][]{{3, 4}, {3, 4}, {2}, {1}};
         UnitTestUtils.customAssertContains(correctRanks, ranks, 0d);
         ranks = ranking.rank(multipleNaNs);
-        UnitTestUtils.customAssertEquals(new double[] { 1, 2, Double.NaN, Double.NaN }, ranks, 0d);
+        UnitTestUtils.customAssertEquals(new double[]{1, 2, Double.NaN, Double.NaN}, ranks, 0d);
         ranks = ranking.rank(multipleTies);
-        correctRanks = new double[][] { {3}, {2}, {4, 5}, {4, 5}, {6, 7}, {6, 7}, {1} };
+        correctRanks = new double[][]{{3}, {2}, {4, 5}, {4, 5}, {6, 7}, {6, 7}, {1}};
         UnitTestUtils.customAssertContains(correctRanks, ranks, 0d);
         ranks = ranking.rank(allSame);
-        correctRanks = new double[][] { {1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4} };
+        correctRanks = new double[][]{{1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4}};
         UnitTestUtils.customAssertContains(correctRanks, ranks, 0d);
     }
 
     @Test
     void testNaNsAndInfs() {
-        double[] data = { 0, Double.POSITIVE_INFINITY, Double.NaN,
-                Double.NEGATIVE_INFINITY };
+        double[] data = {0, Double.POSITIVE_INFINITY, Double.NaN,
+                Double.NEGATIVE_INFINITY};
         NaturalRanking ranking = new NaturalRanking(NaNStrategy.MAXIMAL);
         double[] ranks = ranking.rank(data);
-        double[] correctRanks = new double[] { 2, 3.5, 3.5, 1 };
+        double[] correctRanks = new double[]{2, 3.5, 3.5, 1};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
         ranking = new NaturalRanking(NaNStrategy.MINIMAL);
         ranks = ranking.rank(data);
-        correctRanks = new double[] { 3, 4, 1.5, 1.5 };
+        correctRanks = new double[]{3, 4, 1.5, 1.5};
         UnitTestUtils.customAssertEquals(correctRanks, ranks, 0d);
     }
 
@@ -223,7 +223,7 @@ class NaturalRankingTest {
 
     @Test
     void testNoNaNsFailed() {
-        double[] data = { 1, 2, 3, 4 };
+        double[] data = {1, 2, 3, 4};
         NaturalRanking ranking = new NaturalRanking(NaNStrategy.FAILED);
         double[] ranks = ranking.rank(data);
         UnitTestUtils.customAssertEquals(data, ranks, 0d);

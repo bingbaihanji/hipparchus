@@ -36,13 +36,13 @@ class JacobianFunctionTest {
 
     @Test
     void testSphere() {
-        SphereMapping    f = new SphereMapping(10.0);
+        SphereMapping f = new SphereMapping(10.0);
         JacobianFunction j = new JacobianFunction(f);
         for (double latitude = -1.5; latitude < 1.5; latitude += 0.1) {
             for (double longitude = -3.1; longitude < 3.1; longitude += 0.1) {
-                double[] point = new double[] { latitude, longitude };
-                double[][] referenceJacobian  = f.jacobian(point);
-                double[][] testJacobian       = j.value(point);
+                double[] point = new double[]{latitude, longitude};
+                double[][] referenceJacobian = f.jacobian(point);
+                double[][] testJacobian = j.value(point);
                 assertEquals(referenceJacobian.length, testJacobian.length);
                 for (int i = 0; i < 3; ++i) {
                     UnitTestUtils.customAssertEquals(referenceJacobian[i], testJacobian[i], 2.0e-15);
@@ -66,10 +66,10 @@ class JacobianFunctionTest {
             final double sLat = FastMath.sin(point[0]);
             final double cLon = FastMath.cos(point[1]);
             final double sLon = FastMath.sin(point[1]);
-            return new double[] {
-                radius * cLon * cLat,
-                radius * sLon * cLat,
-                radius * sLat
+            return new double[]{
+                    radius * cLon * cLat,
+                    radius * sLon * cLat,
+                    radius * sLat
             };
         }
 
@@ -79,10 +79,10 @@ class JacobianFunctionTest {
             final DerivativeStructure sLat = point[0].sin();
             final DerivativeStructure cLon = point[1].cos();
             final DerivativeStructure sLon = point[1].sin();
-            return new DerivativeStructure[] {
-                cLon.multiply(cLat).multiply(radius),
-                sLon.multiply(cLat).multiply(radius),
-                sLat.multiply(radius)
+            return new DerivativeStructure[]{
+                    cLon.multiply(cLat).multiply(radius),
+                    sLon.multiply(cLat).multiply(radius),
+                    sLat.multiply(radius)
             };
         }
 
@@ -91,10 +91,10 @@ class JacobianFunctionTest {
             final double sLat = FastMath.sin(point[0]);
             final double cLon = FastMath.cos(point[1]);
             final double sLon = FastMath.sin(point[1]);
-            return new double[][] {
-                { -radius * cLon * sLat, -radius * sLon * cLat },
-                { -radius * sLon * sLat,  radius * cLon * cLat },
-                {  radius * cLat,         0  }
+            return new double[][]{
+                    {-radius * cLon * sLat, -radius * sLon * cLat},
+                    {-radius * sLon * sLat, radius * cLon * cLat},
+                    {radius * cLat, 0}
             };
         }
 

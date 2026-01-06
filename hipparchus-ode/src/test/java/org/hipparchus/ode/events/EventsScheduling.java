@@ -21,16 +21,7 @@ import org.hipparchus.analysis.solvers.BracketedRealFieldUnivariateSolver;
 import org.hipparchus.analysis.solvers.BracketedUnivariateSolver;
 import org.hipparchus.analysis.solvers.BracketingNthOrderBrentSolver;
 import org.hipparchus.analysis.solvers.FieldBracketingNthOrderBrentSolver;
-import org.hipparchus.ode.ExpandableODE;
-import org.hipparchus.ode.FieldExpandableODE;
-import org.hipparchus.ode.FieldODEIntegrator;
-import org.hipparchus.ode.FieldODEState;
-import org.hipparchus.ode.FieldODEStateAndDerivative;
-import org.hipparchus.ode.FieldOrdinaryDifferentialEquation;
-import org.hipparchus.ode.ODEIntegrator;
-import org.hipparchus.ode.ODEState;
-import org.hipparchus.ode.ODEStateAndDerivative;
-import org.hipparchus.ode.OrdinaryDifferentialEquation;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.nonstiff.DormandPrince853FieldIntegrator;
 import org.hipparchus.ode.nonstiff.DormandPrince853Integrator;
 import org.hipparchus.util.Binary64;
@@ -47,26 +38,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class EventsScheduling {
 
-    @Test
-    void testForward() {
-        doTest(0.0, 1.0, 32);
-    }
-
-    @Test
-    void testBackward() {
-        doTest(1.0, 0.0, 32);
-    }
-
-    @Test
-    void testFieldForward() {
-        doTestField(0.0, 1.0, 32);
-    }
-
-    @Test
-    void testFieldBackward() {
-        doTestField(1.0, 0.0, 32);
-    }
-
     private static void doTest(final double start, final double stop, final int expectedCalls) {
 
         final ODEIntegrator integrator =
@@ -82,19 +53,20 @@ class EventsScheduling {
 
         for (int i = 0; i < 10; ++i) {
             integrator.addEventDetector(new SimpleDetector(0.0625 * (i + 1), checker,
-                                                           1.0, 1.0e-9, 100));
+                    1.0, 1.0e-9, 100));
         }
 
         final OrdinaryDifferentialEquation ode = new OrdinaryDifferentialEquation() {
             public int getDimension() {
                 return 1;
             }
+
             public double[] computeDerivatives(double t, double[] y) {
-                return new double[] { 1 };
+                return new double[]{1};
             }
         };
 
-        final ODEState initialState = new ODEState(start, new double[] { 0.0 });
+        final ODEState initialState = new ODEState(start, new double[]{0.0});
 
         integrator.integrate(new ExpandableODE(ode), initialState, stop);
 
@@ -120,17 +92,18 @@ class EventsScheduling {
         }
 
         final FieldOrdinaryDifferentialEquation<Binary64> ode =
-                        new FieldOrdinaryDifferentialEquation<Binary64>() {
-            public int getDimension() {
-                return 1;
-            }
-            public Binary64[] computeDerivatives(Binary64 t, Binary64[] y) {
-                return new Binary64[] { Binary64.ONE };
-            }
-        };
+                new FieldOrdinaryDifferentialEquation<Binary64>() {
+                    public int getDimension() {
+                        return 1;
+                    }
+
+                    public Binary64[] computeDerivatives(Binary64 t, Binary64[] y) {
+                        return new Binary64[]{Binary64.ONE};
+                    }
+                };
 
         final FieldODEState<Binary64> initialState =
-                        new FieldODEState<>(new Binary64(start), new Binary64[] { Binary64.ZERO });
+                new FieldODEState<>(new Binary64(start), new Binary64[]{Binary64.ZERO});
 
         integrator.integrate(new FieldExpandableODE<>(ode), initialState, new Binary64(stop));
 
@@ -138,18 +111,40 @@ class EventsScheduling {
 
     }
 
-    /** Checker for method calls scheduling. */
+    @Test
+    void testForward() {
+        doTest(0.0, 1.0, 32);
+    }
+
+    @Test
+    void testBackward() {
+        doTest(1.0, 0.0, 32);
+    }
+
+    @Test
+    void testFieldForward() {
+        doTestField(0.0, 1.0, 32);
+    }
+
+    @Test
+    void testFieldBackward() {
+        doTestField(1.0, 0.0, 32);
+    }
+
+    /**
+     * Checker for method calls scheduling.
+     */
     private static class ScheduleChecker {
 
         private final double start;
         private final double stop;
         private double last;
-        private int    calls;
+        private int calls;
 
         ScheduleChecker(final double start, final double stop) {
             this.start = start;
-            this.stop  = stop;
-            this.last  = Double.NaN;
+            this.stop = stop;
+            this.last = Double.NaN;
             this.calls = 0;
         }
 
@@ -161,11 +156,11 @@ class EventsScheduling {
                     assertTrue(time >= start);
                     assertTrue(time <= stop);
                     assertTrue(time >= last);
-               } else {
+                } else {
                     // backward direction
-                   assertTrue(time <= start);
-                   assertTrue(time >= stop);
-                   assertTrue(time <= last);
+                    assertTrue(time <= start);
+                    assertTrue(time >= stop);
+                    assertTrue(time <= last);
                 }
             }
             last = time;
@@ -176,18 +171,19 @@ class EventsScheduling {
 
     private static class SimpleDetector implements ODEEventDetector {
 
-        private final AdaptableInterval             maxCheck;
-        private final int                           maxIter;
+        private final AdaptableInterval maxCheck;
+        private final int maxIter;
         private final BracketingNthOrderBrentSolver solver;
-        private final double                        tEvent;
-        private final ScheduleChecker               checker;
+        private final double tEvent;
+        private final ScheduleChecker checker;
+
         SimpleDetector(final double tEvent, final ScheduleChecker checker,
                        final double maxCheck, final double threshold, final int maxIter) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
-            this.tEvent    = tEvent;
-            this.checker   = checker;
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.tEvent = tEvent;
+            this.checker = checker;
         }
 
         public AdaptableInterval getMaxCheckInterval() {
@@ -218,22 +214,22 @@ class EventsScheduling {
 
     private static class SimpleFieldDetector implements FieldODEEventDetector<Binary64> {
 
-        private final FieldAdaptableInterval<Binary64>             maxCheck;
-        private final int                                          maxIter;
+        private final FieldAdaptableInterval<Binary64> maxCheck;
+        private final int maxIter;
         private final BracketedRealFieldUnivariateSolver<Binary64> solver;
-        private final double                                       tEvent;
-        private final ScheduleChecker                              checker;
+        private final double tEvent;
+        private final ScheduleChecker checker;
 
         SimpleFieldDetector(final double tEvent, final ScheduleChecker checker,
                             final double maxCheck, final double threshold, final int maxIter) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new FieldBracketingNthOrderBrentSolver<>(new Binary64(0),
-                                                                      new Binary64(threshold),
-                                                                      new Binary64(0),
-                                                                      5);
-            this.tEvent    = tEvent;
-            this.checker   = checker;
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new FieldBracketingNthOrderBrentSolver<>(new Binary64(0),
+                    new Binary64(threshold),
+                    new Binary64(0),
+                    5);
+            this.tEvent = tEvent;
+            this.checker = checker;
         }
 
         public FieldAdaptableInterval<Binary64> getMaxCheckInterval() {
@@ -254,7 +250,7 @@ class EventsScheduling {
                 return Action.CONTINUE;
             };
         }
-        
+
         @Override
         public Binary64 g(final FieldODEStateAndDerivative<Binary64> state) {
             return state.getTime().subtract(tEvent);

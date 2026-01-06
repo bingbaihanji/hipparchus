@@ -18,48 +18,63 @@ package org.hipparchus.linear;
 
 import org.hipparchus.complex.Complex;
 
-/** Container for index and eigenvalue pair.
+/**
+ * Container for index and eigenvalue pair.
+ *
  * @since 3.0
  */
 class IndexedEigenvalue {
 
-    /** Index in the diagonal matrix. */
+    /**
+     * Eigenvalue.
+     */
+    private final Complex eigenValue;
+    /**
+     * Index in the diagonal matrix.
+     */
     private int index;
 
-    /** Eigenvalue. */
-    private final Complex eigenValue;
-
-    /** Build the container from its fields.
-     * @param index index in the diagonal matrix
+    /**
+     * Build the container from its fields.
+     *
+     * @param index      index in the diagonal matrix
      * @param eigenvalue eigenvalue
      */
     IndexedEigenvalue(final int index, final Complex eigenvalue) {
-        this.index      = index;
+        this.index = index;
         this.eigenValue = eigenvalue;
     }
 
-    /** Get the index in the diagonal matrix.
+    /**
+     * Get the index in the diagonal matrix.
+     *
      * @return index in the diagonal matrix
      */
     public int getIndex() {
         return index;
     }
 
-    /** Set the index in the diagonal matrix.
+    /**
+     * Set the index in the diagonal matrix.
+     *
      * @param index new index in the diagonal matrix
      */
     public void setIndex(final int index) {
         this.index = index;
     }
 
-    /** Get the eigenvalue.
+    /**
+     * Get the eigenvalue.
+     *
      * @return eigenvalue
      */
     public Complex getEigenvalue() {
         return eigenValue;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(final Object other) {
 
@@ -78,6 +93,7 @@ class IndexedEigenvalue {
 
     /**
      * Get a hashCode for the pair.
+     *
      * @return a hash code value for this object
      */
     @Override

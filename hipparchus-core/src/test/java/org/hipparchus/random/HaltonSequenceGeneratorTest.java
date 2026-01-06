@@ -26,36 +26,34 @@ import org.hipparchus.exception.NullArgumentException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class HaltonSequenceGeneratorTest {
 
     private double[][] referenceValues = {
-            { 0.0,    0.0,    0.0  },
-            { 0.5,    0.6667, 0.6  },
-            { 0.25,   0.3333, 0.2  },
-            { 0.75,   0.2223, 0.8  },
-            { 0.125,  0.8888, 0.4  },
-            { 0.625,  0.5555, 0.12 },
-            { 0.375,  0.1111, 0.72 },
-            { 0.875,  0.7777, 0.32 },
-            { 0.0625, 0.4444, 0.92 },
-            { 0.5625, 0.0740, 0.52 }
+            {0.0, 0.0, 0.0},
+            {0.5, 0.6667, 0.6},
+            {0.25, 0.3333, 0.2},
+            {0.75, 0.2223, 0.8},
+            {0.125, 0.8888, 0.4},
+            {0.625, 0.5555, 0.12},
+            {0.375, 0.1111, 0.72},
+            {0.875, 0.7777, 0.32},
+            {0.0625, 0.4444, 0.92},
+            {0.5625, 0.0740, 0.52}
     };
 
     private double[][] referenceValuesUnscrambled = {
-            { 0.0,    0.0    },
-            { 0.5,    0.3333 },
-            { 0.25,   0.6666 },
-            { 0.75,   0.1111 },
-            { 0.125,  0.4444 },
-            { 0.625,  0.7777 },
-            { 0.375,  0.2222 },
-            { 0.875,  0.5555 },
-            { 0.0625, 0.8888 },
-            { 0.5625, 0.0370 }
+            {0.0, 0.0},
+            {0.5, 0.3333},
+            {0.25, 0.6666},
+            {0.75, 0.1111},
+            {0.125, 0.4444},
+            {0.625, 0.7777},
+            {0.375, 0.2222},
+            {0.875, 0.5555},
+            {0.0625, 0.8888},
+            {0.5625, 0.0370}
     };
 
     private HaltonSequenceGenerator generator;
@@ -76,7 +74,7 @@ class HaltonSequenceGeneratorTest {
 
     @Test
     void test2DUnscrambledReference() {
-        generator = new HaltonSequenceGenerator(2, new int[] {2, 3}, null);
+        generator = new HaltonSequenceGenerator(2, new int[]{2, 3}, null);
         for (int i = 0; i < referenceValuesUnscrambled.length; i++) {
             double[] result = generator.nextVector();
             assertArrayEquals(referenceValuesUnscrambled[i], result, 1e-3);
@@ -102,9 +100,9 @@ class HaltonSequenceGeneratorTest {
     }
 
     @Test
-    void testConstructor2() throws Exception{
+    void testConstructor2() throws Exception {
         try {
-            new HaltonSequenceGenerator(2, new int[] { 1 }, null);
+            new HaltonSequenceGenerator(2, new int[]{1}, null);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -118,7 +116,7 @@ class HaltonSequenceGeneratorTest {
         }
 
         try {
-            new HaltonSequenceGenerator(2, new int[] { 1, 1 }, new int[] { 1 });
+            new HaltonSequenceGenerator(2, new int[]{1, 1}, new int[]{1});
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // expected

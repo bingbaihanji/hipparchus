@@ -16,7 +16,9 @@
  */
 package org.hipparchus.analysis.differentiation;
 
-/** Interface representing an object holding partial derivatives.
+/**
+ * Interface representing an object holding partial derivatives.
+ *
  * @see Derivative
  * @see TaylorMap
  * @see FieldDerivative
@@ -25,12 +27,16 @@ package org.hipparchus.analysis.differentiation;
  */
 public interface DifferentialAlgebra {
 
-    /** Get the number of free parameters.
+    /**
+     * Get the number of free parameters.
+     *
      * @return number of free parameters
      */
     int getFreeParameters();
 
-    /** Get the maximum derivation order.
+    /**
+     * Get the maximum derivation order.
+     *
      * @return maximum derivation order
      */
     int getOrder();

@@ -23,37 +23,46 @@ package org.hipparchus.geometry.euclidean.oned;
 
 import org.hipparchus.geometry.partitioning.Hyperplane;
 
-/** This class represents a 1D oriented hyperplane.
+/**
+ * This class represents a 1D oriented hyperplane.
  * <p>An hyperplane in 1D is a simple point, its orientation being a
  * boolean.</p>
  * <p>Instances of this class are guaranteed to be immutable.</p>
  */
 public class OrientedPoint implements Hyperplane<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> {
 
-    /** Vector location. */
+    /**
+     * Vector location.
+     */
     private final Vector1D location;
-
-    /** Orientation. */
+    /**
+     * Tolerance below which points are considered to belong to the hyperplane.
+     */
+    private final double tolerance;
+    /**
+     * Orientation.
+     */
     private boolean direct;
 
-    /** Tolerance below which points are considered to belong to the hyperplane. */
-    private final double tolerance;
-
-    /** Simple constructor.
-     * @param location location of the hyperplane
-     * @param direct if true, the plus side of the hyperplane is towards
-     * abscissas greater than {@code location}
+    /**
+     * Simple constructor.
+     *
+     * @param location  location of the hyperplane
+     * @param direct    if true, the plus side of the hyperplane is towards
+     *                  abscissas greater than {@code location}
      * @param tolerance tolerance below which points are considered to belong to the hyperplane
      */
     public OrientedPoint(final Vector1D location, final boolean direct, final double tolerance) {
-        this.location  = location;
-        this.direct    = direct;
+        this.location = location;
+        this.direct = direct;
         this.tolerance = tolerance;
     }
 
-    /** Copy the instance.
+    /**
+     * Copy the instance.
      * <p>Since instances are immutable, this method directly returns
      * the instance.</p>
+     *
      * @return the instance itself
      */
     @Override
@@ -61,26 +70,33 @@ public class OrientedPoint implements Hyperplane<Euclidean1D, Vector1D, Oriented
         return this;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getOffset(final Vector1D point) {
         final double delta = point.getX() - location.getX();
         return direct ? delta : -delta;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Vector1D moveToOffset(final Vector1D point, final double offset) {
         return new Vector1D(location.getX() + (direct ? offset : -offset));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Vector1D arbitraryPoint() {
         return location;
     }
 
-    /** Build a region covering the whole hyperplane.
+    /**
+     * Build a region covering the whole hyperplane.
      * <p>Since this class represent zero dimension spaces which does
      * not have lower dimension sub-spaces, this method returns a dummy
      * implementation of a {@link
@@ -89,6 +105,7 @@ public class OrientedPoint implements Hyperplane<Euclidean1D, Vector1D, Oriented
      * org.hipparchus.geometry.partitioning.SubHyperplane
      * SubHyperplane} class implementation to work properly, it should
      * <em>not</em> be used otherwise.</p>
+     *
      * @return a dummy sub hyperplane
      */
     @Override
@@ -96,7 +113,8 @@ public class OrientedPoint implements Hyperplane<Euclidean1D, Vector1D, Oriented
         return new SubOrientedPoint(this, null);
     }
 
-    /** {@inheritDoc}.
+    /**
+     * {@inheritDoc}.
      * <p>Since this class represent zero dimension spaces which does
      * not have lower dimension sub-spaces, this method returns a dummy
      * implementation of a {@link
@@ -105,6 +123,7 @@ public class OrientedPoint implements Hyperplane<Euclidean1D, Vector1D, Oriented
      * org.hipparchus.geometry.partitioning.SubHyperplane
      * SubHyperplane} class implementation to work properly, it should
      * <em>not</em> be used otherwise.</p>
+     *
      * @return a dummy sub hyperplane
      */
     @Override
@@ -112,7 +131,9 @@ public class OrientedPoint implements Hyperplane<Euclidean1D, Vector1D, Oriented
         return new SubOrientedPoint(this, null);
     }
 
-    /** Build a region covering the whole space.
+    /**
+     * Build a region covering the whole space.
+     *
      * @return a region containing the instance (really an {@link
      * IntervalsSet IntervalsSet} instance)
      */
@@ -121,34 +142,42 @@ public class OrientedPoint implements Hyperplane<Euclidean1D, Vector1D, Oriented
         return new IntervalsSet(tolerance);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean sameOrientationAs(final OrientedPoint other) {
         return direct == other.direct;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public Vector1D project(Vector1D point) {
         return location;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public double getTolerance() {
         return tolerance;
     }
 
-    /** Get the hyperplane location on the real line.
+    /**
+     * Get the hyperplane location on the real line.
+     *
      * @return the hyperplane location
      */
     public Vector1D getLocation() {
         return location;
     }
 
-    /** Check if the hyperplane orientation is direct.
+    /**
+     * Check if the hyperplane orientation is direct.
+     *
      * @return true if the plus side of the hyperplane is towards
      * abscissae greater than hyperplane location
      */
@@ -156,7 +185,8 @@ public class OrientedPoint implements Hyperplane<Euclidean1D, Vector1D, Oriented
         return direct;
     }
 
-    /** Revert the instance.
+    /**
+     * Revert the instance.
      */
     public void revertSelf() {
         direct = !direct;

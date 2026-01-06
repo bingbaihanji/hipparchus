@@ -16,12 +16,7 @@
  */
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
-import org.hipparchus.linear.Array2DRowRealMatrix;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.EigenDecompositionSymmetric;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.util.FastMath;
 
@@ -36,28 +31,41 @@ import org.hipparchus.util.FastMath;
  * <p>
  * Algorithm based on paper:"Some Theoretical properties of an augmented lagrangian merit function
  * (Gill,Murray,Sauders,Wriht,April 1986)"
+ *
  * @since 3.1
  * @deprecated as of 4.1, replaced by {@link SQPOptimizerS2}
  */
 @Deprecated
 public class SQPOptimizerGM extends AbstractSQPOptimizer {
 
-    /** Jacobian constraint. */
+    /**
+     * Jacobian constraint.
+     */
     private RealMatrix constraintJacob;
 
-    /** Value of the equality constraint. */
+    /**
+     * Value of the equality constraint.
+     */
     private RealVector equalityEval;
 
-    /** Value of the inequality constraint. */
+    /**
+     * Value of the inequality constraint.
+     */
     private RealVector inequalityEval;
 
-    /** Gradient of the objective function. */
+    /**
+     * Gradient of the objective function.
+     */
     private RealVector functionGradient;
 
-    /** Hessian of the objective function. */
+    /**
+     * Hessian of the objective function.
+     */
     private RealMatrix hessian;
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public LagrangeSolution doOptimize() {
         int me = 0;
@@ -82,13 +90,13 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
         }
 
         RealVector y = new ArrayRealVector(me + mi, 0.0);
-         //INITIAL VALUES
+        //INITIAL VALUES
         double functionEval = getObj().value(x);
         functionGradient = getObj().gradient(x);
         double maxGrad = functionGradient.getLInfNorm();
 
         if (getEqConstraint() != null) {
-          equalityEval = getEqConstraint().value(x);
+            equalityEval = getEqConstraint().value(x);
         }
         if (getIqConstraint() != null) {
             inequalityEval = getIqConstraint().value(x);
@@ -103,7 +111,7 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
         }
 
         if (!getSettings().useFunHessian()) {
-            hessian= MatrixUtils.createRealIdentityMatrix(x.getDimension()).scalarMultiply(maxGrad);
+            hessian = MatrixUtils.createRealIdentityMatrix(x.getDimension()).scalarMultiply(maxGrad);
         } else {
             hessian = getObj().hessian(x);
         }
@@ -123,7 +131,7 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
             RealVector p = sol1.getX();
             RealVector e = sol1.getLambda().subtract(y);
 
-            RealVector s = calculateSvector(y,rho);
+            RealVector s = calculateSvector(y, rho);
             RealVector se = null;
             RealVector q = null;
             RealVector qe = null;
@@ -142,7 +150,7 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
             double penaltyGradient = penaltyFunctionGrad(p, y, s, e, qe, q, rho);
             ArrayRealVector g = new ArrayRealVector(me + mi);
             if (me > 0) {
-                g.setSubVector(0,equalityEval.subtract(getEqConstraint().getLowerBound()));
+                g.setSubVector(0, equalityEval.subtract(getEqConstraint().getLowerBound()));
             }
             if (mi > 0) {
                 g.setSubVector(me, inequalityEval.subtract(getIqConstraint().getLowerBound()).subtract(s));
@@ -150,11 +158,11 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
 
             double rhoSegnato = 2.0 * e.getNorm() / g.getNorm();
 
-           // rho = rhoSegnato;
+            // rho = rhoSegnato;
             //if (!(penaltyGradient<=-0.5 * p.dotProduct(hessian.operate(p))))
-           while (penaltyGradient > -0.5 * p.dotProduct(hessian.operate(p))) {
+            while (penaltyGradient > -0.5 * p.dotProduct(hessian.operate(p))) {
 
-                 rho = FastMath.max(rhoSegnato,2.0 * rho);
+                rho = FastMath.max(rhoSegnato, 2.0 * rho);
 
                 penaltyGradient = penaltyFunctionGrad(p, y, s, e, qe, q, rho);
             }
@@ -172,19 +180,18 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
             }
 
             double currentPenalty = penaltyFunction(functionEval, x, y, se, s, rho);
-            alphaPenalty = penaltyFunction(alfaEval,x.add(p.mapMultiply(alpha)),
-                                           y.add(e.mapMultiply(alpha)),
-                                           seq, sineq, rho);
-
+            alphaPenalty = penaltyFunction(alfaEval, x.add(p.mapMultiply(alpha)),
+                    y.add(e.mapMultiply(alpha)),
+                    seq, sineq, rho);
 
 
             int search = 0;
-            while ((alphaPenalty -currentPenalty) >= getSettings().getMu() * alpha *  penaltyGradient &&
-                   search < getSettings().getMaxLineSearchIteration()) {
+            while ((alphaPenalty - currentPenalty) >= getSettings().getMu() * alpha * penaltyGradient &&
+                    search < getSettings().getMaxLineSearchIteration()) {
 
-                double alfaStar = -0.5 * alpha * alpha *  penaltyGradient/ (-alpha *  penaltyGradient + alphaPenalty - currentPenalty);
+                double alfaStar = -0.5 * alpha * alpha * penaltyGradient / (-alpha * penaltyGradient + alphaPenalty - currentPenalty);
 
-                alpha =  FastMath.max(getSettings().getB() * alpha, FastMath.min(1.0,alfaStar));
+                alpha = FastMath.max(getSettings().getB() * alpha, FastMath.min(1.0, alfaStar));
                 alfaEval = getObj().value(x.add(p.mapMultiply(alpha)));
                 if (se != null) {
                     seq = se.add(qe.mapMultiply(alpha));
@@ -192,7 +199,7 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
                 if (s != null) {
                     sineq = s.add(q.mapMultiply(alpha));
                 }
-                alphaPenalty = penaltyFunction(alfaEval,x.add(p.mapMultiply(alpha)),y.add(e.mapMultiply(alpha)),seq,sineq,rho);
+                alphaPenalty = penaltyFunction(alfaEval, x.add(p.mapMultiply(alpha)), y.add(e.mapMultiply(alpha)), seq, sineq, rho);
 
                 search = search + 1;
 
@@ -204,7 +211,7 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
                     break;
                 }
             } else {
-                if (alpha * p.getNorm() <FastMath.sqrt(getSettings().getEps()) * (1 + x.getNorm())) {
+                if (alpha * p.getNorm() < FastMath.sqrt(getSettings().getEps()) * (1 + x.getNorm())) {
                     break;
                 }
 
@@ -213,11 +220,11 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
             //UPDATE ALL FUNCTION
             RealVector oldGradient = functionGradient;
             RealMatrix oldJacob = constraintJacob;
-            RealVector old1 = lagrangianGradX(oldGradient,oldJacob,x,y.add(e.mapMultiply(alpha)));
+            RealVector old1 = lagrangianGradX(oldGradient, oldJacob, x, y.add(e.mapMultiply(alpha)));
             functionEval = alfaEval;
             functionGradient = getObj().gradient(x.add(p.mapMultiply(alpha)));
             constraintJacob = computeJacobianConstraint(x.add(p.mapMultiply(alpha)));
-            RealVector new1 = lagrangianGradX(functionGradient,constraintJacob,x.add(p.mapMultiply(alpha)),y.add(e.mapMultiply(alpha)));
+            RealVector new1 = lagrangianGradX(functionGradient, constraintJacob, x.add(p.mapMultiply(alpha)), y.add(e.mapMultiply(alpha)));
             hessian = BFGSFormula(hessian, p, alpha, new1, old1);
 
             if (getEqConstraint() != null) {
@@ -283,17 +290,14 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
             RealVector g = getIqConstraint().value(x).subtract(getIqConstraint().getLowerBound());
 
 
-
-
-
-            partial+= -yi.dotProduct(g.subtract(s)) +0.5 * rho*(g.subtract(s)).dotProduct(g.subtract(s));
+            partial += -yi.dotProduct(g.subtract(s)) + 0.5 * rho * (g.subtract(s)).dotProduct(g.subtract(s));
 
         }
 
         return partial;
     }
 
-    private double penaltyFunctionGrad(RealVector p, RealVector y,RealVector s,RealVector e,RealVector qe, RealVector q,double rho) {
+    private double penaltyFunctionGrad(RealVector p, RealVector y, RealVector s, RealVector e, RealVector qe, RealVector q, double rho) {
 
         int me = 0;
         int mi;
@@ -303,17 +307,17 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
 
             RealVector ye = y.getSubVector(0, me);
             RealVector ee = e.getSubVector(0, me);
-          //  RealVector qe = q.getSubVector(0, me);
+            //  RealVector qe = q.getSubVector(0, me);
 
 
             RealVector ge = equalityEval.subtract(getEqConstraint().getLowerBound());
             RealMatrix jacob = constraintJacob.getSubMatrix(0, me - 1, 0, p.getDimension() - 1);
             double term2 = p.dotProduct(jacob.transpose().operate(ye));
-            double term3 = p.dotProduct(jacob.transpose().operate(ge))*rho;
+            double term3 = p.dotProduct(jacob.transpose().operate(ge)) * rho;
             double term4 = ge.dotProduct(ee);
             double term5 = ye.dotProduct(qe);
-            double term6 = qe.dotProduct(ge)*rho;
-            partial +=-term2 + term3-term4 + term5-term6;
+            double term6 = qe.dotProduct(ge) * rho;
+            partial += -term2 + term3 - term4 + term5 - term6;
         }
 
         if (getIqConstraint() != null) {
@@ -325,12 +329,12 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
             RealVector gi = inequalityEval.subtract(getIqConstraint().getLowerBound());
             RealMatrix jacob = constraintJacob.getSubMatrix(me, me + mi - 1, 0, p.getDimension() - 1);
             double term2 = p.dotProduct(jacob.transpose().operate(yi));
-            double term3 = p.dotProduct(jacob.transpose().operate(gi.subtract(s)))*rho;
+            double term3 = p.dotProduct(jacob.transpose().operate(gi.subtract(s))) * rho;
             double term4 = (gi.subtract(s)).dotProduct(ei);
             double term5 = yi.dotProduct(q);
-            double term6 = q.dotProduct(gi.subtract(s))*rho;
+            double term6 = q.dotProduct(gi.subtract(s)) * rho;
 
-            partial +=-term2 + term3-term4 + term5-term6;
+            partial += -term2 + term3 - term4 + term5 - term6;
         }
 
         return partial;
@@ -352,19 +356,18 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
 
         }
 
-        RealMatrix H1 = new Array2DRowRealMatrix(H.getRowDimension() , H.getRowDimension() );
+        RealMatrix H1 = new Array2DRowRealMatrix(H.getRowDimension(), H.getRowDimension());
         H1.setSubMatrix(H.getData(), 0, 0);
-        RealVector g1 = new ArrayRealVector(g.getDimension() );
+        RealVector g1 = new ArrayRealVector(g.getDimension());
         g1.setSubVector(0, g);
 
         LinearEqualityConstraint eqc = null;
         if (getEqConstraint() != null) {
-            RealMatrix eqJacob = constraintJacob.getSubMatrix(0,me-1,0,x.getDimension()-1);
+            RealMatrix eqJacob = constraintJacob.getSubMatrix(0, me - 1, 0, x.getDimension() - 1);
 
-            RealMatrix Ae = new Array2DRowRealMatrix(me, x.getDimension() );
+            RealMatrix Ae = new Array2DRowRealMatrix(me, x.getDimension());
             RealVector be = new ArrayRealVector(me);
             Ae.setSubMatrix(eqJacob.getData(), 0, 0);
-
 
 
             be.setSubVector(0, getEqConstraint().getLowerBound().subtract(equalityEval));
@@ -375,7 +378,7 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
 
         if (getIqConstraint() != null) {
 
-            RealMatrix iqJacob = constraintJacob.getSubMatrix(me,me + mi-1,0,x.getDimension()-1);
+            RealMatrix iqJacob = constraintJacob.getSubMatrix(me, me + mi - 1, 0, x.getDimension() - 1);
 
             RealMatrix Ai = new Array2DRowRealMatrix(mi, x.getDimension());
             RealVector bi = new ArrayRealVector(mi);
@@ -393,7 +396,7 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
         ADMMQPOptimizer solver = new ADMMQPOptimizer();
         sol = solver.optimize(new ObjectiveFunction(q), iqc, eqc);
 
-        return new LagrangeSolution(sol.getX(), sol.getLambda(),0.0);
+        return new LagrangeSolution(sol.getX(), sol.getLambda(), 0.0);
 
     }
 
@@ -445,14 +448,14 @@ public class SQPOptimizerGM extends AbstractSQPOptimizer {
         RealMatrix Hnew = oldH1.add(firstTerm).subtract(secondTerm.scalarMultiply(1.0 / thirtTerm));
         //RESET HESSIAN IF NOT POSITIVE DEFINITE
         EigenDecompositionSymmetric dsX = new EigenDecompositionSymmetric(Hnew,
-                                                                          getMatrixDecompositionTolerance().getEpsMatrixDecomposition(),
-                                                                          true);
+                getMatrixDecompositionTolerance().getEpsMatrixDecomposition(),
+                true);
         double min = new ArrayRealVector(dsX.getEigenvalues()).getMinValue();
         if (new ArrayRealVector(dsX.getEigenvalues()).getMinValue() < 0) {
 
             RealMatrix diag = dsX.getD().
-                              add(MatrixUtils.createRealIdentityMatrix(dx.getDimension()).
-                                  scalarMultiply(getSettings().getEps() - min));
+                    add(MatrixUtils.createRealIdentityMatrix(dx.getDimension()).
+                            scalarMultiply(getSettings().getEps() - min));
             Hnew = dsX.getV().multiply(diag.multiply(dsX.getVT()));
 
         }

@@ -20,13 +20,7 @@ import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.exception.NullArgumentException;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.CholeskyDecomposition;
-import org.hipparchus.linear.MatrixDecomposer;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.QRDecomposer;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.optim.ConvergenceChecker;
 import org.hipparchus.optim.LocalizedOptimFormats;
 import org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresProblem.Evaluation;
@@ -50,19 +44,29 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
      */
     private static final double SINGULARITY_THRESHOLD = 1e-11;
 
-    /** Decomposer. */
+    /**
+     * Decomposer.
+     */
     private final MatrixDecomposer decomposer;
 
-    /** Indicates if normal equations should be formed explicitly. */
+    /**
+     * Indicates if normal equations should be formed explicitly.
+     */
     private final boolean formNormalEquations;
 
-    /** Old evaluation previously computed. */
+    /**
+     * Old evaluation previously computed.
+     */
     private final Evaluation oldEvaluation;
 
-    /** Old jacobian previously computed. */
+    /**
+     * Old jacobian previously computed.
+     */
     private final RealMatrix oldLhs;
 
-    /** Old residuals previously computed. */
+    /**
+     * Old residuals previously computed.
+     */
     private final RealVector oldRhs;
 
     /**
@@ -84,28 +88,28 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
      * The {@code decomposer} is used to solve J<sup>T</sup>Jx=J<sup>T</sup>r.
      * </p>
      *
-     * @param decomposer the decomposition algorithm to use.
+     * @param decomposer          the decomposition algorithm to use.
      * @param formNormalEquations whether the normal equations should be explicitly
      *                            formed. If {@code true} then {@code decomposer} is used
      *                            to solve J<sup>T</sup>Jx=J<sup>T</sup>r, otherwise
      *                            {@code decomposer} is used to solve Jx=r. If {@code
      *                            decomposer} can only solve square systems then this
      *                            parameter should be {@code true}.
-     * @param evaluation old evaluation previously computed, null if there are no previous evaluations.
+     * @param evaluation          old evaluation previously computed, null if there are no previous evaluations.
      */
     public SequentialGaussNewtonOptimizer(final MatrixDecomposer decomposer,
                                           final boolean formNormalEquations,
                                           final Evaluation evaluation) {
-        this.decomposer          = decomposer;
+        this.decomposer = decomposer;
         this.formNormalEquations = formNormalEquations;
-        this.oldEvaluation       = evaluation;
+        this.oldEvaluation = evaluation;
         if (evaluation == null) {
             this.oldLhs = null;
             this.oldRhs = null;
         } else {
             if (formNormalEquations) {
                 final Pair<RealMatrix, RealVector> normalEquation =
-                                computeNormalMatrix(evaluation.getJacobian(), evaluation.getResiduals());
+                        computeNormalMatrix(evaluation.getJacobian(), evaluation.getResiduals());
                 // solve the linearized least squares problem
                 this.oldLhs = normalEquation.getFirst();
                 this.oldRhs = normalEquation.getSecond();
@@ -114,6 +118,86 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
                 this.oldRhs = evaluation.getResiduals();
             }
         }
+    }
+
+    /**
+     * Compute the normal matrix, J<sup>T</sup>J.
+     *
+     * @param jacobian  the m by n jacobian matrix, J. Input.
+     * @param residuals the m by 1 residual vector, r. Input.
+     * @return the n by n normal matrix and the n by 1 J<sup>Tr</sup> vector.
+     */
+    private static Pair<RealMatrix, RealVector>
+    computeNormalMatrix(final RealMatrix jacobian,
+                        final RealVector residuals) {
+        // since the normal matrix is symmetric, we only need to compute half of
+        // it.
+        final int nR = jacobian.getRowDimension();
+        final int nC = jacobian.getColumnDimension();
+        // allocate space for return values
+        final RealMatrix normal = MatrixUtils.createRealMatrix(nC, nC);
+        final RealVector jTr = new ArrayRealVector(nC);
+        // for each measurement
+        for (int i = 0; i < nR; ++i) {
+            // compute JTr for measurement i
+            for (int j = 0; j < nC; j++) {
+                jTr.setEntry(j,
+                        jTr.getEntry(j) +
+                                residuals.getEntry(i) *
+                                        jacobian.getEntry(i, j));
+            }
+
+            // add the the contribution to the normal matrix for measurement i
+            for (int k = 0; k < nC; ++k) {
+                // only compute the upper triangular part
+                for (int l = k; l < nC; ++l) {
+                    normal
+                            .setEntry(k, l,
+                                    normal.getEntry(k,
+                                            l) +
+                                            jacobian.getEntry(i, k) *
+                                                    jacobian.getEntry(i, l));
+                }
+            }
+        }
+        // copy the upper triangular part to the lower triangular part.
+        for (int i = 0; i < nC; i++) {
+            for (int j = 0; j < i; j++) {
+                normal.setEntry(i, j, normal.getEntry(j, i));
+            }
+        }
+        return new Pair<>(normal, jTr);
+    }
+
+    /**
+     * Combine Jacobian matrices
+     *
+     * @param oldJacobian old Jacobian matrix
+     * @param newJacobian new Jacobian matrix
+     * @return combined Jacobian matrix
+     */
+    private static RealMatrix combineJacobians(final RealMatrix oldJacobian,
+                                               final RealMatrix newJacobian) {
+        final int oldRowDimension = oldJacobian.getRowDimension();
+        final int oldColumnDimension = oldJacobian.getColumnDimension();
+        final RealMatrix jacobian =
+                MatrixUtils.createRealMatrix(oldRowDimension + newJacobian.getRowDimension(),
+                        oldColumnDimension);
+        jacobian.setSubMatrix(oldJacobian.getData(), 0, 0);
+        jacobian.setSubMatrix(newJacobian.getData(), oldRowDimension, 0);
+        return jacobian;
+    }
+
+    /**
+     * Combine residuals vectors
+     *
+     * @param oldResiduals old residuals vector
+     * @param newResiduals new residuals vector
+     * @return combined residuals vector
+     */
+    private static RealVector combineResiduals(final RealVector oldResiduals,
+                                               final RealVector newResiduals) {
+        return oldResiduals.append(newResiduals);
     }
 
     /**
@@ -133,8 +217,8 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
      */
     public SequentialGaussNewtonOptimizer withDecomposer(final MatrixDecomposer newDecomposer) {
         return new SequentialGaussNewtonOptimizer(newDecomposer,
-                                                  this.isFormNormalEquations(),
-                                                  this.getOldEvaluation());
+                this.isFormNormalEquations(),
+                this.getOldEvaluation());
     }
 
     /**
@@ -161,8 +245,8 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
      */
     public SequentialGaussNewtonOptimizer withFormNormalEquations(final boolean newFormNormalEquations) {
         return new SequentialGaussNewtonOptimizer(this.getDecomposer(),
-                                                  newFormNormalEquations,
-                                                  this.getOldEvaluation());
+                newFormNormalEquations,
+                this.getOldEvaluation());
     }
 
     /**
@@ -183,13 +267,14 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
      * {@link #withAPrioriData(RealVector, RealMatrix)} or {@link #withEvaluation(LeastSquaresProblem.Evaluation)}
      * should be called, but not both as the last one called will override the previous one.
      * </p>
+     *
      * @param previousEvaluation the previous evaluation used by the optimizer.
      * @return a new instance.
      */
     public SequentialGaussNewtonOptimizer withEvaluation(final Evaluation previousEvaluation) {
         return new SequentialGaussNewtonOptimizer(this.getDecomposer(),
-                                                  this.isFormNormalEquations(),
-                                                  previousEvaluation);
+                this.isFormNormalEquations(),
+                previousEvaluation);
     }
 
     /**
@@ -203,7 +288,8 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
      * A Cholesky decomposition is used to compute the weighted jacobian from the
      * a priori covariance. This method uses the default thresholds of the decomposition.
      * </p>
-     * @param aPrioriState a priori state to use
+     *
+     * @param aPrioriState      a priori state to use
      * @param aPrioriCovariance a priori covariance to use
      * @return a new instance.
      * @see #withAPrioriData(RealVector, RealMatrix, double, double)
@@ -211,8 +297,8 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
     public SequentialGaussNewtonOptimizer withAPrioriData(final RealVector aPrioriState,
                                                           final RealMatrix aPrioriCovariance) {
         return withAPrioriData(aPrioriState, aPrioriCovariance,
-                               CholeskyDecomposition.DEFAULT_RELATIVE_SYMMETRY_THRESHOLD,
-                               CholeskyDecomposition.DEFAULT_ABSOLUTE_POSITIVITY_THRESHOLD);
+                CholeskyDecomposition.DEFAULT_RELATIVE_SYMMETRY_THRESHOLD,
+                CholeskyDecomposition.DEFAULT_ABSOLUTE_POSITIVITY_THRESHOLD);
     }
 
     /**
@@ -226,12 +312,13 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
      * A Cholesky decomposition is used to compute the weighted jacobian from the
      * a priori covariance.
      * </p>
-     * @param aPrioriState a priori state to use
-     * @param aPrioriCovariance a priori covariance to use
-     * @param relativeSymmetryThreshold Cholesky decomposition threshold above which off-diagonal
-     * elements are considered too different and matrix not symmetric
+     *
+     * @param aPrioriState                a priori state to use
+     * @param aPrioriCovariance           a priori covariance to use
+     * @param relativeSymmetryThreshold   Cholesky decomposition threshold above which off-diagonal
+     *                                    elements are considered too different and matrix not symmetric
      * @param absolutePositivityThreshold Cholesky decomposition threshold below which diagonal
-     * elements are considered null and matrix not positive definite
+     *                                    elements are considered null and matrix not positive definite
      * @return a new instance.
      * @since 2.3
      */
@@ -246,16 +333,16 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
         // square root of inverse of covariance, and residuals are zero
 
         // create a fake weighted Jacobian
-        final RealMatrix jTj              = getDecomposer().decompose(aPrioriCovariance).getInverse();
+        final RealMatrix jTj = getDecomposer().decompose(aPrioriCovariance).getInverse();
         final RealMatrix weightedJacobian = new CholeskyDecomposition(jTj,
-                                                                      relativeSymmetryThreshold,
-                                                                      absolutePositivityThreshold).getLT();
+                relativeSymmetryThreshold,
+                absolutePositivityThreshold).getLT();
 
         // create fake zero residuals
-        final RealVector residuals        = MatrixUtils.createRealVector(aPrioriState.getDimension());
+        final RealVector residuals = MatrixUtils.createRealVector(aPrioriState.getDimension());
 
         // combine everything as an evaluation
-        final Evaluation fakeEvaluation   = new AbstractEvaluation(aPrioriState.getDimension()) {
+        final Evaluation fakeEvaluation = new AbstractEvaluation(aPrioriState.getDimension()) {
 
             /** {@inheritDoc} */
             @Override
@@ -280,14 +367,16 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Optimum optimize(final LeastSquaresProblem lsp) {
         // create local evaluation and iteration counts
         final Incrementor evaluationCounter = lsp.getEvaluationCounter();
         final Incrementor iterationCounter = lsp.getIterationCounter();
         final ConvergenceChecker<Evaluation> checker =
-            lsp.getConvergenceChecker();
+                lsp.getConvergenceChecker();
 
         // Computation will be useless without a checker (see "for-loop").
         if (checker == null) {
@@ -297,9 +386,9 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
         RealVector currentPoint = lsp.getStart();
 
         if (oldEvaluation != null &&
-            currentPoint.getDimension() != oldEvaluation.getPoint().getDimension()) {
+                currentPoint.getDimension() != oldEvaluation.getPoint().getDimension()) {
             throw new MathIllegalStateException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                      currentPoint.getDimension(), oldEvaluation.getPoint().getDimension());
+                    currentPoint.getDimension(), oldEvaluation.getPoint().getDimension());
         }
 
         // iterate until convergence is reached
@@ -320,36 +409,36 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
 
             // Check convergence.
             if (previous != null &&
-                checker.converged(iterationCounter.getCount(), previous,
-                                  current)) {
+                    checker.converged(iterationCounter.getCount(), previous,
+                            current)) {
                 // combine old and new evaluations
                 final Evaluation combinedEvaluation = oldEvaluation == null ?
-                                                      current :
-                                                      new CombinedEvaluation(oldEvaluation, current);
+                        current :
+                        new CombinedEvaluation(oldEvaluation, current);
                 return Optimum.of(combinedEvaluation, evaluationCounter.getCount(),
-                                  iterationCounter.getCount());
+                        iterationCounter.getCount());
             }
 
-           // solve the linearized least squares problem
+            // solve the linearized least squares problem
             final RealMatrix lhs; // left hand side
             final RealVector rhs; // right hand side
             if (this.formNormalEquations) {
                 final Pair<RealMatrix, RealVector> normalEquation =
-                                computeNormalMatrix(weightedJacobian, currentResiduals);
+                        computeNormalMatrix(weightedJacobian, currentResiduals);
 
                 lhs = oldLhs == null ?
-                      normalEquation.getFirst() :
-                      normalEquation.getFirst().add(oldLhs); // left hand side
+                        normalEquation.getFirst() :
+                        normalEquation.getFirst().add(oldLhs); // left hand side
                 rhs = oldRhs == null ?
-                      normalEquation.getSecond() :
-                      normalEquation.getSecond().add(oldRhs); // right hand side
+                        normalEquation.getSecond() :
+                        normalEquation.getSecond().add(oldRhs); // right hand side
             } else {
                 lhs = oldLhs == null ?
-                      weightedJacobian :
-                      combineJacobians(oldLhs, weightedJacobian);
+                        weightedJacobian :
+                        combineJacobians(oldLhs, weightedJacobian);
                 rhs = oldRhs == null ?
-                      currentResiduals :
-                      combineResiduals(oldRhs, currentResiduals);
+                        currentResiduals :
+                        combineResiduals(oldRhs, currentResiduals);
             }
 
             final RealVector dX;
@@ -358,7 +447,7 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
             } catch (MathIllegalArgumentException e) {
                 // change exception message
                 throw new MathIllegalStateException(LocalizedOptimFormats.UNABLE_TO_SOLVE_SINGULAR_PROBLEM,
-                                                    e);
+                        e);
             }
             // update the estimated parameters
             currentPoint = currentPoint.add(dX);
@@ -366,87 +455,13 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String toString() {
         return "SequentialGaussNewtonOptimizer{" +
-               "decomposer=" + decomposer + '}';
-    }
-
-    /**
-     * Compute the normal matrix, J<sup>T</sup>J.
-     *
-     * @param jacobian  the m by n jacobian matrix, J. Input.
-     * @param residuals the m by 1 residual vector, r. Input.
-     * @return  the n by n normal matrix and the n by 1 J<sup>Tr</sup> vector.
-     */
-    private static Pair<RealMatrix, RealVector>
-        computeNormalMatrix(final RealMatrix jacobian,
-                            final RealVector residuals) {
-        // since the normal matrix is symmetric, we only need to compute half of
-        // it.
-        final int nR = jacobian.getRowDimension();
-        final int nC = jacobian.getColumnDimension();
-        // allocate space for return values
-        final RealMatrix normal = MatrixUtils.createRealMatrix(nC, nC);
-        final RealVector jTr = new ArrayRealVector(nC);
-        // for each measurement
-        for (int i = 0; i < nR; ++i) {
-            // compute JTr for measurement i
-            for (int j = 0; j < nC; j++) {
-                jTr.setEntry(j,
-                             jTr.getEntry(j) +
-                                residuals.getEntry(i) *
-                                               jacobian.getEntry(i, j));
-            }
-
-            // add the the contribution to the normal matrix for measurement i
-            for (int k = 0; k < nC; ++k) {
-                // only compute the upper triangular part
-                for (int l = k; l < nC; ++l) {
-                    normal
-                        .setEntry(k, l,
-                                  normal.getEntry(k,
-                                                  l) +
-                                        jacobian.getEntry(i, k) *
-                                                       jacobian.getEntry(i, l));
-                }
-            }
-        }
-        // copy the upper triangular part to the lower triangular part.
-        for (int i = 0; i < nC; i++) {
-            for (int j = 0; j < i; j++) {
-                normal.setEntry(i, j, normal.getEntry(j, i));
-            }
-        }
-        return new Pair<>(normal, jTr);
-    }
-
-    /** Combine Jacobian matrices
-     * @param oldJacobian old Jacobian matrix
-     * @param newJacobian new Jacobian matrix
-     * @return combined Jacobian matrix
-     */
-    private static RealMatrix combineJacobians(final RealMatrix oldJacobian,
-                                               final RealMatrix newJacobian) {
-        final int oldRowDimension    = oldJacobian.getRowDimension();
-        final int oldColumnDimension = oldJacobian.getColumnDimension();
-        final RealMatrix jacobian =
-                        MatrixUtils.createRealMatrix(oldRowDimension + newJacobian.getRowDimension(),
-                                                     oldColumnDimension);
-        jacobian.setSubMatrix(oldJacobian.getData(), 0,               0);
-        jacobian.setSubMatrix(newJacobian.getData(), oldRowDimension, 0);
-        return jacobian;
-    }
-
-    /** Combine residuals vectors
-     * @param oldResiduals old residuals vector
-     * @param newResiduals new residuals vector
-     * @return combined residuals vector
-     */
-    private static RealVector combineResiduals(final RealVector oldResiduals,
-                                               final RealVector newResiduals) {
-        return oldResiduals.append(newResiduals);
+                "decomposer=" + decomposer + '}';
     }
 
     /**
@@ -454,13 +469,19 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
      */
     private static class CombinedEvaluation extends AbstractEvaluation {
 
-        /** Point of evaluation. */
+        /**
+         * Point of evaluation.
+         */
         private final RealVector point;
 
-        /** Derivative at point. */
+        /**
+         * Derivative at point.
+         */
         private final RealMatrix jacobian;
 
-        /** Computed residuals. */
+        /**
+         * Computed residuals.
+         */
         private final RealVector residuals;
 
         /**
@@ -473,28 +494,34 @@ public class SequentialGaussNewtonOptimizer implements LeastSquaresOptimizer {
                                    final Evaluation newEvaluation) {
 
             super(oldEvaluation.getResiduals().getDimension() +
-                  newEvaluation.getResiduals().getDimension());
+                    newEvaluation.getResiduals().getDimension());
 
-            this.point    = newEvaluation.getPoint();
+            this.point = newEvaluation.getPoint();
             this.jacobian = combineJacobians(oldEvaluation.getJacobian(),
-                                             newEvaluation.getJacobian());
+                    newEvaluation.getJacobian());
             this.residuals = combineResiduals(oldEvaluation.getResiduals(),
-                                              newEvaluation.getResiduals());
+                    newEvaluation.getResiduals());
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public RealMatrix getJacobian() {
             return jacobian;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public RealVector getPoint() {
             return point;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public RealVector getResiduals() {
             return residuals;

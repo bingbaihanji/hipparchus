@@ -30,21 +30,28 @@ import org.hipparchus.util.OpenIntToFieldHashMap;
  * Sparse matrix implementation based on an open addressed map.
  *
  * <p>
- *  Caveat: This implementation assumes that, for any {@code x},
- *  the equality {@code x * 0d == 0d} holds. But it is is not true for
- *  {@code NaN}. Moreover, zero entries will lose their sign.
- *  Some operations (that involve {@code NaN} and/or infinities) may
- *  thus give incorrect results.
+ * Caveat: This implementation assumes that, for any {@code x},
+ * the equality {@code x * 0d == 0d} holds. But it is is not true for
+ * {@code NaN}. Moreover, zero entries will lose their sign.
+ * Some operations (that involve {@code NaN} and/or infinities) may
+ * thus give incorrect results.
  * </p>
+ *
  * @param <T> the type of the field elements
  */
 public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldMatrix<T> {
 
-    /** Storage for (sparse) matrix elements. */
+    /**
+     * Storage for (sparse) matrix elements.
+     */
     private final OpenIntToFieldHashMap<T> entries;
-    /** Row dimension. */
+    /**
+     * Row dimension.
+     */
     private final int rows;
-    /** Column dimension. */
+    /**
+     * Column dimension.
+     */
     private final int columns;
 
     /**
@@ -55,7 +62,7 @@ public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldM
     public SparseFieldMatrix(final Field<T> field) {
         super(field);
         rows = 0;
-        columns= 0;
+        columns = 0;
         entries = new OpenIntToFieldHashMap<>(field);
     }
 
@@ -63,11 +70,10 @@ public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldM
      * Create a new {@link SparseFieldMatrix} with the supplied row and column
      * dimensions.
      *
-     * @param field Field to which the elements belong.
-     * @param rowDimension Number of rows in the new matrix.
+     * @param field           Field to which the elements belong.
+     * @param rowDimension    Number of rows in the new matrix.
      * @param columnDimension Number of columns in the new matrix.
-     * @throws org.hipparchus.exception.MathIllegalArgumentException
-     * if row or column dimension is not positive.
+     * @throws org.hipparchus.exception.MathIllegalArgumentException if row or column dimension is not positive.
      */
     public SparseFieldMatrix(final Field<T> field,
                              final int rowDimension, final int columnDimension) {
@@ -94,7 +100,7 @@ public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldM
      *
      * @param other Instance to copy.
      */
-    public SparseFieldMatrix(FieldMatrix<T> other){
+    public SparseFieldMatrix(FieldMatrix<T> other) {
         super(other.getField(), other.getRowDimension(), other.getColumnDimension());
         rows = other.getRowDimension();
         columns = other.getColumnDimension();
@@ -106,7 +112,9 @@ public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldM
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void addToEntry(int row, int column, T increment) {
         checkRowIndex(row);
@@ -120,25 +128,33 @@ public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldM
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldMatrix<T> copy() {
         return new SparseFieldMatrix<>(this);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldMatrix<T> createMatrix(int rowDimension, int columnDimension) {
         return new SparseFieldMatrix<>(getField(), rowDimension, columnDimension);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getColumnDimension() {
         return columns;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T getEntry(int row, int column) {
         checkRowIndex(row);
@@ -146,13 +162,17 @@ public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldM
         return entries.get(computeKey(row, column));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getRowDimension() {
         return rows;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void multiplyEntry(int row, int column, T factor) {
         checkRowIndex(row);
@@ -167,7 +187,9 @@ public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldM
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void setEntry(int row, int column, T value) {
         checkRowIndex(row);
@@ -183,23 +205,23 @@ public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldM
      * {@inheritDoc}
      *
      * @throws MathIllegalArgumentException if {@code m} is an
-     * {@code OpenMapRealMatrix}, and the total number of entries of the product
-     * is larger than {@code Integer.MAX_VALUE}.
+     *                                      {@code OpenMapRealMatrix}, and the total number of entries of the product
+     *                                      is larger than {@code Integer.MAX_VALUE}.
      */
     @Override
     public FieldMatrix<T> multiplyTransposed(final FieldMatrix<T> m)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         MatrixUtils.checkSameColumnDimension(this, m);
 
         final int outCols = m.getRowDimension();
         final FieldMatrix<T> out = m.createMatrix(rows, outCols);
-        for (OpenIntToFieldHashMap<T>.Iterator iterator = entries.iterator(); iterator.hasNext();) {
+        for (OpenIntToFieldHashMap<T>.Iterator iterator = entries.iterator(); iterator.hasNext(); ) {
             iterator.advance();
-            final T   value    = iterator.value();
-            final int key      = iterator.key();
-            final int i        = key / columns;
-            final int k        = key % columns;
+            final T value = iterator.value();
+            final int key = iterator.key();
+            final int i = key / columns;
+            final int k = key % columns;
             for (int j = 0; j < outCols; ++j) {
                 out.addToEntry(i, j, value.multiply(m.getEntry(j, k)));
             }
@@ -213,23 +235,23 @@ public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldM
      * {@inheritDoc}
      *
      * @throws MathIllegalArgumentException if {@code m} is an
-     * {@code OpenMapRealMatrix}, and the total number of entries of the product
-     * is larger than {@code Integer.MAX_VALUE}.
+     *                                      {@code OpenMapRealMatrix}, and the total number of entries of the product
+     *                                      is larger than {@code Integer.MAX_VALUE}.
      */
     @Override
     public FieldMatrix<T> transposeMultiply(final FieldMatrix<T> m)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         MatrixUtils.checkSameRowDimension(this, m);
 
         final int outCols = m.getColumnDimension();
         final FieldMatrix<T> out = m.createMatrix(columns, outCols);
-        for (OpenIntToFieldHashMap<T>.Iterator iterator = entries.iterator(); iterator.hasNext();) {
+        for (OpenIntToFieldHashMap<T>.Iterator iterator = entries.iterator(); iterator.hasNext(); ) {
             iterator.advance();
-            final T   value = iterator.value();
-            final int key   = iterator.key();
-            final int k     = key / columns;
-            final int i     = key % columns;
+            final T value = iterator.value();
+            final int key = iterator.key();
+            final int k = key / columns;
+            final int i = key % columns;
             for (int j = 0; j < outCols; ++j) {
                 out.addToEntry(i, j, value.multiply(m.getEntry(k, j)));
             }
@@ -242,7 +264,7 @@ public class SparseFieldMatrix<T extends FieldElement<T>> extends AbstractFieldM
     /**
      * Compute the key to access a matrix element.
      *
-     * @param row Row index of the matrix element.
+     * @param row    Row index of the matrix element.
      * @param column Column index of the matrix element.
      * @return the key within the map to access the matrix element.
      */

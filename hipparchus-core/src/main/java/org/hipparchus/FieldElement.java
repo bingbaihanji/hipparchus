@@ -27,24 +27,31 @@ import org.hipparchus.exception.NullArgumentException;
 
 /**
  * Interface representing <a href="http://mathworld.wolfram.com/Field.html">field</a> elements.
+ *
  * @param <T> the type of the field elements
  * @see Field
  */
 public interface FieldElement<T extends FieldElement<T>> {
 
-    /** Get the real value of the number.
+    /**
+     * Get the real value of the number.
+     *
      * @return real value
      */
     double getReal();
 
-    /** Compute this + a.
+    /**
+     * Compute this + a.
+     *
      * @param a element to add
      * @return a new element representing this + a
      * @throws NullArgumentException if {@code a} is {@code null}.
      */
     T add(T a) throws NullArgumentException;
 
-    /** Compute this - a.
+    /**
+     * Compute this - a.
+     *
      * @param a element to subtract
      * @return a new element representing this - a
      * @throws NullArgumentException if {@code a} is {@code null}.
@@ -53,48 +60,59 @@ public interface FieldElement<T extends FieldElement<T>> {
 
     /**
      * Returns the additive inverse of {@code this} element.
+     *
      * @return the opposite of {@code this}.
      */
     T negate();
 
-    /** Compute n &times; this. Multiplication by an integer number is defined
+    /**
+     * Compute n &times; this. Multiplication by an integer number is defined
      * as the following sum
      * \[
      * n \times \mathrm{this} = \sum_{i=1}^n \mathrm{this}
      * \]
+     *
      * @param n Number of times {@code this} must be added to itself.
      * @return A new element representing n &times; this.
      */
     T multiply(int n);
 
-    /** Compute this &times; a.
+    /**
+     * Compute this &times; a.
+     *
      * @param a element to multiply
      * @return a new element representing this &times; a
      * @throws NullArgumentException if {@code a} is {@code null}.
      */
     T multiply(T a) throws NullArgumentException;
 
-    /** Compute this &divide; a.
+    /**
+     * Compute this &divide; a.
+     *
      * @param a element to divide by
      * @return a new element representing this &divide; a
      * @throws NullArgumentException if {@code a} is {@code null}.
-     * @throws MathRuntimeException if {@code a} is zero
+     * @throws MathRuntimeException  if {@code a} is zero
      */
     T divide(T a) throws NullArgumentException, MathRuntimeException;
 
     /**
      * Returns the multiplicative inverse of {@code this} element.
+     *
      * @return the inverse of {@code this}.
      * @throws MathRuntimeException if {@code this} is zero
      */
     T reciprocal() throws MathRuntimeException;
 
-    /** Get the {@link Field} to which the instance belongs.
+    /**
+     * Get the {@link Field} to which the instance belongs.
+     *
      * @return {@link Field} to which the instance belongs
      */
     Field<T> getField();
 
-    /** Check if an element is semantically equal to zero.
+    /**
+     * Check if an element is semantically equal to zero.
      * <p>
      * The default implementation simply calls {@code equals(getField().getZero())}.
      * However, this may need to be overridden in some cases as due to
@@ -104,6 +122,7 @@ public interface FieldElement<T extends FieldElement<T>> {
      * element is zero and should be avoided when doing partial pivoting in
      * LU decomposition.
      * </p>
+     *
      * @return true if the element is semantically equal to zero
      * @since 1.8
      */

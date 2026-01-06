@@ -24,9 +24,7 @@ package org.hipparchus.analysis.polynomials;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for Lagrange form of polynomial function.
@@ -41,20 +39,20 @@ final class PolynomialFunctionLagrangeFormTest {
     @Test
     void testGetter() {
         // GIVEN
-        double[] x = { 1., 2. };
-        double[] y = { -1., 4. };
+        double[] x = {1., 2.};
+        double[] y = {-1., 4.};
         final PolynomialFunctionLagrangeForm lagrangeForm = new PolynomialFunctionLagrangeForm(x, y);
         // WHEN & THEN
         assertArrayEquals(x, lagrangeForm.getInterpolatingPoints());
         assertArrayEquals(y, lagrangeForm.getInterpolatingValues());
-        assertArrayEquals(new double[] { -6., 5. }, lagrangeForm.getCoefficients());
+        assertArrayEquals(new double[]{-6., 5.}, lagrangeForm.getCoefficients());
     }
 
     @Test
     void testGetCoefficients() {
         // GIVEN
-        double[] x = { 1., 2. };
-        double[] y = { -1., 4. };
+        double[] x = {1., 2.};
+        double[] y = {-1., 4.};
         final PolynomialFunctionLagrangeForm lagrangeForm = new PolynomialFunctionLagrangeForm(x, y);
         // WHEN
         final double[] coefficients = lagrangeForm.getCoefficients();
@@ -65,8 +63,8 @@ final class PolynomialFunctionLagrangeFormTest {
     @Test
     void testEvaluate() {
         // GIVEN
-        double[] x = { 1., 2. };
-        double[] y = { -1., 4. };
+        double[] x = {1., 2.};
+        double[] y = {-1., 4.};
         final double point = 3.;
         // WHEN
         final double value = PolynomialFunctionLagrangeForm.evaluate(x, y, point);
@@ -88,17 +86,23 @@ final class PolynomialFunctionLagrangeFormTest {
         double tolerance = 1E-12;
 
         // p(x) = 1.5x - 4
-        double[] x = { 0.0, 3.0 };
-        double[] y = { -4.0, 0.5 };
+        double[] x = {0.0, 3.0};
+        double[] y = {-4.0, 0.5};
         p = new PolynomialFunctionLagrangeForm(x, y);
 
-        z = 2.0; expected = -1.0; result = p.value(z);
+        z = 2.0;
+        expected = -1.0;
+        result = p.value(z);
         assertEquals(expected, result, tolerance);
 
-        z = 4.5; expected = 2.75; result = p.value(z);
+        z = 4.5;
+        expected = 2.75;
+        result = p.value(z);
         assertEquals(expected, result, tolerance);
 
-        z = 6.0; expected = 5.0; result = p.value(z);
+        z = 6.0;
+        expected = 5.0;
+        result = p.value(z);
         assertEquals(expected, result, tolerance);
 
         assertEquals(1, p.degree());
@@ -122,17 +126,23 @@ final class PolynomialFunctionLagrangeFormTest {
         double tolerance = 1E-12;
 
         // p(x) = 2x^2 + 5x - 3 = (2x - 1)(x + 3)
-        double[] x = { 0.0, -1.0, 0.5 };
-        double[] y = { -3.0, -6.0, 0.0 };
+        double[] x = {0.0, -1.0, 0.5};
+        double[] y = {-3.0, -6.0, 0.0};
         p = new PolynomialFunctionLagrangeForm(x, y);
 
-        z = 1.0; expected = 4.0; result = p.value(z);
+        z = 1.0;
+        expected = 4.0;
+        result = p.value(z);
         assertEquals(expected, result, tolerance);
 
-        z = 2.5; expected = 22.0; result = p.value(z);
+        z = 2.5;
+        expected = 22.0;
+        result = p.value(z);
         assertEquals(expected, result, tolerance);
 
-        z = -2.0; expected = -5.0; result = p.value(z);
+        z = -2.0;
+        expected = -5.0;
+        result = p.value(z);
         assertEquals(expected, result, tolerance);
 
         assertEquals(2, p.degree());
@@ -157,17 +167,23 @@ final class PolynomialFunctionLagrangeFormTest {
         double tolerance = 1E-12;
 
         // p(x) = x^5 - x^4 - 7x^3 + x^2 + 6x = x(x^2 - 1)(x + 2)(x - 3)
-        double[] x = { 1.0, -1.0, 2.0, 3.0, -3.0, 0.5 };
-        double[] y = { 0.0, 0.0, -24.0, 0.0, -144.0, 2.34375 };
+        double[] x = {1.0, -1.0, 2.0, 3.0, -3.0, 0.5};
+        double[] y = {0.0, 0.0, -24.0, 0.0, -144.0, 2.34375};
         p = new PolynomialFunctionLagrangeForm(x, y);
 
-        z = 0.0; expected = 0.0; result = p.value(z);
+        z = 0.0;
+        expected = 0.0;
+        result = p.value(z);
         assertEquals(expected, result, tolerance);
 
-        z = -2.0; expected = 0.0; result = p.value(z);
+        z = -2.0;
+        expected = 0.0;
+        result = p.value(z);
         assertEquals(expected, result, tolerance);
 
-        z = 4.0; expected = 360.0; result = p.value(z);
+        z = 4.0;
+        expected = 360.0;
+        result = p.value(z);
         assertEquals(expected, result, tolerance);
 
         assertEquals(5, p.degree());
@@ -190,8 +206,8 @@ final class PolynomialFunctionLagrangeFormTest {
 
         try {
             // bad input array length
-            double[] x = { 1.0 };
-            double[] y = { 2.0 };
+            double[] x = {1.0};
+            double[] y = {2.0};
             new PolynomialFunctionLagrangeForm(x, y);
             fail("Expecting MathIllegalArgumentException - bad input array length");
         } catch (MathIllegalArgumentException ex) {
@@ -199,8 +215,8 @@ final class PolynomialFunctionLagrangeFormTest {
         }
         try {
             // mismatch input arrays
-            double[] x = { 1.0, 2.0, 3.0, 4.0 };
-            double[] y = { 0.0, -4.0, -24.0 };
+            double[] x = {1.0, 2.0, 3.0, 4.0};
+            double[] y = {0.0, -4.0, -24.0};
             new PolynomialFunctionLagrangeForm(x, y);
             fail("Expecting MathIllegalArgumentException - mismatch input arrays");
         } catch (MathIllegalArgumentException ex) {

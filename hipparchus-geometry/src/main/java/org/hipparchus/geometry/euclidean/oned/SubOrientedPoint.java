@@ -24,16 +24,19 @@ package org.hipparchus.geometry.euclidean.oned;
 import org.hipparchus.geometry.partitioning.AbstractSubHyperplane;
 import org.hipparchus.geometry.partitioning.Region;
 
-/** This class represents sub-hyperplane for {@link OrientedPoint}.
+/**
+ * This class represents sub-hyperplane for {@link OrientedPoint}.
  * <p>An hyperplane in 1D is a simple point, its orientation being a
  * boolean.</p>
  */
 public class SubOrientedPoint
-    extends AbstractSubHyperplane<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint,
-                                  Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> {
+        extends AbstractSubHyperplane<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint,
+        Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> {
 
-    /** Simple constructor.
-     * @param hyperplane underlying hyperplane
+    /**
+     * Simple constructor.
+     *
+     * @param hyperplane      underlying hyperplane
      * @param remainingRegion remaining region of the hyperplane
      */
     public SubOrientedPoint(final OrientedPoint hyperplane,
@@ -41,32 +44,42 @@ public class SubOrientedPoint
         super(hyperplane, remainingRegion);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getSize() {
         return 0;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isEmpty() {
         return false;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected SubOrientedPoint buildNew(final OrientedPoint hyperplane,
                                         final Region<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> remainingRegion) {
         return new SubOrientedPoint(hyperplane, remainingRegion);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Vector1D getInteriorPoint() {
         return getHyperplane().getLocation();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SplitSubHyperplane<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> split(final OrientedPoint hyperplane) {
         final double global = hyperplane.getOffset(getHyperplane().getLocation());

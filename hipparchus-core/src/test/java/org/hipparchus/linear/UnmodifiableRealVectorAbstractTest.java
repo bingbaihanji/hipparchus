@@ -30,9 +30,7 @@ import java.util.Iterator;
 import java.util.Random;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * This is an abstract test of the {@link
@@ -45,16 +43,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  */
 public abstract class UnmodifiableRealVectorAbstractTest {
-    /** The dimension of the randomly generated vectors. */
+    /**
+     * The dimension of the randomly generated vectors.
+     */
     protected static final int DIM = 100;
-    /** Absolute tolerance. */
+    /**
+     * Absolute tolerance.
+     */
     protected static final double EPS = 10 * Math.ulp(1d);
     /**
      * The list of methods which are excluded from the general test
      * {@link #testAllButExcluded()}.
      */
     protected static final Set<String> EXCLUDE = new HashSet<String>();
-    /** The random number generator (always initialized with the same seed. */
+    /**
+     * The random number generator (always initialized with the same seed.
+     */
     protected static final Random RANDOM;
 
     static {
@@ -194,7 +198,7 @@ public abstract class UnmodifiableRealVectorAbstractTest {
      * @param y Second object.
      * @return {@code true} if {@code x} and {@code y} are equal.
      * @throws IllegalArgumentException if {@code x} and {@code y} could
-     * not be compared.
+     *                                  not be compared.
      */
     public static boolean equals(final Object x, final Object y) {
         if (x instanceof Boolean) {
@@ -260,7 +264,7 @@ public abstract class UnmodifiableRealVectorAbstractTest {
      * @param c Class of the object to be created.
      * @return a new random object.
      * @throws IllegalArgumentException if the specified class is not
-     * recognized by this method.
+     *                                  recognized by this method.
      */
     public Object createParameter(final Class<?> c) {
         if (c == Integer.TYPE) {
@@ -297,26 +301,26 @@ public abstract class UnmodifiableRealVectorAbstractTest {
      * returned by the call of method {@code m} on {@code u} and {@code v}
      * returned the same result.
      *
-     * @param m Method to be tested.
-     * @param u Random vector from which the unmodifiable view is to be
-     *constructed.
+     * @param m    Method to be tested.
+     * @param u    Random vector from which the unmodifiable view is to be
+     *             constructed.
      * @param args Arguments to be passed to method {@code m}.
      */
     private void callMethod(final Method m,
                             final RealVector u,
                             final Object... args)
-        throws IllegalAccessException,
-               IllegalArgumentException,
-               InvocationTargetException {
+            throws IllegalAccessException,
+            IllegalArgumentException,
+            InvocationTargetException {
         final RealVector uu = u.copy();
         final RealVector v = RealVector.unmodifiableRealVector(u.copy());
         Object exp = m.invoke(u, args);
         if (equals(uu, u)) {
             Object act = m.invoke(v, args);
             assertTrue(equals(uu, v),
-                              m.toGenericString() + ", unmodifiable vector has changed");
+                    m.toGenericString() + ", unmodifiable vector has changed");
             assertTrue(equals(exp, act),
-                              m.toGenericString() + ", wrong result");
+                    m.toGenericString() + ", wrong result");
 
         } else {
             boolean flag = false;
@@ -327,7 +331,7 @@ public abstract class UnmodifiableRealVectorAbstractTest {
                     flag = true;
                 }
             }
-            assertTrue(flag, m.toGenericString()+", exception should have been thrown");
+            assertTrue(flag, m.toGenericString() + ", exception should have been thrown");
         }
     }
 
@@ -339,9 +343,9 @@ public abstract class UnmodifiableRealVectorAbstractTest {
      */
     @Test
     public void testAllButExcluded()
-        throws IllegalAccessException,
-               IllegalArgumentException,
-               InvocationTargetException {
+            throws IllegalAccessException,
+            IllegalArgumentException,
+            InvocationTargetException {
         Method[] method = RealVector.class.getMethods();
         for (int i = 0; i < method.length; i++) {
             Method m = method[i];

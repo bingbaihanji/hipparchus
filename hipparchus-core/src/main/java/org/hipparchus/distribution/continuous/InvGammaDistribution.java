@@ -28,11 +28,17 @@ import org.hipparchus.util.FastMath;
  * @see <a href="https://en.wikipedia.org/wiki/Inverse-gamma_distribution">Inv-Gamma distribution (Wikipedia)</a>
  */
 public class InvGammaDistribution extends AbstractRealDistribution {
-    /** Serializable version identifier. */
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = 20250915L;
-    /** The shape parameter. */
+    /**
+     * The shape parameter.
+     */
     private final double shape;
-    /** The scale parameter. */
+    /**
+     * The scale parameter.
+     */
     private final double scale;
     /**
      * The constant value of {@code shape + g + 0.5}, where {@code g} is the
@@ -65,7 +71,7 @@ public class InvGammaDistribution extends AbstractRealDistribution {
      * @param shape the shape parameter
      * @param scale the scale parameter
      * @throws MathIllegalArgumentException if {@code shape <= 0} or
-     * {@code scale <= 0}.
+     *                                      {@code scale <= 0}.
      */
     public InvGammaDistribution(double shape, double scale) throws MathIllegalArgumentException {
         this(shape, scale, DEFAULT_SOLVER_ABSOLUTE_ACCURACY);
@@ -75,18 +81,18 @@ public class InvGammaDistribution extends AbstractRealDistribution {
     /**
      * Creates an Inverse Gamma distribution.
      *
-     * @param shape the shape parameter
-     * @param scale the scale parameter
+     * @param shape              the shape parameter
+     * @param scale              the scale parameter
      * @param inverseCumAccuracy the maximum absolute error in inverse
-     * cumulative probability estimates (defaults to
-     * {@link #DEFAULT_SOLVER_ABSOLUTE_ACCURACY}).
+     *                           cumulative probability estimates (defaults to
+     *                           {@link #DEFAULT_SOLVER_ABSOLUTE_ACCURACY}).
      * @throws MathIllegalArgumentException if {@code shape <= 0} or
-     * {@code scale <= 0}.
+     *                                      {@code scale <= 0}.
      */
     public InvGammaDistribution(final double shape,
                                 final double scale,
                                 final double inverseCumAccuracy)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(inverseCumAccuracy);
 
         if (shape <= 0) {
@@ -102,10 +108,10 @@ public class InvGammaDistribution extends AbstractRealDistribution {
         // gammaShape is the Lanczos approximation of Gamma function evaluated at shape
         // See https://www.hipparchus.org/apidocs/org/hipparchus/special/Gamma.html#lanczos(double)
         final double gammaShape;
-        gammaShape = FastMath.sqrt(2.0 * FastMath.PI)/shape * FastMath.sqrt(shiftedShape) * FastMath.pow(shiftedShape, shape) *
-                     FastMath.exp(-shiftedShape) * Gamma.lanczos(shape);
-        this.densityPrefactor1 = 1.0/(gammaShape*scale);
-        this.logDensityPrefactor1 = - FastMath.log(gammaShape)- FastMath.log(scale);
+        gammaShape = FastMath.sqrt(2.0 * FastMath.PI) / shape * FastMath.sqrt(shiftedShape) * FastMath.pow(shiftedShape, shape) *
+                FastMath.exp(-shiftedShape) * Gamma.lanczos(shape);
+        this.densityPrefactor1 = 1.0 / (gammaShape * scale);
+        this.logDensityPrefactor1 = -FastMath.log(gammaShape) - FastMath.log(scale);
     }
 
     /**
@@ -126,7 +132,9 @@ public class InvGammaDistribution extends AbstractRealDistribution {
         return scale;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double density(double x) {
         if (x <= 0) {
@@ -136,10 +144,12 @@ public class InvGammaDistribution extends AbstractRealDistribution {
         /*
          * Natural calculation.
          */
-        return  densityPrefactor1  * FastMath.exp(-y) * FastMath.pow(y, shape + 1);
+        return densityPrefactor1 * FastMath.exp(-y) * FastMath.pow(y, shape + 1);
     }
 
-    /** {@inheritDoc} **/
+    /**
+     * {@inheritDoc}
+     **/
     @Override
     public double logDensity(double x) {
         /*
@@ -157,7 +167,7 @@ public class InvGammaDistribution extends AbstractRealDistribution {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * Returns the cumulative probability value for a given positive x
      */
     @Override
@@ -175,7 +185,7 @@ public class InvGammaDistribution extends AbstractRealDistribution {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * For shape parameter {@code shape} larger than 1, the
      * mean is {@code scale/(shape-1)}.
      */
@@ -186,14 +196,14 @@ public class InvGammaDistribution extends AbstractRealDistribution {
         if (shape <= 1.0) {
             ret = Double.NaN;
         } else {
-            ret = scale/(shape - 1.0);
+            ret = scale / (shape - 1.0);
         }
         return ret;
     }
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * For shape parameter {@code shape} and scale parameter {@code scale}, the
      * variance is {@code (scale*scale)/((shape - 1.0)*(shape - 1.0)*(shape - 2.0)}.
      *
@@ -206,14 +216,14 @@ public class InvGammaDistribution extends AbstractRealDistribution {
         if (shape <= 2.0) {
             ret = Double.NaN;
         } else {
-            ret = (scale*scale)/((shape - 1.0)*(shape - 1.0)*(shape - 2.0));
+            ret = (scale * scale) / ((shape - 1.0) * (shape - 1.0) * (shape - 2.0));
         }
         return ret;
     }
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The lower bound of the support is always 0 no matter the parameters.
      *
      * @return lower bound of the support (always 0)
@@ -225,7 +235,7 @@ public class InvGammaDistribution extends AbstractRealDistribution {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The upper bound of the support is always positive infinity
      * no matter the parameters.
      *
@@ -238,7 +248,7 @@ public class InvGammaDistribution extends AbstractRealDistribution {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The support of this distribution is connected.
      *
      * @return {@code true}

@@ -57,8 +57,8 @@ class UnivariatePeriodicInterpolatorTest {
         final UnivariateFunction f = inter.interpolate(xval, yval);
 
         final UnivariateInterpolator interP
-            = new UnivariatePeriodicInterpolator(new LinearInterpolator(),
-                                                     period, 1);
+                = new UnivariatePeriodicInterpolator(new LinearInterpolator(),
+                period, 1);
         final UnivariateFunction fP = interP.interpolate(xval, yval);
 
         // Comparing with original interpolation algorithm.
@@ -99,8 +99,8 @@ class UnivariatePeriodicInterpolatorTest {
         }
 
         final UnivariateInterpolator interP
-            = new UnivariatePeriodicInterpolator(new LinearInterpolator(),
-                                                     period, 1);
+                = new UnivariatePeriodicInterpolator(new LinearInterpolator(),
+                period, 1);
         final UnivariateFunction fP = interP.interpolate(xval, yval);
 
         // Test interpolation outside the sample data interval.
@@ -130,8 +130,8 @@ class UnivariatePeriodicInterpolatorTest {
         }
 
         final UnivariateInterpolator interP
-            = new UnivariatePeriodicInterpolator(new LinearInterpolator(),
-                                                     period, 1);
+                = new UnivariatePeriodicInterpolator(new LinearInterpolator(),
+                period, 1);
         final UnivariateFunction fP = interP.interpolate(xval, yval);
 
         // Test interpolation outside the sample data interval.
@@ -153,7 +153,7 @@ class UnivariatePeriodicInterpolatorTest {
             final double period = 10;
 
             final UnivariateInterpolator interpolator
-                = new UnivariatePeriodicInterpolator(new LinearInterpolator(), period);
+                    = new UnivariatePeriodicInterpolator(new LinearInterpolator(), period);
             interpolator.interpolate(xval, yval);
         });
     }
@@ -166,7 +166,7 @@ class UnivariatePeriodicInterpolatorTest {
             final double period = 10;
 
             final UnivariateInterpolator interpolator
-                = new UnivariatePeriodicInterpolator(new LinearInterpolator(), period);
+                    = new UnivariatePeriodicInterpolator(new LinearInterpolator(), period);
             interpolator.interpolate(xval, yval);
         });
     }

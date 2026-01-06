@@ -32,15 +32,107 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link ArithmeticUtils} class.
  */
 class ArithmeticUtilsTest {
+
+    /**
+     * Testing helper method.
+     *
+     * @return an array of int numbers containing corner cases:<ul>
+     * <li>values near the beginning of int range,</li>
+     * <li>values near the end of int range,</li>
+     * <li>values near zero</li>
+     * <li>and some randomly distributed values.</li>
+     * </ul>
+     */
+    private static int[] getIntSpecialCases() {
+        int[] ints = new int[100];
+        int i = 0;
+        ints[i++] = Integer.MAX_VALUE;
+        ints[i++] = Integer.MAX_VALUE - 1;
+        ints[i++] = 100;
+        ints[i++] = 101;
+        ints[i++] = 102;
+        ints[i++] = 300;
+        ints[i++] = 567;
+        for (int j = 0; j < 20; j++) {
+            ints[i++] = j;
+        }
+        for (int j = i - 1; j >= 0; j--) {
+            ints[i++] = ints[j] > 0 ? -ints[j] : Integer.MIN_VALUE;
+        }
+        java.util.Random r = new java.util.Random(System.nanoTime());
+        while (i < ints.length) {
+            ints[i++] = r.nextInt();
+        }
+        return ints;
+    }
+
+    /**
+     * Testing helper method.
+     *
+     * @return an array of long numbers containing corner cases:<ul>
+     * <li>values near the beginning of long range,</li>
+     * <li>values near the end of long range,</li>
+     * <li>values near the beginning of int range,</li>
+     * <li>values near the end of int range,</li>
+     * <li>values near zero</li>
+     * <li>and some randomly distributed values.</li>
+     * </ul>
+     */
+    private static long[] getLongSpecialCases() {
+        long[] longs = new long[100];
+        int i = 0;
+        longs[i++] = Long.MAX_VALUE;
+        longs[i++] = Long.MAX_VALUE - 1L;
+        longs[i++] = (long) Integer.MAX_VALUE + 1L;
+        longs[i++] = Integer.MAX_VALUE;
+        longs[i++] = Integer.MAX_VALUE - 1;
+        longs[i++] = 100L;
+        longs[i++] = 101L;
+        longs[i++] = 102L;
+        longs[i++] = 300L;
+        longs[i++] = 567L;
+        for (int j = 0; j < 20; j++) {
+            longs[i++] = j;
+        }
+        for (int j = i - 1; j >= 0; j--) {
+            longs[i++] = longs[j] > 0L ? -longs[j] : Long.MIN_VALUE;
+        }
+        java.util.Random r = new java.util.Random(System.nanoTime());
+        while (i < longs.length) {
+            longs[i++] = r.nextLong();
+        }
+        return longs;
+    }
+
+    private static long toUnsignedLong(int number) {
+        return number < 0 ? 0x100000000L + (long) number : (long) number;
+    }
+
+    private static int remainderUnsignedExpected(int dividend, int divisor) {
+        return (int) remainderUnsignedExpected(toUnsignedLong(dividend), toUnsignedLong(divisor));
+    }
+
+    private static int divideUnsignedExpected(int dividend, int divisor) {
+        return (int) divideUnsignedExpected(toUnsignedLong(dividend), toUnsignedLong(divisor));
+    }
+
+    private static BigInteger toUnsignedBigInteger(long number) {
+        return number < 0L ? BigInteger.ONE.shiftLeft(64).add(BigInteger.valueOf(number)) : BigInteger.valueOf(number);
+    }
+
+    private static long remainderUnsignedExpected(long dividend, long divisor) {
+        return toUnsignedBigInteger(dividend).remainder(toUnsignedBigInteger(divisor)).longValue();
+    }
+
+    private static long divideUnsignedExpected(long dividend, long divisor) {
+        return toUnsignedBigInteger(dividend).divide(toUnsignedBigInteger(divisor)).longValue();
+    }
 
     @Test
     void testAddAndCheck() {
@@ -103,11 +195,11 @@ class ArithmeticUtilsTest {
         assertEquals(1, ArithmeticUtils.gcd(a, -c));
         assertEquals(1, ArithmeticUtils.gcd(-a, -c));
 
-        assertEquals(3 * (1<<15), ArithmeticUtils.gcd(3 * (1<<20), 9 * (1<<15)));
+        assertEquals(3 * (1 << 15), ArithmeticUtils.gcd(3 * (1 << 20), 9 * (1 << 15)));
 
         assertEquals(Integer.MAX_VALUE, ArithmeticUtils.gcd(Integer.MAX_VALUE, 0));
         assertEquals(Integer.MAX_VALUE, ArithmeticUtils.gcd(-Integer.MAX_VALUE, 0));
-        assertEquals(1<<30, ArithmeticUtils.gcd(1<<30, -Integer.MIN_VALUE));
+        assertEquals(1 << 30, ArithmeticUtils.gcd(1 << 30, -Integer.MIN_VALUE));
         try {
             // gcd(Integer.MIN_VALUE, 0) > Integer.MAX_VALUE
             ArithmeticUtils.gcd(Integer.MIN_VALUE, 0);
@@ -156,7 +248,7 @@ class ArithmeticUtilsTest {
     }
 
     @Test
-    void testGcdLong(){
+    void testGcdLong() {
         long a = 30;
         long b = 50;
         long c = 77;
@@ -178,9 +270,9 @@ class ArithmeticUtilsTest {
         assertEquals(1, ArithmeticUtils.gcd(a, -c));
         assertEquals(1, ArithmeticUtils.gcd(-a, -c));
 
-        assertEquals(3L * (1L<<45), ArithmeticUtils.gcd(3L * (1L<<50), 9L * (1L<<45)));
+        assertEquals(3L * (1L << 45), ArithmeticUtils.gcd(3L * (1L << 50), 9L * (1L << 45)));
 
-        assertEquals(1L<<45, ArithmeticUtils.gcd(1L<<45, Long.MIN_VALUE));
+        assertEquals(1L << 45, ArithmeticUtils.gcd(1L << 45, Long.MIN_VALUE));
 
         assertEquals(Long.MAX_VALUE, ArithmeticUtils.gcd(Long.MAX_VALUE, 0L));
         assertEquals(Long.MAX_VALUE, ArithmeticUtils.gcd(-Long.MAX_VALUE, 0L));
@@ -208,7 +300,6 @@ class ArithmeticUtilsTest {
         }
     }
 
-
     @Test
     void testLcm() {
         int a = 30;
@@ -227,7 +318,7 @@ class ArithmeticUtilsTest {
 
         // Assert that no intermediate value overflows:
         // The naive implementation of lcm(a,b) would be (a*b)/gcd(a,b)
-        assertEquals((1<<20)*15, ArithmeticUtils.lcm((1<<20)*3, (1<<20)*5));
+        assertEquals((1 << 20) * 15, ArithmeticUtils.lcm((1 << 20) * 3, (1 << 20) * 5));
 
         // Special case
         assertEquals(0, ArithmeticUtils.lcm(0, 0));
@@ -242,7 +333,7 @@ class ArithmeticUtilsTest {
 
         try {
             // lcm == abs(MIN_VALUE) cannot be represented as a nonnegative int
-            ArithmeticUtils.lcm(Integer.MIN_VALUE, 1<<20);
+            ArithmeticUtils.lcm(Integer.MIN_VALUE, 1 << 20);
             fail("Expecting MathRuntimeException");
         } catch (MathRuntimeException expected) {
             // expected
@@ -276,7 +367,7 @@ class ArithmeticUtilsTest {
 
         // Assert that no intermediate value overflows:
         // The naive implementation of lcm(a,b) would be (a*b)/gcd(a,b)
-        assertEquals((1L<<50)*15, ArithmeticUtils.lcm((1L<<45)*3, (1L<<50)*5));
+        assertEquals((1L << 50) * 15, ArithmeticUtils.lcm((1L << 45) * 3, (1L << 50) * 5));
 
         // Special case
         assertEquals(0L, ArithmeticUtils.lcm(0L, 0L));
@@ -291,14 +382,14 @@ class ArithmeticUtilsTest {
 
         try {
             // lcm == abs(MIN_VALUE) cannot be represented as a nonnegative int
-            ArithmeticUtils.lcm(Long.MIN_VALUE, 1<<20);
+            ArithmeticUtils.lcm(Long.MIN_VALUE, 1 << 20);
             fail("Expecting MathRuntimeException");
         } catch (MathRuntimeException expected) {
             // expected
         }
 
         assertEquals((long) Integer.MAX_VALUE * (Integer.MAX_VALUE - 1),
-            ArithmeticUtils.lcm((long)Integer.MAX_VALUE, Integer.MAX_VALUE - 1));
+                ArithmeticUtils.lcm((long) Integer.MAX_VALUE, Integer.MAX_VALUE - 1));
         try {
             ArithmeticUtils.lcm(Long.MAX_VALUE, Long.MAX_VALUE - 1);
             fail("Expecting MathRuntimeException");
@@ -433,7 +524,7 @@ class ArithmeticUtilsTest {
         }
 
         assertEquals(BigInteger.valueOf(1801088541L), ArithmeticUtils.pow(twentyOne,
-                                                                                 7L));
+                7L));
         assertEquals(BigInteger.ONE, ArithmeticUtils.pow(twentyOne, 0L));
         try {
             ArithmeticUtils.pow(twentyOne, -7L);
@@ -443,7 +534,7 @@ class ArithmeticUtilsTest {
         }
 
         assertEquals(BigInteger.valueOf(1801088541L), ArithmeticUtils.pow(twentyOne, BigInteger.valueOf(
-                        7L)));
+                7L)));
         assertEquals(BigInteger.ONE, ArithmeticUtils.pow(twentyOne, BigInteger.ZERO));
         try {
             ArithmeticUtils.pow(twentyOne, BigInteger.valueOf(-7L));
@@ -453,13 +544,13 @@ class ArithmeticUtilsTest {
         }
 
         BigInteger bigOne =
-            new BigInteger("1543786922199448028351389769265814882661837148" +
-                           "4763915343722775611762713982220306372888519211" +
-                           "560905579993523402015636025177602059044911261");
+                new BigInteger("1543786922199448028351389769265814882661837148" +
+                        "4763915343722775611762713982220306372888519211" +
+                        "560905579993523402015636025177602059044911261");
         assertEquals(bigOne, ArithmeticUtils.pow(twentyOne, 103));
         assertEquals(bigOne, ArithmeticUtils.pow(twentyOne, 103L));
         assertEquals(bigOne, ArithmeticUtils.pow(twentyOne, BigInteger.valueOf(
-                        103L)));
+                103L)));
 
     }
 
@@ -473,9 +564,9 @@ class ArithmeticUtilsTest {
         final int base = 21;
 
         assertEquals(85766121L,
-                            ArithmeticUtils.pow(base, 6));
+                ArithmeticUtils.pow(base, 6));
         assertEquals(1801088541L,
-                            ArithmeticUtils.pow(base, 7));
+                ArithmeticUtils.pow(base, 7));
     }
 
     @Test
@@ -488,9 +579,9 @@ class ArithmeticUtilsTest {
         final int base = -21;
 
         assertEquals(85766121,
-                            ArithmeticUtils.pow(base, 6));
+                ArithmeticUtils.pow(base, 6));
         assertEquals(-1801088541,
-                            ArithmeticUtils.pow(base, 7));
+                ArithmeticUtils.pow(base, 7));
     }
 
     @Test
@@ -521,9 +612,9 @@ class ArithmeticUtilsTest {
         final long base = 21;
 
         assertEquals(154472377739119461L,
-                            ArithmeticUtils.pow(base, 13));
+                ArithmeticUtils.pow(base, 13));
         assertEquals(3243919932521508681L,
-                            ArithmeticUtils.pow(base, 14));
+                ArithmeticUtils.pow(base, 14));
     }
 
     @Test
@@ -536,9 +627,9 @@ class ArithmeticUtilsTest {
         final long base = -21;
 
         assertEquals(-154472377739119461L,
-                            ArithmeticUtils.pow(base, 13));
+                ArithmeticUtils.pow(base, 13));
         assertEquals(3243919932521508681L,
-                            ArithmeticUtils.pow(base, 14));
+                ArithmeticUtils.pow(base, 14));
     }
 
     @Test
@@ -598,99 +689,6 @@ class ArithmeticUtilsTest {
         } catch (MathRuntimeException ex) {
             // success
         }
-    }
-
-    /**
-     * Testing helper method.
-     * @return an array of int numbers containing corner cases:<ul>
-     * <li>values near the beginning of int range,</li>
-     * <li>values near the end of int range,</li>
-     * <li>values near zero</li>
-     * <li>and some randomly distributed values.</li>
-     * </ul>
-     */
-    private static int[] getIntSpecialCases() {
-        int[] ints = new int[100];
-        int i = 0;
-        ints[i++] = Integer.MAX_VALUE;
-        ints[i++] = Integer.MAX_VALUE - 1;
-        ints[i++] = 100;
-        ints[i++] = 101;
-        ints[i++] = 102;
-        ints[i++] = 300;
-        ints[i++] = 567;
-        for (int j = 0; j < 20; j++) {
-            ints[i++] = j;
-        }
-        for (int j = i - 1; j >= 0; j--) {
-            ints[i++] = ints[j] > 0 ? -ints[j] : Integer.MIN_VALUE;
-        }
-        java.util.Random r = new java.util.Random(System.nanoTime());
-        while (i < ints.length) {
-            ints[i++] = r.nextInt();
-        }
-        return ints;
-    }
-
-    /**
-     * Testing helper method.
-     * @return an array of long numbers containing corner cases:<ul>
-     * <li>values near the beginning of long range,</li>
-     * <li>values near the end of long range,</li>
-     * <li>values near the beginning of int range,</li>
-     * <li>values near the end of int range,</li>
-     * <li>values near zero</li>
-     * <li>and some randomly distributed values.</li>
-     * </ul>
-     */
-    private static long[] getLongSpecialCases() {
-        long[] longs = new long[100];
-        int i = 0;
-        longs[i++] = Long.MAX_VALUE;
-        longs[i++] = Long.MAX_VALUE - 1L;
-        longs[i++] = (long) Integer.MAX_VALUE + 1L;
-        longs[i++] = Integer.MAX_VALUE;
-        longs[i++] = Integer.MAX_VALUE - 1;
-        longs[i++] = 100L;
-        longs[i++] = 101L;
-        longs[i++] = 102L;
-        longs[i++] = 300L;
-        longs[i++] = 567L;
-        for (int j = 0; j < 20; j++) {
-            longs[i++] = j;
-        }
-        for (int j = i - 1; j >= 0; j--) {
-            longs[i++] = longs[j] > 0L ? -longs[j] : Long.MIN_VALUE;
-        }
-        java.util.Random r = new java.util.Random(System.nanoTime());
-        while (i < longs.length) {
-            longs[i++] = r.nextLong();
-        }
-        return longs;
-    }
-
-    private static long toUnsignedLong(int number) {
-        return number < 0 ? 0x100000000L + (long)number : (long)number;
-    }
-
-    private static int remainderUnsignedExpected(int dividend, int divisor) {
-        return (int)remainderUnsignedExpected(toUnsignedLong(dividend), toUnsignedLong(divisor));
-    }
-
-    private static int divideUnsignedExpected(int dividend, int divisor) {
-        return (int)divideUnsignedExpected(toUnsignedLong(dividend), toUnsignedLong(divisor));
-    }
-
-    private static BigInteger toUnsignedBigInteger(long number) {
-        return number < 0L ? BigInteger.ONE.shiftLeft(64).add(BigInteger.valueOf(number)) : BigInteger.valueOf(number);
-    }
-
-    private static long remainderUnsignedExpected(long dividend, long divisor) {
-        return toUnsignedBigInteger(dividend).remainder(toUnsignedBigInteger(divisor)).longValue();
-    }
-
-    private static long divideUnsignedExpected(long dividend, long divisor) {
-        return toUnsignedBigInteger(dividend).divide(toUnsignedBigInteger(divisor)).longValue();
     }
 
     @Test

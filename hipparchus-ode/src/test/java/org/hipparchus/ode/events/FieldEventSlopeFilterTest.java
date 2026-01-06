@@ -27,11 +27,7 @@ import org.hipparchus.analysis.solvers.BracketedRealFieldUnivariateSolver;
 import org.hipparchus.analysis.solvers.FieldBracketingNthOrderBrentSolver;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.ode.FieldExpandableODE;
-import org.hipparchus.ode.FieldODEIntegrator;
-import org.hipparchus.ode.FieldODEState;
-import org.hipparchus.ode.FieldODEStateAndDerivative;
-import org.hipparchus.ode.FieldOrdinaryDifferentialEquation;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.nonstiff.DormandPrince853FieldIntegrator;
 import org.hipparchus.random.RandomGenerator;
 import org.hipparchus.random.Well19937a;
@@ -50,15 +46,15 @@ class FieldEventSlopeFilterTest {
 
         // start point: g > 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                         0.5 * FastMath.PI, 30.5 * FastMath.PI, FastMath.PI, -1);
+                0.5 * FastMath.PI, 30.5 * FastMath.PI, FastMath.PI, -1);
 
         // start point: g = 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                         0, 30.5 * FastMath.PI, FastMath.PI, -1);
+                0, 30.5 * FastMath.PI, FastMath.PI, -1);
 
         // start point: g < 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                         1.5 * FastMath.PI, 30.5 * FastMath.PI, FastMath.PI, +1);
+                1.5 * FastMath.PI, 30.5 * FastMath.PI, FastMath.PI, +1);
 
     }
 
@@ -67,15 +63,15 @@ class FieldEventSlopeFilterTest {
 
         // start point: g > 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                         0.5 * FastMath.PI, -30.5 * FastMath.PI, FastMath.PI, -1);
+                0.5 * FastMath.PI, -30.5 * FastMath.PI, FastMath.PI, -1);
 
         // start point: g = 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                         0, -30.5 * FastMath.PI, FastMath.PI, +1);
+                0, -30.5 * FastMath.PI, FastMath.PI, +1);
 
         // start point: g < 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                         1.5 * FastMath.PI, -30.5 * FastMath.PI, FastMath.PI, -1);
+                1.5 * FastMath.PI, -30.5 * FastMath.PI, FastMath.PI, -1);
 
     }
 
@@ -84,15 +80,15 @@ class FieldEventSlopeFilterTest {
 
         // start point: g > 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                         0.5 * FastMath.PI, 30.5 * FastMath.PI, 0, +1);
+                0.5 * FastMath.PI, 30.5 * FastMath.PI, 0, +1);
 
         // start point: g = 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                         0, 30.5 * FastMath.PI, 0, +1);
+                0, 30.5 * FastMath.PI, 0, +1);
 
         // start point: g < 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                         1.5 * FastMath.PI, 30.5 * FastMath.PI, 0, +1);
+                1.5 * FastMath.PI, 30.5 * FastMath.PI, 0, +1);
 
     }
 
@@ -101,21 +97,21 @@ class FieldEventSlopeFilterTest {
 
         // start point: g > 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                         0.5 * FastMath.PI, -30.5 * FastMath.PI, 0, -1);
+                0.5 * FastMath.PI, -30.5 * FastMath.PI, 0, -1);
 
         // start point: g = 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                         0, -30.5 * FastMath.PI, 0, -1);
+                0, -30.5 * FastMath.PI, 0, -1);
 
         // start point: g < 0
         testHistoryField(Binary64Field.getInstance(), FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                         1.5 * FastMath.PI, -30.5 * FastMath.PI, 0, +1);
+                1.5 * FastMath.PI, -30.5 * FastMath.PI, 0, +1);
 
     }
 
     private <T extends CalculusFieldElement<T>> void testHistoryField(Field<T> field, FilterType type, double t0, double t1, double refSwitch, double signEven) {
         FieldEvent<T> onlyIncreasing = new FieldEvent<>(Double.POSITIVE_INFINITY,
-                                                        field.getZero().newInstance(1.0e-10), 1000, false, true);
+                field.getZero().newInstance(1.0e-10), 1000, false, true);
         FieldEventSlopeFilter<FieldEvent<T>, T> eventFilter = new FieldEventSlopeFilter<>(field, onlyIncreasing, type);
         eventFilter.init(buildStateAndDerivative(field, t0), field.getZero().add(t1));
 
@@ -134,7 +130,7 @@ class FieldEventSlopeFilterTest {
             double g = eventFilter.g(buildStateAndDerivative(field, t)).getReal();
             int turn = (int) FastMath.floor((t - refSwitch) / (2 * FastMath.PI));
             if (turn % 2 == 0) {
-                assertEquals( signEven * FastMath.sin(t), g, 1.0e-10);
+                assertEquals(signEven * FastMath.sin(t), g, 1.0e-10);
             } else {
                 assertEquals(-signEven * FastMath.sin(t), g, 1.0e-10);
             }
@@ -143,13 +139,13 @@ class FieldEventSlopeFilterTest {
     }
 
     private <T extends CalculusFieldElement<T>> FieldODEStateAndDerivative<T> buildStateAndDerivative(Field<T> field, double t0) {
-        T t0F      = field.getZero().add(t0);
-        T[] y0F    = MathArrays.buildArray(field, 2);
-        y0F[0]     = FastMath.sin(t0F);
-        y0F[1]     = FastMath.cos(t0F);
+        T t0F = field.getZero().add(t0);
+        T[] y0F = MathArrays.buildArray(field, 2);
+        y0F[0] = FastMath.sin(t0F);
+        y0F[1] = FastMath.cos(t0F);
         T[] y0DotF = MathArrays.buildArray(field, 2);
-        y0DotF[0]  = FastMath.cos(t0F);
-        y0DotF[1]  = FastMath.sin(t0F).negate();
+        y0DotF[0] = FastMath.cos(t0F);
+        y0DotF[1] = FastMath.sin(t0F).negate();
         return new FieldODEStateAndDerivative<>(t0F, y0F, y0DotF);
     }
 
@@ -164,16 +160,16 @@ class FieldEventSlopeFilterTest {
         integrator.addEventDetector(allEvents);
         FieldEvent<T> onlyIncreasing = new FieldEvent<>(0.1, field.getZero().newInstance(1.0e-7), 100, false, true);
         integrator.addEventDetector(new FieldEventSlopeFilter<>(field, onlyIncreasing,
-                                                                FilterType.TRIGGER_ONLY_INCREASING_EVENTS));
-        T t0   = field.getZero().add(0.5 * FastMath.PI);
+                FilterType.TRIGGER_ONLY_INCREASING_EVENTS));
+        T t0 = field.getZero().add(0.5 * FastMath.PI);
         T tEnd = field.getZero().add(5.5 * FastMath.PI);
-        T[] y  = MathArrays.buildArray(field, 2);
-        y[0]   = field.getZero();
-        y[1]   = field.getOne();
+        T[] y = MathArrays.buildArray(field, 2);
+        y[0] = field.getZero();
+        y[1] = field.getOne();
         assertEquals(tEnd.getReal(),
-                            integrator.integrate(new FieldExpandableODE<>(new FieldSineCosine<T>()),
-                                                 new FieldODEState<>(t0, y), tEnd).getTime().getReal(),
-                            1.0e-7);
+                integrator.integrate(new FieldExpandableODE<>(new FieldSineCosine<T>()),
+                        new FieldODEState<>(t0, y), tEnd).getTime().getReal(),
+                1.0e-7);
 
         assertEquals(5, allEvents.getEventCount());
         assertEquals(2, onlyIncreasing.getEventCount());
@@ -191,16 +187,16 @@ class FieldEventSlopeFilterTest {
         integrator.addEventDetector(allEvents);
         FieldEvent<T> onlyDecreasing = new FieldEvent<>(0.1, field.getZero().newInstance(1.0e-7), 100, true, false);
         integrator.addEventDetector(new FieldEventSlopeFilter<>(field, onlyDecreasing,
-                                                                FilterType.TRIGGER_ONLY_DECREASING_EVENTS));
-        T t0   = field.getZero().add(0.5 * FastMath.PI);
+                FilterType.TRIGGER_ONLY_DECREASING_EVENTS));
+        T t0 = field.getZero().add(0.5 * FastMath.PI);
         T tEnd = field.getZero().add(5.5 * FastMath.PI);
-        T[] y  = MathArrays.buildArray(field, 2);
-        y[0]   = field.getZero();
-        y[1]   = field.getOne();
+        T[] y = MathArrays.buildArray(field, 2);
+        y[0] = field.getZero();
+        y[1] = field.getOne();
         assertEquals(tEnd.getReal(),
-                            integrator.integrate(new FieldExpandableODE<>(new FieldSineCosine<T>()),
-                                                 new FieldODEState<>(t0, y), tEnd).getTime().getReal(),
-                            1.0e-7);
+                integrator.integrate(new FieldExpandableODE<>(new FieldSineCosine<T>()),
+                        new FieldODEState<>(t0, y), tEnd).getTime().getReal(),
+                1.0e-7);
 
         assertEquals(5, allEvents.getEventCount());
         assertEquals(3, onlyDecreasing.getEventCount());
@@ -213,25 +209,25 @@ class FieldEventSlopeFilterTest {
     }
 
     private <T extends CalculusFieldElement<T>> void doestTwoOppositeFiltersField(Field<T> field)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         FieldODEIntegrator<T> integrator = new DormandPrince853FieldIntegrator<>(field, 1.0e-3, 100.0, 1e-7, 1e-7);
         FieldEvent<T> allEvents = new FieldEvent<>(0.1, field.getZero().newInstance(1.0e-7), 100, true, true);
         integrator.addEventDetector(allEvents);
         FieldEvent<T> onlyIncreasing = new FieldEvent<>(0.1, field.getZero().newInstance(1.0e-7), 100, false, true);
         integrator.addEventDetector(new FieldEventSlopeFilter<>(field, onlyIncreasing,
-                                                                FilterType.TRIGGER_ONLY_INCREASING_EVENTS));
+                FilterType.TRIGGER_ONLY_INCREASING_EVENTS));
         FieldEvent<T> onlyDecreasing = new FieldEvent<>(0.1, field.getZero().newInstance(1.0e-7), 100, true, false);
         integrator.addEventDetector(new FieldEventSlopeFilter<>(field, onlyDecreasing,
-                                                                FilterType.TRIGGER_ONLY_DECREASING_EVENTS));
-        T t0   = field.getZero().add(0.5 * FastMath.PI);
+                FilterType.TRIGGER_ONLY_DECREASING_EVENTS));
+        T t0 = field.getZero().add(0.5 * FastMath.PI);
         T tEnd = field.getZero().add(5.5 * FastMath.PI);
-        T[] y  = MathArrays.buildArray(field, 2);
-        y[0]   = field.getZero();
-        y[1]   = field.getOne();
+        T[] y = MathArrays.buildArray(field, 2);
+        y[0] = field.getZero();
+        y[1] = field.getOne();
         assertEquals(tEnd.getReal(),
-                            integrator.integrate(new FieldExpandableODE<>(new FieldSineCosine<T>()),
-                                                 new FieldODEState<>(t0, y), tEnd).getTime().getReal(),
-                            1.0e-7);
+                integrator.integrate(new FieldExpandableODE<>(new FieldSineCosine<T>()),
+                        new FieldODEState<>(t0, y), tEnd).getTime().getReal(),
+                1.0e-7);
 
         assertEquals(5, allEvents.getEventCount());
         assertEquals(2, onlyIncreasing.getEventCount());
@@ -252,24 +248,26 @@ class FieldEventSlopeFilterTest {
         }
     }
 
-    /** State events for this unit test. */
+    /**
+     * State events for this unit test.
+     */
     protected static class FieldEvent<T extends CalculusFieldElement<T>> implements FieldODEEventDetector<T> {
 
-        private final FieldAdaptableInterval<T>             maxCheck;
-        private final int                                   maxIter;
+        private final FieldAdaptableInterval<T> maxCheck;
+        private final int maxIter;
         private final BracketedRealFieldUnivariateSolver<T> solver;
-        private final boolean                               expectDecreasing;
-        private final boolean                               expectIncreasing;
-        private int                                         eventCount;
+        private final boolean expectDecreasing;
+        private final boolean expectIncreasing;
+        private int eventCount;
 
         public FieldEvent(final double maxCheck, final T threshold, final int maxIter,
                           boolean expectDecreasing, boolean expectIncreasing) {
-            this.maxCheck         = (s, isForward) -> maxCheck;
-            this.maxIter          = maxIter;
-            this.solver           = new FieldBracketingNthOrderBrentSolver<>(threshold.getField().getZero(),
-                                                                            threshold,
-                                                                            threshold.getField().getZero(),
-                                                                            5);
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new FieldBracketingNthOrderBrentSolver<>(threshold.getField().getZero(),
+                    threshold,
+                    threshold.getField().getZero(),
+                    5);
             this.expectDecreasing = expectDecreasing;
             this.expectIncreasing = expectIncreasing;
         }

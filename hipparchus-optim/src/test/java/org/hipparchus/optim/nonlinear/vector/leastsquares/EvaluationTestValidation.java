@@ -45,9 +45,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * </code></pre>
  */
 class EvaluationTestValidation {
-    /** Number of runs. */
+    /**
+     * Number of runs.
+     */
     private static final int MONTE_CARLO_RUNS = Integer.parseInt(System.getProperty("mcRuns",
-                                                                                    "100"));
+            "100"));
 
     /**
      * Using a Monte-Carlo procedure, this test checks the error estimations
@@ -76,10 +78,10 @@ class EvaluationTestValidation {
 
         // Samples generator.
         final RandomStraightLinePointGenerator lineGenerator
-            = new RandomStraightLinePointGenerator(slope, offset,
-                                                   yError,
-                                                   -1e3, 1e4,
-                                                   138577L);
+                = new RandomStraightLinePointGenerator(slope, offset,
+                yError,
+                -1e3, 1e4,
+                138577L);
 
         // Number of observations.
         final int numObs = 100; // XXX Should be a command-line option.
@@ -98,7 +100,7 @@ class EvaluationTestValidation {
             sigmaEstimate[i] = new UnitTestUtils.SimpleStatistics();
         }
 
-        final RealVector init = new ArrayRealVector(new double[]{ slope, offset }, false);
+        final RealVector init = new ArrayRealVector(new double[]{slope, offset}, false);
 
         // Monte-Carlo (generates many sets of observations).
         final int mcRepeat = MONTE_CARLO_RUNS;
@@ -140,21 +142,21 @@ class EvaluationTestValidation {
             System.out.println("Parameter #" + i);
 
             System.out.printf("              %+.6e   %+.6e   %+.6e\n",
-                              init.getEntry(i),
-                              paramsFoundByDirectSolution[i].getMean(),
-                              paramsFoundByDirectSolution[i].getStandardDeviation());
+                    init.getEntry(i),
+                    paramsFoundByDirectSolution[i].getMean(),
+                    paramsFoundByDirectSolution[i].getStandardDeviation());
 
             System.out.printf("sigma: %+.6e (%+.6e)\n",
-                              sigmaEstimate[i].getMean(),
-                              sigmaEstimate[i].getStandardDeviation());
+                    sigmaEstimate[i].getMean(),
+                    sigmaEstimate[i].getStandardDeviation());
         }
         System.out.println(line);
 
         // Check the error estimation.
         for (int i = 0; i < numParams; i++) {
             assertEquals(paramsFoundByDirectSolution[i].getStandardDeviation(),
-                                sigmaEstimate[i].getMean(),
-                                8e-2);
+                    sigmaEstimate[i].getMean(),
+                    8e-2);
         }
     }
 
@@ -194,10 +196,10 @@ class EvaluationTestValidation {
 
         // Samples generator.
         final RandomStraightLinePointGenerator lineGenerator
-            = new RandomStraightLinePointGenerator(slope, offset,
-                                                   yError,
-                                                   -1e3, 1e4,
-                                                   13839013L);
+                = new RandomStraightLinePointGenerator(slope, offset,
+                yError,
+                -1e3, 1e4,
+                13839013L);
 
         // Number of observations.
         final int numObs = 10;
@@ -237,16 +239,16 @@ class EvaluationTestValidation {
         final double offsetRange = 10 * sigma.getEntry(1);
         final double minSlope = slope - 0.5 * slopeRange;
         final double minOffset = offset - 0.5 * offsetRange;
-        final double deltaSlope =  slopeRange/ gridSize;
+        final double deltaSlope = slopeRange / gridSize;
         final double deltaOffset = offsetRange / gridSize;
         for (int i = 0; i < gridSize; i++) {
             final double s = minSlope + i * deltaSlope;
             for (int j = 0; j < gridSize; j++) {
                 final double o = minOffset + j * deltaOffset;
                 final double chi2N = getChi2N(lsp,
-                        new ArrayRealVector(new double[] {s, o}, false));
+                        new ArrayRealVector(new double[]{s, o}, false));
 
-                paramsAndChi2.add(new double[] {s, o, chi2N});
+                paramsAndChi2.add(new double[]{s, o, chi2N});
             }
         }
 
@@ -285,7 +287,7 @@ class EvaluationTestValidation {
         System.out.println("# " + numLarger + " sets filtered out");
     }
 
-    LeastSquaresBuilder builder(StraightLineProblem problem){
+    LeastSquaresBuilder builder(StraightLineProblem problem) {
         return new LeastSquaresBuilder()
                 .model(problem.getModelFunction(), problem.getModelFunctionJacobian())
                 .target(problem.target())
@@ -293,6 +295,7 @@ class EvaluationTestValidation {
                 //unused start point to avoid NPE
                 .start(new double[2]);
     }
+
     /**
      * @return the normalized chi-square.
      */

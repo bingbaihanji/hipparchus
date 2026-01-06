@@ -27,9 +27,7 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class IntervalTest {
 
@@ -40,9 +38,9 @@ class IntervalTest {
         assertEquals(4.0, interval.getBarycenter(), 1.0e-10);
         assertEquals(Region.Location.BOUNDARY, interval.checkPoint(2.3, 1.0e-10));
         assertEquals(Region.Location.BOUNDARY, interval.checkPoint(5.7, 1.0e-10));
-        assertEquals(Region.Location.OUTSIDE,  interval.checkPoint(1.2, 1.0e-10));
-        assertEquals(Region.Location.OUTSIDE,  interval.checkPoint(8.7, 1.0e-10));
-        assertEquals(Region.Location.INSIDE,   interval.checkPoint(3.0, 1.0e-10));
+        assertEquals(Region.Location.OUTSIDE, interval.checkPoint(1.2, 1.0e-10));
+        assertEquals(Region.Location.OUTSIDE, interval.checkPoint(8.7, 1.0e-10));
+        assertEquals(Region.Location.INSIDE, interval.checkPoint(3.0, 1.0e-10));
         assertEquals(2.3, interval.getInf(), 1.0e-10);
         assertEquals(5.7, interval.getSup(), 1.0e-10);
     }
@@ -50,11 +48,11 @@ class IntervalTest {
     @Test
     void testTolerance() {
         Interval interval = new Interval(2.3, 5.7);
-        assertEquals(Region.Location.OUTSIDE,  interval.checkPoint(1.2, 1.0));
+        assertEquals(Region.Location.OUTSIDE, interval.checkPoint(1.2, 1.0));
         assertEquals(Region.Location.BOUNDARY, interval.checkPoint(1.2, 1.2));
-        assertEquals(Region.Location.OUTSIDE,  interval.checkPoint(8.7, 2.9));
+        assertEquals(Region.Location.OUTSIDE, interval.checkPoint(8.7, 2.9));
         assertEquals(Region.Location.BOUNDARY, interval.checkPoint(8.7, 3.1));
-        assertEquals(Region.Location.INSIDE,   interval.checkPoint(3.0, 0.6));
+        assertEquals(Region.Location.INSIDE, interval.checkPoint(3.0, 0.6));
         assertEquals(Region.Location.BOUNDARY, interval.checkPoint(3.0, 0.8));
     }
 
@@ -62,10 +60,10 @@ class IntervalTest {
     void testInfinite() {
         Interval interval = new Interval(9.0, Double.POSITIVE_INFINITY);
         assertEquals(Region.Location.BOUNDARY, interval.checkPoint(9.0, 1.0e-10));
-        assertEquals(Region.Location.OUTSIDE,  interval.checkPoint(8.4, 1.0e-10));
+        assertEquals(Region.Location.OUTSIDE, interval.checkPoint(8.4, 1.0e-10));
         for (double e = 1.0; e <= 6.0; e += 1.0) {
             assertEquals(Region.Location.INSIDE,
-                                interval.checkPoint(FastMath.pow(10.0, e), 1.0e-10));
+                    interval.checkPoint(FastMath.pow(10.0, e), 1.0e-10));
         }
         assertTrue(Double.isInfinite(interval.getSize()));
         assertEquals(9.0, interval.getInf(), 1.0e-10);

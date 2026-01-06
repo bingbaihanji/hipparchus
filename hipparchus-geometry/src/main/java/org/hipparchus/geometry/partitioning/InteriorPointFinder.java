@@ -21,6 +21,7 @@ import org.hipparchus.geometry.Space;
 
 /**
  * Finder for interior points.
+ *
  * @param <S> Type of the space.
  * @param <P> Type of the points in space.
  * @param <H> Type of the hyperplane.
@@ -28,39 +29,50 @@ import org.hipparchus.geometry.Space;
  * @since 4.0
  */
 public class InteriorPointFinder<S extends Space,
-                                 P extends Point<S, P>,
-                                 H extends Hyperplane<S, P, H, I>,
-                                 I extends SubHyperplane<S, P, H, I>>
-    implements BSPTreeVisitor<S, P, H, I> {
+        P extends Point<S, P>,
+        H extends Hyperplane<S, P, H, I>,
+        I extends SubHyperplane<S, P, H, I>>
+        implements BSPTreeVisitor<S, P, H, I> {
 
-    /** Default point to use for whole space. */
+    /**
+     * Default point to use for whole space.
+     */
     private final P defaultPoint;
 
-    /** Selected point. */
+    /**
+     * Selected point.
+     */
     private BSPTree.InteriorPoint<S, P> selected;
 
     /**
      * Simple constructor.
+     *
      * @param defaultPoint default point to use for whole space
      */
     public InteriorPointFinder(final P defaultPoint) {
         this.defaultPoint = defaultPoint;
-        this.selected     = null;
+        this.selected = null;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Order visitOrder(final BSPTree<S, P, H, I> node) {
         return Order.MINUS_PLUS_SUB;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void visitInternalNode(final BSPTree<S, P, H, I> node) {
         // nothing to do
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void visitLeafNode(final BSPTree<S, P, H, I> node) {
         if ((Boolean) node.getAttribute()) {
@@ -75,6 +87,7 @@ public class InteriorPointFinder<S extends Space,
 
     /**
      * Get the point found.
+     *
      * @return found point (null if tree was empty)
      */
     public BSPTree.InteriorPoint<S, P> getPoint() {

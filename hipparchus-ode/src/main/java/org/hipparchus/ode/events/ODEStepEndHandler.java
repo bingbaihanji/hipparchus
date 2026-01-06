@@ -20,14 +20,17 @@ package org.hipparchus.ode.events;
 import org.hipparchus.ode.ODEState;
 import org.hipparchus.ode.ODEStateAndDerivative;
 
-/** This interface represents a handler for discrete events triggered
+/**
+ * This interface represents a handler for discrete events triggered
  * during ODE integration at each step end.
+ *
  * @see org.hipparchus.ode.events
  * @since 3.0
  */
-public interface ODEStepEndHandler  {
+public interface ODEStepEndHandler {
 
-    /** Initialize step end handler at the start of an ODE integration.
+    /**
+     * Initialize step end handler at the start of an ODE integration.
      * <p>
      * This method is called once at the start of the integration. It
      * may be used by the step end handler to initialize some internal data
@@ -36,15 +39,17 @@ public interface ODEStepEndHandler  {
      * <p>
      * The default implementation does nothing
      * </p>
+     *
      * @param initialState initial time, state vector and derivative
-     * @param finalTime target time for the integration
+     * @param finalTime    target time for the integration
      */
     default void init(ODEStateAndDerivative initialState, double finalTime) {
         // nothing by default
     }
 
-    /** Handle an event and choose what to do next.
-
+    /**
+     * Handle an event and choose what to do next.
+     *
      * <p>This method is called when the integrator has accepted a step
      * ending exactly on step end, just <em>after</em>
      * the step handler itself is called (see below for scheduling). It
@@ -77,8 +82,8 @@ public interface ODEStepEndHandler  {
      * This scheduling allows user code called by this method and user code called by step
      * handlers to get values of the independent time variable consistent with integration direction.</p>
      *
-     * @param state current value of the independent <i>time</i> variable, state vector
-     * and derivative at step end
+     * @param state   current value of the independent <i>time</i> variable, state vector
+     *                and derivative at step end
      * @param forward if true, propagation is forward
      * @return indication of what the integrator should do next, this
      * value must be one of {@link Action#STOP}, {@link Action#RESET_STATE},
@@ -87,7 +92,8 @@ public interface ODEStepEndHandler  {
      */
     Action stepEndOccurred(ODEStateAndDerivative state, boolean forward);
 
-    /** Reset the state prior to continue the integration.
+    /**
+     * Reset the state prior to continue the integration.
      *
      * <p>This method is called after the step handler has returned and
      * before the next step is started, but only when {@link
@@ -97,8 +103,9 @@ public interface ODEStepEndHandler  {
      * next step, without perturbing the step handler of the finishing
      * step.</p>
      * <p>The default implementation returns its argument.</p>
+     *
      * @param state current value of the independent <i>time</i> variable, state vector
-     * and derivative at step end
+     *              and derivative at step end
      * @return reset state (note that it does not include the derivatives, they will
      * be added automatically by the integrator afterwards)
      */

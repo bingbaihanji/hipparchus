@@ -21,33 +21,43 @@
  */
 package org.hipparchus.stat.inference;
 
-import java.util.Collection;
-
 import org.hipparchus.distribution.RealDistribution;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.exception.NullArgumentException;
 import org.hipparchus.stat.descriptive.StatisticalSummary;
 
+import java.util.Collection;
+
 /**
  * A collection of static methods to create inference test instances or to
  * perform inference tests.
  */
-public class InferenceTestUtils  {
+public class InferenceTestUtils {
 
-    /** Singleton TTest instance. */
+    /**
+     * Singleton TTest instance.
+     */
     private static final TTest T_TEST = new TTest();
 
-    /** Singleton ChiSquareTest instance. */
+    /**
+     * Singleton ChiSquareTest instance.
+     */
     private static final ChiSquareTest CHI_SQUARE_TEST = new ChiSquareTest();
 
-    /** Singleton OneWayAnova instance. */
+    /**
+     * Singleton OneWayAnova instance.
+     */
     private static final OneWayAnova ONE_WAY_ANANOVA = new OneWayAnova();
 
-    /** Singleton G-Test instance. */
+    /**
+     * Singleton G-Test instance.
+     */
     private static final GTest G_TEST = new GTest();
 
-    /** Singleton K-S test instance */
+    /**
+     * Singleton K-S test instance
+     */
     private static final KolmogorovSmirnovTest KS_TEST = new KolmogorovSmirnovTest();
 
     /**
@@ -88,11 +98,11 @@ public class InferenceTestUtils  {
      * @param sample1 array of sample data values
      * @param sample2 array of sample data values
      * @return t statistic
-     * @throws NullArgumentException if the arrays are <code>null</code>
+     * @throws NullArgumentException        if the arrays are <code>null</code>
      * @throws MathIllegalArgumentException if the length of the arrays is &lt; 2
      */
     public static double homoscedasticT(final double[] sample1, final double[] sample2)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         return T_TEST.homoscedasticT(sample1, sample2);
     }
 
@@ -129,12 +139,12 @@ public class InferenceTestUtils  {
      * @param sampleStats1 StatisticalSummary describing data from the first sample
      * @param sampleStats2 StatisticalSummary describing data from the second sample
      * @return t statistic
-     * @throws NullArgumentException if the sample statistics are <code>null</code>
+     * @throws NullArgumentException        if the sample statistics are <code>null</code>
      * @throws MathIllegalArgumentException if the number of samples is &lt; 2
      */
     public static double homoscedasticT(final StatisticalSummary sampleStats1,
                                         final StatisticalSummary sampleStats2)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         return T_TEST.homoscedasticT(sampleStats1, sampleStats2);
     }
 
@@ -184,17 +194,17 @@ public class InferenceTestUtils  {
      *
      * @param sample1 array of sample data values
      * @param sample2 array of sample data values
-     * @param alpha significance level of the test
+     * @param alpha   significance level of the test
      * @return true if the null hypothesis can be rejected with
      * confidence 1 - alpha
-     * @throws NullArgumentException if the arrays are <code>null</code>
+     * @throws NullArgumentException        if the arrays are <code>null</code>
      * @throws MathIllegalArgumentException if the length of the arrays is &lt; 2
      * @throws MathIllegalArgumentException if <code>alpha</code> is not in the range (0, 0.5]
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static boolean homoscedasticTTest(final double[] sample1, final double[] sample2,
                                              final double alpha)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return T_TEST.homoscedasticTTest(sample1, sample2, alpha);
     }
 
@@ -229,12 +239,12 @@ public class InferenceTestUtils  {
      * @param sample1 array of sample data values
      * @param sample2 array of sample data values
      * @return p-value for t-test
-     * @throws NullArgumentException if the arrays are <code>null</code>
+     * @throws NullArgumentException        if the arrays are <code>null</code>
      * @throws MathIllegalArgumentException if the length of the arrays is &lt; 2
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static double homoscedasticTTest(final double[] sample1, final double[] sample2)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return T_TEST.homoscedasticTTest(sample1, sample2);
     }
 
@@ -266,16 +276,16 @@ public class InferenceTestUtils  {
      * at least 2 observations.
      * </li></ul>
      *
-     * @param sampleStats1  StatisticalSummary describing data from the first sample
-     * @param sampleStats2  StatisticalSummary describing data from the second sample
+     * @param sampleStats1 StatisticalSummary describing data from the first sample
+     * @param sampleStats2 StatisticalSummary describing data from the second sample
      * @return p-value for t-test
-     * @throws NullArgumentException if the sample statistics are <code>null</code>
+     * @throws NullArgumentException        if the sample statistics are <code>null</code>
      * @throws MathIllegalArgumentException if the number of samples is &lt; 2
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static double homoscedasticTTest(final StatisticalSummary sampleStats1,
                                             final StatisticalSummary sampleStats2)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return T_TEST.homoscedasticTTest(sampleStats1, sampleStats2);
     }
 
@@ -296,13 +306,13 @@ public class InferenceTestUtils  {
      * @param sample1 array of sample data values
      * @param sample2 array of sample data values
      * @return t statistic
-     * @throws NullArgumentException if the arrays are <code>null</code>
+     * @throws NullArgumentException        if the arrays are <code>null</code>
      * @throws MathIllegalArgumentException if the arrays are empty
      * @throws MathIllegalArgumentException if the length of the arrays is not equal
      * @throws MathIllegalArgumentException if the length of the arrays is &lt; 2
      */
     public static double pairedT(final double[] sample1, final double[] sample2)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         return T_TEST.pairedT(sample1, sample2);
     }
 
@@ -333,19 +343,19 @@ public class InferenceTestUtils  {
      *
      * @param sample1 array of sample data values
      * @param sample2 array of sample data values
-     * @param alpha significance level of the test
+     * @param alpha   significance level of the test
      * @return true if the null hypothesis can be rejected with
      * confidence 1 - alpha
-     * @throws NullArgumentException if the arrays are <code>null</code>
+     * @throws NullArgumentException        if the arrays are <code>null</code>
      * @throws MathIllegalArgumentException if the arrays are empty
      * @throws MathIllegalArgumentException if the length of the arrays is not equal
      * @throws MathIllegalArgumentException if the length of the arrays is &lt; 2
      * @throws MathIllegalArgumentException if <code>alpha</code> is not in the range (0, 0.5]
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static boolean pairedTTest(final double[] sample1, final double[] sample2,
                                       final double alpha)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return T_TEST.pairedTTest(sample1, sample2, alpha);
     }
 
@@ -380,14 +390,14 @@ public class InferenceTestUtils  {
      * @param sample1 array of sample data values
      * @param sample2 array of sample data values
      * @return p-value for t-test
-     * @throws NullArgumentException if the arrays are <code>null</code>
+     * @throws NullArgumentException        if the arrays are <code>null</code>
      * @throws MathIllegalArgumentException if the arrays are empty
      * @throws MathIllegalArgumentException if the length of the arrays is not equal
      * @throws MathIllegalArgumentException if the length of the arrays is &lt; 2
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static double pairedTTest(final double[] sample1, final double[] sample2)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return T_TEST.pairedTTest(sample1, sample2);
     }
 
@@ -402,14 +412,14 @@ public class InferenceTestUtils  {
      * <li>The observed array length must be at least 2.
      * </li></ul>
      *
-     * @param mu comparison constant
+     * @param mu       comparison constant
      * @param observed array of values
      * @return t statistic
-     * @throws NullArgumentException if <code>observed</code> is <code>null</code>
+     * @throws NullArgumentException        if <code>observed</code> is <code>null</code>
      * @throws MathIllegalArgumentException if the length of <code>observed</code> is &lt; 2
      */
     public static double t(final double mu, final double[] observed)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         return T_TEST.t(mu, observed);
     }
 
@@ -425,14 +435,14 @@ public class InferenceTestUtils  {
      * <li><code>observed.getN() &ge; 2</code>.
      * </li></ul>
      *
-     * @param mu comparison constant
+     * @param mu          comparison constant
      * @param sampleStats DescriptiveStatistics holding sample summary statitstics
      * @return t statistic
-     * @throws NullArgumentException if <code>sampleStats</code> is <code>null</code>
+     * @throws NullArgumentException        if <code>sampleStats</code> is <code>null</code>
      * @throws MathIllegalArgumentException if the number of samples is &lt; 2
      */
     public static double t(final double mu, final StatisticalSummary sampleStats)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         return T_TEST.t(mu, sampleStats);
     }
 
@@ -448,7 +458,7 @@ public class InferenceTestUtils  {
      * <p>
      * &nbsp;&nbsp; <code>  t = (m1 - m2) / sqrt(var1/n1 + var2/n2)</code>
      * </p><p>
-     *  where <strong><code>n1</code></strong> is the size of the first sample
+     * where <strong><code>n1</code></strong> is the size of the first sample
      * <strong><code> n2</code></strong> is the size of the second sample;
      * <strong><code> m1</code></strong> is the mean of the first sample;
      * <strong><code> m2</code></strong> is the mean of the second sample;
@@ -463,11 +473,11 @@ public class InferenceTestUtils  {
      * @param sample1 array of sample data values
      * @param sample2 array of sample data values
      * @return t statistic
-     * @throws NullArgumentException if the arrays are <code>null</code>
+     * @throws NullArgumentException        if the arrays are <code>null</code>
      * @throws MathIllegalArgumentException if the length of the arrays is &lt; 2
      */
     public static double t(final double[] sample1, final double[] sample2)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         return T_TEST.t(sample1, sample2);
     }
 
@@ -481,7 +491,7 @@ public class InferenceTestUtils  {
      * This statistic can be used to perform a two-sample t-test to compare
      * sample means.</p>
      * <p>
-      * The returned  t-statistic is</p>
+     * The returned  t-statistic is</p>
      * <p>
      * &nbsp;&nbsp; <code>  t = (m1 - m2) / sqrt(var1/n1 + var2/n2)</code>
      * </p><p>
@@ -501,12 +511,12 @@ public class InferenceTestUtils  {
      * @param sampleStats1 StatisticalSummary describing data from the first sample
      * @param sampleStats2 StatisticalSummary describing data from the second sample
      * @return t statistic
-     * @throws NullArgumentException if the sample statistics are <code>null</code>
+     * @throws NullArgumentException        if the sample statistics are <code>null</code>
      * @throws MathIllegalArgumentException if the number of samples is &lt; 2
      */
     public static double t(final StatisticalSummary sampleStats1,
                            final StatisticalSummary sampleStats2)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         return T_TEST.t(sampleStats1, sampleStats2);
     }
 
@@ -539,17 +549,17 @@ public class InferenceTestUtils  {
      * <li>The observed array length must be at least 2.
      * </li></ul>
      *
-     * @param mu constant value to compare sample mean against
+     * @param mu     constant value to compare sample mean against
      * @param sample array of sample data values
-     * @param alpha significance level of the test
+     * @param alpha  significance level of the test
      * @return p-value
-     * @throws NullArgumentException if the sample array is <code>null</code>
+     * @throws NullArgumentException        if the sample array is <code>null</code>
      * @throws MathIllegalArgumentException if the length of the array is &lt; 2
      * @throws MathIllegalArgumentException if <code>alpha</code> is not in the range (0, 0.5]
-     * @throws MathIllegalStateException if an error computing the p-value
+     * @throws MathIllegalStateException    if an error computing the p-value
      */
     public static boolean tTest(final double mu, final double[] sample, final double alpha)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return T_TEST.tTest(mu, sample, alpha);
     }
 
@@ -574,16 +584,16 @@ public class InferenceTestUtils  {
      * <li>The observed array length must be at least 2.
      * </li></ul>
      *
-     * @param mu constant value to compare sample mean against
+     * @param mu     constant value to compare sample mean against
      * @param sample array of sample data values
      * @return p-value
-     * @throws NullArgumentException if the sample array is <code>null</code>
+     * @throws NullArgumentException        if the sample array is <code>null</code>
      * @throws MathIllegalArgumentException if the length of the array is &lt; 2
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static double tTest(final double mu, final double[] sample)
-        throws MathIllegalArgumentException, NullArgumentException,
-        MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException,
+            MathIllegalStateException {
         return T_TEST.tTest(mu, sample);
     }
 
@@ -617,18 +627,18 @@ public class InferenceTestUtils  {
      * <li>The sample must include at least 2 observations.
      * </li></ul>
      *
-     * @param mu constant value to compare sample mean against
+     * @param mu          constant value to compare sample mean against
      * @param sampleStats StatisticalSummary describing sample data values
-     * @param alpha significance level of the test
+     * @param alpha       significance level of the test
      * @return p-value
-     * @throws NullArgumentException if <code>sampleStats</code> is <code>null</code>
+     * @throws NullArgumentException        if <code>sampleStats</code> is <code>null</code>
      * @throws MathIllegalArgumentException if the number of samples is &lt; 2
      * @throws MathIllegalArgumentException if <code>alpha</code> is not in the range (0, 0.5]
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static boolean tTest(final double mu, final StatisticalSummary sampleStats,
                                 final double alpha)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return T_TEST.tTest(mu, sampleStats, alpha);
     }
 
@@ -655,16 +665,16 @@ public class InferenceTestUtils  {
      * <li>The sample must contain at least 2 observations.
      * </li></ul>
      *
-     * @param mu constant value to compare sample mean against
+     * @param mu          constant value to compare sample mean against
      * @param sampleStats StatisticalSummary describing sample data
      * @return p-value
-     * @throws NullArgumentException if <code>sampleStats</code> is <code>null</code>
+     * @throws NullArgumentException        if <code>sampleStats</code> is <code>null</code>
      * @throws MathIllegalArgumentException if the number of samples is &lt; 2
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static double tTest(final double mu, final StatisticalSummary sampleStats)
-        throws MathIllegalArgumentException, NullArgumentException,
-        MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException,
+            MathIllegalStateException {
         return T_TEST.tTest(mu, sampleStats);
     }
 
@@ -713,17 +723,17 @@ public class InferenceTestUtils  {
      *
      * @param sample1 array of sample data values
      * @param sample2 array of sample data values
-     * @param alpha significance level of the test
+     * @param alpha   significance level of the test
      * @return true if the null hypothesis can be rejected with
      * confidence 1 - alpha
-     * @throws NullArgumentException if the arrays are <code>null</code>
+     * @throws NullArgumentException        if the arrays are <code>null</code>
      * @throws MathIllegalArgumentException if the length of the arrays is &lt; 2
      * @throws MathIllegalArgumentException if <code>alpha</code> is not in the range (0, 0.5]
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static boolean tTest(final double[] sample1, final double[] sample2,
                                 final double alpha)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return T_TEST.tTest(sample1, sample2, alpha);
     }
 
@@ -761,13 +771,13 @@ public class InferenceTestUtils  {
      * @param sample1 array of sample data values
      * @param sample2 array of sample data values
      * @return p-value for t-test
-     * @throws NullArgumentException if the arrays are <code>null</code>
+     * @throws NullArgumentException        if the arrays are <code>null</code>
      * @throws MathIllegalArgumentException if the length of the arrays is &lt; 2
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static double tTest(final double[] sample1, final double[] sample2)
-        throws MathIllegalArgumentException, NullArgumentException,
-        MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException,
+            MathIllegalStateException {
         return T_TEST.tTest(sample1, sample2);
     }
 
@@ -819,18 +829,18 @@ public class InferenceTestUtils  {
      *
      * @param sampleStats1 StatisticalSummary describing sample data values
      * @param sampleStats2 StatisticalSummary describing sample data values
-     * @param alpha significance level of the test
+     * @param alpha        significance level of the test
      * @return true if the null hypothesis can be rejected with
      * confidence 1 - alpha
-     * @throws NullArgumentException if the sample statistics are <code>null</code>
+     * @throws NullArgumentException        if the sample statistics are <code>null</code>
      * @throws MathIllegalArgumentException if the number of samples is &lt; 2
      * @throws MathIllegalArgumentException if <code>alpha</code> is not in the range (0, 0.5]
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static boolean tTest(final StatisticalSummary sampleStats1,
                                 final StatisticalSummary sampleStats2,
                                 final double alpha)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return T_TEST.tTest(sampleStats1, sampleStats2, alpha);
     }
 
@@ -863,17 +873,17 @@ public class InferenceTestUtils  {
      * at least 2 observations.
      * </li></ul>
      *
-     * @param sampleStats1  StatisticalSummary describing data from the first sample
-     * @param sampleStats2  StatisticalSummary describing data from the second sample
+     * @param sampleStats1 StatisticalSummary describing data from the first sample
+     * @param sampleStats2 StatisticalSummary describing data from the second sample
      * @return p-value for t-test
-     * @throws NullArgumentException if the sample statistics are <code>null</code>
+     * @throws NullArgumentException        if the sample statistics are <code>null</code>
      * @throws MathIllegalArgumentException if the number of samples is &lt; 2
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static double tTest(final StatisticalSummary sampleStats1,
                                final StatisticalSummary sampleStats2)
-        throws MathIllegalArgumentException, NullArgumentException,
-        MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException,
+            MathIllegalStateException {
         return T_TEST.tTest(sampleStats1, sampleStats2);
     }
 
@@ -905,11 +915,11 @@ public class InferenceTestUtils  {
      * @return chiSquare test statistic
      * @throws MathIllegalArgumentException if <code>observed</code> has negative entries
      * @throws MathIllegalArgumentException if <code>expected</code> has entries that are
-     * not strictly positive
+     *                                      not strictly positive
      * @throws MathIllegalArgumentException if the arrays length is less than 2
      */
     public static double chiSquare(final double[] expected, final long[] observed)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return CHI_SQUARE_TEST.chiSquare(expected, observed);
     }
 
@@ -936,12 +946,12 @@ public class InferenceTestUtils  {
      *
      * @param counts array representation of 2-way table
      * @return chiSquare test statistic
-     * @throws NullArgumentException if the array is null
+     * @throws NullArgumentException        if the array is null
      * @throws MathIllegalArgumentException if the array is not rectangular
      * @throws MathIllegalArgumentException if {@code counts} has negative entries
      */
     public static double chiSquare(final long[][] counts)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         return CHI_SQUARE_TEST.chiSquare(counts);
     }
 
@@ -975,19 +985,19 @@ public class InferenceTestUtils  {
      *
      * @param observed array of observed frequency counts
      * @param expected array of expected frequency counts
-     * @param alpha significance level of the test
+     * @param alpha    significance level of the test
      * @return true iff null hypothesis can be rejected with confidence
      * 1 - alpha
      * @throws MathIllegalArgumentException if <code>observed</code> has negative entries
      * @throws MathIllegalArgumentException if <code>expected</code> has entries that are
-     * not strictly positive
+     *                                      not strictly positive
      * @throws MathIllegalArgumentException if the arrays length is less than 2
      * @throws MathIllegalArgumentException if <code>alpha</code> is not in the range (0, 0.5]
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static boolean chiSquareTest(final double[] expected, final long[] observed,
                                         final double alpha)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         return CHI_SQUARE_TEST.chiSquareTest(expected, observed, alpha);
     }
 
@@ -1023,12 +1033,12 @@ public class InferenceTestUtils  {
      * @return p-value
      * @throws MathIllegalArgumentException if <code>observed</code> has negative entries
      * @throws MathIllegalArgumentException if <code>expected</code> has entries that are
-     * not strictly positive
+     *                                      not strictly positive
      * @throws MathIllegalArgumentException if the arrays length is less than 2
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static double chiSquareTest(final double[] expected, final long[] observed)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         return CHI_SQUARE_TEST.chiSquareTest(expected, observed);
     }
 
@@ -1062,17 +1072,17 @@ public class InferenceTestUtils  {
      * <code>IllegalArgumentException</code> is thrown.
      *
      * @param counts array representation of 2-way table
-     * @param alpha significance level of the test
+     * @param alpha  significance level of the test
      * @return true iff null hypothesis can be rejected with confidence
      * 1 - alpha
-     * @throws NullArgumentException if the array is null
+     * @throws NullArgumentException        if the array is null
      * @throws MathIllegalArgumentException if the array is not rectangular
      * @throws MathIllegalArgumentException if {@code counts} has any negative entries
      * @throws MathIllegalArgumentException if <code>alpha</code> is not in the range (0, 0.5]
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static boolean chiSquareTest(final long[][] counts, final double alpha)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return CHI_SQUARE_TEST.chiSquareTest(counts, alpha);
     }
 
@@ -1101,13 +1111,13 @@ public class InferenceTestUtils  {
      *
      * @param counts array representation of 2-way table
      * @return p-value
-     * @throws NullArgumentException if the array is null
+     * @throws NullArgumentException        if the array is null
      * @throws MathIllegalArgumentException if the array is not rectangular
      * @throws MathIllegalArgumentException if {@code counts} has negative entries
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static double chiSquareTest(final long[][] counts)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return CHI_SQUARE_TEST.chiSquareTest(counts);
     }
 
@@ -1149,14 +1159,14 @@ public class InferenceTestUtils  {
      * @return chiSquare test statistic
      * @throws MathIllegalArgumentException the the length of the arrays does not match
      * @throws MathIllegalArgumentException if any entries in <code>observed1</code> or
-     * <code>observed2</code> are negative
+     *                                      <code>observed2</code> are negative
      * @throws MathIllegalArgumentException if either all counts of <code>observed1</code> or
-     * <code>observed2</code> are zero, or if the count at some index is zero
-     * for both arrays
+     *                                      <code>observed2</code> are zero, or if the count at some index is zero
+     *                                      for both arrays
      */
     public static double chiSquareDataSetsComparison(final long[] observed1,
                                                      final long[] observed2)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return CHI_SQUARE_TEST.chiSquareDataSetsComparison(observed1, observed2);
     }
 
@@ -1193,16 +1203,16 @@ public class InferenceTestUtils  {
      * @return p-value
      * @throws MathIllegalArgumentException the the length of the arrays does not match
      * @throws MathIllegalArgumentException if any entries in <code>observed1</code> or
-     * <code>observed2</code> are negative
+     *                                      <code>observed2</code> are negative
      * @throws MathIllegalArgumentException if either all counts of <code>observed1</code> or
-     * <code>observed2</code> are zero, or if the count at the same index is zero
-     * for both arrays
-     * @throws MathIllegalStateException if an error occurs computing the p-value
+     *                                      <code>observed2</code> are zero, or if the count at the same index is zero
+     *                                      for both arrays
+     * @throws MathIllegalStateException    if an error occurs computing the p-value
      */
     public static double chiSquareTestDataSetsComparison(final long[] observed1,
                                                          final long[] observed2)
-        throws MathIllegalArgumentException,
-        MathIllegalStateException {
+            throws MathIllegalArgumentException,
+            MathIllegalStateException {
         return CHI_SQUARE_TEST.chiSquareTestDataSetsComparison(observed1, observed2);
     }
 
@@ -1233,22 +1243,22 @@ public class InferenceTestUtils  {
      *
      * @param observed1 array of observed frequency counts of the first data set
      * @param observed2 array of observed frequency counts of the second data set
-     * @param alpha significance level of the test
+     * @param alpha     significance level of the test
      * @return true iff null hypothesis can be rejected with confidence
      * 1 - alpha
      * @throws MathIllegalArgumentException the the length of the arrays does not match
      * @throws MathIllegalArgumentException if any entries in <code>observed1</code> or
-     * <code>observed2</code> are negative
+     *                                      <code>observed2</code> are negative
      * @throws MathIllegalArgumentException if either all counts of <code>observed1</code> or
-     * <code>observed2</code> are zero, or if the count at the same index is zero
-     * for both arrays
+     *                                      <code>observed2</code> are zero, or if the count at the same index is zero
+     *                                      for both arrays
      * @throws MathIllegalArgumentException if <code>alpha</code> is not in the range (0, 0.5]
-     * @throws MathIllegalStateException if an error occurs performing the test
+     * @throws MathIllegalStateException    if an error occurs performing the test
      */
     public static boolean chiSquareTestDataSetsComparison(final long[] observed1,
                                                           final long[] observed2,
                                                           final double alpha)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         return CHI_SQUARE_TEST.chiSquareTestDataSetsComparison(observed1, observed2, alpha);
     }
 
@@ -1277,15 +1287,15 @@ public class InferenceTestUtils  {
      * here</a></p>
      *
      * @param categoryData <code>Collection</code> of <code>double[]</code>
-     * arrays each containing data for one category
+     *                     arrays each containing data for one category
      * @return Fvalue
-     * @throws NullArgumentException if <code>categoryData</code> is <code>null</code>
+     * @throws NullArgumentException        if <code>categoryData</code> is <code>null</code>
      * @throws MathIllegalArgumentException if the length of the <code>categoryData</code>
-     * array is less than 2 or a contained <code>double[]</code> array does not have
-     * at least two values
+     *                                      array is less than 2 or a contained <code>double[]</code> array does not have
+     *                                      at least two values
      */
     public static double oneWayAnovaFValue(final Collection<double[]> categoryData)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         return ONE_WAY_ANANOVA.anovaFValue(categoryData);
     }
 
@@ -1312,18 +1322,18 @@ public class InferenceTestUtils  {
      * is the Hipparchus implementation of the F distribution.</p>
      *
      * @param categoryData <code>Collection</code> of <code>double[]</code>
-     * arrays each containing data for one category
+     *                     arrays each containing data for one category
      * @return Pvalue
-     * @throws NullArgumentException if <code>categoryData</code> is <code>null</code>
+     * @throws NullArgumentException        if <code>categoryData</code> is <code>null</code>
      * @throws MathIllegalArgumentException if the length of the <code>categoryData</code>
-     * array is less than 2 or a contained <code>double[]</code> array does not have
-     * at least two values
-     * @throws MathIllegalStateException if the p-value can not be computed due to a convergence error
-     * @throws MathIllegalStateException if the maximum number of iterations is exceeded
+     *                                      array is less than 2 or a contained <code>double[]</code> array does not have
+     *                                      at least two values
+     * @throws MathIllegalStateException    if the p-value can not be computed due to a convergence error
+     * @throws MathIllegalStateException    if the maximum number of iterations is exceeded
      */
     public static double oneWayAnovaPValue(final Collection<double[]> categoryData)
-        throws MathIllegalArgumentException, NullArgumentException,
-        MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException,
+            MathIllegalStateException {
         return ONE_WAY_ANANOVA.anovaPValue(categoryData);
     }
 
@@ -1351,21 +1361,21 @@ public class InferenceTestUtils  {
      * <p>True is returned iff the estimated p-value is less than alpha.</p>
      *
      * @param categoryData <code>Collection</code> of <code>double[]</code>
-     * arrays each containing data for one category
-     * @param alpha significance level of the test
+     *                     arrays each containing data for one category
+     * @param alpha        significance level of the test
      * @return true if the null hypothesis can be rejected with
      * confidence 1 - alpha
-     * @throws NullArgumentException if <code>categoryData</code> is <code>null</code>
+     * @throws NullArgumentException        if <code>categoryData</code> is <code>null</code>
      * @throws MathIllegalArgumentException if the length of the <code>categoryData</code>
-     * array is less than 2 or a contained <code>double[]</code> array does not have
-     * at least two values
+     *                                      array is less than 2 or a contained <code>double[]</code> array does not have
+     *                                      at least two values
      * @throws MathIllegalArgumentException if <code>alpha</code> is not in the range (0, 0.5]
-     * @throws MathIllegalStateException if the p-value can not be computed due to a convergence error
-     * @throws MathIllegalStateException if the maximum number of iterations is exceeded
+     * @throws MathIllegalStateException    if the p-value can not be computed due to a convergence error
+     * @throws MathIllegalStateException    if the maximum number of iterations is exceeded
      */
     public static boolean oneWayAnovaTest(final Collection<double[]> categoryData,
                                           final double alpha)
-        throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, NullArgumentException, MathIllegalStateException {
         return ONE_WAY_ANANOVA.anovaTest(categoryData, alpha);
     }
 
@@ -1398,12 +1408,12 @@ public class InferenceTestUtils  {
      * @return G-Test statistic
      * @throws MathIllegalArgumentException if {@code observed} has negative entries
      * @throws MathIllegalArgumentException if {@code expected} has entries that
-     * are not strictly positive
+     *                                      are not strictly positive
      * @throws MathIllegalArgumentException if the array lengths do not match or
-     * are less than 2.
+     *                                      are less than 2.
      */
     public static double g(final double[] expected, final long[] observed)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return G_TEST.g(expected, observed);
     }
 
@@ -1442,14 +1452,14 @@ public class InferenceTestUtils  {
      * @return p-value
      * @throws MathIllegalArgumentException if {@code observed} has negative entries
      * @throws MathIllegalArgumentException if {@code expected} has entries that
-     * are not strictly positive
+     *                                      are not strictly positive
      * @throws MathIllegalArgumentException if the array lengths do not match or
-     * are less than 2.
-     * @throws MathIllegalStateException if an error occurs computing the
-     * p-value.
+     *                                      are less than 2.
+     * @throws MathIllegalStateException    if an error occurs computing the
+     *                                      p-value.
      */
     public static double gTest(final double[] expected, final long[] observed)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         return G_TEST.gTest(expected, observed);
     }
 
@@ -1468,14 +1478,14 @@ public class InferenceTestUtils  {
      * @return p-value
      * @throws MathIllegalArgumentException if {@code observed} has negative entries
      * @throws MathIllegalArgumentException {@code expected} has entries that are
-     * not strictly positive
+     *                                      not strictly positive
      * @throws MathIllegalArgumentException if the array lengths do not match or
-     * are less than 2.
-     * @throws MathIllegalStateException if an error occurs computing the
-     * p-value.
+     *                                      are less than 2.
+     * @throws MathIllegalStateException    if an error occurs computing the
+     *                                      p-value.
      */
     public static double gTestIntrinsic(final double[] expected, final long[] observed)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         return G_TEST.gTestIntrinsic(expected, observed);
     }
 
@@ -1492,7 +1502,7 @@ public class InferenceTestUtils  {
      * {@code gTest(expected, observed, 0.01)}</p>
      *
      * <p>Returns true iff {@link #gTest(double[], long[])
-     *  gTestGoodnessOfFitPValue(expected, observed)} &gt; alpha</p>
+     * gTestGoodnessOfFitPValue(expected, observed)} &gt; alpha</p>
      *
      * <p><strong>Preconditions</strong>:</p>
      * <ul>
@@ -1511,22 +1521,22 @@ public class InferenceTestUtils  {
      *
      * @param observed array of observed frequency counts
      * @param expected array of expected frequency counts
-     * @param alpha significance level of the test
+     * @param alpha    significance level of the test
      * @return true iff null hypothesis can be rejected with confidence 1 -
      * alpha
      * @throws MathIllegalArgumentException if {@code observed} has negative entries
      * @throws MathIllegalArgumentException if {@code expected} has entries that
-     * are not strictly positive
+     *                                      are not strictly positive
      * @throws MathIllegalArgumentException if the array lengths do not match or
-     * are less than 2.
-     * @throws MathIllegalStateException if an error occurs computing the
-     * p-value.
+     *                                      are less than 2.
+     * @throws MathIllegalStateException    if an error occurs computing the
+     *                                      p-value.
      * @throws MathIllegalArgumentException if alpha is not strictly greater than zero
-     * and less than or equal to 0.5
+     *                                      and less than or equal to 0.5
      */
     public static boolean gTest(final double[] expected, final long[] observed,
                                 final double alpha)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         return G_TEST.gTest(expected, observed, alpha);
     }
 
@@ -1563,25 +1573,25 @@ public class InferenceTestUtils  {
      *
      * @param observed1 array of observed frequency counts of the first data set
      * @param observed2 array of observed frequency counts of the second data
-     * set
+     *                  set
      * @return G-Test statistic
      * @throws MathIllegalArgumentException the the lengths of the arrays do not
-     * match or their common length is less than 2
+     *                                      match or their common length is less than 2
      * @throws MathIllegalArgumentException if any entry in {@code observed1} or
-     * {@code observed2} is negative
+     *                                      {@code observed2} is negative
      * @throws MathIllegalArgumentException if either all counts of
-     * {@code observed1} or {@code observed2} are zero, or if the count
-     * at the same index is zero for both arrays.
+     *                                      {@code observed1} or {@code observed2} are zero, or if the count
+     *                                      at the same index is zero for both arrays.
      */
     public static double gDataSetsComparison(final long[] observed1,
-                                                  final long[] observed2)
-        throws MathIllegalArgumentException {
+                                             final long[] observed2)
+            throws MathIllegalArgumentException {
         return G_TEST.gDataSetsComparison(observed1, observed2);
     }
 
     /**
      * Calculates the root log-likelihood ratio for 2 state Datasets. See
-     * {@link #gDataSetsComparison(long[], long[] )}.
+     * {@link #gDataSetsComparison(long[], long[])}.
      *
      * <p>Given two events A and B, let k11 be the number of times both events
      * occur, k12 the incidence of B without A, k21 the count of A without B,
@@ -1601,16 +1611,16 @@ public class InferenceTestUtils  {
      *
      * @param k11 number of times the two events occurred together (AB)
      * @param k12 number of times the second event occurred WITHOUT the
-     * first event (notA,B)
+     *            first event (notA,B)
      * @param k21 number of times the first event occurred WITHOUT the
-     * second event (A, notB)
+     *            second event (A, notB)
      * @param k22 number of times something else occurred (i.e. was neither
-     * of these events (notA, notB)
+     *            of these events (notA, notB)
      * @return root log-likelihood ratio
      *
      */
     public static double rootLogLikelihoodRatio(final long k11, final long k12, final long k21, final long k22)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return G_TEST.rootLogLikelihoodRatio(k11, k12, k21, k22);
     }
 
@@ -1643,22 +1653,22 @@ public class InferenceTestUtils  {
      *
      * @param observed1 array of observed frequency counts of the first data set
      * @param observed2 array of observed frequency counts of the second data
-     * set
+     *                  set
      * @return p-value
      * @throws MathIllegalArgumentException the the length of the arrays does not
-     * match or their common length is less than 2
+     *                                      match or their common length is less than 2
      * @throws MathIllegalArgumentException if any of the entries in {@code observed1} or
-     * {@code observed2} are negative
+     *                                      {@code observed2} are negative
      * @throws MathIllegalArgumentException if either all counts of {@code observed1} or
-     * {@code observed2} are zero, or if the count at some index is
-     * zero for both arrays
-     * @throws MathIllegalStateException if an error occurs computing the
-     * p-value.
+     *                                      {@code observed2} are zero, or if the count at some index is
+     *                                      zero for both arrays
+     * @throws MathIllegalStateException    if an error occurs computing the
+     *                                      p-value.
      */
     public static double gTestDataSetsComparison(final long[] observed1,
-                                                        final long[] observed2)
-        throws MathIllegalArgumentException,
-        MathIllegalStateException {
+                                                 final long[] observed2)
+            throws MathIllegalArgumentException,
+            MathIllegalStateException {
         return G_TEST.gTestDataSetsComparison(observed1, observed2);
     }
 
@@ -1690,25 +1700,25 @@ public class InferenceTestUtils  {
      *
      * @param observed1 array of observed frequency counts of the first data set
      * @param observed2 array of observed frequency counts of the second data
-     * set
-     * @param alpha significance level of the test
+     *                  set
+     * @param alpha     significance level of the test
      * @return true iff null hypothesis can be rejected with confidence 1 -
      * alpha
      * @throws MathIllegalArgumentException the the length of the arrays does not
-     * match
+     *                                      match
      * @throws MathIllegalArgumentException if any of the entries in {@code observed1} or
-     * {@code observed2} are negative
+     *                                      {@code observed2} are negative
      * @throws MathIllegalArgumentException if either all counts of {@code observed1} or
-     * {@code observed2} are zero, or if the count at some index is
-     * zero for both arrays
+     *                                      {@code observed2} are zero, or if the count at some index is
+     *                                      zero for both arrays
      * @throws MathIllegalArgumentException if {@code alpha} is not in the range
-     * (0, 0.5]
-     * @throws MathIllegalStateException if an error occurs performing the test
+     *                                      (0, 0.5]
+     * @throws MathIllegalStateException    if an error occurs performing the test
      */
     public static boolean gTestDataSetsComparison(final long[] observed1,
                                                   final long[] observed2,
                                                   final double alpha)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         return G_TEST.gTestDataSetsComparison(observed1, observed2, alpha);
     }
 
@@ -1721,7 +1731,7 @@ public class InferenceTestUtils  {
      * @param dist reference distribution
      * @param data sample being evaluated
      * @return Kolmogorov-Smirnov statistic \(D_n\)
-     * @throws MathIllegalArgumentException if {@code data} does not have length at least 2
+     * @throws MathIllegalArgumentException                   if {@code data} does not have length at least 2
      * @throws org.hipparchus.exception.NullArgumentException if {@code data} is null
      */
     public static double kolmogorovSmirnovStatistic(RealDistribution dist, double[] data)
@@ -1737,8 +1747,8 @@ public class InferenceTestUtils  {
      * @param dist reference distribution
      * @param data sample being being evaluated
      * @return the p-value associated with the null hypothesis that {@code data} is a sample from
-     *         {@code distribution}
-     * @throws MathIllegalArgumentException if {@code data} does not have length at least 2
+     * {@code distribution}
+     * @throws MathIllegalArgumentException                   if {@code data} does not have length at least 2
      * @throws org.hipparchus.exception.NullArgumentException if {@code data} is null
      */
     public static double kolmogorovSmirnovTest(RealDistribution dist, double[] data)
@@ -1753,12 +1763,12 @@ public class InferenceTestUtils  {
      * {@code exact} is true, the distribution used to compute the p-value is computed using
      * extended precision. See {@link KolmogorovSmirnovTest#cdfExact(double, int)}.
      *
-     * @param dist reference distribution
-     * @param data sample being being evaluated
+     * @param dist   reference distribution
+     * @param data   sample being being evaluated
      * @param strict whether or not to force exact computation of the p-value
      * @return the p-value associated with the null hypothesis that {@code data} is a sample from
-     *         {@code distribution}
-     * @throws MathIllegalArgumentException if {@code data} does not have length at least 2
+     * {@code distribution}
+     * @throws MathIllegalArgumentException                   if {@code data} does not have length at least 2
      * @throws org.hipparchus.exception.NullArgumentException if {@code data} is null
      */
     public static double kolmogorovSmirnovTest(RealDistribution dist, double[] data, boolean strict)
@@ -1770,12 +1780,12 @@ public class InferenceTestUtils  {
      * Performs a <a href="http://en.wikipedia.org/wiki/Kolmogorov-Smirnov_test"> Kolmogorov-Smirnov
      * test</a> evaluating the null hypothesis that {@code data} conforms to {@code distribution}.
      *
-     * @param dist reference distribution
-     * @param data sample being being evaluated
+     * @param dist  reference distribution
+     * @param data  sample being being evaluated
      * @param alpha significance level of the test
      * @return true iff the null hypothesis that {@code data} is a sample from {@code distribution}
-     *         can be rejected with confidence 1 - {@code alpha}
-     * @throws MathIllegalArgumentException if {@code data} does not have length at least 2
+     * can be rejected with confidence 1 - {@code alpha}
+     * @throws MathIllegalArgumentException                   if {@code data} does not have length at least 2
      * @throws org.hipparchus.exception.NullArgumentException if {@code data} is null
      */
     public static boolean kolmogorovSmirnovTest(RealDistribution dist, double[] data, double alpha)
@@ -1792,9 +1802,9 @@ public class InferenceTestUtils  {
      * @param x first sample
      * @param y second sample
      * @return test statistic \(D_{n,m}\) used to evaluate the null hypothesis that {@code x} and
-     *         {@code y} represent samples from the same underlying distribution
-     * @throws MathIllegalArgumentException if either {@code x} or {@code y} does not have length at
-     *         least 2
+     * {@code y} represent samples from the same underlying distribution
+     * @throws MathIllegalArgumentException                   if either {@code x} or {@code y} does not have length at
+     *                                                        least 2
      * @throws org.hipparchus.exception.NullArgumentException if either {@code x} or {@code y} is null
      */
     public static double kolmogorovSmirnovStatistic(double[] x, double[] y)
@@ -1812,9 +1822,9 @@ public class InferenceTestUtils  {
      * @param x first sample dataset
      * @param y second sample dataset
      * @return p-value associated with the null hypothesis that {@code x} and {@code y} represent
-     *         samples from the same distribution
-     * @throws MathIllegalArgumentException if either {@code x} or {@code y} does not have length at
-     *         least 2
+     * samples from the same distribution
+     * @throws MathIllegalArgumentException                   if either {@code x} or {@code y} does not have length at
+     *                                                        least 2
      * @throws org.hipparchus.exception.NullArgumentException if either {@code x} or {@code y} is null
      */
     public static double kolmogorovSmirnovTest(double[] x, double[] y)
@@ -1848,19 +1858,19 @@ public class InferenceTestUtils  {
      * If ties are known to be present in the data, {@link KolmogorovSmirnovTest#bootstrap(double[], double[], int, boolean)}
      * may be used as an alternative method for estimating the p-value.</p>
      *
-     * @param x first sample dataset
-     * @param y second sample dataset
+     * @param x      first sample dataset
+     * @param y      second sample dataset
      * @param strict whether or not the probability to compute is expressed as a strict inequality
-     *        (ignored for large samples)
+     *               (ignored for large samples)
      * @return p-value associated with the null hypothesis that {@code x} and {@code y} represent
-     *         samples from the same distribution
-     * @throws MathIllegalArgumentException if either {@code x} or {@code y} does not have length at
-     *         least 2
+     * samples from the same distribution
+     * @throws MathIllegalArgumentException                   if either {@code x} or {@code y} does not have length at
+     *                                                        least 2
      * @throws org.hipparchus.exception.NullArgumentException if either {@code x} or {@code y} is null
      * @see KolmogorovSmirnovTest#bootstrap(double[], double[], int, boolean)
      */
     public static double kolmogorovSmirnovTest(double[] x, double[] y, boolean strict)
-            throws MathIllegalArgumentException, NullArgumentException  {
+            throws MathIllegalArgumentException, NullArgumentException {
         return KS_TEST.kolmogorovSmirnovTest(x, y, strict);
     }
 
@@ -1873,12 +1883,12 @@ public class InferenceTestUtils  {
      * definitions presented in [4] from the class javadoc.
      * </p>
      *
-     * @param d D-statistic value
-     * @param n first sample size
-     * @param m second sample size
+     * @param d      D-statistic value
+     * @param n      first sample size
+     * @param m      second sample size
      * @param strict whether or not the probability to compute is expressed as a strict inequality
      * @return probability that a randomly selected m-n partition of m + n generates \(D_{n,m}\)
-     *         greater than (resp. greater than or equal to) {@code d}
+     * greater than (resp. greater than or equal to) {@code d}
      */
     public static double exactP(double d, int m, int n, boolean strict) {
         return KS_TEST.exactP(d, n, m, strict);
@@ -1900,7 +1910,7 @@ public class InferenceTestUtils  {
      * @param n first sample size
      * @param m second sample size
      * @return approximate probability that a randomly selected m-n partition of m + n generates
-     *         \(D_{n,m}\) greater than {@code d}
+     * \(D_{n,m}\) greater than {@code d}
      */
     public static double approximateP(double d, int n, int m) {
         return KS_TEST.approximateP(d, n, m);

@@ -113,7 +113,7 @@ class EulerFieldIntegratorTest extends RungeKuttaFieldIntegratorAbstractTest {
     @Override
     @Test
     public void testPartialDerivatives() {
-        doTestPartialDerivatives(0.085, new double[] { 0.47, 0.13, 0.019, 0.019, 0.13 });
+        doTestPartialDerivatives(0.085, new double[]{0.47, 0.13, 0.019, 0.019, 0.13});
     }
 
     @Test

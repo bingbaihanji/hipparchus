@@ -25,12 +25,14 @@ import org.hipparchus.linear.SemiDefinitePositiveCholeskyDecomposition;
 
 /**
  * Base class for unscented transform providers.
+ *
  * @since 2.2
  */
 public abstract class AbstractUnscentedTransform implements UnscentedTransformProvider {
 
     /**
      * Constructor.
+     *
      * @param stateDim the dimension of the state
      */
     protected AbstractUnscentedTransform(final int stateDim) {
@@ -60,8 +62,8 @@ public abstract class AbstractUnscentedTransform implements UnscentedTransformPr
         sigmaPoints[0] = state;
 
         // Apply multiplication factor to the covariance matrix
-        final double     factor = getMultiplicationFactor();
-        final RealMatrix temp   = covariance.scalarMultiply(factor);
+        final double factor = getMultiplicationFactor();
+        final RealMatrix temp = covariance.scalarMultiply(factor);
 
         // Compute lower triangular matrix of Cholesky decomposition
         // Note: When the estimation error covariance is propagated, it sometimes
@@ -72,7 +74,7 @@ public abstract class AbstractUnscentedTransform implements UnscentedTransformPr
 
         // Compute sigma points
         for (int i = 1; i <= n; i++) {
-            sigmaPoints[i]     = sigmaPoints[0].add(L.getColumnVector(i - 1));
+            sigmaPoints[i] = sigmaPoints[0].add(L.getColumnVector(i - 1));
             sigmaPoints[i + n] = sigmaPoints[0].subtract(L.getColumnVector(i - 1));
         }
 
@@ -83,6 +85,7 @@ public abstract class AbstractUnscentedTransform implements UnscentedTransformPr
 
     /**
      * Get the factor applied to the covariance matrix during the unscented transform.
+     *
      * @return the factor applied to the covariance matrix during the unscented transform
      */
     protected abstract double getMultiplicationFactor();

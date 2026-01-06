@@ -30,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class PointVectorValuePairTest {
     @Test
     void testSerial() {
-        PointVectorValuePair pv1 = new PointVectorValuePair(new double[] { 1.0, 2.0, 3.0 },
-                                                            new double[] { 4.0, 5.0 });
+        PointVectorValuePair pv1 = new PointVectorValuePair(new double[]{1.0, 2.0, 3.0},
+                new double[]{4.0, 5.0});
         PointVectorValuePair pv2 = (PointVectorValuePair) UnitTestUtils.serializeAndRecover(pv1);
         assertEquals(pv1.getKey().length, pv2.getKey().length);
         for (int i = 0; i < pv1.getKey().length; ++i) {

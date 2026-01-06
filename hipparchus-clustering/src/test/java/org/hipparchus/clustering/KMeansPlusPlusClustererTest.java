@@ -34,9 +34,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class KMeansPlusPlusClustererTest {
 
@@ -50,7 +48,7 @@ class KMeansPlusPlusClustererTest {
 
     /**
      * JIRA: MATH-305
-     *
+     * <p>
      * Two points, one cluster, one iteration
      */
     @Test
@@ -58,14 +56,14 @@ class KMeansPlusPlusClustererTest {
         KMeansPlusPlusClusterer<DoublePoint> transformer =
                 new KMeansPlusPlusClusterer<DoublePoint>(1, 1);
 
-        DoublePoint[] points = new DoublePoint[] {
-                new DoublePoint(new int[] { 1959, 325100 }),
-                new DoublePoint(new int[] { 1960, 373200 }), };
+        DoublePoint[] points = new DoublePoint[]{
+                new DoublePoint(new int[]{1959, 325100}),
+                new DoublePoint(new int[]{1960, 373200}),};
         List<? extends Cluster<DoublePoint>> clusters = transformer.cluster(Arrays.asList(points));
         assertEquals(1, clusters.size());
         assertEquals(2, (clusters.get(0).getPoints().size()));
-        DoublePoint pt1 = new DoublePoint(new int[] { 1959, 325100 });
-        DoublePoint pt2 = new DoublePoint(new int[] { 1960, 373200 });
+        DoublePoint pt1 = new DoublePoint(new int[]{1959, 325100});
+        DoublePoint pt2 = new DoublePoint(new int[]{1960, 373200});
         assertTrue(clusters.get(0).getPoints().contains(pt1));
         assertTrue(clusters.get(0).getPoints().contains(pt2));
 
@@ -74,9 +72,9 @@ class KMeansPlusPlusClustererTest {
     @Test
     void testCertainSpace() {
         KMeansPlusPlusClusterer.EmptyClusterStrategy[] strategies = {
-            KMeansPlusPlusClusterer.EmptyClusterStrategy.LARGEST_VARIANCE,
-            KMeansPlusPlusClusterer.EmptyClusterStrategy.LARGEST_POINTS_NUMBER,
-            KMeansPlusPlusClusterer.EmptyClusterStrategy.FARTHEST_POINT
+                KMeansPlusPlusClusterer.EmptyClusterStrategy.LARGEST_VARIANCE,
+                KMeansPlusPlusClusterer.EmptyClusterStrategy.LARGEST_POINTS_NUMBER,
+                KMeansPlusPlusClusterer.EmptyClusterStrategy.FARTHEST_POINT
         };
         for (KMeansPlusPlusClusterer.EmptyClusterStrategy strategy : strategies) {
             int numberOfVariables = 27;
@@ -91,7 +89,7 @@ class KMeansPlusPlusClustererTest {
             DoublePoint[] breakingPoints = new DoublePoint[numberOfVariables];
             // define the space which will break the cluster algorithm
             for (int i = 0; i < numberOfVariables; i++) {
-                int[] points = { position1, position2, position3, position4 };
+                int[] points = {position1, position2, position3, position4};
                 // multiply the values
                 for (int j = 0; j < points.length; j++) {
                     points[j] *= multiplier;
@@ -106,7 +104,7 @@ class KMeansPlusPlusClustererTest {
 
             for (int n = 2; n < 27; ++n) {
                 KMeansPlusPlusClusterer<DoublePoint> transformer =
-                    new KMeansPlusPlusClusterer<DoublePoint>(n, 100, new EuclideanDistance(), random, strategy);
+                        new KMeansPlusPlusClusterer<DoublePoint>(n, 100, new EuclideanDistance(), random, strategy);
 
                 List<? extends Cluster<DoublePoint>> clusters =
                         transformer.cluster(Arrays.asList(breakingPoints));
@@ -123,27 +121,14 @@ class KMeansPlusPlusClustererTest {
     }
 
     /**
-     * A helper class for testSmallDistances(). This class is similar to DoublePoint, but
-     * it defines a different distanceFrom() method that tends to return distances less than 1.
-     */
-    private class CloseDistance extends EuclideanDistance {
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        public double compute(double[] a, double[] b) {
-            return super.compute(a, b) * 0.001;
-        }
-    }
-
-    /**
      * Test points that are very close together. See issue MATH-546.
      */
     @Test
     void testSmallDistances() {
         // Create a bunch of CloseDoublePoints. Most are identical, but one is different by a
         // small distance.
-        int[] repeatedArray = { 0 };
-        int[] uniqueArray = { 1 };
+        int[] repeatedArray = {0};
+        int[] uniqueArray = {1};
         DoublePoint repeatedPoint = new DoublePoint(repeatedArray);
         DoublePoint uniquePoint = new DoublePoint(uniqueArray);
 
@@ -162,8 +147,8 @@ class KMeansPlusPlusClustererTest {
         random.setSeed(RANDOM_SEED);
 
         KMeansPlusPlusClusterer<DoublePoint> clusterer =
-            new KMeansPlusPlusClusterer<DoublePoint>(NUM_CLUSTERS, NUM_ITERATIONS,
-                    new CloseDistance(), random);
+                new KMeansPlusPlusClusterer<DoublePoint>(NUM_CLUSTERS, NUM_ITERATIONS,
+                        new CloseDistance(), random);
         List<CentroidCluster<DoublePoint>> clusters = clusterer.cluster(points);
 
         // Check that one of the chosen centers is the unique point.
@@ -183,13 +168,13 @@ class KMeansPlusPlusClustererTest {
     void testPerformClusterAnalysisToManyClusters() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             KMeansPlusPlusClusterer<DoublePoint> transformer =
-                new KMeansPlusPlusClusterer<DoublePoint>(3, 1, new EuclideanDistance(), random);
+                    new KMeansPlusPlusClusterer<DoublePoint>(3, 1, new EuclideanDistance(), random);
 
             DoublePoint[] points = new DoublePoint[]{
-                new DoublePoint(new int[]{
-                    1959, 325100
-                }), new DoublePoint(new int[]{
-                1960, 373200
+                    new DoublePoint(new int[]{
+                            1959, 325100
+                    }), new DoublePoint(new int[]{
+                    1960, 373200
             })
             };
 
@@ -197,6 +182,19 @@ class KMeansPlusPlusClustererTest {
 
         });
 
+    }
+
+    /**
+     * A helper class for testSmallDistances(). This class is similar to DoublePoint, but
+     * it defines a different distanceFrom() method that tends to return distances less than 1.
+     */
+    private class CloseDistance extends EuclideanDistance {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public double compute(double[] a, double[] b) {
+            return super.compute(a, b) * 0.001;
+        }
     }
 
 }

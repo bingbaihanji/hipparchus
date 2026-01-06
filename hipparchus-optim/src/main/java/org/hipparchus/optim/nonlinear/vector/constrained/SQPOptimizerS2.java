@@ -17,11 +17,7 @@
 
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
-import org.hipparchus.linear.Array2DRowRealMatrix;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
@@ -45,7 +41,9 @@ import org.hipparchus.util.Precision;
  */
 public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
 
-    /** Logger. */
+    /**
+     * Logger.
+     */
     private final SQPLogger formatter = SQPLogger.defaultLogger();
 
     /**
@@ -78,10 +76,14 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
      */
     private RealMatrix JE;
 
-    /** Evaluation of the objective function. */
+    /**
+     * Evaluation of the objective function.
+     */
     private double functionEval;
 
-    /** Current point. */
+    /**
+     * Current point.
+     */
     private RealVector x;
 
     /**
@@ -119,7 +121,7 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
         MeritFunctionL2 penalty = new MeritFunctionL2(this.getObj(), this.getEqConstraint(), this.getIqConstraint(), x);
 
         LineSearch lineSearch = new LineSearch(getSettings().getEps(), 5, getSettings().getMu(), getSettings().getB(),
-                                               getSettings().getMaxLineSearchIteration(), 2);
+                getSettings().getMaxLineSearchIteration(), 2);
         H = MatrixUtils.createRealIdentityMatrix(x.getDimension());
 
         BFGSUpdater bfgs = new BFGSUpdater(H, 1.0e-11, getMatrixDecompositionTolerance().getEpsMatrixDecomposition());
@@ -156,12 +158,12 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
             //log("SQP:hessian" + H);
             //LOOP TO FIND SOLUTION WITH SIGMA<SIGMA THRESHOLD
 
-            while ((sigma > getSettings().getSigmaMax() || sigma < - Precision.EPSILON) &&
-                   qpLoop < getSettings().getQpMaxLoop()) {
+            while ((sigma > getSettings().getSigmaMax() || sigma < -Precision.EPSILON) &&
+                    qpLoop < getSettings().getQpMaxLoop()) {
                 sol1 = augmented ? solveAugmentedQP(y, rho) : solveQP();
                 sigma = (sol1.getX().getDimension() == 0) ? getSettings().getSigmaMax() * 10.0 : sol1.getValue();
 
-                if (sigma > getSettings().getSigmaMax() || sigma < - Precision.EPSILON) {
+                if (sigma > getSettings().getSigmaMax() || sigma < -Precision.EPSILON) {
                     rho *= 10.0; //increment slack variable by factor 10.0
                     qpLoop += 1;
                     augmented = true;
@@ -233,12 +235,12 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
                 crit2 = step2 <= getSettings().getEps() * (1.0 + x.getNorm());
                 crit3 = violation <= FastMath.sqrt(getSettings().getEps());
                 formatter.logRow(iterations.getCount(),
-                                 alpha, lineSearch.getIteration(),
-                                 step2, step1, kkt, violation, sigma,
-                                 penalty.getPenaltyEval(), functionEval);
+                        alpha, lineSearch.getIteration(),
+                        step2, step1, kkt, violation, sigma,
+                        penalty.getPenaltyEval(), functionEval);
 
                 if ((crit0 || (crit1 && crit2)) && crit3) {
-                   break;
+                    break;
                 }
 
                 //HESSIAN UPDATE WITH THE LOGIC OF LINE SEARCH AND WITH THE INTERNAL LOGIC(DUMPING)
@@ -247,7 +249,7 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
                     // bfgs.resetHessian(FastMath.min(gamma,10e6));
                     bfgs.resetHessian();
 
-                    H         = bfgs.getHessian();
+                    H = bfgs.getHessian();
                     augmented = true;
                     rho = getSettings().getRhoCons(); //get initial value of slack variable
                     penalty.resetRj();
@@ -278,23 +280,26 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
 
     }
 
-    /** Compute gradients.
+    /**
+     * Compute gradients.
      */
     private void computeGradients() {
         switch (getSettings().getGradientMode()) {
-            case EXTERNAL :
+            case EXTERNAL:
                 externalGradient();
                 break;
-            case FORWARD :
+            case FORWARD:
                 forwardGradient();
                 break;
-            default :
+            default:
                 centralGradient();
                 break;
         }
     }
 
-    /** Compute constraints violations.
+    /**
+     * Compute constraints violations.
+     *
      * @return constraints violations
      */
     private double constraintViolation() {
@@ -319,12 +324,12 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
         RealMatrix JAC;
         if (me + mi > 0) {
             JAC = new Array2DRowRealMatrix(me + mi, x.getDimension());
-                if (JE != null) {
-                    JAC.setSubMatrix(JE.getData(), 0, 0);
-                }
-                if (JI != null) {
-                    JAC.setSubMatrix(JI.getData(), me, 0);
-                }
+            if (JE != null) {
+                JAC.setSubMatrix(JE.getData(), 0, 0);
+            }
+            if (JI != null) {
+                JAC.setSubMatrix(JI.getData(), me, 0);
+            }
 
             double num = 10.0 * FastMath.pow(dx.dotProduct(JAC.preMultiply(dy)), 2);
             double den = (1.0 - additionalVariable) * (1.0 - additionalVariable) * dx.dotProduct(H.operate(dx));
@@ -336,8 +341,10 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
         return 0;
     }
 
-    /** Solve augmented problem.
-     * @param y Lagrange multipliers
+    /**
+     * Solve augmented problem.
+     *
+     * @param y   Lagrange multipliers
      * @param rho rho
      * @return problem solution
      */
@@ -356,7 +363,7 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
 
             mi = getIqConstraint().dimY();
             violated = ineqEval.subtract(getIqConstraint().getLowerBound()).getMinValue() <= getSettings().getEps() ||
-                       y.getMaxValue() > 0;
+                    y.getMaxValue() > 0;
 
         }
         // violated = true;
@@ -442,27 +449,27 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
         double sigma;
         if (add == 1) {
             sigma = sol.getX().getEntry(x.getDimension());
-        }
-        else {
+        } else {
             sigma = 0;
         }
 
         return (me + mi == 0) ?
-               new LagrangeSolution(sol.getX().getSubVector(0, x.getDimension()), null, sigma) :
-               new LagrangeSolution(sol.getX().getSubVector(0, x.getDimension()), sol.getLambda().getSubVector(0, me + mi), sigma);
+                new LagrangeSolution(sol.getX().getSubVector(0, x.getDimension()), null, sigma) :
+                new LagrangeSolution(sol.getX().getSubVector(0, x.getDimension()), sol.getLambda().getSubVector(0, me + mi), sigma);
 
     }
 
     /**
      * Solves the Quadratic Programming (QP) subproblem in the current SQP iteration.
+     *
      * @return a {@link LagrangeSolution} representing the QP solution, or {@code null} if the QP failed
      */
     private LagrangeSolution solveQP() {
 
-        final QuadraticFunction q  = new QuadraticFunction(this.H, this.J, 0);
-        int                     n  = x.getDimension();
-        int                     me = 0;
-        int                     mi = 0;
+        final QuadraticFunction q = new QuadraticFunction(this.H, this.J, 0);
+        int n = x.getDimension();
+        int me = 0;
+        int mi = 0;
 
         // Equality constraints
         LinearEqualityConstraint eqc = null;
@@ -491,13 +498,14 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
         }
 
         // Extract primal and dual components
-        RealVector solutionX      = sol.getX().getSubVector(0, n);
+        RealVector solutionX = sol.getX().getSubVector(0, n);
         RealVector solutionLambda = (me + mi > 0) ? sol.getLambda().getSubVector(0, me + mi) : new ArrayRealVector(0, 0);
 
         return new LagrangeSolution(solutionX, solutionLambda, 0.0);
     }
 
-    /** Computes the gradient of the Lagrangian function with respect to the primal variable {@code x}.
+    /**
+     * Computes the gradient of the Lagrangian function with respect to the primal variable {@code x}.
      * <p>
      * The Lagrangian is defined as:
      * </p>
@@ -519,23 +527,24 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
      * <pre>
      *     ∇ₓ L(x, y) = ∇f(x) - JEᵗ·yₑ - JIᵗ·yᵢ
      * </pre>
-     * @param otherJ  the gradient of the objective function {@code ∇f(x)}, length {@code n}
-     * @param otherJE the Jacobian of the equality constraints, shape {@code [me x n]} (nullable)
-     * @param otherJI the Jacobian of the inequality constraints, shape {@code [mi x n]} (nullable)
-     * @param ignoredX  the current point in the primal space (not used directly, included for API symmetry)
-     * @param y  the stacked Lagrange multipliers {@code [yₑ; yᵢ]}, length {@code me + mi}
+     *
+     * @param otherJ   the gradient of the objective function {@code ∇f(x)}, length {@code n}
+     * @param otherJE  the Jacobian of the equality constraints, shape {@code [me x n]} (nullable)
+     * @param otherJI  the Jacobian of the inequality constraints, shape {@code [mi x n]} (nullable)
+     * @param ignoredX the current point in the primal space (not used directly, included for API symmetry)
+     * @param y        the stacked Lagrange multipliers {@code [yₑ; yᵢ]}, length {@code me + mi}
      * @return the gradient of the Lagrangian with respect to {@code x}, length {@code n}
      */
     public RealVector lagrangianGradX(final RealVector otherJ, final RealMatrix otherJE, final RealMatrix otherJI,
                                       final RealVector ignoredX, final RealVector y) {
 
-        RealVector gradL  = new ArrayRealVector(otherJ);
-        int        offset = 0;
+        RealVector gradL = new ArrayRealVector(otherJ);
+        int offset = 0;
 
         // Subtract JEᵗ · yₑ if equality constraints exist
         if (otherJE != null) {
-            int        me     = otherJE.getRowDimension();
-            RealVector yEq    = y.getSubVector(0, me);
+            int me = otherJE.getRowDimension();
+            RealVector yEq = y.getSubVector(0, me);
             RealVector termEq = otherJE.preMultiply(yEq);
             gradL = gradL.subtract(termEq);
             offset += me;
@@ -543,8 +552,8 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
 
         // Subtract JIᵗ · yᵢ if inequality constraints exist
         if (otherJI != null) {
-            int        mi     = otherJI.getRowDimension();
-            RealVector yIq    = y.getSubVector(offset, mi);
+            int mi = otherJI.getRowDimension();
+            RealVector yIq = y.getSubVector(offset, mi);
             RealVector termIq = otherJI.preMultiply(yIq);
             gradL = gradL.subtract(termIq);
         }
@@ -552,10 +561,10 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
         return gradL;
     }
 
-    /** Compute gradient directly.
+    /**
+     * Compute gradient directly.
      */
-    private void externalGradient()
-    {
+    private void externalGradient() {
         J = this.getObj().gradient(x);
         if (this.getEqConstraint() != null) {
             JE = this.getEqConstraint().jacobian(x);
@@ -566,7 +575,8 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
 
     }
 
-    /** Computes the gradient of the objective function and the Jacobians of the constraints
+    /**
+     * Computes the gradient of the objective function and the Jacobians of the constraints
      * using forward finite differences (first-order accurate).
      * <p>
      * Each variable is perturbed independently by a small step size proportional to
@@ -576,20 +586,20 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
      */
     private void forwardGradient() {
 
-        int    n       = x.getDimension();
+        int n = x.getDimension();
         double sqrtEps = FastMath.sqrt(Precision.EPSILON);
 
-        double     fRef  = this.functionEval;
+        double fRef = this.functionEval;
         RealVector eqRef = this.eqEval;
         RealVector iqRef = this.ineqEval;
 
-        RealVector gradF  = new ArrayRealVector(n);
+        RealVector gradF = new ArrayRealVector(n);
         RealMatrix gradEq = (getEqConstraint() != null) ? new Array2DRowRealMatrix(eqRef.getDimension(), n) : null;
         RealMatrix gradIq = (getIqConstraint() != null) ? new Array2DRowRealMatrix(iqRef.getDimension(), n) : null;
 
         for (int i = 0; i < n; i++) {
             double xi = x.getEntry(i);
-            double h  = sqrtEps * FastMath.max(1.0, FastMath.abs(xi));
+            double h = sqrtEps * FastMath.max(1.0, FastMath.abs(xi));
 
             RealVector xPerturbed = new ArrayRealVector(x);
             xPerturbed.setEntry(i, xi + h);
@@ -599,18 +609,18 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
 
             if (gradEq != null) {
                 RealVector eqPerturbed = getEqConstraint().value(xPerturbed);
-                RealVector diffEq      = eqPerturbed.subtract(eqRef).mapMultiply(1.0 / h);
+                RealVector diffEq = eqPerturbed.subtract(eqRef).mapMultiply(1.0 / h);
                 gradEq.setColumnVector(i, diffEq);
             }
 
             if (gradIq != null) {
                 RealVector iqPerturbed = getIqConstraint().value(xPerturbed);
-                RealVector diffIq      = iqPerturbed.subtract(iqRef).mapMultiply(1.0 / h);
+                RealVector diffIq = iqPerturbed.subtract(iqRef).mapMultiply(1.0 / h);
                 gradIq.setColumnVector(i, diffIq);
             }
         }
 
-        this.J  = gradF;
+        this.J = gradF;
         this.JE = gradEq;
         this.JI = gradIq;
     }
@@ -621,49 +631,51 @@ public class SQPOptimizerS2 extends AbstractSQPOptimizer2 {
      */
     private void centralGradient() {
 
-        int    n     = x.getDimension();
+        int n = x.getDimension();
         double hBase = FastMath.cbrt(Precision.EPSILON);
 
         double fPlus;
         double fMinus;
-        RealVector gradF  = new ArrayRealVector(n);
+        RealVector gradF = new ArrayRealVector(n);
         RealMatrix gradEq = (getEqConstraint() != null) ? new Array2DRowRealMatrix(eqEval.getDimension(), n) : null;
         RealMatrix gradIq = (getIqConstraint() != null) ? new Array2DRowRealMatrix(ineqEval.getDimension(), n) : null;
 
         for (int i = 0; i < n; i++) {
             double xi = x.getEntry(i);
-            double h  = hBase * FastMath.max(1.0, FastMath.abs(xi));
+            double h = hBase * FastMath.max(1.0, FastMath.abs(xi));
 
-            RealVector xPlus  = new ArrayRealVector(x);
+            RealVector xPlus = new ArrayRealVector(x);
             RealVector xMinus = new ArrayRealVector(x);
             xPlus.addToEntry(i, h);
             xMinus.addToEntry(i, -h);
 
-            fPlus  = getObj().value(xPlus);
+            fPlus = getObj().value(xPlus);
             fMinus = getObj().value(xMinus);
             gradF.setEntry(i, (fPlus - fMinus) / (2.0 * h));
 
             if (gradEq != null) {
-                RealVector eqPlus  = getEqConstraint().value(xPlus);
+                RealVector eqPlus = getEqConstraint().value(xPlus);
                 RealVector eqMinus = getEqConstraint().value(xMinus);
-                RealVector dEq     = eqPlus.subtract(eqMinus).mapDivide(2.0 * h);
+                RealVector dEq = eqPlus.subtract(eqMinus).mapDivide(2.0 * h);
                 gradEq.setColumnVector(i, dEq);
             }
 
             if (gradIq != null) {
-                RealVector iqPlus  = getIqConstraint().value(xPlus);
+                RealVector iqPlus = getIqConstraint().value(xPlus);
                 RealVector iqMinus = getIqConstraint().value(xMinus);
-                RealVector dIq     = iqPlus.subtract(iqMinus).mapDivide(2.0 * h);
+                RealVector dIq = iqPlus.subtract(iqMinus).mapDivide(2.0 * h);
                 gradIq.setColumnVector(i, dIq);
             }
         }
 
-        this.J  = gradF;
+        this.J = gradF;
         this.JE = gradEq;
         this.JI = gradIq;
     }
 
-    /** Set debug printer.
+    /**
+     * Set debug printer.
+     *
      * @param printer debug printer
      */
     public void setDebugPrinter(final DebugPrinter printer) {

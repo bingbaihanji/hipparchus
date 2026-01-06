@@ -23,10 +23,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ComplexEigenDecompositionTest {
 
@@ -42,14 +39,14 @@ class ComplexEigenDecompositionTest {
 
     @Test
     void testRealEigenValues() {
-        final RealMatrix m = MatrixUtils.createRealMatrix(new double[][] { { 2, 0 }, { 0, 3 } });
+        final RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{{2, 0}, {0, 3}});
         ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(m);
         assertFalse(eigenDecomp.hasComplexEigenvalues());
     }
 
     @Test
     void testGetEigenValues() {
-        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][] { { 3, -2 }, { 4, -1 } });
+        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{3, -2}, {4, -1}});
         ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(A);
         Complex ev1 = eigenDecomp.getEigenvalues()[0];
         Complex ev2 = eigenDecomp.getEigenvalues()[1];
@@ -59,21 +56,21 @@ class ComplexEigenDecompositionTest {
 
     @Test
     void testHasComplexEigenValues() {
-        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][] { { 3, -2 }, { 4, -1 } });
+        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{3, -2}, {4, -1}});
         ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(A);
         assertTrue(eigenDecomp.hasComplexEigenvalues());
     }
 
     @Test
     void testGetDeterminant() {
-        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][] { { 3, -2 }, { 4, -1 } });
+        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{3, -2}, {4, -1}});
         ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(A);
         assertEquals(5, eigenDecomp.getDeterminant(), 1.0e-12);
     }
 
     @Test
     void testGetEigenVectors() {
-        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][] { { 3, -2 }, { 4, -1 } });
+        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{3, -2}, {4, -1}});
         ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(A);
         checkScaledVector(eigenDecomp.getEigenvector(0), buildVector(new Complex(1), new Complex(1, -1)), 1.0e-15);
         checkScaledVector(eigenDecomp.getEigenvector(1), buildVector(new Complex(1), new Complex(1, +1)), 1.0e-15);
@@ -81,22 +78,22 @@ class ComplexEigenDecompositionTest {
 
     @Test
     void testEigenValuesAndVectors() {
-        final RealMatrix aR = MatrixUtils.createRealMatrix(new double[][] { { 3, -2 }, { 4, -1 } });
+        final RealMatrix aR = MatrixUtils.createRealMatrix(new double[][]{{3, -2}, {4, -1}});
         final ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(aR);
         final FieldMatrix<Complex> aC = toComplex(aR);
         for (int i = 0; i < aR.getRowDimension(); ++i) {
-            final Complex              lambda = eigenDecomp.getEigenvalues()[i];
-            final FieldVector<Complex> u      = eigenDecomp.getEigenvector(i);
-            final FieldVector<Complex> v      = aC.operate(u);
+            final Complex lambda = eigenDecomp.getEigenvalues()[i];
+            final FieldVector<Complex> u = eigenDecomp.getEigenvector(i);
+            final FieldVector<Complex> v = aC.operate(u);
             checkScaledVector(v, u.mapMultiplyToSelf(lambda), 1.0e-12);
         }
     }
 
     @Test
     void testGetV() {
-        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][] { { 3, -2 }, { 4, -1 } });
+        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{3, -2}, {4, -1}});
         ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(A);
-        FieldMatrix<Complex> V = eigenDecomp.getV();        
+        FieldMatrix<Complex> V = eigenDecomp.getV();
         assertEquals(0.0, new Complex(.5, .5).subtract(V.getEntry(0, 0)).norm(), 1.0e-15);
         assertEquals(0.0, new Complex(.5, -.5).subtract(V.getEntry(0, 1)).norm(), 1.0e-15);
         assertEquals(0.0, new Complex(1).subtract(V.getEntry(1, 0)).norm(), 1.0e-15);
@@ -105,7 +102,7 @@ class ComplexEigenDecompositionTest {
 
     @Test
     void testGetVT() {
-        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][] { { 3, -2 }, { 4, -1 } });
+        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{3, -2}, {4, -1}});
         ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(A);
         FieldMatrix<Complex> V = eigenDecomp.getVT();
         assertEquals(0.0, new Complex(.5, .5).subtract(V.getEntry(0, 0)).norm(), 1.0e-15);
@@ -116,7 +113,7 @@ class ComplexEigenDecompositionTest {
 
     @Test
     void testGetD() {
-        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][] { { 3, -2 }, { 4, -1 } });
+        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{{3, -2}, {4, -1}});
         ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(A);
         FieldMatrix<Complex> D = eigenDecomp.getD();
         assertEquals(0.0, new Complex(1, +2).subtract(D.getEntry(0, 0)).norm(), 1.0e-15);
@@ -128,10 +125,10 @@ class ComplexEigenDecompositionTest {
     @Test
     void testEqualEigenvalues() {
 
-        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][] {
-            { 1.0, 0.0, 0.0 },
-            { 0.0, 1.0, 0.0 },
-            { 0.0, 0.0, 1.0 }
+        final RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{
+                {1.0, 0.0, 0.0},
+                {0.0, 1.0, 0.0},
+                {0.0, 0.0, 1.0}
         });
         ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(A);
 
@@ -140,33 +137,33 @@ class ComplexEigenDecompositionTest {
             assertEquals(Complex.ONE, z);
         }
 
-        checkScaledVector(buildVector(Complex.ONE,  Complex.ZERO, Complex.ZERO), eigenDecomp.getEigenvector(0), 1.0e-12);
-        checkScaledVector(buildVector(Complex.ZERO, Complex.ONE,  Complex.ZERO), eigenDecomp.getEigenvector(1), 1.0e-12);
-        checkScaledVector(buildVector(Complex.ZERO, Complex.ZERO, Complex.ONE),  eigenDecomp.getEigenvector(2), 1.0e-12);
+        checkScaledVector(buildVector(Complex.ONE, Complex.ZERO, Complex.ZERO), eigenDecomp.getEigenvector(0), 1.0e-12);
+        checkScaledVector(buildVector(Complex.ZERO, Complex.ONE, Complex.ZERO), eigenDecomp.getEigenvector(1), 1.0e-12);
+        checkScaledVector(buildVector(Complex.ZERO, Complex.ZERO, Complex.ONE), eigenDecomp.getEigenvector(2), 1.0e-12);
 
     }
 
     @Test
     void testDefinition() {
 
-        final RealMatrix aR = MatrixUtils.createRealMatrix(new double[][] { { 3, -2 }, { 4, -1 } });
+        final RealMatrix aR = MatrixUtils.createRealMatrix(new double[][]{{3, -2}, {4, -1}});
         ComplexEigenDecomposition eigenDecomp = new ComplexEigenDecomposition(aR);
         FieldMatrix<Complex> aC = toComplex(aR);
 
         // testing AV = lamba V - [0]
         checkScaledVector(aC.operate(eigenDecomp.getEigenvector(0)),
-                    eigenDecomp.getEigenvector(0).mapMultiply(eigenDecomp.getEigenvalues()[0]),
-                    1.0e-12);
+                eigenDecomp.getEigenvector(0).mapMultiply(eigenDecomp.getEigenvalues()[0]),
+                1.0e-12);
 
         // testing AV = lamba V - [1]
         checkScaledVector(aC.operate(eigenDecomp.getEigenvector(1)),
-                    eigenDecomp.getEigenvector(1).mapMultiply(eigenDecomp.getEigenvalues()[1]),
-                    1.0e-12);
+                eigenDecomp.getEigenvector(1).mapMultiply(eigenDecomp.getEigenvalues()[1]),
+                1.0e-12);
 
         // checking definition of the decomposition A*V = V*D
         checkMatrix(aC.multiply(eigenDecomp.getV()),
-                    eigenDecomp.getV().multiply(eigenDecomp.getD()),
-                    1.0e-12);
+                eigenDecomp.getV().multiply(eigenDecomp.getD()),
+                1.0e-12);
     }
 
     @Test
@@ -176,17 +173,17 @@ class ComplexEigenDecompositionTest {
         // so the matrix has a single eigen value λ=1 and algebraic multiplicity 3.
         // for this eigen value, there are only two eigen vectors: v₁ = (0, 1, 0) and v₂ = (0, 0, 1)
         // as the geometric multiplicity is only 2
-        final RealMatrix matrix = new Array2DRowRealMatrix(new double[][] {
-            {  1.0, 0.0, 0.0 },
-            { -2.0, 1.0, 0.0 },
-            {  0.0, 0.0, 1.0 }
+        final RealMatrix matrix = new Array2DRowRealMatrix(new double[][]{
+                {1.0, 0.0, 0.0},
+                {-2.0, 1.0, 0.0},
+                {0.0, 0.0, 1.0}
         });
 
         final ComplexEigenDecomposition ced = new OrderedComplexEigenDecomposition(matrix,
-                  ComplexEigenDecomposition.DEFAULT_EIGENVECTORS_EQUALITY,
-                  ComplexEigenDecomposition.DEFAULT_EPSILON,
-                  ComplexEigenDecomposition.DEFAULT_EPSILON_AV_VD_CHECK,
-                  (c1, c2) -> Double.compare(c2.norm(), c1.norm()));
+                ComplexEigenDecomposition.DEFAULT_EIGENVECTORS_EQUALITY,
+                ComplexEigenDecomposition.DEFAULT_EPSILON,
+                ComplexEigenDecomposition.DEFAULT_EPSILON_AV_VD_CHECK,
+                (c1, c2) -> Double.compare(c2.norm(), c1.norm()));
 
         assertEquals(3, ced.getEigenvalues().length);
         assertEquals(1.0, ced.getEigenvector(0).dotProduct(ced.getEigenvector(0)).norm(), 1.0e-15);
@@ -197,8 +194,8 @@ class ComplexEigenDecompositionTest {
 
     private FieldMatrix<Complex> toComplex(final RealMatrix m) {
         FieldMatrix<Complex> c = MatrixUtils.createFieldMatrix(ComplexField.getInstance(),
-                                                               m.getRowDimension(),
-                                                               m.getColumnDimension());
+                m.getRowDimension(),
+                m.getColumnDimension());
         for (int i = 0; i < m.getRowDimension(); ++i) {
             for (int j = 0; j < m.getColumnDimension(); ++j) {
                 c.setEntry(i, j, new Complex(m.getEntry(i, j)));
@@ -219,13 +216,13 @@ class ComplexEigenDecompositionTest {
 
         // find the global scaling factor, using the maximum reference component
         Complex scale = Complex.NaN;
-        double  norm  = Double.NEGATIVE_INFINITY;
+        double norm = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < reference.getDimension(); i++) {
             final Complex ri = reference.getEntry(i);
-            final double  ni = FastMath.hypot(ri.getReal(), ri.getImaginary());
+            final double ni = FastMath.hypot(ri.getReal(), ri.getImaginary());
             if (ni > norm) {
                 scale = ri.divide(v.getEntry(i));
-                norm  = ni;
+                norm = ni;
             }
         }
 

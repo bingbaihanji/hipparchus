@@ -22,14 +22,15 @@
 
 package org.hipparchus.ode.events;
 
-import java.util.Arrays;
-
 import org.hipparchus.analysis.UnivariateFunction;
 import org.hipparchus.analysis.solvers.BracketedUnivariateSolver;
 import org.hipparchus.ode.ODEState;
 import org.hipparchus.ode.ODEStateAndDerivative;
 
-/** Wrapper used to detect only increasing or decreasing events.
+import java.util.Arrays;
+
+/**
+ * Wrapper used to detect only increasing or decreasing events.
  *
  * <p>General {@link ODEEventDetector events} are defined implicitly
  * by a {@link ODEEventDetector#g(ODEStateAndDerivative) g function} crossing
@@ -58,87 +59,111 @@ import org.hipparchus.ode.ODEStateAndDerivative;
  * the interesting events, i.e. either only {@code increasing} events or
  * {@code decreasing} events. the number of calls to the {@link
  * ODEEventDetector#g(ODEStateAndDerivative) g function} will also be reduced.</p>
+ *
  * @param <T> type of the event detector
  * @since 3.0
  */
 public class EventSlopeFilter<T extends ODEEventDetector> extends AbstractODEDetector<EventSlopeFilter<T>> {
 
-    /** Number of past transformers updates stored. */
+    /**
+     * Number of past transformers updates stored.
+     */
     private static final int HISTORY_SIZE = 100;
 
-    /** Wrapped event detector.
+    /**
+     * Wrapped event detector.
+     *
      * @since 3.0
      */
     private final T rawDetector;
 
-    /** Filter to use. */
+    /**
+     * Filter to use.
+     */
     private final FilterType filter;
 
-    /** Transformers of the g function. */
+    /**
+     * Transformers of the g function.
+     */
     private final Transformer[] transformers;
 
-    /** Update time of the transformers. */
+    /**
+     * Update time of the transformers.
+     */
     private final double[] updates;
 
-    /** Indicator for forward integration. */
+    /**
+     * Indicator for forward integration.
+     */
     private boolean forward;
 
-    /** Extreme time encountered so far. */
+    /**
+     * Extreme time encountered so far.
+     */
     private double extremeT;
 
-    /** Wrap an {@link ODEEventDetector event detector}.
+    /**
+     * Wrap an {@link ODEEventDetector event detector}.
+     *
      * @param rawDetector event detector to wrap
-     * @param filter filter to use
+     * @param filter      filter to use
      * @since 3.0
      */
     public EventSlopeFilter(final T rawDetector, final FilterType filter) {
         this(rawDetector.getMaxCheckInterval(), rawDetector.getMaxIterationCount(),
-             rawDetector.getSolver(), new LocalHandler<>(rawDetector.getHandler()),
-             rawDetector, filter);
+                rawDetector.getSolver(), new LocalHandler<>(rawDetector.getHandler()),
+                rawDetector, filter);
     }
 
-    /** Private constructor with full parameters.
+    /**
+     * Private constructor with full parameters.
      * <p>
      * This constructor is private as users are expected to use the builder
      * API with the various {@code withXxx()} methods to set up the instance
      * in a readable manner without using a huge amount of parameters.
      * </p>
-     * @param maxCheck maximum checking interval (s)
-     * @param maxIter maximum number of iterations in the event time search
-     * @param solver root-finding algorithm to use to detect state events
-     * @param handler event handler to call at event occurrences
+     *
+     * @param maxCheck    maximum checking interval (s)
+     * @param maxIter     maximum number of iterations in the event time search
+     * @param solver      root-finding algorithm to use to detect state events
+     * @param handler     event handler to call at event occurrences
      * @param rawDetector event detector to wrap
-     * @param filter filter to use
+     * @param filter      filter to use
      */
     private EventSlopeFilter(final AdaptableInterval maxCheck, final int maxIter,
                              final BracketedUnivariateSolver<UnivariateFunction> solver,
                              final ODEEventHandler handler,
                              final T rawDetector, final FilterType filter) {
         super(maxCheck, maxIter, solver, handler);
-        this.rawDetector  = rawDetector;
-        this.filter       = filter;
+        this.rawDetector = rawDetector;
+        this.filter = filter;
         this.transformers = new Transformer[HISTORY_SIZE];
-        this.updates      = new double[HISTORY_SIZE];
+        this.updates = new double[HISTORY_SIZE];
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected EventSlopeFilter<T> create(final AdaptableInterval newMaxCheck, final int newMaxIter,
                                          final BracketedUnivariateSolver<UnivariateFunction> newSolver,
                                          final ODEEventHandler newHandler) {
         return new EventSlopeFilter<>(newMaxCheck, newMaxIter, newSolver, newHandler,
-                                      rawDetector, filter);
+                rawDetector, filter);
     }
 
     /**
      * Get the wrapped raw detector.
+     *
      * @return the wrapped raw detector
      */
     public T getDetector() {
         return rawDetector;
     }
 
-    /**  {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void init(final ODEStateAndDerivative initialState, double finalTime) {
         super.init(initialState, finalTime);
@@ -147,27 +172,33 @@ public class EventSlopeFilter<T extends ODEEventDetector> extends AbstractODEDet
         rawDetector.init(initialState, finalTime);
 
         // initialize events triggering logic
-        forward  = finalTime >= initialState.getTime();
+        forward = finalTime >= initialState.getTime();
         extremeT = forward ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY;
         Arrays.fill(transformers, Transformer.UNINITIALIZED);
         Arrays.fill(updates, extremeT);
 
     }
 
-    /**  {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void reset(final ODEStateAndDerivative intermediateState, final double finalTime) {
         super.reset(intermediateState, finalTime);
         rawDetector.reset(intermediateState, finalTime);
     }
 
-    /**  {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isForward() {
         return forward;
     }
 
-    /**  {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double g(final ODEStateAndDerivative state) {
 
@@ -181,7 +212,7 @@ public class EventSlopeFilter<T extends ODEEventDetector> extends AbstractODEDet
 
                 // check if a new rough root has been crossed
                 final Transformer previous = transformers[last];
-                final Transformer next     = filter.selectTransformer(previous, rawG, forward);
+                final Transformer next = filter.selectTransformer(previous, rawG, forward);
                 if (next != previous) {
                     // there is a root somewhere between extremeT and t.
                     // the new transformer is valid for t (this is how we have just computed
@@ -189,9 +220,9 @@ public class EventSlopeFilter<T extends ODEEventDetector> extends AbstractODEDet
                     // it was already valid before t and even up to previous time. We store
                     // the switch at extremeT for safety, to ensure the previous transformer
                     // is not applied too close of the root
-                    System.arraycopy(updates,      1, updates,      0, last);
+                    System.arraycopy(updates, 1, updates, 0, last);
                     System.arraycopy(transformers, 1, transformers, 0, last);
-                    updates[last]      = extremeT;
+                    updates[last] = extremeT;
                     transformers[last] = next;
                 }
 
@@ -220,7 +251,7 @@ public class EventSlopeFilter<T extends ODEEventDetector> extends AbstractODEDet
 
                 // check if a new rough root has been crossed
                 final Transformer previous = transformers[0];
-                final Transformer next     = filter.selectTransformer(previous, rawG, forward);
+                final Transformer next = filter.selectTransformer(previous, rawG, forward);
                 if (next != previous) {
                     // there is a root somewhere between extremeT and t.
                     // the new transformer is valid for t (this is how we have just computed
@@ -228,9 +259,9 @@ public class EventSlopeFilter<T extends ODEEventDetector> extends AbstractODEDet
                     // it was already valid before t and even up to previous time. We store
                     // the switch at extremeT for safety, to ensure the previous transformer
                     // is not applied too close of the root
-                    System.arraycopy(updates,      0, updates,      1, updates.length - 1);
+                    System.arraycopy(updates, 0, updates, 1, updates.length - 1);
                     System.arraycopy(transformers, 0, transformers, 1, transformers.length - 1);
-                    updates[0]      = extremeT;
+                    updates[0] = extremeT;
                     transformers[0] = next;
                 }
 
@@ -253,40 +284,48 @@ public class EventSlopeFilter<T extends ODEEventDetector> extends AbstractODEDet
                 return transformers[updates.length - 1].transformed(rawG);
 
             }
-       }
+        }
 
     }
 
-    /** Local handler.
+    /**
+     * Local handler.
+     *
      * @param <T> type of the event detector
      */
     private static class LocalHandler<T extends ODEEventDetector> implements ODEEventHandler {
 
-        /** Raw handler. */
+        /**
+         * Raw handler.
+         */
         private final ODEEventHandler rawHandler;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param rawHandler raw handler
          */
         LocalHandler(final ODEEventHandler rawHandler) {
             this.rawHandler = rawHandler;
         }
 
-        /**  {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Action eventOccurred(final ODEStateAndDerivative state, final ODEEventDetector detector, final boolean increasing) {
             // delegate to raw handler, fixing increasing status on the fly
-            @SuppressWarnings("unchecked")
-            final EventSlopeFilter<T> esf = (EventSlopeFilter<T>) detector;
+            @SuppressWarnings("unchecked") final EventSlopeFilter<T> esf = (EventSlopeFilter<T>) detector;
             return rawHandler.eventOccurred(state, esf, esf.filter.isTriggeredOnIncreasing());
         }
 
-        /**  {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public ODEState resetState(final ODEEventDetector detector, final ODEStateAndDerivative state) {
             // delegate to raw handler
-            @SuppressWarnings("unchecked")
-            final EventSlopeFilter<T> esf = (EventSlopeFilter<T>) detector;
+            @SuppressWarnings("unchecked") final EventSlopeFilter<T> esf = (EventSlopeFilter<T>) detector;
             return rawHandler.resetState(esf, state);
         }
 

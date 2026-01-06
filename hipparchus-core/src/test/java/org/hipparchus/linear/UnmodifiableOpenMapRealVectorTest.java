@@ -28,8 +28,10 @@ package org.hipparchus.linear;
  *
  */
 public class UnmodifiableOpenMapRealVectorTest
-    extends UnmodifiableRealVectorAbstractTest {
-    /** To ensure sufficient sparsity. */
+        extends UnmodifiableRealVectorAbstractTest {
+    /**
+     * To ensure sufficient sparsity.
+     */
     public static final double PROBABILITY_OF_ZERO = 0.5;
 
     /**

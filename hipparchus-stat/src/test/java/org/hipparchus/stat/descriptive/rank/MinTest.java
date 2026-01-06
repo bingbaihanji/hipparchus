@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Test cases for the {@link Min} class.
  */
-public class MinTest extends StorelessUnivariateStatisticAbstractTest{
+public class MinTest extends StorelessUnivariateStatisticAbstractTest {
 
     @Override
     public Min getUnivariateStatistic() {

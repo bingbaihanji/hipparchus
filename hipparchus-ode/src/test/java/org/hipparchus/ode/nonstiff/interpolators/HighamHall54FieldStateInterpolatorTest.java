@@ -36,9 +36,9 @@ class HighamHall54FieldStateInterpolatorTest extends RungeKuttaFieldStateInterpo
                        FieldODEStateAndDerivative<T> softCurrentState,
                        FieldEquationsMapper<T> mapper) {
         return new HighamHall54FieldStateInterpolator<T>(field, forward, yDotK,
-                                                        globalPreviousState, globalCurrentState,
-                                                        softPreviousState, softCurrentState,
-                                                        mapper);
+                globalPreviousState, globalCurrentState,
+                softPreviousState, softCurrentState,
+                mapper);
     }
 
     protected <T extends CalculusFieldElement<T>> FieldButcherArrayProvider<T>

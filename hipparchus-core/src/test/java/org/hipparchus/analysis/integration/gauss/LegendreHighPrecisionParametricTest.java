@@ -36,12 +36,11 @@ import java.util.Collection;
  *
  */
 public class LegendreHighPrecisionParametricTest extends GaussianQuadratureAbstractTest {
-    private static GaussIntegratorFactory factory = new GaussIntegratorFactory();
-
     /**
      * The highest order quadrature rule to be tested.
      */
     public static final int MAX_NUM_POINTS = 30;
+    private static GaussIntegratorFactory factory = new GaussIntegratorFactory();
 
     /**
      * Returns the collection of parameters to be passed to the constructor of
@@ -54,7 +53,7 @@ public class LegendreHighPrecisionParametricTest extends GaussianQuadratureAbstr
     public static Collection<Object[]> getParameters() {
         final ArrayList<Object[]> parameters = new ArrayList<>();
         for (int k = 1; k <= MAX_NUM_POINTS; k++) {
-            parameters.add(new Object[] { k, 2 * k - 1, Math.ulp(1d), 13d });
+            parameters.add(new Object[]{k, 2 * k - 1, Math.ulp(1d), 13d});
         }
         return parameters;
     }
@@ -70,10 +69,10 @@ public class LegendreHighPrecisionParametricTest extends GaussianQuadratureAbstr
     @ParameterizedTest
     @MethodSource("getParameters")
     void testAllMonomials(int numberOfPoints,
-        int maxDegree,
-        double eps,
-        double numUlps) {
+                          int maxDegree,
+                          double eps,
+                          double numUlps) {
         super.testAllMonomials(factory.legendreHighPrecision(numberOfPoints),
-                               maxDegree, eps, numUlps);
+                maxDegree, eps, numUlps);
     }
 }

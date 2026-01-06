@@ -21,42 +21,21 @@
  */
 package org.hipparchus.samples;
 
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.awt.RenderingHints;
-import java.awt.Shape;
+import org.hipparchus.clustering.*;
+import org.hipparchus.geometry.euclidean.twod.Vector2D;
+import org.hipparchus.random.*;
+import org.hipparchus.samples.ExampleUtils.ExampleFrame;
+import org.hipparchus.util.FastMath;
+import org.hipparchus.util.Pair;
+import org.hipparchus.util.SinCos;
+
+import javax.swing.*;
+import java.awt.*;
 import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-
-import javax.swing.JComponent;
-import javax.swing.JLabel;
-
-import org.hipparchus.clustering.CentroidCluster;
-import org.hipparchus.clustering.Cluster;
-import org.hipparchus.clustering.Clusterable;
-import org.hipparchus.clustering.Clusterer;
-import org.hipparchus.clustering.DBSCANClusterer;
-import org.hipparchus.clustering.DoublePoint;
-import org.hipparchus.clustering.FuzzyKMeansClusterer;
-import org.hipparchus.clustering.KMeansPlusPlusClusterer;
-import org.hipparchus.geometry.euclidean.twod.Vector2D;
-import org.hipparchus.random.RandomAdaptor;
-import org.hipparchus.random.RandomDataGenerator;
-import org.hipparchus.random.RandomGenerator;
-import org.hipparchus.random.SobolSequenceGenerator;
-import org.hipparchus.random.Well19937c;
-import org.hipparchus.samples.ExampleUtils.ExampleFrame;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.Pair;
-import org.hipparchus.util.SinCos;
 
 /**
  * Plots clustering results for various algorithms and datasets.
@@ -66,23 +45,27 @@ import org.hipparchus.util.SinCos;
 //CHECKSTYLE: stop HideUtilityClassConstructor
 public class ClusterAlgorithmComparison {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public ClusterAlgorithmComparison() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** Make circles patterns.
+    /**
+     * Make circles patterns.
+     *
      * @param samples number of points
      * @param shuffle if true, shuffle points
-     * @param noise noise to add to points position
-     * @param factor reduction factor from outer to inner circle
-     * @param random generator to use
+     * @param noise   noise to add to points position
+     * @param factor  reduction factor from outer to inner circle
+     * @param random  generator to use
      * @return circle patterns
      */
     public static List<Vector2D> makeCircles(int samples, boolean shuffle, double noise, double factor, final RandomGenerator random) {
@@ -108,11 +91,13 @@ public class ClusterAlgorithmComparison {
         return points;
     }
 
-    /** Make Moons patterns.
+    /**
+     * Make Moons patterns.
+     *
      * @param samples number of points
      * @param shuffle if true, shuffle points
-     * @param noise noise to add to points position
-     * @param random generator to use
+     * @param noise   noise to add to points position
+     * @param random  generator to use
      * @return Moons patterns
      */
     public static List<Vector2D> makeMoons(int samples, boolean shuffle, double noise, RandomGenerator random) {
@@ -142,14 +127,16 @@ public class ClusterAlgorithmComparison {
         return points;
     }
 
-    /** Make blobs patterns.
-     * @param samples number of points
-     * @param centers number of centers
+    /**
+     * Make blobs patterns.
+     *
+     * @param samples    number of points
+     * @param centers    number of centers
      * @param clusterStd standard deviation of cluster
-     * @param min range min value
-     * @param max range max value
-     * @param shuffle if true, shuffle points
-     * @param random generator to use
+     * @param min        range min value
+     * @param max        range max value
+     * @param shuffle    if true, shuffle points
+     * @param random     generator to use
      * @return blobs patterns
      */
     public static List<Vector2D> makeBlobs(int samples, int centers, double clusterStd,
@@ -178,7 +165,7 @@ public class ClusterAlgorithmComparison {
         for (int i = 0; i < centers; i++) {
             for (int j = 0; j < nSamplesPerCenter[i]; j++) {
                 Vector2D point = new Vector2D(randomDataGenerator.nextNormal(0, clusterStd),
-                                              randomDataGenerator.nextNormal(0, clusterStd));
+                        randomDataGenerator.nextNormal(0, clusterStd));
                 points.add(point.add(centerPoints[i]));
             }
         }
@@ -190,7 +177,9 @@ public class ClusterAlgorithmComparison {
         return points;
     }
 
-    /** Make Sobol patterns.
+    /**
+     * Make Sobol patterns.
+     *
      * @param samples number of points
      * @return Moons patterns
      */
@@ -209,9 +198,11 @@ public class ClusterAlgorithmComparison {
         return points;
     }
 
-    /** Generate a random vector.
+    /**
+     * Generate a random vector.
+     *
      * @param randomGenerator random generator to use
-     * @param noise noise level
+     * @param noise           noise level
      * @return random vector
      */
     public static Vector2D generateNoiseVector(RandomGenerator randomGenerator, double noise) {
@@ -219,12 +210,14 @@ public class ClusterAlgorithmComparison {
         return new Vector2D(randomDataGenerator.nextNormal(0, noise), randomDataGenerator.nextNormal(0, noise));
     }
 
-    /** Normolize points in a rectangular area
+    /**
+     * Normolize points in a rectangular area
+     *
      * @param input input points
-     * @param minX range min value in X
-     * @param maxX range max value in X
-     * @param minY range min value in Y
-     * @param maxY range max value in Y
+     * @param minX  range min value in X
+     * @param maxX  range max value in X
+     * @param minY  range min value in Y
+     * @param maxY  range max value in Y
      * @return normalized points
      */
     public static List<DoublePoint> normalize(final List<Vector2D> input, double minX, double maxX, double minY, double maxY) {
@@ -242,6 +235,7 @@ public class ClusterAlgorithmComparison {
 
     /**
      * Build the 2D vector corresponding to the given angle.
+     *
      * @param alpha angle
      * @return the corresponding 2D vector
      */
@@ -250,11 +244,24 @@ public class ClusterAlgorithmComparison {
         return new Vector2D(sc.cos(), sc.sin());
     }
 
-    /** Display frame. */
+    /**
+     * Example entry point.
+     *
+     * @param args arguments (not used)
+     */
+    public static void main(String[] args) {
+        ExampleUtils.showExampleFrame(new Display());
+    }
+
+    /**
+     * Display frame.
+     */
     @SuppressWarnings("serial")
     public static class Display extends ExampleFrame {
 
-        /** Simple consructor. */
+        /**
+         * Simple consructor.
+         */
         public Display() {
             setTitle("Hipparchus: Cluster algorithm comparison");
             setSize(800, 800);
@@ -307,20 +314,30 @@ public class ClusterAlgorithmComparison {
 
     }
 
-    /** Plot component. */
+    /**
+     * Plot component.
+     */
     @SuppressWarnings("serial")
     public static class ClusterPlot extends JComponent {
 
-        /** Padding. */
+        /**
+         * Padding.
+         */
         private static final double PAD = 10;
 
-        /** Clusters. */
+        /**
+         * Clusters.
+         */
         private List<? extends Cluster<DoublePoint>> clusters;
 
-        /** Duration of the computation. */
+        /**
+         * Duration of the computation.
+         */
         private long duration;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param clusters clusters to plot
          * @param duration duration of the computation
          */
@@ -332,9 +349,9 @@ public class ClusterAlgorithmComparison {
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            Graphics2D g2 = (Graphics2D)g;
+            Graphics2D g2 = (Graphics2D) g;
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                                RenderingHints.VALUE_ANTIALIAS_ON);
+                    RenderingHints.VALUE_ANTIALIAS_ON);
 
             int w = getWidth();
             int h = getHeight();
@@ -345,7 +362,7 @@ public class ClusterAlgorithmComparison {
             g2.drawRect(0, 0, w - 1, h - 1);
 
             int index = 0;
-            Color[] colors = new Color[] { Color.red, Color.blue, Color.green.darker() };
+            Color[] colors = new Color[]{Color.red, Color.blue, Color.green.darker()};
             for (Cluster<DoublePoint> cluster : clusters) {
                 g2.setPaint(colors[index++]);
                 for (DoublePoint point : cluster.getPoints()) {
@@ -375,16 +392,9 @@ public class ClusterAlgorithmComparison {
 
         private Clusterable transform(Clusterable point, int width, int height) {
             double[] arr = point.getPoint();
-            return new DoublePoint(new double[] { PAD + (arr[0] + 1) / 2.0 * (width - 2 * PAD),
-                                                  height - PAD - (arr[1] + 1) / 2.0 * (height - 2 * PAD) });
+            return new DoublePoint(new double[]{PAD + (arr[0] + 1) / 2.0 * (width - 2 * PAD),
+                    height - PAD - (arr[1] + 1) / 2.0 * (height - 2 * PAD)});
         }
-    }
-
-    /** Example entry point.
-     * @param args arguments (not used)
-     */
-    public static void main(String[] args) {
-        ExampleUtils.showExampleFrame(new Display());
     }
 
 }

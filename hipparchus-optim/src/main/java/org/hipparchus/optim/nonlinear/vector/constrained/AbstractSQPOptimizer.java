@@ -28,44 +28,60 @@ import org.hipparchus.util.MathUtils;
 
 /**
  * Abstract class for Sequential Quadratic Programming solvers
+ *
  * @since 3.1
  * @deprecated as of 4.1, replaced by {@link AbstractSQPOptimizer2}
  */
 @Deprecated
 public abstract class AbstractSQPOptimizer extends ConstraintOptimizer {
 
-    /** Algorithm settings. */
+    /**
+     * Algorithm settings.
+     */
     private SQPOption settings;
 
-    /** Tolerance for symmetric matrix decomposition.
+    /**
+     * Tolerance for symmetric matrix decomposition.
+     *
      * @since 4.1
      */
     private MatrixDecompositionTolerance matrixDecompositionTolerance;
 
-    /** Objective function. */
+    /**
+     * Objective function.
+     */
     private TwiceDifferentiableFunction obj;
 
-    /** Equality constraint (may be null). */
+    /**
+     * Equality constraint (may be null).
+     */
     private EqualityConstraint eqConstraint;
 
-    /** Inequality constraint (may be null). */
+    /**
+     * Inequality constraint (may be null).
+     */
     private InequalityConstraint iqConstraint;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      */
     protected AbstractSQPOptimizer() {
-        this.settings                     = new SQPOption();
+        this.settings = new SQPOption();
         this.matrixDecompositionTolerance = new MatrixDecompositionTolerance(EigenDecompositionSymmetric.DEFAULT_EPSILON);
     }
 
-    /** Getter for settings.
+    /**
+     * Getter for settings.
+     *
      * @return settings
      */
     public SQPOption getSettings() {
         return settings;
     }
 
-    /** Getter for matrix decomposition tolerance.
+    /**
+     * Getter for matrix decomposition tolerance.
+     *
      * @return matrix decomposition tolerance
      * @since 4.1
      */
@@ -73,21 +89,27 @@ public abstract class AbstractSQPOptimizer extends ConstraintOptimizer {
         return matrixDecompositionTolerance;
     }
 
-    /** Getter for objective function.
+    /**
+     * Getter for objective function.
+     *
      * @return objective function
      */
     public TwiceDifferentiableFunction getObj() {
         return obj;
     }
 
-    /** Getter for equality constraint.
+    /**
+     * Getter for equality constraint.
+     *
      * @return equality constraint
      */
     public EqualityConstraint getEqConstraint() {
         return eqConstraint;
     }
 
-    /** Getter for inequality constraint.
+    /**
+     * Getter for inequality constraint.
+     *
      * @return inequality constraint
      */
     public InequalityConstraint getIqConstraint() {
@@ -147,10 +169,10 @@ public abstract class AbstractSQPOptimizer extends ConstraintOptimizer {
     /**
      * Compute Lagrangian gradient for variable X
      *
-     * @param currentGrad current gradient
+     * @param currentGrad     current gradient
      * @param jacobConstraint Jacobian
-     * @param x value of x
-     * @param y value of y
+     * @param x               value of x
+     * @param y               value of y
      * @return Lagrangian
      */
     protected RealVector lagrangianGradX(final RealVector currentGrad, final RealMatrix jacobConstraint,

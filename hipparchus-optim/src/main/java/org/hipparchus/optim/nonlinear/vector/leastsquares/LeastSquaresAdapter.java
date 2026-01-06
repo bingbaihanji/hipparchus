@@ -31,7 +31,9 @@ import org.hipparchus.util.Incrementor;
  */
 public class LeastSquaresAdapter implements LeastSquaresProblem {
 
-    /** the delegate problem */
+    /**
+     * the delegate problem
+     */
     private final LeastSquaresProblem problem;
 
     /**
@@ -43,43 +45,57 @@ public class LeastSquaresAdapter implements LeastSquaresProblem {
         this.problem = problem;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealVector getStart() {
         return problem.getStart();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getObservationSize() {
         return problem.getObservationSize();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getParameterSize() {
         return problem.getParameterSize();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Evaluation evaluate(final RealVector point) {
         return problem.evaluate(point);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Incrementor getEvaluationCounter() {
         return problem.getEvaluationCounter();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Incrementor getIterationCounter() {
         return problem.getIterationCounter();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ConvergenceChecker<Evaluation> getConvergenceChecker() {
         return problem.getConvergenceChecker();

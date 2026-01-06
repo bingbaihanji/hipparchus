@@ -30,7 +30,6 @@ import org.hipparchus.ode.ODEIntegrator;
 import org.hipparchus.ode.ODEState;
 import org.hipparchus.ode.ODEStateAndDerivative;
 import org.hipparchus.ode.OrdinaryDifferentialEquation;
-
 import org.hipparchus.ode.nonstiff.DormandPrince853Integrator;
 import org.hipparchus.random.RandomGenerator;
 import org.hipparchus.random.Well19937a;
@@ -40,9 +39,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mockito;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class EventSlopeFilterTest {
 
@@ -70,6 +67,172 @@ class EventSlopeFilterTest {
         // THEN
         assertTrue(detector.resetted);
         assertFalse(detector.initialized);
+    }
+
+    @Test
+    void testHistoryIncreasingForward() {
+
+        // start point: g > 0
+        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
+                0.5 * FastMath.PI, 30.5 * FastMath.PI, FastMath.PI, -1);
+
+        // start point: g = 0
+        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
+                0, 30.5 * FastMath.PI, FastMath.PI, -1);
+
+        // start point: g < 0
+        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
+                1.5 * FastMath.PI, 30.5 * FastMath.PI, FastMath.PI, +1);
+
+    }
+
+    @Test
+    void testHistoryIncreasingBackward() {
+
+        // start point: g > 0
+        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
+                0.5 * FastMath.PI, -30.5 * FastMath.PI, FastMath.PI, -1);
+
+        // start point: g = 0
+        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
+                0, -30.5 * FastMath.PI, FastMath.PI, +1);
+
+        // start point: g < 0
+        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
+                1.5 * FastMath.PI, -30.5 * FastMath.PI, FastMath.PI, -1);
+
+    }
+
+    @Test
+    void testHistoryDecreasingForward() {
+
+        // start point: g > 0
+        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
+                0.5 * FastMath.PI, 30.5 * FastMath.PI, 0, +1);
+
+        // start point: g = 0
+        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
+                0, 30.5 * FastMath.PI, 0, +1);
+
+        // start point: g < 0
+        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
+                1.5 * FastMath.PI, 30.5 * FastMath.PI, 0, +1);
+
+    }
+
+    @Test
+    void testHistoryDecreasingBackward() {
+
+        // start point: g > 0
+        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
+                0.5 * FastMath.PI, -30.5 * FastMath.PI, 0, -1);
+
+        // start point: g = 0
+        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
+                0, -30.5 * FastMath.PI, 0, -1);
+
+        // start point: g < 0
+        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
+                1.5 * FastMath.PI, -30.5 * FastMath.PI, 0, +1);
+
+    }
+
+    private void testHistory(FilterType type, double t0, double t1, double refSwitch, double signEven) {
+        Event onlyIncreasing = new Event(Double.POSITIVE_INFINITY, 1.0e-10, 1000, false, true);
+        EventSlopeFilter<Event> eventFilter = new EventSlopeFilter<>(onlyIncreasing, type);
+        eventFilter.init(new ODEStateAndDerivative(t0,
+                        new double[]{FastMath.sin(t0), FastMath.cos(t0)},
+                        new double[]{FastMath.cos(t0), -FastMath.sin(t0)}),
+                t1);
+
+        // first pass to set up switches history for a long period
+        double h = FastMath.copySign(0.05, t1 - t0);
+        double n = (int) FastMath.floor((t1 - t0) / h);
+        for (int i = 0; i < n; ++i) {
+            double t = t0 + i * h;
+            eventFilter.g(new ODEStateAndDerivative(t,
+                    new double[]{FastMath.sin(t), FastMath.cos(t)},
+                    new double[]{FastMath.cos(t), -FastMath.sin(t)}));
+        }
+
+        // verify old events are preserved, even if randomly accessed
+        RandomGenerator rng = new Well19937a(0xb0e7401265af8cd3l);
+        for (int i = 0; i < 5000; i++) {
+            double t = t0 + (t1 - t0) * rng.nextDouble();
+            double g = eventFilter.g(new ODEStateAndDerivative(t,
+                    new double[]{FastMath.sin(t), FastMath.cos(t)},
+                    new double[]{FastMath.cos(t), -FastMath.sin(t)}));
+            int turn = (int) FastMath.floor((t - refSwitch) / (2 * FastMath.PI));
+            if (turn % 2 == 0) {
+                assertEquals(signEven * FastMath.sin(t), g, 1.0e-10);
+            } else {
+                assertEquals(-signEven * FastMath.sin(t), g, 1.0e-10);
+            }
+        }
+
+    }
+
+    @Test
+    void testIncreasingOnly()
+            throws MathIllegalArgumentException, MathIllegalStateException {
+        ODEIntegrator integrator = new DormandPrince853Integrator(1.0e-3, 100.0, 1e-7, 1e-7);
+        Event allEvents = new Event(0.1, 1.0e-7, 100, true, true);
+        integrator.addEventDetector(allEvents);
+        Event onlyIncreasing = new Event(0.1, 1.0e-7, 100, false, true);
+        integrator.addEventDetector(new EventSlopeFilter<>(onlyIncreasing, FilterType.TRIGGER_ONLY_INCREASING_EVENTS));
+        double t0 = 0.5 * FastMath.PI;
+        double tEnd = 5.5 * FastMath.PI;
+        double[] y = {0.0, 1.0};
+        assertEquals(tEnd,
+                integrator.integrate(new SineCosine(), new ODEState(t0, y), tEnd).getTime(),
+                1.0e-7);
+
+        assertEquals(5, allEvents.getEventCount());
+        assertEquals(2, onlyIncreasing.getEventCount());
+
+    }
+
+    @Test
+    void testDecreasingOnly()
+            throws MathIllegalArgumentException, MathIllegalStateException {
+        ODEIntegrator integrator = new DormandPrince853Integrator(1.0e-3, 100.0, 1e-7, 1e-7);
+        Event allEvents = new Event(0.1, 1.0e-7, 1000, true, true);
+        integrator.addEventDetector(allEvents);
+        Event onlyDecreasing = new Event(0.1, 1.0e-7, 1000, true, false);
+        integrator.addEventDetector(new EventSlopeFilter<>(onlyDecreasing, FilterType.TRIGGER_ONLY_DECREASING_EVENTS));
+        double t0 = 0.5 * FastMath.PI;
+        double tEnd = 5.5 * FastMath.PI;
+        double[] y = {0.0, 1.0};
+        assertEquals(tEnd,
+                integrator.integrate(new SineCosine(), new ODEState(t0, y), tEnd).getTime(),
+                1.0e-7);
+
+        assertEquals(5, allEvents.getEventCount());
+        assertEquals(3, onlyDecreasing.getEventCount());
+
+    }
+
+    @Test
+    void testTwoOppositeFilters()
+            throws MathIllegalArgumentException, MathIllegalStateException {
+        ODEIntegrator integrator = new DormandPrince853Integrator(1.0e-3, 100.0, 1e-7, 1e-7);
+        Event allEvents = new Event(0.1, 1.0e-7, 100, true, true);
+        integrator.addEventDetector(allEvents);
+        Event onlyIncreasing = new Event(0.1, 1.0e-7, 100, false, true);
+        integrator.addEventDetector(new EventSlopeFilter<>(onlyIncreasing, FilterType.TRIGGER_ONLY_INCREASING_EVENTS));
+        Event onlyDecreasing = new Event(0.1, 1.0e-7, 100, true, false);
+        integrator.addEventDetector(new EventSlopeFilter<>(onlyDecreasing, FilterType.TRIGGER_ONLY_DECREASING_EVENTS));
+        double t0 = 0.5 * FastMath.PI;
+        double tEnd = 5.5 * FastMath.PI;
+        double[] y = {0.0, 1.0};
+        assertEquals(tEnd,
+                integrator.integrate(new SineCosine(), new ODEState(t0, y), tEnd).getTime(),
+                1.0e-7);
+
+        assertEquals(5, allEvents.getEventCount());
+        assertEquals(2, onlyIncreasing.getEventCount());
+        assertEquals(3, onlyDecreasing.getEventCount());
+
     }
 
     private static class TestDetector extends AbstractODEDetector<TestDetector> {
@@ -103,197 +266,33 @@ class EventSlopeFilterTest {
         }
     }
 
-    @Test
-    void testHistoryIncreasingForward() {
-
-        // start point: g > 0
-        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                0.5 * FastMath.PI, 30.5 * FastMath.PI, FastMath.PI, -1);
-
-        // start point: g = 0
-        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                0, 30.5 * FastMath.PI, FastMath.PI, -1);
-
-        // start point: g < 0
-        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                1.5 * FastMath.PI, 30.5 * FastMath.PI, FastMath.PI, +1);
-
-    }
-
-    @Test
-    void testHistoryIncreasingBackward() {
-
-        // start point: g > 0
-        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                    0.5 * FastMath.PI, -30.5 * FastMath.PI, FastMath.PI, -1);
-
-        // start point: g = 0
-        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                    0, -30.5 * FastMath.PI, FastMath.PI, +1);
-
-        // start point: g < 0
-        testHistory(FilterType.TRIGGER_ONLY_INCREASING_EVENTS,
-                    1.5 * FastMath.PI, -30.5 * FastMath.PI, FastMath.PI, -1);
-
-    }
-
-    @Test
-    void testHistoryDecreasingForward() {
-
-        // start point: g > 0
-        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                    0.5 * FastMath.PI, 30.5 * FastMath.PI, 0, +1);
-
-        // start point: g = 0
-        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                    0, 30.5 * FastMath.PI, 0, +1);
-
-        // start point: g < 0
-        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                    1.5 * FastMath.PI, 30.5 * FastMath.PI, 0, +1);
-
-    }
-
-    @Test
-    void testHistoryDecreasingBackward() {
-
-        // start point: g > 0
-        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                    0.5 * FastMath.PI, -30.5 * FastMath.PI, 0, -1);
-
-        // start point: g = 0
-        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                    0, -30.5 * FastMath.PI, 0, -1);
-
-        // start point: g < 0
-        testHistory(FilterType.TRIGGER_ONLY_DECREASING_EVENTS,
-                    1.5 * FastMath.PI, -30.5 * FastMath.PI, 0, +1);
-
-    }
-
-    private void testHistory(FilterType type, double t0, double t1, double refSwitch, double signEven) {
-        Event onlyIncreasing = new Event(Double.POSITIVE_INFINITY, 1.0e-10, 1000, false, true);
-        EventSlopeFilter<Event> eventFilter = new EventSlopeFilter<>(onlyIncreasing, type);
-        eventFilter.init(new ODEStateAndDerivative(t0,
-                                                   new double[] { FastMath.sin(t0),  FastMath.cos(t0) },
-                                                   new double[] { FastMath.cos(t0), -FastMath.sin(t0) }),
-                         t1);
-
-        // first pass to set up switches history for a long period
-        double h = FastMath.copySign(0.05, t1 - t0);
-        double n = (int) FastMath.floor((t1 - t0) / h);
-        for (int i = 0; i < n; ++i) {
-            double t = t0 + i * h;
-            eventFilter.g(new ODEStateAndDerivative(t,
-                                                    new double[] { FastMath.sin(t),  FastMath.cos(t) },
-                                                    new double[] { FastMath.cos(t), -FastMath.sin(t) }));
-        }
-
-        // verify old events are preserved, even if randomly accessed
-        RandomGenerator rng = new Well19937a(0xb0e7401265af8cd3l);
-        for (int i = 0; i < 5000; i++) {
-            double t = t0 + (t1 - t0) * rng.nextDouble();
-            double g = eventFilter.g(new ODEStateAndDerivative(t,
-                                                               new double[] { FastMath.sin(t),  FastMath.cos(t) },
-                                                               new double[] { FastMath.cos(t), -FastMath.sin(t) }));
-            int turn = (int) FastMath.floor((t - refSwitch) / (2 * FastMath.PI));
-            if (turn % 2 == 0) {
-                assertEquals( signEven * FastMath.sin(t), g, 1.0e-10);
-            } else {
-                assertEquals(-signEven * FastMath.sin(t), g, 1.0e-10);
-            }
-        }
-
-    }
-
-    @Test
-    void testIncreasingOnly()
-        throws MathIllegalArgumentException, MathIllegalStateException {
-        ODEIntegrator integrator = new DormandPrince853Integrator(1.0e-3, 100.0, 1e-7, 1e-7);
-        Event allEvents = new Event(0.1, 1.0e-7, 100, true, true);
-        integrator.addEventDetector(allEvents);
-        Event onlyIncreasing = new Event(0.1, 1.0e-7, 100, false, true);
-        integrator.addEventDetector(new EventSlopeFilter<>(onlyIncreasing, FilterType.TRIGGER_ONLY_INCREASING_EVENTS));
-        double t0 = 0.5 * FastMath.PI;
-        double tEnd = 5.5 * FastMath.PI;
-        double[] y = { 0.0, 1.0 };
-        assertEquals(tEnd,
-                            integrator.integrate(new SineCosine(), new ODEState(t0, y), tEnd).getTime(),
-                            1.0e-7);
-
-        assertEquals(5, allEvents.getEventCount());
-        assertEquals(2, onlyIncreasing.getEventCount());
-
-    }
-
-    @Test
-    void testDecreasingOnly()
-        throws MathIllegalArgumentException, MathIllegalStateException {
-        ODEIntegrator integrator = new DormandPrince853Integrator(1.0e-3, 100.0, 1e-7, 1e-7);
-        Event allEvents = new Event(0.1, 1.0e-7, 1000, true, true);
-        integrator.addEventDetector(allEvents);
-        Event onlyDecreasing = new Event(0.1, 1.0e-7, 1000, true, false);
-        integrator.addEventDetector(new EventSlopeFilter<>(onlyDecreasing, FilterType.TRIGGER_ONLY_DECREASING_EVENTS));
-        double t0 = 0.5 * FastMath.PI;
-        double tEnd = 5.5 * FastMath.PI;
-        double[] y = { 0.0, 1.0 };
-        assertEquals(tEnd,
-                            integrator.integrate(new SineCosine(), new ODEState(t0, y), tEnd).getTime(),
-                            1.0e-7);
-
-        assertEquals(5, allEvents.getEventCount());
-        assertEquals(3, onlyDecreasing.getEventCount());
-
-    }
-
-    @Test
-    void testTwoOppositeFilters()
-        throws MathIllegalArgumentException, MathIllegalStateException {
-        ODEIntegrator integrator = new DormandPrince853Integrator(1.0e-3, 100.0, 1e-7, 1e-7);
-        Event allEvents = new Event(0.1, 1.0e-7, 100, true, true);
-        integrator.addEventDetector(allEvents);
-        Event onlyIncreasing = new Event(0.1, 1.0e-7, 100, false, true);
-        integrator.addEventDetector(new EventSlopeFilter<>(onlyIncreasing, FilterType.TRIGGER_ONLY_INCREASING_EVENTS));
-        Event onlyDecreasing = new Event(0.1, 1.0e-7, 100, true, false);
-        integrator.addEventDetector(new EventSlopeFilter<>(onlyDecreasing, FilterType.TRIGGER_ONLY_DECREASING_EVENTS));
-        double t0 = 0.5 * FastMath.PI;
-        double tEnd = 5.5 * FastMath.PI;
-        double[] y = { 0.0, 1.0 };
-        assertEquals(tEnd,
-                            integrator.integrate(new SineCosine(), new ODEState(t0, y), tEnd).getTime(),
-                            1.0e-7);
-
-        assertEquals(5, allEvents.getEventCount());
-        assertEquals(2, onlyIncreasing.getEventCount());
-        assertEquals(3, onlyDecreasing.getEventCount());
-
-    }
-
     private static class SineCosine implements OrdinaryDifferentialEquation {
         public int getDimension() {
             return 2;
         }
 
         public double[] computeDerivatives(double t, double[] y) {
-            return new double[] { y[1], -y[0] };
+            return new double[]{y[1], -y[0]};
         }
     }
 
-    /** State events for this unit test. */
+    /**
+     * State events for this unit test.
+     */
     protected static class Event implements ODEEventDetector {
 
-        private final AdaptableInterval                             maxCheck;
-        private final int                                           maxIter;
+        private final AdaptableInterval maxCheck;
+        private final int maxIter;
         private final BracketedUnivariateSolver<UnivariateFunction> solver;
-        private final boolean                                       expectDecreasing;
-        private final boolean                                       expectIncreasing;
-        private int                                                 eventCount;
+        private final boolean expectDecreasing;
+        private final boolean expectIncreasing;
+        private int eventCount;
 
         public Event(final double maxCheck, final double threshold, final int maxIter,
                      boolean expectDecreasing, boolean expectIncreasing) {
-            this.maxCheck         = (s, isForward) -> maxCheck;
-            this.maxIter          = maxIter;
-            this.solver           = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
             this.expectDecreasing = expectDecreasing;
             this.expectIncreasing = expectIncreasing;
         }

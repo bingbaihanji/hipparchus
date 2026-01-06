@@ -14,7 +14,9 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Numerical Analysis
+
 ## Overview
 
 The analysis package is the parent package for algorithms dealing with
@@ -29,8 +31,8 @@ on these function to find their roots, or integrate them, or ... Functions can
 be multivariate or univariate, real vectorial or matrix valued, and they can be
 differentiable or not.
 
-
 ## Error handling
+
 For user-defined functions, when the method encounters an error
 during evaluation, users must use their *own* unchecked exceptions.
 The following example shows the recommended way to do that, using root
@@ -70,43 +72,44 @@ integrators or for optimizations).
        }
      }
 
-
 As shown in this example the exception is really something local to user code and
 there is a guarantee Hipparchus will not mess with it. The user is safe.
 
 ## Root-finding
+
 [UnivariateSolver](../apidocs/org/hipparchus/analysis/solvers/UnivariateSolver.html),
 [UnivariateDifferentiableSolver](../apidocs/org/hipparchus/analysis/solvers/UnivariateDifferentiableSolver.html) and
 [PolynomialSolver](../apidocs/org/hipparchus/analysis/solvers/PolynomialSolver.html)
 provide means to find roots of
 [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html),
-[differentiable univariate real-valued functions](../apidocs/org/hipparchus/analysis/differentiation/UnivariateDifferentiable.html), and
+[differentiable univariate real-valued functions](../apidocs/org/hipparchus/analysis/differentiation/UnivariateDifferentiable.html),
+and
 [polynomial functions](../apidocs/org/hipparchus/analysis/polynomials/PolynomialFunction.html) respectively.
 A root is the value where the function takes the value 0.
 Hipparchus includes implementations of the several root-finding algorithms:
 
-| <font size="+1">Root solvers</font> |
-| --- |
-| Name | Function type | Convergence | Needs initial bracketing | Bracket side selection |
-| [Bisection](../apidocs/org/hipparchus/analysis/solvers/BisectionSolver.html) | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | linear, guaranteed | yes | yes |
-| [Brent-Dekker](../apidocs/org/hipparchus/analysis/solvers/BrentSolver.html) | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | super-linear, guaranteed | yes | no |
-| [bracketing n](../apidocs/org/hipparchus/analysis/solvers/BracketingNthOrderBrentSolver.html) | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | variable order, guaranteed | yes | yes |
-| [Illinois Method](../apidocs/org/hipparchus/analysis/solvers/IllinoisSolver.html) | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | super-linear, guaranteed | yes | yes |
-| [Laguerre's Method](../apidocs/org/hipparchus/analysis/solvers/LaguerreSolver.html) | [polynomial functions](../apidocs/org/hipparchus/analysis/polynomials/PolynomialFunction.html) | cubic for simple root, linear for multiple root | yes | no |
+| <font size="+1">Root solvers</font>                                                                                                 |
+|-------------------------------------------------------------------------------------------------------------------------------------|
+| Name                                                                                                                                | Function type | Convergence | Needs initial bracketing | Bracket side selection |
+| [Bisection](../apidocs/org/hipparchus/analysis/solvers/BisectionSolver.html)                                                        | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | linear, guaranteed | yes | yes |
+| [Brent-Dekker](../apidocs/org/hipparchus/analysis/solvers/BrentSolver.html)                                                         | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | super-linear, guaranteed | yes | no |
+| [bracketing n](../apidocs/org/hipparchus/analysis/solvers/BracketingNthOrderBrentSolver.html)                                       | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | variable order, guaranteed | yes | yes |
+| [Illinois Method](../apidocs/org/hipparchus/analysis/solvers/IllinoisSolver.html)                                                   | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | super-linear, guaranteed | yes | yes |
+| [Laguerre's Method](../apidocs/org/hipparchus/analysis/solvers/LaguerreSolver.html)                                                 | [polynomial functions](../apidocs/org/hipparchus/analysis/polynomials/PolynomialFunction.html) | cubic for simple root, linear for multiple root | yes | no |
 | [Muller's Method](../apidocs/org/hipparchus/analysis/solvers/MullerSolver.html) using bracketing to deal with real-valued functions | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | quadratic close to roots | yes | no |
-| [Muller's Method](../apidocs/org/hipparchus/analysis/solvers/MullerSolver2.html) using modulus to deal with real-valued functions | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | quadratic close to root | yes | no |
-| [Newton-Raphson's Method](../apidocs/org/hipparchus/analysis/solvers/NewtonRaphsonSolver.html) | [differentiable univariate real-valued functions](../apidocs/org/hipparchus/analysis/differentiation/UnivariateDifferentiableFunction.html) | quadratic, non-guaranteed | no | no |
-| [Pegasus Method](../apidocs/org/hipparchus/analysis/solvers/PegasusSolver.html) | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | super-linear, guaranteed | yes | yes |
-| [Regula Falsi (false position) Method](../apidocs/org/hipparchus/analysis/solvers/RegulaFalsiSolver.html) | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | linear, guaranteed | yes | yes |
-| [Ridder's Method](../apidocs/org/hipparchus/analysis/solvers/RiddersSolver.html) | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | super-linear | yes | no |
-| [Secant Method](../apidocs/org/hipparchus/analysis/solvers/SecantSolver.html) | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | super-linear, non-guaranteed | yes | no |
+| [Muller's Method](../apidocs/org/hipparchus/analysis/solvers/MullerSolver2.html) using modulus to deal with real-valued functions   | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | quadratic close to root | yes | no |
+| [Newton-Raphson's Method](../apidocs/org/hipparchus/analysis/solvers/NewtonRaphsonSolver.html)                                      | [differentiable univariate real-valued functions](../apidocs/org/hipparchus/analysis/differentiation/UnivariateDifferentiableFunction.html) | quadratic, non-guaranteed | no | no |
+| [Pegasus Method](../apidocs/org/hipparchus/analysis/solvers/PegasusSolver.html)                                                     | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | super-linear, guaranteed | yes | yes |
+| [Regula Falsi (false position) Method](../apidocs/org/hipparchus/analysis/solvers/RegulaFalsiSolver.html)                           | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | linear, guaranteed | yes | yes |
+| [Ridder's Method](../apidocs/org/hipparchus/analysis/solvers/RiddersSolver.html)                                                    | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | super-linear | yes | no |
+| [Secant Method](../apidocs/org/hipparchus/analysis/solvers/SecantSolver.html)                                                       | [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html) | super-linear, non-guaranteed | yes | no |
 
 Some algorithms require that the initial search interval bracket the root
 (i.e. the function values at interval end points have opposite signs).
 Some algorithms preserve bracketing throughout computation and allow the user
 to specify which side of the convergence interval to select as the root.
 It is also possible to force a side selection after a root has been found
-even for algorithms that do not provide this feature by themselves. 
+even for algorithms that do not provide this feature by themselves.
 This is useful for example in sequential search, for which a new search interval
 is started after a root has been found in order to find the next root. In this case, the
 user must select a side to ensure that the loop does not get stuck on one root, always returning
@@ -114,30 +117,30 @@ the same solution without making any progress.
 
 There are numerous non-obvious traps and pitfalls in root-finding.
 First, the usual disclaimers due to the way real world computers
-calculate values apply.  If the computation of the function provides
+calculate values apply. If the computation of the function provides
 numerical instabilities, for example due to bit cancellation, the root
 finding algorithms may behave badly and fail to converge or even
 return bogus values. There will not necessarily be an indication that
-the computed root is way off the true value.  Secondly, the root-finding
-problem itself may be inherently ill-conditioned.  There is a
+the computed root is way off the true value. Secondly, the root-finding
+problem itself may be inherently ill-conditioned. There is a
 "domain of indeterminacy", the interval for which the function has
 near zero absolute values around the true root, which may be large.
 Even worse, small problems like roundoff error may cause the function
 value to "numerically oscillate" between negative and positive values.
 This may again result in roots way off the true value, without
-indication.  There is not much a generic algorithm can do if
-ill-conditioned problems are met.  A way around this is to transform
-the problem in order to get a better-conditioned function.  Proper
+indication. There is not much a generic algorithm can do if
+ill-conditioned problems are met. A way around this is to transform
+the problem in order to get a better-conditioned function. Proper
 selection of a root-finding algorithm and its configuration parameters
 requires knowledge of the analytical properties of the function under
-analysis and numerical analysis techniques.  Users are encouraged
+analysis and numerical analysis techniques. Users are encouraged
 to consult a numerical analysis text (or a numerical analyst) when
 selecting and configuring a solver.
 
 In order to use the root-finding features, first a solver object must
 be created by calling its constructor, often providing relative and absolute
 accuracy. Using a solver object, roots of functions are easily found using
-the `solve` methods.  These methods take a maximum iteration count `maxEval`,
+the `solve` methods. These methods take a maximum iteration count `maxEval`,
 a function `f`, and either two domain values, `min` and `max`, or a
 `startValue` as parameters. If the maximum number of iterations is exceeded,
 non-convergence is assumed and a `MathIllegalStateException` exception is thrown.
@@ -183,7 +186,7 @@ If there are multiple roots in the interval, or there is a large domain of indet
 the algorithm will converge to a random root in the interval without indication that there are problems.
 
 Interestingly, the examined text book implementations all disagree in details of the convergence
-criteria.  Also each implementation had problems for one of the test cases, so the expressions
+criteria. Also each implementation had problems for one of the test cases, so the expressions
 had to be fudged further. Don't expect to get exactly the same root values as for other implementations
 of this algorithm.
 
@@ -197,7 +200,7 @@ and allows result bracket selection.
 
 The `SecantSolver` uses a straightforward secant
 algorithm which does not bracket the search and therefore does not
-guarantee convergence.  It may be faster than Brent on some well-behaved
+guarantee convergence. It may be faster than Brent on some well-behaved
 functions.
 
 The `RegulaFalsiSolver` is variation of secant preserving
@@ -213,22 +216,22 @@ be the algorithm of choice for selecting a specific side of the convergence
 interval.
 
 The `BisectionSolver` is included for completeness and for
-establishing a fallback in cases of emergency.  The algorithm is
+establishing a fallback in cases of emergency. The algorithm is
 simple, most likely bug free and guaranteed to converge even in very
 adverse circumstances which might cause other algorithms to
-malfunction.  The drawback is of course that it is also guaranteed
+malfunction. The drawback is of course that it is also guaranteed
 to be slow.
 
 The `UnivariateSolver` interface exposes many
-properties to control the convergence of a solver.  The accuracy properties
+properties to control the convergence of a solver. The accuracy properties
 are set at solver instance creation and cannot be changed afterwards,
 there are only getters to retrieve their values, no setters are available.
 
-| Property | Purpose |
-| --- | --- |
-| Absolute accuracy | The Absolute Accuracy is (estimated) maximum difference between the computed root and the true root of the function. This is what most people think of as "accuracy" intuitively. The default value is chosen as a sane value for most real-world problems, for roots in the range from -100 to +100. For accurate computation of roots near zero, in the range form -0.0001 to +0.0001, the value may be decreased. For computing roots much larger in absolute value than 100, the default absolute accuracy may never be reached because the given relative accuracy is reached first. |
-| Relative accuracy | The Relative Accuracy is the maximum difference between the computed root and the true root, divided by the maximum of the absolute values of the numbers. This accuracy measurement is better suited for numerical calculations with computers, due to the way floating point numbers are represented. The default value is chosen so that algorithms will get a result even for roots with large absolute values, even while it may be impossible to reach the given absolute accuracy. |
-| Function value accuracy | This value is used by some algorithms in order to prevent numerical instabilities. If the function is evaluated to an absolute value smaller than the Function Value Accuracy, the algorithms assume they hit a root and return the value immediately. The default value is a "very small value". If the goal is to get a near zero function value rather than an accurate root, computation may be sped up by setting this value appropriately. |
+| Property                | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Absolute accuracy       | The Absolute Accuracy is (estimated) maximum difference between the computed root and the true root of the function. This is what most people think of as "accuracy" intuitively. The default value is chosen as a sane value for most real-world problems, for roots in the range from -100 to +100. For accurate computation of roots near zero, in the range form -0.0001 to +0.0001, the value may be decreased. For computing roots much larger in absolute value than 100, the default absolute accuracy may never be reached because the given relative accuracy is reached first. |
+| Relative accuracy       | The Relative Accuracy is the maximum difference between the computed root and the true root, divided by the maximum of the absolute values of the numbers. This accuracy measurement is better suited for numerical calculations with computers, due to the way floating point numbers are represented. The default value is chosen so that algorithms will get a result even for roots with large absolute values, even while it may be impossible to reach the given absolute accuracy.                                                                                                 |
+| Function value accuracy | This value is used by some algorithms in order to prevent numerical instabilities. If the function is evaluated to an absolute value smaller than the Function Value Accuracy, the algorithms assume they hit a root and return the value immediately. The default value is a "very small value". If the goal is to get a near zero function value rather than an accurate root, computation may be sped up by setting this value appropriately.                                                                                                                                          |
 
 ![solvers class diagram](images/userguide/solvers.png)
 
@@ -259,11 +262,11 @@ Typical usage:
 
 A natural cubic spline is a function consisting of a polynomial of
 third degree for each subinterval determined by the x-coordinates of the
-interpolated points.  A function interpolating `N`
+interpolated points. A function interpolating `N`
 value pairs consists of `N-1` polynomials. The function
-is continuous, smooth and can be differentiated twice.  The second
-derivative is continuous but not smooth.  The x values passed to the
-interpolator must be ordered in ascending order.  It is not valid to
+is continuous, smooth and can be differentiated twice. The second
+derivative is continuous but not smooth. The x values passed to the
+interpolator must be ordered in ascending order. It is not valid to
 evaluate the function for values outside the range \\(x_0...x_N\\).
 
 The polynomial function returned by the Neville's algorithm is a single
@@ -352,14 +355,14 @@ From three-dimensional data sampled on a grid, the
 computes a
 [tricubic interpolating function](../apidocs/org/hipparchus/analysis/interpolation/TricubicSplineInterpolatingFunction.html).
 
-
 ## Integration
 
 A [UnivariateIntegrator](../apidocs/org/hipparchus/analysis/integration/UnivariateIntegrator.html)
 provides the means to numerically integrate
 [univariate real-valued functions](../apidocs/org/hipparchus/analysis/UnivariateFunction.html).
 
-Integration is also available as part of [DerivativeStructure](../apidocs/org/hipparchus/analysis/differentiation/DerivativeStructure.html).
+Integration is also available as part
+of [DerivativeStructure](../apidocs/org/hipparchus/analysis/differentiation/DerivativeStructure.html).
 
 Hipparchus includes implementations of the following integration algorithms:
 
@@ -368,7 +371,6 @@ Hipparchus includes implementations of the following integration algorithms:
 * [Trapezoid method](./apidocs/org/hipparchus/analysis/integration/TrapezoidIntegrator.html)
 * [Legendre-Gauss method](../apidocs/org/hipparchus/analysis/integration/IterativeLegendreGaussIntegrator.html)
 * [Gaussian quadrature](../apidocs/org/hipparchus/analysis/integration/gauss/GaussIntegrator.html)
-
 
 ## Polynomials
 
@@ -397,7 +399,8 @@ href="../apidocs/org/hipparchus/analysis/differentiation/UnivariateDifferentiabl
 UnivariateDifferentiableFunction</a> interface. Any differentiable function should implement this
 interface.
 
-The main idea behind the [DerivativeStructure](../apidocs/org/hipparchus/analysis/differentiation/DerivativeStructure.html)
+The main idea behind
+the [DerivativeStructure](../apidocs/org/hipparchus/analysis/differentiation/DerivativeStructure.html)
 class is that it can be used almost as a number (i.e. it can be added,
 multiplied, its square root can be extracted or its cosine computed... However, in addition to
 computed the value itself when doing these computations, the partial derivatives are also computed
@@ -484,7 +487,8 @@ This design also allows a very interesting feature which can be explained with t
 Suppose we have a two-argument function \\(f\\) and a one-argument function \\(g\\). If
 we compute \\(g(f(x, y))\\) with \\(x\\) and \\(y\\) be two variables, we
 want to be able to compute the partial derivatives \\(\\partial g / \\partial x\\), \\(\\partial g / \\partial y\\),
-\\(\\partial^2 g / \\partial x^2\\), \\(\\partial^2 g / \\partial x\partial y\\) and \\(\\partial^2 g / \\partial y^2\\).
+\\(\\partial^2 g / \\partial x^2\\), \\(\\partial^2 g / \\partial x\partial y\\) and \\(\\partial^2 g / \\partial
+y^2\\).
 This does make sense since we combined the two functions, and it does make sense despite \\(g\\) is a one argument
 function only. In order to do this, we simply set up \\(x\\) as an identity function of an implicit free parameter
 \\(p_0\\) and \\(y\\) as an identity function of a different implicit free parameter
@@ -600,7 +604,8 @@ There are field versions of all these classes:
 There are several ways a user can create an implementation of the <a
 href="../apidocs/org/hipparchus/analysis/differentiation/UnivariateDifferentiableFunction.html">
 UnivariateDifferentiableFunction</a> interface. The first method is to simply write it directly using
-the appropriate methods from [DerivativeStructure](../apidocs/org/hipparchus/analysis/differentiation/DerivativeStructure.html)
+the appropriate methods
+from [DerivativeStructure](../apidocs/org/hipparchus/analysis/differentiation/DerivativeStructure.html)
 to compute addition, subtraction, sine, cosine... This is often quite
 straigthforward and there is no need to remember the rules for differentiation: the user code only
 represents the function itself, the differentials will be computed automatically under the hood. The
@@ -627,7 +632,6 @@ derivative only). However, one must be aware that tuning the parameters for fini
 highly problem-dependent. Choosing the wrong step size or the wrong number of sampling points can lead
 to huge errors. Finite differences are also not well suited to compute high order derivatives. Here is
 an example on how this implementation can be used:
-
 
     // function to be differentiated
     UnivariateFunction basicF = new UnivariateFunction() {
@@ -661,7 +665,8 @@ Note that using <a
 href="../apidocs/org/hipparchus/analysis/differentiation/FiniteDifferencesDifferentiator.html">
 FiniteDifferencesDifferentiator</a> in order to have a <a
 href="../apidocs/org/hipparchus/analysis/differentiation/UnivariateDifferentiableFunction.html">
-UnivariateDifferentiableFunction</a> that can be provided to a [Newton-Raphson's](../apidocs/org/hipparchus/analysis/solvers/NewtonRaphsonSolver.html)
+UnivariateDifferentiableFunction</a> that can be provided to
+a [Newton-Raphson's](../apidocs/org/hipparchus/analysis/solvers/NewtonRaphsonSolver.html)
 solver is a very bad idea. The reason is that finite differences are not really accurate and need lots
 of additional calls to the basic underlying function. If the user initially has only the basic function
 available and needs to find its roots, it is <em>much</em> more accurate and <em>much</em> more

@@ -35,9 +35,7 @@ import org.hipparchus.exception.MathRuntimeException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for class {@link FiniteDifferencesDifferentiator}.
@@ -74,8 +72,8 @@ class FiniteDifferencesDifferentiatorTest {
         for (double x = -10; x < 10; x += 0.1) {
             DerivativeStructure y = f.value(factory.variable(0, x));
             assertEquals(42.0, y.getValue(), 1.0e-15);
-            assertEquals( 0.0, y.getPartialDerivative(1), 1.0e-15);
-            assertEquals( 0.0, y.getPartialDerivative(2), 1.0e-15);
+            assertEquals(0.0, y.getPartialDerivative(1), 1.0e-15);
+            assertEquals(0.0, y.getPartialDerivative(2), 1.0e-15);
         }
     }
 
@@ -90,7 +88,7 @@ class FiniteDifferencesDifferentiatorTest {
             DerivativeStructure y = f.value(factory.variable(0, x));
             assertEquals(2 - 3 * x, y.getValue(), 2.0e-15, "" + (2 - 3 * x - y.getValue()));
             assertEquals(-3.0, y.getPartialDerivative(1), 4.0e-13);
-            assertEquals( 0.0, y.getPartialDerivative(2), 9.0e-11);
+            assertEquals(0.0, y.getPartialDerivative(2), 9.0e-11);
         }
     }
 
@@ -101,20 +99,20 @@ class FiniteDifferencesDifferentiatorTest {
         UnivariateDifferentiableFunction gaussian = new Gaussian(1.0, 2.0);
         UnivariateDifferentiableFunction f =
                 differentiator.differentiate(gaussian);
-        double[] expectedError = new double[] {
-            6.939e-18, 1.284e-15, 2.477e-13, 1.168e-11, 2.840e-9, 7.971e-8
+        double[] expectedError = new double[]{
+                6.939e-18, 1.284e-15, 2.477e-13, 1.168e-11, 2.840e-9, 7.971e-8
         };
         double[] maxError = new double[expectedError.length];
         DSFactory factory = new DSFactory(1, maxError.length - 1);
         for (double x = -10; x < 10; x += 0.1) {
-            DerivativeStructure dsX  = factory.variable(0, x);
+            DerivativeStructure dsX = factory.variable(0, x);
             DerivativeStructure yRef = gaussian.value(dsX);
-            DerivativeStructure y    = f.value(dsX);
+            DerivativeStructure y = f.value(dsX);
             assertEquals(f.value(dsX.getValue()), f.value(dsX).getValue(), 1.0e-15);
             for (int order = 0; order <= yRef.getOrder(); ++order) {
                 maxError[order] = FastMath.max(maxError[order],
-                                        FastMath.abs(yRef.getPartialDerivative(order) -
-                                                     y.getPartialDerivative(order)));
+                        FastMath.abs(yRef.getPartialDerivative(order) -
+                                y.getPartialDerivative(order)));
             }
         }
         for (int i = 0; i < maxError.length; ++i) {
@@ -130,38 +128,38 @@ class FiniteDifferencesDifferentiatorTest {
         UnivariateDifferentiableFunction badStep =
                 new FiniteDifferencesDifferentiator(7, 1.0e-6).differentiate(quintic);
         double[] maxErrorGood = new double[7];
-        double[] maxErrorBad  = new double[7];
+        double[] maxErrorBad = new double[7];
         DSFactory factory = new DSFactory(1, maxErrorGood.length - 1);
         for (double x = -10; x < 10; x += 0.1) {
-            DerivativeStructure dsX  = factory.variable(0, x);
-            DerivativeStructure yRef  = quintic.value(dsX);
+            DerivativeStructure dsX = factory.variable(0, x);
+            DerivativeStructure yRef = quintic.value(dsX);
             DerivativeStructure yGood = goodStep.value(dsX);
-            DerivativeStructure yBad  = badStep.value(dsX);
+            DerivativeStructure yBad = badStep.value(dsX);
             for (int order = 0; order <= 6; ++order) {
                 maxErrorGood[order] = FastMath.max(maxErrorGood[order],
-                                                   FastMath.abs(yRef.getPartialDerivative(order) -
-                                                                yGood.getPartialDerivative(order)));
-                maxErrorBad[order]  = FastMath.max(maxErrorBad[order],
-                                                   FastMath.abs(yRef.getPartialDerivative(order) -
-                                                                yBad.getPartialDerivative(order)));
+                        FastMath.abs(yRef.getPartialDerivative(order) -
+                                yGood.getPartialDerivative(order)));
+                maxErrorBad[order] = FastMath.max(maxErrorBad[order],
+                        FastMath.abs(yRef.getPartialDerivative(order) -
+                                yBad.getPartialDerivative(order)));
             }
         }
 
         // the 0.25 step size is good for finite differences in the quintic on this abscissa range for 7 points
         // the errors are fair
-        final double[] expectedGood = new double[] {
-            7.276e-12, 7.276e-11, 9.968e-10, 3.092e-9, 5.432e-8, 8.196e-8, 1.818e-6
+        final double[] expectedGood = new double[]{
+                7.276e-12, 7.276e-11, 9.968e-10, 3.092e-9, 5.432e-8, 8.196e-8, 1.818e-6
         };
 
         // the 1.0e-6 step size is far too small for finite differences in the quintic on this abscissa range for 7 points
         // the errors are huge!
-        final double[] expectedBad = new double[] {
-            2.910e-11, 2.087e-5, 147.7, 3.820e7, 6.354e14, 6.548e19, 1.543e27
+        final double[] expectedBad = new double[]{
+                2.910e-11, 2.087e-5, 147.7, 3.820e7, 6.354e14, 6.548e19, 1.543e27
         };
 
         for (int i = 0; i < maxErrorGood.length; ++i) {
             assertEquals(expectedGood[i], maxErrorGood[i], 0.01 * expectedGood[i]);
-            assertEquals(expectedBad[i],  maxErrorBad[i],  0.01 * expectedBad[i]);
+            assertEquals(expectedBad[i], maxErrorBad[i], 0.01 * expectedBad[i]);
         }
 
     }
@@ -170,11 +168,11 @@ class FiniteDifferencesDifferentiatorTest {
     void testWrongOrder() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             UnivariateDifferentiableFunction f =
-                new FiniteDifferencesDifferentiator(3, 0.01).differentiate((UnivariateFunction) x -> {
-                    // this exception should not be thrown because wrong order
-                    // should be detected before function call
-                    throw MathRuntimeException.createInternalError();
-                });
+                    new FiniteDifferencesDifferentiator(3, 0.01).differentiate((UnivariateFunction) x -> {
+                        // this exception should not be thrown because wrong order
+                        // should be detected before function call
+                        throw MathRuntimeException.createInternalError();
+                    });
             f.value(new DSFactory(1, 3).variable(0, 1.0));
         });
     }
@@ -183,11 +181,11 @@ class FiniteDifferencesDifferentiatorTest {
     void testWrongOrderVector() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             UnivariateDifferentiableVectorFunction f =
-                new FiniteDifferencesDifferentiator(3, 0.01).differentiate((UnivariateVectorFunction) x -> {
-                    // this exception should not be thrown because wrong order
-                    // should be detected before function call
-                    throw MathRuntimeException.createInternalError();
-                });
+                    new FiniteDifferencesDifferentiator(3, 0.01).differentiate((UnivariateVectorFunction) x -> {
+                        // this exception should not be thrown because wrong order
+                        // should be detected before function call
+                        throw MathRuntimeException.createInternalError();
+                    });
             f.value(new DSFactory(1, 3).variable(0, 1.0));
         });
     }
@@ -196,11 +194,11 @@ class FiniteDifferencesDifferentiatorTest {
     void testWrongOrderMatrix() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             UnivariateDifferentiableMatrixFunction f =
-                new FiniteDifferencesDifferentiator(3, 0.01).differentiate((UnivariateMatrixFunction) x -> {
-                    // this exception should not be thrown because wrong order
-                    // should be detected before function call
-                    throw MathRuntimeException.createInternalError();
-                });
+                    new FiniteDifferencesDifferentiator(3, 0.01).differentiate((UnivariateMatrixFunction) x -> {
+                        // this exception should not be thrown because wrong order
+                        // should be detected before function call
+                        throw MathRuntimeException.createInternalError();
+                    });
             f.value(new DSFactory(1, 3).variable(0, 1.0));
         });
     }
@@ -217,10 +215,10 @@ class FiniteDifferencesDifferentiatorTest {
         UnivariateFunction f = x -> {
             if (x < 0) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL,
-                                                       x, 0);
+                        x, 0);
             } else if (x > 1) {
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE,
-                                                       x, 1);
+                        x, 1);
             } else {
                 return slope * x;
             }
@@ -231,7 +229,7 @@ class FiniteDifferencesDifferentiatorTest {
         UnivariateDifferentiableFunction properlyBounded =
                 new FiniteDifferencesDifferentiator(3, 0.1, 0.0, 1.0).differentiate(f);
         DSFactory factory = new DSFactory(1, 1);
-        DerivativeStructure tLow  = factory.variable(0, 0.05);
+        DerivativeStructure tLow = factory.variable(0, 0.05);
         DerivativeStructure tHigh = factory.variable(0, 0.95);
 
         try {
@@ -292,7 +290,7 @@ class FiniteDifferencesDifferentiatorTest {
         FiniteDifferencesDifferentiator differentiator =
                 new FiniteDifferencesDifferentiator(7, 0.01);
         UnivariateDifferentiableVectorFunction f =
-                differentiator.differentiate((UnivariateVectorFunction) x -> new double[] { FastMath.cos(x), FastMath.sin(x) });
+                differentiator.differentiate((UnivariateVectorFunction) x -> new double[]{FastMath.cos(x), FastMath.sin(x)});
 
         DSFactory factory = new DSFactory(1, 2);
         for (double x = -10; x < 10; x += 0.1) {
@@ -306,10 +304,10 @@ class FiniteDifferencesDifferentiatorTest {
             for (int i = 0; i < f1.length; ++i) {
                 assertEquals(f1[i], f2[i].getValue(), 1.0e-15);
             }
-            assertEquals( cos, y[0].getValue(), 7.0e-16);
-            assertEquals( sin, y[1].getValue(), 7.0e-16);
+            assertEquals(cos, y[0].getValue(), 7.0e-16);
+            assertEquals(sin, y[1].getValue(), 7.0e-16);
             assertEquals(-sin, y[0].getPartialDerivative(1), 6.0e-14);
-            assertEquals( cos, y[1].getPartialDerivative(1), 6.0e-14);
+            assertEquals(cos, y[1].getPartialDerivative(1), 6.0e-14);
             assertEquals(-cos, y[0].getPartialDerivative(2), 2.0e-11);
             assertEquals(-sin, y[1].getPartialDerivative(2), 2.0e-11);
         }
@@ -322,9 +320,9 @@ class FiniteDifferencesDifferentiatorTest {
         FiniteDifferencesDifferentiator differentiator =
                 new FiniteDifferencesDifferentiator(7, 0.01);
         UnivariateDifferentiableMatrixFunction f =
-                differentiator.differentiate((UnivariateMatrixFunction) x -> new double[][] {
-                    { FastMath.cos(x),  FastMath.sin(x)  },
-                    { FastMath.cosh(x), FastMath.sinh(x) }
+                differentiator.differentiate((UnivariateMatrixFunction) x -> new double[][]{
+                        {FastMath.cos(x), FastMath.sin(x)},
+                        {FastMath.cosh(x), FastMath.sinh(x)}
                 });
 
         DSFactory factory = new DSFactory(1, 2);
@@ -344,18 +342,18 @@ class FiniteDifferencesDifferentiatorTest {
                     assertEquals(f1[i][j], f2[i][j].getValue(), 1.0e-15);
                 }
             }
-            assertEquals(cos,   y[0][0].getValue(), 7.0e-18);
-            assertEquals(sin,   y[0][1].getValue(), 6.0e-17);
-            assertEquals(cosh,  y[1][0].getValue(), 3.0e-16);
-            assertEquals(sinh,  y[1][1].getValue(), 3.0e-16);
-            assertEquals(-sin,  y[0][0].getPartialDerivative(1), 2.0e-14);
-            assertEquals( cos,  y[0][1].getPartialDerivative(1), 2.0e-14);
-            assertEquals( sinh, y[1][0].getPartialDerivative(1), 3.0e-14);
-            assertEquals( cosh, y[1][1].getPartialDerivative(1), 3.0e-14);
-            assertEquals(-cos,  y[0][0].getPartialDerivative(2), 3.0e-12);
-            assertEquals(-sin,  y[0][1].getPartialDerivative(2), 3.0e-12);
-            assertEquals( cosh, y[1][0].getPartialDerivative(2), 6.0e-12);
-            assertEquals( sinh, y[1][1].getPartialDerivative(2), 6.0e-12);
+            assertEquals(cos, y[0][0].getValue(), 7.0e-18);
+            assertEquals(sin, y[0][1].getValue(), 6.0e-17);
+            assertEquals(cosh, y[1][0].getValue(), 3.0e-16);
+            assertEquals(sinh, y[1][1].getValue(), 3.0e-16);
+            assertEquals(-sin, y[0][0].getPartialDerivative(1), 2.0e-14);
+            assertEquals(cos, y[0][1].getPartialDerivative(1), 2.0e-14);
+            assertEquals(sinh, y[1][0].getPartialDerivative(1), 3.0e-14);
+            assertEquals(cosh, y[1][1].getPartialDerivative(1), 3.0e-14);
+            assertEquals(-cos, y[0][0].getPartialDerivative(2), 3.0e-12);
+            assertEquals(-sin, y[0][1].getPartialDerivative(2), 3.0e-12);
+            assertEquals(cosh, y[1][0].getPartialDerivative(2), 6.0e-12);
+            assertEquals(sinh, y[1][1].getPartialDerivative(2), 6.0e-12);
         }
 
     }
@@ -367,32 +365,32 @@ class FiniteDifferencesDifferentiatorTest {
         UnivariateDifferentiableFunction sine = new Sin();
         UnivariateDifferentiableFunction f =
                 differentiator.differentiate(sine);
-        double[] expectedError = new double[] {
-            6.696e-16, 1.371e-12, 2.007e-8, 1.754e-5
+        double[] expectedError = new double[]{
+                6.696e-16, 1.371e-12, 2.007e-8, 1.754e-5
         };
         double[] maxError = new double[expectedError.length];
         DSFactory factory = new DSFactory(2, maxError.length - 1);
         for (double x = -2; x < 2; x += 0.1) {
-           for (double y = -2; y < 2; y += 0.1) {
-               DerivativeStructure dsX  = factory.variable(0, x);
-               DerivativeStructure dsY  = factory.variable(1, y);
-               DerivativeStructure dsT  = dsX.multiply(3).subtract(dsY.twice());
-               DerivativeStructure sRef = sine.value(dsT);
-               DerivativeStructure s    = f.value(dsT);
-               for (int xOrder = 0; xOrder <= sRef.getOrder(); ++xOrder) {
-                   for (int yOrder = 0; yOrder <= sRef.getOrder(); ++yOrder) {
-                       if (xOrder + yOrder <= sRef.getOrder()) {
-                           maxError[xOrder +yOrder] = FastMath.max(maxError[xOrder + yOrder],
-                                                                    FastMath.abs(sRef.getPartialDerivative(xOrder, yOrder) -
-                                                                                 s.getPartialDerivative(xOrder, yOrder)));
-                       }
-                   }
-               }
-           }
-       }
-       for (int i = 0; i < maxError.length; ++i) {
-           assertEquals(expectedError[i], maxError[i], 0.01 * expectedError[i]);
-       }
+            for (double y = -2; y < 2; y += 0.1) {
+                DerivativeStructure dsX = factory.variable(0, x);
+                DerivativeStructure dsY = factory.variable(1, y);
+                DerivativeStructure dsT = dsX.multiply(3).subtract(dsY.twice());
+                DerivativeStructure sRef = sine.value(dsT);
+                DerivativeStructure s = f.value(dsT);
+                for (int xOrder = 0; xOrder <= sRef.getOrder(); ++xOrder) {
+                    for (int yOrder = 0; yOrder <= sRef.getOrder(); ++yOrder) {
+                        if (xOrder + yOrder <= sRef.getOrder()) {
+                            maxError[xOrder + yOrder] = FastMath.max(maxError[xOrder + yOrder],
+                                    FastMath.abs(sRef.getPartialDerivative(xOrder, yOrder) -
+                                            s.getPartialDerivative(xOrder, yOrder)));
+                        }
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < maxError.length; ++i) {
+            assertEquals(expectedError[i], maxError[i], 0.01 * expectedError[i]);
+        }
     }
 
 }

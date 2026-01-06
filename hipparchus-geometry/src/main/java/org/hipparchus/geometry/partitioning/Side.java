@@ -21,21 +21,30 @@
  */
 package org.hipparchus.geometry.partitioning;
 
-/** Enumerate representing the location of an element with respect to an
+/**
+ * Enumerate representing the location of an element with respect to an
  * {@link Hyperplane hyperplane} of a space.
  */
 public enum Side {
 
-    /** Code for the plus side of the hyperplane. */
+    /**
+     * Code for the plus side of the hyperplane.
+     */
     PLUS,
 
-    /** Code for the minus side of the hyperplane. */
+    /**
+     * Code for the minus side of the hyperplane.
+     */
     MINUS,
 
-    /** Code for elements crossing the hyperplane from plus to minus side. */
+    /**
+     * Code for elements crossing the hyperplane from plus to minus side.
+     */
     BOTH,
 
-    /** Code for the hyperplane itself. */
+    /**
+     * Code for the hyperplane itself.
+     */
     HYPER
 
 }

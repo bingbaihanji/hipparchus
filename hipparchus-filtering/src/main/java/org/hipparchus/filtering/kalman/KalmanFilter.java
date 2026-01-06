@@ -21,20 +21,25 @@ import org.hipparchus.exception.MathRuntimeException;
 
 /**
  * Interface representing a Kalman filter.
+ *
  * @param <T> the type of the measurements
  * @since 1.3
  */
 public interface KalmanFilter<T extends Measurement> extends KalmanEstimate {
 
-    /** Perform one estimation step.
+    /**
+     * Perform one estimation step.
+     *
      * @param measurement single measurement to handle
      * @return estimated state after measurement has been considered
-     * @exception MathRuntimeException if estimation fails
+     * @throws MathRuntimeException if estimation fails
      */
     ProcessEstimate estimationStep(T measurement)
-        throws MathRuntimeException;
+            throws MathRuntimeException;
 
-    /** Set the filter observer callback.
+    /**
+     * Set the filter observer callback.
+     *
      * @param observer the observer
      */
     void setObserver(KalmanObserver observer);

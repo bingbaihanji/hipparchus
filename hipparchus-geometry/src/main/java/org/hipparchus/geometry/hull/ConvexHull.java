@@ -16,14 +16,14 @@
  */
 package org.hipparchus.geometry.hull;
 
-import java.io.Serializable;
-
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.geometry.Point;
 import org.hipparchus.geometry.Space;
 import org.hipparchus.geometry.partitioning.Hyperplane;
 import org.hipparchus.geometry.partitioning.Region;
 import org.hipparchus.geometry.partitioning.SubHyperplane;
+
+import java.io.Serializable;
 
 /**
  * This class represents a convex hull.
@@ -32,21 +32,23 @@ import org.hipparchus.geometry.partitioning.SubHyperplane;
  * @param <P> Point type.
  * @param <H> Type of the hyperplane.
  * @param <I> Type of the sub-hyperplane.
-*/
+ */
 public interface ConvexHull<S extends Space, P extends Point<S, P>, H extends Hyperplane<S, P, H, I>, I extends SubHyperplane<S, P, H, I>>
         extends Serializable {
 
     /**
      * Get the vertices of the convex hull.
+     *
      * @return vertices of the convex hull
      */
     P[] getVertices();
 
     /**
      * Returns a new region that is enclosed by the convex hull.
+     *
      * @return the region enclosed by the convex hull
      * @throws MathIllegalArgumentException if the number of vertices is not enough to
-     * build a region in the respective space
+     *                                      build a region in the respective space
      */
     Region<S, P, H, I> createRegion() throws MathIllegalArgumentException;
 }

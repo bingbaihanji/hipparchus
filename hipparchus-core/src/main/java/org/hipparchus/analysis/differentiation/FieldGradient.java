@@ -16,19 +16,16 @@
  */
 package org.hipparchus.analysis.differentiation;
 
-import java.util.Arrays;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.FieldSinCos;
-import org.hipparchus.util.FieldSinhCosh;
-import org.hipparchus.util.MathArrays;
-import org.hipparchus.util.MathUtils;
+import org.hipparchus.util.*;
 
-/** Class representing both the value and the differentials of a function.
+import java.util.Arrays;
+
+/**
+ * Class representing both the value and the differentials of a function.
  * <p>This class is a stripped-down version of {@link FieldDerivativeStructure}
  * with {@link FieldDerivativeStructure#getOrder() derivation order} limited to one.
  * It should have less overhead than {@link FieldDerivativeStructure} in its domain.</p>
@@ -44,6 +41,7 @@ import org.hipparchus.util.MathUtils;
  * to compute the derivatives by themselves and allowing to switch for one
  * derivative implementation to another as they all share the same filed API.</p>
  * <p>Instances of this class are guaranteed to be immutable.</p>
+ *
  * @param <T> the type of the function parameters and value
  * @see DerivativeStructure
  * @see UnivariateDerivative1
@@ -56,23 +54,31 @@ import org.hipparchus.util.MathUtils;
  */
 public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDerivative1<T, FieldGradient<T>> {
 
-    /** Value of the function. */
+    /**
+     * Value of the function.
+     */
     private final T value;
 
-    /** Gradient of the function. */
+    /**
+     * Gradient of the function.
+     */
     private final T[] grad;
 
-    /** Build an instance with values and unitialized derivatives array.
-     * @param value value of the function
+    /**
+     * Build an instance with values and unitialized derivatives array.
+     *
+     * @param value          value of the function
      * @param freeParameters number of free parameters
      */
     private FieldGradient(final T value, int freeParameters) {
         this.value = value;
-        this.grad  = MathArrays.buildArray(value.getField(), freeParameters);
+        this.grad = MathArrays.buildArray(value.getField(), freeParameters);
     }
 
-    /** Build an instance with values and derivative.
-     * @param value value of the function
+    /**
+     * Build an instance with values and derivative.
+     *
+     * @param value    value of the function
      * @param gradient gradient of the function
      */
     @SafeVarargs
@@ -81,10 +87,12 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         System.arraycopy(gradient, 0, grad, 0, grad.length);
     }
 
-    /** Build an instance from a {@link FieldDerivativeStructure}.
+    /**
+     * Build an instance from a {@link FieldDerivativeStructure}.
+     *
      * @param ds derivative structure
-     * @exception MathIllegalArgumentException if {@code ds} order
-     * is not 1
+     * @throws MathIllegalArgumentException if {@code ds} order
+     *                                      is not 1
      */
     public FieldGradient(final FieldDerivativeStructure<T> ds) throws MathIllegalArgumentException {
         this(ds.getValue(), ds.getFreeParameters());
@@ -92,10 +100,12 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         System.arraycopy(ds.getAllDerivatives(), 1, grad, 0, grad.length);
     }
 
-    /** Build an instance corresponding to a constant value.
+    /**
+     * Build an instance corresponding to a constant value.
+     *
      * @param freeParameters number of free parameters (i.e. dimension of the gradient)
-     * @param value constant value of the function
-     * @param <T> the type of the function parameters and value
+     * @param value          constant value of the function
+     * @param <T>            the type of the function parameters and value
      * @return a {@code FieldGradient} with a constant value and all derivatives set to 0.0
      */
     public static <T extends CalculusFieldElement<T>> FieldGradient<T> constant(final int freeParameters, final T value) {
@@ -104,15 +114,17 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return g;
     }
 
-    /** Build a {@code Gradient} representing a variable.
+    /**
+     * Build a {@code Gradient} representing a variable.
      * <p>Instances built using this method are considered
      * to be the free variables with respect to which differentials
      * are computed. As such, their differential with respect to
      * themselves is +1.</p>
+     *
      * @param freeParameters number of free parameters (i.e. dimension of the gradient)
-     * @param index index of the variable (from 0 to {@link #getFreeParameters() getFreeParameters()} - 1)
-     * @param value value of the variable
-     * @param <T> the type of the function parameters and value
+     * @param index          index of the variable (from 0 to {@link #getFreeParameters() getFreeParameters()} - 1)
+     * @param value          value of the variable
+     * @param <T>            the type of the function parameters and value
      * @return a {@code FieldGradient} with a constant value and all derivatives set to 0.0 except the
      * one at {@code index} which will be set to 1.0
      */
@@ -125,38 +137,72 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return g;
     }
 
-    /** Get the {@link Field} the value and parameters of the function belongs to.
+    /**
+     * Compute a<sup>x</sup> where a is a double and x a {@link FieldGradient}
+     *
+     * @param a   number to exponentiate
+     * @param x   power to apply
+     * @param <T> the type of the function parameters and value
+     * @return a<sup>x</sup>
+     */
+    public static <T extends CalculusFieldElement<T>> FieldGradient<T> pow(final double a, final FieldGradient<T> x) {
+        if (a == 0) {
+            return x.getField().getZero();
+        } else {
+            final T aX = FastMath.pow(x.value.newInstance(a), x.value);
+            final T aXlnA = aX.multiply(FastMath.log(a));
+            final FieldGradient<T> result = x.newInstance(aX);
+            for (int i = 0; i < x.grad.length; ++i) {
+                result.grad[i] = aXlnA.multiply(x.grad[i]);
+            }
+            return result;
+        }
+    }
+
+    /**
+     * Get the {@link Field} the value and parameters of the function belongs to.
+     *
      * @return {@link Field} the value and parameters of the function belongs to
      */
     public Field<T> getValueField() {
         return value.getField();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> newInstance(final double c) {
         return newInstance(getValueField().getZero().newInstance(c));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> newInstance(final T c) {
         return new FieldGradient<>(c, MathArrays.buildArray(value.getField(), grad.length));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> withValue(final T v) {
         return new FieldGradient<>(v, grad);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> getAddendum() {
         return new FieldGradient<>(value.getField().getZero(), grad);
     }
 
-    /** Get the value part of the function.
+    /**
+     * Get the value part of the function.
+     *
      * @return value part of the value of the function
      */
     @Override
@@ -164,14 +210,18 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return value;
     }
 
-    /** Get the gradient part of the function.
+    /**
+     * Get the gradient part of the function.
+     *
      * @return gradient part of the value of the function
      */
     public T[] getGradient() {
         return grad.clone();
     }
 
-    /** Get the number of free parameters.
+    /**
+     * Get the number of free parameters.
+     *
      * @return number of free parameters
      */
     @Override
@@ -179,15 +229,17 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return grad.length;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public T getPartialDerivative(final int ... orders)
-        throws MathIllegalArgumentException {
+    public T getPartialDerivative(final int... orders)
+            throws MathIllegalArgumentException {
 
         // check the number of components
         if (orders.length != grad.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   orders.length, grad.length);
+                    orders.length, grad.length);
         }
 
         // check that either all derivation orders are set to 0,
@@ -196,8 +248,8 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         for (int i = 0; i < orders.length; ++i) {
             if (orders[i] != 0) {
                 if (selected >= 0 || orders[i] != 1) {
-                     throw new MathIllegalArgumentException(LocalizedCoreFormats.DERIVATION_ORDER_NOT_ALLOWED,
-                                                           orders[i]);
+                    throw new MathIllegalArgumentException(LocalizedCoreFormats.DERIVATION_ORDER_NOT_ALLOWED,
+                            orders[i]);
                 }
                 // found the component set to derivation order 1
                 selected = i;
@@ -208,11 +260,13 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
 
     }
 
-    /** Get the partial derivative with respect to one parameter.
+    /**
+     * Get the partial derivative with respect to one parameter.
+     *
      * @param n index of the parameter (counting from 0)
      * @return partial derivative with respect to the n<sup>th</sup> parameter
-     * @exception MathIllegalArgumentException if n is either negative or larger
-     * or equal to {@link #getFreeParameters()}
+     * @throws MathIllegalArgumentException if n is either negative or larger
+     *                                      or equal to {@link #getFreeParameters()}
      */
     public T getPartialDerivative(final int n) throws MathIllegalArgumentException {
         if (n < 0 || n >= grad.length) {
@@ -221,7 +275,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return grad[n];
     }
 
-    /** Convert the instance to a {@link FieldDerivativeStructure}.
+    /**
+     * Convert the instance to a {@link FieldDerivativeStructure}.
+     *
      * @return derivative structure with same value and derivative as the instance
      */
     public FieldDerivativeStructure<T> toDerivativeStructure() {
@@ -231,13 +287,17 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return getField().getConversionFactory().build(derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> add(final double a) {
         return new FieldGradient<>(value.add(a), grad);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> add(final FieldGradient<T> a) {
         final FieldGradient<T> result = newInstance(value.add(a.value));
@@ -247,13 +307,17 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> subtract(final double a) {
         return new FieldGradient<>(value.subtract(a), grad);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> subtract(final FieldGradient<T> a) {
         final FieldGradient<T> result = newInstance(value.subtract(a.value));
@@ -263,7 +327,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** '&times;' operator.
+    /**
+     * '&times;' operator.
+     *
      * @param n right hand side parameter of the operator
      * @return this&times;n
      */
@@ -275,7 +341,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> multiply(final int n) {
         final FieldGradient<T> result = newInstance(value.multiply(n));
@@ -285,7 +353,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> multiply(final double a) {
         final FieldGradient<T> result = newInstance(value.multiply(a));
@@ -295,7 +365,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> multiply(final FieldGradient<T> a) {
         final FieldGradient<T> result = newInstance(value.multiply(a.value));
@@ -305,7 +377,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** '&divide;' operator.
+    /**
+     * '&divide;' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this&divide;a
      */
@@ -317,7 +391,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> divide(final double a) {
         final FieldGradient<T> result = newInstance(value.divide(a));
@@ -327,7 +403,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> divide(final FieldGradient<T> a) {
         final T inv1 = a.value.reciprocal();
@@ -339,7 +417,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** IEEE remainder operator.
+    /**
+     * IEEE remainder operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this - n &times; a where n is the closest integer to this/a
      * (the even integer is chosen for n if this/a is halfway between two integers)
@@ -348,19 +428,23 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return new FieldGradient<>(FastMath.IEEEremainder(value, a), grad);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> remainder(final double a) {
         return new FieldGradient<>(FastMath.IEEEremainder(value, a), grad);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> remainder(final FieldGradient<T> a) {
 
         // compute k such that lhs % rhs = lhs - k rhs
         final T rem = FastMath.IEEEremainder(value, a.value);
-        final T k   = FastMath.rint(value.subtract(rem).divide(a.value));
+        final T k = FastMath.rint(value.subtract(rem).divide(a.value));
 
         final FieldGradient<T> result = newInstance(rem);
         for (int i = 0; i < grad.length; ++i) {
@@ -370,7 +454,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> negate() {
         final FieldGradient<T> result = newInstance(value.negate());
@@ -380,7 +466,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> abs() {
         if (Double.doubleToLongBits(value.getReal()) < 0) {
@@ -407,7 +495,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> copySign(final FieldGradient<T> sign) {
         long m = Double.doubleToLongBits(value.getReal());
@@ -418,7 +508,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> copySign(final double sign) {
         long m = Double.doubleToLongBits(value.getReal());
@@ -429,7 +521,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> scalb(final int n) {
         final FieldGradient<T> result = newInstance(FastMath.scalb(value, n));
@@ -439,7 +533,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> hypot(final FieldGradient<T> y) {
 
@@ -478,7 +574,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         }
     }
 
-    /** Compute composition of the instance by a function.
+    /**
+     * Compute composition of the instance by a function.
+     *
      * @param g0 value of the function at the current point (i.e. at {@code g(getValue())})
      * @param g1 first derivative of the function at the current point (i.e. at {@code g'(getValue())})
      * @return g(this)
@@ -492,7 +590,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> rootN(final int n) {
         if (n == 2) {
@@ -505,33 +605,17 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradientField<T> getField() {
         return FieldGradientField.getField(getValueField(), getFreeParameters());
     }
 
-    /** Compute a<sup>x</sup> where a is a double and x a {@link FieldGradient}
-     * @param a number to exponentiate
-     * @param x power to apply
-     * @param <T> the type of the function parameters and value
-     * @return a<sup>x</sup>
+    /**
+     * {@inheritDoc}
      */
-    public static <T extends CalculusFieldElement<T>> FieldGradient<T> pow(final double a, final FieldGradient<T> x) {
-        if (a == 0) {
-            return x.getField().getZero();
-        } else {
-            final T aX    = FastMath.pow(x.value.newInstance(a), x.value);
-            final T aXlnA = aX.multiply(FastMath.log(a));
-            final FieldGradient<T> result = x.newInstance(aX);
-            for (int i = 0; i < x.grad.length; ++i) {
-                result.grad[i] =  aXlnA.multiply(x.grad[i]);
-            }
-            return result;
-        }
-    }
-
-    /** {@inheritDoc} */
     @Override
     public FieldGradient<T> pow(final double p) {
         if (p == 0) {
@@ -542,7 +626,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> pow(final int n) {
         if (n == 0) {
@@ -553,7 +639,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldSinCos<FieldGradient<T>> sinCos() {
         final FieldSinCos<T> sinCos = FastMath.sinCos(value);
@@ -561,13 +649,15 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         final FieldGradient<T> cos = newInstance(sinCos.cos());
         final T mSin = sinCos.sin().negate();
         for (int i = 0; i < grad.length; ++i) {
-            sin.grad[i] =  grad[i].multiply(sinCos.cos());
-            cos.grad[i] =  grad[i].multiply(mSin);
+            sin.grad[i] = grad[i].multiply(sinCos.cos());
+            cos.grad[i] = grad[i].multiply(mSin);
         }
         return new FieldSinCos<>(sin, cos);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> atan2(final FieldGradient<T> x) {
         final T inv = value.square().add(x.value.square()).reciprocal();
@@ -580,7 +670,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldSinhCosh<FieldGradient<T>> sinhCosh() {
         final FieldSinhCosh<T> sinhCosh = FastMath.sinhCosh(value);
@@ -593,7 +685,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return new FieldSinhCosh<>(sinh, cosh);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> toDegrees() {
         final FieldGradient<T> result = newInstance(FastMath.toDegrees(value));
@@ -603,7 +697,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> toRadians() {
         final FieldGradient<T> result = newInstance(FastMath.toRadians(value));
@@ -613,7 +709,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** Evaluate Taylor expansion of a gradient.
+    /**
+     * Evaluate Taylor expansion of a gradient.
+     *
      * @param delta parameters offsets (&Delta;x, &Delta;y, ...)
      * @return value of the Taylor expansion at x + &Delta;x, y + &Delta;y, ...
      */
@@ -625,7 +723,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** Evaluate Taylor expansion of a gradient.
+    /**
+     * Evaluate Taylor expansion of a gradient.
+     *
      * @param delta parameters offsets (&Delta;x, &Delta;y, ...)
      * @return value of the Taylor expansion at x + &Delta;x, y + &Delta;y, ...
      */
@@ -637,13 +737,15 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> linearCombination(final FieldGradient<T>[] a, final FieldGradient<T>[] b) {
 
         // extract values and first derivatives
         final Field<T> field = a[0].value.getField();
-        final int n  = a.length;
+        final int n = a.length;
         final T[] a0 = MathArrays.buildArray(field, n);
         final T[] b0 = MathArrays.buildArray(field, n);
         final T[] a1 = MathArrays.buildArray(field, 2 * n);
@@ -651,9 +753,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         for (int i = 0; i < n; ++i) {
             final FieldGradient<T> ai = a[i];
             final FieldGradient<T> bi = b[i];
-            a0[i]         = ai.value;
-            b0[i]         = bi.value;
-            a1[2 * i]     = ai.value;
+            a0[i] = ai.value;
+            b0[i] = bi.value;
+            a1[2 * i] = ai.value;
             b1[2 * i + 1] = bi.value;
         }
 
@@ -661,7 +763,7 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         for (int k = 0; k < grad.length; ++k) {
             for (int i = 0; i < n; ++i) {
                 a1[2 * i + 1] = a[i].grad[k];
-                b1[2 * i]     = b[i].grad[k];
+                b1[2 * i] = b[i].grad[k];
             }
             result.grad[k] = a[0].value.linearCombination(a1, b1);
         }
@@ -671,6 +773,7 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
 
     /**
      * Compute a linear combination.
+     *
      * @param a Factors.
      * @param b Factors.
      * @return <code>&Sigma;<sub>i</sub> a<sub>i</sub> b<sub>i</sub></code>.
@@ -680,7 +783,7 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
 
         // extract values and first derivatives
         final Field<T> field = b[0].value.getField();
-        final int      n  = b.length;
+        final int n = b.length;
         final T[] b0 = MathArrays.buildArray(field, n);
         final T[] b1 = MathArrays.buildArray(field, n);
         for (int i = 0; i < n; ++i) {
@@ -698,13 +801,15 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> linearCombination(final double[] a, final FieldGradient<T>[] b) {
 
         // extract values and first derivatives
         final Field<T> field = b[0].value.getField();
-        final int      n  = b.length;
+        final int n = b.length;
         final T[] b0 = MathArrays.buildArray(field, n);
         final T[] b1 = MathArrays.buildArray(field, n);
         for (int i = 0; i < n; ++i) {
@@ -722,35 +827,41 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> linearCombination(final FieldGradient<T> a1, final FieldGradient<T> b1,
                                               final FieldGradient<T> a2, final FieldGradient<T> b2) {
         final FieldGradient<T> result = newInstance(a1.value.linearCombination(a1.value, b1.value,
-                                                                               a2.value, b2.value));
+                a2.value, b2.value));
         for (int i = 0; i < b1.grad.length; ++i) {
-            result.grad[i] = a1.value.linearCombination(a1.value,       b1.grad[i],
-                                                            a1.grad[i], b1.value,
-                                                            a2.value,       b2.grad[i],
-                                                            a2.grad[i], b2.value);
+            result.grad[i] = a1.value.linearCombination(a1.value, b1.grad[i],
+                    a1.grad[i], b1.value,
+                    a2.value, b2.grad[i],
+                    a2.grad[i], b2.value);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> linearCombination(final double a1, final FieldGradient<T> b1,
                                               final double a2, final FieldGradient<T> b2) {
         final FieldGradient<T> result = newInstance(b1.value.linearCombination(a1, b1.value,
-                                                                               a2, b2.value));
+                a2, b2.value));
         for (int i = 0; i < b1.grad.length; ++i) {
             result.grad[i] = b1.value.linearCombination(a1, b1.grad[i],
-                                                            a2, b2.grad[i]);
+                    a2, b2.grad[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> linearCombination(final FieldGradient<T> a1, final FieldGradient<T> b1,
                                               final FieldGradient<T> a2, final FieldGradient<T> b2,
@@ -765,8 +876,8 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         b[3] = b2.value;
         b[5] = b3.value;
         final FieldGradient<T> result = newInstance(a1.value.linearCombination(a1.value, b1.value,
-                                                                               a2.value, b2.value,
-                                                                               a3.value, b3.value));
+                a2.value, b2.value,
+                a3.value, b3.value));
         for (int i = 0; i < b1.grad.length; ++i) {
             a[1] = a1.grad[i];
             a[3] = a2.grad[i];
@@ -781,6 +892,7 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
@@ -789,41 +901,45 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
      * @param b3 second factor of the third term
      * @return a<sub>1</sub>&times;b<sub>1</sub> +
      * a<sub>2</sub>&times;b<sub>2</sub> + a<sub>3</sub>&times;b<sub>3</sub>
+     * @throws MathIllegalArgumentException if number of free parameters or orders are inconsistent
      * @see #linearCombination(double, FieldGradient, double, FieldGradient)
      * @see #linearCombination(double, FieldGradient, double, FieldGradient, double, FieldGradient, double, FieldGradient)
-     * @exception MathIllegalArgumentException if number of free parameters or orders are inconsistent
      */
     public FieldGradient<T> linearCombination(final T a1, final FieldGradient<T> b1,
                                               final T a2, final FieldGradient<T> b2,
                                               final T a3, final FieldGradient<T> b3) {
         final FieldGradient<T> result = newInstance(b1.value.linearCombination(a1, b1.value,
-                                                                               a2, b2.value,
-                                                                               a3, b3.value));
+                a2, b2.value,
+                a3, b3.value));
         for (int i = 0; i < b1.grad.length; ++i) {
             result.grad[i] = b1.value.linearCombination(a1, b1.grad[i],
-                                                        a2, b2.grad[i],
-                                                        a3, b3.grad[i]);
+                    a2, b2.grad[i],
+                    a3, b3.grad[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> linearCombination(final double a1, final FieldGradient<T> b1,
                                               final double a2, final FieldGradient<T> b2,
                                               final double a3, final FieldGradient<T> b3) {
         final FieldGradient<T> result = newInstance(b1.value.linearCombination(a1, b1.value,
-                                                                               a2, b2.value,
-                                                                               a3, b3.value));
+                a2, b2.value,
+                a3, b3.value));
         for (int i = 0; i < b1.grad.length; ++i) {
             result.grad[i] = b1.value.linearCombination(a1, b1.grad[i],
-                                                            a2, b2.grad[i],
-                                                            a3, b3.grad[i]);
+                    a2, b2.grad[i],
+                    a3, b3.grad[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> linearCombination(final FieldGradient<T> a1, final FieldGradient<T> b1,
                                               final FieldGradient<T> a2, final FieldGradient<T> b2,
@@ -841,9 +957,9 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         b[5] = b3.value;
         b[7] = b4.value;
         final FieldGradient<T> result = newInstance(a1.value.linearCombination(a1.value, b1.value,
-                                                                               a2.value, b2.value,
-                                                                               a3.value, b3.value,
-                                                                               a4.value, b4.value));
+                a2.value, b2.value,
+                a3.value, b3.value,
+                a4.value, b4.value));
         for (int i = 0; i < b1.grad.length; ++i) {
             a[1] = a1.grad[i];
             a[3] = a2.grad[i];
@@ -858,26 +974,30 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> linearCombination(final double a1, final FieldGradient<T> b1,
                                               final double a2, final FieldGradient<T> b2,
                                               final double a3, final FieldGradient<T> b3,
                                               final double a4, final FieldGradient<T> b4) {
         final FieldGradient<T> result = newInstance(b1.value.linearCombination(a1, b1.value,
-                                                                               a2, b2.value,
-                                                                               a3, b3.value,
-                                                                               a4, b4.value));
+                a2, b2.value,
+                a3, b3.value,
+                a4, b4.value));
         for (int i = 0; i < b1.grad.length; ++i) {
             result.grad[i] = b1.value.linearCombination(a1, b1.grad[i],
-                                                            a2, b2.grad[i],
-                                                            a3, b3.grad[i],
-                                                            a4, b4.grad[i]);
+                    a2, b2.grad[i],
+                    a3, b3.grad[i],
+                    a4, b4.grad[i]);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double norm() {
         double sum = getValue().norm();
@@ -889,6 +1009,7 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
 
     /**
      * Add an independent variable to the Taylor expansion.
+     *
      * @return object with one more variable
      * @since 4.0
      */
@@ -898,18 +1019,22 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return new FieldGradient<>(this.value, gradient);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldGradient<T> getPi() {
         return new FieldGradient<>(getValueField().getZero().getPi(), getFreeParameters());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isSmall(final FieldGradient<T> base, final double relativeThreshold) {
         if (grad.length != base.grad.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   grad.length, base.grad.length);
+                    grad.length, base.grad.length);
         }
         boolean ok = value.isSmall(base.value, relativeThreshold);
         for (int i = 0; i < grad.length && ok; ++i) {
@@ -918,10 +1043,12 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         return ok;
     }
 
-    /** Test for the equality of two univariate derivatives.
+    /**
+     * Test for the equality of two univariate derivatives.
      * <p>
      * univariate derivatives are considered equal if they have the same derivatives.
      * </p>
+     *
      * @param other Object to test for equality to this
      * @return true if two univariate derivatives are equal
      */
@@ -933,8 +1060,7 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
         }
 
         if (other instanceof FieldGradient) {
-            @SuppressWarnings("unchecked")
-            final FieldGradient<T> rhs = (FieldGradient<T>) other;
+            @SuppressWarnings("unchecked") final FieldGradient<T> rhs = (FieldGradient<T>) other;
             if (!value.equals(rhs.value) || grad.length != rhs.grad.length) {
                 return false;
             }
@@ -950,12 +1076,14 @@ public class FieldGradient<T extends CalculusFieldElement<T>> implements FieldDe
 
     }
 
-    /** Get a hashCode for the univariate derivative.
+    /**
+     * Get a hashCode for the univariate derivative.
+     *
      * @return a hash code value for this object
      */
     @Override
     public int hashCode() {
-        return 129 + 7 *value.hashCode() - 15 * Arrays.hashCode(grad);
+        return 129 + 7 * value.hashCode() - 15 * Arrays.hashCode(grad);
     }
 
 }

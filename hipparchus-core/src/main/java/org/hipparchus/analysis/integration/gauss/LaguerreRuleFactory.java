@@ -30,28 +30,32 @@ import org.hipparchus.util.Pair;
  */
 public class LaguerreRuleFactory extends AbstractRuleFactory {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public LaguerreRuleFactory() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected Pair<double[], double[]> computeRule(int numberOfPoints) {
 
         // find nodes as roots of Laguerre polynomial
-        final double[] points  = findRoots(numberOfPoints, new Laguerre(numberOfPoints)::ratio);
+        final double[] points = findRoots(numberOfPoints, new Laguerre(numberOfPoints)::ratio);
 
         // compute weights
-        final double[] weights    = new double[numberOfPoints];
-        final int      n1         = numberOfPoints + 1;
-        final long     n1Squared  = n1 * (long) n1;
+        final double[] weights = new double[numberOfPoints];
+        final int n1 = numberOfPoints + 1;
+        final long n1Squared = n1 * (long) n1;
         final Laguerre laguerreN1 = new Laguerre(n1);
         for (int i = 0; i < numberOfPoints; i++) {
             final double val = laguerreN1.value(points[i]);
@@ -62,20 +66,28 @@ public class LaguerreRuleFactory extends AbstractRuleFactory {
 
     }
 
-    /** Laguerre polynomial. */
+    /**
+     * Laguerre polynomial.
+     */
     private static class Laguerre {
 
-        /** Degree. */
+        /**
+         * Degree.
+         */
         private int degree;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param degree polynomial degree
          */
         Laguerre(int degree) {
             this.degree = degree;
         }
 
-        /** Evaluate polynomial.
+        /**
+         * Evaluate polynomial.
+         *
          * @param x point at which polynomial must be evaluated
          * @return value of the polynomial
          */
@@ -83,7 +95,9 @@ public class LaguerreRuleFactory extends AbstractRuleFactory {
             return lNlNm1(x)[0];
         }
 
-        /** Compute ratio L(x)/L'(x).
+        /**
+         * Compute ratio L(x)/L'(x).
+         *
          * @param x point at which ratio must be computed
          * @return ratio L(x)/L'(x)
          */
@@ -92,12 +106,14 @@ public class LaguerreRuleFactory extends AbstractRuleFactory {
             return x * l[0] / (degree * (l[0] - l[1]));
         }
 
-        /** Compute Lₙ(x) and Lₙ₋₁(x).
+        /**
+         * Compute Lₙ(x) and Lₙ₋₁(x).
+         *
          * @param x point at which polynomials are evaluated
          * @return array containing Lₙ(x) at index 0 and Lₙ₋₁(x) at index 1
          */
         private double[] lNlNm1(final double x) {
-            double[] l = { 1 - x, 1 };
+            double[] l = {1 - x, 1};
             for (int n = 1; n < degree; n++) {
                 // apply recurrence relation (n+1) Lₙ₊₁(x) = (2n + 1 - x) Lₙ(x) - n Lₙ₋₁(x)
                 final double lp = (l[0] * (2 * n + 1 - x) - l[1] * n) / (n + 1);

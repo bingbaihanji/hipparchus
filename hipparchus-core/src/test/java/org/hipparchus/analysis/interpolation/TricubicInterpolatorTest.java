@@ -31,10 +31,7 @@ import org.hipparchus.util.Binary64Field;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for the {@link TricubicInterpolator tricubic interpolator}.
@@ -45,29 +42,29 @@ public final class TricubicInterpolatorTest {
      */
     @Test
     void testPreconditions() {
-        double[] xval = new double[] {3, 4, 5, 6.5};
-        double[] yval = new double[] {-4, -3, -1, 2.5};
-        double[] zval = new double[] {-12, -8, -5.5, -3, 0, 2.5};
+        double[] xval = new double[]{3, 4, 5, 6.5};
+        double[] yval = new double[]{-4, -3, -1, 2.5};
+        double[] zval = new double[]{-12, -8, -5.5, -3, 0, 2.5};
         double[][][] fval = new double[xval.length][yval.length][zval.length];
 
         @SuppressWarnings("unused")
         TrivariateFunction tcf = new TricubicInterpolator().interpolate(xval, yval, zval, fval);
 
-        double[] wxval = new double[] {3, 2, 5, 6.5};
+        double[] wxval = new double[]{3, 2, 5, 6.5};
         try {
             tcf = new TricubicInterpolator().interpolate(wxval, yval, zval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
-        double[] wyval = new double[] {-4, -1, -1, 2.5};
+        double[] wyval = new double[]{-4, -1, -1, 2.5};
         try {
             tcf = new TricubicInterpolator().interpolate(xval, wyval, zval, fval);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             // Expected
         }
-        double[] wzval = new double[] {-12, -8, -9, -3, 0, 2.5};
+        double[] wzval = new double[]{-12, -8, -9, -3, 0, 2.5};
         try {
             tcf = new TricubicInterpolator().interpolate(xval, yval, wzval, fval);
             fail("an exception should have been thrown");
@@ -98,9 +95,9 @@ public final class TricubicInterpolatorTest {
     }
 
     public void testIsValid() {
-        double[] xval = new double[] {3, 4, 5, 6.5};
-        double[] yval = new double[] {-4, -3, -1, 2.5};
-        double[] zval = new double[] {-12, -8, -5.5, -3, 0, 2.5};
+        double[] xval = new double[]{3, 4, 5, 6.5};
+        double[] yval = new double[]{-4, -3, -1, 2.5};
+        double[] zval = new double[]{-12, -8, -5.5, -3, 0, 2.5};
         double[][][] fval = new double[xval.length][yval.length][zval.length];
 
         TricubicInterpolatingFunction tcf = new TricubicInterpolator().interpolate(xval, yval, zval, fval);
@@ -126,14 +123,14 @@ public final class TricubicInterpolatorTest {
     /**
      * Test for a plane.
      * <p>
-     *  f(x, y, z) = 2 x - 3 y - 4 z + 5
+     * f(x, y, z) = 2 x - 3 y - 4 z + 5
      * </p>
      */
     @Test
     void testPlane() {
-        double[] xval = new double[] {3, 4, 5, 6.5};
-        double[] yval = new double[] {-4, -3, -1, 2, 2.5};
-        double[] zval = new double[] {-12, -8, -5.5, -3, 0, 2.5};
+        double[] xval = new double[]{3, 4, 5, 6.5};
+        double[] yval = new double[]{-4, -3, -1, 2, 2.5};
+        double[] zval = new double[]{-12, -8, -5.5, -3, 0, 2.5};
 
         // Function values
         TrivariateFunction f = (x, y, z) -> 2 * x - 3 * y - 4 * z + 5;
@@ -195,15 +192,15 @@ public final class TricubicInterpolatorTest {
     /**
      * Sine wave.
      * <p>
-     *  f(x, y, z) = a cos [&omega; z - k<sub>y</sub> x - k<sub>y</sub> y]
+     * f(x, y, z) = a cos [&omega; z - k<sub>y</sub> x - k<sub>y</sub> y]
      * </p>
      * with A = 0.2, &omega; = 0.5, k<sub>x</sub> = 2, k<sub>y</sub> = 1.
      */
     @Test
     void testWave() {
-        double[] xval = new double[] {3, 4, 5, 6.5};
-        double[] yval = new double[] {-4, -3, -1, 2, 2.5};
-        double[] zval = new double[] {-12, -8, -5.5, -3, 0, 4};
+        double[] xval = new double[]{3, 4, 5, 6.5};
+        double[] yval = new double[]{-4, -3, -1, 2, 2.5};
+        double[] zval = new double[]{-12, -8, -5.5, -3, 0, 4};
 
         final double a = 0.2;
         final double omega = 0.5;
@@ -213,7 +210,7 @@ public final class TricubicInterpolatorTest {
         // Function values
         TrivariateFunction f = (x, y, z) -> a * FastMath.cos(omega * z - kx * x - ky * y);
         CalculusFieldTrivariateFunction<Binary64> fT = (x, y, z) ->
-            z.multiply(omega).subtract(x.multiply(kx)).subtract(y.multiply(ky)).cos().multiply(a);
+                z.multiply(omega).subtract(x.multiply(kx)).subtract(y.multiply(ky)).cos().multiply(a);
 
         double[][][] fval = new double[xval.length][yval.length][zval.length];
         for (int i = 0; i < xval.length; i++) {

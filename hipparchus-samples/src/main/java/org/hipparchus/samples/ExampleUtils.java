@@ -21,68 +21,37 @@
  */
 package org.hipparchus.samples;
 
-import java.awt.Component;
-import java.awt.Graphics2D;
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import java.awt.*;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 
-import javax.imageio.ImageIO;
-import javax.swing.JFileChooser;
-import javax.swing.JFrame;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.KeyStroke;
-import javax.swing.SwingUtilities;
-
-/** Graphics utilities for examples.
+/**
+ * Graphics utilities for examples.
  */
 //CHECKSTYLE: stop HideUtilityClassConstructor
 public class ExampleUtils {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public ExampleUtils() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** Display frame. */
-    @SuppressWarnings("serial")
-    public static class ExampleFrame extends JFrame {
-
-        /** Empty constructor.
-         * <p>
-         * This constructor is not strictly necessary, but it prevents spurious
-         * javadoc warnings with JDK 18 and later.
-         * </p>
-         * @since 3.0
-         */
-        public ExampleFrame() {
-            // nothing to do
-        }
-
-        /**
-         * Returns the main panel which should be printed by the screenshot action.
-         * <p>
-         * By default, it returns the content pane of this frame, but can be overriden
-         * in case the frame has a global scroll pane which would cut off any offscreen content.
-         *
-         * @return the main panel to print
-         */
-        public Component getMainPanel() {
-            return getContentPane();
-        }
-    }
-
-    /** Display example.
+    /**
+     * Display example.
+     *
      * @param frame frame to display
      */
     public static void showExampleFrame(final ExampleFrame frame) {
@@ -92,14 +61,14 @@ public class ExampleUtils {
             screenshot.addActionListener(ae -> {
                 JFileChooser fileChooser = new JFileChooser(System.getProperty("user.dir"));
                 if (fileChooser.showSaveDialog(frame) == JFileChooser.APPROVE_OPTION) {
-                  File file = fileChooser.getSelectedFile();
-                  BufferedImage img = getScreenShot(frame.getMainPanel());
-                  try {
-                      // write the image as a PNG
-                      ImageIO.write(img, "png", file);
-                  } catch (IOException e) {
-                      e.printStackTrace();
-                  }
+                    File file = fileChooser.getSelectedFile();
+                    BufferedImage img = getScreenShot(frame.getMainPanel());
+                    try {
+                        // write the image as a PNG
+                        ImageIO.write(img, "png", file);
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
                 }
             });
 
@@ -127,11 +96,13 @@ public class ExampleUtils {
         return image;
     }
 
-    /** Resize an image.
+    /**
+     * Resize an image.
+     *
      * @param originalImage original image
-     * @param width desired width
-     * @param height desired height
-     * @param type type of the create image
+     * @param width         desired width
+     * @param height        desired height
+     * @param type          type of the create image
      * @return resized image
      */
     public static BufferedImage resizeImage(BufferedImage originalImage, int width, int height, int type) {
@@ -140,6 +111,38 @@ public class ExampleUtils {
         g.drawImage(originalImage, 0, 0, width, height, null);
         g.dispose();
         return resizedImage;
+    }
+
+    /**
+     * Display frame.
+     */
+    @SuppressWarnings("serial")
+    public static class ExampleFrame extends JFrame {
+
+        /**
+         * Empty constructor.
+         * <p>
+         * This constructor is not strictly necessary, but it prevents spurious
+         * javadoc warnings with JDK 18 and later.
+         * </p>
+         *
+         * @since 3.0
+         */
+        public ExampleFrame() {
+            // nothing to do
+        }
+
+        /**
+         * Returns the main panel which should be printed by the screenshot action.
+         * <p>
+         * By default, it returns the content pane of this frame, but can be overriden
+         * in case the frame has a global scroll pane which would cut off any offscreen content.
+         *
+         * @return the main panel to print
+         */
+        public Component getMainPanel() {
+            return getContentPane();
+        }
     }
 
 }

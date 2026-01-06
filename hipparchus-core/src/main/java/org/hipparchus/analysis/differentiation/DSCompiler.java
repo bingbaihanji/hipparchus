@@ -21,27 +21,21 @@
  */
 package org.hipparchus.analysis.differentiation;
 
+import org.hipparchus.CalculusFieldElement;
+import org.hipparchus.Field;
+import org.hipparchus.exception.LocalizedCoreFormats;
+import org.hipparchus.exception.MathIllegalArgumentException;
+import org.hipparchus.exception.MathRuntimeException;
+import org.hipparchus.util.*;
+
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import org.hipparchus.CalculusFieldElement;
-import org.hipparchus.Field;
-import org.hipparchus.exception.LocalizedCoreFormats;
-import org.hipparchus.exception.MathIllegalArgumentException;
-import org.hipparchus.exception.MathRuntimeException;
-import org.hipparchus.util.CombinatoricsUtils;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.FieldSinCos;
-import org.hipparchus.util.FieldSinhCosh;
-import org.hipparchus.util.MathArrays;
-import org.hipparchus.util.MathUtils;
-import org.hipparchus.util.SinCos;
-import org.hipparchus.util.SinhCosh;
-
-/** Class holding "compiled" computation rules for derivative structures.
+/**
+ * Class holding "compiled" computation rules for derivative structures.
  * <p>This class implements the computation rules described in Dan Kalman's paper <a
  * href="http://www1.american.edu/cas/mathstat/People/kalman/pdffiles/mmgautodiff.pdf">Doubly
  * Recursive Multivariate Automatic Differentiation</a>, Mathematics Magazine, vol. 75,
@@ -130,90 +124,115 @@ import org.hipparchus.util.SinhCosh;
  *   double dPdYdZ = product[compiler.getPartialDerivativeIndex(0, 1, 1)];
  *   double dPdZdZ = product[compiler.getPartialDerivativeIndex(0, 0, 2)];
  * </pre>
+ *
  * @see DerivativeStructure
  * @see FieldDerivativeStructure
  */
 public class DSCompiler {
 
-    /** Array of all compilers created so far. */
+    /**
+     * Array of all compilers created so far.
+     */
     private static AtomicReference<DSCompiler[][]> compilers = new AtomicReference<>(null);
 
-    /** Number of free parameters. */
+    /**
+     * Number of free parameters.
+     */
     private final int parameters;
 
-    /** Derivation order. */
+    /**
+     * Derivation order.
+     */
     private final int order;
 
-    /** Number of partial derivatives (including the single 0 order derivative element). */
+    /**
+     * Number of partial derivatives (including the single 0 order derivative element).
+     */
     private final int[][] sizes;
 
-    /** Orders array for partial derivatives. */
+    /**
+     * Orders array for partial derivatives.
+     */
     private final int[][] derivativesOrders;
 
-    /** Sum of orders array for partial derivatives. */
+    /**
+     * Sum of orders array for partial derivatives.
+     */
     private final int[] derivativesOrdersSum;
 
-    /** Indirection array of the lower derivative elements. */
+    /**
+     * Indirection array of the lower derivative elements.
+     */
     private final int[] lowerIndirection;
 
-    /** Indirection arrays for multiplication. */
+    /**
+     * Indirection arrays for multiplication.
+     */
     private final MultiplicationMapper[][] multIndirection;
 
-    /** Indirection arrays for univariate function composition. */
+    /**
+     * Indirection arrays for univariate function composition.
+     */
     private final UnivariateCompositionMapper[][] compIndirection;
 
-    /** Indirection arrays for multivariate function rebasing. */
+    /**
+     * Indirection arrays for multivariate function rebasing.
+     */
     private final List<MultivariateCompositionMapper[][]> rebaseIndirection;
 
-    /** Private constructor, reserved for the factory method {@link #getCompiler(int, int)}.
-     * @param parameters number of free parameters
-     * @param order derivation order
-     * @param valueCompiler compiler for the value part
+    /**
+     * Private constructor, reserved for the factory method {@link #getCompiler(int, int)}.
+     *
+     * @param parameters         number of free parameters
+     * @param order              derivation order
+     * @param valueCompiler      compiler for the value part
      * @param derivativeCompiler compiler for the derivative part
      * @throws MathIllegalArgumentException if order is too large
      */
     private DSCompiler(final int parameters, final int order,
                        final DSCompiler valueCompiler, final DSCompiler derivativeCompiler)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
-        this.parameters           = parameters;
-        this.order                = order;
-        this.sizes                = compileSizes(parameters, order, valueCompiler);
-        this.derivativesOrders    = compileDerivativesOrders(parameters, order,
-                                                             valueCompiler, derivativeCompiler);
+        this.parameters = parameters;
+        this.order = order;
+        this.sizes = compileSizes(parameters, order, valueCompiler);
+        this.derivativesOrders = compileDerivativesOrders(parameters, order,
+                valueCompiler, derivativeCompiler);
         this.derivativesOrdersSum = compileDerivativesOrdersSum(derivativesOrders);
-        this.lowerIndirection     = compileLowerIndirection(parameters, order,
-                                                            valueCompiler, derivativeCompiler);
-        this.multIndirection      = compileMultiplicationIndirection(parameters, order,
-                                                                     valueCompiler, derivativeCompiler,
-                                                                     lowerIndirection);
-        this.compIndirection      = compileCompositionIndirection(parameters, order,
-                                                                  valueCompiler, derivativeCompiler,
-                                                                  sizes, derivativesOrders);
+        this.lowerIndirection = compileLowerIndirection(parameters, order,
+                valueCompiler, derivativeCompiler);
+        this.multIndirection = compileMultiplicationIndirection(parameters, order,
+                valueCompiler, derivativeCompiler,
+                lowerIndirection);
+        this.compIndirection = compileCompositionIndirection(parameters, order,
+                valueCompiler, derivativeCompiler,
+                sizes, derivativesOrders);
 
         this.rebaseIndirection = new ArrayList<>();
     }
 
-    /** Get the compiler for number of free parameters and order.
+    /**
+     * Get the compiler for number of free parameters and order.
+     *
      * @param parameters number of free parameters
-     * @param order derivation order
+     * @param order      derivation order
      * @return cached rules set
      * @throws MathIllegalArgumentException if order is too large
      */
     public static DSCompiler getCompiler(int parameters, int order)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // get the cached compilers
         final DSCompiler[][] cache = compilers.get();
         if (cache != null && cache.length > parameters &&
-            cache[parameters].length > order && cache[parameters][order] != null) {
+                cache[parameters].length > order && cache[parameters][order] != null) {
             // the compiler has already been created
             return cache[parameters][order];
         }
 
         // we need to create more compilers
         final int maxParameters = FastMath.max(parameters, cache == null ? 0 : cache.length);
-        final int maxOrder      = FastMath.max(order,     cache == null ? 0 : cache[0].length);
+        final int maxOrder = FastMath.max(order, cache == null ? 0 : cache[0].length);
         final DSCompiler[][] newCache = new DSCompiler[maxParameters + 1][maxOrder + 1];
 
         if (cache != null) {
@@ -228,7 +247,7 @@ public class DSCompiler {
             for (int o = FastMath.max(0, diag - parameters); o <= FastMath.min(order, diag); ++o) {
                 final int p = diag - o;
                 if (newCache[p][o] == null) {
-                    final DSCompiler valueCompiler      = (p == 0) ? null : newCache[p - 1][o];
+                    final DSCompiler valueCompiler = (p == 0) ? null : newCache[p - 1][o];
                     final DSCompiler derivativeCompiler = (o == 0) ? null : newCache[p][o - 1];
                     newCache[p][o] = new DSCompiler(p, o, valueCompiler, derivativeCompiler);
                 }
@@ -242,9 +261,11 @@ public class DSCompiler {
 
     }
 
-    /** Compile the sizes array.
-     * @param parameters number of free parameters
-     * @param order derivation order
+    /**
+     * Compile the sizes array.
+     *
+     * @param parameters    number of free parameters
+     * @param order         derivation order
      * @param valueCompiler compiler for the value part
      * @return sizes array
      */
@@ -266,10 +287,12 @@ public class DSCompiler {
 
     }
 
-    /** Compile the derivatives orders array.
-     * @param parameters number of free parameters
-     * @param order derivation order
-     * @param valueCompiler compiler for the value part
+    /**
+     * Compile the derivatives orders array.
+     *
+     * @param parameters         number of free parameters
+     * @param order              derivation order
+     * @param valueCompiler      compiler for the value part
      * @param derivativeCompiler compiler for the derivative part
      * @return derivatives orders array
      */
@@ -289,8 +312,8 @@ public class DSCompiler {
         for (int i = 0; i < vSize; ++i) {
             // copy the first indices, the last one remaining set to 0
             System.arraycopy(valueCompiler.derivativesOrders[i], 0,
-                             derivativesOrders[i], 0,
-                             parameters - 1);
+                    derivativesOrders[i], 0,
+                    parameters - 1);
         }
 
         // set up the indices for the derivative part
@@ -298,8 +321,8 @@ public class DSCompiler {
 
             // copy the indices
             System.arraycopy(derivativeCompiler.derivativesOrders[i], 0,
-                             derivativesOrders[vSize + i], 0,
-                             parameters);
+                    derivativesOrders[vSize + i], 0,
+                    parameters);
 
             // increment the derivation order for the last parameter
             derivativesOrders[vSize + i][parameters - 1]++;
@@ -310,7 +333,9 @@ public class DSCompiler {
 
     }
 
-    /** Compile the sum of orders array for partial derivatives.
+    /**
+     * Compile the sum of orders array for partial derivatives.
+     *
      * @param derivativesOrders orders array for partial derivatives
      * @return sum of orders array for partial derivatives
      */
@@ -329,14 +354,16 @@ public class DSCompiler {
 
     }
 
-    /** Compile the lower derivatives indirection array.
+    /**
+     * Compile the lower derivatives indirection array.
      * <p>
      * This indirection array contains the indices of all elements
      * except derivatives for last derivation order.
      * </p>
-     * @param parameters number of free parameters
-     * @param order derivation order
-     * @param valueCompiler compiler for the value part
+     *
+     * @param parameters         number of free parameters
+     * @param order              derivation order
+     * @param valueCompiler      compiler for the value part
      * @param derivativeCompiler compiler for the derivative part
      * @return lower derivatives indirection array
      */
@@ -345,7 +372,7 @@ public class DSCompiler {
                                                  final DSCompiler derivativeCompiler) {
 
         if (parameters == 0 || order <= 1) {
-            return new int[] { 0 };
+            return new int[]{0};
         }
 
         // this is an implementation of definition 6 in Dan Kalman's paper.
@@ -361,17 +388,19 @@ public class DSCompiler {
 
     }
 
-    /** Compile the multiplication indirection array.
+    /**
+     * Compile the multiplication indirection array.
      * <p>
      * This indirection array contains the indices of all pairs of elements
      * involved when computing a multiplication. This allows a straightforward
      * loop-based multiplication (see {@link #multiply(double[], int, double[], int, double[], int)}).
      * </p>
-     * @param parameters number of free parameters
-     * @param order derivation order
-     * @param valueCompiler compiler for the value part
+     *
+     * @param parameters         number of free parameters
+     * @param order              derivation order
+     * @param valueCompiler      compiler for the value part
      * @param derivativeCompiler compiler for the derivative part
-     * @param lowerIndirection lower derivatives indirection array
+     * @param lowerIndirection   lower derivatives indirection array
      * @return multiplication indirection array
      */
     private static MultiplicationMapper[][] compileMultiplicationIndirection(final int parameters, final int order,
@@ -380,7 +409,7 @@ public class DSCompiler {
                                                                              final int[] lowerIndirection) {
 
         if (parameters == 0 || order == 0) {
-            return new MultiplicationMapper[][] { { new MultiplicationMapper(1, 0, 0) } };
+            return new MultiplicationMapper[][]{{new MultiplicationMapper(1, 0, 0)}};
         }
 
         // this is an implementation of definition 3 in Dan Kalman's paper.
@@ -404,17 +433,19 @@ public class DSCompiler {
 
     }
 
-    /** Compile the function composition indirection array.
+    /**
+     * Compile the function composition indirection array.
      * <p>
      * This indirection array contains the indices of all sets of elements
      * involved when computing a composition. This allows a straightforward
      * loop-based composition (see {@link #compose(double[], int, double[], double[], int)}).
      * </p>
-     * @param parameters number of free parameters
-     * @param order derivation order
-     * @param valueCompiler compiler for the value part
-     * @param derivativeCompiler compiler for the derivative part
-     * @param sizes sizes array
+     *
+     * @param parameters             number of free parameters
+     * @param order                  derivation order
+     * @param valueCompiler          compiler for the value part
+     * @param derivativeCompiler     compiler for the derivative part
+     * @param sizes                  sizes array
      * @param derivativesIndirection derivatives indirection array
      * @return multiplication indirection array
      * @throws MathIllegalArgumentException if order is too large
@@ -424,10 +455,10 @@ public class DSCompiler {
                                                                                  final DSCompiler derivativeCompiler,
                                                                                  final int[][] sizes,
                                                                                  final int[][] derivativesIndirection)
-       throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         if (parameters == 0 || order == 0) {
-            return new UnivariateCompositionMapper[][] { { new UnivariateCompositionMapper(1, 0, new int[0]) } };
+            return new UnivariateCompositionMapper[][]{{new UnivariateCompositionMapper(1, 0, new int[0])}};
         }
 
         final int vSize = valueCompiler.compIndirection.length;
@@ -449,8 +480,8 @@ public class DSCompiler {
 
                 // derive the first factor in the term: f_k with respect to new parameter
                 UnivariateCompositionMapper derivedTermF = new UnivariateCompositionMapper(term.getCoeff(),  // p
-                                                                                           term.fIndex + 1,  // f_(k+1)
-                                                                                           new int[term.dsIndices.length + 1]);
+                        term.fIndex + 1,  // f_(k+1)
+                        new int[term.dsIndices.length + 1]);
                 int[] orders = new int[parameters];
                 orders[parameters - 1] = 1;
                 derivedTermF.dsIndices[term.dsIndices.length] = getPartialDerivativeIndex(parameters, order, sizes, orders);  // g_1
@@ -458,8 +489,8 @@ public class DSCompiler {
                     // convert the indices as the mapping for the current order
                     // is different from the mapping with one less order
                     derivedTermF.dsIndices[j] = convertIndex(term.dsIndices[j], parameters,
-                                                           derivativeCompiler.derivativesOrders,
-                                                           parameters, order, sizes);
+                            derivativeCompiler.derivativesOrders,
+                            parameters, order, sizes);
                 }
                 derivedTermF.sort();
                 row.add(derivedTermF);
@@ -467,14 +498,14 @@ public class DSCompiler {
                 // derive the various g_l
                 for (int l = 0; l < term.dsIndices.length; ++l) {
                     UnivariateCompositionMapper derivedTermG = new UnivariateCompositionMapper(term.getCoeff(),
-                                                                                               term.fIndex,
-                                                                                               new int[term.dsIndices.length]);
+                            term.fIndex,
+                            new int[term.dsIndices.length]);
                     for (int j = 0; j < term.dsIndices.length; ++j) {
                         // convert the indices as the mapping for the current order
                         // is different from the mapping with one less order
                         derivedTermG.dsIndices[j] = convertIndex(term.dsIndices[j], parameters,
-                                                               derivativeCompiler.derivativesOrders,
-                                                               parameters, order, sizes);
+                                derivativeCompiler.derivativesOrders,
+                                parameters, order, sizes);
                         if (j == l) {
                             // derive this term
                             System.arraycopy(derivativesIndirection[derivedTermG.dsIndices[j]], 0, orders, 0, parameters);
@@ -497,7 +528,111 @@ public class DSCompiler {
 
     }
 
-    /** Get rebaser, creating it if needed.
+    /**
+     * Get the index of a partial derivative in an array.
+     *
+     * @param parameters number of free parameters
+     * @param order      derivation order
+     * @param sizes      sizes array
+     * @param orders     derivation orders with respect to each parameter
+     *                   (the length of this array must match the number of parameters)
+     * @return index of the partial derivative
+     * @throws MathIllegalArgumentException if sum of derivation orders is larger
+     *                                      than the instance limits
+     */
+    private static int getPartialDerivativeIndex(final int parameters, final int order,
+                                                 final int[][] sizes, final int... orders)
+            throws MathIllegalArgumentException {
+
+        // the value is obtained by diving into the recursive Dan Kalman's structure
+        // this is theorem 2 of his paper, with recursion replaced by iteration
+        int index = 0;
+        int m = order;
+        int ordersSum = 0;
+        for (int i = parameters - 1; i >= 0; --i) {
+
+            // derivative order for current free parameter
+            int derivativeOrder = orders[i];
+
+            // safety check
+            ordersSum += derivativeOrder;
+            if (ordersSum > order) {
+                throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE,
+                        ordersSum, order);
+            }
+
+            while (derivativeOrder > 0) {
+                --derivativeOrder;
+                // as long as we differentiate according to current free parameter,
+                // we have to skip the value part and dive into the derivative part
+                // so we add the size of the value part to the base index
+                index += sizes[i][m--];
+            }
+
+        }
+
+        return index;
+
+    }
+
+    /**
+     * Convert an index from one (parameters, order) structure to another.
+     *
+     * @param index                index of a partial derivative in source derivative structure
+     * @param srcP                 number of free parameters in source derivative structure
+     * @param srcDerivativesOrders derivatives orders array for the source
+     *                             derivative structure
+     * @param destP                number of free parameters in destination derivative structure
+     * @param destO                derivation order in destination derivative structure
+     * @param destSizes            sizes array for the destination derivative structure
+     * @return index of the partial derivative with the <em>same</em> characteristics
+     * in destination derivative structure
+     * @throws MathIllegalArgumentException if order is too large
+     */
+    private static int convertIndex(final int index,
+                                    final int srcP, final int[][] srcDerivativesOrders,
+                                    final int destP, final int destO, final int[][] destSizes)
+            throws MathIllegalArgumentException {
+        int[] orders = new int[destP];
+        System.arraycopy(srcDerivativesOrders[index], 0, orders, 0, FastMath.min(srcP, destP));
+        return getPartialDerivativeIndex(destP, destO, destSizes, orders);
+    }
+
+    /**
+     * Combine terms with similar derivation orders.
+     *
+     * @param <T>   type of the field elements
+     * @param terms list of terms
+     * @return combined array
+     */
+    @SuppressWarnings("unchecked")
+    private static <T extends AbstractMapper<T>> T[] combineSimilarTerms(final List<T> terms) {
+
+        final List<T> combined = new ArrayList<>(terms.size());
+
+        for (int j = 0; j < terms.size(); ++j) {
+            final T termJ = terms.get(j);
+            if (termJ.getCoeff() > 0) {
+                for (int k = j + 1; k < terms.size(); ++k) {
+                    final T termK = terms.get(k);
+                    if (termJ.isSimilar(termK)) {
+                        // combine terms
+                        termJ.setCoeff(termJ.getCoeff() + termK.getCoeff());
+                        // make sure we will skip other term later on in the outer loop
+                        termK.setCoeff(0);
+                    }
+                }
+                combined.add(termJ);
+            }
+        }
+
+        return combined.toArray((T[]) Array.newInstance(terms.get(0).getClass(), combined.size()));
+
+    }
+
+    /**
+     * Get rebaser, creating it if needed.
+     *
      * @param baseCompiler compiler associated with the low level parameter functions
      * @return rebaser for the number of base variables specified
      * @since 2.2
@@ -515,8 +650,8 @@ public class DSCompiler {
 
                 if (order == 0) {
                     // at order 0, the rebaser just copies the function value
-                    final MultivariateCompositionMapper[][] rebaser  = {
-                        { new MultivariateCompositionMapper(1, 0, new int[0]) }
+                    final MultivariateCompositionMapper[][] rebaser = {
+                            {new MultivariateCompositionMapper(1, 0, new int[0])}
                     };
                     rebaseIndirection.set(m, rebaser);
                     return rebaser;
@@ -563,7 +698,7 @@ public class DSCompiler {
                         // ∂fⁿ⁻¹/∂qⱼ⋯∂qₖ
                         orders[qIndex]--;
                         final MultivariateCompositionMapper[] lowerRow =
-                                        rebaser[baseCompiler.getPartialDerivativeIndex(orders)];
+                                rebaser[baseCompiler.getPartialDerivativeIndex(orders)];
 
                         // apply recursion formula
                         for (final MultivariateCompositionMapper lowerTerm : lowerRow) {
@@ -596,7 +731,9 @@ public class DSCompiler {
         }
     }
 
-    /** Initialize a rebaser by copying the rules from a lower rebaser.
+    /**
+     * Initialize a rebaser by copying the rules from a lower rebaser.
+     *
      * @param baseCompiler compiler associated with the low level parameter functions
      * @return rebaser with rules up to order - 1 copied (with indices adjusted)
      * @since 2.2
@@ -604,9 +741,9 @@ public class DSCompiler {
     private MultivariateCompositionMapper[][] initializeFromLowerRebaser(final DSCompiler baseCompiler) {
 
         // get the rebaser at order - 1
-        final DSCompiler lowerCompiler     = getCompiler(parameters, order - 1);
+        final DSCompiler lowerCompiler = getCompiler(parameters, order - 1);
         final DSCompiler lowerBaseCompiler = getCompiler(baseCompiler.parameters, order - 1);
-        final int        lowerBaseSize     = lowerBaseCompiler.getSize();
+        final int lowerBaseSize = lowerBaseCompiler.getSize();
         final MultivariateCompositionMapper[][] lowerRebaser = lowerCompiler.getRebaser(lowerBaseCompiler);
 
         // allocate array for rebaser at current order
@@ -616,21 +753,21 @@ public class DSCompiler {
         // copy the rebasing rules for orders 0 to order - 1, adjusting indices
         for (int i = 0; i < lowerRebaser.length; ++i) {
             final int index = convertIndex(i, lowerBaseCompiler.parameters, lowerBaseCompiler.derivativesOrders,
-                                           baseCompiler.parameters, baseCompiler.order, baseCompiler.sizes);
+                    baseCompiler.parameters, baseCompiler.order, baseCompiler.sizes);
             rebaser[index] = new MultivariateCompositionMapper[lowerRebaser[i].length];
             for (int j = 0; j < rebaser[index].length; ++j) {
-                final int coeff  = lowerRebaser[i][j].getCoeff();
+                final int coeff = lowerRebaser[i][j].getCoeff();
                 final int dsIndex = convertIndex(lowerRebaser[i][j].dsIndex,
-                                                 lowerCompiler.parameters, lowerCompiler.derivativesOrders,
-                                                 parameters, order, sizes);
+                        lowerCompiler.parameters, lowerCompiler.derivativesOrders,
+                        parameters, order, sizes);
                 final int[] productIndices = new int[lowerRebaser[i][j].productIndices.length];
                 for (int k = 0; k < productIndices.length; ++k) {
-                    final int pIndex      = lowerRebaser[i][j].productIndices[k] / lowerBaseSize;
+                    final int pIndex = lowerRebaser[i][j].productIndices[k] / lowerBaseSize;
                     final int baseDSIndex = lowerRebaser[i][j].productIndices[k] % lowerBaseSize;
                     productIndices[k] = pIndex * baseSize +
-                                        convertIndex(baseDSIndex,
-                                                     lowerBaseCompiler.parameters, lowerBaseCompiler.derivativesOrders,
-                                                     baseCompiler.parameters, baseCompiler.order, baseCompiler.sizes);
+                            convertIndex(baseDSIndex,
+                                    lowerBaseCompiler.parameters, lowerBaseCompiler.derivativesOrders,
+                                    baseCompiler.parameters, baseCompiler.order, baseCompiler.sizes);
                 }
                 rebaser[index][j] = new MultivariateCompositionMapper(coeff, dsIndex, productIndices);
             }
@@ -640,10 +777,12 @@ public class DSCompiler {
 
     }
 
-    /** Differentiate the ∂fⁿ⁻¹/∂pᵤ⋯∂pᵥ part of a {@link MultivariateCompositionMapper}.
-     * @param lowerTerm term to differentiate
-     * @param i index of the intermediate variable pᵢ
-     * @param qIndex index of the qₗ variable
+    /**
+     * Differentiate the ∂fⁿ⁻¹/∂pᵤ⋯∂pᵥ part of a {@link MultivariateCompositionMapper}.
+     *
+     * @param lowerTerm    term to differentiate
+     * @param i            index of the intermediate variable pᵢ
+     * @param qIndex       index of the qₗ variable
      * @param baseCompiler compiler associated with the low level parameter functions
      * @return ∂fⁿ⁻¹/∂pᵤ⋯∂pᵥ
      */
@@ -662,20 +801,22 @@ public class DSCompiler {
         final int[] qOrders = new int[baseCompiler.parameters];
         qOrders[qIndex] = 1;
         productIndicesF[productIndicesF.length - 1] = i * baseCompiler.getSize() +
-                                                      baseCompiler.getPartialDerivativeIndex(qOrders);
+                baseCompiler.getPartialDerivativeIndex(qOrders);
 
         // generate the differentiated term
         final MultivariateCompositionMapper termF =
-                        new MultivariateCompositionMapper(lowerTerm.getCoeff(), fDSIndex, productIndicesF);
+                new MultivariateCompositionMapper(lowerTerm.getCoeff(), fDSIndex, productIndicesF);
         termF.sort();
         return termF;
 
     }
 
-    /** Differentiate a product part of a {@link MultivariateCompositionMapper}.
-     * @param lowerTerm term to differentiate
-     * @param j index of the product to differentiate
-     * @param qIndex index of the qₗ variable
+    /**
+     * Differentiate a product part of a {@link MultivariateCompositionMapper}.
+     *
+     * @param lowerTerm    term to differentiate
+     * @param j            index of the product to differentiate
+     * @param qIndex       index of the qₗ variable
      * @param baseCompiler compiler associated with the low level parameter functions
      * @return ∂fⁿ⁻¹/∂pᵤ⋯∂pᵥ
      */
@@ -684,26 +825,27 @@ public class DSCompiler {
                                                                    final DSCompiler baseCompiler) {
 
         // get derivation orders of ∂p/∂q
-        final int baseSize              = baseCompiler.getSize();
-        final int[] productIndicesP     = lowerTerm.productIndices.clone();
-        final int   pIndex              = productIndicesP[j] / baseSize;
-        final int   pDSIndex            = productIndicesP[j] % baseSize;
-        final int[] pOrders             = baseCompiler.getPartialDerivativeOrders(pDSIndex);
+        final int baseSize = baseCompiler.getSize();
+        final int[] productIndicesP = lowerTerm.productIndices.clone();
+        final int pIndex = productIndicesP[j] / baseSize;
+        final int pDSIndex = productIndicesP[j] % baseSize;
+        final int[] pOrders = baseCompiler.getPartialDerivativeOrders(pDSIndex);
 
         // derive once more with respect to the selected q
         pOrders[qIndex]++;
-        final int   pDSIndexHigherOrder = baseCompiler.getPartialDerivativeIndex(pOrders);
-        productIndicesP[j]              = pIndex * baseSize + pDSIndexHigherOrder;
+        final int pDSIndexHigherOrder = baseCompiler.getPartialDerivativeIndex(pOrders);
+        productIndicesP[j] = pIndex * baseSize + pDSIndexHigherOrder;
 
         // create new term
         final MultivariateCompositionMapper termP =
-                        new MultivariateCompositionMapper(lowerTerm.getCoeff(), lowerTerm.dsIndex, productIndicesP);
+                new MultivariateCompositionMapper(lowerTerm.getCoeff(), lowerTerm.dsIndex, productIndicesP);
         termP.sort();
         return termP;
 
     }
 
-    /** Get the index of a partial derivative in the array.
+    /**
+     * Get the index of a partial derivative in the array.
      * <p>
      * If all orders are set to 0, then the 0<sup>th</sup> order derivative
      * is returned, which is the value of the function.
@@ -727,15 +869,16 @@ public class DSCompiler {
      * <p>
      * This method is the inverse of method {@link #getPartialDerivativeOrders(int)}
      * </p>
+     *
      * @param orders derivation orders with respect to each parameter
      * @return index of the partial derivative
-     * @exception MathIllegalArgumentException if the numbers of parameters does not
-     * match the instance
-     * @exception MathIllegalArgumentException if sum of derivation orders is larger
-     * than the instance limits
+     * @throws MathIllegalArgumentException if the numbers of parameters does not
+     *                                      match the instance
+     * @throws MathIllegalArgumentException if sum of derivation orders is larger
+     *                                      than the instance limits
      * @see #getPartialDerivativeOrders(int)
      */
-    public int getPartialDerivativeIndex(final int ... orders)
+    public int getPartialDerivativeIndex(final int... orders)
             throws MathIllegalArgumentException {
 
         // safety check
@@ -744,76 +887,12 @@ public class DSCompiler {
 
     }
 
-    /** Get the index of a partial derivative in an array.
-     * @param parameters number of free parameters
-     * @param order derivation order
-     * @param sizes sizes array
-     * @param orders derivation orders with respect to each parameter
-     * (the length of this array must match the number of parameters)
-     * @return index of the partial derivative
-     * @exception MathIllegalArgumentException if sum of derivation orders is larger
-     * than the instance limits
-     */
-    private static int getPartialDerivativeIndex(final int parameters, final int order,
-                                                 final int[][] sizes, final int ... orders)
-        throws MathIllegalArgumentException {
-
-        // the value is obtained by diving into the recursive Dan Kalman's structure
-        // this is theorem 2 of his paper, with recursion replaced by iteration
-        int index     = 0;
-        int m         = order;
-        int ordersSum = 0;
-        for (int i = parameters - 1; i >= 0; --i) {
-
-            // derivative order for current free parameter
-            int derivativeOrder = orders[i];
-
-            // safety check
-            ordersSum += derivativeOrder;
-            if (ordersSum > order) {
-                throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE,
-                                                       ordersSum, order);
-            }
-
-            while (derivativeOrder > 0) {
-                --derivativeOrder;
-                // as long as we differentiate according to current free parameter,
-                // we have to skip the value part and dive into the derivative part
-                // so we add the size of the value part to the base index
-                index += sizes[i][m--];
-            }
-
-        }
-
-        return index;
-
-    }
-
-    /** Convert an index from one (parameters, order) structure to another.
-     * @param index index of a partial derivative in source derivative structure
-     * @param srcP number of free parameters in source derivative structure
-     * @param srcDerivativesOrders derivatives orders array for the source
-     * derivative structure
-     * @param destP number of free parameters in destination derivative structure
-     * @param destO derivation order in destination derivative structure
-     * @param destSizes sizes array for the destination derivative structure
-     * @return index of the partial derivative with the <em>same</em> characteristics
-     * in destination derivative structure
-     * @throws MathIllegalArgumentException if order is too large
-     */
-    private static int convertIndex(final int index,
-                                    final int srcP, final int[][] srcDerivativesOrders,
-                                    final int destP, final int destO, final int[][] destSizes)
-        throws MathIllegalArgumentException {
-        int[] orders = new int[destP];
-        System.arraycopy(srcDerivativesOrders[index], 0, orders, 0, FastMath.min(srcP, destP));
-        return getPartialDerivativeIndex(destP, destO, destSizes, orders);
-    }
-
-    /** Get the derivation orders for a specific index in the array.
+    /**
+     * Get the derivation orders for a specific index in the array.
      * <p>
      * This method is the inverse of {@link #getPartialDerivativeIndex(int...)}.
      * </p>
+     *
      * @param index of the partial derivative
      * @return derivation orders with respect to each parameter
      * @see #getPartialDerivativeIndex(int...)
@@ -822,12 +901,14 @@ public class DSCompiler {
         return derivativesOrders[index].clone();
     }
 
-    /** Get the sum of derivation orders for a specific index in the array.
+    /**
+     * Get the sum of derivation orders for a specific index in the array.
      * <p>
      * This method return the sum of the elements returned by
      * {@link #getPartialDerivativeIndex(int...)}, using precomputed
      * values
      * </p>
+     *
      * @param index of the partial derivative
      * @return sum of derivation orders with respect to each parameter
      * @see #getPartialDerivativeIndex(int...)
@@ -837,41 +918,49 @@ public class DSCompiler {
         return derivativesOrdersSum[index];
     }
 
-    /** Get the number of free parameters.
+    /**
+     * Get the number of free parameters.
+     *
      * @return number of free parameters
      */
     public int getFreeParameters() {
         return parameters;
     }
 
-    /** Get the derivation order.
+    /**
+     * Get the derivation order.
+     *
      * @return derivation order
      */
     public int getOrder() {
         return order;
     }
 
-    /** Get the array size required for holding partial derivatives data.
+    /**
+     * Get the array size required for holding partial derivatives data.
      * <p>
      * This number includes the single 0 order derivative element, which is
      * guaranteed to be stored in the first element of the array.
      * </p>
+     *
      * @return array size required for holding partial derivatives data
      */
     public int getSize() {
         return sizes[parameters][order];
     }
 
-    /** Compute linear combination.
+    /**
+     * Compute linear combination.
      * The derivative structure built will be a1 * ds1 + a2 * ds2
-     * @param a1 first scale factor
-     * @param c1 first base (unscaled) component
-     * @param offset1 offset of first operand in its array
-     * @param a2 second scale factor
-     * @param c2 second base (unscaled) component
-     * @param offset2 offset of second operand in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+     *
+     * @param a1           first scale factor
+     * @param c1           first base (unscaled) component
+     * @param offset1      offset of first operand in its array
+     * @param a2           second scale factor
+     * @param c2           second base (unscaled) component
+     * @param offset2      offset of second operand in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
      */
     public void linearCombination(final double a1, final double[] c1, final int offset1,
@@ -883,18 +972,20 @@ public class DSCompiler {
         }
     }
 
-    /** Compute linear combination.
+    /**
+     * Compute linear combination.
      * The derivative structure built will be a1 * ds1 + a2 * ds2
-     * @param a1 first scale factor
-     * @param c1 first base (unscaled) component
-     * @param offset1 offset of first operand in its array
-     * @param a2 second scale factor
-     * @param c2 second base (unscaled) component
-     * @param offset2 offset of second operand in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+     *
+     * @param a1           first scale factor
+     * @param c1           first base (unscaled) component
+     * @param offset1      offset of first operand in its array
+     * @param a2           second scale factor
+     * @param c2           second base (unscaled) component
+     * @param offset2      offset of second operand in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void linearCombination(final T a1, final T[] c1, final int offset1,
                                                                       final T a2, final T[] c2, final int offset2,
@@ -905,18 +996,20 @@ public class DSCompiler {
         }
     }
 
-    /** Compute linear combination.
+    /**
+     * Compute linear combination.
      * The derivative structure built will be a1 * ds1 + a2 * ds2
-     * @param a1 first scale factor
-     * @param c1 first base (unscaled) component
-     * @param offset1 offset of first operand in its array
-     * @param a2 second scale factor
-     * @param c2 second base (unscaled) component
-     * @param offset2 offset of second operand in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+     *
+     * @param a1           first scale factor
+     * @param c1           first base (unscaled) component
+     * @param offset1      offset of first operand in its array
+     * @param a2           second scale factor
+     * @param c2           second base (unscaled) component
+     * @param offset2      offset of second operand in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void linearCombination(final double a1, final T[] c1, final int offset1,
                                                                       final double a2, final T[] c2, final int offset2,
@@ -927,19 +1020,21 @@ public class DSCompiler {
         }
     }
 
-    /** Compute linear combination.
+    /**
+     * Compute linear combination.
      * The derivative structure built will be a1 * ds1 + a2 * ds2 + a3 * ds3 + a4 * ds4
-     * @param a1 first scale factor
-     * @param c1 first base (unscaled) component
-     * @param offset1 offset of first operand in its array
-     * @param a2 second scale factor
-     * @param c2 second base (unscaled) component
-     * @param offset2 offset of second operand in its array
-     * @param a3 third scale factor
-     * @param c3 third base (unscaled) component
-     * @param offset3 offset of third operand in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+     *
+     * @param a1           first scale factor
+     * @param c1           first base (unscaled) component
+     * @param offset1      offset of first operand in its array
+     * @param a2           second scale factor
+     * @param c2           second base (unscaled) component
+     * @param offset2      offset of second operand in its array
+     * @param a3           third scale factor
+     * @param c3           third base (unscaled) component
+     * @param offset3      offset of third operand in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
      */
     public void linearCombination(final double a1, final double[] c1, final int offset1,
@@ -949,26 +1044,28 @@ public class DSCompiler {
         for (int i = 0; i < getSize(); ++i) {
             result[resultOffset + i] =
                     MathArrays.linearCombination(a1, c1[offset1 + i],
-                                                 a2, c2[offset2 + i],
-                                                 a3, c3[offset3 + i]);
+                            a2, c2[offset2 + i],
+                            a3, c3[offset3 + i]);
         }
     }
 
-    /** Compute linear combination.
+    /**
+     * Compute linear combination.
      * The derivative structure built will be a1 * ds1 + a2 * ds2 + a3 * ds3 + a4 * ds4
-     * @param a1 first scale factor
-     * @param c1 first base (unscaled) component
-     * @param offset1 offset of first operand in its array
-     * @param a2 second scale factor
-     * @param c2 second base (unscaled) component
-     * @param offset2 offset of second operand in its array
-     * @param a3 third scale factor
-     * @param c3 third base (unscaled) component
-     * @param offset3 offset of third operand in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+     *
+     * @param a1           first scale factor
+     * @param c1           first base (unscaled) component
+     * @param offset1      offset of first operand in its array
+     * @param a2           second scale factor
+     * @param c2           second base (unscaled) component
+     * @param offset2      offset of second operand in its array
+     * @param a3           third scale factor
+     * @param c3           third base (unscaled) component
+     * @param offset3      offset of third operand in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void linearCombination(final T a1, final T[] c1, final int offset1,
                                                                       final T a2, final T[] c2, final int offset2,
@@ -977,26 +1074,28 @@ public class DSCompiler {
         for (int i = 0; i < getSize(); ++i) {
             result[resultOffset + i] =
                     a1.linearCombination(a1, c1[offset1 + i],
-                                         a2, c2[offset2 + i],
-                                         a3, c3[offset3 + i]);
+                            a2, c2[offset2 + i],
+                            a3, c3[offset3 + i]);
         }
     }
 
-    /** Compute linear combination.
+    /**
+     * Compute linear combination.
      * The derivative structure built will be a1 * ds1 + a2 * ds2 + a3 * ds3 + a4 * ds4
-     * @param a1 first scale factor
-     * @param c1 first base (unscaled) component
-     * @param offset1 offset of first operand in its array
-     * @param a2 second scale factor
-     * @param c2 second base (unscaled) component
-     * @param offset2 offset of second operand in its array
-     * @param a3 third scale factor
-     * @param c3 third base (unscaled) component
-     * @param offset3 offset of third operand in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+     *
+     * @param a1           first scale factor
+     * @param c1           first base (unscaled) component
+     * @param offset1      offset of first operand in its array
+     * @param a2           second scale factor
+     * @param c2           second base (unscaled) component
+     * @param offset2      offset of second operand in its array
+     * @param a3           third scale factor
+     * @param c3           third base (unscaled) component
+     * @param offset3      offset of third operand in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void linearCombination(final double a1, final T[] c1, final int offset1,
                                                                       final double a2, final T[] c2, final int offset2,
@@ -1005,27 +1104,29 @@ public class DSCompiler {
         for (int i = 0; i < getSize(); ++i) {
             result[resultOffset + i] =
                     c1[offset1].linearCombination(a1, c1[offset1 + i],
-                                                  a2, c2[offset2 + i],
-                                                  a3, c3[offset3 + i]);
+                            a2, c2[offset2 + i],
+                            a3, c3[offset3 + i]);
         }
     }
 
-    /** Compute linear combination.
+    /**
+     * Compute linear combination.
      * The derivative structure built will be a1 * ds1 + a2 * ds2 + a3 * ds3 + a4 * ds4
-     * @param a1 first scale factor
-     * @param c1 first base (unscaled) component
-     * @param offset1 offset of first operand in its array
-     * @param a2 second scale factor
-     * @param c2 second base (unscaled) component
-     * @param offset2 offset of second operand in its array
-     * @param a3 third scale factor
-     * @param c3 third base (unscaled) component
-     * @param offset3 offset of third operand in its array
-     * @param a4 fourth scale factor
-     * @param c4 fourth base (unscaled) component
-     * @param offset4 offset of fourth operand in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+     *
+     * @param a1           first scale factor
+     * @param c1           first base (unscaled) component
+     * @param offset1      offset of first operand in its array
+     * @param a2           second scale factor
+     * @param c2           second base (unscaled) component
+     * @param offset2      offset of second operand in its array
+     * @param a3           third scale factor
+     * @param c3           third base (unscaled) component
+     * @param offset3      offset of third operand in its array
+     * @param a4           fourth scale factor
+     * @param c4           fourth base (unscaled) component
+     * @param offset4      offset of fourth operand in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
      */
     public void linearCombination(final double a1, final double[] c1, final int offset1,
@@ -1036,30 +1137,32 @@ public class DSCompiler {
         for (int i = 0; i < getSize(); ++i) {
             result[resultOffset + i] =
                     MathArrays.linearCombination(a1, c1[offset1 + i],
-                                                 a2, c2[offset2 + i],
-                                                 a3, c3[offset3 + i],
-                                                 a4, c4[offset4 + i]);
+                            a2, c2[offset2 + i],
+                            a3, c3[offset3 + i],
+                            a4, c4[offset4 + i]);
         }
     }
 
-    /** Compute linear combination.
+    /**
+     * Compute linear combination.
      * The derivative structure built will be a1 * ds1 + a2 * ds2 + a3 * ds3 + a4 * ds4
-     * @param a1 first scale factor
-     * @param c1 first base (unscaled) component
-     * @param offset1 offset of first operand in its array
-     * @param a2 second scale factor
-     * @param c2 second base (unscaled) component
-     * @param offset2 offset of second operand in its array
-     * @param a3 third scale factor
-     * @param c3 third base (unscaled) component
-     * @param offset3 offset of third operand in its array
-     * @param a4 fourth scale factor
-     * @param c4 fourth base (unscaled) component
-     * @param offset4 offset of fourth operand in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+     *
+     * @param a1           first scale factor
+     * @param c1           first base (unscaled) component
+     * @param offset1      offset of first operand in its array
+     * @param a2           second scale factor
+     * @param c2           second base (unscaled) component
+     * @param offset2      offset of second operand in its array
+     * @param a3           third scale factor
+     * @param c3           third base (unscaled) component
+     * @param offset3      offset of third operand in its array
+     * @param a4           fourth scale factor
+     * @param c4           fourth base (unscaled) component
+     * @param offset4      offset of fourth operand in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void linearCombination(final T a1, final T[] c1, final int offset1,
                                                                       final T a2, final T[] c2, final int offset2,
@@ -1069,30 +1172,32 @@ public class DSCompiler {
         for (int i = 0; i < getSize(); ++i) {
             result[resultOffset + i] =
                     a1.linearCombination(a1, c1[offset1 + i],
-                                         a2, c2[offset2 + i],
-                                         a3, c3[offset3 + i],
-                                         a4, c4[offset4 + i]);
+                            a2, c2[offset2 + i],
+                            a3, c3[offset3 + i],
+                            a4, c4[offset4 + i]);
         }
     }
 
-    /** Compute linear combination.
+    /**
+     * Compute linear combination.
      * The derivative structure built will be a1 * ds1 + a2 * ds2 + a3 * ds3 + a4 * ds4
-     * @param a1 first scale factor
-     * @param c1 first base (unscaled) component
-     * @param offset1 offset of first operand in its array
-     * @param a2 second scale factor
-     * @param c2 second base (unscaled) component
-     * @param offset2 offset of second operand in its array
-     * @param a3 third scale factor
-     * @param c3 third base (unscaled) component
-     * @param offset3 offset of third operand in its array
-     * @param a4 fourth scale factor
-     * @param c4 fourth base (unscaled) component
-     * @param offset4 offset of fourth operand in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+     *
+     * @param a1           first scale factor
+     * @param c1           first base (unscaled) component
+     * @param offset1      offset of first operand in its array
+     * @param a2           second scale factor
+     * @param c2           second base (unscaled) component
+     * @param offset2      offset of second operand in its array
+     * @param a3           third scale factor
+     * @param c3           third base (unscaled) component
+     * @param offset3      offset of third operand in its array
+     * @param a4           fourth scale factor
+     * @param c4           fourth base (unscaled) component
+     * @param offset4      offset of fourth operand in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void linearCombination(final double a1, final T[] c1, final int offset1,
                                                                       final double a2, final T[] c2, final int offset2,
@@ -1101,20 +1206,22 @@ public class DSCompiler {
                                                                       final T[] result, final int resultOffset) {
         for (int i = 0; i < getSize(); ++i) {
             result[resultOffset + i] =
-                            c1[offset1].linearCombination(a1, c1[offset1 + i],
-                                                          a2, c2[offset2 + i],
-                                                          a3, c3[offset3 + i],
-                                                          a4, c4[offset4 + i]);
+                    c1[offset1].linearCombination(a1, c1[offset1 + i],
+                            a2, c2[offset2 + i],
+                            a3, c3[offset3 + i],
+                            a4, c4[offset4 + i]);
         }
     }
 
-    /** Perform addition of two derivative structures.
-     * @param lhs array holding left hand side of addition
-     * @param lhsOffset offset of the left hand side in its array
-     * @param rhs array right hand side of addition
-     * @param rhsOffset offset of the right hand side in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+    /**
+     * Perform addition of two derivative structures.
+     *
+     * @param lhs          array holding left hand side of addition
+     * @param lhsOffset    offset of the left hand side in its array
+     * @param rhs          array right hand side of addition
+     * @param rhsOffset    offset of the right hand side in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
      */
     public void add(final double[] lhs, final int lhsOffset,
@@ -1125,15 +1232,17 @@ public class DSCompiler {
         }
     }
 
-    /** Perform addition of two derivative structures.
-     * @param lhs array holding left hand side of addition
-     * @param lhsOffset offset of the left hand side in its array
-     * @param rhs array right hand side of addition
-     * @param rhsOffset offset of the right hand side in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+    /**
+     * Perform addition of two derivative structures.
+     *
+     * @param lhs          array holding left hand side of addition
+     * @param lhsOffset    offset of the left hand side in its array
+     * @param rhs          array right hand side of addition
+     * @param rhsOffset    offset of the right hand side in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void add(final T[] lhs, final int lhsOffset,
                                                         final T[] rhs, final int rhsOffset,
@@ -1143,13 +1252,15 @@ public class DSCompiler {
         }
     }
 
-    /** Perform subtraction of two derivative structures.
-     * @param lhs array holding left hand side of subtraction
-     * @param lhsOffset offset of the left hand side in its array
-     * @param rhs array right hand side of subtraction
-     * @param rhsOffset offset of the right hand side in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+    /**
+     * Perform subtraction of two derivative structures.
+     *
+     * @param lhs          array holding left hand side of subtraction
+     * @param lhsOffset    offset of the left hand side in its array
+     * @param rhs          array right hand side of subtraction
+     * @param rhsOffset    offset of the right hand side in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
      */
     public void subtract(final double[] lhs, final int lhsOffset,
@@ -1160,15 +1271,17 @@ public class DSCompiler {
         }
     }
 
-    /** Perform subtraction of two derivative structures.
-     * @param lhs array holding left hand side of subtraction
-     * @param lhsOffset offset of the left hand side in its array
-     * @param rhs array right hand side of subtraction
-     * @param rhsOffset offset of the right hand side in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+    /**
+     * Perform subtraction of two derivative structures.
+     *
+     * @param lhs          array holding left hand side of subtraction
+     * @param lhsOffset    offset of the left hand side in its array
+     * @param rhs          array right hand side of subtraction
+     * @param rhsOffset    offset of the right hand side in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void subtract(final T[] lhs, final int lhsOffset,
                                                              final T[] rhs, final int rhsOffset,
@@ -1178,14 +1291,16 @@ public class DSCompiler {
         }
     }
 
-   /** Perform multiplication of two derivative structures.
-     * @param lhs array holding left hand side of multiplication
-     * @param lhsOffset offset of the left hand side in its array
-     * @param rhs array right hand side of multiplication
-     * @param rhsOffset offset of the right hand side in its array
-     * @param result array where result must be stored (for
-     * multiplication the result array <em>cannot</em> be one of
-     * the input arrays)
+    /**
+     * Perform multiplication of two derivative structures.
+     *
+     * @param lhs          array holding left hand side of multiplication
+     * @param lhsOffset    offset of the left hand side in its array
+     * @param rhs          array right hand side of multiplication
+     * @param rhsOffset    offset of the right hand side in its array
+     * @param result       array where result must be stored (for
+     *                     multiplication the result array <em>cannot</em> be one of
+     *                     the input arrays)
      * @param resultOffset offset of the result in its array
      */
     public void multiply(final double[] lhs, final int lhsOffset,
@@ -1195,23 +1310,25 @@ public class DSCompiler {
             double r = 0;
             for (final MultiplicationMapper mapping : multIndirection[i]) {
                 r += mapping.getCoeff() *
-                     lhs[lhsOffset + mapping.lhsIndex] *
-                     rhs[rhsOffset + mapping.rhsIndex];
+                        lhs[lhsOffset + mapping.lhsIndex] *
+                        rhs[rhsOffset + mapping.rhsIndex];
             }
             result[resultOffset + i] = r;
         }
     }
 
-    /** Perform multiplication of two derivative structures.
-     * @param lhs array holding left hand side of multiplication
-     * @param lhsOffset offset of the left hand side in its array
-     * @param rhs array right hand side of multiplication
-     * @param rhsOffset offset of the right hand side in its array
-     * @param result array where result must be stored (for
-     * multiplication the result array <em>cannot</em> be one of
-     * the input arrays)
+    /**
+     * Perform multiplication of two derivative structures.
+     *
+     * @param lhs          array holding left hand side of multiplication
+     * @param lhsOffset    offset of the left hand side in its array
+     * @param rhs          array right hand side of multiplication
+     * @param rhsOffset    offset of the right hand side in its array
+     * @param result       array where result must be stored (for
+     *                     multiplication the result array <em>cannot</em> be one of
+     *                     the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void multiply(final T[] lhs, final int lhsOffset,
                                                              final T[] rhs, final int rhsOffset,
@@ -1221,21 +1338,23 @@ public class DSCompiler {
             T r = zero;
             for (final MultiplicationMapper mapping : multIndirection[i]) {
                 r = r.add(lhs[lhsOffset + mapping.lhsIndex].
-                          multiply(rhs[rhsOffset + mapping.rhsIndex]).
-                          multiply(mapping.getCoeff()));
+                        multiply(rhs[rhsOffset + mapping.rhsIndex]).
+                        multiply(mapping.getCoeff()));
             }
             result[resultOffset + i] = r;
         }
     }
 
-    /** Perform division of two derivative structures. Based on the multiplication operator.
-     * @param lhs array holding left hand side of division
-     * @param lhsOffset offset of the left hand side in its array
-     * @param rhs array right hand side of division
-     * @param rhsOffset offset of the right hand side in its array
-     * @param result array where result must be stored (for
-     * division the result array <em>cannot</em> be one of
-     * the input arrays)
+    /**
+     * Perform division of two derivative structures. Based on the multiplication operator.
+     *
+     * @param lhs          array holding left hand side of division
+     * @param lhsOffset    offset of the left hand side in its array
+     * @param rhs          array right hand side of division
+     * @param rhsOffset    offset of the right hand side in its array
+     * @param result       array where result must be stored (for
+     *                     division the result array <em>cannot</em> be one of
+     *                     the input arrays)
      * @param resultOffset offset of the result in its array
      */
     public void divide(final double[] lhs, final int lhsOffset,
@@ -1253,16 +1372,18 @@ public class DSCompiler {
         }
     }
 
-    /** Perform division of two derivative structures. Based on the multiplication operator.
-     * @param lhs array holding left hand side of division
-     * @param lhsOffset offset of the left hand side in its array
-     * @param rhs array right hand side of division
-     * @param rhsOffset offset of the right hand side in its array
-     * @param result array where result must be stored (for
-     * division the result array <em>cannot</em> be one of
-     * the input arrays)
+    /**
+     * Perform division of two derivative structures. Based on the multiplication operator.
+     *
+     * @param lhs          array holding left hand side of division
+     * @param lhsOffset    offset of the left hand side in its array
+     * @param rhs          array right hand side of division
+     * @param rhsOffset    offset of the right hand side in its array
+     * @param result       array where result must be stored (for
+     *                     division the result array <em>cannot</em> be one of
+     *                     the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void divide(final T[] lhs, final int lhsOffset,
                                                            final T[] rhs, final int rhsOffset,
@@ -1282,11 +1403,13 @@ public class DSCompiler {
         }
     }
 
-    /** Compute reciprocal of derivative structure. Based on the multiplication operator.
-     * @param operand array holding the operand
+    /**
+     * Compute reciprocal of derivative structure. Based on the multiplication operator.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored
+     * @param resultOffset  offset of the result in its array
      */
     public void reciprocal(final double[] operand, final int operandOffset,
                            final double[] result, final int resultOffset) {
@@ -1302,12 +1425,14 @@ public class DSCompiler {
         }
     }
 
-    /** Compute reciprocal of derivative structure. Based on the multiplication operator.
-     * @param operand array holding the operand
+    /**
+     * Compute reciprocal of derivative structure. Based on the multiplication operator.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void reciprocal(final T[] operand, final int operandOffset,
                                                                final T[] result, final int resultOffset) {
@@ -1326,13 +1451,15 @@ public class DSCompiler {
         }
     }
 
-    /** Perform remainder of two derivative structures.
-     * @param lhs array holding left hand side of remainder
-     * @param lhsOffset offset of the left hand side in its array
-     * @param rhs array right hand side of remainder
-     * @param rhsOffset offset of the right hand side in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+    /**
+     * Perform remainder of two derivative structures.
+     *
+     * @param lhs          array holding left hand side of remainder
+     * @param lhsOffset    offset of the left hand side in its array
+     * @param rhs          array right hand side of remainder
+     * @param rhsOffset    offset of the right hand side in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
      */
     public void remainder(final double[] lhs, final int lhsOffset,
@@ -1341,7 +1468,7 @@ public class DSCompiler {
 
         // compute k such that lhs % rhs = lhs - k rhs
         final double rem = FastMath.IEEEremainder(lhs[lhsOffset], rhs[rhsOffset]);
-        final double k   = FastMath.rint((lhs[lhsOffset] - rem) / rhs[rhsOffset]);
+        final double k = FastMath.rint((lhs[lhsOffset] - rem) / rhs[rhsOffset]);
 
         // set up value
         result[resultOffset] = rem;
@@ -1353,23 +1480,25 @@ public class DSCompiler {
 
     }
 
-    /** Perform remainder of two derivative structures.
-     * @param lhs array holding left hand side of remainder
-     * @param lhsOffset offset of the left hand side in its array
-     * @param rhs array right hand side of remainder
-     * @param rhsOffset offset of the right hand side in its array
-     * @param result array where result must be stored (it may be
-     * one of the input arrays)
+    /**
+     * Perform remainder of two derivative structures.
+     *
+     * @param lhs          array holding left hand side of remainder
+     * @param lhsOffset    offset of the left hand side in its array
+     * @param rhs          array right hand side of remainder
+     * @param rhsOffset    offset of the right hand side in its array
+     * @param result       array where result must be stored (it may be
+     *                     one of the input arrays)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void remainder(final T[] lhs, final int lhsOffset,
                                                               final T[] rhs, final int rhsOffset,
                                                               final T[] result, final int resultOffset) {
 
         // compute k such that lhs % rhs = lhs - k rhs
-        final T      rem = lhs[lhsOffset].remainder(rhs[rhsOffset]);
-        final double k   = FastMath.rint((lhs[lhsOffset].getReal() - rem.getReal()) / rhs[rhsOffset].getReal());
+        final T rem = lhs[lhsOffset].remainder(rhs[rhsOffset]);
+        final double k = FastMath.rint((lhs[lhsOffset].getReal() - rem.getReal()) / rhs[rhsOffset].getReal());
 
         // set up value
         result[resultOffset] = rem;
@@ -1381,14 +1510,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute power of a double to a derivative structure.
-     * @param a number to exponentiate
-     * @param operand array holding the power
+    /**
+     * Compute power of a double to a derivative structure.
+     *
+     * @param a             number to exponentiate
+     * @param operand       array holding the power
      * @param operandOffset offset of the power in its array
-     * @param result array where result must be stored (for
-     * power the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      power the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void pow(final double a,
                     final double[] operand, final int operandOffset,
@@ -1422,15 +1553,17 @@ public class DSCompiler {
 
     }
 
-    /** Compute power of a double to a derivative structure.
-     * @param a number to exponentiate
-     * @param operand array holding the power
+    /**
+     * Compute power of a double to a derivative structure.
+     *
+     * @param a             number to exponentiate
+     * @param operand       array holding the power
      * @param operandOffset offset of the power in its array
-     * @param result array where result must be stored (for
-     * power the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      power the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void pow(final double a,
                                                         final T[] operand, final int operandOffset,
@@ -1466,14 +1599,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute power of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute power of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param p power to apply
-     * @param result array where result must be stored (for
-     * power the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param p             power to apply
+     * @param result        array where result must be stored (for
+     *                      power the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void pow(final double[] operand, final int operandOffset, final double p,
                     final double[] result, final int resultOffset) {
@@ -1511,15 +1646,17 @@ public class DSCompiler {
 
     }
 
-    /** Compute power of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute power of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param p power to apply
-     * @param result array where result must be stored (for
-     * power the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param p             power to apply
+     * @param result        array where result must be stored (for
+     *                      power the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void pow(final T[] operand, final int operandOffset, final double p,
                                                         final T[] result, final int resultOffset) {
@@ -1550,7 +1687,7 @@ public class DSCompiler {
         function[0] = xk;
         double coefficient = p;
         for (int i = 1; i <= order; ++i) {
-            function[i]  = function[i].multiply(coefficient);
+            function[i] = function[i].multiply(coefficient);
             coefficient *= p - i;
         }
 
@@ -1559,14 +1696,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute integer power of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute integer power of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param n power to apply
-     * @param result array where result must be stored (for
-     * power the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param n             power to apply
+     * @param result        array where result must be stored (for
+     *                      power the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void pow(final double[] operand, final int operandOffset, final int n,
                     final double[] result, final int resultOffset) {
@@ -1612,15 +1751,17 @@ public class DSCompiler {
 
     }
 
-    /** Compute integer power of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute integer power of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param n power to apply
-     * @param result array where result must be stored (for
-     * power the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param n             power to apply
+     * @param result        array where result must be stored (for
+     *                      power the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void pow(final T[] operand, final int operandOffset, final int n,
                                                         final T[] result, final int resultOffset) {
@@ -1659,7 +1800,7 @@ public class DSCompiler {
 
         double coefficient = n;
         for (int i = 1; i <= order; ++i) {
-            function[i]  = function[i].multiply(coefficient);
+            function[i] = function[i].multiply(coefficient);
             coefficient *= n - i;
         }
 
@@ -1668,14 +1809,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute power of a derivative structure.
-     * @param x array holding the base
-     * @param xOffset offset of the base in its array
-     * @param y array holding the exponent
-     * @param yOffset offset of the exponent in its array
-     * @param result array where result must be stored (for
-     * power the result array <em>cannot</em> be the input
-     * array)
+    /**
+     * Compute power of a derivative structure.
+     *
+     * @param x            array holding the base
+     * @param xOffset      offset of the base in its array
+     * @param y            array holding the exponent
+     * @param yOffset      offset of the exponent in its array
+     * @param result       array where result must be stored (for
+     *                     power the result array <em>cannot</em> be the input
+     *                     array)
      * @param resultOffset offset of the result in its array
      */
     public void pow(final double[] x, final int xOffset,
@@ -1688,16 +1831,18 @@ public class DSCompiler {
         exp(yLogX, 0, result, resultOffset);
     }
 
-    /** Compute power of a derivative structure.
-     * @param x array holding the base
-     * @param xOffset offset of the base in its array
-     * @param y array holding the exponent
-     * @param yOffset offset of the exponent in its array
-     * @param result array where result must be stored (for
-     * power the result array <em>cannot</em> be the input
-     * array)
+    /**
+     * Compute power of a derivative structure.
+     *
+     * @param x            array holding the base
+     * @param xOffset      offset of the base in its array
+     * @param y            array holding the exponent
+     * @param yOffset      offset of the exponent in its array
+     * @param result       array where result must be stored (for
+     *                     power the result array <em>cannot</em> be the input
+     *                     array)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void pow(final T[] x, final int xOffset,
                                                         final T[] y, final int yOffset,
@@ -1709,13 +1854,15 @@ public class DSCompiler {
         exp(yLogX, 0, result, resultOffset);
     }
 
-    /** Compute square root of a derivative structure. Based on the multiplication operator.
-     * @param operand array holding the operand
+    /**
+     * Compute square root of a derivative structure. Based on the multiplication operator.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * square root the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      square root the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void sqrt(final double[] operand, final int operandOffset,
                      final double[] result, final int resultOffset) {
@@ -1733,14 +1880,16 @@ public class DSCompiler {
         }
     }
 
-    /** Compute square root of a derivative structure. Based on the multiplication operator.
-     * @param operand array holding the operand
+    /**
+     * Compute square root of a derivative structure. Based on the multiplication operator.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * square root the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      square root the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void sqrt(final T[] operand, final int operandOffset,
                                                          final T[] result, final int resultOffset) {
@@ -1760,14 +1909,16 @@ public class DSCompiler {
         }
     }
 
-    /** Compute n<sup>th</sup> root of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute n<sup>th</sup> root of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param n order of the root
-     * @param result array where result must be stored (for
-     * n<sup>th</sup> root the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param n             order of the root
+     * @param result        array where result must be stored (for
+     *                      n<sup>th</sup> root the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void rootN(final double[] operand, final int operandOffset, final int n,
                       final double[] result, final int resultOffset) {
@@ -1778,13 +1929,13 @@ public class DSCompiler {
         double xk;
         if (n == 2) {
             function[0] = FastMath.sqrt(operand[operandOffset]);
-            xk          = 0.5 / function[0];
+            xk = 0.5 / function[0];
         } else if (n == 3) {
             function[0] = FastMath.cbrt(operand[operandOffset]);
-            xk          = 1.0 / (3.0 * function[0] * function[0]);
+            xk = 1.0 / (3.0 * function[0] * function[0]);
         } else {
             function[0] = FastMath.pow(operand[operandOffset], 1.0 / n);
-            xk          = 1.0 / (n * FastMath.pow(function[0], n - 1));
+            xk = 1.0 / (n * FastMath.pow(function[0], n - 1));
         }
         final double nReciprocal = 1.0 / n;
         final double xReciprocal = 1.0 / operand[operandOffset];
@@ -1798,15 +1949,17 @@ public class DSCompiler {
 
     }
 
-    /** Compute n<sup>th</sup> root of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute n<sup>th</sup> root of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param n order of the root
-     * @param result array where result must be stored (for
-     * n<sup>th</sup> root the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param n             order of the root
+     * @param result        array where result must be stored (for
+     *                      n<sup>th</sup> root the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void rootN(final T[] operand, final int operandOffset, final int n,
                                                           final T[] result, final int resultOffset) {
@@ -1819,16 +1972,16 @@ public class DSCompiler {
         T xk;
         if (n == 2) {
             function[0] = operand[operandOffset].sqrt();
-            xk          = function[0].add(function[0]).reciprocal();
+            xk = function[0].add(function[0]).reciprocal();
         } else if (n == 3) {
             function[0] = operand[operandOffset].cbrt();
-            xk          = function[0].multiply(function[0]).multiply(3).reciprocal();
+            xk = function[0].multiply(function[0]).multiply(3).reciprocal();
         } else {
             function[0] = operand[operandOffset].pow(1.0 / n);
-            xk          = function[0].pow(n - 1).multiply(n).reciprocal();
+            xk = function[0].pow(n - 1).multiply(n).reciprocal();
         }
         final double nReciprocal = 1.0 / n;
-        final T      xReciprocal = operand[operandOffset].reciprocal();
+        final T xReciprocal = operand[operandOffset].reciprocal();
         for (int i = 1; i <= order; ++i) {
             function[i] = xk;
             xk = xk.multiply(xReciprocal.multiply(nReciprocal - i));
@@ -1839,13 +1992,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute exponential of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute exponential of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * exponential the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      exponential the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void exp(final double[] operand, final int operandOffset,
                     final double[] result, final int resultOffset) {
@@ -1859,14 +2014,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute exponential of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute exponential of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * exponential the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      exponential the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void exp(final T[] operand, final int operandOffset,
                                                         final T[] result, final int resultOffset) {
@@ -1882,13 +2039,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute exp(x) - 1 of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute exp(x) - 1 of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * exponential the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      exponential the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void expm1(final double[] operand, final int operandOffset,
                       final double[] result, final int resultOffset) {
@@ -1903,14 +2062,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute exp(x) - 1 of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute exp(x) - 1 of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * exponential the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      exponential the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void expm1(final T[] operand, final int operandOffset,
                                                           final T[] result, final int resultOffset) {
@@ -1927,13 +2088,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute natural logarithm of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute natural logarithm of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * logarithm the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      logarithm the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void log(final double[] operand, final int operandOffset,
                     final double[] result, final int resultOffset) {
@@ -1943,7 +2106,7 @@ public class DSCompiler {
         function[0] = FastMath.log(operand[operandOffset]);
         if (order > 0) {
             double inv = 1.0 / operand[operandOffset];
-            double xk  = inv;
+            double xk = inv;
             for (int i = 1; i <= order; ++i) {
                 function[i] = xk;
                 xk *= -i * inv;
@@ -1955,14 +2118,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute natural logarithm of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute natural logarithm of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * logarithm the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      logarithm the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void log(final T[] operand, final int operandOffset,
                                                         final T[] result, final int resultOffset) {
@@ -1974,7 +2139,7 @@ public class DSCompiler {
         function[0] = operand[operandOffset].log();
         if (order > 0) {
             T inv = operand[operandOffset].reciprocal();
-            T xk  = inv;
+            T xk = inv;
             for (int i = 1; i <= order; ++i) {
                 function[i] = xk;
                 xk = xk.multiply(inv.multiply(-i));
@@ -1986,12 +2151,14 @@ public class DSCompiler {
 
     }
 
-    /** Computes shifted logarithm of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Computes shifted logarithm of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * shifted logarithm the result array <em>cannot</em> be the input array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      shifted logarithm the result array <em>cannot</em> be the input array)
+     * @param resultOffset  offset of the result in its array
      */
     public void log1p(final double[] operand, final int operandOffset,
                       final double[] result, final int resultOffset) {
@@ -2001,7 +2168,7 @@ public class DSCompiler {
         function[0] = FastMath.log1p(operand[operandOffset]);
         if (order > 0) {
             double inv = 1.0 / (1.0 + operand[operandOffset]);
-            double xk  = inv;
+            double xk = inv;
             for (int i = 1; i <= order; ++i) {
                 function[i] = xk;
                 xk *= -i * inv;
@@ -2013,13 +2180,15 @@ public class DSCompiler {
 
     }
 
-    /** Computes shifted logarithm of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Computes shifted logarithm of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * shifted logarithm the result array <em>cannot</em> be the input array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      shifted logarithm the result array <em>cannot</em> be the input array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void log1p(final T[] operand, final int operandOffset,
                                                           final T[] result, final int resultOffset) {
@@ -2031,7 +2200,7 @@ public class DSCompiler {
         function[0] = operand[operandOffset].log1p();
         if (order > 0) {
             T inv = operand[operandOffset].add(1).reciprocal();
-            T xk  = inv;
+            T xk = inv;
             for (int i = 1; i <= order; ++i) {
                 function[i] = xk;
                 xk = xk.multiply(inv.multiply(-i));
@@ -2043,12 +2212,14 @@ public class DSCompiler {
 
     }
 
-    /** Computes base 10 logarithm of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Computes base 10 logarithm of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * base 10 logarithm the result array <em>cannot</em> be the input array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      base 10 logarithm the result array <em>cannot</em> be the input array)
+     * @param resultOffset  offset of the result in its array
      */
     public void log10(final double[] operand, final int operandOffset,
                       final double[] result, final int resultOffset) {
@@ -2058,7 +2229,7 @@ public class DSCompiler {
         function[0] = FastMath.log10(operand[operandOffset]);
         if (order > 0) {
             double inv = 1.0 / operand[operandOffset];
-            double xk  = inv / FastMath.log(10.0);
+            double xk = inv / FastMath.log(10.0);
             for (int i = 1; i <= order; ++i) {
                 function[i] = xk;
                 xk *= -i * inv;
@@ -2070,13 +2241,15 @@ public class DSCompiler {
 
     }
 
-    /** Computes base 10 logarithm of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Computes base 10 logarithm of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * base 10 logarithm the result array <em>cannot</em> be the input array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      base 10 logarithm the result array <em>cannot</em> be the input array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void log10(final T[] operand, final int operandOffset,
                                                           final T[] result, final int resultOffset) {
@@ -2088,7 +2261,7 @@ public class DSCompiler {
         function[0] = operand[operandOffset].log10();
         if (order > 0) {
             T inv = operand[operandOffset].reciprocal();
-            T xk  = inv.multiply(1.0 / FastMath.log(10.0));
+            T xk = inv.multiply(1.0 / FastMath.log(10.0));
             for (int i = 1; i <= order; ++i) {
                 function[i] = xk;
                 xk = xk.multiply(inv.multiply(-i));
@@ -2100,13 +2273,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void cos(final double[] operand, final int operandOffset,
                     final double[] result, final int resultOffset) {
@@ -2127,14 +2302,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void cos(final T[] operand, final int operandOffset,
                                                         final T[] result, final int resultOffset) {
@@ -2163,13 +2340,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute sine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute sine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * sine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void sin(final double[] operand, final int operandOffset,
                     final double[] result, final int resultOffset) {
@@ -2190,14 +2369,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute sine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute sine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * sine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void sin(final T[] operand, final int operandOffset,
                                                         final T[] result, final int resultOffset) {
@@ -2226,17 +2407,19 @@ public class DSCompiler {
 
     }
 
-    /** Compute combined sine and cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute combined sine and cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param sin array where sine must be stored (for
-     * sine the result array <em>cannot</em> be the input
-     * array)
-     * @param sinOffset offset of the result in its array
-     * @param cos array where cosine must be stored (for
-     * cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param cosOffset offset of the result in its array
+     * @param sin           array where sine must be stored (for
+     *                      sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param sinOffset     offset of the result in its array
+     * @param cos           array where cosine must be stored (for
+     *                      cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param cosOffset     offset of the result in its array
      * @since 1.4
      */
     public void sinCos(final double[] operand, final int operandOffset,
@@ -2250,7 +2433,7 @@ public class DSCompiler {
         functionSin[0] = sinCos.sin();
         functionCos[0] = sinCos.cos();
         if (order > 0) {
-            functionSin[1] =  sinCos.cos();
+            functionSin[1] = sinCos.cos();
             functionCos[1] = -sinCos.sin();
             for (int i = 2; i <= order; ++i) {
                 functionSin[i] = -functionSin[i - 2];
@@ -2264,18 +2447,20 @@ public class DSCompiler {
 
     }
 
-    /** Compute combined sine and cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute combined sine and cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param sin array where sine must be stored (for
-     * sine the result array <em>cannot</em> be the input
-     * array)
-     * @param sinOffset offset of the result in its array
-     * @param cos array where cosine must be stored (for
-     * cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param cosOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param sin           array where sine must be stored (for
+     *                      sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param sinOffset     offset of the result in its array
+     * @param cos           array where cosine must be stored (for
+     *                      cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param cosOffset     offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      * @since 1.4
      */
     public <T extends CalculusFieldElement<T>> void sinCos(final T[] operand, final int operandOffset,
@@ -2310,13 +2495,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute tangent of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute tangent of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * tangent the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      tangent the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void tan(final double[] operand, final int operandOffset,
                     final double[] result, final int resultOffset) {
@@ -2365,14 +2552,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute tangent of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute tangent of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * tangent the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      tangent the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void tan(final T[] operand, final int operandOffset,
                                                         final T[] result, final int resultOffset) {
@@ -2423,13 +2612,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute arc cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute arc cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * arc cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      arc cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void acos(final double[] operand, final int operandOffset,
                      final double[] result, final int resultOffset) {
@@ -2448,8 +2639,8 @@ public class DSCompiler {
             // as per polynomial parity, we can store coefficients of both P_(n-1) and P_n in the same array
             final double[] p = new double[order];
             p[0] = -1;
-            final double x2    = x * x;
-            final double f     = 1.0 / (1 - x2);
+            final double x2 = x * x;
+            final double f = 1.0 / (1 - x2);
             double coeff = FastMath.sqrt(f);
             function[1] = coeff * p[0];
             for (int n = 2; n <= order; ++n) {
@@ -2480,14 +2671,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute arc cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute arc cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * arc cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      arc cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void acos(final T[] operand, final int operandOffset,
                                                          final T[] result, final int resultOffset) {
@@ -2508,8 +2701,8 @@ public class DSCompiler {
             // as per polynomial parity, we can store coefficients of both P_(n-1) and P_n in the same array
             final T[] p = MathArrays.buildArray(field, order);
             p[0] = field.getOne().negate();
-            final T x2    = x.square();
-            final T f     = x2.subtract(1).negate().reciprocal();
+            final T x2 = x.square();
+            final T f = x2.subtract(1).negate().reciprocal();
             T coeff = f.sqrt();
             function[1] = coeff.multiply(p[0]);
             for (int n = 2; n <= order; ++n) {
@@ -2540,13 +2733,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute arc sine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute arc sine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * arc sine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      arc sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void asin(final double[] operand, final int operandOffset,
                      final double[] result, final int resultOffset) {
@@ -2565,8 +2760,8 @@ public class DSCompiler {
             // as per polynomial parity, we can store coefficients of both P_(n-1) and P_n in the same array
             final double[] p = new double[order];
             p[0] = 1;
-            final double x2    = x * x;
-            final double f     = 1.0 / (1 - x2);
+            final double x2 = x * x;
+            final double f = 1.0 / (1 - x2);
             double coeff = FastMath.sqrt(f);
             function[1] = coeff * p[0];
             for (int n = 2; n <= order; ++n) {
@@ -2597,14 +2792,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute arc sine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute arc sine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * arc sine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      arc sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void asin(final T[] operand, final int operandOffset,
                                                          final T[] result, final int resultOffset) {
@@ -2625,8 +2822,8 @@ public class DSCompiler {
             // as per polynomial parity, we can store coefficients of both P_(n-1) and P_n in the same array
             final T[] p = MathArrays.buildArray(field, order);
             p[0] = field.getOne();
-            final T x2    = x.square();
-            final T f     = x2.subtract(1).negate().reciprocal();
+            final T x2 = x.square();
+            final T f = x2.subtract(1).negate().reciprocal();
             T coeff = f.sqrt();
             function[1] = coeff.multiply(p[0]);
             for (int n = 2; n <= order; ++n) {
@@ -2657,13 +2854,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute arc tangent of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute arc tangent of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * arc tangent the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      arc tangent the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void atan(final double[] operand, final int operandOffset,
                      final double[] result, final int resultOffset) {
@@ -2682,8 +2881,8 @@ public class DSCompiler {
             // as per polynomial parity, we can store coefficients of both Q_(n-1) and Q_n in the same array
             final double[] q = new double[order];
             q[0] = 1;
-            final double x2    = x * x;
-            final double f     = 1.0 / (1 + x2);
+            final double x2 = x * x;
+            final double f = 1.0 / (1 + x2);
             double coeff = f;
             function[1] = coeff * q[0];
             for (int n = 2; n <= order; ++n) {
@@ -2714,14 +2913,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute arc tangent of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute arc tangent of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * arc tangent the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      arc tangent the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void atan(final T[] operand, final int operandOffset,
                                                          final T[] result, final int resultOffset) {
@@ -2742,8 +2943,8 @@ public class DSCompiler {
             // as per polynomial parity, we can store coefficients of both Q_(n-1) and Q_n in the same array
             final T[] q = MathArrays.buildArray(field, order);
             q[0] = field.getOne();
-            final T x2    = x.square();
-            final T f     = x2.add(1).reciprocal();
+            final T x2 = x.square();
+            final T f = x2.add(1).reciprocal();
             T coeff = f;
             function[1] = coeff.multiply(q[0]);
             for (int n = 2; n <= order; ++n) {
@@ -2774,14 +2975,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute two arguments arc tangent of a derivative structure.
-     * @param y array holding the first operand
-     * @param yOffset offset of the first operand in its array
-     * @param x array holding the second operand
-     * @param xOffset offset of the second operand in its array
-     * @param result array where result must be stored (for
-     * two arguments arc tangent the result array <em>cannot</em>
-     * be the input array)
+    /**
+     * Compute two arguments arc tangent of a derivative structure.
+     *
+     * @param y            array holding the first operand
+     * @param yOffset      offset of the first operand in its array
+     * @param x            array holding the second operand
+     * @param xOffset      offset of the second operand in its array
+     * @param result       array where result must be stored (for
+     *                     two arguments arc tangent the result array <em>cannot</em>
+     *                     be the input array)
      * @param resultOffset offset of the result in its array
      */
     public void atan2(final double[] y, final int yOffset,
@@ -2825,16 +3028,18 @@ public class DSCompiler {
 
     }
 
-    /** Compute two arguments arc tangent of a derivative structure.
-     * @param y array holding the first operand
-     * @param yOffset offset of the first operand in its array
-     * @param x array holding the second operand
-     * @param xOffset offset of the second operand in its array
-     * @param result array where result must be stored (for
-     * two arguments arc tangent the result array <em>cannot</em>
-     * be the input array)
+    /**
+     * Compute two arguments arc tangent of a derivative structure.
+     *
+     * @param y            array holding the first operand
+     * @param yOffset      offset of the first operand in its array
+     * @param x            array holding the second operand
+     * @param xOffset      offset of the second operand in its array
+     * @param result       array where result must be stored (for
+     *                     two arguments arc tangent the result array <em>cannot</em>
+     *                     be the input array)
      * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param <T>          the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void atan2(final T[] y, final int yOffset,
                                                           final T[] x, final int xOffset,
@@ -2867,7 +3072,7 @@ public class DSCompiler {
             divide(y, yOffset, tmp2, 0, tmp1, 0);       // y /(r - x)
             atan(tmp1, 0, tmp2, 0);                     // atan(y / (r - x))
             result[resultOffset] = tmp2[0].add(tmp2[0]).negate().
-                                   add((tmp2[0].getReal() <= 0) ? -FastMath.PI : FastMath.PI); // +/-pi - 2 * atan(y / (r - x))
+                    add((tmp2[0].getReal() <= 0) ? -FastMath.PI : FastMath.PI); // +/-pi - 2 * atan(y / (r - x))
             for (int i = 1; i < tmp2.length; ++i) {
                 result[resultOffset + i] = tmp2[i].add(tmp2[i]).negate(); // +/-pi - 2 * atan(y / (r - x))
             }
@@ -2879,13 +3084,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute hyperbolic cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute hyperbolic cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * hyperbolic cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      hyperbolic cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void cosh(final double[] operand, final int operandOffset,
                      final double[] result, final int resultOffset) {
@@ -2905,14 +3112,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute hyperbolic cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute hyperbolic cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * hyperbolic cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      hyperbolic cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void cosh(final T[] operand, final int operandOffset,
                                                          final T[] result, final int resultOffset) {
@@ -2934,13 +3143,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute hyperbolic sine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute hyperbolic sine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * hyperbolic sine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      hyperbolic sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void sinh(final double[] operand, final int operandOffset,
                      final double[] result, final int resultOffset) {
@@ -2960,14 +3171,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute hyperbolic sine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute hyperbolic sine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * hyperbolic sine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      hyperbolic sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void sinh(final T[] operand, final int operandOffset,
                                                          final T[] result, final int resultOffset) {
@@ -2989,16 +3202,18 @@ public class DSCompiler {
 
     }
 
-    /** Compute combined hyperbolic sine and cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute combined hyperbolic sine and cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param sinh array where hyperbolic sine must be stored (for
-     * sine the result array <em>cannot</em> be the input
-     * array)
-     * @param sinhOffset offset of the result in its array
-     * @param cosh array where hyperbolic <em>cannot</em> be the input
-     * array)
-     * @param coshOffset offset of the result in its array
+     * @param sinh          array where hyperbolic sine must be stored (for
+     *                      sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param sinhOffset    offset of the result in its array
+     * @param cosh          array where hyperbolic <em>cannot</em> be the input
+     *                      array)
+     * @param coshOffset    offset of the result in its array
      * @since 2.0
      */
     public void sinhCosh(final double[] operand, final int operandOffset,
@@ -3026,18 +3241,20 @@ public class DSCompiler {
 
     }
 
-    /** Compute combined hyperbolic sine and cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute combined hyperbolic sine and cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param sinh array where hyperbolic sine must be stored (for
-     * sine the result array <em>cannot</em> be the input
-     * array)
-     * @param sinhOffset offset of the result in its array
-     * @param cosh array where hyperbolic cosine must be stored (for
-     * cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param coshOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param sinh          array where hyperbolic sine must be stored (for
+     *                      sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param sinhOffset    offset of the result in its array
+     * @param cosh          array where hyperbolic cosine must be stored (for
+     *                      cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param coshOffset    offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      * @since 1.4
      */
     public <T extends CalculusFieldElement<T>> void sinhCosh(final T[] operand, final int operandOffset,
@@ -3063,13 +3280,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute hyperbolic tangent of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute hyperbolic tangent of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * hyperbolic tangent the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      hyperbolic tangent the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void tanh(final double[] operand, final int operandOffset,
                      final double[] result, final int resultOffset) {
@@ -3118,14 +3337,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute hyperbolic tangent of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute hyperbolic tangent of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * hyperbolic tangent the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      hyperbolic tangent the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void tanh(final T[] operand, final int operandOffset,
                                                          final T[] result, final int resultOffset) {
@@ -3176,13 +3397,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute inverse hyperbolic cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute inverse hyperbolic cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * inverse hyperbolic cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      inverse hyperbolic cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void acosh(final double[] operand, final int operandOffset,
                       final double[] result, final int resultOffset) {
@@ -3201,8 +3424,8 @@ public class DSCompiler {
             // as per polynomial parity, we can store coefficients of both P_(n-1) and P_n in the same array
             final double[] p = new double[order];
             p[0] = 1;
-            final double x2  = x * x;
-            final double f   = 1.0 / (x2 - 1);
+            final double x2 = x * x;
+            final double f = 1.0 / (x2 - 1);
             double coeff = FastMath.sqrt(f);
             function[1] = coeff * p[0];
             for (int n = 2; n <= order; ++n) {
@@ -3233,14 +3456,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute inverse hyperbolic cosine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute inverse hyperbolic cosine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * inverse hyperbolic cosine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      inverse hyperbolic cosine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void acosh(final T[] operand, final int operandOffset,
                                                           final T[] result, final int resultOffset) {
@@ -3261,8 +3486,8 @@ public class DSCompiler {
             // as per polynomial parity, we can store coefficients of both P_(n-1) and P_n in the same array
             final T[] p = MathArrays.buildArray(field, order);
             p[0] = field.getOne();
-            final T x2  = x.square();
-            final T f   = x2.subtract(1).reciprocal();
+            final T x2 = x.square();
+            final T f = x2.subtract(1).reciprocal();
             T coeff = f.sqrt();
             function[1] = coeff.multiply(p[0]);
             for (int n = 2; n <= order; ++n) {
@@ -3293,13 +3518,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute inverse hyperbolic sine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute inverse hyperbolic sine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * inverse hyperbolic sine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      inverse hyperbolic sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void asinh(final double[] operand, final int operandOffset,
                       final double[] result, final int resultOffset) {
@@ -3318,8 +3545,8 @@ public class DSCompiler {
             // as per polynomial parity, we can store coefficients of both P_(n-1) and P_n in the same array
             final double[] p = new double[order];
             p[0] = 1;
-            final double x2    = x * x;
-            final double f     = 1.0 / (1 + x2);
+            final double x2 = x * x;
+            final double f = 1.0 / (1 + x2);
             double coeff = FastMath.sqrt(f);
             function[1] = coeff * p[0];
             for (int n = 2; n <= order; ++n) {
@@ -3350,14 +3577,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute inverse hyperbolic sine of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute inverse hyperbolic sine of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * inverse hyperbolic sine the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      inverse hyperbolic sine the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void asinh(final T[] operand, final int operandOffset,
                                                           final T[] result, final int resultOffset) {
@@ -3378,8 +3607,8 @@ public class DSCompiler {
             // as per polynomial parity, we can store coefficients of both P_(n-1) and P_n in the same array
             final T[] p = MathArrays.buildArray(field, order);
             p[0] = field.getOne();
-            final T x2    = x.square();
-            final T f     = x2.add(1).reciprocal();
+            final T x2 = x.square();
+            final T f = x2.add(1).reciprocal();
             T coeff = f.sqrt();
             function[1] = coeff.multiply(p[0]);
             for (int n = 2; n <= order; ++n) {
@@ -3410,13 +3639,15 @@ public class DSCompiler {
 
     }
 
-    /** Compute inverse hyperbolic tangent of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute inverse hyperbolic tangent of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * inverse hyperbolic tangent the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param result        array where result must be stored (for
+     *                      inverse hyperbolic tangent the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void atanh(final double[] operand, final int operandOffset,
                       final double[] result, final int resultOffset) {
@@ -3436,7 +3667,7 @@ public class DSCompiler {
             final double[] q = new double[order];
             q[0] = 1;
             final double x2 = x * x;
-            final double f  = 1.0 / (1 - x2);
+            final double f = 1.0 / (1 - x2);
             double coeff = f;
             function[1] = coeff * q[0];
             for (int n = 2; n <= order; ++n) {
@@ -3467,14 +3698,16 @@ public class DSCompiler {
 
     }
 
-    /** Compute inverse hyperbolic tangent of a derivative structure.
-     * @param operand array holding the operand
+    /**
+     * Compute inverse hyperbolic tangent of a derivative structure.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param result array where result must be stored (for
-     * inverse hyperbolic tangent the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param result        array where result must be stored (for
+     *                      inverse hyperbolic tangent the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void atanh(final T[] operand, final int operandOffset,
                                                           final T[] result, final int resultOffset) {
@@ -3496,7 +3729,7 @@ public class DSCompiler {
             final T[] q = MathArrays.buildArray(field, order);
             q[0] = field.getOne();
             final T x2 = x.square();
-            final T f  =x2.subtract(1).negate().reciprocal();
+            final T f = x2.subtract(1).negate().reciprocal();
             T coeff = f;
             function[1] = coeff.multiply(q[0]);
             for (int n = 2; n <= order; ++n) {
@@ -3527,15 +3760,17 @@ public class DSCompiler {
 
     }
 
-    /** Compute composition of a derivative structure by a function.
-     * @param operand array holding the operand
+    /**
+     * Compute composition of a derivative structure by a function.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param f array of value and derivatives of the function at
-     * the current point (i.e. at {@code operand[operandOffset]}).
-     * @param result array where result must be stored (for
-     * composition the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
+     * @param f             array of value and derivatives of the function at
+     *                      the current point (i.e. at {@code operand[operandOffset]}).
+     * @param result        array where result must be stored (for
+     *                      composition the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
      */
     public void compose(final double[] operand, final int operandOffset, final double[] f,
                         final double[] result, final int resultOffset) {
@@ -3553,16 +3788,18 @@ public class DSCompiler {
         }
     }
 
-    /** Compute composition of a derivative structure by a function.
-     * @param operand array holding the operand
+    /**
+     * Compute composition of a derivative structure by a function.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param f array of value and derivatives of the function at
-     * the current point (i.e. at {@code operand[operandOffset]}).
-     * @param result array where result must be stored (for
-     * composition the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param f             array of value and derivatives of the function at
+     *                      the current point (i.e. at {@code operand[operandOffset]}).
+     * @param result        array where result must be stored (for
+     *                      composition the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void compose(final T[] operand, final int operandOffset, final T[] f,
                                                             final T[] result, final int resultOffset) {
@@ -3581,16 +3818,18 @@ public class DSCompiler {
         }
     }
 
-    /** Compute composition of a derivative structure by a function.
-     * @param operand array holding the operand
+    /**
+     * Compute composition of a derivative structure by a function.
+     *
+     * @param operand       array holding the operand
      * @param operandOffset offset of the operand in its array
-     * @param f array of value and derivatives of the function at
-     * the current point (i.e. at {@code operand[operandOffset]}).
-     * @param result array where result must be stored (for
-     * composition the result array <em>cannot</em> be the input
-     * array)
-     * @param resultOffset offset of the result in its array
-     * @param <T> the type of the function parameters and value
+     * @param f             array of value and derivatives of the function at
+     *                      the current point (i.e. at {@code operand[operandOffset]}).
+     * @param result        array where result must be stored (for
+     *                      composition the result array <em>cannot</em> be the input
+     *                      array)
+     * @param resultOffset  offset of the result in its array
+     * @param <T>           the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> void compose(final T[] operand, final int operandOffset, final double[] f,
                                                             final T[] result, final int resultOffset) {
@@ -3609,15 +3848,17 @@ public class DSCompiler {
         }
     }
 
-    /** Evaluate Taylor expansion of a derivative structure.
-     * @param ds array holding the derivative structure
+    /**
+     * Evaluate Taylor expansion of a derivative structure.
+     *
+     * @param ds       array holding the derivative structure
      * @param dsOffset offset of the derivative structure in its array
-     * @param delta parameters offsets (&Delta;x, &Delta;y, ...)
+     * @param delta    parameters offsets (&Delta;x, &Delta;y, ...)
      * @return value of the Taylor expansion at x + &Delta;x, y + &Delta;y, ...
      * @throws MathRuntimeException if factorials becomes too large
      */
-    public double taylor(final double[] ds, final int dsOffset, final double ... delta)
-       throws MathRuntimeException {
+    public double taylor(final double[] ds, final int dsOffset, final double... delta)
+            throws MathRuntimeException {
         double value = 0;
         for (int i = getSize() - 1; i >= 0; --i) {
             final int[] orders = derivativesOrders[i];
@@ -3633,18 +3874,20 @@ public class DSCompiler {
         return value;
     }
 
-    /** Evaluate Taylor expansion of a derivative structure.
-     * @param ds array holding the derivative structure
+    /**
+     * Evaluate Taylor expansion of a derivative structure.
+     *
+     * @param ds       array holding the derivative structure
      * @param dsOffset offset of the derivative structure in its array
-     * @param delta parameters offsets (&Delta;x, &Delta;y, ...)
+     * @param delta    parameters offsets (&Delta;x, &Delta;y, ...)
+     * @param <T>      the type of the function parameters and value
      * @return value of the Taylor expansion at x + &Delta;x, y + &Delta;y, ...
      * @throws MathRuntimeException if factorials becomes too large
-     * @param <T> the type of the function parameters and value
      */
     @SafeVarargs
     public final <T extends CalculusFieldElement<T>> T taylor(final T[] ds, final int dsOffset,
-                                                              final T ... delta)
-       throws MathRuntimeException {
+                                                              final T... delta)
+            throws MathRuntimeException {
         final Field<T> field = ds[dsOffset].getField();
         T value = field.getZero();
         for (int i = getSize() - 1; i >= 0; --i) {
@@ -3653,7 +3896,7 @@ public class DSCompiler {
             for (int k = 0; k < orders.length; ++k) {
                 if (orders[k] > 0) {
                     term = term.multiply(delta[k].pow(orders[k]).
-                                         divide(CombinatoricsUtils.factorial(orders[k])));
+                            divide(CombinatoricsUtils.factorial(orders[k])));
                 }
             }
             value = value.add(term);
@@ -3661,17 +3904,19 @@ public class DSCompiler {
         return value;
     }
 
-    /** Evaluate Taylor expansion of a derivative structure.
-     * @param ds array holding the derivative structure
+    /**
+     * Evaluate Taylor expansion of a derivative structure.
+     *
+     * @param ds       array holding the derivative structure
      * @param dsOffset offset of the derivative structure in its array
-     * @param delta parameters offsets (&Delta;x, &Delta;y, ...)
+     * @param delta    parameters offsets (&Delta;x, &Delta;y, ...)
+     * @param <T>      the type of the function parameters and value
      * @return value of the Taylor expansion at x + &Delta;x, y + &Delta;y, ...
      * @throws MathRuntimeException if factorials becomes too large
-     * @param <T> the type of the function parameters and value
      */
     public <T extends CalculusFieldElement<T>> T taylor(final T[] ds, final int dsOffset,
-                                                        final double ... delta)
-       throws MathRuntimeException {
+                                                        final double... delta)
+            throws MathRuntimeException {
         final Field<T> field = ds[dsOffset].getField();
         T value = field.getZero();
         for (int i = getSize() - 1; i >= 0; --i) {
@@ -3680,7 +3925,7 @@ public class DSCompiler {
             for (int k = 0; k < orders.length; ++k) {
                 if (orders[k] > 0) {
                     term = term.multiply(field.getZero().newInstance(delta[k]).pow(orders[k]).
-                                         divide(CombinatoricsUtils.factorial(orders[k])));
+                            divide(CombinatoricsUtils.factorial(orders[k])));
                 }
             }
             value = value.add(term);
@@ -3688,13 +3933,15 @@ public class DSCompiler {
         return value;
     }
 
-    /** Rebase derivative structure with respect to low level parameter functions.
-     * @param ds array holding the derivative structure
-     * @param dsOffset offset of the derivative structure in its array
+    /**
+     * Rebase derivative structure with respect to low level parameter functions.
+     *
+     * @param ds           array holding the derivative structure
+     * @param dsOffset     offset of the derivative structure in its array
      * @param baseCompiler compiler associated with the low level parameter functions
-     * @param p array holding the low level parameter functions (one flat array)
-     * @param result array where result must be stored (for
-     * composition the result array <em>cannot</em> be the input
+     * @param p            array holding the low level parameter functions (one flat array)
+     * @param result       array where result must be stored (for
+     *                     composition the result array <em>cannot</em> be the input
      * @param resultOffset offset of the result in its array
      * @since 2.2
      */
@@ -3716,14 +3963,16 @@ public class DSCompiler {
         }
     }
 
-    /** Rebase derivative structure with respect to low level parameter functions.
-     * @param <T> type of the field elements
-     * @param ds array holding the derivative structure
-     * @param dsOffset offset of the derivative structure in its array
+    /**
+     * Rebase derivative structure with respect to low level parameter functions.
+     *
+     * @param <T>          type of the field elements
+     * @param ds           array holding the derivative structure
+     * @param dsOffset     offset of the derivative structure in its array
      * @param baseCompiler compiler associated with the low level parameter functions
-     * @param p array holding the low level parameter functions (one flat array)
-     * @param result array where result must be stored (for
-     * composition the result array <em>cannot</em> be the input
+     * @param p            array holding the low level parameter functions (one flat array)
+     * @param result       array where result must be stored (for
+     *                     composition the result array <em>cannot</em> be the input
      * @param resultOffset offset of the result in its array
      * @since 2.2
      */
@@ -3735,7 +3984,7 @@ public class DSCompiler {
             final MultivariateCompositionMapper[] mappingI = rebaser[i];
             T r = ds[0].getField().getZero();
             for (MultivariateCompositionMapper mapping : mappingI) {
-                T product =  ds[dsOffset + mapping.dsIndex].multiply(mapping.getCoeff());
+                T product = ds[dsOffset + mapping.dsIndex].multiply(mapping.getCoeff());
                 for (int k = 0; k < mapping.productIndices.length; ++k) {
                     product = product.multiply(p[mapping.productIndices[k]]);
                 }
@@ -3745,77 +3994,61 @@ public class DSCompiler {
         }
     }
 
-    /** Check rules set compatibility.
+    /**
+     * Check rules set compatibility.
+     *
      * @param compiler other compiler to check against instance
-     * @exception MathIllegalArgumentException if number of free parameters or orders are inconsistent
+     * @throws MathIllegalArgumentException if number of free parameters or orders are inconsistent
      */
     public void checkCompatibility(final DSCompiler compiler)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         MathUtils.checkDimension(parameters, compiler.parameters);
         MathUtils.checkDimension(order, compiler.order);
     }
 
-    /** Combine terms with similar derivation orders.
-     * @param <T> type of the field elements
-     * @param terms list of terms
-     * @return combined array
-     */
-    @SuppressWarnings("unchecked")
-    private static <T extends AbstractMapper<T>> T[] combineSimilarTerms(final List<T> terms) {
-
-        final List<T> combined = new ArrayList<>(terms.size());
-
-        for (int j = 0; j < terms.size(); ++j) {
-            final T termJ = terms.get(j);
-            if (termJ.getCoeff() > 0) {
-                for (int k = j + 1; k < terms.size(); ++k) {
-                    final T termK = terms.get(k);
-                    if (termJ.isSimilar(termK)) {
-                        // combine terms
-                        termJ.setCoeff(termJ.getCoeff() + termK.getCoeff());
-                        // make sure we will skip other term later on in the outer loop
-                        termK.setCoeff(0);
-                    }
-                }
-                combined.add(termJ);
-            }
-        }
-
-        return combined.toArray((T[]) Array.newInstance(terms.get(0).getClass(), combined.size()));
-
-    }
-
-    /** Base mapper.
+    /**
+     * Base mapper.
+     *
      * @param <T> type of the field elements
      * @since 2.2
      */
     private abstract static class AbstractMapper<T extends AbstractMapper<T>> {
 
-        /** Multiplication coefficient. */
+        /**
+         * Multiplication coefficient.
+         */
         private int coeff;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param coeff multiplication coefficient
          */
         AbstractMapper(final int coeff) {
-            this.coeff    = coeff;
-        }
-
-        /** Set the multiplication coefficient.
-         * @param coeff new coefficient
-         */
-        public void setCoeff(final int coeff) {
             this.coeff = coeff;
         }
 
-        /** Get the multiplication coefficient.
+        /**
+         * Get the multiplication coefficient.
+         *
          * @return multiplication coefficient
          */
         public int getCoeff() {
             return coeff;
         }
 
-        /** Check if another instance if correspond to term with similar derivation orders.
+        /**
+         * Set the multiplication coefficient.
+         *
+         * @param coeff new coefficient
+         */
+        public void setCoeff(final int coeff) {
+            this.coeff = coeff;
+        }
+
+        /**
+         * Check if another instance if correspond to term with similar derivation orders.
+         *
          * @param other other instance to check
          * @return true if instances are similar
          */
@@ -3823,19 +4056,27 @@ public class DSCompiler {
 
     }
 
-    /** Multiplication mapper.
+    /**
+     * Multiplication mapper.
+     *
      * @since 2.2
      */
     private static class MultiplicationMapper extends AbstractMapper<MultiplicationMapper> {
 
-        /** Left hand side index. */
+        /**
+         * Left hand side index.
+         */
         private final int lhsIndex;
 
-        /** Right hand side index. */
+        /**
+         * Right hand side index.
+         */
         private final int rhsIndex;
 
-        /** Simple constructor.
-         * @param coeff multiplication coefficient
+        /**
+         * Simple constructor.
+         *
+         * @param coeff    multiplication coefficient
          * @param lhsIndex left hand side index
          * @param rhsIndex right hand side index
          */
@@ -3845,7 +4086,9 @@ public class DSCompiler {
             this.rhsIndex = rhsIndex;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean isSimilar(final MultiplicationMapper other) {
             return lhsIndex == other.lhsIndex && rhsIndex == other.rhsIndex;
@@ -3853,35 +4096,46 @@ public class DSCompiler {
 
     }
 
-    /** Univariate composition mapper.
+    /**
+     * Univariate composition mapper.
+     *
      * @since 2.2
      */
     private static class UnivariateCompositionMapper extends AbstractMapper<UnivariateCompositionMapper> {
 
-        /** Univariate derivative index. */
+        /**
+         * Univariate derivative index.
+         */
         private final int fIndex;
 
-        /** Derivative structure indices. */
+        /**
+         * Derivative structure indices.
+         */
         private final int[] dsIndices;
 
-        /** Simple constructor.
-         * @param coeff multiplication coefficient
-         * @param fIndex univariate derivative index
+        /**
+         * Simple constructor.
+         *
+         * @param coeff     multiplication coefficient
+         * @param fIndex    univariate derivative index
          * @param dsIndices derivative structure indices
          */
         UnivariateCompositionMapper(final int coeff, final int fIndex, final int[] dsIndices) {
             super(coeff);
-            this.fIndex    = fIndex;
+            this.fIndex = fIndex;
             this.dsIndices = dsIndices.clone();
         }
 
-        /** Sort the derivatives structures indices.
+        /**
+         * Sort the derivatives structures indices.
          */
         public void sort() {
             Arrays.sort(dsIndices);
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean isSimilar(final UnivariateCompositionMapper other) {
 
@@ -3903,35 +4157,46 @@ public class DSCompiler {
 
     }
 
-    /** Multivariate composition mapper.
+    /**
+     * Multivariate composition mapper.
+     *
      * @since 2.2
      */
     private static class MultivariateCompositionMapper extends AbstractMapper<MultivariateCompositionMapper> {
 
-        /** Multivariate derivative index. */
+        /**
+         * Multivariate derivative index.
+         */
         private final int dsIndex;
 
-        /** Indices of the intermediate variables derivatives products. */
+        /**
+         * Indices of the intermediate variables derivatives products.
+         */
         private final int[] productIndices;
 
-        /** Simple constructor.
-         * @param coeff multiplication coefficient
-         * @param dsIndex multivariate derivative index of ∂ₘf/∂pᵢ⋯∂pⱼ
+        /**
+         * Simple constructor.
+         *
+         * @param coeff          multiplication coefficient
+         * @param dsIndex        multivariate derivative index of ∂ₘf/∂pᵢ⋯∂pⱼ
          * @param productIndices indices of intermediate partial derivatives ∂pᵢ/∂qₘ⋯∂qₙ
          */
         MultivariateCompositionMapper(final int coeff, final int dsIndex, final int[] productIndices) {
             super(coeff);
-            this.dsIndex        = dsIndex;
+            this.dsIndex = dsIndex;
             this.productIndices = productIndices.clone();
         }
 
-        /** Sort the indices of the intermediate variables derivatives products.
+        /**
+         * Sort the indices of the intermediate variables derivatives products.
          */
         public void sort() {
             Arrays.sort(productIndices);
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean isSimilar(final MultivariateCompositionMapper other) {
 

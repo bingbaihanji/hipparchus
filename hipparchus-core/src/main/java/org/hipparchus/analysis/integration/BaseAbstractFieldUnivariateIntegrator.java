@@ -40,43 +40,66 @@ import org.hipparchus.util.MathUtils;
  */
 public abstract class BaseAbstractFieldUnivariateIntegrator<T extends CalculusFieldElement<T>> implements FieldUnivariateIntegrator<T> {
 
-    /** Default absolute accuracy. */
+    /**
+     * Default absolute accuracy.
+     */
     public static final double DEFAULT_ABSOLUTE_ACCURACY = 1.0e-15;
 
-    /** Default relative accuracy. */
+    /**
+     * Default relative accuracy.
+     */
     public static final double DEFAULT_RELATIVE_ACCURACY = 1.0e-6;
 
-    /** Default minimal iteration count. */
+    /**
+     * Default minimal iteration count.
+     */
     public static final int DEFAULT_MIN_ITERATIONS_COUNT = 3;
 
-    /** Default maximal iteration count. */
+    /**
+     * Default maximal iteration count.
+     */
     public static final int DEFAULT_MAX_ITERATIONS_COUNT = Integer.MAX_VALUE;
 
-    /** The iteration count. */
+    /**
+     * The iteration count.
+     */
     protected final Incrementor iterations;
 
-    /** Maximum absolute error. */
+    /**
+     * Maximum absolute error.
+     */
     private final double absoluteAccuracy;
 
-    /** Maximum relative error. */
+    /**
+     * Maximum relative error.
+     */
     private final double relativeAccuracy;
 
-    /** minimum number of iterations */
+    /**
+     * minimum number of iterations
+     */
     private final int minimalIterationCount;
-
-    /** The functions evaluation count. */
-    private Incrementor evaluations;
-
-    /** Field to which function argument and value belong. */
+    /**
+     * Field to which function argument and value belong.
+     */
     private final Field<T> field;
-
-    /** Function to integrate. */
+    /**
+     * The functions evaluation count.
+     */
+    private Incrementor evaluations;
+    /**
+     * Function to integrate.
+     */
     private CalculusFieldUnivariateFunction<T> function;
 
-    /** Lower bound for the interval. */
+    /**
+     * Lower bound for the interval.
+     */
     private T min;
 
-    /** Upper bound for the interval. */
+    /**
+     * Upper bound for the interval.
+     */
     private T max;
 
     /**
@@ -105,38 +128,38 @@ public abstract class BaseAbstractFieldUnivariateIntegrator<T extends CalculusFi
      *       advised to use the default value supplied by the algorithm.</li>
      * </ul>
      *
-     * @param field field to which function argument and value belong
-     * @param relativeAccuracy relative accuracy of the result
-     * @param absoluteAccuracy absolute accuracy of the result
+     * @param field                 field to which function argument and value belong
+     * @param relativeAccuracy      relative accuracy of the result
+     * @param absoluteAccuracy      absolute accuracy of the result
      * @param minimalIterationCount minimum number of iterations
      * @param maximalIterationCount maximum number of iterations
-     * @exception MathIllegalArgumentException if minimal number of iterations
-     * is not strictly positive
-     * @exception MathIllegalArgumentException if maximal number of iterations
-     * is lesser than or equal to the minimal number of iterations
+     * @throws MathIllegalArgumentException if minimal number of iterations
+     *                                      is not strictly positive
+     * @throws MathIllegalArgumentException if maximal number of iterations
+     *                                      is lesser than or equal to the minimal number of iterations
      */
     protected BaseAbstractFieldUnivariateIntegrator(final Field<T> field,
                                                     final double relativeAccuracy,
                                                     final double absoluteAccuracy,
                                                     final int minimalIterationCount,
                                                     final int maximalIterationCount)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // accuracy settings
-        this.relativeAccuracy      = relativeAccuracy;
-        this.absoluteAccuracy      = absoluteAccuracy;
+        this.relativeAccuracy = relativeAccuracy;
+        this.absoluteAccuracy = absoluteAccuracy;
 
         // iterations count settings
         if (minimalIterationCount <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED,
-                                                   minimalIterationCount, 0);
+                    minimalIterationCount, 0);
         }
         if (maximalIterationCount <= minimalIterationCount) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED,
-                                                   maximalIterationCount, minimalIterationCount);
+                    maximalIterationCount, minimalIterationCount);
         }
         this.minimalIterationCount = minimalIterationCount;
-        this.iterations            = new Incrementor(maximalIterationCount);
+        this.iterations = new Incrementor(maximalIterationCount);
 
         // prepare evaluations counter, but do not set it yet
         evaluations = new Incrementor();
@@ -147,7 +170,8 @@ public abstract class BaseAbstractFieldUnivariateIntegrator<T extends CalculusFi
 
     /**
      * Construct an integrator with given accuracies.
-     * @param field field to which function argument and value belong
+     *
+     * @param field            field to which function argument and value belong
      * @param relativeAccuracy relative accuracy of the result
      * @param absoluteAccuracy absolute accuracy of the result
      */
@@ -155,78 +179,97 @@ public abstract class BaseAbstractFieldUnivariateIntegrator<T extends CalculusFi
                                                     final double relativeAccuracy,
                                                     final double absoluteAccuracy) {
         this(field, relativeAccuracy, absoluteAccuracy,
-             DEFAULT_MIN_ITERATIONS_COUNT, DEFAULT_MAX_ITERATIONS_COUNT);
+                DEFAULT_MIN_ITERATIONS_COUNT, DEFAULT_MAX_ITERATIONS_COUNT);
     }
 
     /**
      * Construct an integrator with given iteration counts.
-     * @param field field to which function argument and value belong
+     *
+     * @param field                 field to which function argument and value belong
      * @param minimalIterationCount minimum number of iterations
      * @param maximalIterationCount maximum number of iterations
-     * @exception MathIllegalArgumentException if minimal number of iterations
-     * is not strictly positive
-     * @exception MathIllegalArgumentException if maximal number of iterations
-     * is lesser than or equal to the minimal number of iterations
+     * @throws MathIllegalArgumentException if minimal number of iterations
+     *                                      is not strictly positive
+     * @throws MathIllegalArgumentException if maximal number of iterations
+     *                                      is lesser than or equal to the minimal number of iterations
      */
     protected BaseAbstractFieldUnivariateIntegrator(final Field<T> field,
                                                     final int minimalIterationCount,
                                                     final int maximalIterationCount)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(field, DEFAULT_RELATIVE_ACCURACY, DEFAULT_ABSOLUTE_ACCURACY,
-             minimalIterationCount, maximalIterationCount);
+                minimalIterationCount, maximalIterationCount);
     }
 
-    /** Get the field to which function argument and value belong.
+    /**
+     * Get the field to which function argument and value belong.
+     *
      * @return field to which function argument and value belong
      */
     public Field<T> getField() {
         return field;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getRelativeAccuracy() {
         return relativeAccuracy;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getAbsoluteAccuracy() {
         return absoluteAccuracy;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getMinimalIterationCount() {
         return minimalIterationCount;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getMaximalIterationCount() {
         return iterations.getMaximalCount();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getEvaluations() {
         return evaluations.getCount();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getIterations() {
         return iterations.getCount();
     }
 
-    /** Get the lower bound.
+    /**
+     * Get the lower bound.
+     *
      * @return the lower bound.
      */
     protected T getMin() {
         return min;
     }
 
-    /** Get the upper bound.
+    /**
+     * Get the upper bound.
+     *
      * @return the upper bound.
      */
     protected T getMax() {
@@ -239,10 +282,10 @@ public abstract class BaseAbstractFieldUnivariateIntegrator<T extends CalculusFi
      * @param point Point at which the objective function must be evaluated.
      * @return the objective function value at specified point.
      * @throws MathIllegalStateException if the maximal number of function
-     * evaluations is exceeded.
+     *                                   evaluations is exceeded.
      */
     protected T computeObjectiveValue(final T point)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
         evaluations.increment();
         return function.value(point);
     }
@@ -253,16 +296,16 @@ public abstract class BaseAbstractFieldUnivariateIntegrator<T extends CalculusFi
      * {@code solve} methods.
      *
      * @param maxEval Maximum number of evaluations.
-     * @param f the integrand function
-     * @param lower the min bound for the interval
-     * @param upper the upper bound for the interval
-     * @throws NullArgumentException if {@code f} is {@code null}.
+     * @param f       the integrand function
+     * @param lower   the min bound for the interval
+     * @param upper   the upper bound for the interval
+     * @throws NullArgumentException        if {@code f} is {@code null}.
      * @throws MathIllegalArgumentException if {@code min >= max}.
      */
     protected void setup(final int maxEval,
                          final CalculusFieldUnivariateFunction<T> f,
                          final T lower, final T upper)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
 
         // Checks.
         MathUtils.checkNotNull(f);
@@ -276,11 +319,13 @@ public abstract class BaseAbstractFieldUnivariateIntegrator<T extends CalculusFi
         iterations.reset();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T integrate(final int maxEval, final CalculusFieldUnivariateFunction<T> f,
                        final T lower, final T upper)
-        throws MathIllegalArgumentException, MathIllegalStateException, NullArgumentException {
+            throws MathIllegalArgumentException, MathIllegalStateException, NullArgumentException {
 
         // Initialization.
         setup(maxEval, f, lower, upper);
@@ -296,11 +341,11 @@ public abstract class BaseAbstractFieldUnivariateIntegrator<T extends CalculusFi
      *
      * @return the root.
      * @throws MathIllegalStateException if the maximal number of evaluations
-     * is exceeded.
+     *                                   is exceeded.
      * @throws MathIllegalStateException if the maximum iteration count is exceeded
-     * or the integrator detects convergence problems otherwise
+     *                                   or the integrator detects convergence problems otherwise
      */
     protected abstract T doIntegrate()
-        throws MathIllegalStateException;
+            throws MathIllegalStateException;
 
 }

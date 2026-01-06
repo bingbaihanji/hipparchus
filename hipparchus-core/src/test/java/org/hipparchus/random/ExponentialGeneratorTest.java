@@ -23,47 +23,43 @@ import org.junit.jupiter.api.Test;
 
 import java.util.SplittableRandom;
 
-public class ExponentialGeneratorTest extends AbstractNonUniformGeneratorTest
-{
+public class ExponentialGeneratorTest extends AbstractNonUniformGeneratorTest {
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected NonUniformGenerator buildGenerator(final RandomGenerator uniform,
-                                                 final double... parameters)
-    {
+                                                 final double... parameters) {
         return new ExponentialGenerator(uniform, parameters[0]);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    protected RealDistribution buildDistribution(double... parameters)
-    {
+    protected RealDistribution buildDistribution(double... parameters) {
         return new ExponentialDistribution(1.0 / parameters[0]);
     }
 
     @Test
-    public void testDistribution()
-    {
+    public void testDistribution() {
         Assertions.assertEquals(0.0, ksStatistic(0x60c0c3a455e3a8e8L, 5.0), 8.0e-3);
     }
 
     @Test
-    public void testMean()
-    {
+    public void testMean() {
         final SplittableRandom seedsGenerator = new SplittableRandom(0x44365ff34bd58c36L);
-        for (double rate = 5.0; rate < 20.0; rate += 0.125)
-        {
+        for (double rate = 5.0; rate < 20.0; rate += 0.125) {
             final double mean = mean(seedsGenerator.nextLong(), rate);
             Assertions.assertEquals(1.0 / rate, mean, 1.2e-3);
         }
     }
 
     @Test
-    public void testVariance()
-    {
+    public void testVariance() {
         final SplittableRandom seedsGenerator = new SplittableRandom(0x4e10509f9526c087L);
-        for (double rate = 5.0; rate < 20.0; rate += 0.125)
-        {
+        for (double rate = 5.0; rate < 20.0; rate += 0.125) {
             final double variance = variance(seedsGenerator.nextLong(), rate);
             Assertions.assertEquals(1.0 / (rate * rate), variance, 6.0e-4);
         }

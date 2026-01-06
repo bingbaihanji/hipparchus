@@ -31,11 +31,7 @@ import org.hipparchus.random.JDKRandomGenerator;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class MultiStartUnivariateOptimizerTest {
     @Test
@@ -46,8 +42,8 @@ class MultiStartUnivariateOptimizerTest {
             g.setSeed(44428400075l);
             MultiStartUnivariateOptimizer optimizer = new MultiStartUnivariateOptimizer(underlying, 10, g);
             optimizer.optimize(new UnivariateObjectiveFunction(new Sin()),
-                GoalType.MINIMIZE,
-                new SearchInterval(-1, 1));
+                    GoalType.MINIMIZE,
+                    new SearchInterval(-1, 1));
         });
     }
 
@@ -59,8 +55,8 @@ class MultiStartUnivariateOptimizerTest {
             g.setSeed(44428400075l);
             MultiStartUnivariateOptimizer optimizer = new MultiStartUnivariateOptimizer(underlying, 10, g);
             optimizer.optimize(new MaxEval(300),
-                new UnivariateObjectiveFunction(new Sin()),
-                GoalType.MINIMIZE);
+                    new UnivariateObjectiveFunction(new Sin()),
+                    GoalType.MINIMIZE);
         });
     }
 
@@ -72,12 +68,12 @@ class MultiStartUnivariateOptimizerTest {
         g.setSeed(44428400075l);
         MultiStartUnivariateOptimizer optimizer = new MultiStartUnivariateOptimizer(underlying, 10, g);
         optimizer.optimize(new MaxEval(300),
-                           new UnivariateObjectiveFunction(f),
-                           GoalType.MINIMIZE,
-                           new SearchInterval(-100.0, 100.0));
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(-100.0, 100.0));
         UnivariatePointValuePair[] optima = optimizer.getOptima();
         for (int i = 1; i < optima.length; ++i) {
-            double d = (optima[i].getPoint() - optima[i-1].getPoint()) / (2 * FastMath.PI);
+            double d = (optima[i].getPoint() - optima[i - 1].getPoint()) / (2 * FastMath.PI);
             assertTrue(FastMath.abs(d - FastMath.rint(d)) < 1.0e-8);
             assertEquals(-1.0, f.value(optima[i].getPoint()), 1.0e-10);
             assertEquals(f.value(optima[i].getPoint()), optima[i].getValue(), 1.0e-10);
@@ -97,10 +93,10 @@ class MultiStartUnivariateOptimizerTest {
         MultiStartUnivariateOptimizer optimizer = new MultiStartUnivariateOptimizer(underlying, 5, g);
 
         UnivariatePointValuePair optimum
-            = optimizer.optimize(new MaxEval(300),
-                                 new UnivariateObjectiveFunction(f),
-                                 GoalType.MINIMIZE,
-                                 new SearchInterval(-0.3, -0.2));
+                = optimizer.optimize(new MaxEval(300),
+                new UnivariateObjectiveFunction(f),
+                GoalType.MINIMIZE,
+                new SearchInterval(-0.3, -0.2));
         assertEquals(-0.27195613, optimum.getPoint(), 1e-9);
         assertEquals(-0.0443342695, optimum.getValue(), 1e-9);
 
@@ -127,9 +123,9 @@ class MultiStartUnivariateOptimizerTest {
 
         try {
             optimizer.optimize(new MaxEval(300),
-                               new UnivariateObjectiveFunction(f),
-                               GoalType.MINIMIZE,
-                               new SearchInterval(-0.3, -0.2));
+                    new UnivariateObjectiveFunction(f),
+                    GoalType.MINIMIZE,
+                    new SearchInterval(-0.3, -0.2));
             fail();
         } catch (LocalException e) {
             // Expected.

@@ -114,7 +114,7 @@ class HighamHall54IntegratorTest extends EmbeddedRungeKuttaIntegratorAbstractTes
 
     @Test
     public void testUnstableDerivative() {
-     doTestUnstableDerivative(1.0e-12);
+        doTestUnstableDerivative(1.0e-12);
     }
 
     @Override

@@ -21,9 +21,6 @@
  */
 package org.hipparchus.stat;
 
-import java.util.Arrays;
-import java.util.List;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.stat.descriptive.DescriptiveStatistics;
@@ -41,40 +38,63 @@ import org.hipparchus.stat.descriptive.summary.SumOfSquares;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * StatUtils provides static methods for computing statistics based on data
  * stored in double[] arrays.
  */
 public final class StatUtils {
 
-    /** sum */
+    /**
+     * sum
+     */
     private static final UnivariateStatistic SUM = new Sum();
 
-    /** sumSq */
+    /**
+     * sumSq
+     */
     private static final UnivariateStatistic SUM_OF_SQUARES = new SumOfSquares();
 
-    /** prod */
+    /**
+     * prod
+     */
     private static final UnivariateStatistic PRODUCT = new Product();
 
-    /** sumLog */
+    /**
+     * sumLog
+     */
     private static final UnivariateStatistic SUM_OF_LOGS = new SumOfLogs();
 
-    /** min */
+    /**
+     * min
+     */
     private static final UnivariateStatistic MIN = new Min();
 
-    /** max */
+    /**
+     * max
+     */
     private static final UnivariateStatistic MAX = new Max();
 
-    /** mean */
+    /**
+     * mean
+     */
     private static final UnivariateStatistic MEAN = new Mean();
 
-    /** variance */
+    /**
+     * variance
+     */
     private static final Variance VARIANCE = new Variance();
 
-    /** percentile */
+    /**
+     * percentile
+     */
     private static final Percentile PERCENTILE = new Percentile();
 
-    /** geometric mean */
+    /**
+     * geometric mean
+     */
     private static final GeometricMean GEOMETRIC_MEAN = new GeometricMean();
 
     /**
@@ -89,7 +109,7 @@ public final class StatUtils {
      * <p>
      * Throws <code>IllegalArgumentException</code> if the input array is null.
      *
-     * @param values  array of values to sum
+     * @param values array of values to sum
      * @return the sum of the values or <code>Double.NaN</code> if the array is empty
      * @throws MathIllegalArgumentException if the array is null
      */
@@ -104,14 +124,14 @@ public final class StatUtils {
      * Throws <code>IllegalArgumentException</code> if the array is null.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the sum of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public static double sum(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return SUM.evaluate(values, begin, length);
     }
 
@@ -121,7 +141,7 @@ public final class StatUtils {
      * <p>
      * Throws <code>IllegalArgumentException</code> if the array is null.
      *
-     * @param values  input array
+     * @param values input array
      * @return the sum of the squared values or <code>Double.NaN</code> if the array is empty
      * @throws MathIllegalArgumentException if the array is null
      */
@@ -137,14 +157,14 @@ public final class StatUtils {
      * Throws <code>IllegalArgumentException</code> if the array is null.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the sum of the squares of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public static double sumSq(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return SUM_OF_SQUARES.evaluate(values, begin, length);
     }
 
@@ -170,14 +190,14 @@ public final class StatUtils {
      * Throws <code>IllegalArgumentException</code> if the array is null.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the product of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public static double product(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return PRODUCT.evaluate(values, begin, length);
     }
 
@@ -206,15 +226,15 @@ public final class StatUtils {
      * See {@link org.hipparchus.stat.descriptive.summary.SumOfLogs}.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the sum of the natural logs of the values or Double.NaN if
      * length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     * parameters are not valid
+     *                                      parameters are not valid
      */
     public static double sumLog(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return SUM_OF_LOGS.evaluate(values, begin, length);
     }
 
@@ -246,14 +266,14 @@ public final class StatUtils {
      * details on the computing algorithm.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the mean of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     * parameters are not valid
+     *                                      parameters are not valid
      */
     public static double mean(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return MEAN.evaluate(values, begin, length);
     }
 
@@ -285,14 +305,14 @@ public final class StatUtils {
      * for details on the computing algorithm.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the geometric mean of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public static double geometricMean(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return GEOMETRIC_MEAN.evaluate(values, begin, length);
     }
 
@@ -337,14 +357,14 @@ public final class StatUtils {
      * array index parameters are not valid.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the variance of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public static double variance(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return VARIANCE.evaluate(values, begin, length);
     }
 
@@ -371,15 +391,15 @@ public final class StatUtils {
      * array index parameters are not valid.
      *
      * @param values the input array
-     * @param mean the precomputed mean value
-     * @param begin index of the first array element to include
+     * @param mean   the precomputed mean value
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the variance of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public static double variance(final double[] values, final double mean, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return VARIANCE.evaluate(values, mean, begin, length);
     }
 
@@ -405,7 +425,7 @@ public final class StatUtils {
      * Throws <code>MathIllegalArgumentException</code> if the array is null.
      *
      * @param values the input array
-     * @param mean the precomputed mean value
+     * @param mean   the precomputed mean value
      * @return the variance of the values or Double.NaN if the array is empty
      * @throws MathIllegalArgumentException if the array is null
      */
@@ -448,14 +468,14 @@ public final class StatUtils {
      * array index parameters are not valid.
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the population variance of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public static double populationVariance(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return new Variance(false).evaluate(values, begin, length);
     }
 
@@ -479,16 +499,16 @@ public final class StatUtils {
      * array index parameters are not valid.
      *
      * @param values the input array
-     * @param mean the precomputed mean value
-     * @param begin index of the first array element to include
+     * @param mean   the precomputed mean value
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the population variance of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public static double populationVariance(final double[] values, final double mean,
                                             final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return new Variance(false).evaluate(values, mean, begin, length);
     }
 
@@ -509,12 +529,12 @@ public final class StatUtils {
      * Throws <code>MathIllegalArgumentException</code> if the array is null.
      *
      * @param values the input array
-     * @param mean the precomputed mean value
+     * @param mean   the precomputed mean value
      * @return the population variance of the values or Double.NaN if the array is empty
      * @throws MathIllegalArgumentException if the array is null
      */
     public static double populationVariance(final double[] values, final double mean)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return new Variance(false).evaluate(values, mean);
     }
 
@@ -554,14 +574,14 @@ public final class StatUtils {
      * </ul>
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the maximum of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public static double max(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return MAX.evaluate(values, begin, length);
     }
 
@@ -601,14 +621,14 @@ public final class StatUtils {
      * </ul>
      *
      * @param values the input array
-     * @param begin index of the first array element to include
+     * @param begin  index of the first array element to include
      * @param length the number of elements to include
      * @return the minimum of the values or Double.NaN if length = 0
      * @throws MathIllegalArgumentException if the array is null or the array index
-     *  parameters are not valid
+     *                                      parameters are not valid
      */
     public static double min(final double[] values, final int begin, final int length)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return MIN.evaluate(values, begin, length);
     }
 
@@ -629,12 +649,12 @@ public final class StatUtils {
      * for a description of the percentile estimation algorithm used.
      *
      * @param values input array of values
-     * @param p the percentile value to compute
+     * @param p      the percentile value to compute
      * @return the percentile value or Double.NaN if the array is empty
      * @throws MathIllegalArgumentException if <code>values</code> is null or p is invalid
      */
     public static double percentile(final double[] values, final double p) throws MathIllegalArgumentException {
-        return PERCENTILE.evaluate(values,p);
+        return PERCENTILE.evaluate(values, p);
     }
 
     /**
@@ -656,14 +676,14 @@ public final class StatUtils {
      * for a description of the percentile estimation algorithm used.
      *
      * @param values array of input values
-     * @param p the percentile to compute
-     * @param begin the first (0-based) element to include in the computation
+     * @param p      the percentile to compute
+     * @param begin  the first (0-based) element to include in the computation
      * @param length the number of array elements to include
      * @return the percentile value
      * @throws MathIllegalArgumentException if the parameters are not valid or the input array is null
      */
     public static double percentile(final double[] values, final int begin, final int length, final double p)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return PERCENTILE.evaluate(values, begin, length, p);
     }
 
@@ -671,14 +691,14 @@ public final class StatUtils {
      * Returns the sum of the (signed) differences between corresponding elements of the
      * input arrays -- i.e., sum(sample1[i] - sample2[i]).
      *
-     * @param sample1  the first array
-     * @param sample2  the second array
+     * @param sample1 the first array
+     * @param sample2 the second array
      * @return sum of paired differences
      * @throws MathIllegalArgumentException if the arrays do not have the same (positive) length.
      * @throws MathIllegalArgumentException if the sample arrays are empty.
      */
     public static double sumDifference(final double[] sample1, final double[] sample2)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         int n = sample1.length;
         MathArrays.checkEqualLength(sample1, sample2);
@@ -696,14 +716,14 @@ public final class StatUtils {
      * Returns the mean of the (signed) differences between corresponding elements of the
      * input arrays -- i.e., sum(sample1[i] - sample2[i]) / sample1.length.
      *
-     * @param sample1  the first array
-     * @param sample2  the second array
+     * @param sample1 the first array
+     * @param sample2 the second array
      * @return mean of paired differences
      * @throws MathIllegalArgumentException if the arrays do not have the same (positive) length.
      * @throws MathIllegalArgumentException if the sample arrays are empty.
      */
     public static double meanDifference(final double[] sample1, final double[] sample2)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return sumDifference(sample1, sample2) / sample1.length;
     }
 
@@ -711,16 +731,16 @@ public final class StatUtils {
      * Returns the variance of the (signed) differences between corresponding elements of the
      * input arrays -- i.e., var(sample1[i] - sample2[i]).
      *
-     * @param sample1  the first array
-     * @param sample2  the second array
-     * @param meanDifference   the mean difference between corresponding entries
+     * @param sample1        the first array
+     * @param sample2        the second array
+     * @param meanDifference the mean difference between corresponding entries
      * @return variance of paired differences
      * @throws MathIllegalArgumentException if the arrays do not have the same length.
      * @throws MathIllegalArgumentException if the arrays length is less than 2.
-     * @see #meanDifference(double[],double[])
+     * @see #meanDifference(double[], double[])
      */
     public static double varianceDifference(final double[] sample1, final double[] sample2, double meanDifference)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         double sum1 = 0d;
         double sum2 = 0d;
@@ -728,11 +748,11 @@ public final class StatUtils {
         MathArrays.checkEqualLength(sample1, sample2);
         if (n < 2) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL,
-                                                   n, 2);
+                    n, 2);
         }
         for (int i = 0; i < n; i++) {
             final double diff = sample1[i] - sample2[i];
-            sum1 += (diff - meanDifference) *(diff - meanDifference);
+            sum1 += (diff - meanDifference) * (diff - meanDifference);
             sum2 += diff - meanDifference;
         }
         return (sum1 - (sum2 * sum2 / n)) / (n - 1);
@@ -808,7 +828,7 @@ public final class StatUtils {
      * length 0, an empty array is returned.
      *
      * @param sample input data
-     * @param begin index (0-based) of the first array element to include
+     * @param begin  index (0-based) of the first array element to include
      * @param length the number of elements to include
      * @return array of array of the most frequently occurring element(s) sorted in ascending order.
      * @throws MathIllegalArgumentException if the indices are invalid or the array is null
@@ -830,8 +850,9 @@ public final class StatUtils {
     /**
      * Private helper method.
      * Assumes parameters have been validated.
+     *
      * @param values input data
-     * @param begin index (0-based) of the first array element to include
+     * @param begin  index (0-based) of the first array element to include
      * @param length the number of elements to include
      * @return array of array of the most frequently occurring element(s) sorted in ascending order.
      */
@@ -840,14 +861,14 @@ public final class StatUtils {
         Frequency<Double> freq = new Frequency<>();
 
         Arrays.stream(values, begin, begin + length)
-              .filter(d -> !Double.isNaN(d))
-              .forEach(freq::addValue);
+                .filter(d -> !Double.isNaN(d))
+                .forEach(freq::addValue);
 
         List<Double> list = freq.getMode();
         // Convert the list to an array of primitive double
         return list.stream()
-                   .mapToDouble(Double::doubleValue)
-                   .toArray();
+                .mapToDouble(Double::doubleValue)
+                .toArray();
     }
 
 }

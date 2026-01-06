@@ -41,6 +41,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
+ *
  */
 public abstract class CertifiedDataAbstractTest {
 
@@ -125,15 +126,15 @@ public abstract class CertifiedDataAbstractTest {
             Double summariesValue = getProperty(summaries, name);
             if (summariesValue != null) {
                 UnitTestUtils.customAssertEquals("summary value for " + name + " is incorrect.",
-                                                 summariesValue.doubleValue(), expectedValue.doubleValue(),
-                                                 getMaximumAbsoluteError());
+                        summariesValue.doubleValue(), expectedValue.doubleValue(),
+                        getMaximumAbsoluteError());
             }
 
             Double descriptivesValue = getProperty(descriptives, name);
             if (descriptivesValue != null) {
                 UnitTestUtils.customAssertEquals("descriptive value for " + name + " is incorrect.",
-                                                 descriptivesValue.doubleValue(), expectedValue.doubleValue(),
-                                                 getMaximumAbsoluteError());
+                        descriptivesValue.doubleValue(), expectedValue.doubleValue(),
+                        getMaximumAbsoluteError());
             }
         }
     }
@@ -142,7 +143,7 @@ public abstract class CertifiedDataAbstractTest {
     protected Double getProperty(Object bean, String name) {
         try {
             // Get the value of prop
-            String prop = "get" + name.substring(0,1).toUpperCase() + name.substring(1);
+            String prop = "get" + name.substring(0, 1).toUpperCase() + name.substring(1);
             Method meth = bean.getClass().getMethod(prop, new Class[0]);
             meth.setAccessible(true);
             Object property = meth.invoke(bean, new Object[0]);

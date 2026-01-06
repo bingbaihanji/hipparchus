@@ -45,51 +45,63 @@ import org.hipparchus.ode.nonstiff.interpolators.ThreeEighthesStateInterpolator;
 
 public class ThreeEighthesIntegrator extends FixedStepRungeKuttaIntegrator {
 
-    /** Name of integration scheme. */
+    /**
+     * Name of integration scheme.
+     */
     public static final String METHOD_NAME = "3/8";
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a 3/8 integrator with the given step.
+     *
      * @param step integration step
      */
     public ThreeEighthesIntegrator(final double step) {
         super(METHOD_NAME, step);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[] getC() {
-        return new double[] {
-            1.0 / 3.0, 2.0 / 3.0, 1.0
+        return new double[]{
+                1.0 / 3.0, 2.0 / 3.0, 1.0
         };
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[][] getA() {
-        return new double[][] {
-            {  1.0 / 3.0 },
-            { -1.0 / 3.0, 1.0 },
-            {  1.0, -1.0, 1.0 }
+        return new double[][]{
+                {1.0 / 3.0},
+                {-1.0 / 3.0, 1.0},
+                {1.0, -1.0, 1.0}
         };
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[] getB() {
-        return new double[] {
-            1.0 / 8.0, 3.0 / 8.0, 3.0 / 8.0, 1.0 / 8.0
+        return new double[]{
+                1.0 / 8.0, 3.0 / 8.0, 3.0 / 8.0, 1.0 / 8.0
         };
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected ThreeEighthesStateInterpolator createInterpolator(final boolean forward, final double[][] yDotK,
                                                                 final ODEStateAndDerivative globalPreviousState,
                                                                 final ODEStateAndDerivative globalCurrentState,
                                                                 final EquationsMapper mapper) {
         return new ThreeEighthesStateInterpolator(forward, yDotK, globalPreviousState, globalCurrentState,
-                                                 globalPreviousState, globalCurrentState, mapper);
+                globalPreviousState, globalCurrentState, mapper);
     }
 
 }

@@ -30,4 +30,5 @@ import org.hipparchus.analysis.differentiation.UnivariateDifferentiableFunction;
  *
  */
 public interface UnivariateDifferentiableSolver
-    extends BaseUnivariateSolver<UnivariateDifferentiableFunction> {}
+        extends BaseUnivariateSolver<UnivariateDifferentiableFunction> {
+}

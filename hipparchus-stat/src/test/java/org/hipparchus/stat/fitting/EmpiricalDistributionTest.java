@@ -47,24 +47,27 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the EmpiricalDistribution class
  */
 public final class EmpiricalDistributionTest extends RealDistributionAbstractTest {
 
+    protected final int n = 10000;
+    /**
+     * Uniform bin mass = 10/10001 == mass of all but the first bin
+     */
+    private final double binMass = 10d / (n + 1);
+    /**
+     * Mass of first bin = 11/10001
+     */
+    private final double firstBinMass = 11d / (n + 1);
     protected EmpiricalDistribution empiricalDistribution = null;
     protected EmpiricalDistribution empiricalDistribution2 = null;
     protected File file = null;
     protected URL url = null;
     protected double[] dataArray = null;
-    protected final int n = 10000;
 
     @Override
     @BeforeEach
@@ -76,8 +79,8 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
         assertDoesNotThrow(() -> {
             empiricalDistribution2 = new EmpiricalDistribution(100);
             BufferedReader in =
-                new BufferedReader(new InputStreamReader(
-                    url.openStream()));
+                    new BufferedReader(new InputStreamReader(
+                            url.openStream()));
             String str = null;
             while ((str = in.readLine()) != null) {
                 list.add(Double.valueOf(str));
@@ -123,9 +126,9 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
         assertEquals(1000, empiricalDistribution.getSampleStats().getN(), 10E-7);
         //TODO: replace with statistical tests
         assertEquals(
-            5.069831575018909, empiricalDistribution.getSampleStats().getMean(), 10E-7);
+                5.069831575018909, empiricalDistribution.getSampleStats().getMean(), 10E-7);
         assertEquals(
-            1.0173699343977738, empiricalDistribution.getSampleStats().getStandardDeviation(), 10E-7);
+                1.0173699343977738, empiricalDistribution.getSampleStats().getStandardDeviation(), 10E-7);
     }
 
     @Test
@@ -166,9 +169,9 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
         assertEquals(1000, empiricalDistribution2.getSampleStats().getN(), 10E-7);
         //TODO: replace with statistical tests
         assertEquals(
-            5.069831575018909, empiricalDistribution2.getSampleStats().getMean(), 10E-7);
+                5.069831575018909, empiricalDistribution2.getSampleStats().getMean(), 10E-7);
         assertEquals(
-            1.0173699343977738, empiricalDistribution2.getSampleStats().getStandardDeviation(), 10E-7);
+                1.0173699343977738, empiricalDistribution2.getSampleStats().getStandardDeviation(), 10E-7);
 
         double[] bounds = empiricalDistribution2.getGeneratorUpperBounds();
         assertEquals(100, bounds.length);
@@ -177,10 +180,10 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
     }
 
     /**
-      * Generate 1000 random values and make sure they look OK.<br>
-      * Note that there is a non-zero (but very small) probability that
-      * these tests will fail even if the code is working as designed.
-      */
+     * Generate 1000 random values and make sure they look OK.<br>
+     * Note that there is a non-zero (but very small) probability that
+     * these tests will fail even if the code is working as designed.
+     */
     @Test
     void testNext() throws Exception {
         tstGen(0.1);
@@ -188,8 +191,8 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
     }
 
     /**
-      * Make sure exception thrown if digest getNext is attempted
-      * before loading empiricalDistribution.
+     * Make sure exception thrown if digest getNext is attempted
+     * before loading empiricalDistribution.
      */
     @Test
     void testNexFail() {
@@ -220,7 +223,7 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
     void testGridTooFat() throws Exception {
         empiricalDistribution = new EmpiricalDistribution(1);
         tstGen(5); // ridiculous tolerance; but ridiculous grid size
-                   // really just checking to make sure we do not bomb
+        // really just checking to make sure we do not bomb
         empiricalDistribution2 = new EmpiricalDistribution(1);
         tstDoubleGen(5);
     }
@@ -230,7 +233,7 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
      */
     @Test
     void testBinIndexOverflow() throws Exception {
-        double[] x = new double[] {9474.94326071674, 2080107.8865462579};
+        double[] x = new double[]{9474.94326071674, 2080107.8865462579};
         new EmpiricalDistribution().load(x);
     }
 
@@ -271,7 +274,7 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
         EmpiricalDistribution dist = new EmpiricalDistribution(5);
         dist.load(testData);
         double[] expectedBinUpperBounds = {2, 4, 6, 8, 10};
-        double[] expectedGeneratorUpperBounds = {4d/13d, 7d/13d, 9d/13d, 11d/13d, 1};
+        double[] expectedGeneratorUpperBounds = {4d / 13d, 7d / 13d, 9d / 13d, 11d / 13d, 1};
         double tol = 10E-12;
         UnitTestUtils.customAssertEquals(expectedBinUpperBounds, dist.getUpperBounds(), tol);
         UnitTestUtils.customAssertEquals(expectedGeneratorUpperBounds, dist.getGeneratorUpperBounds(), tol);
@@ -281,13 +284,13 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
     void testReSeed() throws Exception {
         empiricalDistribution.load(url);
         empiricalDistribution.reSeed(100);
-        final double [] values = new double[10];
+        final double[] values = new double[10];
         for (int i = 0; i < 10; i++) {
             values[i] = empiricalDistribution.getNextValue();
         }
         empiricalDistribution.reSeed(100);
         for (int i = 0; i < 10; i++) {
-            assertEquals(values[i],empiricalDistribution.getNextValue(), 0d);
+            assertEquals(values[i], empiricalDistribution.getNextValue(), 0d);
         }
     }
 
@@ -296,25 +299,27 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
         assertEquals(d1.getBinCount(), d2.getBinCount());
         assertEquals(d1.getSampleStats(), d2.getSampleStats());
         if (d1.isLoaded()) {
-            for (int i = 0;  i < d1.getUpperBounds().length; i++) {
+            for (int i = 0; i < d1.getUpperBounds().length; i++) {
                 assertEquals(d1.getUpperBounds()[i], d2.getUpperBounds()[i], 0);
             }
             assertEquals(d1.getBinStats(), d2.getBinStats());
         }
     }
 
-    private void tstGen(double tolerance)throws Exception {
+    //  Setup for distribution tests
+
+    private void tstGen(double tolerance) throws Exception {
         empiricalDistribution.load(url);
         empiricalDistribution.reSeed(1000);
         StreamingStatistics stats = new StreamingStatistics();
         for (int i = 1; i < 1000; i++) {
             stats.addValue(empiricalDistribution.getNextValue());
         }
-        assertEquals(5.069831575018909, stats.getMean(),tolerance,"mean");
-        assertEquals(1.0173699343977738, stats.getStandardDeviation(),tolerance,"std dev");
+        assertEquals(5.069831575018909, stats.getMean(), tolerance, "mean");
+        assertEquals(1.0173699343977738, stats.getStandardDeviation(), tolerance, "std dev");
     }
 
-    private void tstDoubleGen(double tolerance)throws Exception {
+    private void tstDoubleGen(double tolerance) throws Exception {
         empiricalDistribution2.load(dataArray);
         empiricalDistribution2.reSeed(1000);
         StreamingStatistics stats = new StreamingStatistics();
@@ -324,8 +329,6 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
         assertEquals(5.069831575018909, stats.getMean(), tolerance, "mean");
         assertEquals(1.0173699343977738, stats.getStandardDeviation(), tolerance, "std dev");
     }
-
-    //  Setup for distribution tests
 
     @Override
     public RealDistribution makeDistribution() {
@@ -339,16 +342,10 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
         return dist;
     }
 
-    /** Uniform bin mass = 10/10001 == mass of all but the first bin */
-    private final double binMass = 10d / (n + 1);
-
-    /** Mass of first bin = 11/10001 */
-    private final double firstBinMass = 11d / (n + 1);
-
     @Override
     public double[] makeCumulativeTestPoints() {
-       final double[] testPoints = new double[] {9, 10, 15, 1000, 5004, 9999};
-       return testPoints;
+        final double[] testPoints = new double[]{9, 10, 15, 1000, 5004, 9999};
+        return testPoints;
     }
 
 
@@ -366,7 +363,7 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
         for (int i = 0; i < testPoints.length; i++) {
             final int bin = findBin(testPoints[i]);
             final double lower = bin == 0 ? empiricalDistribution.getSupportLowerBound() :
-                binBounds[bin - 1];
+                    binBounds[bin - 1];
             final double upper = binBounds[bin];
             // Compute bMinus = sum or mass of bins below the bin containing the point
             // First bin has mass 11 / 10000, the rest have mass 10 / 10000.
@@ -374,7 +371,7 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
             final RealDistribution kernel = findKernel(lower, upper);
             final double withinBinKernelMass = kernel.probability(lower, upper);
             final double kernelCum = kernel.probability(lower, testPoints[i]);
-            cumValues[i] = bMinus + (bin == 0 ? firstBinMass : binMass) * kernelCum/withinBinKernelMass;
+            cumValues[i] = bMinus + (bin == 0 ? firstBinMass : binMass) * kernelCum / withinBinKernelMass;
         }
         return cumValues;
     }
@@ -388,7 +385,7 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
         for (int i = 0; i < testPoints.length; i++) {
             final int bin = findBin(testPoints[i]);
             final double lower = bin == 0 ? empiricalDistribution.getSupportLowerBound() :
-                binBounds[bin - 1];
+                    binBounds[bin - 1];
             final double upper = binBounds[bin];
             final RealDistribution kernel = findKernel(lower, upper);
             final double withinBinKernelMass = kernel.probability(lower, upper);
@@ -410,7 +407,7 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
         final RealDistribution distribution = makeDistribution();
         final double tol = 1.0e-9;
         final BaseAbstractUnivariateIntegrator integrator =
-            new IterativeLegendreGaussIntegrator(5, 1.0e-12, 1.0e-10);
+                new IterativeLegendreGaussIntegrator(5, 1.0e-12, 1.0e-10);
         final UnivariateFunction d = distribution::density;
         final double[] lower = {0, 5, 1000, 5001, 9995};
         final double[] upper = {5, 12, 1030, 5010, 10000};
@@ -418,9 +415,9 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
             assertEquals(
                     distribution.probability(
                             lower[i], upper[i]),
-                            integrator.integrate(
-                                    1000000, // Triangle integrals are very slow to converge
-                                    d, lower[i], upper[i]), tol);
+                    integrator.integrate(
+                            1000000, // Triangle integrals are very slow to converge
+                            d, lower[i], upper[i]), tol);
         }
     }
 
@@ -474,7 +471,7 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
     private int findBin(double x) {
         // Number of bins below x should be trunc(x/10)
         final double nMinus = FastMath.floor(x / 10);
-        final int bin =  (int) FastMath.round(nMinus);
+        final int bin = (int) FastMath.round(nMinus);
         // If x falls on a bin boundary, it is in the lower bin
         return FastMath.floor(x / 10) == x / 10 ? bin - 1 : bin;
     }
@@ -497,7 +494,7 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
     @Test
     void testKernelOverrideConstant() {
         final EmpiricalDistribution dist = new ConstantKernelEmpiricalDistribution(5);
-        final double[] data = {1d,2d,3d, 4d,5d,6d, 7d,8d,9d, 10d,11d,12d, 13d,14d,15d};
+        final double[] data = {1d, 2d, 3d, 4d, 5d, 6d, 7d, 8d, 9d, 10d, 11d, 12d, 13d, 14d, 15d};
         dist.load(data);
         // Bin masses concentrated on 2, 5, 8, 11, 14 <- effectively discrete uniform distribution over these
         double[] values = {2d, 5d, 8d, 11d, 14d};
@@ -523,7 +520,7 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
     @Test
     void testKernelOverrideUniform() {
         final EmpiricalDistribution dist = new UniformKernelEmpiricalDistribution(5);
-        final double[] data = {1d,2d,3d, 4d,5d,6d, 7d,8d,9d, 10d,11d,12d, 13d,14d,15d};
+        final double[] data = {1d, 2d, 3d, 4d, 5d, 6d, 7d, 8d, 9d, 10d, 11d, 12d, 13d, 14d, 15d};
         dist.load(data);
         // Kernels are uniform distributions on [1,3], [4,6], [7,9], [10,12], [13,15]
         final double[] bounds = {3d, 6d, 9d, 12d};
@@ -571,9 +568,11 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
      */
     private class ConstantKernelEmpiricalDistribution extends EmpiricalDistribution {
         private static final long serialVersionUID = 1L;
+
         public ConstantKernelEmpiricalDistribution(int i) {
             super(i);
         }
+
         // Use constant distribution equal to bin mean within bin
         @Override
         protected RealDistribution getKernel(StreamingStatistics bStats) {
@@ -586,9 +585,11 @@ public final class EmpiricalDistributionTest extends RealDistributionAbstractTes
      */
     private class UniformKernelEmpiricalDistribution extends EmpiricalDistribution {
         private static final long serialVersionUID = 2963149194515159653L;
+
         public UniformKernelEmpiricalDistribution(int i) {
             super(i);
         }
+
         @Override
         protected RealDistribution getKernel(StreamingStatistics bStats) {
             return new UniformRealDistribution(bStats.getMin(), bStats.getMax());

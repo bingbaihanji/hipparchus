@@ -21,47 +21,37 @@ import org.hipparchus.UnitTestUtils;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.NullArgumentException;
-import org.hipparchus.util.Binary64;
-import org.hipparchus.util.Binary64Field;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.MathArrays;
-import org.hipparchus.util.MathUtils;
-import org.hipparchus.util.Precision;
+import org.hipparchus.util.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComplex<Binary64>> {
 
 
-    private final FieldComplex<Binary64> oneInf       = build(1,                        Double.POSITIVE_INFINITY);
-    private final FieldComplex<Binary64> oneNegInf    = build(1,                        Double.NEGATIVE_INFINITY);
-    private final FieldComplex<Binary64> infOne       = build(Double.POSITIVE_INFINITY, 1);
-    private final FieldComplex<Binary64> infZero      = build(Double.POSITIVE_INFINITY, 0);
-    private final FieldComplex<Binary64> infNaN       = build(Double.POSITIVE_INFINITY, Double.NaN);
-    private final FieldComplex<Binary64> infNegInf    = build(Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY);
-    private final FieldComplex<Binary64> infInf       = build(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
-    private final FieldComplex<Binary64> negInfInf    = build(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
-    private final FieldComplex<Binary64> negInfZero   = build(Double.NEGATIVE_INFINITY, 0);
-    private final FieldComplex<Binary64> negInfOne    = build(Double.NEGATIVE_INFINITY, 1);
-    private final FieldComplex<Binary64> negInfNaN    = build(Double.NEGATIVE_INFINITY, Double.NaN);
+    private final FieldComplex<Binary64> oneInf = build(1, Double.POSITIVE_INFINITY);
+    private final FieldComplex<Binary64> oneNegInf = build(1, Double.NEGATIVE_INFINITY);
+    private final FieldComplex<Binary64> infOne = build(Double.POSITIVE_INFINITY, 1);
+    private final FieldComplex<Binary64> infZero = build(Double.POSITIVE_INFINITY, 0);
+    private final FieldComplex<Binary64> infNaN = build(Double.POSITIVE_INFINITY, Double.NaN);
+    private final FieldComplex<Binary64> infNegInf = build(Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY);
+    private final FieldComplex<Binary64> infInf = build(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
+    private final FieldComplex<Binary64> negInfInf = build(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
+    private final FieldComplex<Binary64> negInfZero = build(Double.NEGATIVE_INFINITY, 0);
+    private final FieldComplex<Binary64> negInfOne = build(Double.NEGATIVE_INFINITY, 1);
+    private final FieldComplex<Binary64> negInfNaN = build(Double.NEGATIVE_INFINITY, Double.NaN);
     private final FieldComplex<Binary64> negInfNegInf = build(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY);
-    private final FieldComplex<Binary64> oneNaN       = build(1,                        Double.NaN);
-    private final FieldComplex<Binary64> zeroInf      = build(0,                        Double.POSITIVE_INFINITY);
-    private final FieldComplex<Binary64> zeroNaN      = build(0,                        Double.NaN);
-    private final FieldComplex<Binary64> nanInf       = build(Double.NaN,               Double.POSITIVE_INFINITY);
-    private final FieldComplex<Binary64> nanNegInf    = build(Double.NaN,               Double.NEGATIVE_INFINITY);
-    private final FieldComplex<Binary64> nanZero      = build(Double.NaN);
+    private final FieldComplex<Binary64> oneNaN = build(1, Double.NaN);
+    private final FieldComplex<Binary64> zeroInf = build(0, Double.POSITIVE_INFINITY);
+    private final FieldComplex<Binary64> zeroNaN = build(0, Double.NaN);
+    private final FieldComplex<Binary64> nanInf = build(Double.NaN, Double.POSITIVE_INFINITY);
+    private final FieldComplex<Binary64> nanNegInf = build(Double.NaN, Double.NEGATIVE_INFINITY);
+    private final FieldComplex<Binary64> nanZero = build(Double.NaN);
 
     @Override
     protected FieldComplex<Binary64> build(final double x) {
@@ -285,17 +275,17 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
 
     @Test
     void testDivideNaNInf() {
-       FieldComplex<Binary64> z = oneInf.divide(FieldComplex.getOne(Binary64Field.getInstance()));
-       assertTrue(Double.isNaN(z.getReal()));
-       assertEquals(Double.POSITIVE_INFINITY, z.getImaginary().getReal(), 0);
+        FieldComplex<Binary64> z = oneInf.divide(FieldComplex.getOne(Binary64Field.getInstance()));
+        assertTrue(Double.isNaN(z.getReal()));
+        assertEquals(Double.POSITIVE_INFINITY, z.getImaginary().getReal(), 0);
 
-       z = negInfNegInf.divide(oneNaN);
-       assertTrue(Double.isNaN(z.getReal()));
-       assertTrue(Double.isNaN(z.getImaginary().getReal()));
+        z = negInfNegInf.divide(oneNaN);
+        assertTrue(Double.isNaN(z.getReal()));
+        assertTrue(Double.isNaN(z.getImaginary().getReal()));
 
-       z = negInfInf.divide(FieldComplex.getOne(Binary64Field.getInstance()));
-       assertTrue(Double.isNaN(z.getReal()));
-       assertTrue(Double.isNaN(z.getImaginary().getReal()));
+        z = negInfInf.divide(FieldComplex.getOne(Binary64Field.getInstance()));
+        assertTrue(Double.isNaN(z.getReal()));
+        assertTrue(Double.isNaN(z.getImaginary().getReal()));
     }
 
     @Test
@@ -319,7 +309,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
 
     @Test
     void testScalarDivideInf() {
-        FieldComplex<Binary64> x = build(1,1);
+        FieldComplex<Binary64> x = build(1, 1);
         double yDouble = Double.POSITIVE_INFINITY;
         FieldComplex<Binary64> yComplex = build(yDouble);
         UnitTestUtils.customAssertEquals(x.divide(yComplex), x.divide(yDouble), 0);
@@ -338,7 +328,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
 
     @Test
     void testScalarDivideZero() {
-        FieldComplex<Binary64> x = build(1,1);
+        FieldComplex<Binary64> x = build(1, 1);
         UnitTestUtils.customAssertEquals(x.divide(FieldComplex.getZero(Binary64Field.getInstance())), x.divide(0), 0);
         UnitTestUtils.customAssertEquals(x.divide(FieldComplex.getZero(Binary64Field.getInstance())), x.divide(new Binary64(0)), 0);
     }
@@ -417,7 +407,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
 
     @Test
     void testMultiplyNaNInf() {
-        FieldComplex<Binary64> z = build(1,1);
+        FieldComplex<Binary64> z = build(1, 1);
         FieldComplex<Binary64> w = z.multiply(infOne);
         assertEquals(Double.POSITIVE_INFINITY, w.getRealPart().getReal(), 0);
         assertEquals(Double.POSITIVE_INFINITY, w.getImaginaryPart().getReal(), 0);
@@ -530,7 +520,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     void testSubtractT() {
         FieldComplex<Binary64> z = build(3.0, 4.0).subtract(new Binary64(5.0));
         assertEquals(-2.0, z.getRealPart().getReal(), 1.0e-5);
-        assertEquals( 4.0, z.getImaginary().getReal(), 1.0e-5);
+        assertEquals(4.0, z.getImaginary().getReal(), 1.0e-5);
     }
 
     @Test
@@ -775,7 +765,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
         FieldComplex<Binary64> expected = build(0.936812, -2.30551);
         UnitTestUtils.customAssertEquals(expected, z.acos(), 1.0e-5);
         UnitTestUtils.customAssertEquals(build(FastMath.acos(0), 0),
-                                         FieldComplex.getZero(Binary64Field.getInstance()).acos(), 1.0e-12);
+                FieldComplex.getZero(Binary64Field.getInstance()).acos(), 1.0e-12);
     }
 
     @Test
@@ -798,17 +788,17 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testAcosBranchCuts() {
         UnitTestUtils.customAssertEquals(build(3.141592653589793238462, -0.76103968373182660633),
-                                         FastMath.acos(build(-1.3038404810405297, +0.0)),
-                                         1.0e-14);
+                FastMath.acos(build(-1.3038404810405297, +0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(3.141592653589793238462, +0.76103968373182660633),
-                                         FastMath.acos(build(-1.3038404810405297, -0.0)),
-                                         1.0e-14);
+                FastMath.acos(build(-1.3038404810405297, -0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(0.0, -0.76103968373182660633),
-                                         FastMath.acos(build(1.3038404810405297, +0.0)),
-                                         1.0e-14);
+                FastMath.acos(build(1.3038404810405297, +0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(0.0, +0.76103968373182660633),
-                                         FastMath.acos(build(1.3038404810405297, -0.0)),
-                                         1.0e-14);
+                FastMath.acos(build(1.3038404810405297, -0.0)),
+                1.0e-14);
     }
 
     @Test
@@ -838,17 +828,17 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testAsinBranchCuts() {
         UnitTestUtils.customAssertEquals(build(-1.57079632679489661923, +0.76103968373182660633),
-                                         FastMath.asin(build(-1.3038404810405297, +0.0)),
-                                         1.0e-14);
+                FastMath.asin(build(-1.3038404810405297, +0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(-1.57079632679489661923, -0.76103968373182660633),
-                                         FastMath.asin(build(-1.3038404810405297, -0.0)),
-                                         1.0e-14);
+                FastMath.asin(build(-1.3038404810405297, -0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(1.57079632679489661923, +0.76103968373182660633),
-                                         FastMath.asin(build(1.3038404810405297, +0.0)),
-                                         1.0e-14);
+                FastMath.asin(build(1.3038404810405297, +0.0)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(1.57079632679489661923, -0.76103968373182660633),
-                                         FastMath.asin(build(1.3038404810405297, -0.0)),
-                                         1.0e-14);
+                FastMath.asin(build(1.3038404810405297, -0.0)),
+                1.0e-14);
     }
 
     @Test
@@ -883,43 +873,43 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testAtanBranchCuts() {
         UnitTestUtils.customAssertEquals(build(+1.5707963267948966192, +1.0986122886681096913),
-                                         FastMath.atan(build(+0.0, 1.25)),
-                                         1.0e-14);
+                FastMath.atan(build(+0.0, 1.25)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(-1.5707963267948966192, +1.0986122886681096913),
-                                         FastMath.atan(build(-0.0, 1.25)),
-                                         1.0e-14);
+                FastMath.atan(build(-0.0, 1.25)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(+1.5707963267948966192, -1.0986122886681096913),
-                                         FastMath.atan(build(+0.0, -1.25)),
-                                         1.0e-14);
+                FastMath.atan(build(+0.0, -1.25)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(-1.5707963267948966192, -1.0986122886681096913),
-                                         FastMath.atan(build(-0.0, -1.25)),
-                                         1.0e-14);
+                FastMath.atan(build(-0.0, -1.25)),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(0.0, +0.25541281188299534160),
-                                         FastMath.atan(build(+0.0, 0.25)),
-                                         1.0e-14);
+                FastMath.atan(build(+0.0, 0.25)),
+                1.0e-14);
         assertTrue(FastMath.copySign(1.0, FastMath.atan(build(+0.0, 0.25)).getReal()) > 0.0);
         UnitTestUtils.customAssertEquals(build(0.0, +0.25541281188299534160),
-                                         FastMath.atan(build(-0.0, 0.25)),
-                                         1.0e-14);
+                FastMath.atan(build(-0.0, 0.25)),
+                1.0e-14);
         assertTrue(FastMath.copySign(1.0, FastMath.atan(build(-0.0, 0.25)).getReal()) < 0.0);
         UnitTestUtils.customAssertEquals(build(0.0, -0.25541281188299534160),
-                                         FastMath.atan(build(+0.0, -0.25)),
-                                         1.0e-14);
+                FastMath.atan(build(+0.0, -0.25)),
+                1.0e-14);
         assertTrue(FastMath.copySign(1.0, FastMath.atan(build(+0.0, -0.25)).getReal()) > 0.0);
         UnitTestUtils.customAssertEquals(build(0.0, -0.25541281188299534160),
-                                         FastMath.atan(build(-0.0, -0.25)),
-                                         1.0e-14);
+                FastMath.atan(build(-0.0, -0.25)),
+                1.0e-14);
         assertTrue(FastMath.copySign(1.0, FastMath.atan(build(-0.0, -0.25)).getReal()) < 0.0);
     }
 
     @Test
     public void testAtanReal() {
         final FieldComplex<Binary64> zP = build(0.8734729023516287, 0.0);
-        final FieldComplex<Binary64> aP = build(0.717964439926383,  0.0);
+        final FieldComplex<Binary64> aP = build(0.717964439926383, 0.0);
         Assertions.assertEquals(aP, zP.atan());
         Assertions.assertEquals(1.0, FastMath.copySign(new Binary64(1.0), zP.atan().getImaginary()).getReal(), 1.0e-15);
         final FieldComplex<Binary64> zM = build(0.8734729023516287, -0.0);
-        final FieldComplex<Binary64> aM = build(0.717964439926383,  -0.0);
+        final FieldComplex<Binary64> aM = build(0.717964439926383, -0.0);
         Assertions.assertEquals(aM, zM.atan());
         Assertions.assertEquals(-1.0, FastMath.copySign(new Binary64(1.0), zM.atan().getImaginary()).getReal(), 1.0e-15);
     }
@@ -930,7 +920,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
         for (double x = -3; x < 3; x += 0.2) {
             for (double y = -3; y < 3; y += 0.2) {
                 final FieldComplex<Binary64> z = build(x).atan2(build(y));
-                final double  r = FastMath.atan2(x, y);
+                final double r = FastMath.atan2(x, y);
                 checkRelative(r, build(MathUtils.normalizeAngle(z.getRealPart().getReal(), r), z.getImaginaryPart().getReal()));
             }
         }
@@ -945,9 +935,9 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
                     for (double i2 : Arrays.asList(-5, 0, 5)) {
                         final FieldComplex<Binary64> c2 = build(r2, i2);
                         UnitTestUtils.customAssertEquals(c1.divide(c2), c1.atan2(c2).tan(), 1.0e-14);
-                        final FieldComplex<Binary64> atan   = c1.divide(c2).atan();
-                        final FieldComplex<Binary64> atan2  = c1.atan2(c2);
-                        final double  deltaR = FastMath.abs(atan.getReal() - atan2.getReal()) / FastMath.PI;
+                        final FieldComplex<Binary64> atan = c1.divide(c2).atan();
+                        final FieldComplex<Binary64> atan2 = c1.atan2(c2);
+                        final double deltaR = FastMath.abs(atan.getReal() - atan2.getReal()) / FastMath.PI;
                         assertTrue(FastMath.abs(deltaR - FastMath.rint(deltaR)) < 1.0e-14);
                         assertEquals(atan.getImaginaryPart().getReal(), atan2.getImaginaryPart().getReal(), 1.0e-14);
                     }
@@ -963,8 +953,8 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
             for (double r2 : Arrays.asList(-1, 1)) {
                 final FieldComplex<Binary64> c2 = build(r2, 0);
                 assertEquals(FastMath.atan2(r1, r2),
-                                    MathUtils.normalizeAngle(c1.atan2(c2).getRealPart().getReal(), 0.0),
-                                    1.0e-14);
+                        MathUtils.normalizeAngle(c1.atan2(c2).getRealPart().getReal(), 0.0),
+                        1.0e-14);
             }
         }
     }
@@ -1032,10 +1022,10 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
         FieldComplex<Binary64> expected = build(-13.12878, -15.20078);
         UnitTestUtils.customAssertEquals(expected, z.exp(), 1.0e-5);
         UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()),
-                                         FieldComplex.getZero(Binary64Field.getInstance()).exp(), 10e-12);
+                FieldComplex.getZero(Binary64Field.getInstance()).exp(), 10e-12);
         FieldComplex<Binary64> iPi = FieldComplex.getI(Binary64Field.getInstance()).multiply(build(FastMath.PI, 0));
         UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()).negate(),
-                                         iPi.exp(), 10e-12);
+                iPi.exp(), 10e-12);
     }
 
     @Test
@@ -1109,20 +1099,20 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testLogInf() {
         UnitTestUtils.customAssertEquals(build(Double.POSITIVE_INFINITY, FastMath.PI / 2),
-                                         oneInf.log(), 10e-12);
+                oneInf.log(), 10e-12);
         UnitTestUtils.customAssertEquals(build(Double.POSITIVE_INFINITY, -FastMath.PI / 2),
-                                         oneNegInf.log(), 10e-12);
+                oneNegInf.log(), 10e-12);
         UnitTestUtils.customAssertEquals(infZero, infOne.log(), 10e-12);
         UnitTestUtils.customAssertEquals(build(Double.POSITIVE_INFINITY, FastMath.PI),
-                                         negInfOne.log(), 10e-12);
+                negInfOne.log(), 10e-12);
         UnitTestUtils.customAssertEquals(build(Double.POSITIVE_INFINITY, FastMath.PI / 4),
-                                         infInf.log(), 10e-12);
+                infInf.log(), 10e-12);
         UnitTestUtils.customAssertEquals(build(Double.POSITIVE_INFINITY, -FastMath.PI / 4),
-                                         infNegInf.log(), 10e-12);
+                infNegInf.log(), 10e-12);
         UnitTestUtils.customAssertEquals(build(Double.POSITIVE_INFINITY, 3d * FastMath.PI / 4),
-                                         negInfInf.log(), 10e-12);
-        UnitTestUtils.customAssertEquals(build(Double.POSITIVE_INFINITY, - 3d * FastMath.PI / 4),
-                                         negInfNegInf.log(), 10e-12);
+                negInfInf.log(), 10e-12);
+        UnitTestUtils.customAssertEquals(build(Double.POSITIVE_INFINITY, -3d * FastMath.PI / 4),
+                negInfNegInf.log(), 10e-12);
     }
 
     @Test
@@ -1162,7 +1152,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     public void testPowField() {
         for (double x = -0.9; x < 0.9; x += 0.05) {
             for (double y = 0.1; y < 4; y += 0.2) {
-                if ( x < 0) {
+                if (x < 0) {
                     // special case for Complex
                     assertTrue(Double.isNaN(FastMath.pow(x, y)));
                     assertFalse(build(x).pow(build(y)).isNaN());
@@ -1178,7 +1168,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     public void testPowDouble() {
         for (double x = -0.9; x < 0.9; x += 0.05) {
             for (double y = 0.1; y < 4; y += 0.2) {
-                if ( x < 0) {
+                if (x < 0) {
                     // special case for Complex
                     assertTrue(Double.isNaN(FastMath.pow(x, y)));
                     assertFalse(build(x).pow(y).isNaN());
@@ -1193,7 +1183,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     public void testPowT() {
         for (double x = -0.9; x < 0.9; x += 0.05) {
             for (double y = 0.1; y < 4; y += 0.2) {
-                if ( x < 0) {
+                if (x < 0) {
                     // special case for Complex
                     assertTrue(Double.isNaN(FastMath.pow(x, y)));
                     assertFalse(build(x).pow(new Binary64(y)).isNaN());
@@ -1213,8 +1203,8 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
         UnitTestUtils.customAssertEquals(build(-46, 9).divide(2197), build(2, -3).pow(build(-3, 0)), 1.0e-15);
         UnitTestUtils.customAssertEquals(build(-1, 0).divide(8), build(-2, 0).pow(build(-3, 0)), 1.0e-15);
         UnitTestUtils.customAssertEquals(build(0, 2),
-                                         build(-4, 0).pow(build(0.5, 0)),
-                                         1.0e-15);
+                build(-4, 0).pow(build(0.5, 0)),
+                1.0e-15);
     }
 
     @Test
@@ -1258,17 +1248,17 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testPowZero() {
         UnitTestUtils.customAssertEquals(FieldComplex.getZero(Binary64Field.getInstance()),
-                                         FieldComplex.getZero(Binary64Field.getInstance()).pow(FieldComplex.getOne(Binary64Field.getInstance())), 1.0e-12);
+                FieldComplex.getZero(Binary64Field.getInstance()).pow(FieldComplex.getOne(Binary64Field.getInstance())), 1.0e-12);
         UnitTestUtils.customAssertSame(FieldComplex.getOne(Binary64Field.getInstance()),
-                                       FieldComplex.getZero(Binary64Field.getInstance()).pow(FieldComplex.getZero(Binary64Field.getInstance())));
+                FieldComplex.getZero(Binary64Field.getInstance()).pow(FieldComplex.getZero(Binary64Field.getInstance())));
         UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()),
-                                       FieldComplex.getZero(Binary64Field.getInstance()).pow(FieldComplex.getI(Binary64Field.getInstance())));
+                FieldComplex.getZero(Binary64Field.getInstance()).pow(FieldComplex.getI(Binary64Field.getInstance())));
         UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()),
-                                         FieldComplex.getOne(Binary64Field.getInstance()).pow(FieldComplex.getZero(Binary64Field.getInstance())), 10e-12);
+                FieldComplex.getOne(Binary64Field.getInstance()).pow(FieldComplex.getZero(Binary64Field.getInstance())), 10e-12);
         UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()),
-                                         FieldComplex.getI(Binary64Field.getInstance()).pow(FieldComplex.getZero(Binary64Field.getInstance())), 10e-12);
+                FieldComplex.getI(Binary64Field.getInstance()).pow(FieldComplex.getZero(Binary64Field.getInstance())), 10e-12);
         UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()),
-                                         build(-1, 3).pow(FieldComplex.getZero(Binary64Field.getInstance())), 10e-12);
+                build(-1, 3).pow(FieldComplex.getZero(Binary64Field.getInstance())), 10e-12);
     }
 
     @Test
@@ -1284,11 +1274,11 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
         assertEquals(x.pow(yComplex), x.pow(yDouble));
         assertEquals(x.pow(yComplex), x.pow(new Binary64(yDouble)));
         UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()).negate(),
-                                         FieldComplex.getOne(Binary64Field.getInstance()).negate().pow(0.5).pow(2),
-                                         1.0e-15);
+                FieldComplex.getOne(Binary64Field.getInstance()).negate().pow(0.5).pow(2),
+                1.0e-15);
         UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()).negate(),
-                                         FieldComplex.getOne(Binary64Field.getInstance()).negate().pow(new Binary64(0.5)).pow(new Binary64(2)),
-                                         1.0e-15);
+                FieldComplex.getOne(Binary64Field.getInstance()).negate().pow(new Binary64(0.5)).pow(new Binary64(2)),
+                1.0e-15);
         UnitTestUtils.customAssertEquals(build(2, 0), build(4, 0).pow(0.5), 1.0e-15);
         UnitTestUtils.customAssertEquals(build(2, 0), build(4, 0).pow(new Binary64(0.5)), 1.0e-15);
         UnitTestUtils.customAssertEquals(build(2, 0), build(4, 0).pow(build(0.5, 0)), 1.0e-15);
@@ -1314,49 +1304,49 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
 
     @Test
     void testScalarPowInf() {
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(Double.POSITIVE_INFINITY));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(new Binary64(Double.POSITIVE_INFINITY)));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(Double.NEGATIVE_INFINITY));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(new Binary64(Double.NEGATIVE_INFINITY)));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infOne.pow(1.0));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infOne.pow(new Binary64(1.0)));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfOne.pow(1.0));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfOne.pow(new Binary64(1.0)));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infInf.pow(1.0));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infInf.pow(new Binary64(1.0)));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infNegInf.pow(1.0));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infNegInf.pow(new Binary64(1.0)));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfInf.pow(10));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfInf.pow(new Binary64(10)));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfNegInf.pow(1.0));
-       UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfNegInf.pow(new Binary64(1.0)));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), negInfNegInf.pow(Double.POSITIVE_INFINITY));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), negInfNegInf.pow(new Binary64(Double.POSITIVE_INFINITY)));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), negInfNegInf.pow(Double.POSITIVE_INFINITY));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), negInfNegInf.pow(new Binary64(Double.POSITIVE_INFINITY)));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infInf.pow(Double.POSITIVE_INFINITY));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infInf.pow(new Binary64(Double.POSITIVE_INFINITY)));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infInf.pow(Double.NEGATIVE_INFINITY));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infInf.pow(new Binary64(Double.NEGATIVE_INFINITY)));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infNegInf.pow(Double.NEGATIVE_INFINITY));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infNegInf.pow(new Binary64(Double.NEGATIVE_INFINITY)));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infNegInf.pow(Double.POSITIVE_INFINITY));
-       UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infNegInf.pow(new Binary64(Double.POSITIVE_INFINITY)));
-   }
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(Double.POSITIVE_INFINITY));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(new Binary64(Double.POSITIVE_INFINITY)));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(Double.NEGATIVE_INFINITY));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(new Binary64(Double.NEGATIVE_INFINITY)));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infOne.pow(1.0));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infOne.pow(new Binary64(1.0)));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfOne.pow(1.0));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfOne.pow(new Binary64(1.0)));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infInf.pow(1.0));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infInf.pow(new Binary64(1.0)));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infNegInf.pow(1.0));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), infNegInf.pow(new Binary64(1.0)));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfInf.pow(10));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfInf.pow(new Binary64(10)));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfNegInf.pow(1.0));
+        UnitTestUtils.customAssertSame(FieldComplex.getInf(Binary64Field.getInstance()), negInfNegInf.pow(new Binary64(1.0)));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), negInfNegInf.pow(Double.POSITIVE_INFINITY));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), negInfNegInf.pow(new Binary64(Double.POSITIVE_INFINITY)));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), negInfNegInf.pow(Double.POSITIVE_INFINITY));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), negInfNegInf.pow(new Binary64(Double.POSITIVE_INFINITY)));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infInf.pow(Double.POSITIVE_INFINITY));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infInf.pow(new Binary64(Double.POSITIVE_INFINITY)));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infInf.pow(Double.NEGATIVE_INFINITY));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infInf.pow(new Binary64(Double.NEGATIVE_INFINITY)));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infNegInf.pow(Double.NEGATIVE_INFINITY));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infNegInf.pow(new Binary64(Double.NEGATIVE_INFINITY)));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infNegInf.pow(Double.POSITIVE_INFINITY));
+        UnitTestUtils.customAssertSame(FieldComplex.getNaN(Binary64Field.getInstance()), infNegInf.pow(new Binary64(Double.POSITIVE_INFINITY)));
+    }
 
     @Test
     void testScalarPowZero() {
-       UnitTestUtils.customAssertEquals(FieldComplex.getZero(Binary64Field.getInstance()), FieldComplex.getZero(Binary64Field.getInstance()).pow(1.0), 1.0e-12);
-       UnitTestUtils.customAssertEquals(FieldComplex.getZero(Binary64Field.getInstance()), FieldComplex.getZero(Binary64Field.getInstance()).pow(new Binary64(1.0)), 1.0e-12);
-       UnitTestUtils.customAssertSame(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getZero(Binary64Field.getInstance()).pow(0.0));
-       UnitTestUtils.customAssertSame(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getZero(Binary64Field.getInstance()).pow(new Binary64(0.0)));
-       UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(0.0), 10e-12);
-       UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(new Binary64(0.0)), 10e-12);
-       UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getI(Binary64Field.getInstance()).pow(0.0), 10e-12);
-       UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getI(Binary64Field.getInstance()).pow(new Binary64(0.0)), 10e-12);
-       UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), build(-1, 3).pow(0.0), 10e-12);
-       UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), build(-1, 3).pow(new Binary64(0.0)), 10e-12);
-   }
+        UnitTestUtils.customAssertEquals(FieldComplex.getZero(Binary64Field.getInstance()), FieldComplex.getZero(Binary64Field.getInstance()).pow(1.0), 1.0e-12);
+        UnitTestUtils.customAssertEquals(FieldComplex.getZero(Binary64Field.getInstance()), FieldComplex.getZero(Binary64Field.getInstance()).pow(new Binary64(1.0)), 1.0e-12);
+        UnitTestUtils.customAssertSame(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getZero(Binary64Field.getInstance()).pow(0.0));
+        UnitTestUtils.customAssertSame(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getZero(Binary64Field.getInstance()).pow(new Binary64(0.0)));
+        UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(0.0), 10e-12);
+        UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getOne(Binary64Field.getInstance()).pow(new Binary64(0.0)), 10e-12);
+        UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getI(Binary64Field.getInstance()).pow(0.0), 10e-12);
+        UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), FieldComplex.getI(Binary64Field.getInstance()).pow(new Binary64(0.0)), 10e-12);
+        UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), build(-1, 3).pow(0.0), 10e-12);
+        UnitTestUtils.customAssertEquals(FieldComplex.getOne(Binary64Field.getInstance()), build(-1, 3).pow(new Binary64(0.0)), 10e-12);
+    }
 
     @Test
     void testpowNull() {
@@ -1424,11 +1414,11 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testAsinhBranchCuts() {
         UnitTestUtils.customAssertEquals(build(FastMath.log(2 + FastMath.sqrt(3)), 0.5 * FastMath.PI),
-                                         build(+0.0, 2.0).asinh(),
-                                         1.0e-14);
+                build(+0.0, 2.0).asinh(),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(-FastMath.log(2 + FastMath.sqrt(3)), 0.5 * FastMath.PI),
-                                         build(-0.0, 2.0).asinh(),
-                                         1.0e-14);
+                build(-0.0, 2.0).asinh(),
+                1.0e-14);
     }
 
     @Test
@@ -1444,11 +1434,11 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testAcoshBranchCuts() {
         UnitTestUtils.customAssertEquals(build(FastMath.log(2 + FastMath.sqrt(3)), +FastMath.PI),
-                                         build(-2.0, +0.0).acosh(),
-                                         1.0e-14);
+                build(-2.0, +0.0).acosh(),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(FastMath.log(2 + FastMath.sqrt(3)), -FastMath.PI),
-                                         build(-2.0, -0.0).acosh(),
-                                         1.0e-14);
+                build(-2.0, -0.0).acosh(),
+                1.0e-14);
     }
 
     @Test
@@ -1468,11 +1458,11 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testAtanhBranchCuts() {
         UnitTestUtils.customAssertEquals(build(-0.5 * FastMath.log(3), +0.5 * FastMath.PI),
-                                         build(-2.0, +0.0).atanh(),
-                                         1.0e-14);
+                build(-2.0, +0.0).atanh(),
+                1.0e-14);
         UnitTestUtils.customAssertEquals(build(-0.5 * FastMath.log(3), -0.5 * FastMath.PI),
-                                         build(-2.0, -0.0).atanh(),
-                                         1.0e-14);
+                build(-2.0, -0.0).atanh(),
+                1.0e-14);
     }
 
     @Test
@@ -1521,7 +1511,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
         for (int i = 0; i < 5; i++) {
             r = r.add(i);
             Binary64 theta = Binary64.ZERO;
-            for (int j =0; j < 11; j++) {
+            for (int j = 0; j < 11; j++) {
                 theta = theta.add(FastMath.PI / 12);
                 FieldComplex<Binary64> z = ComplexUtils.polar2Complex(r, theta);
                 FieldComplex<Binary64> sqrtz = ComplexUtils.polar2Complex(FastMath.sqrt(r), theta.half());
@@ -1563,7 +1553,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Override
     public void testCbrt() {
         for (double x = -0.9; x < 0.9; x += 0.05) {
-            if ( x < 0) {
+            if (x < 0) {
                 // special case for Complex
                 assertTrue(FastMath.cbrt(x) < 0);
                 assertEquals(FastMath.PI / 3, build(x).cbrt().getArgument().getReal(), 1.0e-15);
@@ -1699,10 +1689,12 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
         UnitTestUtils.customAssertSame(nanInf, build(0, MathUtils.SEMI_PI).tanh());
     }
 
-    /** test issue MATH-221 */
+    /**
+     * test issue MATH-221
+     */
     @Test
     void testMath221() {
-        assertTrue(FieldComplex.equals(build(0,-1), build(0,1).multiply(build(-1,0))));
+        assertTrue(FieldComplex.equals(build(0, -1), build(0, 1).multiply(build(-1, 0))));
     }
 
     /**
@@ -1719,20 +1711,20 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testNthRoot_normal_thirdRoot() {
         // The complex number we want to compute all third-roots for.
-        FieldComplex<Binary64> z = build(-2,2);
+        FieldComplex<Binary64> z = build(-2, 2);
         // The List holding all third roots
         List<FieldComplex<Binary64>> thirdRootsOfZ = z.nthRoot(3);
         // Returned Collection must not be empty!
         assertEquals(3, thirdRootsOfZ.size());
         // test z_0
-        assertEquals(1.0,                  thirdRootsOfZ.get(0).getRealPart().getReal(),      1.0e-5);
-        assertEquals(1.0,                  thirdRootsOfZ.get(0).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(1.0, thirdRootsOfZ.get(0).getRealPart().getReal(), 1.0e-5);
+        assertEquals(1.0, thirdRootsOfZ.get(0).getImaginaryPart().getReal(), 1.0e-5);
         // test z_1
-        assertEquals(-1.3660254037844386,  thirdRootsOfZ.get(1).getRealPart().getReal(),      1.0e-5);
-        assertEquals(0.36602540378443843,  thirdRootsOfZ.get(1).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(-1.3660254037844386, thirdRootsOfZ.get(1).getRealPart().getReal(), 1.0e-5);
+        assertEquals(0.36602540378443843, thirdRootsOfZ.get(1).getImaginaryPart().getReal(), 1.0e-5);
         // test z_2
-        assertEquals(0.366025403784439,    thirdRootsOfZ.get(2).getRealPart().getReal(),      1.0e-5);
-        assertEquals(-1.3660254037844384,  thirdRootsOfZ.get(2).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(0.366025403784439, thirdRootsOfZ.get(2).getRealPart().getReal(), 1.0e-5);
+        assertEquals(-1.3660254037844384, thirdRootsOfZ.get(2).getImaginaryPart().getReal(), 1.0e-5);
     }
 
 
@@ -1751,23 +1743,23 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testNthRoot_normal_fourthRoot() {
         // The complex number we want to compute all third-roots for.
-        FieldComplex<Binary64> z = build(5,-2);
+        FieldComplex<Binary64> z = build(5, -2);
         // The List holding all fourth roots
         List<FieldComplex<Binary64>> fourthRootsOfZ = z.nthRoot(4);
         // Returned Collection must not be empty!
         assertEquals(4, fourthRootsOfZ.size());
         // test z_0
-        assertEquals(1.5164629308487783,     fourthRootsOfZ.get(0).getRealPart().getReal(),      1.0e-5);
-        assertEquals(-0.14469266210702247,   fourthRootsOfZ.get(0).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(1.5164629308487783, fourthRootsOfZ.get(0).getRealPart().getReal(), 1.0e-5);
+        assertEquals(-0.14469266210702247, fourthRootsOfZ.get(0).getImaginaryPart().getReal(), 1.0e-5);
         // test z_1
-        assertEquals(0.14469266210702256,    fourthRootsOfZ.get(1).getRealPart().getReal(),      1.0e-5);
-        assertEquals(1.5164629308487783,     fourthRootsOfZ.get(1).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(0.14469266210702256, fourthRootsOfZ.get(1).getRealPart().getReal(), 1.0e-5);
+        assertEquals(1.5164629308487783, fourthRootsOfZ.get(1).getImaginaryPart().getReal(), 1.0e-5);
         // test z_2
-        assertEquals(-1.5164629308487783,    fourthRootsOfZ.get(2).getRealPart().getReal(),      1.0e-5);
-        assertEquals(0.14469266210702267,    fourthRootsOfZ.get(2).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(-1.5164629308487783, fourthRootsOfZ.get(2).getRealPart().getReal(), 1.0e-5);
+        assertEquals(0.14469266210702267, fourthRootsOfZ.get(2).getImaginaryPart().getReal(), 1.0e-5);
         // test z_3
-        assertEquals(-0.14469266210702275,   fourthRootsOfZ.get(3).getRealPart().getReal(),      1.0e-5);
-        assertEquals(-1.5164629308487783,    fourthRootsOfZ.get(3).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(-0.14469266210702275, fourthRootsOfZ.get(3).getRealPart().getReal(), 1.0e-5);
+        assertEquals(-1.5164629308487783, fourthRootsOfZ.get(3).getImaginaryPart().getReal(), 1.0e-5);
     }
 
     /**
@@ -1785,19 +1777,19 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     void testNthRoot_cornercase_thirdRoot_imaginaryPartEmpty() {
         // The number 8 has three third roots. One we all already know is the number 2.
         // But there are two more complex roots.
-        FieldComplex<Binary64> z = build(8,0);
+        FieldComplex<Binary64> z = build(8, 0);
         // The List holding all third roots
         List<FieldComplex<Binary64>> thirdRootsOfZ = z.nthRoot(3);
         // Returned Collection must not be empty!
         assertEquals(3, thirdRootsOfZ.size());
         // test z_0
-        assertEquals(2.0,                thirdRootsOfZ.get(0).getRealPart().getReal(),      1.0e-5);
-        assertEquals(0.0,                thirdRootsOfZ.get(0).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(2.0, thirdRootsOfZ.get(0).getRealPart().getReal(), 1.0e-5);
+        assertEquals(0.0, thirdRootsOfZ.get(0).getImaginaryPart().getReal(), 1.0e-5);
         // test z_1
-        assertEquals(-1.0,               thirdRootsOfZ.get(1).getRealPart().getReal(),      1.0e-5);
+        assertEquals(-1.0, thirdRootsOfZ.get(1).getRealPart().getReal(), 1.0e-5);
         assertEquals(1.7320508075688774, thirdRootsOfZ.get(1).getImaginaryPart().getReal(), 1.0e-5);
         // test z_2
-        assertEquals(-1.0,               thirdRootsOfZ.get(2).getRealPart().getReal(),      1.0e-5);
+        assertEquals(-1.0, thirdRootsOfZ.get(2).getRealPart().getReal(), 1.0e-5);
         assertEquals(-1.732050807568877, thirdRootsOfZ.get(2).getImaginaryPart().getReal(), 1.0e-5);
     }
 
@@ -1815,20 +1807,20 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testNthRoot_cornercase_thirdRoot_realPartZero() {
         // complex number with only imaginary part
-        FieldComplex<Binary64> z = build(0,2);
+        FieldComplex<Binary64> z = build(0, 2);
         // The List holding all third roots
         List<FieldComplex<Binary64>> thirdRootsOfZ = z.nthRoot(3);
         // Returned Collection must not be empty!
         assertEquals(3, thirdRootsOfZ.size());
         // test z_0
-        assertEquals(1.0911236359717216,      thirdRootsOfZ.get(0).getRealPart().getReal(),      1.0e-5);
-        assertEquals(0.6299605249474365,      thirdRootsOfZ.get(0).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(1.0911236359717216, thirdRootsOfZ.get(0).getRealPart().getReal(), 1.0e-5);
+        assertEquals(0.6299605249474365, thirdRootsOfZ.get(0).getImaginaryPart().getReal(), 1.0e-5);
         // test z_1
-        assertEquals(-1.0911236359717216,     thirdRootsOfZ.get(1).getRealPart().getReal(),      1.0e-5);
-        assertEquals(0.6299605249474365,      thirdRootsOfZ.get(1).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(-1.0911236359717216, thirdRootsOfZ.get(1).getRealPart().getReal(), 1.0e-5);
+        assertEquals(0.6299605249474365, thirdRootsOfZ.get(1).getImaginaryPart().getReal(), 1.0e-5);
         // test z_2
-        assertEquals(-2.3144374213981936E-16, thirdRootsOfZ.get(2).getRealPart().getReal(),      1.0e-5);
-        assertEquals(-1.2599210498948732,     thirdRootsOfZ.get(2).getImaginaryPart().getReal(), 1.0e-5);
+        assertEquals(-2.3144374213981936E-16, thirdRootsOfZ.get(2).getRealPart().getReal(), 1.0e-5);
+        assertEquals(-1.2599210498948732, thirdRootsOfZ.get(2).getImaginaryPart().getReal(), 1.0e-5);
     }
 
     /**
@@ -1838,26 +1830,26 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     void testNthRoot_cornercase_NAN_Inf() {
         // NaN + finite -> NaN
         List<FieldComplex<Binary64>> roots = oneNaN.nthRoot(3);
-        assertEquals(1,roots.size());
+        assertEquals(1, roots.size());
         assertEquals(FieldComplex.getNaN(Binary64Field.getInstance()), roots.get(0));
 
         roots = nanZero.nthRoot(3);
-        assertEquals(1,roots.size());
+        assertEquals(1, roots.size());
         assertEquals(FieldComplex.getNaN(Binary64Field.getInstance()), roots.get(0));
 
         // NaN + infinite -> NaN
         roots = nanInf.nthRoot(3);
-        assertEquals(1,roots.size());
+        assertEquals(1, roots.size());
         assertEquals(FieldComplex.getNaN(Binary64Field.getInstance()), roots.get(0));
 
         // finite + infinite -> Inf
         roots = oneInf.nthRoot(3);
-        assertEquals(1,roots.size());
+        assertEquals(1, roots.size());
         assertEquals(FieldComplex.getInf(Binary64Field.getInstance()), roots.get(0));
 
         // infinite + infinite -> Inf
         roots = negInfInf.nthRoot(3);
-        assertEquals(1,roots.size());
+        assertEquals(1, roots.size());
         assertEquals(FieldComplex.getInf(Binary64Field.getInstance()), roots.get(0));
     }
 
@@ -1868,7 +1860,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.CANNOT_COMPUTE_NTH_ROOT_FOR_NEGATIVE_N,
-                                miae.getSpecifier());
+                    miae.getSpecifier());
         }
     }
 
@@ -1918,25 +1910,25 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
         assertEquals(0.0, z.getArgument().getReal(), 1.0e-12);
 
         z = build(1, 1);
-        assertEquals(FastMath.PI/4, z.getArgument().getReal(), 1.0e-12);
+        assertEquals(FastMath.PI / 4, z.getArgument().getReal(), 1.0e-12);
 
         z = build(0, 1);
-        assertEquals(FastMath.PI/2, z.getArgument().getReal(), 1.0e-12);
+        assertEquals(FastMath.PI / 2, z.getArgument().getReal(), 1.0e-12);
 
         z = build(-1, 1);
-        assertEquals(3 * FastMath.PI/4, z.getArgument().getReal(), 1.0e-12);
+        assertEquals(3 * FastMath.PI / 4, z.getArgument().getReal(), 1.0e-12);
 
         z = build(-1, 0);
         assertEquals(FastMath.PI, z.getArgument().getReal(), 1.0e-12);
 
         z = build(-1, -1);
-        assertEquals(-3 * FastMath.PI/4, z.getArgument().getReal(), 1.0e-12);
+        assertEquals(-3 * FastMath.PI / 4, z.getArgument().getReal(), 1.0e-12);
 
         z = build(0, -1);
-        assertEquals(-FastMath.PI/2, z.getArgument().getReal(), 1.0e-12);
+        assertEquals(-FastMath.PI / 2, z.getArgument().getReal(), 1.0e-12);
 
         z = build(1, -1);
-        assertEquals(-FastMath.PI/4, z.getArgument().getReal(), 1.0e-12);
+        assertEquals(-FastMath.PI / 4, z.getArgument().getReal(), 1.0e-12);
 
     }
 
@@ -1945,14 +1937,14 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
      */
     @Test
     void testGetArgumentInf() {
-        assertEquals(FastMath.PI/4, infInf.getArgument().getReal(), 1.0e-12);
-        assertEquals(FastMath.PI/2, oneInf.getArgument().getReal(), 1.0e-12);
+        assertEquals(FastMath.PI / 4, infInf.getArgument().getReal(), 1.0e-12);
+        assertEquals(FastMath.PI / 2, oneInf.getArgument().getReal(), 1.0e-12);
         assertEquals(0.0, infOne.getArgument().getReal(), 1.0e-12);
-        assertEquals(FastMath.PI/2, zeroInf.getArgument().getReal(), 1.0e-12);
+        assertEquals(FastMath.PI / 2, zeroInf.getArgument().getReal(), 1.0e-12);
         assertEquals(0.0, infZero.getArgument().getReal(), 1.0e-12);
         assertEquals(FastMath.PI, negInfOne.getArgument().getReal(), 1.0e-12);
-        assertEquals(-3.0*FastMath.PI/4, negInfNegInf.getArgument().getReal(), 1.0e-12);
-        assertEquals(-FastMath.PI/2, oneNegInf.getArgument().getReal(), 1.0e-12);
+        assertEquals(-3.0 * FastMath.PI / 4, negInfNegInf.getArgument().getReal(), 1.0e-12);
+        assertEquals(-FastMath.PI / 2, oneNegInf.getArgument().getReal(), 1.0e-12);
     }
 
     /**
@@ -1971,7 +1963,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
         assertEquals(0.0, FieldComplex.valueOf(new Binary64(2.0)).getImaginaryPart().getReal(), 1.0e-15);
         assertTrue(FieldComplex.valueOf(new Binary64(Double.NaN)).isNaN());
         assertTrue(FieldComplex.valueOf(new Binary64(Double.POSITIVE_INFINITY)).isInfinite());
-        assertEquals( 2.0, FieldComplex.valueOf(new Binary64(2.0), new Binary64(-1.0)).getRealPart().getReal(), 1.0e-15);
+        assertEquals(2.0, FieldComplex.valueOf(new Binary64(2.0), new Binary64(-1.0)).getRealPart().getReal(), 1.0e-15);
         assertEquals(-1.0, FieldComplex.valueOf(new Binary64(2.0), new Binary64(-1.0)).getImaginaryPart().getReal(), 1.0e-15);
         assertTrue(FieldComplex.valueOf(new Binary64(Double.NaN), new Binary64(0.0)).isNaN());
         assertTrue(FieldComplex.valueOf(new Binary64(Double.POSITIVE_INFINITY), new Binary64(0.0)).isInfinite());
@@ -1986,7 +1978,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     @Test
     void testField() {
         assertEquals(FieldComplexField.getField(Binary64Field.getInstance()),
-                            FieldComplex.getZero(Binary64Field.getInstance()).getField());
+                FieldComplex.getZero(Binary64Field.getInstance()).getField());
     }
 
     @Test
@@ -1996,7 +1988,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
 
     @Test
     void testScalbComplex() {
-        assertEquals(0.125,  build(2.0, 1.0).scalb(-4).getRealPart().getReal(), 1.0e-15);
+        assertEquals(0.125, build(2.0, 1.0).scalb(-4).getRealPart().getReal(), 1.0e-15);
         assertEquals(0.0625, build(2.0, 1.0).scalb(-4).getImaginaryPart().getReal(), 1.0e-15);
     }
 
@@ -2047,8 +2039,8 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
                 for (double x2 = -3.92; x2 < 3.9; x2 += 0.125) {
                     for (double y2 = -3.92; y2 < 3.9; y2 += 0.125) {
                         final FieldComplex<Binary64> z2 = build(x2, y2);
-                        final FieldComplex<Binary64> r  = z1.remainder(z2);
-                        final FieldComplex<Binary64> q  = z1.subtract(r).divide(z2);
+                        final FieldComplex<Binary64> r = z1.remainder(z2);
+                        final FieldComplex<Binary64> q = z1.subtract(r).divide(z2);
                         assertTrue(r.norm() <= z2.norm());
                         assertEquals(FastMath.rint(q.getRealPart().getReal()), q.getRealPart().getReal(), 2.0e-14);
                         assertEquals(FastMath.rint(q.getImaginaryPart().getReal()), q.getImaginaryPart().getReal(), 2.0e-14);
@@ -2064,11 +2056,11 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
             for (double y1 = -3.9; y1 < 3.9; y1 += 0.125) {
                 final FieldComplex<Binary64> z1 = build(x1, y1);
                 for (double a = -3.92; a < 3.9; a += 0.125) {
-                        final FieldComplex<Binary64> r  = z1.remainder(a);
-                        final FieldComplex<Binary64> q  = z1.subtract(r).divide(a);
-                        assertTrue(r.norm() <= FastMath.abs(a));
-                        assertEquals(FastMath.rint(q.getRealPart().getReal()), q.getRealPart().getReal(), 2.0e-14);
-                        assertEquals(FastMath.rint(q.getImaginaryPart().getReal()), q.getImaginaryPart().getReal(), 2.0e-14);
+                    final FieldComplex<Binary64> r = z1.remainder(a);
+                    final FieldComplex<Binary64> q = z1.subtract(r).divide(a);
+                    assertTrue(r.norm() <= FastMath.abs(a));
+                    assertEquals(FastMath.rint(q.getRealPart().getReal()), q.getRealPart().getReal(), 2.0e-14);
+                    assertEquals(FastMath.rint(q.getImaginaryPart().getReal()), q.getImaginaryPart().getReal(), 2.0e-14);
                 }
             }
         }
@@ -2076,7 +2068,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
 
     @Test
     void testRemainderAxKr() {
-        checkRemainder(build(14, -5), build(3, 4), build(-1.0,  0.0));
+        checkRemainder(build(14, -5), build(3, 4), build(-1.0, 0.0));
         checkRemainder(build(26, 120), build(37, 226), build(-11.0, -106.0));
         checkRemainder(build(9.4, 6), build(1.0, 1.0), build(-0.6, 0.0));
         checkRemainder(build(-5.89, 0.33), build(2.4, -0.123), build(-1.09, 0.084));
@@ -2085,7 +2077,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
     private void checkRemainder(final FieldComplex<Binary64> c1, final FieldComplex<Binary64> c2, final FieldComplex<Binary64> expectedRemainder) {
 
         final FieldComplex<Binary64> remainder = c1.remainder(c2);
-        assertEquals(expectedRemainder.getRealPart().getReal(),      remainder.getRealPart().getReal(),      1.0e-15);
+        assertEquals(expectedRemainder.getRealPart().getReal(), remainder.getRealPart().getReal(), 1.0e-15);
         assertEquals(expectedRemainder.getImaginaryPart().getReal(), remainder.getImaginaryPart().getReal(), 1.0e-15);
 
         final FieldComplex<Binary64> crossCheck = c1.subtract(remainder).divide(c2);
@@ -2156,7 +2148,7 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
         b[1] = build(8846951984510141.0 / 131072.0, 0.0);
 
         final FieldComplex<Binary64> abSumInline = FieldComplex.getZero(Binary64Field.getInstance()).linearCombination(a[0], b[0],
-                                                                                                                         a[1], b[1]);
+                a[1], b[1]);
         final FieldComplex<Binary64> abSumArray = FieldComplex.getZero(Binary64Field.getInstance()).linearCombination(a, b);
 
         UnitTestUtils.customAssertEquals(abSumInline, abSumArray, 0);
@@ -2172,8 +2164,8 @@ public class FieldComplexTest extends CalculusFieldElementAbstractTest<FieldComp
 
         assertFalse(build(-0.0, 1.0).isZero());
         assertFalse(build(+0.0, 1.0).isZero());
-        assertFalse(build( 1.0, -0.0).isZero());
-        assertFalse(build( 1.0, +0.0).isZero());
+        assertFalse(build(1.0, -0.0).isZero());
+        assertFalse(build(1.0, +0.0).isZero());
 
         assertTrue(build(-0.0, -0.0).isZero());
         assertTrue(build(-0.0, +0.0).isZero());

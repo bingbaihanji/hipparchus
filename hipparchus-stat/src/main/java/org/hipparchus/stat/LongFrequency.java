@@ -42,14 +42,16 @@ import java.util.Comparator;
  */
 public class LongFrequency extends Frequency<Long> {
 
-    /** Serializable version identifier */
+    /**
+     * Serializable version identifier
+     */
     private static final long serialVersionUID = 20160322L;
 
     /**
      * Default constructor.
      */
     public LongFrequency() {
-     // This constructor is intentionally empty. Nothing special is needed here.
+        // This constructor is intentionally empty. Nothing special is needed here.
     }
 
     /**
@@ -73,7 +75,7 @@ public class LongFrequency extends Frequency<Long> {
     /**
      * Increments the frequency count for v.
      *
-     * @param v the value to add.
+     * @param v         the value to add.
      * @param increment the amount by which the value should be incremented
      */
     public void incrementValue(int v, long increment) {

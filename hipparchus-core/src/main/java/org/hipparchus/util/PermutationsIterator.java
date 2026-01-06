@@ -21,40 +21,52 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-/** Iterator for generating permutations.
+/**
+ * Iterator for generating permutations.
  * <p>
  * This class implements the Steinhaus–Johnson–Trotter algorithm
  * with Even's speedup
  * <a href="https://en.wikipedia.org/wiki/Steinhaus%E2%80%93Johnson%E2%80%93Trotter_algorithm">Steinhaus–Johnson–Trotter algorithm</a>
  * </p>
+ *
  * @param <T> type of the elements
  * @since 2.2
  */
 class PermutationsIterator<T> implements Iterator<List<T>> {
 
-    /** Current permuted list. */
+    /**
+     * Current permuted list.
+     */
     private final List<T> permuted;
 
-    /** Value markers. */
+    /**
+     * Value markers.
+     */
     private final int[] value;
 
-    /** Directions markers. */
+    /**
+     * Directions markers.
+     */
     private final int[] direction;
 
-    /** Indicator for exhausted partitions. */
+    /**
+     * Indicator for exhausted partitions.
+     */
     private boolean exhausted;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param list list to permute (will not be touched)
      */
     PermutationsIterator(final List<T> list) {
 
-        this.permuted  = new ArrayList<>(list);
+        this.permuted = new ArrayList<>(list);
 
-        this.value     = new int[list.size()];
+        this.value = new int[list.size()];
         this.direction = new int[list.size()];
         for (int i = 0; i < value.length; ++i) {
-            value[i]     = i;
+            value[i] = i;
             direction[i] = i == 0 ? 0 : -1;
         }
 
@@ -62,13 +74,17 @@ class PermutationsIterator<T> implements Iterator<List<T>> {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean hasNext() {
         return !exhausted;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<T> next() {
 
@@ -80,13 +96,13 @@ class PermutationsIterator<T> implements Iterator<List<T>> {
         final List<T> current = new ArrayList<>(permuted);
 
         // select element to swap for next permutation
-        int selectedIndex     = -1;
-        int selectedValue     = -1;
+        int selectedIndex = -1;
+        int selectedValue = -1;
         int selectedDirection = -1;
         for (int i = 0; i < value.length; ++i) {
             if (direction[i] != 0 && value[i] > selectedValue) {
-                selectedIndex     = i;
-                selectedValue     = value[i];
+                selectedIndex = i;
+                selectedValue = value[i];
                 selectedDirection = direction[i];
             }
         }
@@ -97,15 +113,15 @@ class PermutationsIterator<T> implements Iterator<List<T>> {
             // prepare next permutation
 
             // swap selected and peer elements
-            final int selectedPeer   = selectedIndex + selectedDirection;
-            final T tmp              = permuted.get(selectedIndex);
+            final int selectedPeer = selectedIndex + selectedDirection;
+            final T tmp = permuted.get(selectedIndex);
             permuted.set(selectedIndex, permuted.get(selectedPeer));
             permuted.set(selectedPeer, tmp);
-            value[selectedIndex]     = value[selectedPeer];
-            value[selectedPeer]      = selectedValue;
+            value[selectedIndex] = value[selectedPeer];
+            value[selectedPeer] = selectedValue;
             direction[selectedIndex] = direction[selectedPeer];
             if (selectedPeer == 0 || selectedPeer == permuted.size() - 1 ||
-                value[selectedPeer + selectedDirection] > selectedValue) {
+                    value[selectedPeer + selectedDirection] > selectedValue) {
                 // we cannot move anymore
                 direction[selectedPeer] = 0;
             } else {

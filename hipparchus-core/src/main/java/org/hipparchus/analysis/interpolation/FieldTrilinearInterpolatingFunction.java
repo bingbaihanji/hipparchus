@@ -27,39 +27,48 @@ import org.hipparchus.util.MathArrays;
  * <p>
  * This interpolator is thread-safe.
  * </p>
+ *
  * @param <T> Type of the field elements.
  * @since 4.1
  */
 public class FieldTrilinearInterpolatingFunction<T extends CalculusFieldElement<T>>
-    implements CalculusFieldTrivariateFunction<T>
-{
-    /** Grid along the x axis. */
+        implements CalculusFieldTrivariateFunction<T> {
+    /**
+     * Grid along the x axis.
+     */
     private final FieldGridAxis<T> xGrid;
 
-    /** Grid along the y axis. */
+    /**
+     * Grid along the y axis.
+     */
     private final FieldGridAxis<T> yGrid;
 
-    /** Grid along the z axis. */
+    /**
+     * Grid along the z axis.
+     */
     private final FieldGridAxis<T> zGrid;
 
-    /** Values of the interpolation points on all the grid knots */
+    /**
+     * Values of the interpolation points on all the grid knots
+     */
     private final T[][][] fVal;
 
     /**
      * Simple constructor.
+     *
      * @param xVal All the x-coordinates of the interpolation points, sorted
-     * in increasing order.
+     *             in increasing order.
      * @param yVal All the y-coordinates of the interpolation points, sorted
-     * in increasing order.
+     *             in increasing order.
      * @param zVal All the z-coordinates of the interpolation points, sorted
-     * in increasing order.
+     *             in increasing order.
      * @param fVal The values of the interpolation points on all the grid knots:
-     * {@code fVal[i][j][k] = f(xVal[i], yVal[j], zVal[k])}.
-     * @exception MathIllegalArgumentException if grid size is smaller than 2
-     * or if the grid is not sorted in strict increasing order
+     *             {@code fVal[i][j][k] = f(xVal[i], yVal[j], zVal[k])}.
+     * @throws MathIllegalArgumentException if grid size is smaller than 2
+     *                                      or if the grid is not sorted in strict increasing order
      */
     public FieldTrilinearInterpolatingFunction(final T[] xVal, final T[] yVal, final T[] zVal, final T[][][] fVal)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         final Field<T> field = fVal[0][0][0].getField();
         this.xGrid = new FieldGridAxis<>(xVal, 2);
         this.yGrid = new FieldGridAxis<>(yVal, 2);
@@ -127,19 +136,21 @@ public class FieldTrilinearInterpolatingFunction<T extends CalculusFieldElement<
         return zGrid.node(zGrid.size() - 1);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T value(T x, T y, T z) {
         // get the interpolation nodes
         final int i = xGrid.interpolationIndex(x);
         final int j = yGrid.interpolationIndex(y);
         final int k = zGrid.interpolationIndex(z);
-        final T x0  = xGrid.node(i);
-        final T x1  = xGrid.node(i + 1);
-        final T y0  = yGrid.node(j);
-        final T y1  = yGrid.node(j + 1);
-        final T z0  = zGrid.node(k);
-        final T z1  = zGrid.node(k + 1);
+        final T x0 = xGrid.node(i);
+        final T x1 = xGrid.node(i + 1);
+        final T y0 = yGrid.node(j);
+        final T y1 = yGrid.node(j + 1);
+        final T z0 = zGrid.node(k);
+        final T z1 = zGrid.node(k + 1);
 
         // get the function values at interpolation nodes
         final T c000 = fVal[i][j][k];
@@ -152,12 +163,12 @@ public class FieldTrilinearInterpolatingFunction<T extends CalculusFieldElement<
         final T c111 = fVal[i + 1][j + 1][k + 1];
 
         // interpolate
-        final T dx0      = x.subtract(x0);
-        final T dx1      = x1.subtract(x);
-        final T dx10     = x1.subtract(x0);
-        final T dy0      = y.subtract(y0);
-        final T dy1      = y1.subtract(y);
-        final T dy10     = y1.subtract(y0);
+        final T dx0 = x.subtract(x0);
+        final T dx1 = x1.subtract(x);
+        final T dx10 = x1.subtract(x0);
+        final T dy0 = y.subtract(y0);
+        final T dy1 = y1.subtract(y);
+        final T dy10 = y1.subtract(y0);
         final T dx10dy10 = dx10.multiply(dy10);
         final T c0 = dy0.multiply(c110).add(dy1.multiply(c100)).multiply(dx0).
                 add(dy0.multiply(c010).add(dy1.multiply(c000)).multiply(dx1)).
@@ -167,7 +178,7 @@ public class FieldTrilinearInterpolatingFunction<T extends CalculusFieldElement<
                 divide(dx10dy10);
 
         // interpolate along z
-        final T dz0  = z.subtract(z0);
+        final T dz0 = z.subtract(z0);
         final T dz10 = z1.subtract(z0);
         final T dc10 = c1.subtract(c0);
 

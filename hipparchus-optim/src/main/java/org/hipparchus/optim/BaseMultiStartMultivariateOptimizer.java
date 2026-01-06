@@ -35,20 +35,30 @@ import org.hipparchus.random.RandomVectorGenerator;
  * <em>It is not a "user" class.</em>
  *
  * @param <P> Type of the point/value pair returned by the optimization
- * algorithm.
+ *            algorithm.
  *
  */
 public abstract class BaseMultiStartMultivariateOptimizer<P>
-    extends BaseMultivariateOptimizer<P> {
-    /** Underlying classical optimizer. */
+        extends BaseMultivariateOptimizer<P> {
+    /**
+     * Underlying classical optimizer.
+     */
     private final BaseMultivariateOptimizer<P> optimizer;
-    /** Number of evaluations already performed for all starts. */
+    /**
+     * Number of evaluations already performed for all starts.
+     */
     private int totalEvaluations;
-    /** Number of starts to go. */
+    /**
+     * Number of starts to go.
+     */
     private int starts;
-    /** Random generator for multi-start. */
+    /**
+     * Random generator for multi-start.
+     */
     private RandomVectorGenerator generator;
-    /** Optimization data. */
+    /**
+     * Optimization data.
+     */
     private OptimizationData[] optimData;
     /**
      * Location in {@link #optimData} where the updated maximum
@@ -72,10 +82,11 @@ public abstract class BaseMultiStartMultivariateOptimizer<P>
      * generating a proper restart point. Users must be take great care of the <a
      * href="http://en.wikipedia.org/wiki/Curse_of_dimensionality">curse of dimensionality</a>.
      * </p>
+     *
      * @param optimizer Single-start optimizer to wrap.
-     * @param starts Number of starts to perform. If {@code starts == 1},
-     * the {@link #optimize(OptimizationData[]) optimize} will return the
-     * same solution as the given {@code optimizer} would return.
+     * @param starts    Number of starts to perform. If {@code starts == 1},
+     *                  the {@link #optimize(OptimizationData[]) optimize} will return the
+     *                  same solution as the given {@code optimizer} would return.
      * @param generator Random vector generator to use for restarts.
      * @throws MathIllegalArgumentException if {@code starts < 1}.
      */
@@ -85,7 +96,7 @@ public abstract class BaseMultiStartMultivariateOptimizer<P>
 
         if (starts < 1) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL,
-                                                   starts, 1);
+                    starts, 1);
         }
 
         this.optimizer = optimizer;
@@ -93,7 +104,9 @@ public abstract class BaseMultiStartMultivariateOptimizer<P>
         this.generator = generator;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getEvaluations() {
         return totalEvaluations;
@@ -128,17 +141,19 @@ public abstract class BaseMultiStartMultivariateOptimizer<P>
      * {@inheritDoc}
      *
      * @throws MathIllegalStateException if {@code optData} does not contain an
-     * instance of {@link MaxEval} or {@link InitialGuess}.
+     *                                   instance of {@link MaxEval} or {@link InitialGuess}.
      */
     @Override
     public P optimize(OptimizationData... optData) {
         // Store arguments in order to pass them to the internal optimizer.
-       optimData = optData.clone();
+        optimData = optData.clone();
         // Set up base class and perform computations.
         return super.optimize(optData);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected P doOptimize() {
         // Remove all instances of "MaxEval" and "InitialGuess" from the
@@ -188,7 +203,7 @@ public abstract class BaseMultiStartMultivariateOptimizer<P>
                     while (s == null) {
                         if (attempts >= getMaxEvaluations()) {
                             throw new MathIllegalStateException(LocalizedCoreFormats.MAX_COUNT_EXCEEDED,
-                                                                getMaxEvaluations());
+                                    getMaxEvaluations());
                         }
                         s = generator.nextVector();
                         for (int k = 0; s != null && k < s.length; ++k) {
@@ -204,7 +219,8 @@ public abstract class BaseMultiStartMultivariateOptimizer<P>
                 // Optimize.
                 final P result = optimizer.optimize(optimData);
                 store(result);
-            } catch (RuntimeException mue) { // NOPMD - caching a RuntimeException is intentional here, it will be rethrown later
+            } catch (
+                    RuntimeException mue) { // NOPMD - caching a RuntimeException is intentional here, it will be rethrown later
                 lastException = mue;
             }
             // CHECKSTYLE: resume IllegalCatch
@@ -228,6 +244,7 @@ public abstract class BaseMultiStartMultivariateOptimizer<P>
      * @param optimum Result of an optimization run.
      */
     protected abstract void store(P optimum);
+
     /**
      * Method that will called in order to clear all stored optima.
      */

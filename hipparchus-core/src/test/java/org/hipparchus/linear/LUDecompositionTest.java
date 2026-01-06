@@ -27,47 +27,41 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.fraction.Fraction;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class LUDecompositionTest {
+    private static final double entryTolerance = 10e-16;
+    private static final double normTolerance = 10e-14;
     private double[][] testData = {
-            { 1.0, 2.0, 3.0},
-            { 2.0, 5.0, 3.0},
-            { 1.0, 0.0, 8.0}
+            {1.0, 2.0, 3.0},
+            {2.0, 5.0, 3.0},
+            {1.0, 0.0, 8.0}
     };
     private double[][] testDataMinus = {
-            { -1.0, -2.0, -3.0},
-            { -2.0, -5.0, -3.0},
-            { -1.0,  0.0, -8.0}
+            {-1.0, -2.0, -3.0},
+            {-2.0, -5.0, -3.0},
+            {-1.0, 0.0, -8.0}
     };
     private double[][] luData = {
-            { 2.0, 3.0, 3.0 },
-            { 0.0, 5.0, 7.0 },
-            { 6.0, 9.0, 8.0 }
+            {2.0, 3.0, 3.0},
+            {0.0, 5.0, 7.0},
+            {6.0, 9.0, 8.0}
     };
-
     // singular matrices
     private double[][] singular = {
-            { 2.0, 3.0 },
-            { 2.0, 3.0 }
+            {2.0, 3.0},
+            {2.0, 3.0}
     };
     private double[][] bigSingular = {
-            { 1.0, 2.0,   3.0,    4.0 },
-            { 2.0, 5.0,   3.0,    4.0 },
-            { 7.0, 3.0, 256.0, 1930.0 },
-            { 3.0, 7.0,   6.0,    8.0 }
+            {1.0, 2.0, 3.0, 4.0},
+            {2.0, 5.0, 3.0, 4.0},
+            {7.0, 3.0, 256.0, 1930.0},
+            {3.0, 7.0, 6.0, 8.0}
     }; // 4th row = 1st + 2nd
 
-    private static final double entryTolerance = 10e-16;
-
-    private static final double normTolerance = 10e-14;
-
-    /** test dimensions */
+    /**
+     * test dimensions
+     */
     @Test
     void testDimensions() {
         RealMatrix matrix = MatrixUtils.createRealMatrix(testData);
@@ -81,7 +75,9 @@ class LUDecompositionTest {
 
     }
 
-    /** test non-square matrix */
+    /**
+     * test non-square matrix
+     */
     @Test
     void testNonSquare() {
         try {
@@ -92,7 +88,9 @@ class LUDecompositionTest {
         }
     }
 
-    /** test PA = LU */
+    /**
+     * test PA = LU
+     */
     @Test
     void testPAEqualLU() {
         RealMatrix matrix = MatrixUtils.createRealMatrix(testData);
@@ -135,7 +133,9 @@ class LUDecompositionTest {
 
     }
 
-    /** test that L is lower triangular with unit diagonal */
+    /**
+     * test that L is lower triangular with unit diagonal
+     */
     @Test
     void testLLowerTriangular() {
         RealMatrix matrix = MatrixUtils.createRealMatrix(testData);
@@ -148,7 +148,9 @@ class LUDecompositionTest {
         }
     }
 
-    /** test that U is upper triangular */
+    /**
+     * test that U is upper triangular
+     */
     @Test
     void testUUpperTriangular() {
         RealMatrix matrix = MatrixUtils.createRealMatrix(testData);
@@ -160,19 +162,21 @@ class LUDecompositionTest {
         }
     }
 
-    /** test that P is a permutation matrix */
+    /**
+     * test that P is a permutation matrix
+     */
     @Test
     void testPPermutation() {
         RealMatrix matrix = MatrixUtils.createRealMatrix(testData);
-        RealMatrix p   = new LUDecomposition(matrix).getP();
+        RealMatrix p = new LUDecomposition(matrix).getP();
 
         RealMatrix ppT = p.multiplyTransposed(p);
-        RealMatrix id  = MatrixUtils.createRealIdentityMatrix(p.getRowDimension());
+        RealMatrix id = MatrixUtils.createRealIdentityMatrix(p.getRowDimension());
         assertEquals(0, ppT.subtract(id).getNorm1(), normTolerance);
 
         for (int i = 0; i < p.getRowDimension(); i++) {
-            int zeroCount  = 0;
-            int oneCount   = 0;
+            int zeroCount = 0;
+            int oneCount = 0;
             int otherCount = 0;
             for (int j = 0; j < p.getColumnDimension(); j++) {
                 final double e = p.getEntry(i, j);
@@ -190,8 +194,8 @@ class LUDecompositionTest {
         }
 
         for (int j = 0; j < p.getColumnDimension(); j++) {
-            int zeroCount  = 0;
-            int oneCount   = 0;
+            int zeroCount = 0;
+            int oneCount = 0;
             int otherCount = 0;
             for (int i = 0; i < p.getRowDimension(); i++) {
                 final double e = p.getEntry(i, j);
@@ -210,7 +214,9 @@ class LUDecompositionTest {
 
     }
 
-    /** test singular */
+    /**
+     * test singular
+     */
     @Test
     void testSingular() {
         final RealMatrix m = MatrixUtils.createRealMatrix(testData);
@@ -227,34 +233,36 @@ class LUDecompositionTest {
         assertFalse(lu.getSolver().isNonSingular());
         assertEquals(0.0, lu.getDeterminant(), 1.0e-15);
         try {
-            lu.getSolver().solve(new ArrayRealVector(new double[] { 1, 1, 1, 1 }));
+            lu.getSolver().solve(new ArrayRealVector(new double[]{1, 1, 1, 1}));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.SINGULAR_MATRIX, miae.getSpecifier());
         }
     }
 
-    /** test matrices values */
+    /**
+     * test matrices values
+     */
     @Test
     void testMatricesValues1() {
-       LUDecomposition lu =
-            new LUDecomposition(MatrixUtils.createRealMatrix(testData));
-        RealMatrix lRef = MatrixUtils.createRealMatrix(new double[][] {
-                { 1.0, 0.0, 0.0 },
-                { 0.5, 1.0, 0.0 },
-                { 0.5, 0.2, 1.0 }
+        LUDecomposition lu =
+                new LUDecomposition(MatrixUtils.createRealMatrix(testData));
+        RealMatrix lRef = MatrixUtils.createRealMatrix(new double[][]{
+                {1.0, 0.0, 0.0},
+                {0.5, 1.0, 0.0},
+                {0.5, 0.2, 1.0}
         });
-        RealMatrix uRef = MatrixUtils.createRealMatrix(new double[][] {
-                { 2.0,  5.0, 3.0 },
-                { 0.0, -2.5, 6.5 },
-                { 0.0,  0.0, 0.2 }
+        RealMatrix uRef = MatrixUtils.createRealMatrix(new double[][]{
+                {2.0, 5.0, 3.0},
+                {0.0, -2.5, 6.5},
+                {0.0, 0.0, 0.2}
         });
-        RealMatrix pRef = MatrixUtils.createRealMatrix(new double[][] {
-                { 0.0, 1.0, 0.0 },
-                { 0.0, 0.0, 1.0 },
-                { 1.0, 0.0, 0.0 }
+        RealMatrix pRef = MatrixUtils.createRealMatrix(new double[][]{
+                {0.0, 1.0, 0.0},
+                {0.0, 0.0, 1.0},
+                {1.0, 0.0, 0.0}
         });
-        int[] pivotRef = { 1, 2, 0 };
+        int[] pivotRef = {1, 2, 0};
 
         // check values against known references
         RealMatrix l = lu.getL();
@@ -275,27 +283,29 @@ class LUDecompositionTest {
 
     }
 
-    /** test matrices values */
+    /**
+     * test matrices values
+     */
     @Test
     void testMatricesValues2() {
-       LUDecomposition lu =
-            new LUDecomposition(MatrixUtils.createRealMatrix(luData));
-        RealMatrix lRef = MatrixUtils.createRealMatrix(new double[][] {
-                {    1.0,    0.0, 0.0 },
-                {    0.0,    1.0, 0.0 },
-                { 1.0 / 3.0, 0.0, 1.0 }
+        LUDecomposition lu =
+                new LUDecomposition(MatrixUtils.createRealMatrix(luData));
+        RealMatrix lRef = MatrixUtils.createRealMatrix(new double[][]{
+                {1.0, 0.0, 0.0},
+                {0.0, 1.0, 0.0},
+                {1.0 / 3.0, 0.0, 1.0}
         });
-        RealMatrix uRef = MatrixUtils.createRealMatrix(new double[][] {
-                { 6.0, 9.0,    8.0    },
-                { 0.0, 5.0,    7.0    },
-                { 0.0, 0.0, 1.0 / 3.0 }
+        RealMatrix uRef = MatrixUtils.createRealMatrix(new double[][]{
+                {6.0, 9.0, 8.0},
+                {0.0, 5.0, 7.0},
+                {0.0, 0.0, 1.0 / 3.0}
         });
-        RealMatrix pRef = MatrixUtils.createRealMatrix(new double[][] {
-                { 0.0, 0.0, 1.0 },
-                { 0.0, 1.0, 0.0 },
-                { 1.0, 0.0, 0.0 }
+        RealMatrix pRef = MatrixUtils.createRealMatrix(new double[][]{
+                {0.0, 0.0, 1.0},
+                {0.0, 1.0, 0.0},
+                {1.0, 0.0, 0.0}
         });
-        int[] pivotRef = { 2, 1, 0 };
+        int[] pivotRef = {2, 1, 0};
 
         // check values against known references
         RealMatrix l = lu.getL();
@@ -318,19 +328,19 @@ class LUDecompositionTest {
     @Test
     void testSolve() {
         LUDecomposition lu =
-                        new LUDecomposition(new Array2DRowRealMatrix(testData));
+                new LUDecomposition(new Array2DRowRealMatrix(testData));
         DecompositionSolver solver = lu.getSolver();
-        RealVector solution = solver.solve(new ArrayRealVector(new double[] {
-            new Fraction(1, 2).doubleValue(), new Fraction(2, 3).doubleValue(), new Fraction(3,4).doubleValue()
+        RealVector solution = solver.solve(new ArrayRealVector(new double[]{
+                new Fraction(1, 2).doubleValue(), new Fraction(2, 3).doubleValue(), new Fraction(3, 4).doubleValue()
         }));
         assertEquals(testData.length, solution.getDimension());
         assertEquals(new Fraction(-31, 12).doubleValue(), solution.getEntry(0), 1.0e-14);
-        assertEquals(new Fraction( 11, 12).doubleValue(), solution.getEntry(1), 1.0e-14);
-        assertEquals(new Fraction(  5, 12).doubleValue(), solution.getEntry(2), 1.0e-14);
-        assertEquals(testData.length,    solver.getRowDimension());
+        assertEquals(new Fraction(11, 12).doubleValue(), solution.getEntry(1), 1.0e-14);
+        assertEquals(new Fraction(5, 12).doubleValue(), solution.getEntry(2), 1.0e-14);
+        assertEquals(testData.length, solver.getRowDimension());
         assertEquals(testData[0].length, solver.getColumnDimension());
         try {
-            solver.solve(new ArrayRealVector(new double[] { 1, 1 }));
+            solver.solve(new ArrayRealVector(new double[]{1, 1}));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, miae.getSpecifier());

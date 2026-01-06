@@ -26,12 +26,12 @@ import org.hipparchus.ode.nonstiff.ButcherArrayProvider;
 public abstract class RungeKuttaStateInterpolatorAbstractTest extends ODEStateInterpolatorAbstractTest {
 
     protected abstract RungeKuttaStateInterpolator
-        createInterpolator(boolean forward, double[][] yDotK,
-                           ODEStateAndDerivative globalPreviousState,
-                           ODEStateAndDerivative globalCurrentState,
-                           ODEStateAndDerivative softPreviousState,
-                           ODEStateAndDerivative softCurrentState,
-                           EquationsMapper mapper);
+    createInterpolator(boolean forward, double[][] yDotK,
+                       ODEStateAndDerivative globalPreviousState,
+                       ODEStateAndDerivative globalCurrentState,
+                       ODEStateAndDerivative softPreviousState,
+                       ODEStateAndDerivative softCurrentState,
+                       EquationsMapper mapper);
 
     protected abstract ButcherArrayProvider createButcherArrayProvider();
 
@@ -42,8 +42,8 @@ public abstract class RungeKuttaStateInterpolatorAbstractTest extends ODEStateIn
         // get the Butcher arrays from the field integrator
         ButcherArrayProvider provider = createButcherArrayProvider();
         double[][] a = provider.getA();
-        double[]   b = provider.getB();
-        double[]   c = provider.getC();
+        double[] b = provider.getB();
+        double[] c = provider.getC();
 
         // store initial state
         EquationsMapper mapper = new ExpandableODE(eqn).getMapper();

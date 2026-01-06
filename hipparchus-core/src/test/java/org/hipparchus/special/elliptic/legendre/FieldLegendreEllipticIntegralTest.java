@@ -67,28 +67,28 @@ public class FieldLegendreEllipticIntegralTest {
 
     @Test
     void testAbramowitzStegunExample8() {
-        final double m    = 1.0 / 5.0;
+        final double m = 1.0 / 5.0;
         doTestBigF(Binary64Field.getInstance(), FastMath.acos(FastMath.sqrt(2) / 3.0), m, 1.115921, 1.0e-6);
         doTestBigF(Binary64Field.getInstance(), FastMath.acos(FastMath.sqrt(2) / 2.0), m, 0.800380, 1.0e-6);
     }
 
     @Test
     void testAbramowitzStegunExample9() {
-        final double m    = 1.0 / 2.0;
+        final double m = 1.0 / 2.0;
         doTestBigF(Binary64Field.getInstance(), MathUtils.SEMI_PI, m, 1.854075, 1.0e-6);
         doTestBigF(Binary64Field.getInstance(), FastMath.PI / 6.0, m, 0.535623, 1.0e-6);
     }
 
     @Test
     void testAbramowitzStegunExample10() {
-        final double m    = 4.0 / 5.0;
+        final double m = 4.0 / 5.0;
         doTestBigF(Binary64Field.getInstance(), FastMath.PI / 6.0, m, 0.543604, 1.0e-6);
     }
 
     @Test
     void testAbramowitzStegunExample14() {
-        final double k    = 3.0 / 5.0;
-        doTestBigE(Binary64Field.getInstance(), FastMath.asin(FastMath.sqrt(5.0) / 3.0),          k * k, 0.80904, 1.0e-5);
+        final double k = 3.0 / 5.0;
+        doTestBigE(Binary64Field.getInstance(), FastMath.asin(FastMath.sqrt(5.0) / 3.0), k * k, 0.80904, 1.0e-5);
         doTestBigE(Binary64Field.getInstance(), FastMath.asin(5.0 / (3.0 * FastMath.sqrt(17.0))), k * k, 0.41192, 1.0e-5);
     }
 
@@ -161,61 +161,61 @@ public class FieldLegendreEllipticIntegralTest {
     private <T extends CalculusFieldElement<T>> void doTestBigE(final Field<T> field, final double m,
                                                                 final double expected, final double tol) {
         assertEquals(expected,
-                            LegendreEllipticIntegral.bigE(field.getZero().newInstance(m)).getReal(),
-                            tol);
+                LegendreEllipticIntegral.bigE(field.getZero().newInstance(m)).getReal(),
+                tol);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestBigE(final Field<T> field,
                                                                 final double phi, final double m,
                                                                 final double expected, final double tol) {
         assertEquals(expected,
-                            LegendreEllipticIntegral.bigE(field.getZero().newInstance(phi),
-                                                          field.getZero().newInstance(m)).getReal(),
-                            tol);
+                LegendreEllipticIntegral.bigE(field.getZero().newInstance(phi),
+                        field.getZero().newInstance(m)).getReal(),
+                tol);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestBigF(final Field<T> field,
                                                                 final double phi, final double m,
                                                                 final double expected, final double tol) {
         assertEquals(expected,
-                            LegendreEllipticIntegral.bigF(field.getZero().newInstance(phi),
-                                                          field.getZero().newInstance(m)).getReal(),
-                            tol);
+                LegendreEllipticIntegral.bigF(field.getZero().newInstance(phi),
+                        field.getZero().newInstance(m)).getReal(),
+                tol);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestBigPi(final Field<T> field,
                                                                  final double phi, final double alpha2, final double m,
                                                                  final double expected, final double tol) {
         assertEquals(expected,
-                            LegendreEllipticIntegral.bigPi(field.getZero().newInstance(alpha2),
-                                                           field.getZero().newInstance(phi),
-                                                           field.getZero().newInstance(m)).getReal(),
-                            tol);
+                LegendreEllipticIntegral.bigPi(field.getZero().newInstance(alpha2),
+                        field.getZero().newInstance(phi),
+                        field.getZero().newInstance(m)).getReal(),
+                tol);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestCompleteVsIncompleteF(final Field<T> field) {
         for (double m = 0.01; m < 1; m += 0.01) {
-            double complete   = LegendreEllipticIntegral.bigK(field.getZero().newInstance(m)).getReal();
+            double complete = LegendreEllipticIntegral.bigK(field.getZero().newInstance(m)).getReal();
             double incomplete = LegendreEllipticIntegral.bigF(field.getZero().newInstance(MathUtils.SEMI_PI),
-                                                              field.getZero().newInstance(m)).getReal();
+                    field.getZero().newInstance(m)).getReal();
             assertEquals(complete, incomplete, FastMath.ulp(complete));
         }
     }
 
     private <T extends CalculusFieldElement<T>> void doTestCompleteVsIncompleteE(final Field<T> field) {
         for (double m = 0.01; m < 1; m += 0.01) {
-            double complete   = LegendreEllipticIntegral.bigE(field.getZero().newInstance(m)).getReal();
+            double complete = LegendreEllipticIntegral.bigE(field.getZero().newInstance(m)).getReal();
             double incomplete = LegendreEllipticIntegral.bigE(field.getZero().newInstance(MathUtils.SEMI_PI),
-                                                              field.getZero().newInstance(m)).getReal();
+                    field.getZero().newInstance(m)).getReal();
             assertEquals(complete, incomplete, 4 * FastMath.ulp(complete));
         }
     }
 
     private <T extends CalculusFieldElement<T>> void doTestCompleteVsIncompleteD(final Field<T> field) {
         for (double m = 0.01; m < 1; m += 0.01) {
-            double complete   = LegendreEllipticIntegral.bigD(field.getZero().newInstance(m)).getReal();
+            double complete = LegendreEllipticIntegral.bigD(field.getZero().newInstance(m)).getReal();
             double incomplete = LegendreEllipticIntegral.bigD(field.getZero().newInstance(MathUtils.SEMI_PI),
-                                                              field.getZero().newInstance(m)).getReal();
+                    field.getZero().newInstance(m)).getReal();
             assertEquals(complete, incomplete, FastMath.ulp(complete));
         }
     }
@@ -223,11 +223,11 @@ public class FieldLegendreEllipticIntegralTest {
     private <T extends CalculusFieldElement<T>> void doTestCompleteVsIncompletePi(final Field<T> field) {
         for (double alpha2 = 0.01; alpha2 < 1; alpha2 += 0.01) {
             for (double m = 0.01; m < 1; m += 0.01) {
-                double complete   = LegendreEllipticIntegral.bigPi(field.getZero().newInstance(alpha2),
-                                                                   field.getZero().newInstance(m)).getReal();
+                double complete = LegendreEllipticIntegral.bigPi(field.getZero().newInstance(alpha2),
+                        field.getZero().newInstance(m)).getReal();
                 double incomplete = LegendreEllipticIntegral.bigPi(field.getZero().newInstance(alpha2),
-                                                                   field.getZero().newInstance(MathUtils.SEMI_PI),
-                                                                   field.getZero().newInstance(m)).getReal();
+                        field.getZero().newInstance(MathUtils.SEMI_PI),
+                        field.getZero().newInstance(m)).getReal();
                 assertEquals(complete, incomplete, FastMath.ulp(complete));
             }
         }
@@ -243,26 +243,26 @@ public class FieldLegendreEllipticIntegralTest {
 
     private <T extends CalculusFieldElement<T>> void doTestIntegralsSmallParameter(final Field<T> field) {
         assertEquals(7.8539816428e-10,
-                            LegendreEllipticIntegral.bigK(field.getZero().newInstance(2.0e-9)).getReal() - MathUtils.SEMI_PI,
-                            1.0e-15);
+                LegendreEllipticIntegral.bigK(field.getZero().newInstance(2.0e-9)).getReal() - MathUtils.SEMI_PI,
+                1.0e-15);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestPrecomputedDelta(final Field<T> field) {
 
-        T n   = field.getZero().newInstance(0.7);
-        T m   = field.getZero().newInstance(0.2);
+        T n = field.getZero().newInstance(0.7);
+        T m = field.getZero().newInstance(0.2);
         T phi = field.getZero().newInstance(1.2);
         T ref = field.getZero().newInstance(1.8264362537906997);
         assertEquals(0.0, LegendreEllipticIntegral.bigPi(n, phi, m).subtract(ref).getReal(), 1.0e-15);
 
         // no argument reduction and no precomputed delta
-        final T csc     = phi.sin().reciprocal();
-        final T csc2    = csc.multiply(csc);
-        final T cM1     = csc2.subtract(1);
-        final T cMm     = csc2.subtract(m);
-        final T cMn     = csc2.subtract(n);
+        final T csc = phi.sin().reciprocal();
+        final T csc2 = csc.multiply(csc);
+        final T cM1 = csc2.subtract(1);
+        final T cMm = csc2.subtract(m);
+        final T cMn = csc2.subtract(n);
         final T pinphim = CarlsonEllipticIntegral.rF(cM1, cMm, csc2).
-                          add(CarlsonEllipticIntegral.rJ(cM1, cMm, csc2, cMn).multiply(n).divide(3));
+                add(CarlsonEllipticIntegral.rJ(cM1, cMm, csc2, cMn).multiply(n).divide(3));
         assertEquals(0.0, pinphim.subtract(ref).getReal(), 1.0e-15);
 
     }

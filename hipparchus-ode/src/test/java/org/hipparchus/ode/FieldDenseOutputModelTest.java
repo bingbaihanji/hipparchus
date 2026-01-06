@@ -37,9 +37,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class FieldDenseOutputModelTest {
 
@@ -66,7 +64,7 @@ public class FieldDenseOutputModelTest {
         doTestRandomAccess(Binary64Field.getInstance());
     }
 
-    private <T extends CalculusFieldElement<T>> void doTestRandomAccess(final Field<T> field)  {
+    private <T extends CalculusFieldElement<T>> void doTestRandomAccess(final Field<T> field) {
 
         TestFieldProblem3<T> pb = new TestFieldProblem3<T>(field.getZero().add(0.9));
         double minStep = 0;
@@ -77,14 +75,14 @@ public class FieldDenseOutputModelTest {
         integ.integrate(new FieldExpandableODE<T>(pb), pb.getInitialState(), pb.getFinalTime());
 
         Random random = new Random(347588535632l);
-        T maxError    = field.getZero();
+        T maxError = field.getZero();
         T maxErrorDot = field.getZero();
         for (int i = 0; i < 1000; ++i) {
             double r = random.nextDouble();
             T time = pb.getInitialState().getTime().multiply(r).add(pb.getFinalTime().multiply(1.0 - r));
             FieldODEStateAndDerivative<T> interpolated = cm.getInterpolatedState(time);
             T[] theoreticalY = pb.computeTheoreticalState(time);
-            T[] theoreticalYDot  = pb.doComputeDerivatives(time, theoreticalY);
+            T[] theoreticalYDot = pb.doComputeDerivatives(time, theoreticalY);
             T dx = interpolated.getPrimaryState()[0].subtract(theoreticalY[0]);
             T dy = interpolated.getPrimaryState()[1].subtract(theoreticalY[1]);
             T error = dx.square().add(dy.square());
@@ -95,7 +93,7 @@ public class FieldDenseOutputModelTest {
             maxErrorDot = MathUtils.max(maxErrorDot, errorDot);
         }
 
-        assertEquals(0.0, maxError.getReal(),    1.0e-9);
+        assertEquals(0.0, maxError.getReal(), 1.0e-9);
         assertEquals(0.0, maxErrorDot.getReal(), 4.0e-7);
 
     }
@@ -109,42 +107,43 @@ public class FieldDenseOutputModelTest {
 
         // theoretical solution: y[0] = cos(t), y[1] = sin(t)
         FieldOrdinaryDifferentialEquation<T> problem =
-                        new FieldOrdinaryDifferentialEquation<T>() {
-            public T[] computeDerivatives(T t, T[] y) {
-                T[] yDot = MathArrays.buildArray(field, 2);
-                yDot[0] = y[1].negate();
-                yDot[1] = y[0];
-                return yDot;
-            }
-            public int getDimension() {
-                return 2;
-            }
-                        };
+                new FieldOrdinaryDifferentialEquation<T>() {
+                    public T[] computeDerivatives(T t, T[] y) {
+                        T[] yDot = MathArrays.buildArray(field, 2);
+                        yDot[0] = y[1].negate();
+                        yDot[1] = y[0];
+                        return yDot;
+                    }
+
+                    public int getDimension() {
+                        return 2;
+                    }
+                };
 
         // integrate backward from &pi; to 0;
         FieldDenseOutputModel<T> cm1 = new FieldDenseOutputModel<T>();
         FieldODEIntegrator<T> integ1 =
-                        new DormandPrince853FieldIntegrator<T>(field, 0, 1.0, 1.0e-8, 1.0e-8);
+                new DormandPrince853FieldIntegrator<T>(field, 0, 1.0, 1.0e-8, 1.0e-8);
         integ1.addStepHandler(cm1);
         T t0 = field.getZero().add(FastMath.PI);
         T[] y0 = MathArrays.buildArray(field, 2);
         y0[0] = field.getOne().negate();
         y0[1] = field.getZero();
         integ1.integrate(new FieldExpandableODE<T>(problem),
-                         new FieldODEState<T>(t0, y0),
-                         field.getZero());
+                new FieldODEState<T>(t0, y0),
+                field.getZero());
 
         // integrate backward from 2&pi; to &pi;
         FieldDenseOutputModel<T> cm2 = new FieldDenseOutputModel<T>();
         FieldODEIntegrator<T> integ2 =
-                        new DormandPrince853FieldIntegrator<T>(field, 0, 0.1, 1.0e-12, 1.0e-12);
+                new DormandPrince853FieldIntegrator<T>(field, 0, 0.1, 1.0e-12, 1.0e-12);
         integ2.addStepHandler(cm2);
         t0 = field.getZero().add(2.0 * FastMath.PI);
         y0[0] = field.getOne();
         y0[1] = field.getZero();
         integ2.integrate(new FieldExpandableODE<T>(problem),
-                         new FieldODEState<T>(t0, y0),
-                         field.getZero().add(FastMath.PI));
+                new FieldODEState<T>(t0, y0),
+                field.getZero().add(FastMath.PI));
 
         // merge the two half circles
         FieldDenseOutputModel<T> cm = new FieldDenseOutputModel<T>();
@@ -170,29 +169,29 @@ public class FieldDenseOutputModelTest {
 
     private <T extends CalculusFieldElement<T>> void doTestErrorConditions(final Field<T> field) {
         FieldDenseOutputModel<T> cm = new FieldDenseOutputModel<T>();
-        cm.handleStep(buildInterpolator(field, 0, 1, new double[] { 0.0, 1.0, -2.0 }));
+        cm.handleStep(buildInterpolator(field, 0, 1, new double[]{0.0, 1.0, -2.0}));
 
         // dimension mismatch
-        assertTrue(checkAppendError(field, cm, 1.0, 2.0, new double[] { 0.0, 1.0 }));
+        assertTrue(checkAppendError(field, cm, 1.0, 2.0, new double[]{0.0, 1.0}));
 
         // hole between time ranges
-        assertTrue(checkAppendError(field, cm, 10.0, 20.0, new double[] { 0.0, 1.0, -2.0 }));
+        assertTrue(checkAppendError(field, cm, 10.0, 20.0, new double[]{0.0, 1.0, -2.0}));
 
         // propagation direction mismatch
-        assertTrue(checkAppendError(field, cm, 1.0, 0.0, new double[] { 0.0, 1.0, -2.0 }));
+        assertTrue(checkAppendError(field, cm, 1.0, 0.0, new double[]{0.0, 1.0, -2.0}));
 
         // no errors
-        assertFalse(checkAppendError(field, cm, 1.0, 2.0, new double[] { 0.0, 1.0, -2.0 }));
+        assertFalse(checkAppendError(field, cm, 1.0, 2.0, new double[]{0.0, 1.0, -2.0}));
 
     }
 
     private <T extends CalculusFieldElement<T>> boolean checkAppendError(Field<T> field, FieldDenseOutputModel<T> cm,
-                                                                     double t0, double t1, double[] y) {
+                                                                         double t0, double t1, double[] y) {
         try {
             FieldDenseOutputModel<T> otherCm = new FieldDenseOutputModel<T>();
             otherCm.handleStep(buildInterpolator(field, t0, t1, y));
             cm.append(otherCm);
-        } catch(MathIllegalArgumentException dme) {
+        } catch (MathIllegalArgumentException dme) {
             return true; // there was an allowable error
         }
         return false; // no allowable error
@@ -206,7 +205,7 @@ public class FieldDenseOutputModelTest {
         }
         final FieldODEStateAndDerivative<T> s0 = new FieldODEStateAndDerivative<T>(field.getZero().add(t0), fieldY, fieldY);
         final FieldODEStateAndDerivative<T> s1 = new FieldODEStateAndDerivative<T>(field.getZero().add(t1), fieldY, fieldY);
-        final FieldEquationsMapper<T> mapper   = new FieldExpandableODE<T>(new FieldOrdinaryDifferentialEquation<T>() {
+        final FieldEquationsMapper<T> mapper = new FieldExpandableODE<T>(new FieldOrdinaryDifferentialEquation<T>() {
             public int getDimension() {
                 return s0.getPrimaryStateDimension();
             }

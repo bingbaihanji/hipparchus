@@ -44,37 +44,47 @@ public class ConstantRealDistributionTest extends RealDistributionAbstractTest {
 
     //--- Implementations for abstract methods --------------------------------
 
-    /** Creates the default uniform real distribution instance to use in tests. */
+    /**
+     * Creates the default uniform real distribution instance to use in tests.
+     */
     @Override
     public ConstantRealDistribution makeDistribution() {
         return new ConstantRealDistribution(1);
     }
 
-    /** Creates the default cumulative probability distribution test input values */
+    /**
+     * Creates the default cumulative probability distribution test input values
+     */
     @Override
     public double[] makeCumulativeTestPoints() {
-        return new double[] { 0, 0.5, 1 };
+        return new double[]{0, 0.5, 1};
     }
 
-    /** Creates the default cumulative probability distribution test expected values */
+    /**
+     * Creates the default cumulative probability distribution test expected values
+     */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] { 0, 0, 1 };
+        return new double[]{0, 0, 1};
     }
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     @Override
     public double[] makeDensityTestValues() {
-        return new double[] { 0, 0, 1 };
+        return new double[]{0, 0, 1};
     }
 
-    /** Override default test, verifying that inverse cum is constant */
+    /**
+     * Override default test, verifying that inverse cum is constant
+     */
     @Override
     @Test
     public void testInverseCumulativeProbabilities() {
         RealDistribution dist = getDistribution();
         for (double x : getCumulativeTestValues()) {
-            assertEquals(1,dist.inverseCumulativeProbability(x), 0);
+            assertEquals(1, dist.inverseCumulativeProbability(x), 0);
         }
     }
 

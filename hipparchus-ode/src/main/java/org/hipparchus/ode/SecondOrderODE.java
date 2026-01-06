@@ -18,8 +18,9 @@
 package org.hipparchus.ode;
 
 
-/** This interface represents a second order differential equations set.
-
+/**
+ * This interface represents a second order differential equations set.
+ *
  * <p>This interface should be implemented by all real second order
  * differential equation problems before they can be handled by the
  * integrators {@link FirstOrderConverter converter to first order}.</p>
@@ -44,16 +45,20 @@ package org.hipparchus.ode;
 
 public interface SecondOrderODE {
 
-    /** Get the dimension of the problem.
+    /**
+     * Get the dimension of the problem.
+     *
      * @return dimension of the problem
      */
     int getDimension();
 
-    /** Get the current time derivative of the state vector.
-     * @param t current value of the independent <I>time</I> variable
-     * @param y array containing the current value of the state vector
+    /**
+     * Get the current time derivative of the state vector.
+     *
+     * @param t    current value of the independent <I>time</I> variable
+     * @param y    array containing the current value of the state vector
      * @param yDot array containing the current value of the first derivative
-     * of the state vector
+     *             of the state vector
      * @return second time derivative of the state vector
      */
     double[] computeSecondDerivatives(double t, double[] y, double[] yDot);

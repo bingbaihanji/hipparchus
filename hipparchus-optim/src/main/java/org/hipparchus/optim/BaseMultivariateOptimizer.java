@@ -31,19 +31,27 @@ import org.hipparchus.exception.MathIllegalArgumentException;
  * <em>It is not a "user" class.</em>
  *
  * @param <P> Type of the point/value pair returned by the optimization
- * algorithm.
+ *            algorithm.
  *
  */
 public abstract class BaseMultivariateOptimizer<P>
-    extends BaseOptimizer<P> {
-    /** Initial guess. */
+        extends BaseOptimizer<P> {
+    /**
+     * Initial guess.
+     */
     private double[] start;
-    /** Lower bounds. */
+    /**
+     * Lower bounds.
+     */
     private double[] lowerBound;
-    /** Upper bounds. */
+    /**
+     * Upper bounds.
+     */
     private double[] upperBound;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param checker Convergence checker.
      */
     protected BaseMultivariateOptimizer(ConvergenceChecker<P> checker) {
@@ -54,12 +62,12 @@ public abstract class BaseMultivariateOptimizer<P>
      * {@inheritDoc}
      *
      * @param optData Optimization data. In addition to those documented in
-     * {@link BaseOptimizer#parseOptimizationData(OptimizationData[]) BaseOptimizer},
-     * this method will register the following data:
-     * <ul>
-     *  <li>{@link InitialGuess}</li>
-     *  <li>{@link SimpleBounds}</li>
-     * </ul>
+     *                {@link BaseOptimizer#parseOptimizationData(OptimizationData[]) BaseOptimizer},
+     *                this method will register the following data:
+     *                <ul>
+     *                 <li>{@link InitialGuess}</li>
+     *                 <li>{@link SimpleBounds}</li>
+     *                </ul>
      * @return {@inheritDoc}
      */
     @Override
@@ -73,10 +81,10 @@ public abstract class BaseMultivariateOptimizer<P>
      * characterize the problem.
      *
      * @param optData Optimization data. The following data will be looked for:
-     * <ul>
-     *  <li>{@link InitialGuess}</li>
-     *  <li>{@link SimpleBounds}</li>
-     * </ul>
+     *                <ul>
+     *                 <li>{@link InitialGuess}</li>
+     *                 <li>{@link SimpleBounds}</li>
+     *                </ul>
      */
     @Override
     protected void parseOptimizationData(OptimizationData... optData) {
@@ -110,13 +118,19 @@ public abstract class BaseMultivariateOptimizer<P>
     public double[] getStartPoint() {
         return start == null ? null : start.clone();
     }
-    /** Get lower bounds.
+
+    /**
+     * Get lower bounds.
+     *
      * @return the lower bounds, or {@code null} if not set.
      */
     public double[] getLowerBound() {
         return lowerBound == null ? null : lowerBound.clone();
     }
-    /** Get upper bounds.
+
+    /**
+     * Get upper bounds.
+     *
      * @return the upper bounds, or {@code null} if not set.
      */
     public double[] getUpperBound() {
@@ -132,28 +146,28 @@ public abstract class BaseMultivariateOptimizer<P>
             if (lowerBound != null) {
                 if (lowerBound.length != dim) {
                     throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                           lowerBound.length, dim);
+                            lowerBound.length, dim);
                 }
                 for (int i = 0; i < dim; i++) {
                     final double v = start[i];
                     final double lo = lowerBound[i];
                     if (v < lo) {
                         throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL,
-                                                               v, lo);
+                                v, lo);
                     }
                 }
             }
             if (upperBound != null) {
                 if (upperBound.length != dim) {
                     throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                           upperBound.length, dim);
+                            upperBound.length, dim);
                 }
                 for (int i = 0; i < dim; i++) {
                     final double v = start[i];
                     final double hi = upperBound[i];
                     if (v > hi) {
                         throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE,
-                                                               v, hi);
+                                v, hi);
                     }
                 }
             }

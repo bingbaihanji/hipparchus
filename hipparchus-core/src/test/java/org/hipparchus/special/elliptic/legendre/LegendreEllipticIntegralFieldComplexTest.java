@@ -27,9 +27,9 @@ public class LegendreEllipticIntegralFieldComplexTest extends LegendreEllipticIn
 
     private FieldComplexUnivariateIntegrator<Binary64> integrator() {
         return new FieldComplexUnivariateIntegrator<>(new IterativeLegendreFieldGaussIntegrator<>(Binary64Field.getInstance(),
-                                                                                                  24,
-                                                                                                  1.0e-6,
-                                                                                                  1.0e-6));
+                24,
+                1.0e-6,
+                1.0e-6));
     }
 
     protected FieldComplex<Binary64> buildComplex(double realPart) {
@@ -89,13 +89,13 @@ public class LegendreEllipticIntegralFieldComplexTest extends LegendreEllipticIn
     }
 
     protected FieldComplex<Binary64> integrate(int maxEval, CalculusFieldUnivariateFunction<FieldComplex<Binary64>> f,
-                                                FieldComplex<Binary64> start, FieldComplex<Binary64> end) {
+                                               FieldComplex<Binary64> start, FieldComplex<Binary64> end) {
         return integrator().integrate(maxEval, f, start, end);
     }
 
     @SuppressWarnings("unchecked")
     protected FieldComplex<Binary64> integrate(int maxEval, CalculusFieldUnivariateFunction<FieldComplex<Binary64>> f,
-                                                FieldComplex<Binary64> start, FieldComplex<Binary64> middle, FieldComplex<Binary64> end) {
+                                               FieldComplex<Binary64> start, FieldComplex<Binary64> middle, FieldComplex<Binary64> end) {
         return integrator().integrate(maxEval, f, start, middle, end);
     }
 

@@ -41,11 +41,7 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link MatrixUtils} class.
@@ -54,48 +50,77 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 public final class MatrixUtilsTest {
 
-    protected double[][] testData = { {1d,2d,3d}, {2d,5d,3d}, {1d,0d,8d} };
-    protected double[][] testData3x3Singular = { { 1, 4, 7, }, { 2, 5, 8, }, { 3, 6, 9, } };
-    protected double[][] testData3x4 = { { 12, -51, 4, 1 }, { 6, 167, -68, 2 }, { -4, 24, -41, 3 } };
+    protected double[][] testData = {{1d, 2d, 3d}, {2d, 5d, 3d}, {1d, 0d, 8d}};
+    protected double[][] testData3x3Singular = {{1, 4, 7,}, {2, 5, 8,}, {3, 6, 9,}};
+    protected double[][] testData3x4 = {{12, -51, 4, 1}, {6, 167, -68, 2}, {-4, 24, -41, 3}};
     protected double[][] nullMatrix = null;
-    protected double[] row = {1,2,3};
+    protected double[] row = {1, 2, 3};
     protected BigDecimal[] bigRow =
-        {new BigDecimal(1),new BigDecimal(2),new BigDecimal(3)};
+            {new BigDecimal(1), new BigDecimal(2), new BigDecimal(3)};
     protected String[] stringRow = {"1", "2", "3"};
     protected Fraction[] fractionRow =
-        {new Fraction(1),new Fraction(2),new Fraction(3)};
-    protected double[][] rowMatrix = {{1,2,3}};
+            {new Fraction(1), new Fraction(2), new Fraction(3)};
+    protected double[][] rowMatrix = {{1, 2, 3}};
     protected BigDecimal[][] bigRowMatrix =
-        {{new BigDecimal(1), new BigDecimal(2), new BigDecimal(3)}};
+            {{new BigDecimal(1), new BigDecimal(2), new BigDecimal(3)}};
     protected String[][] stringRowMatrix = {{"1", "2", "3"}};
     protected Fraction[][] fractionRowMatrix =
-        {{new Fraction(1), new Fraction(2), new Fraction(3)}};
-    protected double[] col = {0,4,6};
+            {{new Fraction(1), new Fraction(2), new Fraction(3)}};
+    protected double[] col = {0, 4, 6};
     protected BigDecimal[] bigCol =
-        {new BigDecimal(0),new BigDecimal(4),new BigDecimal(6)};
-    protected String[] stringCol = {"0","4","6"};
+            {new BigDecimal(0), new BigDecimal(4), new BigDecimal(6)};
+    protected String[] stringCol = {"0", "4", "6"};
     protected Fraction[] fractionCol =
-        {new Fraction(0),new Fraction(4),new Fraction(6)};
+            {new Fraction(0), new Fraction(4), new Fraction(6)};
     protected double[] nullDoubleArray = null;
-    protected double[][] colMatrix = {{0},{4},{6}};
+    protected double[][] colMatrix = {{0}, {4}, {6}};
     protected BigDecimal[][] bigColMatrix =
-        {{new BigDecimal(0)},{new BigDecimal(4)},{new BigDecimal(6)}};
+            {{new BigDecimal(0)}, {new BigDecimal(4)}, {new BigDecimal(6)}};
     protected String[][] stringColMatrix = {{"0"}, {"4"}, {"6"}};
     protected Fraction[][] fractionColMatrix =
-        {{new Fraction(0)},{new Fraction(4)},{new Fraction(6)}};
+            {{new Fraction(0)}, {new Fraction(4)}, {new Fraction(6)}};
+
+    public static Fraction[][] asFraction(double[][] data) {
+        Fraction[][] d = new Fraction[data.length][];
+        try {
+            for (int i = 0; i < data.length; ++i) {
+                double[] dataI = data[i];
+                Fraction[] dI = new Fraction[dataI.length];
+                for (int j = 0; j < dataI.length; ++j) {
+                    dI[j] = new Fraction(dataI[j]);
+                }
+                d[i] = dI;
+            }
+        } catch (MathIllegalStateException fce) {
+            fail(fce.getMessage());
+        }
+        return d;
+    }
+
+    public static Fraction[] asFraction(double[] data) {
+        Fraction[] d = new Fraction[data.length];
+        try {
+            for (int i = 0; i < data.length; ++i) {
+                d[i] = new Fraction(data[i]);
+            }
+        } catch (MathIllegalStateException fce) {
+            fail(fce.getMessage());
+        }
+        return d;
+    }
 
     @Test
     void testCreateRealMatrix() {
         assertEquals(new BlockRealMatrix(testData),
                 MatrixUtils.createRealMatrix(testData));
         try {
-            MatrixUtils.createRealMatrix(new double[][] {{1}, {1,2}});  // ragged
+            MatrixUtils.createRealMatrix(new double[][]{{1}, {1, 2}});  // ragged
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
         try {
-            MatrixUtils.createRealMatrix(new double[][] {{}, {}});  // no columns
+            MatrixUtils.createRealMatrix(new double[][]{{}, {}});  // no columns
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
@@ -111,23 +136,23 @@ public final class MatrixUtilsTest {
     @Test
     void testcreateFieldMatrix() {
         assertEquals(new Array2DRowFieldMatrix<Fraction>(asFraction(testData)),
-                     MatrixUtils.createFieldMatrix(asFraction(testData)));
+                MatrixUtils.createFieldMatrix(asFraction(testData)));
         assertEquals(new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), fractionColMatrix),
-                     MatrixUtils.createFieldMatrix(fractionColMatrix));
+                MatrixUtils.createFieldMatrix(fractionColMatrix));
         try {
-            MatrixUtils.createFieldMatrix(asFraction(new double[][] {{1}, {1,2}}));  // ragged
+            MatrixUtils.createFieldMatrix(asFraction(new double[][]{{1}, {1, 2}}));  // ragged
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
         try {
-            MatrixUtils.createFieldMatrix(asFraction(new double[][] {{}, {}}));  // no columns
+            MatrixUtils.createFieldMatrix(asFraction(new double[][]{{}, {}}));  // no columns
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
         try {
-            MatrixUtils.createFieldMatrix((Fraction[][])null);  // null
+            MatrixUtils.createFieldMatrix((Fraction[][]) null);  // null
             fail("Expecting NullArgumentException");
         } catch (NullArgumentException ex) {
             // expected
@@ -136,7 +161,7 @@ public final class MatrixUtilsTest {
 
     @Test
     void testCreateRealVector() {
-        RealVector v1 = MatrixUtils.createRealVector(new double[] { 0.0, 1.0, 2.0, 3.0 });
+        RealVector v1 = MatrixUtils.createRealVector(new double[]{0.0, 1.0, 2.0, 3.0});
         assertEquals(4, v1.getDimension());
         for (int i = 0; i < v1.getDimension(); ++i) {
             assertEquals(i, v1.getEntry(i), 1.0e-15);
@@ -150,8 +175,8 @@ public final class MatrixUtilsTest {
 
     @Test
     void testCreateFieldVector() {
-        FieldVector<Binary64> v1 = MatrixUtils.createFieldVector(new Binary64[] {
-            new Binary64(0.0), new Binary64(1.0), new Binary64(2.0), new Binary64(3.0)
+        FieldVector<Binary64> v1 = MatrixUtils.createFieldVector(new Binary64[]{
+                new Binary64(0.0), new Binary64(1.0), new Binary64(2.0), new Binary64(3.0)
         });
         assertEquals(4, v1.getDimension());
         for (int i = 0; i < v1.getDimension(); ++i) {
@@ -167,9 +192,9 @@ public final class MatrixUtilsTest {
     @Test
     void testCreateRowRealMatrix() {
         assertEquals(MatrixUtils.createRowRealMatrix(row),
-                     new BlockRealMatrix(rowMatrix));
+                new BlockRealMatrix(rowMatrix));
         try {
-            MatrixUtils.createRowRealMatrix(new double[] {});  // empty
+            MatrixUtils.createRowRealMatrix(new double[]{});  // empty
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
@@ -185,11 +210,11 @@ public final class MatrixUtilsTest {
     @Test
     void testCreateRowFieldMatrix() {
         assertEquals(MatrixUtils.createRowFieldMatrix(asFraction(row)),
-                     new Array2DRowFieldMatrix<Fraction>(asFraction(rowMatrix)));
+                new Array2DRowFieldMatrix<Fraction>(asFraction(rowMatrix)));
         assertEquals(MatrixUtils.createRowFieldMatrix(fractionRow),
-                     new Array2DRowFieldMatrix<Fraction>(fractionRowMatrix));
+                new Array2DRowFieldMatrix<Fraction>(fractionRowMatrix));
         try {
-            MatrixUtils.createRowFieldMatrix(new Fraction[] {});  // empty
+            MatrixUtils.createRowFieldMatrix(new Fraction[]{});  // empty
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
@@ -205,9 +230,9 @@ public final class MatrixUtilsTest {
     @Test
     void testCreateColumnRealMatrix() {
         assertEquals(MatrixUtils.createColumnRealMatrix(col),
-                     new BlockRealMatrix(colMatrix));
+                new BlockRealMatrix(colMatrix));
         try {
-            MatrixUtils.createColumnRealMatrix(new double[] {});  // empty
+            MatrixUtils.createColumnRealMatrix(new double[]{});  // empty
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
@@ -223,12 +248,12 @@ public final class MatrixUtilsTest {
     @Test
     void testCreateColumnFieldMatrix() {
         assertEquals(MatrixUtils.createColumnFieldMatrix(asFraction(col)),
-                     new Array2DRowFieldMatrix<Fraction>(asFraction(colMatrix)));
+                new Array2DRowFieldMatrix<Fraction>(asFraction(colMatrix)));
         assertEquals(MatrixUtils.createColumnFieldMatrix(fractionCol),
-                     new Array2DRowFieldMatrix<Fraction>(fractionColMatrix));
+                new Array2DRowFieldMatrix<Fraction>(fractionColMatrix));
 
         try {
-            MatrixUtils.createColumnFieldMatrix(new Fraction[] {});  // empty
+            MatrixUtils.createColumnFieldMatrix(new Fraction[]{});  // empty
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
@@ -246,7 +271,7 @@ public final class MatrixUtilsTest {
      */
     protected void checkIdentityMatrix(RealMatrix m) {
         for (int i = 0; i < m.getRowDimension(); i++) {
-            for (int j =0; j < m.getColumnDimension(); j++) {
+            for (int j = 0; j < m.getColumnDimension(); j++) {
                 if (i == j) {
                     assertEquals(1d, m.getEntry(i, j), 0);
                 } else {
@@ -274,7 +299,7 @@ public final class MatrixUtilsTest {
      */
     protected void checkIdentityFieldMatrix(FieldMatrix<Fraction> m) {
         for (int i = 0; i < m.getRowDimension(); i++) {
-            for (int j =0; j < m.getColumnDimension(); j++) {
+            for (int j = 0; j < m.getColumnDimension(); j++) {
                 if (i == j) {
                     assertEquals(Fraction.ONE, m.getEntry(i, j));
                 } else {
@@ -300,9 +325,9 @@ public final class MatrixUtilsTest {
     @Test
     void testBigFractionConverter() {
         BigFraction[][] bfData = {
-                { new BigFraction(1), new BigFraction(2), new BigFraction(3) },
-                { new BigFraction(2), new BigFraction(5), new BigFraction(3) },
-                { new BigFraction(1), new BigFraction(0), new BigFraction(8) }
+                {new BigFraction(1), new BigFraction(2), new BigFraction(3)},
+                {new BigFraction(2), new BigFraction(5), new BigFraction(3)},
+                {new BigFraction(1), new BigFraction(0), new BigFraction(8)}
         };
         FieldMatrix<BigFraction> m = new Array2DRowFieldMatrix<BigFraction>(bfData, false);
         RealMatrix converted = MatrixUtils.bigFractionMatrixToRealMatrix(m);
@@ -313,9 +338,9 @@ public final class MatrixUtilsTest {
     @Test
     void testFractionConverter() {
         Fraction[][] fData = {
-                { new Fraction(1), new Fraction(2), new Fraction(3) },
-                { new Fraction(2), new Fraction(5), new Fraction(3) },
-                { new Fraction(1), new Fraction(0), new Fraction(8) }
+                {new Fraction(1), new Fraction(2), new Fraction(3)},
+                {new Fraction(2), new Fraction(5), new Fraction(3)},
+                {new Fraction(1), new Fraction(0), new Fraction(8)}
         };
         FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(fData, false);
         RealMatrix converted = MatrixUtils.fractionMatrixToRealMatrix(m);
@@ -323,43 +348,14 @@ public final class MatrixUtilsTest {
         assertEquals(0.0, converted.subtract(reference).getNorm1(), 0.0);
     }
 
-    public static Fraction[][] asFraction(double[][] data) {
-        Fraction[][] d = new Fraction[data.length][];
-        try {
-            for (int i = 0; i < data.length; ++i) {
-                double[] dataI = data[i];
-                Fraction[] dI  = new Fraction[dataI.length];
-                for (int j = 0; j < dataI.length; ++j) {
-                    dI[j] = new Fraction(dataI[j]);
-                }
-                d[i] = dI;
-            }
-        } catch (MathIllegalStateException fce) {
-            fail(fce.getMessage());
-        }
-        return d;
-    }
-
-    public static Fraction[] asFraction(double[] data) {
-        Fraction[] d = new Fraction[data.length];
-        try {
-            for (int i = 0; i < data.length; ++i) {
-                d[i] = new Fraction(data[i]);
-            }
-        } catch (MathIllegalStateException fce) {
-            fail(fce.getMessage());
-        }
-        return d;
-    }
-
     @Test
-    void testSolveLowerTriangularSystem(){
+    void testSolveLowerTriangularSystem() {
         RealMatrix rm = new Array2DRowRealMatrix(
-                new double[][] { {2,0,0,0 }, { 1,1,0,0 }, { 3,3,3,0 }, { 3,3,3,4 } },
-                       false);
-        RealVector b = new ArrayRealVector(new double[] { 2,3,4,8 }, false);
+                new double[][]{{2, 0, 0, 0}, {1, 1, 0, 0}, {3, 3, 3, 0}, {3, 3, 3, 4}},
+                false);
+        RealVector b = new ArrayRealVector(new double[]{2, 3, 4, 8}, false);
         MatrixUtils.solveLowerTriangularSystem(rm, b);
-        UnitTestUtils.customAssertEquals(new double[]{ 1, 2, -1.66666666666667, 1.0}  , b.toArray() , 1.0e-12);
+        UnitTestUtils.customAssertEquals(new double[]{1, 2, -1.66666666666667, 1.0}, b.toArray(), 1.0e-12);
     }
 
 
@@ -367,13 +363,13 @@ public final class MatrixUtilsTest {
      * Taken from R manual http://stat.ethz.ch/R-manual/R-patched/library/base/html/backsolve.html
      */
     @Test
-    void testSolveUpperTriangularSystem(){
+    void testSolveUpperTriangularSystem() {
         RealMatrix rm = new Array2DRowRealMatrix(
-                new double[][] { {1,2,3 }, { 0,1,1 }, { 0,0,2 } },
-                       false);
-        RealVector b = new ArrayRealVector(new double[] { 8,4,2 }, false);
+                new double[][]{{1, 2, 3}, {0, 1, 1}, {0, 0, 2}},
+                false);
+        RealVector b = new ArrayRealVector(new double[]{8, 4, 2}, false);
         MatrixUtils.solveUpperTriangularSystem(rm, b);
-        UnitTestUtils.customAssertEquals(new double[]{ -1, 3, 1}  , b.toArray() , 1.0e-12);
+        UnitTestUtils.customAssertEquals(new double[]{-1, 3, 1}, b.toArray(), 1.0e-12);
     }
 
     /**
@@ -384,10 +380,10 @@ public final class MatrixUtilsTest {
     @Test
     void testBlockInverse() {
         final double[][] data = {
-            { -1, 0, 123, 4 },
-            { -56, 78.9, -0.1, -23.4 },
-            { 5.67, 8, -9, 1011 },
-            { 12, 345, -67.8, 9 },
+                {-1, 0, 123, 4},
+                {-56, 78.9, -0.1, -23.4},
+                {5.67, 8, -9, 1011},
+                {12, 345, -67.8, 9},
         };
 
         final RealMatrix m = new Array2DRowRealMatrix(data);
@@ -416,10 +412,10 @@ public final class MatrixUtilsTest {
     void testBlockInverseNonInvertible() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             final double[][] data = {
-                {-1, 0, 123, 4},
-                {-56, 78.9, -0.1, -23.4},
-                {5.67, 8, -9, 1011},
-                {5.67, 8, -9, 1011},
+                    {-1, 0, 123, 4},
+                    {-56, 78.9, -0.1, -23.4},
+                    {5.67, 8, -9, 1011},
+                    {5.67, 8, -9, 1011},
             };
 
             MatrixUtils.blockInverse(new Array2DRowRealMatrix(data), 2);
@@ -431,16 +427,16 @@ public final class MatrixUtilsTest {
         final double eps = Math.ulp(1d);
 
         final double[][] dataSym = {
-            { 1, 2, 3 },
-            { 2, 2, 5 },
-            { 3, 5, 6 },
+                {1, 2, 3},
+                {2, 2, 5},
+                {3, 5, 6},
         };
         assertTrue(MatrixUtils.isSymmetric(MatrixUtils.createRealMatrix(dataSym), eps));
 
         final double[][] dataNonSym = {
-            { 1, 2, -3 },
-            { 2, 2, 5 },
-            { 3, 5, 6 },
+                {1, 2, -3},
+                {2, 2, 5},
+                {3, 5, 6},
         };
         assertFalse(MatrixUtils.isSymmetric(MatrixUtils.createRealMatrix(dataNonSym), eps));
     }
@@ -450,28 +446,28 @@ public final class MatrixUtilsTest {
         final double eps = 1e-4;
 
         final double[][] dataSym1 = {
-            { 1,   1, 1.00009 },
-            { 1,   1, 1       },
-            { 1.0, 1, 1       },
+                {1, 1, 1.00009},
+                {1, 1, 1},
+                {1.0, 1, 1},
         };
         assertTrue(MatrixUtils.isSymmetric(MatrixUtils.createRealMatrix(dataSym1), eps));
         final double[][] dataSym2 = {
-            { 1,   1, 0.99990 },
-            { 1,   1, 1       },
-            { 1.0, 1, 1       },
+                {1, 1, 0.99990},
+                {1, 1, 1},
+                {1.0, 1, 1},
         };
         assertTrue(MatrixUtils.isSymmetric(MatrixUtils.createRealMatrix(dataSym2), eps));
 
         final double[][] dataNonSym1 = {
-            { 1,   1, 1.00011 },
-            { 1,   1, 1       },
-            { 1.0, 1, 1       },
+                {1, 1, 1.00011},
+                {1, 1, 1},
+                {1.0, 1, 1},
         };
         assertFalse(MatrixUtils.isSymmetric(MatrixUtils.createRealMatrix(dataNonSym1), eps));
         final double[][] dataNonSym2 = {
-            { 1,   1, 0.99989 },
-            { 1,   1, 1       },
-            { 1.0, 1, 1       },
+                {1, 1, 0.99989},
+                {1, 1, 1},
+                {1.0, 1, 1},
         };
         assertFalse(MatrixUtils.isSymmetric(MatrixUtils.createRealMatrix(dataNonSym2), eps));
     }
@@ -479,9 +475,9 @@ public final class MatrixUtilsTest {
     @Test
     void testCheckSymmetric1() {
         final double[][] dataSym = {
-            { 1, 2, 3 },
-            { 2, 2, 5 },
-            { 3, 5, 6 },
+                {1, 2, 3},
+                {2, 2, 5},
+                {3, 5, 6},
         };
         MatrixUtils.checkSymmetric(MatrixUtils.createRealMatrix(dataSym), Math.ulp(1d));
     }
@@ -490,9 +486,9 @@ public final class MatrixUtilsTest {
     void testCheckSymmetric2() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             final double[][] dataNonSym = {
-                {1, 2, -3},
-                {2, 2, 5},
-                {3, 5, 6},
+                    {1, 2, -3},
+                    {2, 2, 5},
+                    {3, 5, 6},
             };
             MatrixUtils.checkSymmetric(MatrixUtils.createRealMatrix(dataNonSym), Math.ulp(1d));
         });
@@ -516,13 +512,13 @@ public final class MatrixUtilsTest {
 
     @Test
     void testInverseDiagonalMatrix() {
-        final double[] data = { 1, 2, 3 };
+        final double[] data = {1, 2, 3};
         final RealMatrix m = new DiagonalMatrix(data);
         final RealMatrix inverse = MatrixUtils.inverse(m);
 
         final RealMatrix result = m.multiply(inverse);
         UnitTestUtils.customAssertEquals("MatrixUtils.inverse() returns wrong result",
-                                         MatrixUtils.createRealIdentityMatrix(data.length), result, Math.ulp(1d));
+                MatrixUtils.createRealIdentityMatrix(data.length), result, Math.ulp(1d));
     }
 
     @Test
@@ -532,7 +528,7 @@ public final class MatrixUtilsTest {
 
         final RealMatrix result = m.multiply(inverse);
         UnitTestUtils.customAssertEquals("MatrixUtils.inverse() returns wrong result",
-                                         MatrixUtils.createRealIdentityMatrix(testData.length), result, 1e-12);
+                MatrixUtils.createRealIdentityMatrix(testData.length), result, 1e-12);
     }
 
     @Test
@@ -567,7 +563,7 @@ public final class MatrixUtilsTest {
         RealMatrix expectedResult = MatrixUtils.createRealMatrix(expectedResultArr);
 
         UnitTestUtils.customAssertEquals("matrixExponential pade3 incorrect result",
-                                         expectedResult, MatrixUtils.matrixExponential(exponent), 32.0 * Math.ulp(1.0));
+                expectedResult, MatrixUtils.matrixExponential(exponent), 32.0 * Math.ulp(1.0));
     }
 
 
@@ -586,7 +582,7 @@ public final class MatrixUtilsTest {
         RealMatrix expectedResult = MatrixUtils.createRealMatrix(expectedResultArr);
 
         UnitTestUtils.customAssertEquals("matrixExponential pade5 incorrect result",
-                                         expectedResult, MatrixUtils.matrixExponential(exponent), 2.0 * Math.ulp(1.0));
+                expectedResult, MatrixUtils.matrixExponential(exponent), 2.0 * Math.ulp(1.0));
     }
 
     @Test
@@ -604,7 +600,7 @@ public final class MatrixUtilsTest {
         RealMatrix expectedResult = MatrixUtils.createRealMatrix(expectedResultArr);
 
         UnitTestUtils.customAssertEquals("matrixExponential pade7 incorrect result",
-                                         expectedResult, MatrixUtils.matrixExponential(exponent), 32.0 * Math.ulp(1.0));
+                expectedResult, MatrixUtils.matrixExponential(exponent), 32.0 * Math.ulp(1.0));
     }
 
     @Test
@@ -622,7 +618,7 @@ public final class MatrixUtilsTest {
         RealMatrix expectedResult = MatrixUtils.createRealMatrix(expectedResultArr);
 
         UnitTestUtils.customAssertEquals("matrixExponential pade9 incorrect result",
-                                         expectedResult, MatrixUtils.matrixExponential(exponent), 16.0 * Math.ulp(1.0));
+                expectedResult, MatrixUtils.matrixExponential(exponent), 16.0 * Math.ulp(1.0));
     }
 
     @Test
@@ -640,7 +636,7 @@ public final class MatrixUtilsTest {
         RealMatrix expectedResult1 = MatrixUtils.createRealMatrix(expectedResultArr1);
 
         UnitTestUtils.customAssertEquals("matrixExponential pade13-1 incorrect result",
-                                         expectedResult1, MatrixUtils.matrixExponential(exponent1), 16.0 * Math.ulp(30.0));
+                expectedResult1, MatrixUtils.matrixExponential(exponent1), 16.0 * Math.ulp(30.0));
 
 
         double[][] exponentArr2 = {
@@ -656,7 +652,7 @@ public final class MatrixUtilsTest {
         RealMatrix expectedResult2 = MatrixUtils.createRealMatrix(expectedResultArr2);
 
         UnitTestUtils.customAssertEquals("matrixExponential pade13-2 incorrect result",
-                                         expectedResult2, MatrixUtils.matrixExponential(exponent2), 65536.0 * Math.ulp(1e8));
+                expectedResult2, MatrixUtils.matrixExponential(exponent2), 65536.0 * Math.ulp(1e8));
 
 
         double[][] exponentArr3 = {
@@ -672,22 +668,22 @@ public final class MatrixUtilsTest {
         RealMatrix expectedResult3 = MatrixUtils.createRealMatrix(expectedResultArr3);
 
         UnitTestUtils.customAssertEquals("matrixExponential pade13-3 incorrect result",
-                                         expectedResult3, MatrixUtils.matrixExponential(exponent3), 4096.0 * Math.ulp(1.0));
+                expectedResult3, MatrixUtils.matrixExponential(exponent3), 4096.0 * Math.ulp(1.0));
     }
 
     @Test
     void testOrthonormalize1() {
 
         final List<RealVector> basis =
-                        MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[] {  1, 2, 2 }),
-                                                                 new ArrayRealVector(new double[] { -1, 0, 2 }),
-                                                                 new ArrayRealVector(new double[] {  0, 0, 1 })),
-                                                   Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
+                MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[]{1, 2, 2}),
+                                new ArrayRealVector(new double[]{-1, 0, 2}),
+                                new ArrayRealVector(new double[]{0, 0, 1})),
+                        Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
         assertEquals(3, basis.size());
         checkBasis(basis);
-        checkVector(basis.get(0),  1.0 / 3.0,  2.0 / 3.0, 2.0 / 3.0);
+        checkVector(basis.get(0), 1.0 / 3.0, 2.0 / 3.0, 2.0 / 3.0);
         checkVector(basis.get(1), -2.0 / 3.0, -1.0 / 3.0, 2.0 / 3.0);
-        checkVector(basis.get(2),  2.0 / 3.0, -2.0 / 3.0, 1.0 / 3.0);
+        checkVector(basis.get(2), 2.0 / 3.0, -2.0 / 3.0, 1.0 / 3.0);
 
     }
 
@@ -695,14 +691,14 @@ public final class MatrixUtilsTest {
     void testOrthonormalize2() {
 
         final List<RealVector> basis =
-                        MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[] { 3, 1 }),
-                                                                 new ArrayRealVector(new double[] { 2, 2 })),
-                                                   Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
+                MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[]{3, 1}),
+                                new ArrayRealVector(new double[]{2, 2})),
+                        Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
         final double s10 = FastMath.sqrt(10);
         assertEquals(2, basis.size());
         checkBasis(basis);
-        checkVector(basis.get(0),  3 / s10,  1 / s10);
-        checkVector(basis.get(1), -1 / s10,  3 / s10);
+        checkVector(basis.get(0), 3 / s10, 1 / s10);
+        checkVector(basis.get(1), -1 / s10, 3 / s10);
 
     }
 
@@ -711,15 +707,15 @@ public final class MatrixUtilsTest {
 
         final double small = 1.0e-12;
         final List<RealVector> basis =
-                        MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[] { 1, small, small }),
-                                                                 new ArrayRealVector(new double[] { 1, small, 0     }),
-                                                                 new ArrayRealVector(new double[] { 1, 0,     small })),
-                                                   Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
+                MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[]{1, small, small}),
+                                new ArrayRealVector(new double[]{1, small, 0}),
+                                new ArrayRealVector(new double[]{1, 0, small})),
+                        Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
         assertEquals(3, basis.size());
         checkBasis(basis);
-        checkVector(basis.get(0), 1,  small, small);
-        checkVector(basis.get(1), 0,  0,     -1   );
-        checkVector(basis.get(2), 0, -1,      0   );
+        checkVector(basis.get(0), 1, small, small);
+        checkVector(basis.get(1), 0, 0, -1);
+        checkVector(basis.get(2), 0, -1, 0);
 
     }
 
@@ -728,13 +724,13 @@ public final class MatrixUtilsTest {
 
         final double small = 1.0e-12;
         final List<RealVector> basis =
-                        MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[] { 1, small, small }),
-                                                                 new ArrayRealVector(new double[] { 1, small, 0     })),
-                                                   Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
+                MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[]{1, small, small}),
+                                new ArrayRealVector(new double[]{1, small, 0})),
+                        Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
         assertEquals(2, basis.size());
         checkBasis(basis);
-        checkVector(basis.get(0), 1,  small, small);
-        checkVector(basis.get(1), 0,  0,     -1   );
+        checkVector(basis.get(0), 1, small, small);
+        checkVector(basis.get(1), 0, 0, -1);
 
     }
 
@@ -742,9 +738,9 @@ public final class MatrixUtilsTest {
     void testOrthonormalizeDependent() {
         final double small = 1.0e-12;
         try {
-            MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[] { 1, small, small }),
-                                                     new ArrayRealVector(new double[] { 1, small, small })),
-                                       Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
+            MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[]{1, small, small}),
+                            new ArrayRealVector(new double[]{1, small, small})),
+                    Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.ZERO_NORM, miae.getSpecifier());
@@ -754,11 +750,11 @@ public final class MatrixUtilsTest {
     @Test
     void testOrthonormalizeDependentGenerateException() {
         try {
-            MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[] { 2, 3, 0 }),
-                                                     new ArrayRealVector(new double[] { 2, 7, 0 }),
-                                                     new ArrayRealVector(new double[] { 4, 5, 0 }),
-                                                     new ArrayRealVector(new double[] { 0, 0, 1 })),
-                                       7 * Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
+            MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[]{2, 3, 0}),
+                            new ArrayRealVector(new double[]{2, 7, 0}),
+                            new ArrayRealVector(new double[]{4, 5, 0}),
+                            new ArrayRealVector(new double[]{0, 0, 1})),
+                    7 * Precision.EPSILON, DependentVectorsHandler.GENERATE_EXCEPTION);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.ZERO_NORM, miae.getSpecifier());
@@ -768,11 +764,11 @@ public final class MatrixUtilsTest {
 
     @Test
     void testOrthonormalizeDependentAddZeroNorm() {
-        List<RealVector> basis = MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[] { 2, 3, 0 }),
-                                                                          new ArrayRealVector(new double[] { 2, 7, 0 }),
-                                                                          new ArrayRealVector(new double[] { 4, 5, 0 }),
-                                                                          new ArrayRealVector(new double[] { 0, 0, 1 })),
-                                                            7 * Precision.EPSILON, DependentVectorsHandler.ADD_ZERO_VECTOR);
+        List<RealVector> basis = MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[]{2, 3, 0}),
+                        new ArrayRealVector(new double[]{2, 7, 0}),
+                        new ArrayRealVector(new double[]{4, 5, 0}),
+                        new ArrayRealVector(new double[]{0, 0, 1})),
+                7 * Precision.EPSILON, DependentVectorsHandler.ADD_ZERO_VECTOR);
         assertEquals(4, basis.size());
         assertEquals(0, basis.get(2).getEntry(0), 1.0e-15);
         assertEquals(0, basis.get(2).getEntry(1), 1.0e-15);
@@ -781,11 +777,11 @@ public final class MatrixUtilsTest {
 
     @Test
     void testOrthonormalizeDependentReduceToSpan() {
-        List<RealVector> basis = MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[] { 2, 3, 0 }),
-                                                                          new ArrayRealVector(new double[] { 2, 7, 0 }),
-                                                                          new ArrayRealVector(new double[] { 4, 5, 0 }),
-                                                                          new ArrayRealVector(new double[] { 0, 0, 1 })),
-                                                            7 * Precision.EPSILON, DependentVectorsHandler.REDUCE_BASE_TO_SPAN);
+        List<RealVector> basis = MatrixUtils.orthonormalize(Arrays.asList(new ArrayRealVector(new double[]{2, 3, 0}),
+                        new ArrayRealVector(new double[]{2, 7, 0}),
+                        new ArrayRealVector(new double[]{4, 5, 0}),
+                        new ArrayRealVector(new double[]{0, 0, 1})),
+                7 * Precision.EPSILON, DependentVectorsHandler.REDUCE_BASE_TO_SPAN);
         assertEquals(3, basis.size());
         assertEquals(0, basis.get(2).getEntry(0), 1.0e-15);
         assertEquals(0, basis.get(2).getEntry(1), 1.0e-15);
@@ -835,33 +831,33 @@ public final class MatrixUtilsTest {
     private <T extends CalculusFieldElement<T>> void doTestOrthonormalize1(final Field<T> field) {
 
         final List<FieldVector<T>> basis =
-                        MatrixUtils.orthonormalize(field,
-                                                   Arrays.asList(convert(field, new ArrayRealVector(new double[] {  1, 2, 2 })),
-                                                                 convert(field, new ArrayRealVector(new double[] { -1, 0, 2 })),
-                                                                 convert(field, new ArrayRealVector(new double[] {  0, 0, 1 }))),
-                                                   field.getZero().newInstance(Precision.EPSILON),
-                                                   DependentVectorsHandler.GENERATE_EXCEPTION);
+                MatrixUtils.orthonormalize(field,
+                        Arrays.asList(convert(field, new ArrayRealVector(new double[]{1, 2, 2})),
+                                convert(field, new ArrayRealVector(new double[]{-1, 0, 2})),
+                                convert(field, new ArrayRealVector(new double[]{0, 0, 1}))),
+                        field.getZero().newInstance(Precision.EPSILON),
+                        DependentVectorsHandler.GENERATE_EXCEPTION);
         assertEquals(3, basis.size());
         checkBasis(field, basis);
-        checkVector(basis.get(0),  1.0 / 3.0,  2.0 / 3.0, 2.0 / 3.0);
+        checkVector(basis.get(0), 1.0 / 3.0, 2.0 / 3.0, 2.0 / 3.0);
         checkVector(basis.get(1), -2.0 / 3.0, -1.0 / 3.0, 2.0 / 3.0);
-        checkVector(basis.get(2),  2.0 / 3.0, -2.0 / 3.0, 1.0 / 3.0);
+        checkVector(basis.get(2), 2.0 / 3.0, -2.0 / 3.0, 1.0 / 3.0);
 
     }
 
     private <T extends CalculusFieldElement<T>> void doTestOrthonormalize2(final Field<T> field) {
 
         final List<FieldVector<T>> basis =
-                        MatrixUtils.orthonormalize(field,
-                                                   Arrays.asList(convert(field, new ArrayRealVector(new double[] { 3, 1 })),
-                                                                 convert(field, new ArrayRealVector(new double[] { 2, 2 }))),
-                                                   field.getZero().newInstance(Precision.EPSILON),
-                                                   DependentVectorsHandler.GENERATE_EXCEPTION);
+                MatrixUtils.orthonormalize(field,
+                        Arrays.asList(convert(field, new ArrayRealVector(new double[]{3, 1})),
+                                convert(field, new ArrayRealVector(new double[]{2, 2}))),
+                        field.getZero().newInstance(Precision.EPSILON),
+                        DependentVectorsHandler.GENERATE_EXCEPTION);
         final double s10 = FastMath.sqrt(10);
         assertEquals(2, basis.size());
         checkBasis(field, basis);
-        checkVector(basis.get(0),  3 / s10,  1 / s10);
-        checkVector(basis.get(1), -1 / s10,  3 / s10);
+        checkVector(basis.get(0), 3 / s10, 1 / s10);
+        checkVector(basis.get(1), -1 / s10, 3 / s10);
 
     }
 
@@ -869,17 +865,17 @@ public final class MatrixUtilsTest {
 
         final double small = 1.0e-12;
         final List<FieldVector<T>> basis =
-                        MatrixUtils.orthonormalize(field,
-                                                   Arrays.asList(convert(field, new ArrayRealVector(new double[] { 1, small, small })),
-                                                                 convert(field, new ArrayRealVector(new double[] { 1, small, 0     })),
-                                                                 convert(field, new ArrayRealVector(new double[] { 1, 0,     small }))),
-                                                   field.getZero().newInstance(Precision.EPSILON),
-                                                   DependentVectorsHandler.GENERATE_EXCEPTION);
+                MatrixUtils.orthonormalize(field,
+                        Arrays.asList(convert(field, new ArrayRealVector(new double[]{1, small, small})),
+                                convert(field, new ArrayRealVector(new double[]{1, small, 0})),
+                                convert(field, new ArrayRealVector(new double[]{1, 0, small}))),
+                        field.getZero().newInstance(Precision.EPSILON),
+                        DependentVectorsHandler.GENERATE_EXCEPTION);
         assertEquals(3, basis.size());
         checkBasis(field, basis);
-        checkVector(basis.get(0), 1,  small, small);
-        checkVector(basis.get(1), 0,  0,     -1   );
-        checkVector(basis.get(2), 0, -1,      0   );
+        checkVector(basis.get(0), 1, small, small);
+        checkVector(basis.get(1), 0, 0, -1);
+        checkVector(basis.get(2), 0, -1, 0);
 
     }
 
@@ -887,15 +883,15 @@ public final class MatrixUtilsTest {
 
         final double small = 1.0e-12;
         final List<FieldVector<T>> basis =
-                        MatrixUtils.orthonormalize(field,
-                                                   Arrays.asList(convert(field, new ArrayRealVector(new double[] { 1, small, small })),
-                                                                 convert(field, new ArrayRealVector(new double[] { 1, small, 0     }))),
-                                                   field.getZero().newInstance(Precision.EPSILON),
-                                                   DependentVectorsHandler.GENERATE_EXCEPTION);
+                MatrixUtils.orthonormalize(field,
+                        Arrays.asList(convert(field, new ArrayRealVector(new double[]{1, small, small})),
+                                convert(field, new ArrayRealVector(new double[]{1, small, 0}))),
+                        field.getZero().newInstance(Precision.EPSILON),
+                        DependentVectorsHandler.GENERATE_EXCEPTION);
         assertEquals(2, basis.size());
         checkBasis(field, basis);
-        checkVector(basis.get(0), 1,  small, small);
-        checkVector(basis.get(1), 0,  0,     -1   );
+        checkVector(basis.get(0), 1, small, small);
+        checkVector(basis.get(1), 0, 0, -1);
 
     }
 
@@ -903,10 +899,10 @@ public final class MatrixUtilsTest {
         final double small = 1.0e-12;
         try {
             MatrixUtils.orthonormalize(field,
-                                       Arrays.asList(convert(field, new ArrayRealVector(new double[] { 1, small, small })),
-                                                     convert(field, new ArrayRealVector(new double[] { 1, small, small }))),
-                                       field.getZero().newInstance(Precision.EPSILON),
-                                       DependentVectorsHandler.GENERATE_EXCEPTION);
+                    Arrays.asList(convert(field, new ArrayRealVector(new double[]{1, small, small})),
+                            convert(field, new ArrayRealVector(new double[]{1, small, small}))),
+                    field.getZero().newInstance(Precision.EPSILON),
+                    DependentVectorsHandler.GENERATE_EXCEPTION);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.ZERO_NORM, miae.getSpecifier());
@@ -916,12 +912,12 @@ public final class MatrixUtilsTest {
     private <T extends CalculusFieldElement<T>> void doTestOrthonormalizeDependentGenerateException(final Field<T> field) {
         try {
             MatrixUtils.orthonormalize(field,
-                                       Arrays.asList(convert(field, new ArrayRealVector(new double[] { 2, 3, 0 })),
-                                                     convert(field, new ArrayRealVector(new double[] { 2, 7, 0 })),
-                                                     convert(field, new ArrayRealVector(new double[] { 4, 5, 0 })),
-                                                     convert(field, new ArrayRealVector(new double[] { 0, 0, 1 }))),
-                                       field.getZero().newInstance(7 * Precision.EPSILON),
-                                       DependentVectorsHandler.GENERATE_EXCEPTION);
+                    Arrays.asList(convert(field, new ArrayRealVector(new double[]{2, 3, 0})),
+                            convert(field, new ArrayRealVector(new double[]{2, 7, 0})),
+                            convert(field, new ArrayRealVector(new double[]{4, 5, 0})),
+                            convert(field, new ArrayRealVector(new double[]{0, 0, 1}))),
+                    field.getZero().newInstance(7 * Precision.EPSILON),
+                    DependentVectorsHandler.GENERATE_EXCEPTION);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.ZERO_NORM, miae.getSpecifier());
@@ -930,26 +926,26 @@ public final class MatrixUtilsTest {
 
     private <T extends CalculusFieldElement<T>> void doTestOrthonormalizeDependentAddZeroNorm(final Field<T> field) {
         List<FieldVector<T>> basis = MatrixUtils.orthonormalize(field,
-                                                                Arrays.asList(convert(field, new ArrayRealVector(new double[] { 2, 3, 0 })),
-                                                                              convert(field, new ArrayRealVector(new double[] { 2, 7, 0 })),
-                                                                              convert(field, new ArrayRealVector(new double[] { 4, 5, 0 })),
-                                                                              convert(field, new ArrayRealVector(new double[] { 0, 0, 1 }))),
-                                                                field.getZero().newInstance(7 * Precision.EPSILON),
-                                                                DependentVectorsHandler.ADD_ZERO_VECTOR);
-       assertEquals(4, basis.size());
-       assertEquals(0, basis.get(2).getEntry(0).getReal(), 1.0e-15);
-       assertEquals(0, basis.get(2).getEntry(1).getReal(), 1.0e-15);
-       assertEquals(0, basis.get(2).getEntry(2).getReal(), 1.0e-15);
+                Arrays.asList(convert(field, new ArrayRealVector(new double[]{2, 3, 0})),
+                        convert(field, new ArrayRealVector(new double[]{2, 7, 0})),
+                        convert(field, new ArrayRealVector(new double[]{4, 5, 0})),
+                        convert(field, new ArrayRealVector(new double[]{0, 0, 1}))),
+                field.getZero().newInstance(7 * Precision.EPSILON),
+                DependentVectorsHandler.ADD_ZERO_VECTOR);
+        assertEquals(4, basis.size());
+        assertEquals(0, basis.get(2).getEntry(0).getReal(), 1.0e-15);
+        assertEquals(0, basis.get(2).getEntry(1).getReal(), 1.0e-15);
+        assertEquals(0, basis.get(2).getEntry(2).getReal(), 1.0e-15);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestOrthonormalizeDependentReduceToSpan(final Field<T> field) {
         List<FieldVector<T>> basis = MatrixUtils.orthonormalize(field,
-                                                                Arrays.asList(convert(field, new ArrayRealVector(new double[] { 2, 3, 0 })),
-                                                                              convert(field, new ArrayRealVector(new double[] { 2, 7, 0 })),
-                                                                              convert(field, new ArrayRealVector(new double[] { 4, 5, 0 })),
-                                                                              convert(field, new ArrayRealVector(new double[] { 0, 0, 1 }))),
-                                                                field.getZero().newInstance(7 * Precision.EPSILON),
-                                                                DependentVectorsHandler.REDUCE_BASE_TO_SPAN);
+                Arrays.asList(convert(field, new ArrayRealVector(new double[]{2, 3, 0})),
+                        convert(field, new ArrayRealVector(new double[]{2, 7, 0})),
+                        convert(field, new ArrayRealVector(new double[]{4, 5, 0})),
+                        convert(field, new ArrayRealVector(new double[]{0, 0, 1}))),
+                field.getZero().newInstance(7 * Precision.EPSILON),
+                DependentVectorsHandler.REDUCE_BASE_TO_SPAN);
         assertEquals(3, basis.size());
         assertEquals(0, basis.get(2).getEntry(0).getReal(), 1.0e-15);
         assertEquals(0, basis.get(2).getEntry(1).getReal(), 1.0e-15);
@@ -968,7 +964,7 @@ public final class MatrixUtilsTest {
             for (int j = i; j < basis.size(); ++j) {
                 assertEquals(i == j ? 1.0 : 0.0, basis.get(i).dotProduct(basis.get(j)), 1.0e-12);
             }
-        }        
+        }
     }
 
     private <T extends CalculusFieldElement<T>> void checkVector(final FieldVector<T> v, double... p) {
@@ -983,7 +979,7 @@ public final class MatrixUtilsTest {
             for (int j = i; j < basis.size(); ++j) {
                 assertEquals(i == j ? 1.0 : 0.0, basis.get(i).dotProduct(basis.get(j)).getReal(), 1.0e-12);
             }
-        }        
+        }
     }
 
     private <T extends CalculusFieldElement<T>> FieldVector<T> convert(final Field<T> field, final RealVector v) {

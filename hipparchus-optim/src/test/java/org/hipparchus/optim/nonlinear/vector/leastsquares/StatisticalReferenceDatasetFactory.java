@@ -21,12 +21,12 @@
  */
 package org.hipparchus.optim.nonlinear.vector.leastsquares;
 
+import org.hipparchus.util.FastMath;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-
-import org.hipparchus.util.FastMath;
 
 /**
  * A factory to create instances of {@link StatisticalReferenceDataset} from
@@ -46,10 +46,10 @@ public class StatisticalReferenceDatasetFactory {
      * @throws IOException if an I/O error occured
      */
     public static BufferedReader createBufferedReaderFromResource(final String name)
-        throws IOException {
+            throws IOException {
         final InputStream resourceAsStream;
         resourceAsStream = StatisticalReferenceDatasetFactory.class
-            .getResourceAsStream(name);
+                .getResourceAsStream(name);
         if (resourceAsStream == null) {
             throw new IOException("could not find resource " + name);
         }
@@ -57,7 +57,7 @@ public class StatisticalReferenceDatasetFactory {
     }
 
     public static StatisticalReferenceDataset createKirby2()
-        throws IOException {
+            throws IOException {
         final BufferedReader in = createBufferedReaderFromResource("Kirby2.dat");
         StatisticalReferenceDataset dataset = null;
         try {
@@ -91,7 +91,7 @@ public class StatisticalReferenceDatasetFactory {
     }
 
     public static StatisticalReferenceDataset createHahn1()
-        throws IOException {
+            throws IOException {
         final BufferedReader in = createBufferedReaderFromResource("Hahn1.dat");
         StatisticalReferenceDataset dataset = null;
         try {
@@ -127,7 +127,7 @@ public class StatisticalReferenceDatasetFactory {
     }
 
     public static StatisticalReferenceDataset createMGH17()
-        throws IOException {
+            throws IOException {
         final BufferedReader in = createBufferedReaderFromResource("MGH17.dat");
         StatisticalReferenceDataset dataset = null;
         try {
@@ -136,7 +136,7 @@ public class StatisticalReferenceDatasetFactory {
                 @Override
                 public double getModelValue(final double x, final double[] a) {
                     return a[0] + a[1] * FastMath.exp(-a[3] * x) + a[2] *
-                           FastMath.exp(-a[4] * x);
+                            FastMath.exp(-a[4] * x);
                 }
 
                 @Override
@@ -158,24 +158,24 @@ public class StatisticalReferenceDatasetFactory {
     }
 
     public static StatisticalReferenceDataset createLanczos1()
-        throws IOException {
+            throws IOException {
         final BufferedReader in =
-            createBufferedReaderFromResource("Lanczos1.dat");
+                createBufferedReaderFromResource("Lanczos1.dat");
         StatisticalReferenceDataset dataset = null;
         try {
             dataset = new StatisticalReferenceDataset(in) {
 
                 @Override
                 public double getModelValue(final double x, final double[] a) {
-                    System.out.println(a[0]+", "+a[1]+", "+a[2]+", "+a[3]+", "+a[4]+", "+a[5]);
+                    System.out.println(a[0] + ", " + a[1] + ", " + a[2] + ", " + a[3] + ", " + a[4] + ", " + a[5]);
                     return a[0] * FastMath.exp(-a[3] * x) +
-                           a[1] * FastMath.exp(-a[4] * x) +
-                           a[2] * FastMath.exp(-a[5] * x);
+                            a[1] * FastMath.exp(-a[4] * x) +
+                            a[2] * FastMath.exp(-a[5] * x);
                 }
 
                 @Override
                 public double[] getModelDerivatives(final double x,
-                    final double[] a) {
+                                                    final double[] a) {
                     final double[] dy = new double[6];
                     dy[0] = FastMath.exp(-x * a[3]);
                     dy[1] = FastMath.exp(-x * a[4]);
@@ -199,9 +199,9 @@ public class StatisticalReferenceDatasetFactory {
      * @throws IOException if an I/O error occurs
      */
     public StatisticalReferenceDataset[] createAll()
-        throws IOException {
-        return new StatisticalReferenceDataset[] {
-            createKirby2(), createMGH17()
+            throws IOException {
+        return new StatisticalReferenceDataset[]{
+                createKirby2(), createMGH17()
         };
     }
 }

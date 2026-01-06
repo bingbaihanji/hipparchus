@@ -22,14 +22,14 @@
 
 package org.hipparchus.clustering.evaluation;
 
-import java.util.List;
-
 import org.hipparchus.clustering.CentroidCluster;
 import org.hipparchus.clustering.Cluster;
 import org.hipparchus.clustering.Clusterable;
 import org.hipparchus.clustering.DoublePoint;
 import org.hipparchus.clustering.distance.DistanceMeasure;
 import org.hipparchus.clustering.distance.EuclideanDistance;
+
+import java.util.List;
 
 /**
  * Base class for cluster evaluation methods.
@@ -38,7 +38,9 @@ import org.hipparchus.clustering.distance.EuclideanDistance;
  */
 public abstract class ClusterEvaluator<T extends Clusterable> {
 
-    /** The distance measure to use when evaluating the cluster. */
+    /**
+     * The distance measure to use when evaluating the cluster.
+     */
     private final DistanceMeasure measure;
 
     /**
@@ -51,6 +53,7 @@ public abstract class ClusterEvaluator<T extends Clusterable> {
 
     /**
      * Creates a new cluster evaluator with the given distance measure.
+     *
      * @param measure the distance measure to use
      */
     public ClusterEvaluator(final DistanceMeasure measure) {
@@ -59,6 +62,7 @@ public abstract class ClusterEvaluator<T extends Clusterable> {
 
     /**
      * Computes the evaluation score for the given list of clusters.
+     *
      * @param clusters the clusters to evaluate
      * @return the computed score
      */

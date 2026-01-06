@@ -22,15 +22,22 @@ import org.hipparchus.ode.ODEState;
 /**
  * Class to hold the data related to an event occurrence that is needed to decide how
  * to modify integration.
+ *
  * @since 3.O
  */
 public class EventOccurrence {
 
-    /** User requested action. */
+    /**
+     * User requested action.
+     */
     private final Action action;
-    /** New state for a reset action. */
+    /**
+     * New state for a reset action.
+     */
     private final ODEState newState;
-    /** The time to stop propagation if the action is a stop event. */
+    /**
+     * The time to stop propagation if the action is a stop event.
+     */
     private final double stopTime;
 
     /**

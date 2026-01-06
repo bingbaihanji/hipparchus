@@ -42,13 +42,19 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 public abstract class UnivariateInterpolatorAbstractTest {
 
-    /** error tolerance for spline interpolator value at knot points */
+    /**
+     * error tolerance for spline interpolator value at knot points
+     */
     protected double knotTolerance = 1E-12;
 
-    /** error tolerance for interpolating polynomial coefficients */
+    /**
+     * error tolerance for interpolating polynomial coefficients
+     */
     protected double coefficientTolerance = 1E-6;
 
-    /** error tolerance for interpolated values */
+    /**
+     * error tolerance for interpolated values
+     */
     protected double interpolationTolerance = 1E-12;
 
     protected abstract UnivariateInterpolator buildDoubleInterpolator();
@@ -56,10 +62,9 @@ public abstract class UnivariateInterpolatorAbstractTest {
     protected abstract FieldUnivariateInterpolator buildFieldInterpolator();
 
     @Test
-    public void testInterpolateLinearDegenerateTwoSegment()
-        {
-        double[] x = { 0.0, 0.5, 1.0 };
-        double[] y = { 0.0, 0.5, 1.0 };
+    public void testInterpolateLinearDegenerateTwoSegment() {
+        double[] x = {0.0, 0.5, 1.0};
+        double[] y = {0.0, 0.5, 1.0};
         UnivariateInterpolator i = buildDoubleInterpolator();
         UnivariateFunction f = i.interpolate(x, y);
         verifyInterpolation(f, x, y);
@@ -72,14 +77,13 @@ public abstract class UnivariateInterpolatorAbstractTest {
         UnitTestUtils.customAssertEquals(polynomials[1].getCoefficients(), target, coefficientTolerance);
 
         // Check interpolation
-        assertEquals(0.0,f.value(0.0), interpolationTolerance);
-        assertEquals(0.4,f.value(0.4), interpolationTolerance);
-        assertEquals(1.0,f.value(1.0), interpolationTolerance);
+        assertEquals(0.0, f.value(0.0), interpolationTolerance);
+        assertEquals(0.4, f.value(0.4), interpolationTolerance);
+        assertEquals(1.0, f.value(1.0), interpolationTolerance);
     }
 
     @Test
-    public void testInterpolateLinearDegenerateTwoSegmentD64()
-        {
+    public void testInterpolateLinearDegenerateTwoSegmentD64() {
         Binary64[] x = buildD64(0.0, 0.5, 1.0);
         Binary64[] y = buildD64(0.0, 0.5, 1.0);
         FieldUnivariateInterpolator i = buildFieldInterpolator();
@@ -98,10 +102,9 @@ public abstract class UnivariateInterpolatorAbstractTest {
     }
 
     @Test
-    public void testInterpolateLinearDegenerateThreeSegment()
-        {
-        double[] x = { 0.0, 0.5, 1.0, 1.5 };
-        double[] y = { 0.0, 0.5, 1.0, 1.5 };
+    public void testInterpolateLinearDegenerateThreeSegment() {
+        double[] x = {0.0, 0.5, 1.0, 1.5};
+        double[] y = {0.0, 0.5, 1.0, 1.5};
         UnivariateInterpolator i = buildDoubleInterpolator();
         UnivariateFunction f = i.interpolate(x, y);
         verifyInterpolation(f, x, y);
@@ -116,14 +119,13 @@ public abstract class UnivariateInterpolatorAbstractTest {
         UnitTestUtils.customAssertEquals(polynomials[2].getCoefficients(), target, coefficientTolerance);
 
         // Check interpolation
-        assertEquals(0,f.value(0), interpolationTolerance);
-        assertEquals(1.4,f.value(1.4), interpolationTolerance);
-        assertEquals(1.5,f.value(1.5), interpolationTolerance);
+        assertEquals(0, f.value(0), interpolationTolerance);
+        assertEquals(1.4, f.value(1.4), interpolationTolerance);
+        assertEquals(1.5, f.value(1.5), interpolationTolerance);
     }
 
     @Test
-    public void testInterpolateLinearDegenerateThreeSegmentD64()
-        {
+    public void testInterpolateLinearDegenerateThreeSegmentD64() {
         Binary64[] x = buildD64(0.0, 0.5, 1.0, 1.5);
         Binary64[] y = buildD64(0.0, 0.5, 1.0, 1.5);
         FieldUnivariateInterpolator i = buildFieldInterpolator();
@@ -137,7 +139,7 @@ public abstract class UnivariateInterpolatorAbstractTest {
         checkCoeffs(coefficientTolerance, polynomials[2], y[2].getReal(), 1.0);
 
         // Check interpolation
-        assertEquals(0,   f.value(new Binary64(0)).getReal(),   interpolationTolerance);
+        assertEquals(0, f.value(new Binary64(0)).getReal(), interpolationTolerance);
         assertEquals(1.4, f.value(new Binary64(1.4)).getReal(), interpolationTolerance);
         assertEquals(1.5, f.value(new Binary64(1.5)).getReal(), interpolationTolerance);
     }
@@ -145,32 +147,26 @@ public abstract class UnivariateInterpolatorAbstractTest {
     @Test
     public void testIllegalArguments() {
         UnivariateInterpolator i = buildDoubleInterpolator();
-        try
-        {
-            double[] yval = { 0.0, 1.0, 2.0, 3.0, 4.0 };
-            i.interpolate( null, yval );
-            fail( "Failed to detect x null pointer" );
-        }
-        catch ( NullArgumentException iae )
-        {
+        try {
+            double[] yval = {0.0, 1.0, 2.0, 3.0, 4.0};
+            i.interpolate(null, yval);
+            fail("Failed to detect x null pointer");
+        } catch (NullArgumentException iae) {
             // Expected.
         }
 
-        try
-        {
-            double[] xval = { 0.0, 1.0, 2.0, 3.0, 4.0 };
-            i.interpolate( xval, null );
-            fail( "Failed to detect y null pointer" );
-        }
-        catch ( NullArgumentException iae )
-        {
+        try {
+            double[] xval = {0.0, 1.0, 2.0, 3.0, 4.0};
+            i.interpolate(xval, null);
+            fail("Failed to detect y null pointer");
+        } catch (NullArgumentException iae) {
             // Expected.
         }
 
         // Data set arrays of different size.
         try {
-            double[] xval = { 0.0, 1.0 };
-            double[] yval = { 0.0, 1.0, 2.0 };
+            double[] xval = {0.0, 1.0};
+            double[] yval = {0.0, 1.0, 2.0};
             i.interpolate(xval, yval);
             fail("Failed to detect data set array with different sizes.");
         } catch (MathIllegalArgumentException iae) {
@@ -178,8 +174,8 @@ public abstract class UnivariateInterpolatorAbstractTest {
         }
         // X values not sorted.
         try {
-            double[] xval = { 0.0, 1.0, 0.5 };
-            double[] yval = { 0.0, 1.0, 2.0 };
+            double[] xval = {0.0, 1.0, 0.5};
+            double[] yval = {0.0, 1.0, 2.0};
             i.interpolate(xval, yval);
             fail("Failed to detect unsorted arguments.");
         } catch (MathIllegalArgumentException iae) {
@@ -187,8 +183,8 @@ public abstract class UnivariateInterpolatorAbstractTest {
         }
         // Not enough data to interpolate.
         try {
-            double[] xval = { 0.0 };
-            double[] yval = { 0.0 };
+            double[] xval = {0.0};
+            double[] yval = {0.0};
             i.interpolate(xval, yval);
             fail("Failed to detect unsorted arguments.");
         } catch (MathIllegalArgumentException iae) {
@@ -199,25 +195,19 @@ public abstract class UnivariateInterpolatorAbstractTest {
     @Test
     public void testIllegalArgumentsD64() {
         FieldUnivariateInterpolator i = buildFieldInterpolator();
-        try
-        {
+        try {
             Binary64[] yval = buildD64(0.0, 1.0, 2.0, 3.0, 4.0);
-            i.interpolate( null, yval );
-            fail( "Failed to detect x null pointer" );
-        }
-        catch ( NullArgumentException iae )
-        {
+            i.interpolate(null, yval);
+            fail("Failed to detect x null pointer");
+        } catch (NullArgumentException iae) {
             // Expected.
         }
 
-        try
-        {
+        try {
             Binary64[] xval = buildD64(0.0, 1.0, 2.0, 3.0, 4.0);
-            i.interpolate( xval, null );
-            fail( "Failed to detect y null pointer" );
-        }
-        catch ( NullArgumentException iae )
-        {
+            i.interpolate(xval, null);
+            fail("Failed to detect y null pointer");
+        } catch (NullArgumentException iae) {
             // Expected.
         }
 
@@ -265,11 +255,11 @@ public abstract class UnivariateInterpolatorAbstractTest {
     protected <T extends CalculusFieldElement<T>> void verifyInterpolation(CalculusFieldUnivariateFunction<T> f,
                                                                            T[] x, T[] y) {
         for (int i = 0; i < x.length; i++) {
-            assertEquals( y[i].getReal(), f.value(x[i]).getReal(), knotTolerance);
+            assertEquals(y[i].getReal(), f.value(x[i]).getReal(), knotTolerance);
         }
     }
 
-    protected Binary64[] buildD64(double...c) {
+    protected Binary64[] buildD64(double... c) {
         Binary64[] array = new Binary64[c.length];
         for (int i = 0; i < c.length; ++i) {
             array[i] = new Binary64(c[i]);

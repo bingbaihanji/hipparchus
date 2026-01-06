@@ -28,9 +28,7 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FunctionsWithFastMathVersionTest {
 
@@ -195,11 +193,11 @@ class FunctionsWithFastMathVersionTest {
 
     @Test
     void testAtan2() {
-        final double[] d = { Double.NEGATIVE_INFINITY, -13.4, -0.4, 0.0, 0.4, 13.4, Double.POSITIVE_INFINITY, Double.NaN};
+        final double[] d = {Double.NEGATIVE_INFINITY, -13.4, -0.4, 0.0, 0.4, 13.4, Double.POSITIVE_INFINITY, Double.NaN};
         for (double x : d) {
             for (double y : d) {
                 double aRef = FastMath.atan2(y, x);
-                double a    = new Atan2().value(y, x);
+                double a = new Atan2().value(y, x);
                 if (Double.isNaN(aRef)) {
                     assertTrue(Double.isNaN(a));
                 } else if (Double.isInfinite(aRef)) {
@@ -229,7 +227,7 @@ class FunctionsWithFastMathVersionTest {
     private void checkF0Equality(final UnivariateFunction f, final Method ref, final double x) {
         try {
             double yRef = ((Double) ref.invoke(null, x)).doubleValue();
-            double y    = f.value(x);
+            double y = f.value(x);
             if (Double.isNaN(yRef)) {
                 assertTrue(Double.isNaN(y));
             } else if (Double.isInfinite(yRef)) {
@@ -246,7 +244,7 @@ class FunctionsWithFastMathVersionTest {
     private void doTestFn(final UnivariateDifferentiableFunction f, double... x) {
         try {
             final Method fastMathVersion = FastMath.class.getMethod(f.getClass().getSimpleName().toLowerCase(),
-                                                                    CalculusFieldElement.class);
+                    CalculusFieldElement.class);
             for (double xi : x) {
                 checkFnEqualities(f, fastMathVersion, xi);
             }
@@ -260,10 +258,10 @@ class FunctionsWithFastMathVersionTest {
 
     private void checkFnEqualities(final UnivariateDifferentiableFunction f, final Method ref, final double x) {
         try {
-            DSFactory           factory = new DSFactory(1, 5);
-            DerivativeStructure xDS     = factory.variable(0, x);
-            DerivativeStructure yRef    = (DerivativeStructure) ref.invoke(null, xDS);
-            DerivativeStructure y       = f.value(xDS);
+            DSFactory factory = new DSFactory(1, 5);
+            DerivativeStructure xDS = factory.variable(0, x);
+            DerivativeStructure yRef = (DerivativeStructure) ref.invoke(null, xDS);
+            DerivativeStructure y = f.value(xDS);
             for (int order = 0; order < factory.getCompiler().getOrder(); ++order) {
                 if (Double.isNaN(yRef.getPartialDerivative(order))) {
                     assertTrue(Double.isNaN(y.getPartialDerivative(order)));
@@ -282,7 +280,7 @@ class FunctionsWithFastMathVersionTest {
     private void doTestF1(final UnivariateDifferentiableFunction f, double... x) {
         try {
             final Method fastMathVersion = FastMath.class.getMethod(f.getClass().getSimpleName().toLowerCase(),
-                                                                    CalculusFieldElement.class);
+                    CalculusFieldElement.class);
             for (double xi : x) {
                 checkF1Equalities(f, fastMathVersion, xi);
             }
@@ -296,9 +294,9 @@ class FunctionsWithFastMathVersionTest {
 
     private void checkF1Equalities(final UnivariateDifferentiableFunction f, final Method ref, final double x) {
         try {
-            Gradient xDS     = Gradient.variable(1, 0, x);
-            Gradient yRef    = (Gradient) ref.invoke(null, xDS);
-            Gradient y       = f.value(xDS);
+            Gradient xDS = Gradient.variable(1, 0, x);
+            Gradient yRef = (Gradient) ref.invoke(null, xDS);
+            Gradient y = f.value(xDS);
             if (Double.isNaN(yRef.getPartialDerivative(0))) {
                 assertTrue(Double.isNaN(y.getPartialDerivative(0)));
             } else if (Double.isInfinite(yRef.getPartialDerivative(0))) {

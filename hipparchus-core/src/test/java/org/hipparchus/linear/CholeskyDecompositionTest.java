@@ -26,39 +26,42 @@ import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class CholeskyDecompositionTest {
 
-    private double[][] testData = new double[][] {
-            {  1,  2,   4,   7,  11 },
-            {  2, 13,  23,  38,  58 },
-            {  4, 23,  77, 122, 182 },
-            {  7, 38, 122, 294, 430 },
-            { 11, 58, 182, 430, 855 }
+    private double[][] testData = new double[][]{
+            {1, 2, 4, 7, 11},
+            {2, 13, 23, 38, 58},
+            {4, 23, 77, 122, 182},
+            {7, 38, 122, 294, 430},
+            {11, 58, 182, 430, 855}
     };
 
-    /** test dimensions */
+    /**
+     * test dimensions
+     */
     @Test
     void testDimensions() {
         CholeskyDecomposition llt =
-            new CholeskyDecomposition(MatrixUtils.createRealMatrix(testData));
+                new CholeskyDecomposition(MatrixUtils.createRealMatrix(testData));
         assertEquals(testData.length, llt.getL().getRowDimension());
         assertEquals(testData.length, llt.getL().getColumnDimension());
         assertEquals(testData.length, llt.getLT().getRowDimension());
         assertEquals(testData.length, llt.getLT().getColumnDimension());
     }
 
-    /** test non-square matrix */
+    /**
+     * test non-square matrix
+     */
     @Test
     void testNonSquare() {
         assertThrows(MathIllegalArgumentException.class, () -> new CholeskyDecomposition(MatrixUtils.createRealMatrix(new double[3][2])));
     }
 
-    /** test non-symmetric matrix */
+    /**
+     * test non-symmetric matrix
+     */
     @Test
     void testNotSymmetricMatrixException() {
         assertThrows(MathIllegalArgumentException.class, () -> {
@@ -68,61 +71,67 @@ class CholeskyDecompositionTest {
         });
     }
 
-    /** test non positive definite matrix */
+    /**
+     * test non positive definite matrix
+     */
     @Test
     void testNotPositiveDefinite() {
         assertThrows(MathIllegalArgumentException.class, () -> new CholeskyDecomposition(MatrixUtils.createRealMatrix(new double[][]{
-            {14, 11, 13, 15, 24},
-            {11, 34, 13, 8, 25},
-            {13, 13, 14, 15, 21},
-            {15, 8, 15, 18, 23},
-            {24, 25, 21, 23, 45}
+                {14, 11, 13, 15, 24},
+                {11, 34, 13, 8, 25},
+                {13, 13, 14, 15, 21},
+                {15, 8, 15, 18, 23},
+                {24, 25, 21, 23, 45}
         })));
     }
 
     @Test
     void testMath274() {
         try {
-            new CholeskyDecomposition(MatrixUtils.createRealMatrix(new double[][] {
-                { 0.40434286, -0.09376327, 0.30328980, 0.04909388 },
-                {-0.09376327,  0.10400408, 0.07137959, 0.04762857 },
-                { 0.30328980,  0.07137959, 0.30458776, 0.04882449 },
-                { 0.04909388,  0.04762857, 0.04882449, 0.07543265 }
+            new CholeskyDecomposition(MatrixUtils.createRealMatrix(new double[][]{
+                    {0.40434286, -0.09376327, 0.30328980, 0.04909388},
+                    {-0.09376327, 0.10400408, 0.07137959, 0.04762857},
+                    {0.30328980, 0.07137959, 0.30458776, 0.04882449},
+                    {0.04909388, 0.04762857, 0.04882449, 0.07543265}
 
             }));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.NOT_POSITIVE_DEFINITE_MATRIX,
-                                miae.getSpecifier());
+                    miae.getSpecifier());
         }
     }
 
     @Test
     void testDecomposer() {
         new CholeskyDecomposer(1.0e-15, -0.2).
-        decompose(MatrixUtils.createRealMatrix(new double[][] {
-            { 0.40434286, -0.09376327, 0.30328980, 0.04909388 },
-            {-0.09376327,  0.10400408, 0.07137959, 0.04762857 },
-            { 0.30328980,  0.07137959, 0.30458776, 0.04882449 },
-            { 0.04909388,  0.04762857, 0.04882449, 0.07543265 }
+                decompose(MatrixUtils.createRealMatrix(new double[][]{
+                        {0.40434286, -0.09376327, 0.30328980, 0.04909388},
+                        {-0.09376327, 0.10400408, 0.07137959, 0.04762857},
+                        {0.30328980, 0.07137959, 0.30458776, 0.04882449},
+                        {0.04909388, 0.04762857, 0.04882449, 0.07543265}
 
-        }));
+                }));
     }
 
-    /** test A = LLT */
+    /**
+     * test A = LLT
+     */
     @Test
     void testAEqualLLT() {
         RealMatrix matrix = MatrixUtils.createRealMatrix(testData);
         CholeskyDecomposition llt = new CholeskyDecomposition(matrix);
-        RealMatrix l  = llt.getL();
+        RealMatrix l = llt.getL();
         RealMatrix lt = llt.getLT();
         double norm = l.multiply(lt).subtract(matrix).getNorm1();
         assertEquals(0, norm, 1.0e-15);
-        assertEquals(matrix.getRowDimension(),    llt.getSolver().getRowDimension());
+        assertEquals(matrix.getRowDimension(), llt.getSolver().getRowDimension());
         assertEquals(matrix.getColumnDimension(), llt.getSolver().getColumnDimension());
     }
 
-    /** test that L is lower triangular */
+    /**
+     * test that L is lower triangular
+     */
     @Test
     void testLLowerTriangular() {
         RealMatrix matrix = MatrixUtils.createRealMatrix(testData);
@@ -134,29 +143,33 @@ class CholeskyDecompositionTest {
         }
     }
 
-    /** test that LT is transpose of L */
+    /**
+     * test that LT is transpose of L
+     */
     @Test
     void testLTTransposed() {
         RealMatrix matrix = MatrixUtils.createRealMatrix(testData);
         CholeskyDecomposition llt = new CholeskyDecomposition(matrix);
-        RealMatrix l  = llt.getL();
+        RealMatrix l = llt.getL();
         RealMatrix lt = llt.getLT();
         double norm = l.subtract(lt.transpose()).getNorm1();
         assertEquals(0, norm, 1.0e-15);
     }
 
-    /** test matrices values */
+    /**
+     * test matrices values
+     */
     @Test
     void testMatricesValues() {
-        RealMatrix lRef = MatrixUtils.createRealMatrix(new double[][] {
-                {  1,  0,  0,  0,  0 },
-                {  2,  3,  0,  0,  0 },
-                {  4,  5,  6,  0,  0 },
-                {  7,  8,  9, 10,  0 },
-                { 11, 12, 13, 14, 15 }
+        RealMatrix lRef = MatrixUtils.createRealMatrix(new double[][]{
+                {1, 0, 0, 0, 0},
+                {2, 3, 0, 0, 0},
+                {4, 5, 6, 0, 0},
+                {7, 8, 9, 10, 0},
+                {11, 12, 13, 14, 15}
         });
-       CholeskyDecomposition llt =
-            new CholeskyDecomposition(MatrixUtils.createRealMatrix(testData));
+        CholeskyDecomposition llt =
+                new CholeskyDecomposition(MatrixUtils.createRealMatrix(testData));
 
         // check values against known references
         RealMatrix l = llt.getL();

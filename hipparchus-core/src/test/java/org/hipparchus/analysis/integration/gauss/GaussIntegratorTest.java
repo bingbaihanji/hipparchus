@@ -35,11 +35,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class GaussIntegratorTest {
     @Test
     void testGetWeights() {
-        final double[] points = { 0, 1.2, 3.4 };
-        final double[] weights = { 9.8, 7.6, 5.4 };
+        final double[] points = {0, 1.2, 3.4};
+        final double[] weights = {9.8, 7.6, 5.4};
 
         final GaussIntegrator integrator
-            = new GaussIntegrator(new Pair<double[], double[]>(points, weights));
+                = new GaussIntegrator(new Pair<double[], double[]>(points, weights));
 
         assertEquals(weights.length, integrator.getNumberOfPoints());
 
@@ -50,11 +50,11 @@ class GaussIntegratorTest {
 
     @Test
     void testGetPoints() {
-        final double[] points = { 0, 1.2, 3.4 };
-        final double[] weights = { 9.8, 7.6, 5.4 };
+        final double[] points = {0, 1.2, 3.4};
+        final double[] weights = {9.8, 7.6, 5.4};
 
         final GaussIntegrator integrator
-            = new GaussIntegrator(new Pair<double[], double[]>(points, weights));
+                = new GaussIntegrator(new Pair<double[], double[]>(points, weights));
 
         assertEquals(points.length, integrator.getNumberOfPoints());
 
@@ -65,11 +65,11 @@ class GaussIntegratorTest {
 
     @Test
     void testIntegrate() {
-        final double[] points = { 0, 1, 2, 3, 4, 5 };
-        final double[] weights = { 1, 1, 1, 1, 1, 1 };
+        final double[] points = {0, 1, 2, 3, 4, 5};
+        final double[] weights = {1, 1, 1, 1, 1, 1};
 
         final GaussIntegrator integrator
-            = new GaussIntegrator(new Pair<double[], double[]>(points, weights));
+                = new GaussIntegrator(new Pair<double[], double[]>(points, weights));
 
         final double val = 123.456;
         final UnivariateFunction c = new Constant(val);

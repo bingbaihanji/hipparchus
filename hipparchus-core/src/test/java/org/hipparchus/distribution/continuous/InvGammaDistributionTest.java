@@ -32,7 +32,9 @@ public class InvGammaDistributionTest extends RealDistributionAbstractTest {
 
     //-------------- Implementations for abstract methods -----------------------
 
-    /** Creates the default continuous distribution instance to use in tests. */
+    /**
+     * Creates the default continuous distribution instance to use in tests.
+     */
     @Override
     public InvGammaDistribution makeDistribution() {
         return new InvGammaDistribution(4.0, 2.0);
@@ -49,28 +51,35 @@ public class InvGammaDistributionTest extends RealDistributionAbstractTest {
     1.4637876535641741  0.94999999999999996  0.10120309476293882
     1.1462831783710461  0.90000000000000002  0.23537771521330381
     */
-    /** Creates the default cumulative probability distribution test input values */
+
+    /**
+     * Creates the default cumulative probability distribution test input values
+     */
     @Override
     public double[] makeCumulativeTestPoints() {
         // Computed with Boost/1.74.0
-        return new double[] {0.15311308632333426, 0.19910170259800344, 0.2281211026610331, 0.25794281611455883,
-                             0.29936610417768517, 4.6668737274551964, 2.4293995643995729, 1.8350890379656435,
-                             1.4637876535641741, 1.1462831783710461};
+        return new double[]{0.15311308632333426, 0.19910170259800344, 0.2281211026610331, 0.25794281611455883,
+                0.29936610417768517, 4.6668737274551964, 2.4293995643995729, 1.8350890379656435,
+                1.4637876535641741, 1.1462831783710461};
     }
 
-    /** Creates the default cumulative probability density test expected values */
+    /**
+     * Creates the default cumulative probability density test expected values
+     */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] {0.001, 0.01, 0.025, 0.05, 0.1, 0.999, 0.990, 0.975, 0.950, 0.900};
+        return new double[]{0.001, 0.01, 0.025, 0.05, 0.1, 0.999, 0.990, 0.975, 0.950, 0.900};
     }
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     @Override
     public double[] makeDensityTestValues() {
         // Computed with Boost/1.74.0
-        return new double[] {0.067305117533028799, 0.36987481092972235, 0.67229999183907063, 1.002262087716445,
-                             1.3916447406386885, 0.00078473049996328028, 0.013833804188980926, 0.043088414094508649,
-                             0.10120309476293882, 0.23537771521330381};
+        return new double[]{0.067305117533028799, 0.36987481092972235, 0.67229999183907063, 1.002262087716445,
+                1.3916447406386885, 0.00078473049996328028, 0.013833804188980926, 0.043088414094508649,
+                0.10120309476293882, 0.23537771521330381};
     }
 
     // --------------------- Override tolerance  --------------
@@ -108,13 +117,13 @@ public class InvGammaDistributionTest extends RealDistributionAbstractTest {
     @Test
     void testProbabilities() {
         // Computed with Boost 1.83.0
-        testProbability(0.500,  4.0, 2.0, 0.43347012036670896);
-        testProbability(1.000,  4.0, 2.0, 0.85712346049854704);
-        testProbability(15.50,  4.0, 2.0, 0.99998958045696096);
+        testProbability(0.500, 4.0, 2.0, 0.43347012036670896);
+        testProbability(1.000, 4.0, 2.0, 0.85712346049854704);
+        testProbability(15.50, 4.0, 2.0, 0.99998958045696096);
     }
 
     private void testProbability(double x, double a, double b, double expected) {
-        InvGammaDistribution distribution = new InvGammaDistribution( a, b );
+        InvGammaDistribution distribution = new InvGammaDistribution(a, b);
         double actual = distribution.cumulativeProbability(x);
         assertEquals(expected, actual, 10e-4, "probability for " + x);
     }
@@ -136,8 +145,8 @@ public class InvGammaDistributionTest extends RealDistributionAbstractTest {
 
     @Test
     void testInverseCumulativeProbabilityExtremes() {
-        setInverseCumulativeTestPoints(new double[] {0, 1});
-        setInverseCumulativeTestValues(new double[] {0, Double.POSITIVE_INFINITY});
+        setInverseCumulativeTestPoints(new double[]{0, 1});
+        setInverseCumulativeTestValues(new double[]{0, Double.POSITIVE_INFINITY});
         verifyInverseCumulativeProbabilities();
     }
 
@@ -148,17 +157,17 @@ public class InvGammaDistributionTest extends RealDistributionAbstractTest {
 
         double shape = 3.0;
         double scale = 2.0;
-        double one   = 1.0;
-        dist = new InvGammaDistribution(shape,scale);
+        double one = 1.0;
+        dist = new InvGammaDistribution(shape, scale);
         assertEquals(one, dist.getNumericalMean(), tol);
         assertEquals(one, dist.getNumericalVariance(), tol);
 
-        scale        = 4.0;
-        double two   = 2.0;
-        double four  = 4.0;
-        dist = new InvGammaDistribution(shape,scale);
-        assertEquals(two,dist.getNumericalMean(),tol);
-        assertEquals(four,dist.getNumericalVariance(),tol);
+        scale = 4.0;
+        double two = 2.0;
+        double four = 4.0;
+        dist = new InvGammaDistribution(shape, scale);
+        assertEquals(two, dist.getNumericalMean(), tol);
+        assertEquals(four, dist.getNumericalVariance(), tol);
     }
 
     @Test

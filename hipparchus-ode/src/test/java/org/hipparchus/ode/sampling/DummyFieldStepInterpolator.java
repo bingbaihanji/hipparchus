@@ -27,7 +27,7 @@ import org.hipparchus.ode.FieldEquationsMapper;
 import org.hipparchus.ode.FieldODEStateAndDerivative;
 
 public class DummyFieldStepInterpolator<T extends CalculusFieldElement<T>>
-    extends AbstractFieldODEStateInterpolator<T> {
+        extends AbstractFieldODEStateInterpolator<T> {
 
     public DummyFieldStepInterpolator(final boolean forward,
                                       final FieldODEStateAndDerivative<T> globalPreviousState,
@@ -40,15 +40,15 @@ public class DummyFieldStepInterpolator<T extends CalculusFieldElement<T>>
 
     @Override
     protected AbstractFieldODEStateInterpolator<T> create(final boolean newForward,
-                                                      final FieldODEStateAndDerivative<T> newGlobalPreviousState,
-                                                      final FieldODEStateAndDerivative<T> newGlobalCurrentState,
-                                                      final FieldODEStateAndDerivative<T> newSoftPreviousState,
-                                                      final FieldODEStateAndDerivative<T> newSoftCurrentState,
-                                                      final FieldEquationsMapper<T> newMapper) {
+                                                          final FieldODEStateAndDerivative<T> newGlobalPreviousState,
+                                                          final FieldODEStateAndDerivative<T> newGlobalCurrentState,
+                                                          final FieldODEStateAndDerivative<T> newSoftPreviousState,
+                                                          final FieldODEStateAndDerivative<T> newSoftCurrentState,
+                                                          final FieldEquationsMapper<T> newMapper) {
         return new DummyFieldStepInterpolator<T>(newForward,
-                                                 newGlobalPreviousState, newGlobalCurrentState,
-                                                 newSoftPreviousState, newSoftCurrentState,
-                                                 newMapper);
+                newGlobalPreviousState, newGlobalCurrentState,
+                newSoftPreviousState, newSoftCurrentState,
+                newMapper);
     }
 
     @Override

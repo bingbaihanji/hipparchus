@@ -29,34 +29,32 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SchurTransformerTest {
 
     private double[][] testSquare5 = {
-            { 5, 4, 3, 2, 1 },
-            { 1, 4, 0, 3, 3 },
-            { 2, 0, 3, 0, 0 },
-            { 3, 2, 1, 2, 5 },
-            { 4, 2, 1, 4, 1 }
+            {5, 4, 3, 2, 1},
+            {1, 4, 0, 3, 3},
+            {2, 0, 3, 0, 0},
+            {3, 2, 1, 2, 5},
+            {4, 2, 1, 4, 1}
     };
 
     private double[][] testSquare3 = {
-            {  2, -1, 1 },
-            { -1,  2, 1 },
-            {  1, -1, 2 }
+            {2, -1, 1},
+            {-1, 2, 1},
+            {1, -1, 2}
     };
 
     // from http://eigen.tuxfamily.org/dox/classEigen_1_1RealSchur.html
     private double[][] testRandom = {
-            {  0.680, -0.3300, -0.2700, -0.717, -0.687,  0.0259 },
-            { -0.211,  0.5360,  0.0268,  0.214, -0.198,  0.6780 },
-            {  0.566, -0.4440,  0.9040, -0.967, -0.740,  0.2250 },
-            {  0.597,  0.1080,  0.8320, -0.514, -0.782, -0.4080 },
-            {  0.823, -0.0452,  0.2710, -0.726,  0.998,  0.2750 },
-            { -0.605,  0.2580,  0.4350,  0.608, -0.563,  0.0486 }
+            {0.680, -0.3300, -0.2700, -0.717, -0.687, 0.0259},
+            {-0.211, 0.5360, 0.0268, 0.214, -0.198, 0.6780},
+            {0.566, -0.4440, 0.9040, -0.967, -0.740, 0.2250},
+            {0.597, 0.1080, 0.8320, -0.514, -0.782, -0.4080},
+            {0.823, -0.0452, 0.2710, -0.726, 0.998, 0.2750},
+            {-0.605, 0.2580, 0.4350, 0.608, -0.563, 0.0486}
     };
 
     @Test
@@ -74,7 +72,7 @@ class SchurTransformerTest {
         checkAEqualPTPt(MatrixUtils.createRealMatrix(testSquare5));
         checkAEqualPTPt(MatrixUtils.createRealMatrix(testSquare3));
         checkAEqualPTPt(MatrixUtils.createRealMatrix(testRandom));
-   }
+    }
 
     @Test
     void testPOrthogonal() {
@@ -143,14 +141,14 @@ class SchurTransformerTest {
     @Test
     void testMath848() {
         double[][] data = {
-                { 0.1849449280, -0.0646971046,  0.0774755812, -0.0969651755, -0.0692648806,  0.3282344352, -0.0177423074,  0.2063136340},
+                {0.1849449280, -0.0646971046, 0.0774755812, -0.0969651755, -0.0692648806, 0.3282344352, -0.0177423074, 0.2063136340},
                 {-0.0742700134, -0.0289063030, -0.0017269460, -0.0375550146, -0.0487737922, -0.2616837868, -0.0821201295, -0.2530000167},
-                { 0.2549910127,  0.0995733692, -0.0009718388,  0.0149282808,  0.1791878897, -0.0823182816,  0.0582629256,  0.3219545182},
-                {-0.0694747557, -0.1880649148, -0.2740630911,  0.0720096468, -0.1800836914, -0.3518996425,  0.2486747833,  0.6257938167},
-                { 0.0536360918, -0.1339297778,  0.2241579764, -0.0195327484, -0.0054103808,  0.0347564518,  0.5120802482, -0.0329902864},
-                {-0.5933332356, -0.2488721082,  0.2357173629,  0.0177285473,  0.0856630593, -0.3567126300, -0.1600668126, -0.1010899621},
-                {-0.0514349819, -0.0854319435,  0.1125050061,  0.0063453560, -0.2250000688, -0.2209343090,  0.1964623477, -0.1512329924},
-                { 0.0197395947, -0.1997170581, -0.1425959019, -0.2749477910, -0.0969467073,  0.0603688520, -0.2826905192,  0.1794315473}};
+                {0.2549910127, 0.0995733692, -0.0009718388, 0.0149282808, 0.1791878897, -0.0823182816, 0.0582629256, 0.3219545182},
+                {-0.0694747557, -0.1880649148, -0.2740630911, 0.0720096468, -0.1800836914, -0.3518996425, 0.2486747833, 0.6257938167},
+                {0.0536360918, -0.1339297778, 0.2241579764, -0.0195327484, -0.0054103808, 0.0347564518, 0.5120802482, -0.0329902864},
+                {-0.5933332356, -0.2488721082, 0.2357173629, 0.0177285473, 0.0856630593, -0.3567126300, -0.1600668126, -0.1010899621},
+                {-0.0514349819, -0.0854319435, 0.1125050061, 0.0063453560, -0.2250000688, -0.2209343090, 0.1964623477, -0.1512329924},
+                {0.0197395947, -0.1997170581, -0.1425959019, -0.2749477910, -0.0969467073, 0.0603688520, -0.2826905192, 0.1794315473}};
         RealMatrix m = MatrixUtils.createRealMatrix(data);
         RealMatrix s = checkAEqualPTPt(m);
         checkSchurForm(s);
@@ -158,12 +156,13 @@ class SchurTransformerTest {
 
     ///////////////////////////////////////////////////////////////////////////
     // Test helpers
-    ///////////////////////////////////////////////////////////////////////////
+
+    /// ////////////////////////////////////////////////////////////////////////
 
     private RealMatrix checkAEqualPTPt(RealMatrix matrix) {
         SchurTransformer transformer = new SchurTransformer(matrix);
-        RealMatrix p  = transformer.getP();
-        RealMatrix t  = transformer.getT();
+        RealMatrix p = transformer.getP();
+        RealMatrix t = transformer.getT();
         RealMatrix pT = transformer.getPT();
 
         RealMatrix result = p.multiply(t).multiply(pT);
@@ -176,7 +175,7 @@ class SchurTransformerTest {
 
     private void checkOrthogonal(RealMatrix m) {
         RealMatrix mTm = m.transposeMultiply(m);
-        RealMatrix id  = MatrixUtils.createRealIdentityMatrix(mTm.getRowDimension());
+        RealMatrix id = MatrixUtils.createRealIdentityMatrix(mTm.getRowDimension());
         assertEquals(0, mTm.subtract(id).getNorm1(), 1.0e-14);
     }
 
@@ -196,7 +195,7 @@ class SchurTransformerTest {
     private void checkMatricesValues(double[][] matrix, double[][] pRef, double[][] hRef) {
 
         SchurTransformer transformer =
-            new SchurTransformer(MatrixUtils.createRealMatrix(matrix));
+                new SchurTransformer(MatrixUtils.createRealMatrix(matrix));
 
         // check values against known references
         RealMatrix p = transformer.getP();

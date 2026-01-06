@@ -34,7 +34,8 @@ import org.hipparchus.ode.ODEStateAndDerivative;
 import org.hipparchus.ode.sampling.ODEStateInterpolator;
 import org.hipparchus.util.FastMath;
 
-/** This class handles the state for one {@link ODEEventHandler
+/**
+ * This class handles the state for one {@link ODEEventHandler
  * event handler} during integration steps.
  *
  * <p>Each time the integrator proposes a step, the event handler
@@ -47,38 +48,58 @@ import org.hipparchus.util.FastMath;
  */
 public class DetectorBasedEventState implements EventState {
 
-    /** Event detector.
+    /**
+     * Event detector.
+     *
      * @since 3.0
      */
     private final ODEEventDetector detector;
 
-    /** Event solver.
+    /**
+     * Event solver.
+     *
      * @since 3.0
      */
     private final BracketedUnivariateSolver<UnivariateFunction> solver;
 
-    /** Event handler. */
+    /**
+     * Event handler.
+     */
     private final ODEEventHandler handler;
 
-    /** Time of the previous call to g. */
+    /**
+     * Time of the previous call to g.
+     */
     private double lastT;
 
-    /** Value from the previous call to g. */
+    /**
+     * Value from the previous call to g.
+     */
     private double lastG;
 
-    /** Time at the beginning of the step. */
+    /**
+     * Time at the beginning of the step.
+     */
     private double t0;
 
-    /** Value of the events handler at the beginning of the step. */
+    /**
+     * Value of the events handler at the beginning of the step.
+     */
     private double g0;
 
-    /** Sign of g0. */
+    /**
+     * Sign of g0.
+     */
     private boolean g0Positive;
 
-    /** Indicator of event expected during the step. */
+    /**
+     * Indicator of event expected during the step.
+     */
     private boolean pendingEvent;
 
-    /** Occurrence time of the pending event. */
+    /**
+     * Occurrence time of the pending event.
+     */
     private double pendingEventTime;
 
     /**
@@ -87,16 +108,24 @@ public class DetectorBasedEventState implements EventState {
      */
     private double stopTime;
 
-    /** Time after the current event. */
+    /**
+     * Time after the current event.
+     */
     private double afterEvent;
 
-    /** Value of the g function after the current event. */
+    /**
+     * Value of the g function after the current event.
+     */
     private double afterG;
 
-    /** The earliest time considered for events. */
+    /**
+     * The earliest time considered for events.
+     */
     private double earliestTimeConsidered;
 
-    /** Integration direction. */
+    /**
+     * Integration direction.
+     */
     private boolean forward;
 
     /**
@@ -105,29 +134,33 @@ public class DetectorBasedEventState implements EventState {
      */
     private boolean increasing;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param detector event detector
      * @since 3.0
      */
     public DetectorBasedEventState(final ODEEventDetector detector) {
 
-        this.detector     = detector;
-        this.solver       = detector.getSolver();
-        this.handler      = detector.getHandler();
+        this.detector = detector;
+        this.solver = detector.getSolver();
+        this.handler = detector.getHandler();
 
         // some dummy values ...
-        t0                = Double.NaN;
-        g0                = Double.NaN;
-        g0Positive        = true;
-        pendingEvent      = false;
-        pendingEventTime  = Double.NaN;
-        increasing        = true;
+        t0 = Double.NaN;
+        g0 = Double.NaN;
+        g0Positive = true;
+        pendingEvent = false;
+        pendingEventTime = Double.NaN;
+        increasing = true;
         earliestTimeConsidered = Double.NaN;
         afterEvent = Double.NaN;
         afterG = Double.NaN;
     }
 
-    /** Get the underlying event detector.
+    /**
+     * Get the underlying event detector.
+     *
      * @return underlying event detector
      * @since 3.0
      */
@@ -135,7 +168,9 @@ public class DetectorBasedEventState implements EventState {
         return detector;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void init(final ODEStateAndDerivative s0, final double t) {
         detector.init(s0, t);
@@ -143,9 +178,11 @@ public class DetectorBasedEventState implements EventState {
         lastG = Double.NaN;
     }
 
-    /** Compute the value of the switching function.
+    /**
+     * Compute the value of the switching function.
      * This function must be continuous (at least in its roots neighborhood),
      * as the integrator will need to find its roots to locate the events.
+     *
      * @param s the current state information: date, kinematics, attitude
      * @return value of the switching function
      */
@@ -157,13 +194,15 @@ public class DetectorBasedEventState implements EventState {
         return lastG;
     }
 
-    /** Reinitialize the beginning of the step.
+    /**
+     * Reinitialize the beginning of the step.
+     *
      * @param interpolator valid for the current step
-     * @exception MathIllegalStateException if the interpolator throws one because
-     * the number of functions evaluations is exceeded
+     * @throws MathIllegalStateException if the interpolator throws one because
+     *                                   the number of functions evaluations is exceeded
      */
     public void reinitializeBegin(final ODEStateInterpolator interpolator)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
 
         forward = interpolator.isForward();
         final ODEStateAndDerivative s0 = interpolator.getPreviousState();
@@ -198,7 +237,9 @@ public class DetectorBasedEventState implements EventState {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean evaluateStep(final ODEStateInterpolator interpolator)
             throws MathIllegalArgumentException, MathIllegalStateException {
@@ -210,7 +251,7 @@ public class DetectorBasedEventState implements EventState {
         final double dt = t1 - t0;
         if (FastMath.abs(dt) < solver.getAbsoluteAccuracy()) {
             // we cannot do anything on such a small step, don't trigger any events
-            pendingEvent     = false;
+            pendingEvent = false;
             pendingEventTime = Double.NaN;
             return false;
         }
@@ -240,15 +281,17 @@ public class DetectorBasedEventState implements EventState {
         }
 
         // no event during the whole step
-        pendingEvent     = false;
+        pendingEvent = false;
         pendingEventTime = Double.NaN;
         return false;
 
     }
 
-    /** Estimate next state to check.
-     * @param done state already checked
-     * @param target target state towards which we are checking
+    /**
+     * Estimate next state to check.
+     *
+     * @param done         state already checked
+     * @param target       target state towards which we are checking
      * @param interpolator step interpolator for the proposed step
      * @return intermediate state to check, or exactly {@code null}
      * if we already have {@code done == target}
@@ -262,9 +305,9 @@ public class DetectorBasedEventState implements EventState {
         } else {
             // we have to select some intermediate state
             // attempting to split the remaining time in an integer number of checks
-            final double dt       = target.getTime() - done.getTime();
+            final double dt = target.getTime() - done.getTime();
             final double maxCheck = detector.getMaxCheckInterval().currentInterval(done, dt >= 0.);
-            final int    n        = FastMath.max(1, (int) FastMath.ceil(FastMath.abs(dt) / maxCheck));
+            final int n = FastMath.max(1, (int) FastMath.ceil(FastMath.abs(dt) / maxCheck));
             return n == 1 ? target : interpolator.getInterpolatedState(done.getTime() + dt / n);
         }
     }
@@ -338,8 +381,8 @@ public class DetectorBasedEventState implements EventState {
                 } else {
                     beforeRootT = ta;
                     beforeRootG = newGa;
-                    afterRootT  = nextT;
-                    afterRootG  = nextG;
+                    afterRootT = nextT;
+                    afterRootG = nextG;
                 }
 
             }
@@ -348,7 +391,7 @@ public class DetectorBasedEventState implements EventState {
         // loop to skip through "fake" roots, i.e. where g(t) = g'(t) = 0.0
         // executed once if we didn't hit a special case above
         while ((afterRootG == 0.0 || afterRootG > 0.0 == g0Positive) &&
-               strictlyAfter(afterRootT, tb)) {
+                strictlyAfter(afterRootT, tb)) {
             if (loopG == 0.0) {
                 // ga == 0.0 and gb may or may not be 0.0
                 // handle the root at ta first
@@ -361,7 +404,7 @@ public class DetectorBasedEventState implements EventState {
                 if (forward) {
                     try {
                         final Interval interval =
-                                        solver.solveInterval(maxIterationCount, f, loopT, tb);
+                                solver.solveInterval(maxIterationCount, f, loopT, tb);
                         beforeRootT = interval.getLeftAbscissa();
                         beforeRootG = interval.getLeftValue();
                         afterRootT = interval.getRightAbscissa();
@@ -370,12 +413,12 @@ public class DetectorBasedEventState implements EventState {
                     } catch (RuntimeException e) { // NOPMD
                         // CHECKSTYLE: resume IllegalCatch check
                         throw new MathIllegalStateException(e, LocalizedODEFormats.FIND_ROOT,
-                                                            detector, loopT, loopG, tb, gb, lastT, lastG);
+                                detector, loopT, loopG, tb, gb, lastT, lastG);
                     }
                 } else {
                     try {
                         final Interval interval =
-                                        solver.solveInterval(maxIterationCount, f, tb, loopT);
+                                solver.solveInterval(maxIterationCount, f, tb, loopT);
                         beforeRootT = interval.getRightAbscissa();
                         beforeRootG = interval.getRightValue();
                         afterRootT = interval.getLeftAbscissa();
@@ -384,7 +427,7 @@ public class DetectorBasedEventState implements EventState {
                     } catch (RuntimeException e) { // NOPMD
                         // CHECKSTYLE: resume IllegalCatch check
                         throw new MathIllegalStateException(e, LocalizedODEFormats.FIND_ROOT,
-                                                            detector, tb, gb, loopT, loopG, lastT, lastG);
+                                detector, tb, gb, loopT, loopG, lastT, lastG);
                     }
                 }
             }
@@ -437,12 +480,14 @@ public class DetectorBasedEventState implements EventState {
         return FastMath.nextAfter(t, dir);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double getEventTime() {
         return pendingEvent ?
-               pendingEventTime :
-               (forward ? Double.POSITIVE_INFINITY : Double.NEGATIVE_INFINITY);
+                pendingEventTime :
+                (forward ? Double.POSITIVE_INFINITY : Double.NEGATIVE_INFINITY);
     }
 
     /**
@@ -485,7 +530,7 @@ public class DetectorBasedEventState implements EventState {
                 final boolean foundRoot = findRoot(interpolator, t0, g0, t, g);
                 // make sure the new root is not the same as the old root, if one exists
                 meFirst = foundRoot &&
-                          (Double.isNaN(oldPendingEventTime) || oldPendingEventTime != pendingEventTime);
+                        (Double.isNaN(oldPendingEventTime) || oldPendingEventTime != pendingEventTime);
             }
         }
 
@@ -497,7 +542,9 @@ public class DetectorBasedEventState implements EventState {
         return meFirst;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public EventOccurrence doEvent(final ODEStateAndDerivative state) {
         // check event is pending and is at the same time

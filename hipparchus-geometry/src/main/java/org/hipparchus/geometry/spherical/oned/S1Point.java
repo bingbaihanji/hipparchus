@@ -28,27 +28,38 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathUtils;
 import org.hipparchus.util.SinCos;
 
-/** This class represents a point on the 1-sphere.
+/**
+ * This class represents a point on the 1-sphere.
  * <p>Instances of this class are guaranteed to be immutable.</p>
  */
 public class S1Point implements Point<Sphere1D, S1Point> {
 
-   // CHECKSTYLE: stop ConstantName
-    /** A vector with all coordinates set to NaN. */
+    // CHECKSTYLE: stop ConstantName
+    /**
+     * A vector with all coordinates set to NaN.
+     */
     public static final S1Point NaN = new S1Point(Double.NaN, Vector2D.NaN);
     // CHECKSTYLE: resume ConstantName
 
-    /** Serializable UID. */
+    /**
+     * Serializable UID.
+     */
     private static final long serialVersionUID = 20131218L;
 
-    /** Azimuthal angle \( \alpha \). */
+    /**
+     * Azimuthal angle \( \alpha \).
+     */
     private final double alpha;
 
-    /** Corresponding 2D normalized vector. */
+    /**
+     * Corresponding 2D normalized vector.
+     */
     private final Vector2D vector;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a vector from its coordinates
+     *
      * @param alpha azimuthal angle \( \alpha \)
      * @see #getAlpha()
      */
@@ -56,49 +67,20 @@ public class S1Point implements Point<Sphere1D, S1Point> {
         this(MathUtils.normalizeAngle(alpha, FastMath.PI), buildVector(alpha));
     }
 
-    /** Build a point from its internal components.
-     * @param alpha azimuthal angle \( \alpha \)
+    /**
+     * Build a point from its internal components.
+     *
+     * @param alpha  azimuthal angle \( \alpha \)
      * @param vector corresponding vector
      */
     private S1Point(final double alpha, final Vector2D vector) {
-        this.alpha  = alpha;
+        this.alpha = alpha;
         this.vector = vector;
     }
 
-    /** Get the azimuthal angle \( \alpha \).
-     * @return azimuthal angle \( \alpha \)
-     * @see #S1Point(double)
-     */
-    public double getAlpha() {
-        return alpha;
-    }
-
-    /** Get the corresponding normalized vector in the 2D euclidean space.
-     * @return normalized vector
-     */
-    public Vector2D getVector() {
-        return vector;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public Space getSpace() {
-        return Sphere1D.getInstance();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public boolean isNaN() {
-        return Double.isNaN(alpha);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public double distance(final S1Point point) {
-        return distance(this, point);
-    }
-
-    /** Compute the distance (angular separation) between two points.
+    /**
+     * Compute the distance (angular separation) between two points.
+     *
      * @param p1 first vector
      * @param p2 second vector
      * @return the angular separation between p1 and p2
@@ -107,7 +89,63 @@ public class S1Point implements Point<Sphere1D, S1Point> {
         return Vector2D.angle(p1.vector, p2.vector);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * Build the 2D vector corresponding to the given angle.
+     *
+     * @param alpha angle
+     * @return the corresponding 2D vector
+     */
+    private static Vector2D buildVector(final double alpha) {
+        final SinCos sc = FastMath.sinCos(alpha);
+        return new Vector2D(sc.cos(), sc.sin());
+    }
+
+    /**
+     * Get the azimuthal angle \( \alpha \).
+     *
+     * @return azimuthal angle \( \alpha \)
+     * @see #S1Point(double)
+     */
+    public double getAlpha() {
+        return alpha;
+    }
+
+    /**
+     * Get the corresponding normalized vector in the 2D euclidean space.
+     *
+     * @return normalized vector
+     */
+    public Vector2D getVector() {
+        return vector;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Space getSpace() {
+        return Sphere1D.getInstance();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isNaN() {
+        return Double.isNaN(alpha);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double distance(final S1Point point) {
+        return distance(this, point);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public S1Point moveTowards(final S1Point other, final double ratio) {
         return new S1Point(alpha + ratio * (other.alpha - alpha));
@@ -128,8 +166,8 @@ public class S1Point implements Point<Sphere1D, S1Point> {
      *
      * @param other Object to test for equality to this
      * @return true if two points on the 1-sphere objects are equal, false if
-     *         object is null, not an instance of S1Point, or
-     *         not equal to this S1Point instance
+     * object is null, not an instance of S1Point, or
+     * not equal to this S1Point instance
      *
      */
     @Override
@@ -163,8 +201,8 @@ public class S1Point implements Point<Sphere1D, S1Point> {
      *
      * @param other Object to test for equality to this
      * @return true if two points objects are equal, false if
-     *         object is null, not an instance of S1Point, or
-     *         not equal to this S1Point instance
+     * object is null, not an instance of S1Point, or
+     * not equal to this S1Point instance
      * @since 2.1
      */
     public boolean equalsIeee754(Object other) {
@@ -195,16 +233,6 @@ public class S1Point implements Point<Sphere1D, S1Point> {
             return 542;
         }
         return 1759 * MathUtils.hash(alpha);
-    }
-
-    /**
-     * Build the 2D vector corresponding to the given angle.
-     * @param alpha angle
-     * @return the corresponding 2D vector
-     */
-    private static Vector2D buildVector(final double alpha) {
-        final SinCos sc = FastMath.sinCos(alpha);
-        return new Vector2D(sc.cos(), sc.sin());
     }
 
 }

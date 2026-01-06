@@ -30,10 +30,14 @@ import org.hipparchus.stat.LocalizedStatFormats;
  */
 public class ConfidenceInterval {
 
-    /** Lower endpoint of the interval */
+    /**
+     * Lower endpoint of the interval
+     */
     private double lowerBound;
 
-    /** Upper endpoint of the interval */
+    /**
+     * Upper endpoint of the interval
+     */
     private double upperBound;
 
     /**
@@ -52,8 +56,8 @@ public class ConfidenceInterval {
      * <li>{@code confidenceLevel} must be strictly between 0 and 1 (exclusive)</li>
      * </ul>
      *
-     * @param lowerBound lower endpoint of the interval
-     * @param upperBound upper endpoint of the interval
+     * @param lowerBound      lower endpoint of the interval
+     * @param upperBound      upper endpoint of the interval
      * @param confidenceLevel coverage probability
      * @throws MathIllegalArgumentException if the preconditions are not met
      */
@@ -64,29 +68,37 @@ public class ConfidenceInterval {
         this.confidenceLevel = confidenceLevel;
     }
 
-    /** Get lower endpoint of the interval.
+    /**
+     * Get lower endpoint of the interval.
+     *
      * @return the lower endpoint of the interval
      */
     public double getLowerBound() {
         return lowerBound;
     }
 
-    /** Get upper endpoint of the interval.
+    /**
+     * Get upper endpoint of the interval.
+     *
      * @return the upper endpoint of the interval
      */
     public double getUpperBound() {
         return upperBound;
     }
 
-    /** Get asserted probability that the interval contains the population parameter.
+    /**
+     * Get asserted probability that the interval contains the population parameter.
+     *
      * @return the asserted probability that the interval contains the
-     *         population parameter
+     * population parameter
      */
     public double getConfidenceLevel() {
         return confidenceLevel;
     }
 
-    /** Get String representation of the confidence interval.
+    /**
+     * Get String representation of the confidence interval.
+     *
      * @return String representation of the confidence interval
      */
     @Override
@@ -98,18 +110,18 @@ public class ConfidenceInterval {
      * Verifies that (lower, upper) is a valid non-empty interval and confidence
      * is strictly between 0 and 1.
      *
-     * @param lower lower endpoint
-     * @param upper upper endpoint
+     * @param lower      lower endpoint
+     * @param upper      upper endpoint
      * @param confidence confidence level
      */
     private void checkParameters(double lower, double upper, double confidence) {
         if (lower >= upper) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.LOWER_BOUND_NOT_BELOW_UPPER_BOUND,
-                                                   lower, upper);
+                    lower, upper);
         }
         if (confidence <= 0 || confidence >= 1) {
             throw new MathIllegalArgumentException(LocalizedStatFormats.OUT_OF_BOUNDS_CONFIDENCE_LEVEL,
-                                                   confidence, 0, 1);
+                    confidence, 0, 1);
         }
     }
 }

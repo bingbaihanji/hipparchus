@@ -36,9 +36,9 @@ class GillFieldStateInterpolatorTest extends RungeKuttaFieldStateInterpolatorAbs
                        FieldODEStateAndDerivative<T> softCurrentState,
                        FieldEquationsMapper<T> mapper) {
         return new GillFieldStateInterpolator<T>(field, forward, yDotK,
-                                                globalPreviousState, globalCurrentState,
-                                                softPreviousState, softCurrentState,
-                                                mapper);
+                globalPreviousState, globalCurrentState,
+                softPreviousState, softCurrentState,
+                mapper);
     }
 
     protected <T extends CalculusFieldElement<T>> FieldButcherArrayProvider<T>

@@ -31,10 +31,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -42,13 +39,15 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class InferenceTestUtilsTest {
 
-    private double[] classA = { 93.0, 103.0, 95.0, 101.0 };
-    private double[] classB = { 99.0, 92.0, 102.0, 100.0, 102.0 };
-    private double[] classC = { 110.0, 115.0, 111.0, 117.0, 128.0 };
+    private double[] classA = {93.0, 103.0, 95.0, 101.0};
+    private double[] classB = {99.0, 92.0, 102.0, 100.0, 102.0};
+    private double[] classC = {110.0, 115.0, 111.0, 117.0, 128.0};
 
     private List<double[]> classes = new ArrayList<double[]>();
     private OneWayAnova oneWayAnova = new OneWayAnova();
-
+    private double[] tooShortObs = {1.0};
+    private double[] emptyObs = {};
+    private StreamingStatistics emptyStats = new StreamingStatistics();
 
     @Test
     void testChiSquare() {
@@ -61,18 +60,18 @@ class InferenceTestUtilsTest {
         long[] observed = {10, 9, 11};
         double[] expected = {10, 10, 10};
         assertEquals(0.2,
-                     InferenceTestUtils.chiSquare(expected, observed), 10E-12, "chi-square statistic");
+                InferenceTestUtils.chiSquare(expected, observed), 10E-12, "chi-square statistic");
         assertEquals(0.904837418036,
-                     InferenceTestUtils.chiSquareTest(expected, observed), 1E-10, "chi-square p-value");
+                InferenceTestUtils.chiSquareTest(expected, observed), 1E-10, "chi-square p-value");
 
-        long[] observed1 = { 500, 623, 72, 70, 31 };
-        double[] expected1 = { 485, 541, 82, 61, 37 };
+        long[] observed1 = {500, 623, 72, 70, 31};
+        double[] expected1 = {485, 541, 82, 61, 37};
         assertEquals(9.023307936427388,
-                     InferenceTestUtils.chiSquare(expected1, observed1), 1E-10, "chi-square test statistic");
+                InferenceTestUtils.chiSquare(expected1, observed1), 1E-10, "chi-square test statistic");
         assertEquals(0.06051952647453607,
-                     InferenceTestUtils.chiSquareTest(expected1, observed1), 1E-9, "chi-square p-value");
+                InferenceTestUtils.chiSquareTest(expected1, observed1), 1E-9, "chi-square p-value");
         assertTrue(InferenceTestUtils.chiSquareTest(expected1, observed1, 0.07),
-                   "chi-square test reject");
+                "chi-square test reject");
         assertFalse(InferenceTestUtils.chiSquareTest(expected1, observed1, 0.05), "chi-square test accept");
 
         try {
@@ -82,8 +81,8 @@ class InferenceTestUtilsTest {
             // expected
         }
 
-        long[] tooShortObs = { 0 };
-        double[] tooShortEx = { 1 };
+        long[] tooShortObs = {0};
+        double[] tooShortEx = {1};
         try {
             InferenceTestUtils.chiSquare(tooShortEx, tooShortObs);
             fail("arguments too short, MathIllegalArgumentException expected");
@@ -92,8 +91,8 @@ class InferenceTestUtilsTest {
         }
 
         // unmatched arrays
-        long[] unMatchedObs = { 0, 1, 2, 3 };
-        double[] unMatchedEx = { 1, 1, 2 };
+        long[] unMatchedObs = {0, 1, 2, 3};
+        double[] unMatchedEx = {1, 1, 2};
         try {
             InferenceTestUtils.chiSquare(unMatchedEx, unMatchedObs);
             fail("arrays have different lengths, MathIllegalArgumentException expected");
@@ -127,19 +126,19 @@ class InferenceTestUtilsTest {
 
         // Target values computed using R version 1.8.1
 
-        long[][] counts = { {40, 22, 43}, {91, 21, 28}, {60, 10, 22}};
-        assertEquals( 22.709027688, InferenceTestUtils.chiSquare(counts), 1E-9, "chi-square test statistic");
+        long[][] counts = {{40, 22, 43}, {91, 21, 28}, {60, 10, 22}};
+        assertEquals(22.709027688, InferenceTestUtils.chiSquare(counts), 1E-9, "chi-square test statistic");
         assertEquals(0.000144751460134, InferenceTestUtils.chiSquareTest(counts), 1E-9, "chi-square p-value");
         assertTrue(InferenceTestUtils.chiSquareTest(counts, 0.0002), "chi-square test reject");
         assertFalse(InferenceTestUtils.chiSquareTest(counts, 0.0001), "chi-square test accept");
 
-        long[][] counts2 = {{10, 15}, {30, 40}, {60, 90} };
-        assertEquals( 0.168965517241, InferenceTestUtils.chiSquare(counts2), 1E-9, "chi-square test statistic");
+        long[][] counts2 = {{10, 15}, {30, 40}, {60, 90}};
+        assertEquals(0.168965517241, InferenceTestUtils.chiSquare(counts2), 1E-9, "chi-square test statistic");
         assertEquals(0.918987499852, InferenceTestUtils.chiSquareTest(counts2), 1E-9, "chi-square p-value");
         assertFalse(InferenceTestUtils.chiSquareTest(counts2, 0.1), "chi-square test accept");
 
         // ragged input array
-        long[][] counts3 = { {40, 22, 43}, {91, 21, 28}, {60, 10}};
+        long[][] counts3 = {{40, 22, 43}, {91, 21, 28}, {60, 10}};
         try {
             InferenceTestUtils.chiSquare(counts3);
             fail("Expecting MathIllegalArgumentException");
@@ -164,7 +163,7 @@ class InferenceTestUtilsTest {
         }
 
         // negative counts
-        long[][] counts6 = {{10, -2}, {30, 40}, {60, 90} };
+        long[][] counts6 = {{10, -2}, {30, 40}, {60, 90}};
         try {
             InferenceTestUtils.chiSquare(counts6);
             fail("Expecting MathIllegalArgumentException");
@@ -183,38 +182,36 @@ class InferenceTestUtilsTest {
 
     @Test
     void testChiSquareLargeTestStatistic() {
-        double[] exp = new double[] {
+        double[] exp = new double[]{
                 3389119.5, 649136.6, 285745.4, 25357364.76,
                 11291189.78, 543628.0, 232921.0, 437665.75
         };
 
-        long[] obs = new long[] { 2372383, 584222, 257170, 17750155, 7903832, 489265, 209628, 393899 };
+        long[] obs = new long[]{2372383, 584222, 257170, 17750155, 7903832, 489265, 209628, 393899};
 
         ChiSquareTest csti = new ChiSquareTest();
         double cst = csti.chiSquareTest(exp, obs);
         assertEquals(0.0, cst, 1E-3, "chi-square p-value");
         assertEquals(114875.90421929007,
-                     InferenceTestUtils.chiSquare(exp, obs), 1E-9, "chi-square test statistic");
+                InferenceTestUtils.chiSquare(exp, obs), 1E-9, "chi-square test statistic");
     }
 
-    /** Contingency table containing zeros - PR # 32531 */
+    /**
+     * Contingency table containing zeros - PR # 32531
+     */
     @Test
     void testChiSquareZeroCount() {
         // Target values computed using R version 1.8.1
-        long[][] counts = { {40, 0, 4}, {91, 1, 2}, {60, 2, 0}};
-        assertEquals( 9.67444662263, InferenceTestUtils.chiSquare(counts), 1E-9, "chi-square test statistic");
+        long[][] counts = {{40, 0, 4}, {91, 1, 2}, {60, 2, 0}};
+        assertEquals(9.67444662263, InferenceTestUtils.chiSquare(counts), 1E-9, "chi-square test statistic");
         assertEquals(0.0462835770603, InferenceTestUtils.chiSquareTest(counts), 1E-9, "chi-square p-value");
     }
-
-    private double[] tooShortObs = { 1.0 };
-    private double[] emptyObs = {};
-    private StreamingStatistics emptyStats = new StreamingStatistics();
 
     @Test
     void testOneSampleT() {
         double[] observed = {
-            93.0, 103.0, 95.0, 101.0, 91.0, 105.0, 96.0, 94.0,
-            101.0, 88.0, 98.0, 94.0, 101.0, 92.0, 95.0
+                93.0, 103.0, 95.0, 101.0, 91.0, 105.0, 96.0, 94.0,
+                101.0, 88.0, 98.0, 94.0, 101.0, 92.0, 95.0
         };
         double mu = 100.0;
         StreamingStatistics sampleStats = new StreamingStatistics();
@@ -286,8 +283,8 @@ class InferenceTestUtilsTest {
     @Test
     void testOneSampleTTest() {
         double[] oneSidedP = {
-            2d, 0d, 6d, 6d, 3d, 3d, 2d, 3d, -6d, 6d,
-            6d, 6d, 3d, 0d, 1d, 1d, 0d, 2d, 3d, 3d
+                2d, 0d, 6d, 6d, 3d, 3d, 2d, 3d, -6d, 6d,
+                6d, 6d, 3d, 0d, 1d, 1d, 0d, 2d, 3d, 3d
         };
         StreamingStatistics oneSidedPStats = new StreamingStatistics();
         for (int i = 0; i < oneSidedP.length; i++) {
@@ -295,7 +292,7 @@ class InferenceTestUtilsTest {
         }
         // Target comparison values computed using R version 1.8.1 (Linux version)
         assertEquals(3.86485535541, InferenceTestUtils.t(0d, oneSidedP), 10E-10, "one sample t stat");
-        assertEquals(3.86485535541, InferenceTestUtils.t(0d, oneSidedPStats),1E-10,"one sample t stat");
+        assertEquals(3.86485535541, InferenceTestUtils.t(0d, oneSidedPStats), 1E-10, "one sample t stat");
         assertEquals(0.000521637019637, InferenceTestUtils.tTest(0d, oneSidedP) / 2d, 10E-10, "one sample p value");
         assertEquals(0.000521637019637, InferenceTestUtils.tTest(0d, oneSidedPStats) / 2d, 10E-5, "one sample p value");
         assertTrue(InferenceTestUtils.tTest(0d, oneSidedP, 0.01), "one sample t-test reject");
@@ -321,8 +318,8 @@ class InferenceTestUtilsTest {
 
     @Test
     void testTwoSampleTHeterscedastic() {
-        double[] sample1 = { 7d, -4d, 18d, 17d, -3d, -5d, 1d, 10d, 11d, -2d };
-        double[] sample2 = { -1d, 12d, -1d, -3d, 3d, -5d, 5d, 2d, -11d, -1d, -3d };
+        double[] sample1 = {7d, -4d, 18d, 17d, -3d, -5d, 1d, 10d, 11d, -2d};
+        double[] sample2 = {-1d, 12d, -1d, -3d, 3d, -5d, 5d, 2d, -11d, -1d, -3d};
         StreamingStatistics sampleStats1 = new StreamingStatistics();
         for (int i = 0; i < sample1.length; i++) {
             sampleStats1.addValue(sample1[i]);
@@ -334,17 +331,17 @@ class InferenceTestUtilsTest {
 
         // Target comparison values computed using R version 1.8.1 (Linux version)
         assertEquals(1.60371728768,
-                     InferenceTestUtils.t(sample1, sample2), 1E-10, "two sample heteroscedastic t stat");
+                InferenceTestUtils.t(sample1, sample2), 1E-10, "two sample heteroscedastic t stat");
         assertEquals(1.60371728768,
-                     InferenceTestUtils.t(sampleStats1, sampleStats2), 1E-10, "two sample heteroscedastic t stat");
+                InferenceTestUtils.t(sampleStats1, sampleStats2), 1E-10, "two sample heteroscedastic t stat");
         assertEquals(0.128839369622,
-                     InferenceTestUtils.tTest(sample1, sample2), 1E-10, "two sample heteroscedastic p value");
+                InferenceTestUtils.tTest(sample1, sample2), 1E-10, "two sample heteroscedastic p value");
         assertEquals(0.128839369622,
-                     InferenceTestUtils.tTest(sampleStats1, sampleStats2), 1E-10, "two sample heteroscedastic p value");
+                InferenceTestUtils.tTest(sampleStats1, sampleStats2), 1E-10, "two sample heteroscedastic p value");
         assertTrue(InferenceTestUtils.tTest(sample1, sample2, 0.2),
-                   "two sample heteroscedastic t-test reject");
+                "two sample heteroscedastic t-test reject");
         assertTrue(InferenceTestUtils.tTest(sampleStats1, sampleStats2, 0.2),
-                   "two sample heteroscedastic t-test reject");
+                "two sample heteroscedastic t-test reject");
         assertFalse(InferenceTestUtils.tTest(sample1, sample2, 0.1), "two sample heteroscedastic t-test accept");
         assertFalse(InferenceTestUtils.tTest(sampleStats1, sampleStats2, 0.1), "two sample heteroscedastic t-test accept");
 
@@ -407,7 +404,7 @@ class InferenceTestUtilsTest {
 
     @Test
     void testTwoSampleTHomoscedastic() {
-        double[] sample1 ={2, 4, 6, 8, 10, 97};
+        double[] sample1 = {2, 4, 6, 8, 10, 97};
         double[] sample2 = {4, 6, 8, 10, 16};
         StreamingStatistics sampleStats1 = new StreamingStatistics();
         for (int i = 0; i < sample1.length; i++) {
@@ -420,11 +417,11 @@ class InferenceTestUtilsTest {
 
         // Target comparison values computed using R version 1.8.1 (Linux version)
         assertEquals(0.73096310086,
-                     InferenceTestUtils.homoscedasticT(sample1, sample2), 10E-11, "two sample homoscedastic t stat");
+                InferenceTestUtils.homoscedasticT(sample1, sample2), 10E-11, "two sample homoscedastic t stat");
         assertEquals(0.4833963785,
-                     InferenceTestUtils.homoscedasticTTest(sampleStats1, sampleStats2), 1E-10, "two sample homoscedastic p value");
+                InferenceTestUtils.homoscedasticTTest(sampleStats1, sampleStats2), 1E-10, "two sample homoscedastic p value");
         assertTrue(InferenceTestUtils.homoscedasticTTest(sample1, sample2, 0.49),
-                   "two sample homoscedastic t-test reject");
+                "two sample homoscedastic t-test reject");
         assertFalse(InferenceTestUtils.homoscedasticTTest(sample1, sample2, 0.48), "two sample homoscedastic t-test accept");
     }
 
@@ -458,17 +455,17 @@ class InferenceTestUtilsTest {
         classes.add(classB);
         classes.add(classC);
         assertEquals(oneWayAnova.anovaFValue(classes),
-                     InferenceTestUtils.oneWayAnovaFValue(classes), 10E-12);
+                InferenceTestUtils.oneWayAnovaFValue(classes), 10E-12);
         assertEquals(oneWayAnova.anovaPValue(classes),
-                     InferenceTestUtils.oneWayAnovaPValue(classes), 10E-12);
+                InferenceTestUtils.oneWayAnovaPValue(classes), 10E-12);
         assertEquals(oneWayAnova.anovaTest(classes, 0.01),
-                     InferenceTestUtils.oneWayAnovaTest(classes, 0.01));
+                InferenceTestUtils.oneWayAnovaTest(classes, 0.01));
     }
 
     @Test
     void testGTestGoodnesOfFit() throws Exception {
-        double[] exp = new double[] { 0.54d, 0.40d, 0.05d, 0.01d };
-        long[] obs = new long[] { 70, 79, 3, 4 };
+        double[] exp = new double[]{0.54d, 0.40d, 0.05d, 0.01d};
+        long[] obs = new long[]{70, 79, 3, 4};
 
         assertEquals(13.144799, InferenceTestUtils.g(exp, obs), 1E-5, "G test statistic");
         double p_gtgf = InferenceTestUtils.gTest(exp, obs);
@@ -478,8 +475,8 @@ class InferenceTestUtilsTest {
 
     @Test
     void testGTestIndependance() throws Exception {
-        long[] obs1 = new long[] { 268, 199, 42 };
-        long[] obs2 = new long[] { 807, 759, 184 };
+        long[] obs1 = new long[]{268, 199, 42};
+        long[] obs2 = new long[]{807, 759, 184};
 
         double g = InferenceTestUtils.gDataSetsComparison(obs1, obs2);
 
@@ -514,24 +511,24 @@ class InferenceTestUtilsTest {
 
     @Test
     void testKSOneSample() throws Exception {
-       final NormalDistribution unitNormal = new NormalDistribution(0d, 1d);
-       final double[] sample = KolmogorovSmirnovTestTest.gaussian;
-       final double tol = KolmogorovSmirnovTestTest.TOLERANCE;
-       assertEquals(0.3172069207622391, InferenceTestUtils.kolmogorovSmirnovTest(unitNormal, sample), tol);
-       assertEquals(0.0932947561266756, InferenceTestUtils.kolmogorovSmirnovStatistic(unitNormal, sample), tol);
+        final NormalDistribution unitNormal = new NormalDistribution(0d, 1d);
+        final double[] sample = KolmogorovSmirnovTestTest.gaussian;
+        final double tol = KolmogorovSmirnovTestTest.TOLERANCE;
+        assertEquals(0.3172069207622391, InferenceTestUtils.kolmogorovSmirnovTest(unitNormal, sample), tol);
+        assertEquals(0.0932947561266756, InferenceTestUtils.kolmogorovSmirnovStatistic(unitNormal, sample), tol);
     }
 
     @Test
     void testKSTwoSample() throws Exception {
         final double tol = KolmogorovSmirnovTestTest.TOLERANCE;
-        final double[] smallSample1 = { 6, 7, 9, 13, 19, 21, 22, 23, 24 };
-        final double[] smallSample2 = { 10, 11, 12, 16, 20, 27, 28, 32, 44, 54 };
+        final double[] smallSample1 = {6, 7, 9, 13, 19, 21, 22, 23, 24};
+        final double[] smallSample2 = {10, 11, 12, 16, 20, 27, 28, 32, 44, 54};
 
         assertEquals(0.105577085453247,
-                     InferenceTestUtils.kolmogorovSmirnovTest(smallSample1, smallSample2, false), tol);
+                InferenceTestUtils.kolmogorovSmirnovTest(smallSample1, smallSample2, false), tol);
         final double d = InferenceTestUtils.kolmogorovSmirnovStatistic(smallSample1, smallSample2);
         assertEquals(0.5, d, tol);
         assertEquals(0.105577085453247,
-                     InferenceTestUtils.exactP(d, smallSample1.length,smallSample2.length, false), tol);
+                InferenceTestUtils.exactP(d, smallSample1.length, smallSample2.length, false), tol);
     }
 }

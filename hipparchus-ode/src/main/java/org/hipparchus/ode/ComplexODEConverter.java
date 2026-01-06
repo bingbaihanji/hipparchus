@@ -19,7 +19,8 @@ package org.hipparchus.ode;
 
 import org.hipparchus.complex.Complex;
 
-/** This class converts {@link ComplexOrdinaryDifferentialEquation complex Ordinary
+/**
+ * This class converts {@link ComplexOrdinaryDifferentialEquation complex Ordinary
  * Differential Equations} into {@link OrdinaryDifferentialEquation real ones}.
  *
  * <p>This class is a wrapper around a {@link ComplexOrdinaryDifferentialEquation} which
@@ -69,18 +70,22 @@ import org.hipparchus.complex.Complex;
 
 public class ComplexODEConverter {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public ComplexODEConverter() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** Convert an equations set.
+    /**
+     * Convert an equations set.
+     *
      * @param equations equations to convert
      * @return converted equations
      */
@@ -112,7 +117,9 @@ public class ComplexODEConverter {
         };
     }
 
-    /** Convert a secondary equations set.
+    /**
+     * Convert a secondary equations set.
+     *
      * @param equations equations to convert
      * @return converted equations
      */
@@ -145,7 +152,9 @@ public class ComplexODEConverter {
         };
     }
 
-    /** Convert a complex state (typically the initial state).
+    /**
+     * Convert a complex state (typically the initial state).
+     *
      * @param state state to convert
      * @return converted state
      */
@@ -155,29 +164,33 @@ public class ComplexODEConverter {
             secondary[index] = convert(state.getSecondaryState(index + 1));
         }
         return new ODEState(state.getTime(),
-                            convert(state.getPrimaryState()),
-                            secondary);
+                convert(state.getPrimaryState()),
+                secondary);
     }
 
-    /** Convert a real state and derivatives (typically the final state or some intermediate state for
+    /**
+     * Convert a real state and derivatives (typically the final state or some intermediate state for
      * step handling or event handling).
+     *
      * @param state state to convert
      * @return converted state
      */
     public ComplexODEStateAndDerivative convertState(final ODEStateAndDerivative state) {
-        final Complex[][] secondary           = new Complex[state.getNumberOfSecondaryStates()][];
+        final Complex[][] secondary = new Complex[state.getNumberOfSecondaryStates()][];
         final Complex[][] secondaryDerivative = new Complex[state.getNumberOfSecondaryStates()][];
         for (int index = 0; index < secondary.length; ++index) {
-            secondary[index]           = convert(state.getSecondaryState(index + 1));
+            secondary[index] = convert(state.getSecondaryState(index + 1));
             secondaryDerivative[index] = convert(state.getSecondaryDerivative(index + 1));
         }
         return new ComplexODEStateAndDerivative(state.getTime(),
-                                                convert(state.getPrimaryState()),
-                                                convert(state.getPrimaryDerivative()),
-                                                secondary, secondaryDerivative);
+                convert(state.getPrimaryState()),
+                convert(state.getPrimaryDerivative()),
+                secondary, secondaryDerivative);
     }
 
-    /** Convert a real array into a complex array.
+    /**
+     * Convert a real array into a complex array.
+     *
      * @param a array to convert
      * @return converted array
      */
@@ -189,14 +202,16 @@ public class ComplexODEConverter {
         return converted;
     }
 
-    /** Convert a complex array into a real array.
+    /**
+     * Convert a complex array into a real array.
+     *
      * @param a array to convert
      * @return converted array
      */
     private double[] convert(final Complex[] a) {
         final double[] converted = new double[a.length * 2];
         for (int i = 0; i < a.length; ++i) {
-            converted[2 * i]     = a[i].getReal();
+            converted[2 * i] = a[i].getReal();
             converted[2 * i + 1] = a[i].getImaginary();
         }
         return converted;

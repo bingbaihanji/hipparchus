@@ -18,16 +18,20 @@ package org.hipparchus.optim.nonlinear.vector.constrained;
 
 import org.hipparchus.linear.RealVector;
 
-/**  Equality Constraint.
+/**
+ * Equality Constraint.
+ *
  * @since 3.1
  */
 public abstract class EqualityConstraint extends BoundedConstraint {
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param value equality value
      */
-     public EqualityConstraint(final RealVector value) {
-         super(value, value);
-     }
+    public EqualityConstraint(final RealVector value) {
+        super(value, value);
+    }
 
 }

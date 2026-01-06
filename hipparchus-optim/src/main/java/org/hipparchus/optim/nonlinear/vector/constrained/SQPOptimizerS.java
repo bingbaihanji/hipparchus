@@ -16,17 +16,12 @@
  */
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
-import java.util.ArrayList;
-import java.util.Collections;
-
-import org.hipparchus.linear.Array2DRowRealMatrix;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.EigenDecompositionSymmetric;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.util.FastMath;
+
+import java.util.ArrayList;
+import java.util.Collections;
 
 /**
  * Sequential Quadratic Programming Optimizer.
@@ -39,31 +34,46 @@ import org.hipparchus.util.FastMath;
  * <p>
  * Algorithm based on paper:"On the convergence of a sequential quadratic
  * programming method(Klaus Shittkowki,January 1982)"
+ *
  * @since 3.1
  * @deprecated as of 4.1, replaced by {@link SQPOptimizerS2}
  */
 @Deprecated
 public class SQPOptimizerS extends AbstractSQPOptimizer {
 
-    /** Forgetting factor. */
+    /**
+     * Forgetting factor.
+     */
     private static final int FORGETTING_FACTOR = 10;
 
-    /** Jacobian constraint. */
+    /**
+     * Jacobian constraint.
+     */
     private RealMatrix constraintJacob;
 
-    /** Value of the equality constraint. */
+    /**
+     * Value of the equality constraint.
+     */
     private RealVector equalityEval;
 
-    /** Value of the inequality constraint. */
+    /**
+     * Value of the inequality constraint.
+     */
     private RealVector inequalityEval;
 
-    /** Gradient of the objective function. */
+    /**
+     * Gradient of the objective function.
+     */
     private RealVector functionGradient;
 
-    /** Hessian of the objective function. */
+    /**
+     * Hessian of the objective function.
+     */
     private RealMatrix hessian;
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public LagrangeSolution doOptimize() {
         int me = 0;
@@ -187,7 +197,6 @@ public class SQPOptimizerS extends AbstractSQPOptimizer {
             }
 
 
-
             if (getSettings().getConvCriteria() == 0) {
                 if (dx.mapMultiply(alpha).dotProduct(hessian.operate(dx.mapMultiply(alpha))) < getSettings().getEps() * getSettings().getEps()) {
 //                    x = x.add(dx.mapMultiply(alfa));
@@ -217,7 +226,7 @@ public class SQPOptimizerS extends AbstractSQPOptimizer {
                     max = max * 1.3;
                 }
                 while ((alfaPenalty - max) >= getSettings().getMu() * alpha * currentPenaltyGrad &&
-                       search < getSettings().getMaxLineSearchIteration()) {
+                        search < getSettings().getMaxLineSearchIteration()) {
 
                     double alfaStar = -0.5 * alpha * alpha * currentPenaltyGrad / (-alpha * currentPenaltyGrad + alfaPenalty - currentPenalty);
 
@@ -517,7 +526,7 @@ public class SQPOptimizerS extends AbstractSQPOptimizer {
 
             mi = getIqConstraint().dimY();
             violated = inequalityEval.subtract(getIqConstraint().getLowerBound()).getMinValue() <= getSettings().getEps() ||
-                       y.getMaxValue() >= 0;
+                    y.getMaxValue() >= 0;
 
         }
         // violated = true;
@@ -602,8 +611,8 @@ public class SQPOptimizerS extends AbstractSQPOptimizer {
         }
 
         return new LagrangeSolution(sol.getX().getSubVector(0, x.getDimension()),
-                                    sol.getLambda().getSubVector(0, me + mi),
-                                    sigma);
+                sol.getLambda().getSubVector(0, me + mi),
+                sigma);
 
     }
 
@@ -654,8 +663,8 @@ public class SQPOptimizerS extends AbstractSQPOptimizer {
         RealMatrix Hnew = oldH1.add(firstTerm).subtract(secondTerm.scalarMultiply(1.0 / thirtTerm));
         //RESET HESSIAN IF NOT POSITIVE DEFINITE
         EigenDecompositionSymmetric dsX = new EigenDecompositionSymmetric(Hnew,
-                                                                          getMatrixDecompositionTolerance().getEpsMatrixDecomposition(),
-                                                                          true);
+                getMatrixDecompositionTolerance().getEpsMatrixDecomposition(),
+                true);
         double min = new ArrayRealVector(dsX.getEigenvalues()).getMinValue();
         if (min < 0) {
             Hnew = MatrixUtils.createRealIdentityMatrix(oldH.getRowDimension());

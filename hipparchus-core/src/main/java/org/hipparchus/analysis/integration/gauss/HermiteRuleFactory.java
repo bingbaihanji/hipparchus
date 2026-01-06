@@ -33,7 +33,7 @@ import org.hipparchus.util.Pair;
  * Such a quadrature rule allows the calculation of improper integrals
  * of a function
  * <p>
- *  \(f(x) e^{-x^2}\)
+ * \(f(x) e^{-x^2}\)
  * </p>
  * <p>
  * Recurrence relation and weights computation follow
@@ -44,28 +44,34 @@ import org.hipparchus.util.Pair;
  */
 public class HermiteRuleFactory extends AbstractRuleFactory {
 
-    /** √π. */
+    /**
+     * √π.
+     */
     private static final double SQRT_PI = 1.77245385090551602729;
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public HermiteRuleFactory() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected Pair<double[], double[]> computeRule(int numberOfPoints)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         if (numberOfPoints == 1) {
             // Break recursion.
-            return new Pair<>(new double[] { 0 } , new double[] { SQRT_PI });
+            return new Pair<>(new double[]{0}, new double[]{SQRT_PI});
         }
 
         // find nodes as roots of Hermite polynomial
@@ -84,10 +90,11 @@ public class HermiteRuleFactory extends AbstractRuleFactory {
 
     }
 
-    /** Hermite polynomial, normalized to avoid overflow.
+    /**
+     * Hermite polynomial, normalized to avoid overflow.
      * <p>
      * The regular Hermite polynomials and associated weights are given by:
-     *   <pre>
+     * <pre>
      *     H₀(x)   = 1
      *     H₁(x)   = 2 x
      *     Hₙ₊₁(x) = 2x Hₙ(x) - 2n Hₙ₋₁(x), and H'ₙ(x) = 2n Hₙ₋₁(x)
@@ -97,7 +104,7 @@ public class HermiteRuleFactory extends AbstractRuleFactory {
      * <p>
      * In order to avoid overflow with normalize the polynomials hₙ(x) = Hₙ(x) / √[2ⁿ n!]
      * so the recurrence relations and weights become:
-     *   <pre>
+     * <pre>
      *     h₀(x)   = 1
      *     h₁(x)   = √2 x
      *     hₙ₊₁(x) = [√2 x hₙ(x) - √n hₙ₋₁(x)]/√(n+1), and h'ₙ(x) = 2n hₙ₋₁(x)
@@ -107,20 +114,28 @@ public class HermiteRuleFactory extends AbstractRuleFactory {
      */
     private static class Hermite {
 
-        /** √2. */
+        /**
+         * √2.
+         */
         private static final double SQRT2 = FastMath.sqrt(2);
 
-        /** Degree. */
+        /**
+         * Degree.
+         */
         private final int degree;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param degree polynomial degree
          */
         Hermite(int degree) {
             this.degree = degree;
         }
 
-        /** Compute ratio H(x)/H'(x).
+        /**
+         * Compute ratio H(x)/H'(x).
+         *
          * @param x point at which ratio must be computed
          * @return ratio H(x)/H'(x)
          */
@@ -129,19 +144,21 @@ public class HermiteRuleFactory extends AbstractRuleFactory {
             return h[0] / (h[1] * 2 * degree);
         }
 
-        /** Compute Nₙ(x) and Nₙ₋₁(x).
+        /**
+         * Compute Nₙ(x) and Nₙ₋₁(x).
+         *
          * @param x point at which polynomials are evaluated
          * @return array containing Nₙ(x) at index 0 and Nₙ₋₁(x) at index 1
          */
         private double[] hNhNm1(final double x) {
-            double[] h = { SQRT2 * x, 1 };
+            double[] h = {SQRT2 * x, 1};
             double sqrtN = 1;
             for (int n = 1; n < degree; n++) {
                 // apply recurrence relation hₙ₊₁(x) = [√2 x hₙ(x) - √n hₙ₋₁(x)]/√(n+1)
                 final double sqrtNp = FastMath.sqrt(n + 1);
                 final double hp = (h[0] * x * SQRT2 - h[1] * sqrtN) / sqrtNp;
-                h[1]  = h[0];
-                h[0]  = hp;
+                h[1] = h[0];
+                h[0] = hp;
                 sqrtN = sqrtNp;
             }
             return h;

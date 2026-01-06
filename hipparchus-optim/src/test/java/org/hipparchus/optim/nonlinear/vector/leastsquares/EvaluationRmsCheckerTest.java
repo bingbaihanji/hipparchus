@@ -25,27 +25,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Unit tests for {@link EvaluationRmsChecker}. */
+/**
+ * Unit tests for {@link EvaluationRmsChecker}.
+ */
 class EvaluationRmsCheckerTest {
-
-    /** check {@link ConvergenceChecker#converged(int, Object, Object)}. */
-    @Test
-    void testConverged() {
-        //setup
-        ConvergenceChecker<Evaluation> checker = new EvaluationRmsChecker(0.1, 1);
-        Evaluation e200 = mockEvaluation(200);
-        Evaluation e1 = mockEvaluation(1);
-
-        //action + verify
-        //just matches rel tol
-        assertTrue(checker.converged(0, e200, mockEvaluation(210)));
-        //just matches abs tol
-        assertTrue(checker.converged(0, e1, mockEvaluation(1.9)));
-        //matches both
-        assertTrue(checker.converged(0, e1, mockEvaluation(1.01)));
-        //matches neither
-        assertFalse(checker.converged(0, e200, mockEvaluation(300)));
-    }
 
     /**
      * Create a mock {@link Evaluation}.
@@ -91,6 +74,27 @@ class EvaluationRmsCheckerTest {
                 return null;
             }
         };
+    }
+
+    /**
+     * check {@link ConvergenceChecker#converged(int, Object, Object)}.
+     */
+    @Test
+    void testConverged() {
+        //setup
+        ConvergenceChecker<Evaluation> checker = new EvaluationRmsChecker(0.1, 1);
+        Evaluation e200 = mockEvaluation(200);
+        Evaluation e1 = mockEvaluation(1);
+
+        //action + verify
+        //just matches rel tol
+        assertTrue(checker.converged(0, e200, mockEvaluation(210)));
+        //just matches abs tol
+        assertTrue(checker.converged(0, e1, mockEvaluation(1.9)));
+        //matches both
+        assertTrue(checker.converged(0, e1, mockEvaluation(1.01)));
+        //matches neither
+        assertFalse(checker.converged(0, e200, mockEvaluation(300)));
     }
 
 }

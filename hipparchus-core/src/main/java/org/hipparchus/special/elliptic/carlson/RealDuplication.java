@@ -18,7 +18,8 @@ package org.hipparchus.special.elliptic.carlson;
 
 import org.hipparchus.util.FastMath;
 
-/** Duplication algorithm for Carlson symmetric forms.
+/**
+ * Duplication algorithm for Carlson symmetric forms.
  * <p>
  * The algorithms are described in B. C. Carlson 1995 paper
  * "Numerical computation of real or complex elliptic integrals", with
@@ -28,20 +29,29 @@ import org.hipparchus.util.FastMath;
  * <a href="https://dlmf.nist.gov/19.36#i">section 19.36(i)</a>
  * of Digital Library of Mathematical Functions.
  * </p>
+ *
  * @since 2.0
  */
 abstract class RealDuplication {
 
-    /** Max number of iterations. */
+    /**
+     * Max number of iterations.
+     */
     private static final int M_MAX = 16;
 
-    /** Symmetric variables of the integral, plus mean point. */
+    /**
+     * Symmetric variables of the integral, plus mean point.
+     */
     private final double[] initialVA;
 
-    /** Convergence criterion. */
+    /**
+     * Convergence criterion.
+     */
     private final double q;
 
-    /** Constructor.
+    /**
+     * Constructor.
+     *
      * @param v symmetric variables of the integral
      */
     RealDuplication(final double... v) {
@@ -60,7 +70,9 @@ abstract class RealDuplication {
 
     }
 
-    /** Get the i<sup>th</sup> symmetric variable.
+    /**
+     * Get the i<sup>th</sup> symmetric variable.
+     *
      * @param i index of the variable
      * @return i<sup>th</sup> symmetric variable
      */
@@ -68,51 +80,61 @@ abstract class RealDuplication {
         return initialVA[i];
     }
 
-    /** Compute initial mean point.
+    /**
+     * Compute initial mean point.
      * <p>
      * The initial mean point is put as the last array element
      * </>
+     *
      * @param va symmetric variables of the integral (plus placeholder for initial mean point)
      */
     protected abstract void initialMeanPoint(double[] va);
 
-    /** Compute convergence criterion.
-     * @param r relative tolerance
+    /**
+     * Compute convergence criterion.
+     *
+     * @param r   relative tolerance
      * @param max max(|a0-v[i]|)
      * @return convergence criterion
      */
     protected abstract double convergenceCriterion(double r, double max);
 
-    /** Update reduced variables in place.
+    /**
+     * Update reduced variables in place.
      * <ul>
      *  <li>vₘ₊₁|i] ← (vₘ[i] + λₘ) / 4</li>
      *  <li>aₘ₊₁ ← (aₘ + λₘ) / 4</li>
      * </ul>
-     * @param m iteration index
-     * @param vaM reduced variables and mean point (updated in place)
+     *
+     * @param m     iteration index
+     * @param vaM   reduced variables and mean point (updated in place)
      * @param sqrtM square roots of reduced variables
      * @param fourM 4<sup>m</sup>
      */
     protected abstract void update(int m, double[] vaM, double[] sqrtM, double fourM);
 
-    /** Evaluate integral.
-     * @param va0 initial symmetric variables and mean point of the integral
-     * @param aM reduced mean point
+    /**
+     * Evaluate integral.
+     *
+     * @param va0   initial symmetric variables and mean point of the integral
+     * @param aM    reduced mean point
      * @param fourM 4<sup>m</sup>
      * @return integral value
      */
     protected abstract double evaluate(double[] va0, double aM, double fourM);
 
-    /** Compute Carlson elliptic integral.
+    /**
+     * Compute Carlson elliptic integral.
+     *
      * @return Carlson elliptic integral
      */
     public double integral() {
 
         // duplication iterations
-        final int       n    = initialVA.length - 1;
-        final double[] vaM   = initialVA.clone();
+        final int n = initialVA.length - 1;
+        final double[] vaM = initialVA.clone();
         final double[] sqrtM = new double[n];
-        double         fourM = 1.0;
+        double fourM = 1.0;
         for (int m = 0; m < M_MAX; ++m) {
 
             if (m > 0 && q < fourM * FastMath.abs(vaM[n])) {

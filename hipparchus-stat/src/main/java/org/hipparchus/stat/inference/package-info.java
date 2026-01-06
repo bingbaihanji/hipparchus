@@ -21,7 +21,7 @@
  */
 /**
  *
- *      Classes providing hypothesis testing.
+ * Classes providing hypothesis testing.
  *
  */
 package org.hipparchus.stat.inference;

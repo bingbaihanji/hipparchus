@@ -22,16 +22,16 @@
 
 package org.hipparchus.ode;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.ode.sampling.FieldODEStepHandler;
 import org.hipparchus.ode.sampling.FieldODEStateInterpolator;
+import org.hipparchus.ode.sampling.FieldODEStepHandler;
 import org.hipparchus.util.FastMath;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * This class stores all information provided by an ODE integrator
@@ -76,52 +76,65 @@ import org.hipparchus.util.FastMath;
  * org.hipparchus.ode.nonstiff.AdaptiveStepsizeFieldIntegrator adaptive
  * step size integrators}).</p>
  *
+ * @param <T> the type of the field elements
  * @see FieldODEStepHandler
  * @see FieldODEStateInterpolator
- * @param <T> the type of the field elements
  */
 
 public class FieldDenseOutputModel<T extends CalculusFieldElement<T>>
-    implements FieldODEStepHandler<T> {
+        implements FieldODEStepHandler<T> {
 
-    /** Initial integration time. */
+    /**
+     * Initial integration time.
+     */
     private T initialTime;
 
-    /** Final integration time. */
+    /**
+     * Final integration time.
+     */
     private T finalTime;
 
-    /** Integration direction indicator. */
+    /**
+     * Integration direction indicator.
+     */
     private boolean forward;
 
-    /** Current interpolator index. */
+    /**
+     * Current interpolator index.
+     */
     private int index;
 
-    /** Steps table. */
+    /**
+     * Steps table.
+     */
     private List<FieldODEStateInterpolator<T>> steps;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build an empty continuous output model.
      */
     public FieldDenseOutputModel() {
-        steps       = new ArrayList<>();
+        steps = new ArrayList<>();
         initialTime = null;
-        finalTime   = null;
-        forward     = true;
-        index       = 0;
+        finalTime = null;
+        forward = true;
+        index = 0;
     }
 
-    /** Append another model at the end of the instance.
+    /**
+     * Append another model at the end of the instance.
+     *
      * @param model model to add at the end of the instance
-     * @exception MathIllegalArgumentException if the model to append is not
-     * compatible with the instance (dimension of the state vector,
-     * propagation direction, hole between the dates)
-     * @exception MathIllegalArgumentException if the dimensions of the states or
-     * the number of secondary states do not match
-     * @exception MathIllegalStateException if the number of functions evaluations is exceeded
-     * during step finalization
+     * @throws MathIllegalArgumentException if the model to append is not
+     *                                      compatible with the instance (dimension of the state vector,
+     *                                      propagation direction, hole between the dates)
+     * @throws MathIllegalArgumentException if the dimensions of the states or
+     *                                      the number of secondary states do not match
+     * @throws MathIllegalStateException    if the number of functions evaluations is exceeded
+     *                                      during step finalization
      */
     public void append(final FieldDenseOutputModel<T> model)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         if (model.steps.isEmpty()) {
             return;
@@ -129,7 +142,7 @@ public class FieldDenseOutputModel<T extends CalculusFieldElement<T>>
 
         if (steps.isEmpty()) {
             initialTime = model.initialTime;
-            forward     = model.forward;
+            forward = model.forward;
         } else {
 
             // safety checks
@@ -146,13 +159,13 @@ public class FieldDenseOutputModel<T extends CalculusFieldElement<T>>
             }
 
             final FieldODEStateInterpolator<T> lastInterpolator = steps.get(index);
-            final T current  = lastInterpolator.getCurrentState().getTime();
+            final T current = lastInterpolator.getCurrentState().getTime();
             final T previous = lastInterpolator.getPreviousState().getTime();
             final T step = current.subtract(previous);
             final T gap = model.getInitialTime().subtract(current);
             if (gap.abs().subtract(step.abs().multiply(1.0e-3)).getReal() > 0) {
                 throw new MathIllegalArgumentException(LocalizedODEFormats.HOLE_BETWEEN_MODELS_TIME_RANGES,
-                                                       gap.norm());
+                        gap.norm());
             }
 
         }
@@ -164,50 +177,59 @@ public class FieldDenseOutputModel<T extends CalculusFieldElement<T>>
 
     }
 
-    /** Check dimensions equality.
+    /**
+     * Check dimensions equality.
+     *
      * @param d1 first dimension
      * @param d2 second dimansion
-     * @exception MathIllegalArgumentException if dimensions do not match
+     * @throws MathIllegalArgumentException if dimensions do not match
      */
     private void checkDimensionsEquality(final int d1, final int d2)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         if (d1 != d2) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   d2, d1);
+                    d2, d1);
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void init(final FieldODEStateAndDerivative<T> initialState, final T t) {
         initialTime = initialState.getTime();
-        finalTime   = t;
-        forward     = true;
-        index       = 0;
+        finalTime = t;
+        forward = true;
+        index = 0;
         steps.clear();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void handleStep(final FieldODEStateInterpolator<T> interpolator) {
 
         if (steps.isEmpty()) {
             initialTime = interpolator.getPreviousState().getTime();
-            forward     = interpolator.isForward();
+            forward = interpolator.isForward();
         }
 
         steps.add(interpolator);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void finish(FieldODEStateAndDerivative<T> finalState) {
         finalTime = finalState.getTime();
-        index     = steps.size() - 1;
+        index = steps.size() - 1;
     }
 
     /**
      * Get the initial integration time.
+     *
      * @return initial integration time
      */
     public T getInitialTime() {
@@ -216,6 +238,7 @@ public class FieldDenseOutputModel<T extends CalculusFieldElement<T>>
 
     /**
      * Get the final integration time.
+     *
      * @return final integration time
      */
     public T getFinalTime() {
@@ -224,6 +247,7 @@ public class FieldDenseOutputModel<T extends CalculusFieldElement<T>>
 
     /**
      * Get the state at interpolated time.
+     *
      * @param time time of the interpolated point
      * @return state at interpolated time
      */
@@ -272,7 +296,7 @@ public class FieldDenseOutputModel<T extends CalculusFieldElement<T>>
             final T tMed = sMed.getPreviousState().getTime().add(sMed.getCurrentState().getTime()).multiply(0.5);
 
             if (tMed.subtract(tMin).abs().subtract(1.0e-6).getReal() < 0 ||
-                tMax.subtract(tMed).abs().subtract(1.0e-6).getReal() < 0) {
+                    tMax.subtract(tMed).abs().subtract(1.0e-6).getReal() < 0) {
                 // too close to the bounds, we estimate using a simple dichotomy
                 index = iMed;
             } else {
@@ -285,15 +309,15 @@ public class FieldDenseOutputModel<T extends CalculusFieldElement<T>>
                 final T dt1 = time.subtract(tMax);
                 final T dt2 = time.subtract(tMed);
                 final T dt3 = time.subtract(tMin);
-                final T iLagrange =           dt2.multiply(dt3).multiply(d23).multiply(iMax).
-                                     subtract(dt1.multiply(dt3).multiply(d13).multiply(iMed)).
-                                     add(     dt1.multiply(dt2).multiply(d12).multiply(iMin)).
-                                     divide(d12.multiply(d23).multiply(d13));
+                final T iLagrange = dt2.multiply(dt3).multiply(d23).multiply(iMax).
+                        subtract(dt1.multiply(dt3).multiply(d13).multiply(iMed)).
+                        add(dt1.multiply(dt2).multiply(d12).multiply(iMin)).
+                        divide(d12.multiply(d23).multiply(d13));
                 index = (int) FastMath.rint(iLagrange.getReal());
             }
 
             // force the next size reduction to be at least one tenth
-            final int low  = FastMath.max(iMin + 1, (9 * iMin + iMax) / 10);
+            final int low = FastMath.max(iMin + 1, (9 * iMin + iMax) / 10);
             final int high = FastMath.min(iMax - 1, (iMin + 9 * iMax) / 10);
             if (index < low) {
                 index = low;
@@ -313,8 +337,10 @@ public class FieldDenseOutputModel<T extends CalculusFieldElement<T>>
 
     }
 
-    /** Compare a step interval and a double.
-     * @param time point to locate
+    /**
+     * Compare a step interval and a double.
+     *
+     * @param time     point to locate
      * @param interval step interval
      * @return -1 if the double is before the interval, 0 if it is in
      * the interval, and +1 if it is after the interval, according to

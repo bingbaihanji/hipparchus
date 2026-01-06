@@ -32,20 +32,12 @@ import java.text.NumberFormat;
 import java.text.ParsePosition;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class Vector1DFormatAbstractTest {
 
     Vector1DFormat vector1DFormat = null;
     Vector1DFormat vector1DFormatSquare = null;
-
-    protected abstract Locale getLocale();
-
-    protected abstract char getDecimalCharacter();
 
     protected Vector1DFormatAbstractTest() {
         vector1DFormat = Vector1DFormat.getVector1DFormat(getLocale());
@@ -54,6 +46,10 @@ public abstract class Vector1DFormatAbstractTest {
         vector1DFormatSquare = new Vector1DFormat("[", "]", nf);
     }
 
+    protected abstract Locale getLocale();
+
+    protected abstract char getDecimalCharacter();
+
     @Test
     public void testDefaults() {
         VectorFormat<Euclidean1D, Vector1D> vFormat = new VectorFormat<Euclidean1D, Vector1D>() {
@@ -61,9 +57,11 @@ public abstract class Vector1DFormatAbstractTest {
                                        StringBuffer toAppendTo, FieldPosition pos) {
                 return null;
             }
+
             public Vector<Euclidean1D, Vector1D> parse(String source, ParsePosition parsePosition) {
                 return null;
             }
+
             public Vector<Euclidean1D, Vector1D> parse(String source) {
                 return null;
             }
@@ -82,9 +80,11 @@ public abstract class Vector1DFormatAbstractTest {
                                        StringBuffer toAppendTo, FieldPosition pos) {
                 return null;
             }
+
             public Vector<Euclidean1D, Vector1D> parse(String source, ParsePosition parsePosition) {
                 return null;
             }
+
             public Vector<Euclidean1D, Vector1D> parse(String source) {
                 return null;
             }
@@ -102,9 +102,11 @@ public abstract class Vector1DFormatAbstractTest {
                                        StringBuffer toAppendTo, FieldPosition pos) {
                 return null;
             }
+
             public Vector<Euclidean1D, Vector1D> parse(String source, ParsePosition parsePosition) {
                 return null;
             }
+
             public Vector<Euclidean1D, Vector1D> parse(String source) {
                 return null;
             }
@@ -126,8 +128,8 @@ public abstract class Vector1DFormatAbstractTest {
     public void testSimpleWithDecimals() {
         Vector1D c = new Vector1D(1.23);
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "23}";
+                "{1" + getDecimalCharacter() +
+                        "23}";
         String actual = vector1DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -136,8 +138,8 @@ public abstract class Vector1DFormatAbstractTest {
     public void testSimpleWithDecimalsTrunc() {
         Vector1D c = new Vector1D(1.232323232323);
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "2323232323}";
+                "{1" + getDecimalCharacter() +
+                        "2323232323}";
         String actual = vector1DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -146,8 +148,8 @@ public abstract class Vector1DFormatAbstractTest {
     public void testNegativeX() {
         Vector1D c = new Vector1D(-1.232323232323);
         String expected =
-            "{-1"    + getDecimalCharacter() +
-            "2323232323}";
+                "{-1" + getDecimalCharacter() +
+                        "2323232323}";
         String actual = vector1DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -167,8 +169,8 @@ public abstract class Vector1DFormatAbstractTest {
 
         Vector1D c = new Vector1D(232.22222222222);
         String expected =
-            "{232"    + getDecimalCharacter() +
-            "2222222222}";
+                "{232" + getDecimalCharacter() +
+                        "2222222222}";
         String actual = (new Vector1DFormat()).format(c);
         assertEquals(expected, actual);
 
@@ -223,8 +225,8 @@ public abstract class Vector1DFormatAbstractTest {
     @Test
     public void testParseSimpleWithDecimals() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "23}";
+                "{1" + getDecimalCharacter() +
+                        "23}";
         Vector1D expected = new Vector1D(1.23);
         Vector1D actual = vector1DFormat.parse(source);
         assertEquals(expected, actual);
@@ -233,8 +235,8 @@ public abstract class Vector1DFormatAbstractTest {
     @Test
     public void testParseSimpleWithDecimalsTrunc() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323}";
+                "{1" + getDecimalCharacter() +
+                        "2323}";
         Vector1D expected = new Vector1D(1.2323);
         Vector1D actual = vector1DFormat.parse(source);
         assertEquals(expected, actual);
@@ -243,8 +245,8 @@ public abstract class Vector1DFormatAbstractTest {
     @Test
     public void testParseNegativeX() throws MathIllegalStateException {
         String source =
-            "{-1" + getDecimalCharacter() +
-            "2323}";
+                "{-1" + getDecimalCharacter() +
+                        "2323}";
         Vector1D expected = new Vector1D(-1.2323);
         Vector1D actual = vector1DFormat.parse(source);
         assertEquals(expected, actual);
@@ -253,8 +255,8 @@ public abstract class Vector1DFormatAbstractTest {
     @Test
     public void testParseNegativeY() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323}";
+                "{1" + getDecimalCharacter() +
+                        "2323}";
         Vector1D expected = new Vector1D(1.2323);
         Vector1D actual = vector1DFormat.parse(source);
         assertEquals(expected, actual);
@@ -263,8 +265,8 @@ public abstract class Vector1DFormatAbstractTest {
     @Test
     public void testParseNegativeZ() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323}";
+                "{1" + getDecimalCharacter() +
+                        "2323}";
         Vector1D expected = new Vector1D(1.2323);
         Vector1D actual = vector1DFormat.parse(source);
         assertEquals(expected, actual);
@@ -273,8 +275,8 @@ public abstract class Vector1DFormatAbstractTest {
     @Test
     public void testParseNegativeAll() throws MathIllegalStateException {
         String source =
-            "{-1" + getDecimalCharacter() +
-            "2323}";
+                "{-1" + getDecimalCharacter() +
+                        "2323}";
         Vector1D expected = new Vector1D(-1.2323);
         Vector1D actual = vector1DFormat.parse(source);
         assertEquals(expected, actual);
@@ -283,8 +285,8 @@ public abstract class Vector1DFormatAbstractTest {
     @Test
     public void testParseZeroX() throws MathIllegalStateException {
         String source =
-            "{0" + getDecimalCharacter() +
-            "0}";
+                "{0" + getDecimalCharacter() +
+                        "0}";
         Vector1D expected = new Vector1D(0.0);
         Vector1D actual = vector1DFormat.parse(source);
         assertEquals(expected, actual);
@@ -293,8 +295,8 @@ public abstract class Vector1DFormatAbstractTest {
     @Test
     public void testParseNonDefaultSetting() throws MathIllegalStateException {
         String source =
-            "[1" + getDecimalCharacter() +
-            "2323]";
+                "[1" + getDecimalCharacter() +
+                        "2323]";
         Vector1D expected = new Vector1D(1.2323);
         Vector1D actual = vector1DFormatSquare.parse(source);
         assertEquals(expected, actual);

@@ -19,28 +19,36 @@ package org.hipparchus.optim.nonlinear.vector.constrained;
 import org.hipparchus.linear.RealVector;
 import org.hipparchus.optim.OptimizationData;
 
-/** Generic constraint.
+/**
+ * Generic constraint.
+ *
  * @since 3.1
  */
 public interface Constraint extends VectorDifferentiableFunction, OptimizationData {
 
-    /** Get Lower Bound for {@link #value(RealVector) value(x)}.
+    /**
+     * Get Lower Bound for {@link #value(RealVector) value(x)}.
+     *
      * @return Lower Bound for {@link #value(RealVector) value(x)}
      */
     RealVector getLowerBound();
 
-    /** Get Upper Bound for {@link #value(RealVector) value(x)}.
+    /**
+     * Get Upper Bound for {@link #value(RealVector) value(x)}.
+     *
      * @return Upper Bound for {@link #value(RealVector) value(x)}
      */
     RealVector getUpperBound();
 
-    /** Check how much a point overshoots the constraint.
+    /**
+     * Check how much a point overshoots the constraint.
      * <p>
      * The overshoot is zero if the point fulfills the constraint, and
      * positive if the {@link #value(RealVector) value} of the constraint
      * is on the wrong side of {@link #getLowerBound() lower} or {@link
      * #getUpperBound() upper} boundaries.
      * </p>
+     *
      * @param y constraint value (y = {@link #value(RealVector) value}(x))
      * @return L¹-norm of constraint overshoot
      */

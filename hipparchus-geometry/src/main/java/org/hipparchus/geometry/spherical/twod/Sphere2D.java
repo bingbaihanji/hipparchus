@@ -22,13 +22,13 @@
 
 package org.hipparchus.geometry.spherical.twod;
 
-import java.io.Serializable;
-
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.geometry.LocalizedGeometryFormats;
 import org.hipparchus.geometry.Space;
 import org.hipparchus.geometry.spherical.oned.Sphere1D;
 import org.hipparchus.util.FastMath;
+
+import java.io.Serializable;
 
 /**
  * This class implements a two-dimensional sphere (i.e. the regular sphere).
@@ -41,70 +41,89 @@ import org.hipparchus.util.FastMath;
  */
 public class Sphere2D implements Serializable, Space {
 
-    /** Smallest tolerance that can be managed.
+    /**
+     * Smallest tolerance that can be managed.
      * <p>
      * Tolerances smaller than this value will generate exceptions.
      * </p>
+     *
      * @since 1.4
      */
     public static final double SMALLEST_TOLERANCE = FastMath.ulp(2 * FastMath.PI);
 
-    /** Serializable version identifier. */
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = 20131218L;
 
-    /** Private constructor for the singleton.
+    /**
+     * Private constructor for the singleton.
      */
     private Sphere2D() {
     }
 
-    /** Get the unique instance.
+    /**
+     * Get the unique instance.
+     *
      * @return the unique instance
      */
     public static Sphere2D getInstance() {
         return LazyHolder.INSTANCE;
     }
 
-    /** Check tolerance against {@link #SMALLEST_TOLERANCE}.
+    /**
+     * Check tolerance against {@link #SMALLEST_TOLERANCE}.
+     *
      * @param tolerance tolerance to check
-     * @exception MathIllegalArgumentException if tolerance is smaller
-     * than {@link #SMALLEST_TOLERANCE}
+     * @throws MathIllegalArgumentException if tolerance is smaller
+     *                                      than {@link #SMALLEST_TOLERANCE}
      */
     public static void checkTolerance(final double tolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         if (tolerance < SMALLEST_TOLERANCE) {
             throw new MathIllegalArgumentException(LocalizedGeometryFormats.TOO_SMALL_TOLERANCE,
-                                                   tolerance, "Sphere2D.SMALLEST_TOLERANCE", SMALLEST_TOLERANCE);
+                    tolerance, "Sphere2D.SMALLEST_TOLERANCE", SMALLEST_TOLERANCE);
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getDimension() {
         return 2;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Sphere1D getSubSpace() {
         return Sphere1D.getInstance();
     }
 
     // CHECKSTYLE: stop HideUtilityClassConstructor
-    /** Holder for the instance.
-     * <p>We use here the Initialization On Demand Holder Idiom.</p>
-     */
-    private static class LazyHolder {
-        /** Cached field instance. */
-        private static final Sphere2D INSTANCE = new Sphere2D();
-    }
-    // CHECKSTYLE: resume HideUtilityClassConstructor
 
-    /** Handle deserialization of the singleton.
+    /**
+     * Handle deserialization of the singleton.
+     *
      * @return the singleton instance
      */
     private Object readResolve() {
         // return the singleton instance
         return LazyHolder.INSTANCE;
+    }
+    // CHECKSTYLE: resume HideUtilityClassConstructor
+
+    /**
+     * Holder for the instance.
+     * <p>We use here the Initialization On Demand Holder Idiom.</p>
+     */
+    private static class LazyHolder {
+        /**
+         * Cached field instance.
+         */
+        private static final Sphere2D INSTANCE = new Sphere2D();
     }
 
 }

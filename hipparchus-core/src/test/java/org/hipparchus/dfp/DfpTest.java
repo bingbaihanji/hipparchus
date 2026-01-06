@@ -33,19 +33,9 @@ import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
-
-    @Override
-    protected Dfp build(final double x) {
-        return field.newDfp(x);
-    }
 
     private DfpField field;
     private Dfp pinf;
@@ -54,6 +44,11 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     private Dfp snan;
     private Dfp qnan;
 
+    @Override
+    protected Dfp build(final double x) {
+        return field.newDfp(x);
+    }
+
     @BeforeEach
     void setUp() {
         // Some basic setup.  Define some constants and clear the status flags
@@ -61,26 +56,25 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         pinf = field.newDfp("1").divide(field.newDfp("0"));
         ninf = field.newDfp("-1").divide(field.newDfp("0"));
         nan = field.newDfp("0").divide(field.newDfp("0"));
-        snan = field.newDfp((byte)1, Dfp.SNAN);
-        qnan = field.newDfp((byte)1, Dfp.QNAN);
+        snan = field.newDfp((byte) 1, Dfp.SNAN);
+        qnan = field.newDfp((byte) 1, Dfp.QNAN);
         ninf.getField().clearIEEEFlags();
     }
 
     @AfterEach
     void tearDown() {
         field = null;
-        pinf    = null;
-        ninf    = null;
-        nan     = null;
-        snan    = null;
-        qnan    = null;
+        pinf = null;
+        ninf = null;
+        nan = null;
+        snan = null;
+        qnan = null;
     }
 
     // Generic test function.  Takes params x and y and tests them for
     // equality.  Then checks the status flags against the flags argument.
     // If the test fail, it prints the desc string
-    private void test(Dfp x, Dfp y, int flags, String desc)
-    {
+    private void test(Dfp x, Dfp y, int flags, String desc) {
         boolean b = x.equals(y);
 
         if (!x.equals(y) && !x.unequal(y))  // NaNs involved
@@ -92,7 +86,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         b = (b && x.getField().getIEEEFlags() == flags);
 
         if (!b)
-            assertTrue(b, "assersion failed "+desc+" x = "+x.toString()+" flags = "+x.getField().getIEEEFlags());
+            assertTrue(b, "assersion failed " + desc + " x = " + x.toString() + " flags = " + x.getField().getIEEEFlags());
 
         x.getField().clearIEEEFlags();
     }
@@ -132,282 +126,279 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
      *  Test addition
      */
     @Test
-    void testAdd()
-    {
+    void testAdd() {
         test(field.newDfp("1").add(field.newDfp("1")),      // Basic tests   1+1 = 2
-             field.newDfp("2"),
-             0, "Add #1");
+                field.newDfp("2"),
+                0, "Add #1");
 
         test(field.newDfp("1").add(field.newDfp("-1")),     // 1 + (-1) = 0
-             field.newDfp("0"),
-             0, "Add #2");
+                field.newDfp("0"),
+                0, "Add #2");
 
         test(field.newDfp("-1").add(field.newDfp("1")),     // (-1) + 1 = 0
-             field.newDfp("0"),
-             0, "Add #3");
+                field.newDfp("0"),
+                0, "Add #3");
 
         test(field.newDfp("-1").add(field.newDfp("-1")),     // (-1) + (-1) = -2
-             field.newDfp("-2"),
-             0, "Add #4");
+                field.newDfp("-2"),
+                0, "Add #4");
 
         // rounding mode is round half even
 
         test(field.newDfp("1").add(field.newDfp("1e-16")),     // rounding on add
-             field.newDfp("1.0000000000000001"),
-             0, "Add #5");
+                field.newDfp("1.0000000000000001"),
+                0, "Add #5");
 
         test(field.newDfp("1").add(field.newDfp("1e-17")),     // rounding on add
-             field.newDfp("1"),
-             DfpField.FLAG_INEXACT, "Add #6");
+                field.newDfp("1"),
+                DfpField.FLAG_INEXACT, "Add #6");
 
         test(field.newDfp("0.90999999999999999999").add(field.newDfp("0.1")),     // rounding on add
-             field.newDfp("1.01"),
-             DfpField.FLAG_INEXACT, "Add #7");
+                field.newDfp("1.01"),
+                DfpField.FLAG_INEXACT, "Add #7");
 
         test(field.newDfp(".10000000000000005000").add(field.newDfp(".9")),     // rounding on add
-             field.newDfp("1."),
-             DfpField.FLAG_INEXACT, "Add #8");
+                field.newDfp("1."),
+                DfpField.FLAG_INEXACT, "Add #8");
 
         test(field.newDfp(".10000000000000015000").add(field.newDfp(".9")),     // rounding on add
-             field.newDfp("1.0000000000000002"),
-             DfpField.FLAG_INEXACT, "Add #9");
+                field.newDfp("1.0000000000000002"),
+                DfpField.FLAG_INEXACT, "Add #9");
 
         test(field.newDfp(".10000000000000014999").add(field.newDfp(".9")),     // rounding on add
-             field.newDfp("1.0000000000000001"),
-             DfpField.FLAG_INEXACT, "Add #10");
+                field.newDfp("1.0000000000000001"),
+                DfpField.FLAG_INEXACT, "Add #10");
 
         test(field.newDfp(".10000000000000015001").add(field.newDfp(".9")),     // rounding on add
-             field.newDfp("1.0000000000000002"),
-             DfpField.FLAG_INEXACT, "Add #11");
+                field.newDfp("1.0000000000000002"),
+                DfpField.FLAG_INEXACT, "Add #11");
 
         test(field.newDfp(".11111111111111111111").add(field.newDfp("11.1111111111111111")), // rounding on add
-             field.newDfp("11.22222222222222222222"),
-             DfpField.FLAG_INEXACT, "Add #12");
+                field.newDfp("11.22222222222222222222"),
+                DfpField.FLAG_INEXACT, "Add #12");
 
         test(field.newDfp(".11111111111111111111").add(field.newDfp("1111111111111111.1111")), // rounding on add
-             field.newDfp("1111111111111111.2222"),
-             DfpField.FLAG_INEXACT, "Add #13");
+                field.newDfp("1111111111111111.2222"),
+                DfpField.FLAG_INEXACT, "Add #13");
 
         test(field.newDfp(".11111111111111111111").add(field.newDfp("11111111111111111111")), // rounding on add
-             field.newDfp("11111111111111111111"),
-             DfpField.FLAG_INEXACT, "Add #14");
+                field.newDfp("11111111111111111111"),
+                DfpField.FLAG_INEXACT, "Add #14");
 
         test(field.newDfp("9.9999999999999999999e131071").add(field.newDfp("-1e131052")), // overflow on add
-             field.newDfp("9.9999999999999999998e131071"),
-             0, "Add #15");
+                field.newDfp("9.9999999999999999998e131071"),
+                0, "Add #15");
 
         test(field.newDfp("9.9999999999999999999e131071").add(field.newDfp("1e131052")), // overflow on add
-             pinf,
-             DfpField.FLAG_OVERFLOW, "Add #16");
+                pinf,
+                DfpField.FLAG_OVERFLOW, "Add #16");
 
         test(field.newDfp("-9.9999999999999999999e131071").add(field.newDfp("-1e131052")), // overflow on add
-             ninf,
-             DfpField.FLAG_OVERFLOW, "Add #17");
+                ninf,
+                DfpField.FLAG_OVERFLOW, "Add #17");
 
         test(field.newDfp("-9.9999999999999999999e131071").add(field.newDfp("1e131052")), // overflow on add
-             field.newDfp("-9.9999999999999999998e131071"),
-             0, "Add #18");
+                field.newDfp("-9.9999999999999999998e131071"),
+                0, "Add #18");
 
         test(field.newDfp("1e-131072").add(field.newDfp("1e-131072")), // underflow on add
-             field.newDfp("2e-131072"),
-             0, "Add #19");
+                field.newDfp("2e-131072"),
+                0, "Add #19");
 
         test(field.newDfp("1.0000000000000001e-131057").add(field.newDfp("-1e-131057")), // underflow on add
-             field.newDfp("1e-131073"),
-             DfpField.FLAG_UNDERFLOW, "Add #20");
+                field.newDfp("1e-131073"),
+                DfpField.FLAG_UNDERFLOW, "Add #20");
 
         test(field.newDfp("1.1e-131072").add(field.newDfp("-1e-131072")), // underflow on add
-             field.newDfp("1e-131073"),
-             DfpField.FLAG_UNDERFLOW, "Add #21");
+                field.newDfp("1e-131073"),
+                DfpField.FLAG_UNDERFLOW, "Add #21");
 
         test(field.newDfp("1.0000000000000001e-131072").add(field.newDfp("-1e-131072")), // underflow on add
-             field.newDfp("1e-131088"),
-             DfpField.FLAG_UNDERFLOW, "Add #22");
+                field.newDfp("1e-131088"),
+                DfpField.FLAG_UNDERFLOW, "Add #22");
 
         test(field.newDfp("1.0000000000000001e-131078").add(field.newDfp("-1e-131078")), // underflow on add
-             field.newDfp("0"),
-             DfpField.FLAG_UNDERFLOW, "Add #23");
+                field.newDfp("0"),
+                DfpField.FLAG_UNDERFLOW, "Add #23");
 
         test(field.newDfp("1.0").add(field.newDfp("-1e-20")), // loss of precision on alignment?
-             field.newDfp("0.99999999999999999999"),
-             0, "Add #23.1");
+                field.newDfp("0.99999999999999999999"),
+                0, "Add #23.1");
 
         test(field.newDfp("-0.99999999999999999999").add(field.newDfp("1")), // proper normalization?
-             field.newDfp("0.00000000000000000001"),
-             0, "Add #23.2");
+                field.newDfp("0.00000000000000000001"),
+                0, "Add #23.2");
 
         test(field.newDfp("1").add(field.newDfp("0")), // adding zeros
-             field.newDfp("1"),
-             0, "Add #24");
+                field.newDfp("1"),
+                0, "Add #24");
 
         test(field.newDfp("0").add(field.newDfp("0")), // adding zeros
-             field.newDfp("0"),
-             0, "Add #25");
+                field.newDfp("0"),
+                0, "Add #25");
 
         test(field.newDfp("-0").add(field.newDfp("0")), // adding zeros
-             field.newDfp("0"),
-             0, "Add #26");
+                field.newDfp("0"),
+                0, "Add #26");
 
         test(field.newDfp("0").add(field.newDfp("-0")), // adding zeros
-             field.newDfp("0"),
-             0, "Add #27");
+                field.newDfp("0"),
+                0, "Add #27");
 
         test(field.newDfp("-0").add(field.newDfp("-0")), // adding zeros
-             field.newDfp("-0"),
-             0, "Add #28");
+                field.newDfp("-0"),
+                0, "Add #28");
 
         test(field.newDfp("1e-20").add(field.newDfp("0")), // adding zeros
-             field.newDfp("1e-20"),
-             0, "Add #29");
+                field.newDfp("1e-20"),
+                0, "Add #29");
 
         test(field.newDfp("1e-40").add(field.newDfp("0")), // adding zeros
-             field.newDfp("1e-40"),
-             0, "Add #30");
+                field.newDfp("1e-40"),
+                0, "Add #30");
 
         test(pinf.add(ninf), // adding infinities
-             nan,
-             DfpField.FLAG_INVALID, "Add #31");
+                nan,
+                DfpField.FLAG_INVALID, "Add #31");
 
         test(ninf.add(pinf), // adding infinities
-             nan,
-             DfpField.FLAG_INVALID, "Add #32");
+                nan,
+                DfpField.FLAG_INVALID, "Add #32");
 
         test(ninf.add(ninf), // adding infinities
-             ninf,
-             0, "Add #33");
+                ninf,
+                0, "Add #33");
 
         test(pinf.add(pinf), // adding infinities
-             pinf,
-             0, "Add #34");
+                pinf,
+                0, "Add #34");
 
         test(pinf.add(field.newDfp("0")), // adding infinities
-             pinf,
-             0, "Add #35");
+                pinf,
+                0, "Add #35");
 
         test(pinf.add(field.newDfp("-1e131071")), // adding infinities
-             pinf,
-             0, "Add #36");
+                pinf,
+                0, "Add #36");
 
         test(pinf.add(field.newDfp("1e131071")), // adding infinities
-             pinf,
-             0, "Add #37");
+                pinf,
+                0, "Add #37");
 
         test(field.newDfp("0").add(pinf), // adding infinities
-             pinf,
-             0, "Add #38");
+                pinf,
+                0, "Add #38");
 
         test(field.newDfp("-1e131071").add(pinf), // adding infinities
-             pinf,
-             0, "Add #39");
+                pinf,
+                0, "Add #39");
 
         test(field.newDfp("1e131071").add(pinf), // adding infinities
-             pinf,
-             0, "Add #40");
+                pinf,
+                0, "Add #40");
 
         test(ninf.add(field.newDfp("0")), // adding infinities
-             ninf,
-             0, "Add #41");
+                ninf,
+                0, "Add #41");
 
         test(ninf.add(field.newDfp("-1e131071")), // adding infinities
-             ninf,
-             0, "Add #42");
+                ninf,
+                0, "Add #42");
 
         test(ninf.add(field.newDfp("1e131071")), // adding infinities
-             ninf,
-             0, "Add #43");
+                ninf,
+                0, "Add #43");
 
         test(field.newDfp("0").add(ninf), // adding infinities
-             ninf,
-             0, "Add #44");
+                ninf,
+                0, "Add #44");
 
         test(field.newDfp("-1e131071").add(ninf), // adding infinities
-             ninf,
-             0, "Add #45");
+                ninf,
+                0, "Add #45");
 
         test(field.newDfp("1e131071").add(ninf), // adding infinities
-             ninf,
-             0, "Add #46");
+                ninf,
+                0, "Add #46");
 
         test(field.newDfp("9.9999999999999999999e131071").add(field.newDfp("5e131051")),  // overflow
-             pinf,
-             DfpField.FLAG_OVERFLOW, "Add #47");
+                pinf,
+                DfpField.FLAG_OVERFLOW, "Add #47");
 
         test(field.newDfp("9.9999999999999999999e131071").add(field.newDfp("4.9999999999999999999e131051")),  // overflow
-             field.newDfp("9.9999999999999999999e131071"),
-             DfpField.FLAG_INEXACT, "Add #48");
+                field.newDfp("9.9999999999999999999e131071"),
+                DfpField.FLAG_INEXACT, "Add #48");
 
         test(nan.add(field.newDfp("1")),
-             nan,
-             0, "Add #49");
+                nan,
+                0, "Add #49");
 
         test(field.newDfp("1").add(nan),
-             nan,
-             0, "Add #50");
+                nan,
+                0, "Add #50");
 
         test(field.newDfp("12345678123456781234").add(field.newDfp("0.12345678123456781234")),
-             field.newDfp("12345678123456781234"),
-             DfpField.FLAG_INEXACT, "Add #51");
+                field.newDfp("12345678123456781234"),
+                DfpField.FLAG_INEXACT, "Add #51");
 
         test(field.newDfp("12345678123456781234").add(field.newDfp("123.45678123456781234")),
-             field.newDfp("12345678123456781357"),
-             DfpField.FLAG_INEXACT, "Add #52");
+                field.newDfp("12345678123456781357"),
+                DfpField.FLAG_INEXACT, "Add #52");
 
         test(field.newDfp("123.45678123456781234").add(field.newDfp("12345678123456781234")),
-             field.newDfp("12345678123456781357"),
-             DfpField.FLAG_INEXACT, "Add #53");
+                field.newDfp("12345678123456781357"),
+                DfpField.FLAG_INEXACT, "Add #53");
 
         test(field.newDfp("12345678123456781234").add(field.newDfp(".00001234567812345678")),
-             field.newDfp("12345678123456781234"),
-             DfpField.FLAG_INEXACT, "Add #54");
+                field.newDfp("12345678123456781234"),
+                DfpField.FLAG_INEXACT, "Add #54");
 
         test(field.newDfp("12345678123456781234").add(field.newDfp(".00000000123456781234")),
-             field.newDfp("12345678123456781234"),
-             DfpField.FLAG_INEXACT, "Add #55");
+                field.newDfp("12345678123456781234"),
+                DfpField.FLAG_INEXACT, "Add #55");
 
         test(field.newDfp("-0").add(field.newDfp("-0")),
-             field.newDfp("-0"),
-             0, "Add #56");
+                field.newDfp("-0"),
+                0, "Add #56");
 
         test(field.newDfp("0").add(field.newDfp("-0")),
-             field.newDfp("0"),
-             0, "Add #57");
+                field.newDfp("0"),
+                0, "Add #57");
 
         test(field.newDfp("-0").add(field.newDfp("0")),
-             field.newDfp("0"),
-             0, "Add #58");
+                field.newDfp("0"),
+                0, "Add #58");
 
         test(field.newDfp("0").add(field.newDfp("0")),
-             field.newDfp("0"),
-             0, "Add #59");
+                field.newDfp("0"),
+                0, "Add #59");
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /// /////////////////////////////////////////////////////////////////////////////////////////////////////
 
     // Test comparisons
 
     // utility function to help test comparisons
-    private void cmptst(Dfp a, Dfp b, String op, boolean result, double num)
-    {
+    private void cmptst(Dfp a, Dfp b, String op, boolean result, double num) {
         if (op == "equal")
             if (a.equals(b) != result)
-                fail("assersion failed.  "+op+" compare #"+num);
+                fail("assersion failed.  " + op + " compare #" + num);
 
         if (op == "unequal")
             if (a.unequal(b) != result)
-                fail("assersion failed.  "+op+" compare #"+num);
+                fail("assersion failed.  " + op + " compare #" + num);
 
         if (op == "lessThan")
             if (a.lessThan(b) != result)
-                fail("assersion failed.  "+op+" compare #"+num);
+                fail("assersion failed.  " + op + " compare #" + num);
 
         if (op == "greaterThan")
             if (a.greaterThan(b) != result)
-                fail("assersion failed.  "+op+" compare #"+num);
+                fail("assersion failed.  " + op + " compare #" + num);
     }
 
     @Test
-    void testCompare()
-    {
+    void testCompare() {
         // test equal() comparison
         // check zero vs. zero
         field.clearIEEEFlags();
@@ -426,13 +417,13 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         cmptst(field.newDfp("0"), field.newDfp("1e-131072"), "equal", false, 9); // 0 == 1e-131072
         // check flags
         if (field.getIEEEFlags() != 0)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
 
         cmptst(field.newDfp("0"), field.newDfp("1e-131078"), "equal", false, 10); // 0 == 1e-131078
 
         // check flags  -- underflow should be set
         if (field.getIEEEFlags() != DfpField.FLAG_UNDERFLOW)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
 
         field.clearIEEEFlags();
 
@@ -463,7 +454,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         // 100000 == 1.0000000000000001
         cmptst(field.newDfp("1e20"), field.newDfp("1.0000000000000001"), "equal", false, 24);
         if (field.getIEEEFlags() != 0)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
 
         cmptst(field.newDfp("0.000001"), field.newDfp("1e-6"), "equal", true, 25);
 
@@ -514,13 +505,13 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         cmptst(field.newDfp("0"), field.newDfp("1e-131072"), "unequal", true, 9); // 0 == 1e-131072
         // check flags
         if (field.getIEEEFlags() != 0)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
 
         cmptst(field.newDfp("0"), field.newDfp("1e-131078"), "unequal", true, 10); // 0 == 1e-131078
 
         // check flags  -- underflow should be set
         if (field.getIEEEFlags() != DfpField.FLAG_UNDERFLOW)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
 
         field.clearIEEEFlags();
 
@@ -551,7 +542,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         // 100000 == 1.0000000000000001
         cmptst(field.newDfp("1e20"), field.newDfp("1.0000000000000001"), "unequal", true, 24);
         if (field.getIEEEFlags() != 0)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
 
         cmptst(field.newDfp("0.000001"), field.newDfp("1e-6"), "unequal", false, 25);
 
@@ -585,7 +576,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         cmptst(qnan.negate(), qnan, "unequal", false, 52);
 
         if (field.getIEEEFlags() != 0)
-            fail("assersion failed.  compare unequal flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare unequal flags = " + field.getIEEEFlags());
 
         //
         // Tests for lessThan  -- do it all over again
@@ -605,13 +596,13 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         cmptst(field.newDfp("0"), field.newDfp("1e-131072"), "lessThan", true, 9); // 0 < 1e-131072
         // check flags
         if (field.getIEEEFlags() != 0)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
 
         cmptst(field.newDfp("0"), field.newDfp("1e-131078"), "lessThan", true, 10); // 0 < 1e-131078
 
         // check flags  -- underflow should be set
         if (field.getIEEEFlags() != DfpField.FLAG_UNDERFLOW)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
         field.clearIEEEFlags();
 
         cmptst(field.newDfp("0"), field.newDfp("1e+131071"), "lessThan", true, 11); // 0 < 1e+131071
@@ -641,7 +632,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         // 100000 < 1.0000000000000001
         cmptst(field.newDfp("1e20"), field.newDfp("1.0000000000000001"), "lessThan", false, 24);
         if (field.getIEEEFlags() != 0)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
 
         cmptst(field.newDfp("0.000001"), field.newDfp("1e-6"), "lessThan", false, 25);
 
@@ -675,7 +666,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
 
         //lessThan compares with nans should raise FLAG_INVALID
         if (field.getIEEEFlags() != DfpField.FLAG_INVALID)
-            fail("assersion failed.  compare lessThan flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare lessThan flags = " + field.getIEEEFlags());
         field.clearIEEEFlags();
 
         //
@@ -696,13 +687,13 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         cmptst(field.newDfp("0"), field.newDfp("1e-131072"), "greaterThan", false, 9); // 0 > 1e-131072
         // check flags
         if (field.getIEEEFlags() != 0)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
 
         cmptst(field.newDfp("0"), field.newDfp("1e-131078"), "greaterThan", false, 10); // 0 > 1e-131078
 
         // check flags  -- underflow should be set
         if (field.getIEEEFlags() != DfpField.FLAG_UNDERFLOW)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
         field.clearIEEEFlags();
 
         cmptst(field.newDfp("0"), field.newDfp("1e+131071"), "greaterThan", false, 11); // 0 > 1e+131071
@@ -732,7 +723,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
         // 100000 > 1.0000000000000001
         cmptst(field.newDfp("1e20"), field.newDfp("1.0000000000000001"), "greaterThan", true, 24);
         if (field.getIEEEFlags() != 0)
-            fail("assersion failed.  compare flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare flags = " + field.getIEEEFlags());
 
         cmptst(field.newDfp("0.000001"), field.newDfp("1e-6"), "greaterThan", false, 25);
 
@@ -766,7 +757,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
 
         //greaterThan compares with nans should raise FLAG_INVALID
         if (field.getIEEEFlags() != DfpField.FLAG_INVALID)
-            fail("assersion failed.  compare greaterThan flags = "+field.getIEEEFlags());
+            fail("assersion failed.  compare greaterThan flags = " + field.getIEEEFlags());
         field.clearIEEEFlags();
     }
 
@@ -774,467 +765,461 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     // Test multiplication
     //
     @Test
-    void testMultiply()
-    {
+    void testMultiply() {
         test(field.newDfp("1").multiply(field.newDfp("1")),      // Basic tests   1*1 = 1
-             field.newDfp("1"),
-             0, "Multiply #1");
+                field.newDfp("1"),
+                0, "Multiply #1");
 
         test(field.newDfp("1").multiply(1),             // Basic tests   1*1 = 1
-             field.newDfp("1"),
-             0, "Multiply #2");
+                field.newDfp("1"),
+                0, "Multiply #2");
 
         test(field.newDfp("-1").multiply(field.newDfp("1")),     // Basic tests   -1*1 = -1
-             field.newDfp("-1"),
-             0, "Multiply #3");
+                field.newDfp("-1"),
+                0, "Multiply #3");
 
         test(field.newDfp("-1").multiply(1),            // Basic tests   -1*1 = -1
-             field.newDfp("-1"),
-             0, "Multiply #4");
+                field.newDfp("-1"),
+                0, "Multiply #4");
 
         // basic tests with integers
         test(field.newDfp("2").multiply(field.newDfp("3")),
-             field.newDfp("6"),
-             0, "Multiply #5");
+                field.newDfp("6"),
+                0, "Multiply #5");
 
         test(field.newDfp("2").multiply(3),
-             field.newDfp("6"),
-             0, "Multiply #6");
+                field.newDfp("6"),
+                0, "Multiply #6");
 
         test(field.newDfp("-2").multiply(field.newDfp("3")),
-             field.newDfp("-6"),
-             0, "Multiply #7");
+                field.newDfp("-6"),
+                0, "Multiply #7");
 
         test(field.newDfp("-2").multiply(3),
-             field.newDfp("-6"),
-             0, "Multiply #8");
+                field.newDfp("-6"),
+                0, "Multiply #8");
 
         test(field.newDfp("2").multiply(field.newDfp("-3")),
-             field.newDfp("-6"),
-             0, "Multiply #9");
+                field.newDfp("-6"),
+                0, "Multiply #9");
 
         test(field.newDfp("-2").multiply(field.newDfp("-3")),
-             field.newDfp("6"),
-             0, "Multiply #10");
+                field.newDfp("6"),
+                0, "Multiply #10");
 
         //multiply by zero
 
         test(field.newDfp("-2").multiply(field.newDfp("0")),
-             field.newDfp("-0"),
-             0, "Multiply #11");
+                field.newDfp("-0"),
+                0, "Multiply #11");
 
         test(field.newDfp("-2").multiply(0),
-             field.newDfp("-0"),
-             0, "Multiply #12");
+                field.newDfp("-0"),
+                0, "Multiply #12");
 
         test(field.newDfp("2").multiply(field.newDfp("0")),
-             field.newDfp("0"),
-             0, "Multiply #13");
+                field.newDfp("0"),
+                0, "Multiply #13");
 
         test(field.newDfp("2").multiply(0),
-             field.newDfp("0"),
-             0, "Multiply #14");
+                field.newDfp("0"),
+                0, "Multiply #14");
 
         test(field.newDfp("2").multiply(pinf),
-             pinf,
-             0, "Multiply #15");
+                pinf,
+                0, "Multiply #15");
 
         test(field.newDfp("2").multiply(ninf),
-             ninf,
-             0, "Multiply #16");
+                ninf,
+                0, "Multiply #16");
 
         test(field.newDfp("-2").multiply(pinf),
-             ninf,
-             0, "Multiply #17");
+                ninf,
+                0, "Multiply #17");
 
         test(field.newDfp("-2").multiply(ninf),
-             pinf,
-             0, "Multiply #18");
+                pinf,
+                0, "Multiply #18");
 
         test(ninf.multiply(field.newDfp("-2")),
-             pinf,
-             0, "Multiply #18.1");
+                pinf,
+                0, "Multiply #18.1");
 
         test(field.newDfp("5e131071").twice(),
-             pinf,
-             DfpField.FLAG_OVERFLOW, "Multiply #19");
+                pinf,
+                DfpField.FLAG_OVERFLOW, "Multiply #19");
 
         test(field.newDfp("5e131071").multiply(field.newDfp("1.999999999999999")),
-             field.newDfp("9.9999999999999950000e131071"),
-             0, "Multiply #20");
+                field.newDfp("9.9999999999999950000e131071"),
+                0, "Multiply #20");
 
         test(field.newDfp("-5e131071").twice(),
-             ninf,
-             DfpField.FLAG_OVERFLOW, "Multiply #22");
+                ninf,
+                DfpField.FLAG_OVERFLOW, "Multiply #22");
 
         test(field.newDfp("-5e131071").multiply(field.newDfp("1.999999999999999")),
-             field.newDfp("-9.9999999999999950000e131071"),
-             0, "Multiply #23");
+                field.newDfp("-9.9999999999999950000e131071"),
+                0, "Multiply #23");
 
         test(field.newDfp("1e-65539").multiply(field.newDfp("1e-65539")),
-             field.newDfp("1e-131078"),
-             DfpField.FLAG_UNDERFLOW, "Multiply #24");
+                field.newDfp("1e-131078"),
+                DfpField.FLAG_UNDERFLOW, "Multiply #24");
 
         test(field.newDfp("1").multiply(nan),
-             nan,
-             0, "Multiply #25");
+                nan,
+                0, "Multiply #25");
 
         test(nan.multiply(field.newDfp("1")),
-             nan,
-             0, "Multiply #26");
+                nan,
+                0, "Multiply #26");
 
         test(nan.multiply(pinf),
-             nan,
-             0, "Multiply #27");
+                nan,
+                0, "Multiply #27");
 
         test(pinf.multiply(nan),
-             nan,
-             0, "Multiply #27");
+                nan,
+                0, "Multiply #27");
 
         test(pinf.multiply(field.newDfp("0")),
-             nan,
-             DfpField.FLAG_INVALID, "Multiply #28");
+                nan,
+                DfpField.FLAG_INVALID, "Multiply #28");
 
         test(field.newDfp("0").multiply(pinf),
-             nan,
-             DfpField.FLAG_INVALID, "Multiply #29");
+                nan,
+                DfpField.FLAG_INVALID, "Multiply #29");
 
         test(pinf.multiply(pinf),
-             pinf,
-             0, "Multiply #30");
+                pinf,
+                0, "Multiply #30");
 
         test(ninf.multiply(pinf),
-             ninf,
-             0, "Multiply #31");
+                ninf,
+                0, "Multiply #31");
 
         test(pinf.multiply(ninf),
-             ninf,
-             0, "Multiply #32");
+                ninf,
+                0, "Multiply #32");
 
         test(ninf.multiply(ninf),
-             pinf,
-             0, "Multiply #33");
+                pinf,
+                0, "Multiply #33");
 
         test(pinf.multiply(1),
-             pinf,
-             0, "Multiply #34");
+                pinf,
+                0, "Multiply #34");
 
         test(pinf.multiply(0),
-             nan,
-             DfpField.FLAG_INVALID, "Multiply #35");
+                nan,
+                DfpField.FLAG_INVALID, "Multiply #35");
 
         test(nan.multiply(1),
-             nan,
-             0, "Multiply #36");
+                nan,
+                0, "Multiply #36");
 
         test(field.newDfp("1").multiply(10000),
-             field.newDfp("10000"),
-             0, "Multiply #37");
+                field.newDfp("10000"),
+                0, "Multiply #37");
 
         test(field.newDfp("2").multiply(1000000),
-             field.newDfp("2000000"),
-             0, "Multiply #38");
+                field.newDfp("2000000"),
+                0, "Multiply #38");
 
         test(field.newDfp("1").multiply(-1),
-             field.newDfp("-1"),
-             0, "Multiply #39");
+                field.newDfp("-1"),
+                0, "Multiply #39");
     }
 
     @Test
-    void testDivide()
-    {
+    void testDivide() {
         test(field.newDfp("1").divide(nan),      // divide by NaN = NaN
-             nan,
-             0, "Divide #1");
+                nan,
+                0, "Divide #1");
 
         test(nan.divide(field.newDfp("1")),      // NaN / number = NaN
-             nan,
-             0, "Divide #2");
+                nan,
+                0, "Divide #2");
 
         test(pinf.divide(field.newDfp("1")),
-             pinf,
-             0, "Divide #3");
+                pinf,
+                0, "Divide #3");
 
         test(pinf.divide(field.newDfp("-1")),
-             ninf,
-             0, "Divide #4");
+                ninf,
+                0, "Divide #4");
 
         test(pinf.divide(pinf),
-             nan,
-             DfpField.FLAG_INVALID, "Divide #5");
+                nan,
+                DfpField.FLAG_INVALID, "Divide #5");
 
         test(ninf.divide(pinf),
-             nan,
-             DfpField.FLAG_INVALID, "Divide #6");
+                nan,
+                DfpField.FLAG_INVALID, "Divide #6");
 
         test(pinf.divide(ninf),
-             nan,
-             DfpField.FLAG_INVALID, "Divide #7");
+                nan,
+                DfpField.FLAG_INVALID, "Divide #7");
 
         test(ninf.divide(ninf),
-             nan,
-             DfpField.FLAG_INVALID, "Divide #8");
+                nan,
+                DfpField.FLAG_INVALID, "Divide #8");
 
         test(field.newDfp("0").divide(field.newDfp("0")),
-             nan,
-             DfpField.FLAG_DIV_ZERO, "Divide #9");
+                nan,
+                DfpField.FLAG_DIV_ZERO, "Divide #9");
 
         test(field.newDfp("1").divide(field.newDfp("0")),
-             pinf,
-             DfpField.FLAG_DIV_ZERO, "Divide #10");
+                pinf,
+                DfpField.FLAG_DIV_ZERO, "Divide #10");
 
         test(field.newDfp("1").divide(field.newDfp("-0")),
-             ninf,
-             DfpField.FLAG_DIV_ZERO, "Divide #11");
+                ninf,
+                DfpField.FLAG_DIV_ZERO, "Divide #11");
 
         test(field.newDfp("-1").divide(field.newDfp("0")),
-             ninf,
-             DfpField.FLAG_DIV_ZERO, "Divide #12");
+                ninf,
+                DfpField.FLAG_DIV_ZERO, "Divide #12");
 
         test(field.newDfp("-1").divide(field.newDfp("-0")),
-             pinf,
-             DfpField.FLAG_DIV_ZERO, "Divide #13");
+                pinf,
+                DfpField.FLAG_DIV_ZERO, "Divide #13");
 
         test(field.newDfp("1").divide(field.newDfp("3")),
-             field.newDfp("0.33333333333333333333"),
-             DfpField.FLAG_INEXACT, "Divide #14");
+                field.newDfp("0.33333333333333333333"),
+                DfpField.FLAG_INEXACT, "Divide #14");
 
         test(field.newDfp("1").divide(field.newDfp("6")),
-             field.newDfp("0.16666666666666666667"),
-             DfpField.FLAG_INEXACT, "Divide #15");
+                field.newDfp("0.16666666666666666667"),
+                DfpField.FLAG_INEXACT, "Divide #15");
 
         test(field.newDfp("10").divide(field.newDfp("6")),
-             field.newDfp("1.6666666666666667"),
-             DfpField.FLAG_INEXACT, "Divide #16");
+                field.newDfp("1.6666666666666667"),
+                DfpField.FLAG_INEXACT, "Divide #16");
 
         test(field.newDfp("100").divide(field.newDfp("6")),
-             field.newDfp("16.6666666666666667"),
-             DfpField.FLAG_INEXACT, "Divide #17");
+                field.newDfp("16.6666666666666667"),
+                DfpField.FLAG_INEXACT, "Divide #17");
 
         test(field.newDfp("1000").divide(field.newDfp("6")),
-             field.newDfp("166.6666666666666667"),
-             DfpField.FLAG_INEXACT, "Divide #18");
+                field.newDfp("166.6666666666666667"),
+                DfpField.FLAG_INEXACT, "Divide #18");
 
         test(field.newDfp("10000").divide(field.newDfp("6")),
-             field.newDfp("1666.6666666666666667"),
-             DfpField.FLAG_INEXACT, "Divide #19");
+                field.newDfp("1666.6666666666666667"),
+                DfpField.FLAG_INEXACT, "Divide #19");
 
         test(field.newDfp("1").divide(field.newDfp("1")),
-             field.newDfp("1"),
-             0, "Divide #20");
+                field.newDfp("1"),
+                0, "Divide #20");
 
         test(field.newDfp("1").divide(field.newDfp("-1")),
-             field.newDfp("-1"),
-             0, "Divide #21");
+                field.newDfp("-1"),
+                0, "Divide #21");
 
         test(field.newDfp("-1").divide(field.newDfp("1")),
-             field.newDfp("-1"),
-             0, "Divide #22");
+                field.newDfp("-1"),
+                0, "Divide #22");
 
         test(field.newDfp("-1").divide(field.newDfp("-1")),
-             field.newDfp("1"),
-             0, "Divide #23");
+                field.newDfp("1"),
+                0, "Divide #23");
 
         test(field.newDfp("1e-65539").divide(field.newDfp("1e65539")),
-             field.newDfp("1e-131078"),
-             DfpField.FLAG_UNDERFLOW, "Divide #24");
+                field.newDfp("1e-131078"),
+                DfpField.FLAG_UNDERFLOW, "Divide #24");
 
         test(field.newDfp("1e65539").divide(field.newDfp("1e-65539")),
-             pinf,
-             DfpField.FLAG_OVERFLOW, "Divide #24");
+                pinf,
+                DfpField.FLAG_OVERFLOW, "Divide #24");
 
         test(field.newDfp("2").divide(field.newDfp("1.5")),     // test trial-divisor too high
-             field.newDfp("1.3333333333333333"),
-             DfpField.FLAG_INEXACT, "Divide #25");
+                field.newDfp("1.3333333333333333"),
+                DfpField.FLAG_INEXACT, "Divide #25");
 
         test(field.newDfp("2").divide(pinf),
-             field.newDfp("0"),
-             0, "Divide #26");
+                field.newDfp("0"),
+                0, "Divide #26");
 
         test(field.newDfp("2").divide(ninf),
-             field.newDfp("-0"),
-             0, "Divide #27");
+                field.newDfp("-0"),
+                0, "Divide #27");
 
         test(field.newDfp("0").divide(field.newDfp("1")),
-             field.newDfp("0"),
-             0, "Divide #28");
+                field.newDfp("0"),
+                0, "Divide #28");
     }
 
     @Test
-    void testReciprocal()
-    {
+    void testReciprocal() {
         test(nan.reciprocal(),
-             nan,
-             0, "Reciprocal #1");
+                nan,
+                0, "Reciprocal #1");
 
         test(field.newDfp("0").reciprocal(),
-             pinf,
-             DfpField.FLAG_DIV_ZERO, "Reciprocal #2");
+                pinf,
+                DfpField.FLAG_DIV_ZERO, "Reciprocal #2");
 
         test(field.newDfp("-0").reciprocal(),
-             ninf,
-             DfpField.FLAG_DIV_ZERO, "Reciprocal #3");
+                ninf,
+                DfpField.FLAG_DIV_ZERO, "Reciprocal #3");
 
         test(field.newDfp("3").reciprocal(),
-             field.newDfp("0.33333333333333333333"),
-             DfpField.FLAG_INEXACT, "Reciprocal #4");
+                field.newDfp("0.33333333333333333333"),
+                DfpField.FLAG_INEXACT, "Reciprocal #4");
 
         test(field.newDfp("6").reciprocal(),
-             field.newDfp("0.16666666666666666667"),
-             DfpField.FLAG_INEXACT, "Reciprocal #5");
+                field.newDfp("0.16666666666666666667"),
+                DfpField.FLAG_INEXACT, "Reciprocal #5");
 
         test(field.newDfp("1").reciprocal(),
-             field.newDfp("1"),
-             0, "Reciprocal #6");
+                field.newDfp("1"),
+                0, "Reciprocal #6");
 
         test(field.newDfp("-1").reciprocal(),
-             field.newDfp("-1"),
-             0, "Reciprocal #7");
+                field.newDfp("-1"),
+                0, "Reciprocal #7");
 
         test(pinf.reciprocal(),
-             field.newDfp("0"),
-             0, "Reciprocal #8");
+                field.newDfp("0"),
+                0, "Reciprocal #8");
 
         test(ninf.reciprocal(),
-             field.newDfp("-0"),
-             0, "Reciprocal #9");
+                field.newDfp("-0"),
+                0, "Reciprocal #9");
     }
 
     @Test
-    void testDivideInt()
-    {
+    void testDivideInt() {
         test(nan.divide(1),      // NaN / number = NaN
-             nan,
-             0, "DivideInt #1");
+                nan,
+                0, "DivideInt #1");
 
         test(pinf.divide(1),
-             pinf,
-             0, "DivideInt #2");
+                pinf,
+                0, "DivideInt #2");
 
         test(field.newDfp("0").divide(0),
-             nan,
-             DfpField.FLAG_DIV_ZERO, "DivideInt #3");
+                nan,
+                DfpField.FLAG_DIV_ZERO, "DivideInt #3");
 
         test(field.newDfp("1").divide(0),
-             pinf,
-             DfpField.FLAG_DIV_ZERO, "DivideInt #4");
+                pinf,
+                DfpField.FLAG_DIV_ZERO, "DivideInt #4");
 
         test(field.newDfp("-1").divide(0),
-             ninf,
-             DfpField.FLAG_DIV_ZERO, "DivideInt #5");
+                ninf,
+                DfpField.FLAG_DIV_ZERO, "DivideInt #5");
 
         test(field.newDfp("1").divide(3),
-             field.newDfp("0.33333333333333333333"),
-             DfpField.FLAG_INEXACT, "DivideInt #6");
+                field.newDfp("0.33333333333333333333"),
+                DfpField.FLAG_INEXACT, "DivideInt #6");
 
         test(field.newDfp("1").divide(6),
-             field.newDfp("0.16666666666666666667"),
-             DfpField.FLAG_INEXACT, "DivideInt #7");
+                field.newDfp("0.16666666666666666667"),
+                DfpField.FLAG_INEXACT, "DivideInt #7");
 
         test(field.newDfp("10").divide(6),
-             field.newDfp("1.6666666666666667"),
-             DfpField.FLAG_INEXACT, "DivideInt #8");
+                field.newDfp("1.6666666666666667"),
+                DfpField.FLAG_INEXACT, "DivideInt #8");
 
         test(field.newDfp("100").divide(6),
-             field.newDfp("16.6666666666666667"),
-             DfpField.FLAG_INEXACT, "DivideInt #9");
+                field.newDfp("16.6666666666666667"),
+                DfpField.FLAG_INEXACT, "DivideInt #9");
 
         test(field.newDfp("1000").divide(6),
-             field.newDfp("166.6666666666666667"),
-             DfpField.FLAG_INEXACT, "DivideInt #10");
+                field.newDfp("166.6666666666666667"),
+                DfpField.FLAG_INEXACT, "DivideInt #10");
 
         test(field.newDfp("10000").divide(6),
-             field.newDfp("1666.6666666666666667"),
-             DfpField.FLAG_INEXACT, "DivideInt #20");
+                field.newDfp("1666.6666666666666667"),
+                DfpField.FLAG_INEXACT, "DivideInt #20");
 
         test(field.newDfp("1").divide(1),
-             field.newDfp("1"),
-             0, "DivideInt #21");
+                field.newDfp("1"),
+                0, "DivideInt #21");
 
         test(field.newDfp("1e-131077").divide(10),
-             field.newDfp("1e-131078"),
-             DfpField.FLAG_UNDERFLOW, "DivideInt #22");
+                field.newDfp("1e-131078"),
+                DfpField.FLAG_UNDERFLOW, "DivideInt #22");
 
         test(field.newDfp("0").divide(1),
-             field.newDfp("0"),
-             0, "DivideInt #23");
+                field.newDfp("0"),
+                0, "DivideInt #23");
 
         test(field.newDfp("1").divide(10000),
-             nan,
-             DfpField.FLAG_INVALID, "DivideInt #24");
+                nan,
+                DfpField.FLAG_INVALID, "DivideInt #24");
 
         test(field.newDfp("1").divide(-1),
-             nan,
-             DfpField.FLAG_INVALID, "DivideInt #25");
+                nan,
+                DfpField.FLAG_INVALID, "DivideInt #25");
     }
 
     @Test
-    void testNextAfter()
-    {
+    void testNextAfter() {
         test(field.newDfp("1").nextAfter(pinf),
-             field.newDfp("1.0000000000000001"),
-             0, "NextAfter #1");
+                field.newDfp("1.0000000000000001"),
+                0, "NextAfter #1");
 
         test(field.newDfp("1.0000000000000001").nextAfter(ninf),
-             field.newDfp("1"),
-             0, "NextAfter #1.5");
+                field.newDfp("1"),
+                0, "NextAfter #1.5");
 
         test(field.newDfp("1").nextAfter(ninf),
-             field.newDfp("0.99999999999999999999"),
-             0, "NextAfter #2");
+                field.newDfp("0.99999999999999999999"),
+                0, "NextAfter #2");
 
         test(field.newDfp("0.99999999999999999999").nextAfter(field.newDfp("2")),
-             field.newDfp("1"),
-             0, "NextAfter #3");
+                field.newDfp("1"),
+                0, "NextAfter #3");
 
         test(field.newDfp("-1").nextAfter(ninf),
-             field.newDfp("-1.0000000000000001"),
-             0, "NextAfter #4");
+                field.newDfp("-1.0000000000000001"),
+                0, "NextAfter #4");
 
         test(field.newDfp("-1").nextAfter(pinf),
-             field.newDfp("-0.99999999999999999999"),
-             0, "NextAfter #5");
+                field.newDfp("-0.99999999999999999999"),
+                0, "NextAfter #5");
 
         test(field.newDfp("-0.99999999999999999999").nextAfter(field.newDfp("-2")),
-             field.newDfp("-1"),
-             0, "NextAfter #6");
+                field.newDfp("-1"),
+                0, "NextAfter #6");
 
         test(field.newDfp("2").nextAfter(field.newDfp("2")),
-             field.newDfp("2"),
-             0, "NextAfter #7");
+                field.newDfp("2"),
+                0, "NextAfter #7");
 
         test(field.newDfp("0").nextAfter(field.newDfp("0")),
-             field.newDfp("0"),
-             0, "NextAfter #8");
+                field.newDfp("0"),
+                0, "NextAfter #8");
 
         test(field.newDfp("-2").nextAfter(field.newDfp("-2")),
-             field.newDfp("-2"),
-             0, "NextAfter #9");
+                field.newDfp("-2"),
+                0, "NextAfter #9");
 
         test(field.newDfp("0").nextAfter(field.newDfp("1")),
-             field.newDfp("1e-131092"),
-             DfpField.FLAG_UNDERFLOW, "NextAfter #10");
+                field.newDfp("1e-131092"),
+                DfpField.FLAG_UNDERFLOW, "NextAfter #10");
 
         test(field.newDfp("0").nextAfter(field.newDfp("-1")),
-             field.newDfp("-1e-131092"),
-             DfpField.FLAG_UNDERFLOW, "NextAfter #11");
+                field.newDfp("-1e-131092"),
+                DfpField.FLAG_UNDERFLOW, "NextAfter #11");
 
         test(field.newDfp("-1e-131092").nextAfter(pinf),
-             field.newDfp("-0"),
-             DfpField.FLAG_UNDERFLOW|DfpField.FLAG_INEXACT, "Next After #12");
+                field.newDfp("-0"),
+                DfpField.FLAG_UNDERFLOW | DfpField.FLAG_INEXACT, "Next After #12");
 
         test(field.newDfp("1e-131092").nextAfter(ninf),
-             field.newDfp("0"),
-             DfpField.FLAG_UNDERFLOW|DfpField.FLAG_INEXACT, "Next After #13");
+                field.newDfp("0"),
+                DfpField.FLAG_UNDERFLOW | DfpField.FLAG_INEXACT, "Next After #13");
 
         test(field.newDfp("9.9999999999999999999e131078").nextAfter(pinf),
-             pinf,
-             DfpField.FLAG_OVERFLOW|DfpField.FLAG_INEXACT, "Next After #14");
+                pinf,
+                DfpField.FLAG_OVERFLOW | DfpField.FLAG_INEXACT, "Next After #14");
     }
 
     @Test
-    void testToString()
-    {
+    void testToString() {
         assertEquals("Infinity", pinf.toString(), "toString #1");
         assertEquals("-Infinity", ninf.toString(), "toString #2");
         assertEquals("NaN", nan.toString(), "toString #3");
@@ -1248,214 +1233,204 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
 
     @Override
     @Test
-    public void testRound()
-    {
+    public void testRound() {
         field.setRoundingMode(DfpField.RoundingMode.ROUND_DOWN);
 
         // Round down
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.9")),
-             field.newDfp("12345678901234567890"),
-             DfpField.FLAG_INEXACT, "Round #1");
+                field.newDfp("12345678901234567890"),
+                DfpField.FLAG_INEXACT, "Round #1");
 
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.99999999")),
-             field.newDfp("12345678901234567890"),
-             DfpField.FLAG_INEXACT, "Round #2");
+                field.newDfp("12345678901234567890"),
+                DfpField.FLAG_INEXACT, "Round #2");
 
         test(field.newDfp("-12345678901234567890").add(field.newDfp("-0.99999999")),
-             field.newDfp("-12345678901234567890"),
-             DfpField.FLAG_INEXACT, "Round #3");
+                field.newDfp("-12345678901234567890"),
+                DfpField.FLAG_INEXACT, "Round #3");
 
         field.setRoundingMode(DfpField.RoundingMode.ROUND_UP);
 
         // Round up
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.1")),
-             field.newDfp("12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #4");
+                field.newDfp("12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #4");
 
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.0001")),
-             field.newDfp("12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #5");
+                field.newDfp("12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #5");
 
         test(field.newDfp("-12345678901234567890").add(field.newDfp("-0.1")),
-             field.newDfp("-12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #6");
+                field.newDfp("-12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #6");
 
         test(field.newDfp("-12345678901234567890").add(field.newDfp("-0.0001")),
-             field.newDfp("-12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #7");
+                field.newDfp("-12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #7");
 
         field.setRoundingMode(DfpField.RoundingMode.ROUND_HALF_UP);
 
         // Round half up
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.4999")),
-             field.newDfp("12345678901234567890"),
-             DfpField.FLAG_INEXACT, "Round #8");
+                field.newDfp("12345678901234567890"),
+                DfpField.FLAG_INEXACT, "Round #8");
 
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.5000")),
-             field.newDfp("12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #9");
+                field.newDfp("12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #9");
 
         test(field.newDfp("-12345678901234567890").add(field.newDfp("-0.4999")),
-             field.newDfp("-12345678901234567890"),
-             DfpField.FLAG_INEXACT, "Round #10");
+                field.newDfp("-12345678901234567890"),
+                DfpField.FLAG_INEXACT, "Round #10");
 
         test(field.newDfp("-12345678901234567890").add(field.newDfp("-0.5000")),
-             field.newDfp("-12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #11");
+                field.newDfp("-12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #11");
 
         field.setRoundingMode(DfpField.RoundingMode.ROUND_HALF_DOWN);
 
         // Round half down
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.5001")),
-             field.newDfp("12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #12");
+                field.newDfp("12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #12");
 
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.5000")),
-             field.newDfp("12345678901234567890"),
-             DfpField.FLAG_INEXACT, "Round #13");
+                field.newDfp("12345678901234567890"),
+                DfpField.FLAG_INEXACT, "Round #13");
 
         test(field.newDfp("-12345678901234567890").add(field.newDfp("-0.5001")),
-             field.newDfp("-12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #14");
+                field.newDfp("-12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #14");
 
         test(field.newDfp("-12345678901234567890").add(field.newDfp("-0.5000")),
-             field.newDfp("-12345678901234567890"),
-             DfpField.FLAG_INEXACT, "Round #15");
+                field.newDfp("-12345678901234567890"),
+                DfpField.FLAG_INEXACT, "Round #15");
 
         field.setRoundingMode(DfpField.RoundingMode.ROUND_HALF_ODD);
 
         // Round half odd
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.5000")),
-             field.newDfp("12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #16");
+                field.newDfp("12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #16");
 
         test(field.newDfp("12345678901234567891").add(field.newDfp("0.5000")),
-             field.newDfp("12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #17");
+                field.newDfp("12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #17");
 
         test(field.newDfp("-12345678901234567890").add(field.newDfp("-0.5000")),
-             field.newDfp("-12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #18");
+                field.newDfp("-12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #18");
 
         test(field.newDfp("-12345678901234567891").add(field.newDfp("-0.5000")),
-             field.newDfp("-12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #19");
+                field.newDfp("-12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #19");
 
         field.setRoundingMode(DfpField.RoundingMode.ROUND_CEIL);
 
         // Round ceil
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.0001")),
-             field.newDfp("12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #20");
+                field.newDfp("12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #20");
 
         test(field.newDfp("-12345678901234567890").add(field.newDfp("-0.9999")),
-             field.newDfp("-12345678901234567890"),
-             DfpField.FLAG_INEXACT, "Round #21");
+                field.newDfp("-12345678901234567890"),
+                DfpField.FLAG_INEXACT, "Round #21");
 
         field.setRoundingMode(DfpField.RoundingMode.ROUND_FLOOR);
 
         // Round floor
         test(field.newDfp("12345678901234567890").add(field.newDfp("0.9999")),
-             field.newDfp("12345678901234567890"),
-             DfpField.FLAG_INEXACT, "Round #22");
+                field.newDfp("12345678901234567890"),
+                DfpField.FLAG_INEXACT, "Round #22");
 
         test(field.newDfp("-12345678901234567890").add(field.newDfp("-0.0001")),
-             field.newDfp("-12345678901234567891"),
-             DfpField.FLAG_INEXACT, "Round #23");
+                field.newDfp("-12345678901234567891"),
+                DfpField.FLAG_INEXACT, "Round #23");
 
         field.setRoundingMode(DfpField.RoundingMode.ROUND_HALF_EVEN);  // reset
     }
 
     @Override
     @Test
-    public void testCeil()
-    {
+    public void testCeil() {
         test(field.newDfp("1234.0000000000000001").ceil(),
-             field.newDfp("1235"),
-             DfpField.FLAG_INEXACT, "Ceil #1");
+                field.newDfp("1235"),
+                DfpField.FLAG_INEXACT, "Ceil #1");
     }
 
     @Test
-    void testCeilSmallNegative()
-    {
+    void testCeilSmallNegative() {
         test(field.newDfp("-0.00009999").ceil(),
-             field.newDfp("0"),
-             DfpField.FLAG_INEXACT, "Ceil small positive");
+                field.newDfp("0"),
+                DfpField.FLAG_INEXACT, "Ceil small positive");
     }
 
     @Test
-    void testCeilSmallPositive()
-    {
+    void testCeilSmallPositive() {
         test(field.newDfp("+0.00009999").ceil(),
-             field.newDfp("+1"),
-             DfpField.FLAG_INEXACT, "Ceil small positive");
+                field.newDfp("+1"),
+                DfpField.FLAG_INEXACT, "Ceil small positive");
     }
 
     @Override
     @Test
-    public void testFloor()
-    {
+    public void testFloor() {
         test(field.newDfp("1234.9999999999999999").floor(),
-             field.newDfp("1234"),
-             DfpField.FLAG_INEXACT, "Floor #1");
+                field.newDfp("1234"),
+                DfpField.FLAG_INEXACT, "Floor #1");
     }
 
     @Test
-    void testFloorSmallNegative()
-    {
+    void testFloorSmallNegative() {
         test(field.newDfp("-0.00009999").floor(),
-             field.newDfp("-1"),
-             DfpField.FLAG_INEXACT, "Floor small negative");
+                field.newDfp("-1"),
+                DfpField.FLAG_INEXACT, "Floor small negative");
     }
 
     @Test
-    void testFloorSmallPositive()
-    {
+    void testFloorSmallPositive() {
         test(field.newDfp("+0.00009999").floor(),
-             field.newDfp("0"),
-             DfpField.FLAG_INEXACT, "Floor small positive");
+                field.newDfp("0"),
+                DfpField.FLAG_INEXACT, "Floor small positive");
     }
 
     @Override
     @Test
-    public void testRint()
-    {
+    public void testRint() {
         test(field.newDfp("1234.50000000001").rint(),
-             field.newDfp("1235"),
-             DfpField.FLAG_INEXACT, "Rint #1");
+                field.newDfp("1235"),
+                DfpField.FLAG_INEXACT, "Rint #1");
 
         test(field.newDfp("1234.5000").rint(),
-             field.newDfp("1234"),
-             DfpField.FLAG_INEXACT, "Rint #2");
+                field.newDfp("1234"),
+                DfpField.FLAG_INEXACT, "Rint #2");
 
         test(field.newDfp("1235.5000").rint(),
-             field.newDfp("1236"),
-             DfpField.FLAG_INEXACT, "Rint #3");
+                field.newDfp("1236"),
+                DfpField.FLAG_INEXACT, "Rint #3");
     }
 
     @Test
-    void testCopySign()
-    {
+    void testCopySign() {
         test(Dfp.copysign(field.newDfp("1234."), field.newDfp("-1")),
-             field.newDfp("-1234"),
-             0, "CopySign #1");
+                field.newDfp("-1234"),
+                0, "CopySign #1");
 
         test(Dfp.copysign(field.newDfp("-1234."), field.newDfp("-1")),
-             field.newDfp("-1234"),
-             0, "CopySign #2");
+                field.newDfp("-1234"),
+                0, "CopySign #2");
 
         test(Dfp.copysign(field.newDfp("-1234."), field.newDfp("1")),
-             field.newDfp("1234"),
-             0, "CopySign #3");
+                field.newDfp("1234"),
+                0, "CopySign #3");
 
         test(Dfp.copysign(field.newDfp("1234."), field.newDfp("1")),
-             field.newDfp("1234"),
-             0, "CopySign #4");
+                field.newDfp("1234"),
+                0, "CopySign #4");
     }
 
     @Test
-    void testIntValue()
-    {
+    void testIntValue() {
         assertEquals(1234, field.newDfp("1234").intValue(), "intValue #1");
         assertEquals(-1234, field.newDfp("-1234").intValue(), "intValue #2");
         assertEquals(1234, field.newDfp("1234.5").intValue(), "intValue #3");
@@ -1465,8 +1440,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     }
 
     @Test
-    void testLog10K()
-    {
+    void testLog10K() {
         assertEquals(1, field.newDfp("123456").log10K(), "log10K #1");
         assertEquals(2, field.newDfp("123456789").log10K(), "log10K #2");
         assertEquals(0, field.newDfp("2").log10K(), "log10K #3");
@@ -1475,8 +1449,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     }
 
     @Test
-    void testPower10K()
-    {
+    void testPower10K() {
         Dfp d = field.newDfp();
 
         test(d.power10K(0), field.newDfp("1"), 0, "Power10 #1");
@@ -1489,8 +1462,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     }
 
     @Test
-    public void testLog10()
-    {
+    public void testLog10() {
 
         assertEquals(1, field.newDfp("12").intLog10(), "log10 #1");
         assertEquals(2, field.newDfp("123").intLog10(), "log10 #2");
@@ -1512,8 +1484,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     }
 
     @Test
-    void testPower10()
-    {
+    void testPower10() {
         Dfp d = field.newDfp();
 
         test(d.power10(0), field.newDfp("1"), 0, "Power10 #1");
@@ -1540,72 +1511,70 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     }
 
     @Test
-    void testRemainder()
-    {
+    void testRemainder() {
         test(field.newDfp("10").remainder(field.newDfp("3")),
-             field.newDfp("1"),
-             DfpField.FLAG_INEXACT, "Remainder #1");
+                field.newDfp("1"),
+                DfpField.FLAG_INEXACT, "Remainder #1");
 
         test(field.newDfp("9").remainder(field.newDfp("3")),
-             field.newDfp("0"),
-             0, "Remainder #2");
+                field.newDfp("0"),
+                0, "Remainder #2");
 
         test(field.newDfp("-9").remainder(field.newDfp("3")),
-             field.newDfp("-0"),
-             0, "Remainder #3");
+                field.newDfp("-0"),
+                0, "Remainder #3");
     }
 
     @Override
     @Test
-    public void testSqrt()
-    {
+    public void testSqrt() {
         test(field.newDfp("0").sqrt(),
-             field.newDfp("0"),
-             0, "Sqrt #1");
+                field.newDfp("0"),
+                0, "Sqrt #1");
 
         test(field.newDfp("-0").sqrt(),
-             field.newDfp("-0"),
-             0, "Sqrt #2");
+                field.newDfp("-0"),
+                0, "Sqrt #2");
 
         test(field.newDfp("1").sqrt(),
-             field.newDfp("1"),
-             0, "Sqrt #3");
+                field.newDfp("1"),
+                0, "Sqrt #3");
 
         test(field.newDfp("2").sqrt(),
-             field.newDfp("1.4142135623730950"),
-             DfpField.FLAG_INEXACT, "Sqrt #4");
+                field.newDfp("1.4142135623730950"),
+                DfpField.FLAG_INEXACT, "Sqrt #4");
 
         test(field.newDfp("3").sqrt(),
-             field.newDfp("1.7320508075688773"),
-             DfpField.FLAG_INEXACT, "Sqrt #5");
+                field.newDfp("1.7320508075688773"),
+                DfpField.FLAG_INEXACT, "Sqrt #5");
 
         test(field.newDfp("5").sqrt(),
-             field.newDfp("2.2360679774997897"),
-             DfpField.FLAG_INEXACT, "Sqrt #6");
+                field.newDfp("2.2360679774997897"),
+                DfpField.FLAG_INEXACT, "Sqrt #6");
 
         test(field.newDfp("500").sqrt(),
-             field.newDfp("22.3606797749978970"),
-             DfpField.FLAG_INEXACT, "Sqrt #6.2");
+                field.newDfp("22.3606797749978970"),
+                DfpField.FLAG_INEXACT, "Sqrt #6.2");
 
         test(field.newDfp("50000").sqrt(),
-             field.newDfp("223.6067977499789696"),
-             DfpField.FLAG_INEXACT, "Sqrt #6.3");
+                field.newDfp("223.6067977499789696"),
+                DfpField.FLAG_INEXACT, "Sqrt #6.3");
 
         test(field.newDfp("-1").sqrt(),
-             nan,
-             DfpField.FLAG_INVALID, "Sqrt #7");
+                nan,
+                DfpField.FLAG_INVALID, "Sqrt #7");
 
         test(pinf.sqrt(),
-             pinf,
-             0, "Sqrt #8");
+                pinf,
+                0, "Sqrt #8");
 
         test(field.newDfp((byte) 1, Dfp.QNAN).sqrt(),
-             nan,
-             0, "Sqrt #9");
+                nan,
+                0, "Sqrt #9");
 
         test(field.newDfp((byte) 1, Dfp.SNAN).sqrt(),
-             nan,
-             DfpField.FLAG_INVALID, "Sqrt #9");
+                nan,
+                DfpField.FLAG_INVALID, "Sqrt #9");
     }
 
     @Test
@@ -1713,13 +1682,13 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     @Test
     void testGetExponentVsDouble() {
         for (int i = -1000; i < 1000; ++i) {
-            final double x      = FastMath.scalb(1.0, i);
+            final double x = FastMath.scalb(1.0, i);
             final double xMinus = 0.99 * x;
-            final double xPlus  = 1.01 * x;
-            final Dfp dfpMinus  = field.newDfp(xMinus);
-            final Dfp dfpPlus   = field.newDfp(xPlus);
+            final double xPlus = 1.01 * x;
+            final Dfp dfpMinus = field.newDfp(xMinus);
+            final Dfp dfpPlus = field.newDfp(xPlus);
             assertEquals(FastMath.getExponent(xMinus), dfpMinus.getExponent());
-            assertEquals(FastMath.getExponent(xPlus),  dfpPlus.getExponent());
+            assertEquals(FastMath.getExponent(xPlus), dfpPlus.getExponent());
         }
     }
 
@@ -1798,7 +1767,7 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     @SuppressWarnings("unlikely-arg-type")
     @Test
     void testMap() {
-        int[] decimalDigits = new int[] { 10, 50, 100 }; 
+        int[] decimalDigits = new int[]{10, 50, 100};
         Map<DfpField, Integer> map = new HashMap<>();
         for (int i = 0; i < 1000; ++i) {
             // create a brand new DfpField for each derivative
@@ -1817,14 +1786,14 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     @Test
     void testPi() {
         assertEquals("3.141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117",
-                            new DfpField(100).newDfp(1.0).getPi().toString());
+                new DfpField(100).newDfp(1.0).getPi().toString());
     }
 
     @Test
     void testEquals() {
         DfpField f10A = new DfpField(10);
         DfpField f10B = new DfpField(10);
-        DfpField f50  = new DfpField(50);
+        DfpField f50 = new DfpField(50);
         assertNotEquals(f10A, f50);
         assertEquals(f10A, f10B);
         f10B.setRoundingMode(DfpField.RoundingMode.ROUND_DOWN);
@@ -2009,9 +1978,9 @@ class DfpTest extends CalculusFieldElementAbstractTest<Dfp> {
     }
 
     private void checkConvert(DfpField originalField, String originalValue,
-                            DfpField targetField, String targetValue,
-                            DfpField.RoundingMode rmode) {
-        Dfp original  = originalField.newDfp(originalValue);
+                              DfpField targetField, String targetValue,
+                              DfpField.RoundingMode rmode) {
+        Dfp original = originalField.newDfp(originalValue);
         Dfp converted = original.newInstance(targetField, rmode);
         assertEquals(targetValue, converted.toString());
     }

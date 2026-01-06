@@ -19,25 +19,32 @@ package org.hipparchus.linear;
 
 import org.hipparchus.CalculusFieldElement;
 
-/** Matrix decomposer using QR-decomposition.
+/**
+ * Matrix decomposer using QR-decomposition.
+ *
  * @param <T> the type of the field elements
  * @since 2.2
  */
 public class FieldQRDecomposer<T extends CalculusFieldElement<T>> implements FieldMatrixDecomposer<T> {
 
-    /** Threshold under which a matrix is considered singular. */
+    /**
+     * Threshold under which a matrix is considered singular.
+     */
     private final T singularityThreshold;
 
     /**
      * Creates a QR decomposer with specify threshold for several matrices.
+     *
      * @param singularityThreshold threshold (based on partial row norm)
-     * under which a matrix is considered singular
+     *                             under which a matrix is considered singular
      */
     public FieldQRDecomposer(final T singularityThreshold) {
         this.singularityThreshold = singularityThreshold;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldDecompositionSolver<T> decompose(final FieldMatrix<T> a) {
         return new FieldQRDecomposition<>(a, singularityThreshold).getSolver();

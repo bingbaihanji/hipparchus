@@ -26,7 +26,7 @@ import org.hipparchus.util.FastMath;
 
 /**
  * This class is used in the junit tests for the ODE integrators.
-
+ *
  * <p>This specific problem is the following differential equation :
  * <pre>
  *    y1'' = -y1/r^3  y1 (0) = 1-e  y1' (0) = 0
@@ -39,20 +39,22 @@ import org.hipparchus.util.FastMath;
  *   y1 (t) = ...
  * </pre>
  * </p>
-
  */
 public class TestProblem3 extends TestProblemAbstract {
 
-    /** Eccentricity */
+    /**
+     * Eccentricity
+     */
     double e;
 
     /**
      * Simple constructor.
+     *
      * @param e eccentricity
      */
     public TestProblem3(double e) {
-        super(0.0, new double[] { 1 - e, 0, 0, FastMath.sqrt((1+e)/(1-e)) }, 20.0,
-              new double[] { 1.0, 1.0, 1.0, 1.0 });
+        super(0.0, new double[]{1 - e, 0, 0, FastMath.sqrt((1 + e) / (1 - e))}, 20.0,
+                new double[]{1.0, 1.0, 1.0, 1.0});
         this.e = e;
     }
 
@@ -66,7 +68,7 @@ public class TestProblem3 extends TestProblemAbstract {
     @Override
     public double[] doComputeDerivatives(double t, double[] y) {
 
-        final  double[] yDot = new double[getDimension()];
+        final double[] yDot = new double[getDimension()];
 
         // current radius
         double r2 = y[0] * y[0] + y[1] * y[1];
@@ -75,8 +77,8 @@ public class TestProblem3 extends TestProblemAbstract {
         // compute the derivatives
         yDot[0] = y[2];
         yDot[1] = y[3];
-        yDot[2] = -invR3  * y[0];
-        yDot[3] = -invR3  * y[1];
+        yDot[2] = -invR3 * y[0];
+        yDot[3] = -invR3 * y[1];
 
         return yDot;
 
@@ -90,11 +92,11 @@ public class TestProblem3 extends TestProblemAbstract {
         double d = 0;
         double corr = 999.0;
         for (int i = 0; (i < 50) && (FastMath.abs(corr) > 1.0e-12); ++i) {
-            double f2  = e * FastMath.sin(E);
-            double f0  = d - f2;
-            double f1  = 1 - e * FastMath.cos(E);
+            double f2 = e * FastMath.sin(E);
+            double f0 = d - f2;
+            double f1 = 1 - e * FastMath.cos(E);
             double f12 = f1 + f1;
-            corr  = f0 * f12 / (f1 * f12 - f0 * f2);
+            corr = f0 * f12 / (f1 * f12 - f0 * f2);
             d -= corr;
             E = t + d;
         }

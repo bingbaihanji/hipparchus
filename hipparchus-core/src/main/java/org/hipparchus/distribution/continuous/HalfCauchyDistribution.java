@@ -28,9 +28,13 @@ import org.hipparchus.util.MathUtils;
  * @see <a href="https://search.r-project.org/CRAN/refmans/LaplacesDemon/html/dist.HalfCauchy.html">Half-Cauchy distribution</a>
  */
 public class HalfCauchyDistribution extends AbstractRealDistribution {
-    /** Serializable version identifier */
+    /**
+     * Serializable version identifier
+     */
     private static final long serialVersionUID = 20250915L;
-    /** The scale of this distribution. */
+    /**
+     * The scale of this distribution.
+     */
     private final double scale;
 
     /**
@@ -40,20 +44,22 @@ public class HalfCauchyDistribution extends AbstractRealDistribution {
      * @throws MathIllegalArgumentException if {@code scale <= 0}
      */
     public HalfCauchyDistribution(double scale)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         if (scale <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.SCALE, scale);
         }
         this.scale = scale;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double cumulativeProbability(double x) {
         if (x < 0) {
             return 0;
         }
-        return (2.0/FastMath.PI) * FastMath.atan(x/scale) ;
+        return (2.0 / FastMath.PI) * FastMath.atan(x / scale);
     }
 
     /**
@@ -74,7 +80,9 @@ public class HalfCauchyDistribution extends AbstractRealDistribution {
         return scale;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double density(double x) {
         if (x < 0) {
@@ -85,7 +93,7 @@ public class HalfCauchyDistribution extends AbstractRealDistribution {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * Returns zero when {@code p == 0}
      * and {@code Double.POSITIVE_INFINITY} when {@code p == 1}.
      */
@@ -96,7 +104,7 @@ public class HalfCauchyDistribution extends AbstractRealDistribution {
         double ret;
         if (p == 0) {
             ret = 0.0;
-        } else  if (p == 1) {
+        } else if (p == 1) {
             ret = Double.POSITIVE_INFINITY;
         } else {
             ret = scale * FastMath.tan(FastMath.PI * p / 2.0);
@@ -107,7 +115,7 @@ public class HalfCauchyDistribution extends AbstractRealDistribution {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The mean is always undefined no matter the parameters.
      *
      * @return mean (always Double.NaN)
@@ -119,7 +127,7 @@ public class HalfCauchyDistribution extends AbstractRealDistribution {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The variance is always undefined no matter the parameters.
      *
      * @return variance (always Double.NaN)
@@ -131,7 +139,7 @@ public class HalfCauchyDistribution extends AbstractRealDistribution {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The lower bound of the support is always zero no matter
      * the parameters.
      *
@@ -144,7 +152,7 @@ public class HalfCauchyDistribution extends AbstractRealDistribution {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The upper bound of the support is always positive infinity no matter
      * the parameters.
      *
@@ -157,7 +165,7 @@ public class HalfCauchyDistribution extends AbstractRealDistribution {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * The support of this distribution is connected.
      *
      * @return {@code true}

@@ -28,8 +28,8 @@ class BoundedConstraintTest {
     @Test
     void testConstructor() {
         // GIVEN
-        final RealVector lowerBound = MatrixUtils.createRealVector(new double[] { -1. });
-        final RealVector upperBound = MatrixUtils.createRealVector(new double[] { 1. });
+        final RealVector lowerBound = MatrixUtils.createRealVector(new double[]{-1.});
+        final RealVector upperBound = MatrixUtils.createRealVector(new double[]{1.});
         // WHEN
         final BoundedConstraint boundedConstraint = new TestBoundedConstraint(lowerBound, upperBound);
         // THEN

@@ -21,9 +21,9 @@
  */
 package org.hipparchus.transform;
 
-import java.util.Locale;
-
 import org.hipparchus.exception.Localizable;
+
+import java.util.Locale;
 
 /**
  * Enumeration for localized messages formats used in exceptions messages.
@@ -41,40 +41,56 @@ import org.hipparchus.exception.Localizable;
  */
 public enum LocalizedFFTFormats implements Localizable {
 
-    /** FIRST_ELEMENT_NOT_ZERO. */
+    /**
+     * FIRST_ELEMENT_NOT_ZERO.
+     */
     FIRST_ELEMENT_NOT_ZERO("first element is not 0: {0}"),
 
-    /** NOT_POWER_OF_TWO. */
+    /**
+     * NOT_POWER_OF_TWO.
+     */
     NOT_POWER_OF_TWO("{0} is not a power of 2"),
 
-    /** NOT_POWER_OF_TWO_CONSIDER_PADDING. */
+    /**
+     * NOT_POWER_OF_TWO_CONSIDER_PADDING.
+     */
     NOT_POWER_OF_TWO_CONSIDER_PADDING("{0} is not a power of 2, consider padding for fix"),
 
-    /** NOT_POWER_OF_TWO_PLUS_ONE. */
+    /**
+     * NOT_POWER_OF_TWO_PLUS_ONE.
+     */
     NOT_POWER_OF_TWO_PLUS_ONE("{0} is not a power of 2 plus one");
 
-    /** Source English format. */
+    /**
+     * Source English format.
+     */
     private final String sourceFormat;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param sourceFormat source English format to use when no
-     * localized version is available
+     *                     localized version is available
      */
     LocalizedFFTFormats(final String sourceFormat) {
         this.sourceFormat = sourceFormat;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getSourceString() {
         return sourceFormat;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getLocalizedString(final Locale locale) {
         return getLocalizedString("assets/" + LocalizedFFTFormats.class.getName().replaceAll("\\.", "/"),
-                                  name(), locale);
+                name(), locale);
     }
 
 }

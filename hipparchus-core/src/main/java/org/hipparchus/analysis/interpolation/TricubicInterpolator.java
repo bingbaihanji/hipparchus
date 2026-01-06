@@ -31,13 +31,15 @@ import org.hipparchus.util.MathUtils;
  *
  */
 public class TricubicInterpolator
-    implements TrivariateGridInterpolator {
+        implements TrivariateGridInterpolator {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public TricubicInterpolator() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
@@ -52,13 +54,13 @@ public class TricubicInterpolator
                                                      final double[] yval,
                                                      final double[] zval,
                                                      final double[][][] fval)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         if (xval.length == 0 || yval.length == 0 || zval.length == 0 || fval.length == 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NO_DATA);
         }
         if (xval.length != fval.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   xval.length, fval.length);
+                    xval.length, fval.length);
         }
 
         MathArrays.checkOrder(xval);
@@ -124,27 +126,27 @@ public class TricubicInterpolator
                     final double deltaXYZ = deltaXY * deltaZ;
 
                     d3FdXdYdZ[i][j][k] = (fval[nI][nJ][nK] - fval[nI][pJ][nK] -
-                                          fval[pI][nJ][nK] + fval[pI][pJ][nK] -
-                                          fval[nI][nJ][pK] + fval[nI][pJ][pK] +
-                                          fval[pI][nJ][pK] - fval[pI][pJ][pK]) / deltaXYZ;
+                            fval[pI][nJ][nK] + fval[pI][pJ][nK] -
+                            fval[nI][nJ][pK] + fval[nI][pJ][pK] +
+                            fval[pI][nJ][pK] - fval[pI][pJ][pK]) / deltaXYZ;
                 }
             }
         }
 
         // Create the interpolating function.
         return new TricubicInterpolatingFunction(xval, yval, zval, fval,
-                                                 dFdX, dFdY, dFdZ,
-                                                 d2FdXdY, d2FdXdZ, d2FdYdZ,
-                                                 d3FdXdYdZ) {
+                dFdX, dFdY, dFdZ,
+                d2FdXdY, d2FdXdZ, d2FdYdZ,
+                d3FdXdYdZ) {
             /** {@inheritDoc} */
             @Override
             public boolean isValidPoint(double x, double y, double z) {
                 if (x < xval[1] ||
-                    x > xval[xval.length - 2] ||
-                    y < yval[1] ||
-                    y > yval[yval.length - 2] ||
-                    z < zval[1] ||
-                    z > zval[zval.length - 2]) {
+                        x > xval[xval.length - 2] ||
+                        y < yval[1] ||
+                        y > yval[yval.length - 2] ||
+                        z < zval[1] ||
+                        z > zval[zval.length - 2]) {
                     return false;
                 } else {
                     return true;

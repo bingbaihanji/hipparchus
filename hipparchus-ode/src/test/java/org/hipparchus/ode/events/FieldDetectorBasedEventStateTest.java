@@ -36,6 +36,14 @@ import org.mockito.Mockito;
 
 class FieldDetectorBasedEventStateTest {
 
+    private static FieldODEStateAndDerivative<Complex> getStateAndDerivative(final double time) {
+        final Complex[] state = MathArrays.buildArray(ComplexField.getInstance(), 1);
+        state[0] = new Complex(time);
+        final Complex[] derivative = MathArrays.buildArray(ComplexField.getInstance(), 1);
+        derivative[0] = Complex.ONE;
+        return new FieldODEStateAndDerivative<>(state[0], state, derivative);
+    }
+
     // Unit test reproducing https://gitlab.orekit.org/orekit/orekit/-/issues/1808
     @Test
     void testEpochComparisonAtLeastSignificantBit() throws NoSuchFieldException, IllegalAccessException {
@@ -50,8 +58,8 @@ class FieldDetectorBasedEventStateTest {
         final FieldODEStateAndDerivative<Binary64> globalCurrent = new FieldODEStateAndDerivative<>(zero.add(17016.238), array, array);
         final FieldODEStateAndDerivative<Binary64> globalPrevious = new FieldODEStateAndDerivative<>(zero.add(17016.237999999998), array, array);
         final ClassicalRungeKuttaFieldStateInterpolator<Binary64> interpolator = new ClassicalRungeKuttaFieldStateInterpolator<>(field, true, MathArrays.buildArray(field, 2, 2),
-                                                                                                                                 globalPrevious, globalCurrent,
-                                                                                                                                 globalPrevious, globalCurrent, null);
+                globalPrevious, globalCurrent,
+                globalPrevious, globalCurrent, null);
         final FieldODEStateAndDerivative<Binary64> interpolatedState = interpolator.getInterpolatedState(eventTime);
         Assertions.assertEquals(interpolatedState.getTime().getReal(), globalCurrent.getTime().getReal());
         Assertions.assertNotEquals(interpolatedState.getTime().getReal(), globalPrevious.getTime().getReal());
@@ -116,14 +124,6 @@ class FieldDetectorBasedEventStateTest {
         final AssertionError error = Assertions.assertThrows(AssertionError.class, () ->
                 eventState.evaluateStep(mockedInterpolator));
         Assertions.assertEquals(isForward ? "forward" : "backward", error.getMessage());
-    }
-
-    private static FieldODEStateAndDerivative<Complex> getStateAndDerivative(final double time) {
-        final Complex[] state = MathArrays.buildArray(ComplexField.getInstance(), 1);
-        state[0] = new Complex(time);
-        final Complex[] derivative = MathArrays.buildArray(ComplexField.getInstance(), 1);
-        derivative[0] = Complex.ONE;
-        return new FieldODEStateAndDerivative<>(state[0], state, derivative);
     }
 
     private static class TestFieldDetector<T extends CalculusFieldElement<T>> implements FieldODEEventDetector<T> {

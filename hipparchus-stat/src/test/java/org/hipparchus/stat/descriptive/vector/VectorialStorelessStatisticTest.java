@@ -29,12 +29,12 @@ public class VectorialStorelessStatisticTest {
     private double[][] points;
 
     public VectorialStorelessStatisticTest() {
-        points = new double[][] {
-            { 1.2, 2.3,  4.5},
-            {-0.7, 2.3,  5.0},
-            { 3.1, 0.0, -3.1},
-            { 6.0, 1.2,  4.2},
-            {-0.7, 2.3,  5.0}
+        points = new double[][]{
+                {1.2, 2.3, 4.5},
+                {-0.7, 2.3, 5.0},
+                {3.1, 0.0, -3.1},
+                {6.0, 1.2, 4.2},
+                {-0.7, 2.3, 5.0}
         };
     }
 
@@ -56,8 +56,8 @@ public class VectorialStorelessStatisticTest {
     @Test
     void testSimplistic() {
         VectorialStorelessStatistic stat = createStatistic(2);
-        stat.increment(new double[] {-1.0,  1.0});
-        stat.increment(new double[] { 1.0, -1.0});
+        stat.increment(new double[]{-1.0, 1.0});
+        stat.increment(new double[]{1.0, -1.0});
         double[] mean = stat.getResult();
         assertEquals(0.0, mean[0], 1.0e-12);
         assertEquals(0.0, mean[1], 1.0e-12);
@@ -74,7 +74,7 @@ public class VectorialStorelessStatisticTest {
         assertEquals(points.length, stat.getN());
 
         double[] mean = stat.getResult();
-        double[]   refMean = new double[] { 1.78, 1.62,  3.12};
+        double[] refMean = new double[]{1.78, 1.62, 3.12};
 
         for (int i = 0; i < mean.length; ++i) {
             assertEquals(refMean[i], mean[i], 1.0e-12);

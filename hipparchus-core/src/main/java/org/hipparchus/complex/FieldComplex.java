@@ -16,20 +16,15 @@
  */
 package org.hipparchus.complex;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.NullArgumentException;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.FieldSinCos;
-import org.hipparchus.util.FieldSinhCosh;
-import org.hipparchus.util.MathArrays;
-import org.hipparchus.util.MathUtils;
-import org.hipparchus.util.Precision;
+import org.hipparchus.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Representation of a Complex number, i.e. a number which has both a
@@ -49,28 +44,39 @@ import org.hipparchus.util.Precision;
  * Note that this contradicts the IEEE-754 standard for floating
  * point numbers (according to which the test {@code x == x} must fail if
  * {@code x} is {@code NaN}). The method
- * {@link org.hipparchus.util.Precision#equals(double,double,int)
+ * {@link org.hipparchus.util.Precision#equals(double, double, int)
  * equals for primitive double} in {@link org.hipparchus.util.Precision}
  * conforms with IEEE-754 while this class conforms with the standard behavior
  * for Java object types.
+ *
  * @param <T> the type of the field elements
  * @since 2.0
  */
-public class FieldComplex<T extends CalculusFieldElement<T>> implements CalculusFieldElement<FieldComplex<T>>  {
+public class FieldComplex<T extends CalculusFieldElement<T>> implements CalculusFieldElement<FieldComplex<T>> {
 
-    /** A real number representing log(10). */
+    /**
+     * A real number representing log(10).
+     */
     private static final double LOG10 = 2.302585092994045684;
 
-    /** The imaginary part. */
+    /**
+     * The imaginary part.
+     */
     private final T imaginary;
 
-    /** The real part. */
+    /**
+     * The real part.
+     */
     private final T real;
 
-    /** Record whether this complex number is equal to NaN. */
+    /**
+     * Record whether this complex number is equal to NaN.
+     */
     private final transient boolean isNaN;
 
-    /** Record whether this complex number is infinite. */
+    /**
+     * Record whether this complex number is infinite.
+     */
     private final transient boolean isInfinite;
 
     /**
@@ -85,7 +91,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
     /**
      * Create a complex number given the real and imaginary parts.
      *
-     * @param real Real part.
+     * @param real      Real part.
      * @param imaginary Imaginary part.
      */
     public FieldComplex(T real, T imaginary) {
@@ -94,79 +100,201 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
 
         isNaN = real.isNaN() || imaginary.isNaN();
         isInfinite = !isNaN &&
-            (real.isInfinite() || imaginary.isInfinite());
+                (real.isInfinite() || imaginary.isInfinite());
     }
 
-    /** Get the square root of -1.
+    /**
+     * Get the square root of -1.
+     *
      * @param field field the complex components belong to
+     * @param <T>   the type of the field elements
      * @return number representing "0.0 + 1.0i"
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldComplex<T> getI(final Field<T> field) {
         return new FieldComplex<>(field.getZero(), field.getOne());
     }
 
-    /** Get the square root of -1.
+    /**
+     * Get the square root of -1.
+     *
      * @param field field the complex components belong to
+     * @param <T>   the type of the field elements
      * @return number representing "0.0 _ 1.0i"
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldComplex<T> getMinusI(final Field<T> field) {
         return new FieldComplex<>(field.getZero(), field.getOne().negate());
     }
 
-    /** Get a complex number representing "NaN + NaNi".
+    /**
+     * Get a complex number representing "NaN + NaNi".
+     *
      * @param field field the complex components belong to
+     * @param <T>   the type of the field elements
      * @return complex number representing "NaN + NaNi"
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldComplex<T> getNaN(final Field<T> field) {
         return new FieldComplex<>(field.getZero().add(Double.NaN), field.getZero().add(Double.NaN));
     }
 
-    /** Get a complex number representing "+INF + INFi".
+    /**
+     * Get a complex number representing "+INF + INFi".
+     *
      * @param field field the complex components belong to
+     * @param <T>   the type of the field elements
      * @return complex number representing "+INF + INFi"
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldComplex<T> getInf(final Field<T> field) {
         return new FieldComplex<>(field.getZero().add(Double.POSITIVE_INFINITY), field.getZero().add(Double.POSITIVE_INFINITY));
     }
 
-    /** Get a complex number representing "1.0 + 0.0i".
+    /**
+     * Get a complex number representing "1.0 + 0.0i".
+     *
      * @param field field the complex components belong to
+     * @param <T>   the type of the field elements
      * @return complex number representing "1.0 + 0.0i"
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldComplex<T> getOne(final Field<T> field) {
         return new FieldComplex<>(field.getOne(), field.getZero());
     }
 
-    /** Get a complex number representing "-1.0 + 0.0i".
+    /**
+     * Get a complex number representing "-1.0 + 0.0i".
+     *
      * @param field field the complex components belong to
+     * @param <T>   the type of the field elements
      * @return complex number representing "-1.0 + 0.0i"
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldComplex<T> getMinusOne(final Field<T> field) {
         return new FieldComplex<>(field.getOne().negate(), field.getZero());
     }
 
-    /** Get a complex number representing "0.0 + 0.0i".
+    /**
+     * Get a complex number representing "0.0 + 0.0i".
+     *
      * @param field field the complex components belong to
+     * @param <T>   the type of the field elements
      * @return complex number representing "0.0 + 0.0i
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldComplex<T> getZero(final Field<T> field) {
         return new FieldComplex<>(field.getZero(), field.getZero());
     }
 
-    /** Get a complex number representing "π + 0.0i".
+    /**
+     * Get a complex number representing "π + 0.0i".
+     *
      * @param field field the complex components belong to
+     * @param <T>   the type of the field elements
      * @return complex number representing "π + 0.0i
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldComplex<T> getPi(final Field<T> field) {
         return new FieldComplex<>(field.getZero().getPi(), field.getZero());
+    }
+
+    /**
+     * Test for the floating-point equality between Complex objects.
+     * It returns {@code true} if both arguments are equal or within the
+     * range of allowed error (inclusive).
+     *
+     * @param x       First value (cannot be {@code null}).
+     * @param y       Second value (cannot be {@code null}).
+     * @param maxUlps {@code (maxUlps - 1)} is the number of floating point
+     *                values between the real (resp. imaginary) parts of {@code x} and
+     *                {@code y}.
+     * @param <T>     the type of the field elements
+     * @return {@code true} if there are fewer than {@code maxUlps} floating
+     * point values between the real (resp. imaginary) parts of {@code x}
+     * and {@code y}.
+     * @see Precision#equals(double, double, int)
+     */
+    public static <T extends CalculusFieldElement<T>> boolean equals(FieldComplex<T> x, FieldComplex<T> y, int maxUlps) {
+        return Precision.equals(x.real.getReal(), y.real.getReal(), maxUlps) &&
+                Precision.equals(x.imaginary.getReal(), y.imaginary.getReal(), maxUlps);
+    }
+
+    /**
+     * Returns {@code true} iff the values are equal as defined by
+     * {@link #equals(FieldComplex, FieldComplex, int) equals(x, y, 1)}.
+     *
+     * @param x   First value (cannot be {@code null}).
+     * @param y   Second value (cannot be {@code null}).
+     * @param <T> the type of the field elements
+     * @return {@code true} if the values are equal.
+     */
+    public static <T extends CalculusFieldElement<T>> boolean equals(FieldComplex<T> x, FieldComplex<T> y) {
+        return equals(x, y, 1);
+    }
+
+    /**
+     * Returns {@code true} if, both for the real part and for the imaginary
+     * part, there is no T value strictly between the arguments or the
+     * difference between them is within the range of allowed error
+     * (inclusive).  Returns {@code false} if either of the arguments is NaN.
+     *
+     * @param x   First value (cannot be {@code null}).
+     * @param y   Second value (cannot be {@code null}).
+     * @param eps Amount of allowed absolute error.
+     * @param <T> the type of the field elements
+     * @return {@code true} if the values are two adjacent floating point
+     * numbers or they are within range of each other.
+     * @see Precision#equals(double, double, double)
+     */
+    public static <T extends CalculusFieldElement<T>> boolean equals(FieldComplex<T> x, FieldComplex<T> y,
+                                                                     double eps) {
+        return Precision.equals(x.real.getReal(), y.real.getReal(), eps) &&
+                Precision.equals(x.imaginary.getReal(), y.imaginary.getReal(), eps);
+    }
+
+    /**
+     * Returns {@code true} if, both for the real part and for the imaginary
+     * part, there is no T value strictly between the arguments or the
+     * relative difference between them is smaller or equal to the given
+     * tolerance. Returns {@code false} if either of the arguments is NaN.
+     *
+     * @param x   First value (cannot be {@code null}).
+     * @param y   Second value (cannot be {@code null}).
+     * @param eps Amount of allowed relative error.
+     * @param <T> the type of the field elements
+     * @return {@code true} if the values are two adjacent floating point
+     * numbers or they are within range of each other.
+     * @see Precision#equalsWithRelativeTolerance(double, double, double)
+     */
+    public static <T extends CalculusFieldElement<T>> boolean equalsWithRelativeTolerance(FieldComplex<T> x,
+                                                                                          FieldComplex<T> y,
+                                                                                          double eps) {
+        return Precision.equalsWithRelativeTolerance(x.real.getReal(), y.real.getReal(), eps) &&
+                Precision.equalsWithRelativeTolerance(x.imaginary.getReal(), y.imaginary.getReal(), eps);
+    }
+
+    /**
+     * Create a complex number given the real and imaginary parts.
+     *
+     * @param realPart      Real part.
+     * @param imaginaryPart Imaginary part.
+     * @param <T>           the type of the field elements
+     * @return a Complex instance.
+     */
+    public static <T extends CalculusFieldElement<T>> FieldComplex<T>
+    valueOf(T realPart, T imaginaryPart) {
+        if (realPart.isNaN() || imaginaryPart.isNaN()) {
+            return getNaN(realPart.getField());
+        }
+        return new FieldComplex<>(realPart, imaginaryPart);
+    }
+
+    /**
+     * Create a complex number given only the real part.
+     *
+     * @param realPart Real part.
+     * @param <T>      the type of the field elements
+     * @return a Complex instance.
+     */
+    public static <T extends CalculusFieldElement<T>> FieldComplex<T>
+    valueOf(T realPart) {
+        if (realPart.isNaN()) {
+            return getNaN(realPart.getField());
+        }
+        return new FieldComplex<>(realPart);
     }
 
     /**
@@ -188,14 +316,14 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * {@code (this + addend)}.
      * Uses the definitional formula
      * <p>
-     *   {@code (a + bi) + (c + di) = (a+c) + (b+d)i}
+     * {@code (a + bi) + (c + di) = (a+c) + (b+d)i}
      * </p>
      * If either {@code this} or {@code addend} has a {@code NaN} value in
      * either part, {@link #getNaN(Field)} is returned; otherwise {@code Infinite}
      * and {@code NaN} values are returned in the parts of the result
      * according to the rules for {@link java.lang.Double} arithmetic.
      *
-     * @param  addend Value to be added to this {@code Complex}.
+     * @param addend Value to be added to this {@code Complex}.
      * @return {@code this + addend}.
      * @throws NullArgumentException if {@code addend} is {@code null}.
      */
@@ -207,7 +335,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         }
 
         return createComplex(real.add(addend.getRealPart()),
-                             imaginary.add(addend.getImaginaryPart()));
+                imaginary.add(addend.getImaginaryPart()));
     }
 
     /**
@@ -255,6 +383,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * of the opposite sign, e.g. the conjugate of
      * {@code 1 + POSITIVE_INFINITY i} is {@code 1 - NEGATIVE_INFINITY i}.
      * </p>
+     *
      * @return the conjugate of this Complex object.
      */
     public FieldComplex<T> conjugate() {
@@ -309,7 +438,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      */
     @Override
     public FieldComplex<T> divide(FieldComplex<T> divisor)
-        throws NullArgumentException {
+            throws NullArgumentException {
         MathUtils.checkNotNull(divisor);
         if (isNaN || divisor.isNaN) {
             return getNaN(getPartsField());
@@ -329,12 +458,12 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
             T q = c.divide(d);
             T invDen = c.multiply(q).add(d).reciprocal();
             return createComplex(real.multiply(q).add(imaginary).multiply(invDen),
-                                 imaginary.multiply(q).subtract(real).multiply(invDen));
+                    imaginary.multiply(q).subtract(real).multiply(invDen));
         } else {
             T q = d.divide(c);
             T invDen = d.multiply(q).add(c).reciprocal();
             return createComplex(imaginary.multiply(q).add(real).multiply(invDen),
-                                 imaginary.subtract(real.multiply(q)).multiply(invDen));
+                    imaginary.subtract(real.multiply(q)).multiply(invDen));
         }
     }
 
@@ -342,7 +471,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * Returns a {@code Complex} whose value is {@code (this / divisor)},
      * with {@code divisor} interpreted as a real number.
      *
-     * @param  divisor Value by which this {@code Complex} is to be divided.
+     * @param divisor Value by which this {@code Complex} is to be divided.
      * @return {@code this / divisor}.
      * @see #divide(FieldComplex)
      */
@@ -363,7 +492,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * Returns a {@code Complex} whose value is {@code (this / divisor)},
      * with {@code divisor} interpreted as a real number.
      *
-     * @param  divisor Value by which this {@code Complex} is to be divided.
+     * @param divisor Value by which this {@code Complex} is to be divided.
      * @return {@code this / divisor}.
      * @see #divide(FieldComplex)
      */
@@ -381,7 +510,9 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return createComplex(real.divide(divisor), imaginary.divide(divisor));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> reciprocal() {
         if (isNaN) {
@@ -436,7 +567,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         if (this == other) {
             return true;
         }
-        if (other instanceof FieldComplex){
+        if (other instanceof FieldComplex) {
             @SuppressWarnings("unchecked")
             FieldComplex<T> c = (FieldComplex<T>) other;
             if (c.isNaN) {
@@ -446,84 +577,6 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
             }
         }
         return false;
-    }
-
-    /**
-     * Test for the floating-point equality between Complex objects.
-     * It returns {@code true} if both arguments are equal or within the
-     * range of allowed error (inclusive).
-     *
-     * @param x First value (cannot be {@code null}).
-     * @param y Second value (cannot be {@code null}).
-     * @param maxUlps {@code (maxUlps - 1)} is the number of floating point
-     * values between the real (resp. imaginary) parts of {@code x} and
-     * {@code y}.
-     * @param <T> the type of the field elements
-     * @return {@code true} if there are fewer than {@code maxUlps} floating
-     * point values between the real (resp. imaginary) parts of {@code x}
-     * and {@code y}.
-     *
-     * @see Precision#equals(double,double,int)
-     */
-    public static <T extends CalculusFieldElement<T>>boolean equals(FieldComplex<T> x, FieldComplex<T> y, int maxUlps) {
-        return Precision.equals(x.real.getReal(), y.real.getReal(), maxUlps) &&
-               Precision.equals(x.imaginary.getReal(), y.imaginary.getReal(), maxUlps);
-    }
-
-    /**
-     * Returns {@code true} iff the values are equal as defined by
-     * {@link #equals(FieldComplex,FieldComplex,int) equals(x, y, 1)}.
-     *
-     * @param x First value (cannot be {@code null}).
-     * @param y Second value (cannot be {@code null}).
-     * @param <T> the type of the field elements
-     * @return {@code true} if the values are equal.
-     */
-    public static <T extends CalculusFieldElement<T>>boolean equals(FieldComplex<T> x, FieldComplex<T> y) {
-        return equals(x, y, 1);
-    }
-
-    /**
-     * Returns {@code true} if, both for the real part and for the imaginary
-     * part, there is no T value strictly between the arguments or the
-     * difference between them is within the range of allowed error
-     * (inclusive).  Returns {@code false} if either of the arguments is NaN.
-     *
-     * @param x First value (cannot be {@code null}).
-     * @param y Second value (cannot be {@code null}).
-     * @param eps Amount of allowed absolute error.
-     * @param <T> the type of the field elements
-     * @return {@code true} if the values are two adjacent floating point
-     * numbers or they are within range of each other.
-     *
-     * @see Precision#equals(double,double,double)
-     */
-    public static <T extends CalculusFieldElement<T>>boolean equals(FieldComplex<T> x, FieldComplex<T> y,
-                                                                    double eps) {
-        return Precision.equals(x.real.getReal(), y.real.getReal(), eps) &&
-               Precision.equals(x.imaginary.getReal(), y.imaginary.getReal(), eps);
-    }
-
-    /**
-     * Returns {@code true} if, both for the real part and for the imaginary
-     * part, there is no T value strictly between the arguments or the
-     * relative difference between them is smaller or equal to the given
-     * tolerance. Returns {@code false} if either of the arguments is NaN.
-     *
-     * @param x First value (cannot be {@code null}).
-     * @param y Second value (cannot be {@code null}).
-     * @param eps Amount of allowed relative error.
-     * @param <T> the type of the field elements
-     * @return {@code true} if the values are two adjacent floating point
-     * numbers or they are within range of each other.
-     *
-     * @see Precision#equalsWithRelativeTolerance(double,double,double)
-     */
-    public static <T extends CalculusFieldElement<T>>boolean equalsWithRelativeTolerance(FieldComplex<T> x,
-                                                                                         FieldComplex<T> y,
-                                                                                         double eps) {
-        return Precision.equalsWithRelativeTolerance(x.real.getReal(), y.real.getReal(), eps) &&
-               Precision.equalsWithRelativeTolerance(x.imaginary.getReal(), y.imaginary.getReal(), eps);
     }
 
     /**
@@ -541,7 +594,8 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return 37 * (17 * imaginary.hashCode() + real.hashCode());
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * This implementation considers +0.0 and -0.0 to be equal for both
      * real and imaginary components.
@@ -580,7 +634,9 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return real.getReal();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> getAddendum() {
         return new FieldComplex<>(real.getAddendum(), imaginary);
@@ -607,14 +663,18 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return isNaN;
     }
 
-    /** Check whether the instance is real (i.e. imaginary part is zero).
+    /**
+     * Check whether the instance is real (i.e. imaginary part is zero).
+     *
      * @return true if imaginary part is zero
-      */
+     */
     public boolean isReal() {
         return imaginary.isZero();
     }
 
-    /** Check whether the instance is an integer (i.e. imaginary part is zero and real part has no fractional part).
+    /**
+     * Check whether the instance is an integer (i.e. imaginary part is zero and real part has no fractional part).
+     *
      * @return true if imaginary part is zero and real part has no fractional part
      */
     public boolean isMathematicalInteger() {
@@ -640,7 +700,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * Implements preliminary checks for {@code NaN} and infinity followed by
      * the definitional formula:
      * <p>
-     *   {@code (a + bi)(c + di) = (ac - bd) + (ad + bc)i}
+     * {@code (a + bi)(c + di) = (ac - bd) + (ad + bc)i}
      * </p>
      * Returns {@link #getNaN(Field)} if either {@code this} or {@code factor} has one or
      * more {@code NaN} parts.
@@ -653,33 +713,33 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * Returns finite values in components of the result per the definitional
      * formula in all remaining cases.</p>
      *
-     * @param  factor value to be multiplied by this {@code Complex}.
+     * @param factor value to be multiplied by this {@code Complex}.
      * @return {@code this * factor}.
      * @throws NullArgumentException if {@code factor} is {@code null}.
      */
     @Override
     public FieldComplex<T> multiply(FieldComplex<T> factor)
-        throws NullArgumentException {
+            throws NullArgumentException {
         MathUtils.checkNotNull(factor);
         if (isNaN || factor.isNaN) {
             return getNaN(getPartsField());
         }
         if (real.isInfinite() ||
-            imaginary.isInfinite() ||
-            factor.real.isInfinite() ||
-            factor.imaginary.isInfinite()) {
+                imaginary.isInfinite() ||
+                factor.real.isInfinite() ||
+                factor.imaginary.isInfinite()) {
             // we don't use isInfinite() to avoid testing for NaN again
             return getInf(getPartsField());
         }
         return createComplex(real.linearCombination(real, factor.real, imaginary.negate(), factor.imaginary),
-                             real.linearCombination(real, factor.imaginary, imaginary, factor.real));
+                real.linearCombination(real, factor.imaginary, imaginary, factor.real));
     }
 
     /**
      * Returns a {@code Complex} whose value is {@code this * factor}, with {@code factor}
      * interpreted as a integer number.
      *
-     * @param  factor value to be multiplied by this {@code Complex}.
+     * @param factor value to be multiplied by this {@code Complex}.
      * @return {@code this * factor}.
      * @see #multiply(FieldComplex)
      */
@@ -698,7 +758,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * Returns a {@code Complex} whose value is {@code this * factor}, with {@code factor}
      * interpreted as a real number.
      *
-     * @param  factor value to be multiplied by this {@code Complex}.
+     * @param factor value to be multiplied by this {@code Complex}.
      * @return {@code this * factor}.
      * @see #multiply(FieldComplex)
      */
@@ -708,8 +768,8 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
             return getNaN(getPartsField());
         }
         if (real.isInfinite() ||
-            imaginary.isInfinite() ||
-            Double.isInfinite(factor)) {
+                imaginary.isInfinite() ||
+                Double.isInfinite(factor)) {
             // we don't use isInfinite() to avoid testing for NaN again
             return getInf(getPartsField());
         }
@@ -720,7 +780,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * Returns a {@code Complex} whose value is {@code this * factor}, with {@code factor}
      * interpreted as a real number.
      *
-     * @param  factor value to be multiplied by this {@code Complex}.
+     * @param factor value to be multiplied by this {@code Complex}.
      * @return {@code this * factor}.
      * @see #multiply(FieldComplex)
      */
@@ -729,15 +789,17 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
             return getNaN(getPartsField());
         }
         if (real.isInfinite() ||
-            imaginary.isInfinite() ||
-            factor.isInfinite()) {
+                imaginary.isInfinite() ||
+                factor.isInfinite()) {
             // we don't use isInfinite() to avoid testing for NaN again
             return getInf(getPartsField());
         }
         return createComplex(real.multiply(factor), imaginary.multiply(factor));
     }
 
-    /** Compute this * i.
+    /**
+     * Compute this * i.
+     *
      * @return this * i
      * @since 2.0
      */
@@ -745,7 +807,9 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return createComplex(imaginary.negate(), real);
     }
 
-    /** Compute this *- -i.
+    /**
+     * Compute this *- -i.
+     *
      * @return this * i
      * @since 2.0
      */
@@ -779,34 +843,34 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * {@code (this - subtrahend)}.
      * Uses the definitional formula
      * <p>
-     *  {@code (a + bi) - (c + di) = (a-c) + (b-d)i}
+     * {@code (a + bi) - (c + di) = (a-c) + (b-d)i}
      * </p>
      * If either {@code this} or {@code subtrahend} has a {@code NaN]} value in either part,
      * {@link #getNaN(Field)} is returned; otherwise infinite and {@code NaN} values are
      * returned in the parts of the result according to the rules for
      * {@link java.lang.Double} arithmetic.
      *
-     * @param  subtrahend value to be subtracted from this {@code Complex}.
+     * @param subtrahend value to be subtracted from this {@code Complex}.
      * @return {@code this - subtrahend}.
      * @throws NullArgumentException if {@code subtrahend} is {@code null}.
      */
     @Override
     public FieldComplex<T> subtract(FieldComplex<T> subtrahend)
-        throws NullArgumentException {
+            throws NullArgumentException {
         MathUtils.checkNotNull(subtrahend);
         if (isNaN || subtrahend.isNaN) {
             return getNaN(getPartsField());
         }
 
         return createComplex(real.subtract(subtrahend.getRealPart()),
-                             imaginary.subtract(subtrahend.getImaginaryPart()));
+                imaginary.subtract(subtrahend.getImaginaryPart()));
     }
 
     /**
      * Returns a {@code Complex} whose value is
      * {@code (this - subtrahend)}.
      *
-     * @param  subtrahend value to be subtracted from this {@code Complex}.
+     * @param subtrahend value to be subtracted from this {@code Complex}.
      * @return {@code this - subtrahend}.
      * @see #subtract(FieldComplex)
      */
@@ -822,7 +886,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * Returns a {@code Complex} whose value is
      * {@code (this - subtrahend)}.
      *
-     * @param  subtrahend value to be subtracted from this {@code Complex}.
+     * @param subtrahend value to be subtracted from this {@code Complex}.
      * @return {@code this - subtrahend}.
      * @see #subtract(FieldComplex)
      */
@@ -839,7 +903,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * inverse cosine</a> of this complex number.
      * Implements the formula:
      * <p>
-     *  {@code acos(z) = -i (log(z + i (sqrt(1 - z<sup>2</sup>))))}
+     * {@code acos(z) = -i (log(z + i (sqrt(1 - z<sup>2</sup>))))}
      * </p>
      * Returns {@link #getNaN(Field)} if either real or imaginary part of the
      * input argument is {@code NaN} or infinite.
@@ -861,7 +925,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * inverse sine</a> of this complex number.
      * Implements the formula:
      * <p>
-     *  {@code asin(z) = -i (log(sqrt(1 - z<sup>2</sup>) + iz))}
+     * {@code asin(z) = -i (log(sqrt(1 - z<sup>2</sup>) + iz))}
      * </p><p>
      * Returns {@link #getNaN(Field)} if either real or imaginary part of the
      * input argument is {@code NaN} or infinite.</p>
@@ -907,7 +971,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
             // branch cut on imaginary axis
             final T zero = getPartsField().getZero();
             final FieldComplex<T> tmp = createComplex(one.add(imaginary).divide(one.subtract(imaginary)), zero).
-                                        log().multiplyPlusI().multiply(0.5);
+                    log().multiplyPlusI().multiply(0.5);
             return createComplex(FastMath.copySign(tmp.real, real), tmp.imaginary);
 
         } else if (imaginary.isZero()) {
@@ -916,7 +980,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         } else {
             // regular formula
             final FieldComplex<T> n = createComplex(one.add(imaginary), real.negate());
-            final FieldComplex<T> d = createComplex(one.subtract(imaginary),  real);
+            final FieldComplex<T> d = createComplex(one.subtract(imaginary), real);
             return n.divide(d).log().multiplyPlusI().multiply(0.5);
         }
 
@@ -928,7 +992,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * cosine</a> of this complex number.
      * Implements the formula:
      * <p>
-     *  {@code cos(a + bi) = cos(a)cosh(b) - sin(a)sinh(b)i}
+     * {@code cos(a + bi) = cos(a)cosh(b) - sin(a)sinh(b)i}
      * </p><p>
      * where the (real) functions on the right-hand side are
      * {@link FastMath#sin}, {@link FastMath#cos},
@@ -956,7 +1020,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
             return getNaN(getPartsField());
         }
 
-        final FieldSinCos<T>   scr  = FastMath.sinCos(real);
+        final FieldSinCos<T> scr = FastMath.sinCos(real);
         final FieldSinhCosh<T> schi = FastMath.sinhCosh(imaginary);
         return createComplex(scr.cos().multiply(schi.cosh()), scr.sin().negate().multiply(schi.sinh()));
     }
@@ -998,7 +1062,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         }
 
         final FieldSinhCosh<T> schr = FastMath.sinhCosh(real);
-        final FieldSinCos<T>   sci  = FastMath.sinCos(imaginary);
+        final FieldSinCos<T> sci = FastMath.sinCos(imaginary);
         return createComplex(schr.cosh().multiply(sci.cos()), schr.sinh().multiply(sci.sin()));
     }
 
@@ -1039,20 +1103,22 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
             return getNaN(getPartsField());
         }
 
-        final T              expReal = FastMath.exp(real);
-        final FieldSinCos<T> sc      = FastMath.sinCos(imaginary);
+        final T expReal = FastMath.exp(real);
+        final FieldSinCos<T> sc = FastMath.sinCos(imaginary);
         return createComplex(expReal.multiply(sc.cos()), expReal.multiply(sc.sin()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> expm1() {
         if (isNaN) {
             return getNaN(getPartsField());
         }
 
-        final T              expm1Real = FastMath.expm1(real);
-        final FieldSinCos<T> sc        = FastMath.sinCos(imaginary);
+        final T expm1Real = FastMath.expm1(real);
+        final FieldSinCos<T> sc = FastMath.sinCos(imaginary);
         return createComplex(expm1Real.multiply(sc.cos()), expm1Real.multiply(sc.sin()));
     }
 
@@ -1097,16 +1163,20 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         }
 
         return createComplex(FastMath.log(FastMath.hypot(real, imaginary)),
-                             FastMath.atan2(imaginary, real));
+                FastMath.atan2(imaginary, real));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> log1p() {
         return add(1.0).log();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> log10() {
         return log().divide(LOG10);
@@ -1123,13 +1193,13 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * In all other cases real cases, implements y<sup>x</sup> = exp(x&middot;log(y)).
      * </p>
      *
-     * @param  x exponent to which this {@code Complex} is to be raised.
+     * @param x exponent to which this {@code Complex} is to be raised.
      * @return <code> this<sup>x</sup></code>.
      * @throws NullArgumentException if x is {@code null}.
      */
     @Override
     public FieldComplex<T> pow(FieldComplex<T> x)
-        throws NullArgumentException {
+            throws NullArgumentException {
 
         MathUtils.checkNotNull(x);
 
@@ -1152,7 +1222,6 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
 
     }
 
-
     /**
      * Returns of value of this complex number raised to the power of {@code x}.
      * <p>
@@ -1164,7 +1233,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * In all other cases real cases, implements y<sup>x</sup> = exp(x&middot;log(y)).
      * </p>
      *
-     * @param  x exponent to which this {@code Complex} is to be raised.
+     * @param x exponent to which this {@code Complex} is to be raised.
      * @return <code> this<sup>x</sup></code>.
      */
     public FieldComplex<T> pow(T x) {
@@ -1197,7 +1266,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
      * In all other cases real cases, implements y<sup>x</sup> = exp(x&middot;log(y)).
      * </p>
      *
-     * @param  x exponent to which this {@code Complex} is to be raised.
+     * @param x exponent to which this {@code Complex} is to be raised.
      * @return <code> this<sup>x</sup></code>.
      */
     @Override
@@ -1220,7 +1289,9 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
 
     }
 
-     /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> pow(final int n) {
 
@@ -1248,8 +1319,8 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
 
     }
 
-     /**
-      * Compute the
+    /**
+     * Compute the
      * <a href="http://mathworld.wolfram.com/Sine.html" TARGET="_top">
      * sine</a>
      * of this complex number.
@@ -1285,13 +1356,14 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
             return getNaN(getPartsField());
         }
 
-        final FieldSinCos<T>   scr  = FastMath.sinCos(real);
+        final FieldSinCos<T> scr = FastMath.sinCos(real);
         final FieldSinhCosh<T> schi = FastMath.sinhCosh(imaginary);
         return createComplex(scr.sin().multiply(schi.cosh()), scr.cos().multiply(schi.sinh()));
 
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldSinCos<FieldComplex<T>> sinCos() {
@@ -1299,13 +1371,15 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
             return new FieldSinCos<>(getNaN(getPartsField()), getNaN(getPartsField()));
         }
 
-        final FieldSinCos<T>   scr = FastMath.sinCos(real);
+        final FieldSinCos<T> scr = FastMath.sinCos(real);
         final FieldSinhCosh<T> schi = FastMath.sinhCosh(imaginary);
         return new FieldSinCos<>(createComplex(scr.sin().multiply(schi.cosh()), scr.cos().multiply(schi.sinh())),
-                                 createComplex(scr.cos().multiply(schi.cosh()), scr.sin().negate().multiply(schi.sinh())));
+                createComplex(scr.cos().multiply(schi.cosh()), scr.sin().negate().multiply(schi.sinh())));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> atan2(FieldComplex<T> x) {
 
@@ -1321,19 +1395,21 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         }
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * Branch cuts are on the real axis, below +1.
      * </p>
      */
     @Override
     public FieldComplex<T> acosh() {
-        final FieldComplex<T> sqrtPlus  = add(1).sqrt();
+        final FieldComplex<T> sqrtPlus = add(1).sqrt();
         final FieldComplex<T> sqrtMinus = subtract(1).sqrt();
         return add(sqrtPlus.multiply(sqrtMinus)).log();
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * Branch cuts are on the imaginary axis, above +i and below -i.
      * </p>
@@ -1343,14 +1419,15 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return add(multiply(this).add(1.0).sqrt()).log();
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * Branch cuts are on the real axis, above +1 and below -1.
      * </p>
      */
     @Override
     public FieldComplex<T> atanh() {
-        final FieldComplex<T> logPlus  = add(1).log();
+        final FieldComplex<T> logPlus = add(1).log();
         final FieldComplex<T> logMinus = createComplex(getPartsField().getOne().subtract(real), imaginary.negate()).log();
         return logPlus.subtract(logMinus).multiply(0.5);
     }
@@ -1392,11 +1469,12 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         }
 
         final FieldSinhCosh<T> schr = FastMath.sinhCosh(real);
-        final FieldSinCos<T>   sci  = FastMath.sinCos(imaginary);
+        final FieldSinCos<T> sci = FastMath.sinCos(imaginary);
         return createComplex(schr.sinh().multiply(sci.cos()), schr.cosh().multiply(sci.sin()));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public FieldSinhCosh<FieldComplex<T>> sinhCosh() {
@@ -1405,9 +1483,9 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         }
 
         final FieldSinhCosh<T> schr = FastMath.sinhCosh(real);
-        final FieldSinCos<T>   sci  = FastMath.sinCos(imaginary);
+        final FieldSinCos<T> sci = FastMath.sinCos(imaginary);
         return new FieldSinhCosh<>(createComplex(schr.sinh().multiply(sci.cos()), schr.cosh().multiply(sci.sin())),
-                                   createComplex(schr.cosh().multiply(sci.cos()), schr.sinh().multiply(sci.sin())));
+                createComplex(schr.cosh().multiply(sci.cos()), schr.sinh().multiply(sci.sin())));
     }
 
     /**
@@ -1461,7 +1539,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
             return createComplex(t, imaginary.divide(t.twice()));
         } else {
             return createComplex(FastMath.abs(imaginary).divide(t.twice()),
-                                 FastMath.copySign(t, imaginary));
+                    FastMath.copySign(t, imaginary));
         }
     }
 
@@ -1486,27 +1564,29 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return createComplex(getPartsField().getOne().subtract(t2.real), t2.imaginary.negate()).sqrt();
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * This implementation compute the principal cube root by using a branch cut along real negative axis.
      * </p>
      */
     @Override
     public FieldComplex<T> cbrt() {
-        final T              magnitude = FastMath.cbrt(abs().getRealPart());
-        final FieldSinCos<T> sc        = FastMath.sinCos(getArgument().divide(3));
+        final T magnitude = FastMath.cbrt(abs().getRealPart());
+        final FieldSinCos<T> sc = FastMath.sinCos(getArgument().divide(3));
         return createComplex(magnitude.multiply(sc.cos()), magnitude.multiply(sc.sin()));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * This implementation compute the principal n<sup>th</sup> root by using a branch cut along real negative axis.
      * </p>
      */
     @Override
     public FieldComplex<T> rootN(int n) {
-        final T              magnitude = FastMath.pow(abs().getRealPart(), 1.0 / n);
-        final FieldSinCos<T> sc        = FastMath.sinCos(getArgument().divide(n));
+        final T magnitude = FastMath.pow(abs().getRealPart(), 1.0 / n);
+        final FieldSinCos<T> sc = FastMath.sinCos(getArgument().divide(n));
         return createComplex(magnitude.multiply(sc.cos()), magnitude.multiply(sc.sin()));
     }
 
@@ -1610,8 +1690,6 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return createComplex(FastMath.sinh(real2).divide(d), sc2i.sin().divide(d));
     }
 
-
-
     /**
      * Compute the argument of this complex number.
      * The argument is the angle phi between the positive real axis and
@@ -1658,7 +1736,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
 
         if (n <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.CANNOT_COMPUTE_NTH_ROOT_FOR_NEGATIVE_N,
-                                                   n);
+                    n);
         }
 
         final List<FieldComplex<T>> result = new ArrayList<>();
@@ -1679,7 +1757,7 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         final T nthPhi = getArgument().divide(n);
         final double slice = 2 * FastMath.PI / n;
         T innerPart = nthPhi;
-        for (int k = 0; k < n ; k++) {
+        for (int k = 0; k < n; k++) {
             // inner part
             final FieldSinCos<T> scInner = FastMath.sinCos(innerPart);
             final T realPart = nthRootOfAbs.multiply(scInner.cos());
@@ -1694,10 +1772,9 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
     /**
      * Create a complex number given the real and imaginary parts.
      *
-     * @param realPart Real part.
+     * @param realPart      Real part.
      * @param imaginaryPart Imaginary part.
      * @return a new complex number instance.
-     *
      * @see #valueOf(CalculusFieldElement, CalculusFieldElement)
      */
     protected FieldComplex<T> createComplex(final T realPart, final T imaginaryPart) {
@@ -1705,74 +1782,57 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
     }
 
     /**
-     * Create a complex number given the real and imaginary parts.
-     *
-     * @param realPart Real part.
-     * @param imaginaryPart Imaginary part.
-     * @param <T> the type of the field elements
-     * @return a Complex instance.
+     * {@inheritDoc}
      */
-    public static <T extends CalculusFieldElement<T>> FieldComplex<T>
-        valueOf(T realPart, T imaginaryPart) {
-        if (realPart.isNaN() || imaginaryPart.isNaN()) {
-            return getNaN(realPart.getField());
-        }
-        return new FieldComplex<>(realPart, imaginaryPart);
-    }
-
-    /**
-     * Create a complex number given only the real part.
-     *
-     * @param realPart Real part.
-     * @param <T> the type of the field elements
-     * @return a Complex instance.
-     */
-    public static <T extends CalculusFieldElement<T>> FieldComplex<T>
-        valueOf(T realPart) {
-        if (realPart.isNaN()) {
-            return getNaN(realPart.getField());
-        }
-        return new FieldComplex<>(realPart);
-    }
-
-    /** {@inheritDoc} */
     @Override
     public FieldComplex<T> newInstance(double realPart) {
         return valueOf(getPartsField().getZero().newInstance(realPart));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplexField<T> getField() {
         return FieldComplexField.getField(getPartsField());
     }
 
-    /** Get the {@link Field} the real and imaginary parts belong to.
+    /**
+     * Get the {@link Field} the real and imaginary parts belong to.
+     *
      * @return {@link Field} the real and imaginary parts belong to
      */
     public Field<T> getPartsField() {
         return real.getField();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String toString() {
         return "(" + real + ", " + imaginary + ")";
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> scalb(int n) {
         return createComplex(FastMath.scalb(real, n), FastMath.scalb(imaginary, n));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> ulp() {
         return createComplex(FastMath.ulp(real), FastMath.ulp(imaginary));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> hypot(FieldComplex<T> y) {
         if (isInfinite() || y.isInfinite()) {
@@ -1784,74 +1844,84 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> linearCombination(final FieldComplex<T>[] a, final FieldComplex<T>[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         final int n = 2 * a.length;
-        final T[] realA      = MathArrays.buildArray(getPartsField(), n);
-        final T[] realB      = MathArrays.buildArray(getPartsField(), n);
+        final T[] realA = MathArrays.buildArray(getPartsField(), n);
+        final T[] realB = MathArrays.buildArray(getPartsField(), n);
         final T[] imaginaryA = MathArrays.buildArray(getPartsField(), n);
         final T[] imaginaryB = MathArrays.buildArray(getPartsField(), n);
-        for (int i = 0; i < a.length; ++i)  {
+        for (int i = 0; i < a.length; ++i) {
             final FieldComplex<T> ai = a[i];
             final FieldComplex<T> bi = b[i];
-            realA[2 * i    ]      = ai.real;
-            realA[2 * i + 1]      = ai.imaginary.negate();
-            realB[2 * i    ]      = bi.real;
-            realB[2 * i + 1]      = bi.imaginary;
-            imaginaryA[2 * i    ] = ai.real;
+            realA[2 * i] = ai.real;
+            realA[2 * i + 1] = ai.imaginary.negate();
+            realB[2 * i] = bi.real;
+            realB[2 * i + 1] = bi.imaginary;
+            imaginaryA[2 * i] = ai.real;
             imaginaryA[2 * i + 1] = ai.imaginary;
-            imaginaryB[2 * i    ] = bi.imaginary;
+            imaginaryB[2 * i] = bi.imaginary;
             imaginaryB[2 * i + 1] = bi.real;
         }
-        return createComplex(real.linearCombination(realA,  realB),
-                             real.linearCombination(imaginaryA, imaginaryB));
+        return createComplex(real.linearCombination(realA, realB),
+                real.linearCombination(imaginaryA, imaginaryB));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> linearCombination(final double[] a, final FieldComplex<T>[] b)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         final int n = a.length;
-        final T[] realB      = MathArrays.buildArray(getPartsField(), n);
+        final T[] realB = MathArrays.buildArray(getPartsField(), n);
         final T[] imaginaryB = MathArrays.buildArray(getPartsField(), n);
-        for (int i = 0; i < a.length; ++i)  {
+        for (int i = 0; i < a.length; ++i) {
             final FieldComplex<T> bi = b[i];
-            realB[i]      = bi.real;
+            realB[i] = bi.real;
             imaginaryB[i] = bi.imaginary;
         }
-        return createComplex(real.linearCombination(a,  realB),
-                             real.linearCombination(a, imaginaryB));
+        return createComplex(real.linearCombination(a, realB),
+                real.linearCombination(a, imaginaryB));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> linearCombination(final FieldComplex<T> a1, final FieldComplex<T> b1, final FieldComplex<T> a2, final FieldComplex<T> b2) {
         return createComplex(real.linearCombination(a1.real, b1.real,
-                                                    a1.imaginary.negate(), b1.imaginary,
-                                                    a2.real, b2.real,
-                                                    a2.imaginary.negate(), b2.imaginary),
-                             real.linearCombination(a1.real, b1.imaginary,
-                                                    a1.imaginary, b1.real,
-                                                    a2.real, b2.imaginary,
-                                                    a2.imaginary, b2.real));
+                        a1.imaginary.negate(), b1.imaginary,
+                        a2.real, b2.real,
+                        a2.imaginary.negate(), b2.imaginary),
+                real.linearCombination(a1.real, b1.imaginary,
+                        a1.imaginary, b1.real,
+                        a2.real, b2.imaginary,
+                        a2.imaginary, b2.real));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> linearCombination(final double a1, final FieldComplex<T> b1, final double a2, final FieldComplex<T> b2) {
         return createComplex(real.linearCombination(a1, b1.real,
-                                                    a2, b2.real),
-                             real.linearCombination(a1, b1.imaginary,
-                                                    a2, b2.imaginary));
+                        a2, b2.real),
+                real.linearCombination(a1, b1.imaginary,
+                        a2, b2.imaginary));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> linearCombination(final FieldComplex<T> a1, final FieldComplex<T> b1,
-                                                final FieldComplex<T> a2, final FieldComplex<T> b2,
-                                                final FieldComplex<T> a3, final FieldComplex<T> b3) {
+                                             final FieldComplex<T> a2, final FieldComplex<T> b2,
+                                             final FieldComplex<T> a3, final FieldComplex<T> b3) {
         FieldComplex<T>[] a = MathArrays.buildArray(getField(), 3);
         a[0] = a1;
         a[1] = a2;
@@ -1863,24 +1933,28 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return linearCombination(a, b);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> linearCombination(final double a1, final FieldComplex<T> b1,
-                                                final double a2, final FieldComplex<T> b2,
-                                                final double a3, final FieldComplex<T> b3) {
+                                             final double a2, final FieldComplex<T> b2,
+                                             final double a3, final FieldComplex<T> b3) {
         FieldComplex<T>[] b = MathArrays.buildArray(getField(), 3);
         b[0] = b1;
         b[1] = b2;
         b[2] = b3;
-        return linearCombination(new double[]  { a1, a2, a3 }, b);
+        return linearCombination(new double[]{a1, a2, a3}, b);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> linearCombination(final FieldComplex<T> a1, final FieldComplex<T> b1,
-                                                final FieldComplex<T> a2, final FieldComplex<T> b2,
-                                                final FieldComplex<T> a3, final FieldComplex<T> b3,
-                                                final FieldComplex<T> a4, final FieldComplex<T> b4) {
+                                             final FieldComplex<T> a2, final FieldComplex<T> b2,
+                                             final FieldComplex<T> a3, final FieldComplex<T> b3,
+                                             final FieldComplex<T> a4, final FieldComplex<T> b4) {
         FieldComplex<T>[] a = MathArrays.buildArray(getField(), 4);
         a[0] = a1;
         a[1] = a2;
@@ -1894,39 +1968,48 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return linearCombination(a, b);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> linearCombination(final double a1, final FieldComplex<T> b1,
-                                                final double a2, final FieldComplex<T> b2,
-                                                final double a3, final FieldComplex<T> b3,
-                                                final double a4, final FieldComplex<T> b4) {
+                                             final double a2, final FieldComplex<T> b2,
+                                             final double a3, final FieldComplex<T> b3,
+                                             final double a4, final FieldComplex<T> b4) {
         FieldComplex<T>[] b = MathArrays.buildArray(getField(), 4);
         b[0] = b1;
         b[1] = b2;
         b[2] = b3;
         b[3] = b4;
-        return linearCombination(new double[]  { a1, a2, a3, a4 }, b);
+        return linearCombination(new double[]{a1, a2, a3, a4}, b);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> ceil() {
         return createComplex(FastMath.ceil(getRealPart()), FastMath.ceil(getImaginaryPart()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> floor() {
         return createComplex(FastMath.floor(getRealPart()), FastMath.floor(getImaginaryPart()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> rint() {
         return createComplex(FastMath.rint(getRealPart()), FastMath.rint(getImaginaryPart()));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * for complex numbers, the integer n corresponding to {@code this.subtract(remainder(a)).divide(a)}
      * is a <a href="https://en.wikipedia.org/wiki/Gaussian_integer">Wikipedia - Gaussian integer</a>.
@@ -1937,7 +2020,8 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         return createComplex(FastMath.IEEEremainder(getRealPart(), a), FastMath.IEEEremainder(getImaginaryPart(), a));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * for complex numbers, the integer n corresponding to {@code this.subtract(remainder(a)).divide(a)}
      * is a <a href="https://en.wikipedia.org/wiki/Gaussian_integer">Wikipedia - Gaussian integer</a>.
@@ -1946,13 +2030,15 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
     @Override
     public FieldComplex<T> remainder(final FieldComplex<T> a) {
         final FieldComplex<T> complexQuotient = divide(a);
-        final T  qRInt           = FastMath.rint(complexQuotient.real);
-        final T  qIInt           = FastMath.rint(complexQuotient.imaginary);
+        final T qRInt = FastMath.rint(complexQuotient.real);
+        final T qIInt = FastMath.rint(complexQuotient.imaginary);
         return createComplex(real.subtract(qRInt.multiply(a.real)).add(qIInt.multiply(a.imaginary)),
-                             imaginary.subtract(qRInt.multiply(a.imaginary)).subtract(qIInt.multiply(a.real)));
+                imaginary.subtract(qRInt.multiply(a.imaginary)).subtract(qIInt.multiply(a.real)));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> sign() {
         if (isNaN() || isZero()) {
@@ -1962,7 +2048,8 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
         }
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * The signs of real and imaginary parts are copied independently.
      * </p>
@@ -1970,38 +2057,48 @@ public class FieldComplex<T extends CalculusFieldElement<T>> implements Calculus
     @Override
     public FieldComplex<T> copySign(final FieldComplex<T> z) {
         return createComplex(FastMath.copySign(getRealPart(), z.getRealPart()),
-                             FastMath.copySign(getImaginaryPart(), z.getImaginaryPart()));
+                FastMath.copySign(getImaginaryPart(), z.getImaginaryPart()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> copySign(double r) {
         return createComplex(FastMath.copySign(getRealPart(), r), FastMath.copySign(getImaginaryPart(), r));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> toDegrees() {
         return createComplex(FastMath.toDegrees(getRealPart()), FastMath.toDegrees(getImaginaryPart()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> toRadians() {
         return createComplex(FastMath.toRadians(getRealPart()), FastMath.toRadians(getImaginaryPart()));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldComplex<T> getPi() {
         return getPi(getPartsField());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isSmall(final FieldComplex<T> base, final double relativeThreshold) {
         return getRealPart().isSmall(base.getRealPart(), relativeThreshold) &&
-               getImaginaryPart().isSmall(base.getImaginaryPart(), relativeThreshold);
+                getImaginaryPart().isSmall(base.getImaginaryPart(), relativeThreshold);
     }
 
 }

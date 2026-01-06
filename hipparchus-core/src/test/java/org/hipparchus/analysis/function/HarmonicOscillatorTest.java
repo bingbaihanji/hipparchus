@@ -84,8 +84,8 @@ class HarmonicOscillatorTest {
                             break;
                     }
                     assertEquals(a * FastMath.pow(w, k) * trigo,
-                                        h.getPartialDerivative(k),
-                                        Precision.EPSILON);
+                            h.getPartialDerivative(k),
+                            Precision.EPSILON);
                 }
             }
         }
@@ -131,9 +131,9 @@ class HarmonicOscillatorTest {
         final HarmonicOscillator f = new HarmonicOscillator(amplitude, omega, phase);
 
         final HarmonicOscillator.Parametric g = new HarmonicOscillator.Parametric();
-        assertEquals(f.value(-1), g.value(-1, new double[] {amplitude, omega, phase}), 0);
-        assertEquals(f.value(0), g.value(0, new double[] {amplitude, omega, phase}), 0);
-        assertEquals(f.value(2), g.value(2, new double[] {amplitude, omega, phase}), 0);
+        assertEquals(f.value(-1), g.value(-1, new double[]{amplitude, omega, phase}), 0);
+        assertEquals(f.value(0), g.value(0, new double[]{amplitude, omega, phase}), 0);
+        assertEquals(f.value(2), g.value(2, new double[]{amplitude, omega, phase}), 0);
     }
 
     @Test
@@ -144,7 +144,7 @@ class HarmonicOscillatorTest {
         final HarmonicOscillator.Parametric f = new HarmonicOscillator.Parametric();
 
         final double x = 1;
-        final double[] grad = f.gradient(1, new double[] {amplitude, omega, phase});
+        final double[] grad = f.gradient(1, new double[]{amplitude, omega, phase});
         final double xTimesOmegaPlusPhase = omega * x + phase;
         final double a = FastMath.cos(xTimesOmegaPlusPhase);
         assertEquals(a, grad[0], EPS);

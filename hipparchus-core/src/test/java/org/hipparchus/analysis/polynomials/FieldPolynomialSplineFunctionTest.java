@@ -33,11 +33,7 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Array;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests the FieldFieldPolynomialSplineFunction implementation.
@@ -45,48 +41,50 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class FieldPolynomialSplineFunctionTest {
 
-    /** Error tolerance for tests */
+    /**
+     * Derivative of test polynomials -- 2x + 1
+     */
+    protected PolynomialFunction dp =
+            new PolynomialFunction(new double[]{1d, 2d});
+    /**
+     * Error tolerance for tests
+     */
     private double tolerance;
-
     /**
      * Quadratic polynomials used in tests:
-     *
+     * <p>
      * x^2 + x            [-1, 0)
      * x^2 + x + 2        [0, 1)
      * x^2 + x + 4        [1, 2)
-     *
+     * <p>
      * Defined so that evaluation using FieldPolynomialSplineFunction evaluation
      * algorithm agrees at knot point boundaries.
      */
     private FieldPolynomialFunction<Binary64>[] polynomials;
-
-    /** Knot points  */
+    /**
+     * Knot points
+     */
     private Binary64[] knots;
-
-    /** Derivative of test polynomials -- 2x + 1  */
-    protected PolynomialFunction dp =
-        new PolynomialFunction(new double[] {1d, 2d});
-
 
     @Test
     void testConstructor() {
         FieldPolynomialSplineFunction<Binary64> spline =
-            new FieldPolynomialSplineFunction<>(knots, polynomials);
+                new FieldPolynomialSplineFunction<>(knots, polynomials);
         assertArrayEquals(knots, spline.getKnots());
         assertEquals(1d, spline.getPolynomials()[0].getCoefficients()[2].getReal(), 0);
         assertEquals(3, spline.getN());
 
         try { // too few knots
-            new FieldPolynomialSplineFunction<>(new Binary64[] { new Binary64(0) }, polynomials);
+            new FieldPolynomialSplineFunction<>(new Binary64[]{new Binary64(0)}, polynomials);
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
 
         try { // too many knots
-            new FieldPolynomialSplineFunction<>(new Binary64[] {
-                new Binary64(0), new Binary64(1), new Binary64(2),
-                new Binary64(3), new Binary64(4)
+            new FieldPolynomialSplineFunction<>(new Binary64[]{
+                    new Binary64(0), new Binary64(1), new Binary64(2),
+                    new Binary64(3), new Binary64(4)
             }, polynomials);
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
@@ -94,8 +92,8 @@ class FieldPolynomialSplineFunctionTest {
         }
 
         try { // knots not increasing
-            new FieldPolynomialSplineFunction<>(new Binary64[] {
-                new Binary64(0), new Binary64(1), new Binary64(3), new Binary64(2)
+            new FieldPolynomialSplineFunction<>(new Binary64[]{
+                    new Binary64(0), new Binary64(1), new Binary64(3), new Binary64(2)
             }, polynomials);
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
@@ -106,7 +104,7 @@ class FieldPolynomialSplineFunctionTest {
     @Test
     void testValues() {
         FieldPolynomialSplineFunction<Binary64> spline =
-            new FieldPolynomialSplineFunction<>(knots, polynomials);
+                new FieldPolynomialSplineFunction<>(knots, polynomials);
         FieldPolynomialSplineFunction<Binary64> dSpline = spline.polynomialSplineDerivative();
 
         /**
@@ -117,28 +115,28 @@ class FieldPolynomialSplineFunctionTest {
         double x = -1;
         int index = 0;
         for (int i = 0; i < 10; i++) {
-           x += 0.25;
-           index = findKnot(knots, x);
-           assertEquals(polynomials[index].value(new Binary64(x).subtract(knots[index])).getReal(),
-                               spline.value(x).getReal(),
-                               tolerance,
-                               "spline function evaluation failed for x=" + x);
-           assertEquals(dp.value(new Binary64(x).subtract(knots[index])).getReal(),
-                               dSpline.value(x).getReal(),
-                               tolerance,
-                               "spline derivative evaluation failed for x=" + x);
+            x += 0.25;
+            index = findKnot(knots, x);
+            assertEquals(polynomials[index].value(new Binary64(x).subtract(knots[index])).getReal(),
+                    spline.value(x).getReal(),
+                    tolerance,
+                    "spline function evaluation failed for x=" + x);
+            assertEquals(dp.value(new Binary64(x).subtract(knots[index])).getReal(),
+                    dSpline.value(x).getReal(),
+                    tolerance,
+                    "spline derivative evaluation failed for x=" + x);
         }
 
         // knot points -- centering should zero arguments
         for (int i = 0; i < 3; i++) {
             assertEquals(polynomials[i].value(0).getReal(),
-                                spline.value(knots[i]).getReal(),
-                                tolerance,
-                                "spline function evaluation failed for knot=" + knots[i].getReal());
+                    spline.value(knots[i]).getReal(),
+                    tolerance,
+                    "spline function evaluation failed for knot=" + knots[i].getReal());
             assertEquals(dp.value(0),
-                                dSpline.value(knots[i]).getReal(),
-                                tolerance,
-                                "spline function evaluation failed for knot=" + knots[i]);
+                    dSpline.value(knots[i]).getReal(),
+                    tolerance,
+                    "spline function evaluation failed for knot=" + knots[i]);
         }
 
         try { //outside of domain -- under min
@@ -159,7 +157,7 @@ class FieldPolynomialSplineFunctionTest {
     @Test
     void testIsValidPoint() {
         final FieldPolynomialSplineFunction<Binary64> spline =
-            new FieldPolynomialSplineFunction<>(knots, polynomials);
+                new FieldPolynomialSplineFunction<>(knots, polynomials);
         final Binary64 xMin = knots[0];
         final Binary64 xMax = knots[knots.length - 1];
 
@@ -188,69 +186,70 @@ class FieldPolynomialSplineFunctionTest {
         try {
             spline.value(x);
             fail("MathIllegalArgumentException expected");
-        } catch (MathIllegalArgumentException expected) {}
+        } catch (MathIllegalArgumentException expected) {
+        }
     }
 
     /**
-     *  Do linear search to find largest knot point less than or equal to x.
-     *  Implementation does binary search.
+     * Do linear search to find largest knot point less than or equal to x.
+     * Implementation does binary search.
      */
-     protected int findKnot(Binary64[] knots, double x) {
-         if (x < knots[0].getReal() || x >= knots[knots.length -1].getReal()) {
-             throw new MathIllegalArgumentException(LocalizedCoreFormats.OUT_OF_RANGE_SIMPLE,
-                                                    x, knots[0], knots[knots.length -1]);
-         }
-         for (int i = 0; i < knots.length; i++) {
-             if (knots[i].getReal() > x) {
-                 return i - 1;
-             }
-         }
-         throw new MathIllegalStateException(LocalizedCoreFormats.ILLEGAL_STATE);
-     }
+    protected int findKnot(Binary64[] knots, double x) {
+        if (x < knots[0].getReal() || x >= knots[knots.length - 1].getReal()) {
+            throw new MathIllegalArgumentException(LocalizedCoreFormats.OUT_OF_RANGE_SIMPLE,
+                    x, knots[0], knots[knots.length - 1]);
+        }
+        for (int i = 0; i < knots.length; i++) {
+            if (knots[i].getReal() > x) {
+                return i - 1;
+            }
+        }
+        throw new MathIllegalStateException(LocalizedCoreFormats.ILLEGAL_STATE);
+    }
 
-     private FieldPolynomialFunction<Binary64> buildD64(double...c) {
-         Binary64[] array = new Binary64[c.length];
-         for (int i = 0; i < c.length; ++i) {
-             array[i] = new Binary64(c[i]);
-         }
-         return new FieldPolynomialFunction<>(array);
-     }
+    private FieldPolynomialFunction<Binary64> buildD64(double... c) {
+        Binary64[] array = new Binary64[c.length];
+        for (int i = 0; i < c.length; ++i) {
+            array[i] = new Binary64(c[i]);
+        }
+        return new FieldPolynomialFunction<>(array);
+    }
 
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() {
-         tolerance = 1.0e-12;
-         polynomials = (FieldPolynomialFunction<Binary64>[]) Array.newInstance(FieldPolynomialFunction.class, 3);
-         polynomials[0] = buildD64(0, 1, 1);
-         polynomials[1] = buildD64(2, 1, 1);
-         polynomials[2] = buildD64(4, 1, 1);
-         knots = new Binary64[] {
-             new Binary64(-1), new Binary64(0), new Binary64(1), new Binary64(2)
-         };
-     }
+        tolerance = 1.0e-12;
+        polynomials = (FieldPolynomialFunction<Binary64>[]) Array.newInstance(FieldPolynomialFunction.class, 3);
+        polynomials[0] = buildD64(0, 1, 1);
+        polynomials[1] = buildD64(2, 1, 1);
+        polynomials[2] = buildD64(4, 1, 1);
+        knots = new Binary64[]{
+                new Binary64(-1), new Binary64(0), new Binary64(1), new Binary64(2)
+        };
+    }
 
     @Test
     void testValueGradient() {
-         // issue #257
-         // Given
-         final int freeParameters = 1;
-         final GradientField field = GradientField.getField(freeParameters);
-         final Gradient zero = field.getZero();
-         final Gradient time1 = zero.add(1.0);
-         final Gradient time2 = zero.add(2.0);
-         final Gradient time3 = zero.add(4.0);
-         final Gradient x1 = zero.add(4.0);
-         final Gradient x2 = Gradient.variable(freeParameters, 0, -2.0);
-         final Gradient x3 = zero.add(0.0);
-         final Gradient[] times = new Gradient[] {time1, time2, time3};
-         final Gradient[] xs = new Gradient[] {x1, x2, x3};
-         // When
-         final FieldPolynomialSplineFunction<Gradient> spline = new LinearInterpolator().interpolate(times, xs);
-         final Gradient actualEvaluation = spline.value(zero.add(3.));
-         // Then
-         final Gradient expectedEvaluation = Gradient.variable(freeParameters, 0, 0).multiply(0.5).add(-1.0);
-         assertEquals(expectedEvaluation, actualEvaluation);
-     }
+        // issue #257
+        // Given
+        final int freeParameters = 1;
+        final GradientField field = GradientField.getField(freeParameters);
+        final Gradient zero = field.getZero();
+        final Gradient time1 = zero.add(1.0);
+        final Gradient time2 = zero.add(2.0);
+        final Gradient time3 = zero.add(4.0);
+        final Gradient x1 = zero.add(4.0);
+        final Gradient x2 = Gradient.variable(freeParameters, 0, -2.0);
+        final Gradient x3 = zero.add(0.0);
+        final Gradient[] times = new Gradient[]{time1, time2, time3};
+        final Gradient[] xs = new Gradient[]{x1, x2, x3};
+        // When
+        final FieldPolynomialSplineFunction<Gradient> spline = new LinearInterpolator().interpolate(times, xs);
+        final Gradient actualEvaluation = spline.value(zero.add(3.));
+        // Then
+        final Gradient expectedEvaluation = Gradient.variable(freeParameters, 0, 0).multiply(0.5).add(-1.0);
+        assertEquals(expectedEvaluation, actualEvaluation);
+    }
 
 }
 

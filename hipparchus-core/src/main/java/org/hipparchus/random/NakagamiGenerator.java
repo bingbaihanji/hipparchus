@@ -21,28 +21,30 @@ import org.hipparchus.util.FastMath;
 /**
  * Procedure to generate variates for Nakagami distribution.
  */
-public class NakagamiGenerator extends AbstractNonUniformGenerator
-{
+public class NakagamiGenerator extends AbstractNonUniformGenerator {
 
-    /** Associated gamma distribution generator. */
+    /**
+     * Associated gamma distribution generator.
+     */
     private final GammaGenerator gamma;
 
     /**
      * Simple constructor.
+     *
      * @param random underlying random generator
-     * @param m shape parameter
-     * @param omega scale parameter
+     * @param m      shape parameter
+     * @param omega  scale parameter
      */
-    public NakagamiGenerator(final RandomGenerator random, final double m, final double omega)
-    {
+    public NakagamiGenerator(final RandomGenerator random, final double m, final double omega) {
         super(random); // really unused
         this.gamma = new GammaGenerator(random, m, omega / m);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public double nextVariate()
-    {
+    public double nextVariate() {
         return FastMath.sqrt(gamma.nextVariate());
     }
 

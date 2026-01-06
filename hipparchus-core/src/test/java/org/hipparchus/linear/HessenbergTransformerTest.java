@@ -29,33 +29,31 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class HessenbergTransformerTest {
 
     private double[][] testSquare5 = {
-            { 5, 4, 3, 2, 1 },
-            { 1, 4, 0, 3, 3 },
-            { 2, 0, 3, 0, 0 },
-            { 3, 2, 1, 2, 5 },
-            { 4, 2, 1, 4, 1 }
+            {5, 4, 3, 2, 1},
+            {1, 4, 0, 3, 3},
+            {2, 0, 3, 0, 0},
+            {3, 2, 1, 2, 5},
+            {4, 2, 1, 4, 1}
     };
 
     private double[][] testSquare3 = {
-            {  2, -1, 1 },
-            { -1,  2, 1 },
-            {  1, -1, 2 }
+            {2, -1, 1},
+            {-1, 2, 1},
+            {1, -1, 2}
     };
 
     // from http://eigen.tuxfamily.org/dox/classEigen_1_1HessenbergDecomposition.html
 
     private double[][] testRandom = {
-            {  0.680,  0.823, -0.4440, -0.2700 },
-            { -0.211, -0.605,  0.1080,  0.0268 },
-            {  0.566, -0.330, -0.0452,  0.9040 },
-            {  0.597,  0.536,  0.2580,  0.8320 }
+            {0.680, 0.823, -0.4440, -0.2700},
+            {-0.211, -0.605, 0.1080, 0.0268},
+            {0.566, -0.330, -0.0452, 0.9040},
+            {0.597, 0.536, 0.2580, 0.8320}
     };
 
     @Test
@@ -73,7 +71,7 @@ class HessenbergTransformerTest {
         checkAEqualPHPt(MatrixUtils.createRealMatrix(testSquare5));
         checkAEqualPHPt(MatrixUtils.createRealMatrix(testSquare3));
         checkAEqualPHPt(MatrixUtils.createRealMatrix(testRandom));
-   }
+    }
 
     @Test
     void testPOrthogonal() {
@@ -139,46 +137,47 @@ class HessenbergTransformerTest {
     @Test
     void testMatricesValues5() {
         checkMatricesValues(testSquare5,
-                            new double[][] {
-                                { 1.0,  0.0,                0.0,                0.0,                0.0               },
-                                { 0.0, -0.182574185835055,  0.784218758628863,  0.395029040913988, -0.442289115981669 },
-                                { 0.0, -0.365148371670111, -0.337950625265477, -0.374110794088820, -0.782621974707823 },
-                                { 0.0, -0.547722557505166,  0.402941130124223, -0.626468266309003,  0.381019628053472 },
-                                { 0.0, -0.730296743340221, -0.329285224617644,  0.558149336547665,  0.216118545309225 }
-                            },
-                            new double[][] {
-                                {  5.0,              -3.65148371670111,  2.59962019434982, -0.237003414680848, -3.13886458663398  },
-                                { -5.47722557505166,  6.9,              -2.29164066120599,  0.207283564429169,  0.703858369151728 },
-                                {  0.0,              -4.21386600008432,  2.30555659846067,  2.74935928725112,   0.857569835914113 },
-                                {  0.0,               0.0,               2.86406180891882, -1.11582249161595,   0.817995267184158 },
-                                {  0.0,               0.0,               0.0,               0.683518597386085,  1.91026589315528  }
-                            });
+                new double[][]{
+                        {1.0, 0.0, 0.0, 0.0, 0.0},
+                        {0.0, -0.182574185835055, 0.784218758628863, 0.395029040913988, -0.442289115981669},
+                        {0.0, -0.365148371670111, -0.337950625265477, -0.374110794088820, -0.782621974707823},
+                        {0.0, -0.547722557505166, 0.402941130124223, -0.626468266309003, 0.381019628053472},
+                        {0.0, -0.730296743340221, -0.329285224617644, 0.558149336547665, 0.216118545309225}
+                },
+                new double[][]{
+                        {5.0, -3.65148371670111, 2.59962019434982, -0.237003414680848, -3.13886458663398},
+                        {-5.47722557505166, 6.9, -2.29164066120599, 0.207283564429169, 0.703858369151728},
+                        {0.0, -4.21386600008432, 2.30555659846067, 2.74935928725112, 0.857569835914113},
+                        {0.0, 0.0, 2.86406180891882, -1.11582249161595, 0.817995267184158},
+                        {0.0, 0.0, 0.0, 0.683518597386085, 1.91026589315528}
+                });
     }
 
     @Test
     void testMatricesValues3() {
         checkMatricesValues(testSquare3,
-                            new double[][] {
-                                {  1.0,  0.0,               0.0               },
-                                {  0.0, -0.707106781186547, 0.707106781186547 },
-                                {  0.0,  0.707106781186547, 0.707106781186548 },
-                            },
-                            new double[][] {
-                                {  2.0,              1.41421356237309,  0.0 },
-                                {  1.41421356237310, 2.0,              -1.0 },
-                                {  0.0,              1.0,               2.0 },
-                            });
+                new double[][]{
+                        {1.0, 0.0, 0.0},
+                        {0.0, -0.707106781186547, 0.707106781186547},
+                        {0.0, 0.707106781186547, 0.707106781186548},
+                },
+                new double[][]{
+                        {2.0, 1.41421356237309, 0.0},
+                        {1.41421356237310, 2.0, -1.0},
+                        {0.0, 1.0, 2.0},
+                });
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Test helpers
-    ///////////////////////////////////////////////////////////////////////////
+
+    /// ////////////////////////////////////////////////////////////////////////
 
     private RealMatrix checkAEqualPHPt(RealMatrix matrix) {
         HessenbergTransformer transformer = new HessenbergTransformer(matrix);
-        RealMatrix p  = transformer.getP();
+        RealMatrix p = transformer.getP();
         RealMatrix pT = transformer.getPT();
-        RealMatrix h  = transformer.getH();
+        RealMatrix h = transformer.getH();
 
         RealMatrix result = p.multiply(h).multiply(pT);
         double norm = result.subtract(matrix).getNorm1();
@@ -197,7 +196,7 @@ class HessenbergTransformerTest {
 
     private void checkOrthogonal(RealMatrix m) {
         RealMatrix mTm = m.transposeMultiply(m);
-        RealMatrix id  = MatrixUtils.createRealIdentityMatrix(mTm.getRowDimension());
+        RealMatrix id = MatrixUtils.createRealIdentityMatrix(mTm.getRowDimension());
         assertEquals(0, mTm.subtract(id).getNorm1(), 1.0e-14);
     }
 
@@ -215,7 +214,7 @@ class HessenbergTransformerTest {
 
     private void checkMatricesValues(double[][] matrix, double[][] pRef, double[][] hRef) {
         HessenbergTransformer transformer =
-            new HessenbergTransformer(MatrixUtils.createRealMatrix(matrix));
+                new HessenbergTransformer(MatrixUtils.createRealMatrix(matrix));
 
         // check values against known references
         RealMatrix p = transformer.getP();

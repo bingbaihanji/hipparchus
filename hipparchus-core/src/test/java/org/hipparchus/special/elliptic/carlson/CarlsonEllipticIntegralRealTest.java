@@ -42,13 +42,13 @@ class CarlsonEllipticIntegralRealTest {
     void testCarlson1995rF() {
 
         double rf1 = CarlsonEllipticIntegral.rF(1, 2, 0);
-        assertEquals( 1.3110287771461, rf1, 1.0e-13);
+        assertEquals(1.3110287771461, rf1, 1.0e-13);
 
         double rf2 = CarlsonEllipticIntegral.rF(0.5, 1, 0);
-        assertEquals( 1.8540746773014, rf2, 1.0e-13);
+        assertEquals(1.8540746773014, rf2, 1.0e-13);
 
         double rf4 = CarlsonEllipticIntegral.rF(2, 3, 4);
-        assertEquals( 0.58408284167715, rf4, 1.0e-13);
+        assertEquals(0.58408284167715, rf4, 1.0e-13);
 
     }
 
@@ -56,13 +56,13 @@ class CarlsonEllipticIntegralRealTest {
     void testCarlson1995ConsistencyRf() {
         RandomGenerator random = new Well19937c(0x57f2689b3f4028b4l);
         for (int i = 0; i < 10000; ++i) {
-            double x      = random.nextDouble() * 3;
-            double y      = random.nextDouble() * 3;
+            double x = random.nextDouble() * 3;
+            double y = random.nextDouble() * 3;
             double lambda = random.nextDouble() * 3;
-            double mu     = x * y / lambda;
-            double rfL    = CarlsonEllipticIntegral.rF(x + lambda, y + lambda, lambda);
-            double rfM    = CarlsonEllipticIntegral.rF(x + mu,     y + mu,     mu);
-            double rf0    = CarlsonEllipticIntegral.rF(x,             y,             0);
+            double mu = x * y / lambda;
+            double rfL = CarlsonEllipticIntegral.rF(x + lambda, y + lambda, lambda);
+            double rfM = CarlsonEllipticIntegral.rF(x + mu, y + mu, mu);
+            double rf0 = CarlsonEllipticIntegral.rF(x, y, 0);
             assertEquals(0.0, FastMath.abs(rfL + rfM - rf0), 2.0e-14);
         }
     }
@@ -90,12 +90,12 @@ class CarlsonEllipticIntegralRealTest {
     void testCarlson1995ConsistencyRc() {
         RandomGenerator random = new Well19937c(0xf1170b6fc1a199cal);
         for (int i = 0; i < 10000; ++i) {
-            double x      = random.nextDouble() * 3;
+            double x = random.nextDouble() * 3;
             double lambda = random.nextDouble() * 3;
-            double mu     = x * x / lambda;
-            double rcL    = CarlsonEllipticIntegral.rC(lambda,          x + lambda);
-            double rcM    = CarlsonEllipticIntegral.rC(mu,              x + mu);
-            double rc0    = CarlsonEllipticIntegral.rC(0, x);
+            double mu = x * x / lambda;
+            double rcL = CarlsonEllipticIntegral.rC(lambda, x + lambda);
+            double rcM = CarlsonEllipticIntegral.rC(mu, x + mu);
+            double rc0 = CarlsonEllipticIntegral.rC(0, x);
             assertEquals(0.0, FastMath.abs(rcL + rcM - rc0), 3.0e-14);
         }
     }
@@ -124,7 +124,7 @@ class CarlsonEllipticIntegralRealTest {
         assertEquals(0.77688623778582, rj01, 1.0e-13);
 
         double rj02 = CarlsonEllipticIntegral.rJ(2, 3, 4, 5);
-        assertEquals( 0.14297579667157, rj02, 1.0e-13);
+        assertEquals(0.14297579667157, rj02, 1.0e-13);
 
     }
 
@@ -132,17 +132,17 @@ class CarlsonEllipticIntegralRealTest {
     void testCarlson1995ConsistencyRj() {
         RandomGenerator random = new Well19937c(0x4af7bb722712e64el);
         for (int i = 0; i < 10000; ++i) {
-            double x      = random.nextDouble() * 3;
-            double y      = random.nextDouble() * 3;
-            double p      = random.nextDouble() * 3;
+            double x = random.nextDouble() * 3;
+            double y = random.nextDouble() * 3;
+            double p = random.nextDouble() * 3;
             double lambda = random.nextDouble() * 3;
-            double mu     = x * y / lambda;
-            double a      = p * p * (lambda + mu + x + y);
-            double b      = p * (p + lambda) * (p + mu);
-            double rjL    = CarlsonEllipticIntegral.rJ(x + lambda, y + lambda, lambda,  p + lambda);
-            double rjM    = CarlsonEllipticIntegral.rJ(x + mu,     y + mu,     mu,      p + mu);
-            double rj0    = CarlsonEllipticIntegral.rJ(x,          y,          0,       p);
-            double rc     = CarlsonEllipticIntegral.rC(a, b);
+            double mu = x * y / lambda;
+            double a = p * p * (lambda + mu + x + y);
+            double b = p * (p + lambda) * (p + mu);
+            double rjL = CarlsonEllipticIntegral.rJ(x + lambda, y + lambda, lambda, p + lambda);
+            double rjM = CarlsonEllipticIntegral.rJ(x + mu, y + mu, mu, p + mu);
+            double rj0 = CarlsonEllipticIntegral.rJ(x, y, 0, p);
+            double rc = CarlsonEllipticIntegral.rC(a, b);
             assertEquals(0.0, FastMath.abs(rjL + rjM - (rj0 - rc * 3)), 3.0e-13);
         }
     }
@@ -159,7 +159,7 @@ class CarlsonEllipticIntegralRealTest {
         assertEquals(1.7972103521034, rd1, 1.0e-13);
 
         double rd2 = CarlsonEllipticIntegral.rD(2, 3, 4);
-        assertEquals( 0.16510527294261, rd2, 1.0e-13);
+        assertEquals(0.16510527294261, rd2, 1.0e-13);
 
     }
 
@@ -167,14 +167,14 @@ class CarlsonEllipticIntegralRealTest {
     void testCarlson1995ConsistencyRd() {
         RandomGenerator random = new Well19937c(0x17dea97eeb78206al);
         for (int i = 0; i < 10000; ++i) {
-            double x      = random.nextDouble() * 3;
-            double y      = random.nextDouble() * 3;
+            double x = random.nextDouble() * 3;
+            double y = random.nextDouble() * 3;
             double lambda = random.nextDouble() * 3;
-            double mu     = x * y / lambda;
-            double rdL    = CarlsonEllipticIntegral.rD(lambda,          x + lambda, y + lambda);
-            double rdM    = CarlsonEllipticIntegral.rD(mu,              x + mu,     y + mu);
-            double rd0    = CarlsonEllipticIntegral.rD(0,               x,          y);
-            double frac   = 3 / (y * FastMath.sqrt(x + y + lambda + mu));
+            double mu = x * y / lambda;
+            double rdL = CarlsonEllipticIntegral.rD(lambda, x + lambda, y + lambda);
+            double rdM = CarlsonEllipticIntegral.rD(mu, x + mu, y + mu);
+            double rd0 = CarlsonEllipticIntegral.rD(0, x, y);
+            double frac = 3 / (y * FastMath.sqrt(x + y + lambda + mu));
             assertEquals(0.0, FastMath.abs(rdL + rdM - rd0 + frac), 9.0e-12);
         }
     }
@@ -223,7 +223,7 @@ class CarlsonEllipticIntegralRealTest {
         assertEquals(1.7255030280692, rg2, 1.0e-13);
 
         double rg6 = CarlsonEllipticIntegral.rG(0, 0.0796, 4);
-        assertEquals( 1.0284758090288, rg6, 1.0e-13);
+        assertEquals(1.0284758090288, rg6, 1.0e-13);
 
     }
 

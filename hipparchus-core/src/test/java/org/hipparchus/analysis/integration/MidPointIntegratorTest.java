@@ -28,9 +28,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for midpoint integrator.
@@ -50,7 +48,7 @@ final class MidPointIntegratorTest {
         UnivariateIntegrator integrator = new MidPointIntegrator(0.01, 1.0e-10, 2, 4);
 
         double min = -10;
-        double max =  -9;
+        double max = -9;
         double expected = -3697001.0 / 48.0;
         double tolerance = FastMath.abs(expected * integrator.getRelativeAccuracy());
         double result = integrator.integrate(Integer.MAX_VALUE, f, min, max);
@@ -77,7 +75,7 @@ final class MidPointIntegratorTest {
         assertTrue(integrator.getIterations() < MidPointIntegrator.MIDPOINT_MAX_ITERATIONS_COUNT / 2);
         assertEquals(expected, result, tolerance);
 
-        min = -FastMath.PI/3;
+        min = -FastMath.PI / 3;
         max = 0;
         expected = -0.5;
         tolerance = FastMath.abs(expected * integrator.getRelativeAccuracy());

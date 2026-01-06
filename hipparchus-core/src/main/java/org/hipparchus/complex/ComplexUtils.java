@@ -37,7 +37,8 @@ public class ComplexUtils {
     /**
      * Default constructor.
      */
-    private ComplexUtils() {}
+    private ComplexUtils() {
+    }
 
     /**
      * Creates a complex number from the given polar representation.
@@ -62,15 +63,15 @@ public class ComplexUtils {
      * polar2Complex(INFINITY, 5&pi;/4) = -INFINITY - INFINITY i </code>
      * </pre>
      *
-     * @param r the modulus of the complex number to create
-     * @param theta  the argument of the complex number to create
+     * @param r     the modulus of the complex number to create
+     * @param theta the argument of the complex number to create
      * @return <code>r&middot;e<sup>i&middot;theta</sup></code>
      * @throws MathIllegalArgumentException if {@code r} is negative.
      */
     public static Complex polar2Complex(double r, double theta) throws MathIllegalArgumentException {
         if (r < 0) {
             throw new MathIllegalArgumentException(
-                  LocalizedCoreFormats.NEGATIVE_COMPLEX_MODULE, r);
+                    LocalizedCoreFormats.NEGATIVE_COMPLEX_MODULE, r);
         }
         final SinCos sc = FastMath.sinCos(theta);
         return new Complex(r * sc.cos(), r * sc.sin());
@@ -100,9 +101,9 @@ public class ComplexUtils {
      * polar2Complex(INFINITY, 5&pi;/4) = -INFINITY - INFINITY i </code>
      * </pre>
      *
-     * @param r the modulus of the complex number to create
-     * @param theta  the argument of the complex number to create
-     * @param <T> type of the field elements
+     * @param r     the modulus of the complex number to create
+     * @param theta the argument of the complex number to create
+     * @param <T>   type of the field elements
      * @return <code>r&middot;e<sup>i&middot;theta</sup></code>
      * @throws MathIllegalArgumentException if {@code r} is negative.
      * @since 2.0
@@ -110,7 +111,7 @@ public class ComplexUtils {
     public static <T extends CalculusFieldElement<T>> FieldComplex<T> polar2Complex(T r, T theta) throws MathIllegalArgumentException {
         if (r.getReal() < 0) {
             throw new MathIllegalArgumentException(
-                  LocalizedCoreFormats.NEGATIVE_COMPLEX_MODULE, r);
+                    LocalizedCoreFormats.NEGATIVE_COMPLEX_MODULE, r);
         }
         final FieldSinCos<T> sc = FastMath.sinCos(theta);
         return new FieldComplex<>(r.multiply(sc.cos()), r.multiply(sc.sin()));

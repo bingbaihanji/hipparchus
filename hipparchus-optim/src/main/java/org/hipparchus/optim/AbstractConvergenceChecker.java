@@ -28,7 +28,7 @@ package org.hipparchus.optim;
  *
  */
 public abstract class AbstractConvergenceChecker<P>
-    implements ConvergenceChecker<P> {
+        implements ConvergenceChecker<P> {
     /**
      * Relative tolerance threshold.
      */
@@ -50,14 +50,18 @@ public abstract class AbstractConvergenceChecker<P>
         this.absoluteThreshold = absoluteThreshold;
     }
 
-    /** Get relative threshold.
+    /**
+     * Get relative threshold.
+     *
      * @return the relative threshold.
      */
     public double getRelativeThreshold() {
         return relativeThreshold;
     }
 
-    /** Get absolute threshold.
+    /**
+     * Get absolute threshold.
+     *
      * @return the absolute threshold.
      */
     public double getAbsoluteThreshold() {

@@ -25,44 +25,40 @@ import org.junit.jupiter.api.Test;
 
 import java.util.SplittableRandom;
 
-public class GammaGeneratorTest extends AbstractNonUniformGeneratorTest
-{
+public class GammaGeneratorTest extends AbstractNonUniformGeneratorTest {
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected NonUniformGenerator buildGenerator(final RandomGenerator uniform,
-                                                 final double... parameters)
-    {
+                                                 final double... parameters) {
         return new GammaGenerator(uniform, parameters[0], parameters[1]);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    protected RealDistribution buildDistribution(double... parameters)
-    {
+    protected RealDistribution buildDistribution(double... parameters) {
         return new GammaDistribution(parameters[0], parameters[1]);
     }
 
     @Test
-    public void testDistributionGreaterThan1()
-    {
+    public void testDistributionGreaterThan1() {
         Assertions.assertEquals(0.0, ksStatistic(0x0678dad954a74560L, 3.0, 2.0), 2.1e-3);
     }
 
     @Test
-    public void testDistributionSmallerThan1()
-    {
+    public void testDistributionSmallerThan1() {
         Assertions.assertEquals(0.0, ksStatistic(0x35a7b28cf4ddc7c7L, 0.25, 3.0), 2.0e-3);
     }
 
     @Test
-    public void testMean()
-    {
+    public void testMean() {
         final SplittableRandom seedsGenerator = new SplittableRandom(0x79e52d38915419bbL);
-        for (double alpha = 0.75; alpha < 5.0; alpha += 0.125)
-        {
-            for (double theta = 1.0; theta < 4.0; theta += 0.5)
-            {
+        for (double alpha = 0.75; alpha < 5.0; alpha += 0.125) {
+            for (double theta = 1.0; theta < 4.0; theta += 0.5) {
                 final double mean = mean(seedsGenerator.nextLong(), alpha, theta);
                 final double theoretical = alpha * theta;
                 Assertions.assertEquals(theoretical, mean, 0.0078 * theoretical);
@@ -71,13 +67,10 @@ public class GammaGeneratorTest extends AbstractNonUniformGeneratorTest
     }
 
     @Test
-    public void testVariance()
-    {
+    public void testVariance() {
         final SplittableRandom seedsGenerator = new SplittableRandom(0x14fec21eec8186ccL);
-        for (double alpha = 0.75; alpha < 5.0; alpha += 0.125)
-        {
-            for (double theta = 1.0; theta < 4.0; theta += 0.5)
-            {
+        for (double alpha = 0.75; alpha < 5.0; alpha += 0.125) {
+            for (double theta = 1.0; theta < 4.0; theta += 0.5) {
                 final double variance = variance(seedsGenerator.nextLong(), alpha, theta);
                 final double theoretical = alpha * theta * theta;
                 Assertions.assertEquals(theoretical, variance, 0.021 * theoretical);
@@ -86,8 +79,7 @@ public class GammaGeneratorTest extends AbstractNonUniformGeneratorTest
     }
 
     @Test
-    public void testMaxRejection()
-    {
+    public void testMaxRejection() {
         try {
             new GammaGenerator(new RandomAdaptorTest.ConstantGenerator(1.23), 2.3, 4.5).nextVariate();
             Assertions.fail("an exception should have been thrown");

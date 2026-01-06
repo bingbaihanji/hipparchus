@@ -21,9 +21,9 @@
  */
 package org.hipparchus.util;
 
-import java.io.Serializable;
-
 import org.hipparchus.Field;
+
+import java.io.Serializable;
 
 /**
  * The field of {@link Binary64 double precision floating-point numbers}.
@@ -32,10 +32,14 @@ import org.hipparchus.Field;
  */
 public class Binary64Field implements Field<Binary64>, Serializable {
 
-    /** Serializable version identifier */
+    /**
+     * Serializable version identifier
+     */
     private static final long serialVersionUID = 20161219L;
 
-    /** Default constructor. */
+    /**
+     * Default constructor.
+     */
     private Binary64Field() {
         // Do nothing
     }
@@ -49,52 +53,68 @@ public class Binary64Field implements Field<Binary64>, Serializable {
         return LazyHolder.INSTANCE;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 getZero() {
         return Binary64.ZERO;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Binary64 getOne() {
         return Binary64.ONE;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Class<Binary64> getRuntimeClass() {
         return Binary64.class;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(final Object other) {
         return this == other;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return 0x0a04d2bf;
     }
 
     // CHECKSTYLE: stop HideUtilityClassConstructor
-    /** Holder for the instance.
-     * <p>We use here the Initialization On Demand Holder Idiom.</p>
-     */
-    private static class LazyHolder {
-        /** Cached field instance. */
-        private static final Binary64Field INSTANCE = new Binary64Field();
-    }
-    // CHECKSTYLE: resume HideUtilityClassConstructor
 
-    /** Handle deserialization of the singleton.
+    /**
+     * Handle deserialization of the singleton.
+     *
      * @return the singleton instance
      */
     private Object readResolve() {
         // return the singleton instance
         return LazyHolder.INSTANCE;
+    }
+    // CHECKSTYLE: resume HideUtilityClassConstructor
+
+    /**
+     * Holder for the instance.
+     * <p>We use here the Initialization On Demand Holder Idiom.</p>
+     */
+    private static class LazyHolder {
+        /**
+         * Cached field instance.
+         */
+        private static final Binary64Field INSTANCE = new Binary64Field();
     }
 
 }

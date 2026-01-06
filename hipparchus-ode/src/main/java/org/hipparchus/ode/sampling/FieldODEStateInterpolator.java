@@ -20,7 +20,8 @@ package org.hipparchus.ode.sampling;
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.ode.FieldODEStateAndDerivative;
 
-/** This interface represents an interpolator over the last step
+/**
+ * This interface represents an interpolator over the last step
  * during an ODE integration.
  *
  * <p>The various ODE integrators provide objects implementing this
@@ -39,6 +40,7 @@ public interface FieldODEStateInterpolator<T extends CalculusFieldElement<T>> {
 
     /**
      * Get the state at previous grid point time.
+     *
      * @return state at previous grid point time
      */
     FieldODEStateAndDerivative<T> getPreviousState();
@@ -59,6 +61,7 @@ public interface FieldODEStateInterpolator<T extends CalculusFieldElement<T>> {
 
     /**
      * Get the state at current grid point time.
+     *
      * @return state at current grid point time
      */
     FieldODEStateAndDerivative<T> getCurrentState();
@@ -84,28 +87,33 @@ public interface FieldODEStateInterpolator<T extends CalculusFieldElement<T>> {
      * probably be very poor far from this step. This allowance has been
      * added to simplify implementation of search algorithms near the
      * step endpoints.</p>
+     *
      * @param time time of the interpolated point
      * @return state at interpolated time
      */
     FieldODEStateAndDerivative<T> getInterpolatedState(T time);
 
-    /** Check if the natural integration direction is forward.
+    /**
+     * Check if the natural integration direction is forward.
      * <p>This method provides the integration direction as specified by
      * the integrator itself, it avoid some nasty problems in
      * degenerated cases like null steps due to cancellation at step
      * initialization, step control or discrete events
      * triggering.</p>
+     *
      * @return true if the integration variable (time) increases during
      * integration
      */
     boolean isForward();
 
-    /** Create a new restricted version of the instance.
+    /**
+     * Create a new restricted version of the instance.
      * <p>
      * The instance is not changed at all.
      * </p>
+     *
      * @param previousState start of the restricted step
-     * @param currentState end of the restricted step
+     * @param currentState  end of the restricted step
      * @return restricted version of the instance
      * @see #getPreviousState()
      * @see #getCurrentState()

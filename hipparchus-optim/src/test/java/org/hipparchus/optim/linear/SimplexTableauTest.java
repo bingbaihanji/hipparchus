@@ -37,13 +37,13 @@ class SimplexTableauTest {
         LinearObjectiveFunction f = createFunction();
         Collection<LinearConstraint> constraints = createConstraints();
         SimplexTableau tableau =
-            new SimplexTableau(f, constraints, GoalType.MAXIMIZE, false, 1.0e-6);
+                new SimplexTableau(f, constraints, GoalType.MAXIMIZE, false, 1.0e-6);
         double[][] expectedInitialTableau = {
-                                             {-1, 0,  -1,  -1,  2, 0, 0, 0, -4},
-                                             { 0, 1, -15, -10, 25, 0, 0, 0,  0},
-                                             { 0, 0,   1,   0, -1, 1, 0, 0,  2},
-                                             { 0, 0,   0,   1, -1, 0, 1, 0,  3},
-                                             { 0, 0,   1,   1, -2, 0, 0, 1,  4}
+                {-1, 0, -1, -1, 2, 0, 0, 0, -4},
+                {0, 1, -15, -10, 25, 0, 0, 0, 0},
+                {0, 0, 1, 0, -1, 1, 0, 0, 2},
+                {0, 0, 0, 1, -1, 0, 1, 0, 3},
+                {0, 0, 1, 1, -2, 0, 0, 1, 4}
         };
         customAssertMatrixEquals(expectedInitialTableau, tableau.getData());
     }
@@ -53,12 +53,12 @@ class SimplexTableauTest {
         LinearObjectiveFunction f = createFunction();
         Collection<LinearConstraint> constraints = createConstraints();
         SimplexTableau tableau =
-            new SimplexTableau(f, constraints, GoalType.MAXIMIZE, false, 1.0e-6);
+                new SimplexTableau(f, constraints, GoalType.MAXIMIZE, false, 1.0e-6);
         double[][] expectedTableau = {
-                                      { 1, -15, -10, 0, 0, 0, 0},
-                                      { 0,   1,   0, 1, 0, 0, 2},
-                                      { 0,   0,   1, 0, 1, 0, 3},
-                                      { 0,   1,   1, 0, 0, 1, 4}
+                {1, -15, -10, 0, 0, 0, 0},
+                {0, 1, 0, 1, 0, 0, 2},
+                {0, 0, 1, 0, 1, 0, 3},
+                {0, 1, 1, 0, 0, 1, 4}
         };
         tableau.dropPhase1Objective();
         customAssertMatrixEquals(expectedTableau, tableau.getData());
@@ -66,18 +66,18 @@ class SimplexTableauTest {
 
     @Test
     void testTableauWithNoArtificialVars() {
-        LinearObjectiveFunction f = new LinearObjectiveFunction(new double[] {15, 10}, 0);
+        LinearObjectiveFunction f = new LinearObjectiveFunction(new double[]{15, 10}, 0);
         Collection<LinearConstraint> constraints = new ArrayList<LinearConstraint>();
-        constraints.add(new LinearConstraint(new double[] {1, 0}, Relationship.LEQ, 2));
-        constraints.add(new LinearConstraint(new double[] {0, 1}, Relationship.LEQ, 3));
-        constraints.add(new LinearConstraint(new double[] {1, 1}, Relationship.LEQ, 4));
+        constraints.add(new LinearConstraint(new double[]{1, 0}, Relationship.LEQ, 2));
+        constraints.add(new LinearConstraint(new double[]{0, 1}, Relationship.LEQ, 3));
+        constraints.add(new LinearConstraint(new double[]{1, 1}, Relationship.LEQ, 4));
         SimplexTableau tableau =
-            new SimplexTableau(f, constraints, GoalType.MAXIMIZE, false, 1.0e-6);
+                new SimplexTableau(f, constraints, GoalType.MAXIMIZE, false, 1.0e-6);
         double[][] initialTableau = {
-                                     {1, -15, -10, 25, 0, 0, 0, 0},
-                                     {0,   1,   0, -1, 1, 0, 0, 2},
-                                     {0,   0,   1, -1, 0, 1, 0, 3},
-                                     {0,   1,   1, -2, 0, 0, 1, 4}
+                {1, -15, -10, 25, 0, 0, 0, 0},
+                {0, 1, 0, -1, 1, 0, 0, 2},
+                {0, 0, 1, -1, 0, 1, 0, 3},
+                {0, 1, 1, -2, 0, 0, 1, 4}
         };
         customAssertMatrixEquals(initialTableau, tableau.getData());
     }
@@ -87,19 +87,19 @@ class SimplexTableauTest {
         LinearObjectiveFunction f = createFunction();
         Collection<LinearConstraint> constraints = createConstraints();
         SimplexTableau tableau =
-            new SimplexTableau(f, constraints, GoalType.MAXIMIZE, false, 1.0e-6);
+                new SimplexTableau(f, constraints, GoalType.MAXIMIZE, false, 1.0e-6);
         assertEquals(tableau, UnitTestUtils.serializeAndRecover(tableau));
     }
 
     private LinearObjectiveFunction createFunction() {
-        return new LinearObjectiveFunction(new double[] {15, 10}, 0);
+        return new LinearObjectiveFunction(new double[]{15, 10}, 0);
     }
 
     private Collection<LinearConstraint> createConstraints() {
         Collection<LinearConstraint> constraints = new ArrayList<LinearConstraint>();
-        constraints.add(new LinearConstraint(new double[] {1, 0}, Relationship.LEQ, 2));
-        constraints.add(new LinearConstraint(new double[] {0, 1}, Relationship.LEQ, 3));
-        constraints.add(new LinearConstraint(new double[] {1, 1}, Relationship.EQ, 4));
+        constraints.add(new LinearConstraint(new double[]{1, 0}, Relationship.LEQ, 2));
+        constraints.add(new LinearConstraint(new double[]{0, 1}, Relationship.LEQ, 3));
+        constraints.add(new LinearConstraint(new double[]{1, 1}, Relationship.EQ, 4));
         return constraints;
     }
 

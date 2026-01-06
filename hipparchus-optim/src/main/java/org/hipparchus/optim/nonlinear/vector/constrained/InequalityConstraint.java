@@ -18,16 +18,20 @@ package org.hipparchus.optim.nonlinear.vector.constrained;
 
 import org.hipparchus.linear.RealVector;
 
-/** Inequality Constraint with lower bound only: \(l \le f(x)\).
+/**
+ * Inequality Constraint with lower bound only: \(l \le f(x)\).
+ *
  * @since 3.1
  */
 public abstract class InequalityConstraint extends BoundedConstraint {
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param lower lower bound
      */
-     public InequalityConstraint(final RealVector lower) {
-         super(lower, null);
-     }
+    public InequalityConstraint(final RealVector lower) {
+        super(lower, null);
+    }
 
 }

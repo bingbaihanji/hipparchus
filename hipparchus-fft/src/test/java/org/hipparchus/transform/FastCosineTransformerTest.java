@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  *
  */
 public final class FastCosineTransformerTest
-    extends RealTransformerAbstractTest<DctNormalization> {
+        extends RealTransformerAbstractTest<DctNormalization> {
 
     private DctNormalization normalization;
 
@@ -54,24 +54,6 @@ public final class FastCosineTransformerTest
     private double[] relativeTolerance;
 
     private int[] validDataSize;
-
-    public void initFastCosineTransformerTest(final DctNormalization normalization) {
-        this.normalization = normalization;
-        this.validDataSize = new int[] {
-            2, 3, 5, 9, 17, 33, 65, 129
-        };
-        this.invalidDataSize = new int[] {
-            128
-        };
-        this.relativeTolerance = new double[] {
-            1E-15, 1E-15, 1E-14, 1E-13, 1E-13, 1E-12, 1E-11, 1E-10
-        };
-    }
-
-    @Override
-    void init(DctNormalization normalization) {
-        initFastCosineTransformerTest(normalization);
-    }
 
     /**
      * Returns an array containing {@code true, false} in order to check both
@@ -82,10 +64,28 @@ public final class FastCosineTransformerTest
     public static Collection<Object[]> data() {
         final DctNormalization[] normalization = DctNormalization.values();
         final Object[][] data = new DctNormalization[normalization.length][1];
-        for (int i = 0; i < normalization.length; i++){
+        for (int i = 0; i < normalization.length; i++) {
             data[i][0] = normalization[i];
         }
         return Arrays.asList(data);
+    }
+
+    public void initFastCosineTransformerTest(final DctNormalization normalization) {
+        this.normalization = normalization;
+        this.validDataSize = new int[]{
+                2, 3, 5, 9, 17, 33, 65, 129
+        };
+        this.invalidDataSize = new int[]{
+                128
+        };
+        this.relativeTolerance = new double[]{
+                1E-15, 1E-15, 1E-14, 1E-13, 1E-13, 1E-12, 1E-11, 1E-10
+        };
+    }
+
+    @Override
+    void init(DctNormalization normalization) {
+        initFastCosineTransformerTest(normalization);
     }
 
     @Override
@@ -182,11 +182,13 @@ public final class FastCosineTransformerTest
      * Additional tests.
      */
 
-    /** Test of parameters for the transformer. */
+    /**
+     * Test of parameters for the transformer.
+     */
     @MethodSource("data")
     @ParameterizedTest
     void testParameters(final DctNormalization normalization)
-        throws Exception {
+            throws Exception {
         initFastCosineTransformerTest(normalization);
         UnivariateFunction f = new Sin();
         FastCosineTransformer transformer;
@@ -215,7 +217,9 @@ public final class FastCosineTransformerTest
         }
     }
 
-    /** Test of transformer for the sine function. */
+    /**
+     * Test of transformer for the sine function.
+     */
     @MethodSource("data")
     @ParameterizedTest
     void testSinFunction(final DctNormalization normalization) {
@@ -230,10 +234,10 @@ public final class FastCosineTransformerTest
         int N = 9;
 
         double[] expected =
-            {
-                0.0, 3.26197262739567, 0.0, -2.17958042710327, 0.0,
-                -0.648846697642915, 0.0, -0.433545502649478, 0.0
-            };
+                {
+                        0.0, 3.26197262739567, 0.0, -2.17958042710327, 0.0,
+                        -0.648846697642915, 0.0, -0.433545502649478, 0.0
+                };
         min = 0.0;
         max = 2.0 * FastMath.PI * N / (N - 1);
         result = transformer.transform(f, min, max, N, TransformType.FORWARD);
@@ -249,7 +253,9 @@ public final class FastCosineTransformerTest
         }
     }
 
-    /** Test of transformer for the ad hoc data. */
+    /**
+     * Test of transformer for the ad hoc data.
+     */
     @MethodSource("data")
     @ParameterizedTest
     void testAdHocData(final DctNormalization normalization) {
@@ -260,14 +266,14 @@ public final class FastCosineTransformerTest
         double tolerance = 1E-12;
 
         double[] x = {
-                        0.0, 1.0, 4.0, 9.0, 16.0, 25.0, 36.0, 49.0, 64.0
+                0.0, 1.0, 4.0, 9.0, 16.0, 25.0, 36.0, 49.0, 64.0
         };
         double[] y =
-                        {
-                                        172.0, -105.096569476353, 27.3137084989848, -12.9593152353742,
-                                        8.0, -5.78585076868676, 4.68629150101524, -4.15826451958632,
-                                        4.0
-                        };
+                {
+                        172.0, -105.096569476353, 27.3137084989848, -12.9593152353742,
+                        8.0, -5.78585076868676, 4.68629150101524, -4.15826451958632,
+                        4.0
+                };
 
         result = transformer.transform(x, TransformType.FORWARD);
         for (int i = 0; i < result.length; i++) {

@@ -21,14 +21,14 @@
  */
 package org.hipparchus.stat.correlation;
 
-import java.util.Arrays;
-
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.linear.BlockRealMatrix;
 import org.hipparchus.linear.MatrixUtils;
 import org.hipparchus.linear.RealMatrix;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathArrays;
+
+import java.util.Arrays;
 
 /**
  * Implementation of Kendall's Tau-b rank correlation.
@@ -71,7 +71,9 @@ import org.hipparchus.util.MathArrays;
  */
 public class KendallsCorrelation {
 
-    /** correlation matrix */
+    /**
+     * correlation matrix
+     */
     private final RealMatrix correlationMatrix;
 
     /**
@@ -87,7 +89,7 @@ public class KendallsCorrelation {
      *
      * @param data rectangular array with columns representing variables
      * @throws IllegalArgumentException if the input data array is not
-     * rectangular with at least two rows and two columns.
+     *                                  rectangular with at least two rows and two columns.
      */
     public KendallsCorrelation(double[][] data) {
         this(MatrixUtils.createRealMatrix(data));
@@ -101,6 +103,17 @@ public class KendallsCorrelation {
      */
     public KendallsCorrelation(RealMatrix matrix) {
         correlationMatrix = computeCorrelationMatrix(matrix);
+    }
+
+    /**
+     * Returns the sum of the number from 1 .. n according to Gauss' summation formula:
+     * \[ \sum\limits_{k=1}^n k = \frac{n(n + 1)}{2} \]
+     *
+     * @param n the summation end
+     * @return the sum of the number from 1 to n
+     */
+    private static long sum(long n) {
+        return n * (n + 1) / 2l;
     }
 
     /**
@@ -142,7 +155,7 @@ public class KendallsCorrelation {
      * @return correlation matrix
      */
     public RealMatrix computeCorrelationMatrix(final double[][] matrix) {
-       return computeCorrelationMatrix(new BlockRealMatrix(matrix));
+        return computeCorrelationMatrix(new BlockRealMatrix(matrix));
     }
 
     /**
@@ -255,27 +268,20 @@ public class KendallsCorrelation {
     }
 
     /**
-     * Returns the sum of the number from 1 .. n according to Gauss' summation formula:
-     * \[ \sum\limits_{k=1}^n k = \frac{n(n + 1)}{2} \]
-     *
-     * @param n the summation end
-     * @return the sum of the number from 1 to n
-     */
-    private static long sum(long n) {
-        return n * (n + 1) / 2l;
-    }
-
-    /**
      * Helper data structure holding a (double, double) pair.
      */
     private static class DoublePair {
-        /** The first value */
+        /**
+         * The first value
+         */
         private final double first;
-        /** The second value */
+        /**
+         * The second value
+         */
         private final double second;
 
         /**
-         * @param first first value.
+         * @param first  first value.
          * @param second second value.
          */
         DoublePair(double first, double second) {
@@ -283,12 +289,16 @@ public class KendallsCorrelation {
             this.second = second;
         }
 
-        /** @return the first value. */
+        /**
+         * @return the first value.
+         */
         public double getFirst() {
             return first;
         }
 
-        /** @return the second value. */
+        /**
+         * @return the second value.
+         */
         public double getSecond() {
             return second;
         }

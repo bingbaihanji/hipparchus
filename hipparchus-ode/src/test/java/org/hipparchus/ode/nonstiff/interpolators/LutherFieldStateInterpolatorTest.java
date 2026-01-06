@@ -36,9 +36,9 @@ class LutherFieldStateInterpolatorTest extends RungeKuttaFieldStateInterpolatorA
                        FieldODEStateAndDerivative<T> softCurrentState,
                        FieldEquationsMapper<T> mapper) {
         return new LutherFieldStateInterpolator<T>(field, forward, yDotK,
-                                                  globalPreviousState, globalCurrentState,
-                                                  softPreviousState, softCurrentState,
-                                                  mapper);
+                globalPreviousState, globalCurrentState,
+                softPreviousState, softCurrentState,
+                mapper);
     }
 
     protected <T extends CalculusFieldElement<T>> FieldButcherArrayProvider<T>

@@ -28,10 +28,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -46,11 +43,11 @@ class OneWayAnovaTest {
     private double[] emptyArray = {};
 
     private double[] classA =
-            {93.0, 103.0, 95.0, 101.0, 91.0, 105.0, 96.0, 94.0, 101.0 };
+            {93.0, 103.0, 95.0, 101.0, 91.0, 105.0, 96.0, 94.0, 101.0};
     private double[] classB =
-            {99.0, 92.0, 102.0, 100.0, 102.0, 89.0 };
+            {99.0, 92.0, 102.0, 100.0, 102.0, 89.0};
     private double[] classC =
-            {110.0, 115.0, 111.0, 117.0, 128.0, 117.0 };
+            {110.0, 115.0, 111.0, 117.0, 128.0, 117.0};
 
     @Test
     void testAnovaFValue() {
@@ -61,14 +58,14 @@ class OneWayAnovaTest {
         threeClasses.add(classC);
 
         assertEquals(24.67361709460624,
-                 testStatistic.anovaFValue(threeClasses), 1E-12, "ANOVA F-value");
+                testStatistic.anovaFValue(threeClasses), 1E-12, "ANOVA F-value");
 
         List<double[]> twoClasses = new ArrayList<double[]>();
         twoClasses.add(classA);
         twoClasses.add(classB);
 
         assertEquals(0.0150579150579,
-                 testStatistic.anovaFValue(twoClasses), 1E-12, "ANOVA F-value");
+                testStatistic.anovaFValue(twoClasses), 1E-12, "ANOVA F-value");
 
         List<double[]> emptyContents = new ArrayList<double[]>();
         emptyContents.add(emptyArray);
@@ -100,14 +97,14 @@ class OneWayAnovaTest {
         threeClasses.add(classC);
 
         assertEquals(6.959446E-06,
-                 testStatistic.anovaPValue(threeClasses), 1E-12, "ANOVA P-value");
+                testStatistic.anovaPValue(threeClasses), 1E-12, "ANOVA P-value");
 
         List<double[]> twoClasses = new ArrayList<double[]>();
         twoClasses.add(classA);
         twoClasses.add(classB);
 
         assertEquals(0.904212960464,
-                 testStatistic.anovaPValue(twoClasses), 1E-12, "ANOVA P-value");
+                testStatistic.anovaPValue(twoClasses), 1E-12, "ANOVA P-value");
 
     }
 
@@ -132,14 +129,14 @@ class OneWayAnovaTest {
         threeClasses.add(statsC);
 
         assertEquals(6.959446E-06,
-                 testStatistic.anovaPValue(threeClasses, true), 1E-12, "ANOVA P-value");
+                testStatistic.anovaPValue(threeClasses, true), 1E-12, "ANOVA P-value");
 
         List<StreamingStatistics> twoClasses = new ArrayList<StreamingStatistics>();
         twoClasses.add(statsA);
         twoClasses.add(statsB);
 
         assertEquals(0.904212960464,
-                 testStatistic.anovaPValue(twoClasses, false), 1E-12, "ANOVA P-value");
+                testStatistic.anovaPValue(twoClasses, false), 1E-12, "ANOVA P-value");
 
     }
 

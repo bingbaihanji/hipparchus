@@ -16,11 +16,7 @@
  */
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
-import org.hipparchus.linear.Array2DRowRealMatrix;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.CholeskyDecomposition;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 
@@ -41,32 +37,43 @@ import org.hipparchus.util.Precision;
  */
 public class BFGSUpdater {
 
-    /** Damping factor. */
+    /**
+     * Damping factor.
+     */
     private static final double GAMMA = 0.2;
 
-    /** Regularization factor for diagonal of Hessian. */
+    /**
+     * Regularization factor for diagonal of Hessian.
+     */
     private final double regFactor;
 
-    /** Tolerance for symmetric matrices decomposition.
+    /**
+     * Tolerance for symmetric matrices decomposition.
+     *
      * @since 4.1
      */
     private final double decompositionEpsilon;
 
-    /** Stored initial Hessian for resets. */
+    /**
+     * Stored initial Hessian for resets.
+     */
     private final RealMatrix initialH;
 
-    /** Current Cholesky factor L such that H = L·Lᵀ. */
+    /**
+     * Current Cholesky factor L such that H = L·Lᵀ.
+     */
     private RealMatrix L;
 
     /**
      * Creates a new updater.
+     *
      * @param initialHess          initial positive‐definite Hessian matrix
      * @param regFactor            regularization factor to add on diagonal
      * @param decompositionEpsilon tolerance for symmetric matrices decomposition
      */
     public BFGSUpdater(final RealMatrix initialHess, final double regFactor, final double decompositionEpsilon) {
-        this.initialH             = new Array2DRowRealMatrix(initialHess.getData());
-        this.regFactor            = regFactor;
+        this.initialH = new Array2DRowRealMatrix(initialHess.getData());
+        this.regFactor = regFactor;
         this.decompositionEpsilon = decompositionEpsilon;
         resetHessian();
     }
@@ -84,9 +91,9 @@ public class BFGSUpdater {
      * Updates the Hessian approximation using the BFGS formula.
      * <p>
      * If curvature condition fails, applies damping or regularization.
-     *</p>
+     * </p>
      *
-     * @param s displacement vector (x_{k+1} − x_k)
+     * @param s  displacement vector (x_{k+1} − x_k)
      * @param y1 gradient difference (∇f_{k+1} − ∇f_k)
      */
     public void update(RealVector s, RealVector y1) {
@@ -109,7 +116,7 @@ public class BFGSUpdater {
     /**
      * Applies dynamic damping to y to satisfy curvature condition sᵀy ≥ γ sᵀHs.
      *
-     * @param s search direction
+     * @param s  search direction
      * @param y1 raw gradient difference
      * @return damped y, or null if update should be skipped
      */
@@ -148,7 +155,7 @@ public class BFGSUpdater {
         double theta = 1.0 / FastMath.sqrt(s.dotProduct(Hs));
         RealVector v = y.mapMultiply(rho);
         RealVector w = Hs.mapMultiply(theta);
-        cholupdateLower(v, +1) ;
+        cholupdateLower(v, +1);
 
         if (!cholupdateLower(w, -1)) {
             //try to regularize
@@ -163,7 +170,7 @@ public class BFGSUpdater {
      * Updates L such that A' = A+σu uᵀ or A' = A−u uᵀ, without refactorization.
      * </p>
      *
-     * @param u update vector
+     * @param u     update vector
      * @param sigma +1 for update, -1 for downdate
      * @return true if resulting matrix remains PD, false otherwise
      */

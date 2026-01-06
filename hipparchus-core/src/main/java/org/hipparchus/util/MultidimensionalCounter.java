@@ -22,10 +22,10 @@
 
 package org.hipparchus.util;
 
-import java.util.NoSuchElementException;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
+
+import java.util.NoSuchElementException;
 
 /**
  * Converter between unidimensional storage structure and multidimensional
@@ -69,107 +69,11 @@ public class MultidimensionalCounter implements Iterable<Integer> {
     private final int last;
 
     /**
-     * Perform iteration over the multidimensional counter.
-     */
-    public class Iterator implements java.util.Iterator<Integer> {
-        /**
-         * Multidimensional counter.
-         */
-        private final int[] counter = new int[dimension];
-        /**
-         * Unidimensional counter.
-         */
-        private int count = -1;
-        /**
-         * Maximum value for {@link #count}.
-         */
-        private final int maxCount = totalSize - 1;
-
-        /**
-         * Create an iterator
-         * @see #iterator()
-         */
-        Iterator() {
-            counter[last] = -1;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public boolean hasNext() {
-            return count < maxCount;
-        }
-
-        /**
-         * @return the unidimensional count after the counter has been
-         * incremented by {@code 1}.
-         * @throws NoSuchElementException if {@link #hasNext()} would have
-         * returned {@code false}.
-         */
-        @Override
-        public Integer next() {
-            if (!hasNext()) {
-                throw new NoSuchElementException();
-            }
-
-            for (int i = last; i >= 0; i--) {
-                if (counter[i] == size[i] - 1) {
-                    counter[i] = 0;
-                } else {
-                    ++counter[i];
-                    break;
-                }
-            }
-
-            return ++count;
-        }
-
-        /**
-         * Get the current unidimensional counter slot.
-         *
-         * @return the index within the unidimensionl counter.
-         */
-        public int getCount() {
-            return count;
-        }
-        /**
-         * Get the current multidimensional counter slots.
-         *
-         * @return the indices within the multidimensional counter.
-         */
-        public int[] getCounts() {
-            return counter.clone();
-        }
-
-        /**
-         * Get the current count in the selected dimension.
-         *
-         * @param dim Dimension index.
-         * @return the count at the corresponding index for the current state
-         * of the iterator.
-         * @throws IndexOutOfBoundsException if {@code index} is not in the
-         * correct interval (as defined by the length of the argument in the
-         * {@link MultidimensionalCounter#MultidimensionalCounter(int[])
-         * constructor of the enclosing class}).
-         */
-        public int getCount(int dim) {
-            return counter[dim];
-        }
-
-        /** {@inheritDoc} */
-        @Override
-        public void remove() {
-            throw new UnsupportedOperationException();
-        }
-    }
-
-    /**
      * Create a counter.
      *
      * @param size Counter sizes (number of slots in each dimension).
      * @throws MathIllegalArgumentException if one of the sizes is
-     * negative or zero.
+     *                                      negative or zero.
      */
     public MultidimensionalCounter(int... size) throws MathIllegalArgumentException {
         dimension = size.length;
@@ -191,7 +95,7 @@ public class MultidimensionalCounter implements Iterable<Integer> {
 
         if (tS <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED,
-                                                   tS, 0);
+                    tS, 0);
         }
 
         totalSize = tS;
@@ -222,7 +126,7 @@ public class MultidimensionalCounter implements Iterable<Integer> {
      * @param index Index in unidimensional counter.
      * @return the multidimensional counts.
      * @throws MathIllegalArgumentException if {@code index} is not between
-     * {@code 0} and the value returned by {@link #getSize()} (excluded).
+     *                                      {@code 0} and the value returned by {@link #getSize()} (excluded).
      */
     public int[] getCounts(int index) throws MathIllegalArgumentException {
         MathUtils.checkRangeInclusive(index, 0, totalSize - 1);
@@ -253,12 +157,12 @@ public class MultidimensionalCounter implements Iterable<Integer> {
      * @param c Indices in multidimensional counter.
      * @return the index within the unidimensionl counter.
      * @throws MathIllegalArgumentException if the size of {@code c}
-     * does not match the size of the array given in the constructor.
+     *                                      does not match the size of the array given in the constructor.
      * @throws MathIllegalArgumentException if a value of {@code c} is not in
-     * the range of the corresponding dimension, as defined in the
-     * {@link MultidimensionalCounter#MultidimensionalCounter(int...) constructor}.
+     *                                      the range of the corresponding dimension, as defined in the
+     *                                      {@link MultidimensionalCounter#MultidimensionalCounter(int...) constructor}.
      */
-    public int getCount(int ... c) throws MathIllegalArgumentException {
+    public int getCount(int... c) throws MathIllegalArgumentException {
         MathUtils.checkDimension(c.length, dimension);
         int count = 0;
         for (int i = 0; i < dimension; i++) {
@@ -277,6 +181,7 @@ public class MultidimensionalCounter implements Iterable<Integer> {
     public int getSize() {
         return totalSize;
     }
+
     /**
      * Get the number of multidimensional counter slots in each dimension.
      *
@@ -296,5 +201,105 @@ public class MultidimensionalCounter implements Iterable<Integer> {
             sb.append('[').append(getCount(i)).append(']');
         }
         return sb.toString();
+    }
+
+    /**
+     * Perform iteration over the multidimensional counter.
+     */
+    public class Iterator implements java.util.Iterator<Integer> {
+        /**
+         * Multidimensional counter.
+         */
+        private final int[] counter = new int[dimension];
+        /**
+         * Maximum value for {@link #count}.
+         */
+        private final int maxCount = totalSize - 1;
+        /**
+         * Unidimensional counter.
+         */
+        private int count = -1;
+
+        /**
+         * Create an iterator
+         *
+         * @see #iterator()
+         */
+        Iterator() {
+            counter[last] = -1;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public boolean hasNext() {
+            return count < maxCount;
+        }
+
+        /**
+         * @return the unidimensional count after the counter has been
+         * incremented by {@code 1}.
+         * @throws NoSuchElementException if {@link #hasNext()} would have
+         *                                returned {@code false}.
+         */
+        @Override
+        public Integer next() {
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
+
+            for (int i = last; i >= 0; i--) {
+                if (counter[i] == size[i] - 1) {
+                    counter[i] = 0;
+                } else {
+                    ++counter[i];
+                    break;
+                }
+            }
+
+            return ++count;
+        }
+
+        /**
+         * Get the current unidimensional counter slot.
+         *
+         * @return the index within the unidimensionl counter.
+         */
+        public int getCount() {
+            return count;
+        }
+
+        /**
+         * Get the current multidimensional counter slots.
+         *
+         * @return the indices within the multidimensional counter.
+         */
+        public int[] getCounts() {
+            return counter.clone();
+        }
+
+        /**
+         * Get the current count in the selected dimension.
+         *
+         * @param dim Dimension index.
+         * @return the count at the corresponding index for the current state
+         * of the iterator.
+         * @throws IndexOutOfBoundsException if {@code index} is not in the
+         *                                   correct interval (as defined by the length of the argument in the
+         *                                   {@link MultidimensionalCounter#MultidimensionalCounter(int[])
+         *                                   constructor of the enclosing class}).
+         */
+        public int getCount(int dim) {
+            return counter[dim];
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public void remove() {
+            throw new UnsupportedOperationException();
+        }
     }
 }

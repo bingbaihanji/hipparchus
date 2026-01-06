@@ -21,6 +21,9 @@
  */
 package org.hipparchus.util;
 
+import org.hipparchus.Field;
+import org.hipparchus.FieldElement;
+
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
@@ -28,9 +31,6 @@ import java.lang.reflect.Array;
 import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import java.util.NoSuchElementException;
-
-import org.hipparchus.Field;
-import org.hipparchus.FieldElement;
 
 /**
  * Open addressed map from int to FieldElement.
@@ -40,64 +40,76 @@ import org.hipparchus.FieldElement;
  * {@link #iterator()} are fail-fast: they throw a
  * <code>ConcurrentModificationException</code> when they detect the map has been
  * modified during iteration.</p>
+ *
  * @param <T> the type of the field elements
  */
 public class OpenIntToFieldHashMap<T extends FieldElement<T>> extends AbstractOpenIntHashMap implements Serializable {
 
-    /** Serializable version identifier. */
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = 20240326L;
 
-    /** Field to which the elements belong. */
+    /**
+     * Field to which the elements belong.
+     */
     private final Field<T> field;
-
-    /** Values table. */
-    private T[] values;
-
-    /** Return value for missing entries. */
+    /**
+     * Return value for missing entries.
+     */
     private final T missingEntries;
+    /**
+     * Values table.
+     */
+    private T[] values;
 
     /**
      * Build an empty map with default size and using zero for missing entries.
+     *
      * @param field field to which the elements belong
      */
-    public OpenIntToFieldHashMap(final Field<T>field) {
+    public OpenIntToFieldHashMap(final Field<T> field) {
         this(field, DEFAULT_EXPECTED_SIZE, field.getZero());
     }
 
     /**
      * Build an empty map with default size
-     * @param field field to which the elements belong
+     *
+     * @param field          field to which the elements belong
      * @param missingEntries value to return when a missing entry is fetched
      */
-    public OpenIntToFieldHashMap(final Field<T>field, final T missingEntries) {
+    public OpenIntToFieldHashMap(final Field<T> field, final T missingEntries) {
         this(field, DEFAULT_EXPECTED_SIZE, missingEntries);
     }
 
     /**
      * Build an empty map with specified size and using zero for missing entries.
-     * @param field field to which the elements belong
+     *
+     * @param field        field to which the elements belong
      * @param expectedSize expected number of elements in the map
      */
-    public OpenIntToFieldHashMap(final Field<T> field,final int expectedSize) {
+    public OpenIntToFieldHashMap(final Field<T> field, final int expectedSize) {
         this(field, expectedSize, field.getZero());
     }
 
     /**
      * Build an empty map with specified size.
-     * @param field field to which the elements belong
-     * @param expectedSize expected number of elements in the map
+     *
+     * @param field          field to which the elements belong
+     * @param expectedSize   expected number of elements in the map
      * @param missingEntries value to return when a missing entry is fetched
      */
     public OpenIntToFieldHashMap(final Field<T> field, final int expectedSize,
-                                  final T missingEntries) {
+                                 final T missingEntries) {
         super(expectedSize);
-        this.field          = field;
-        this.values         = buildArray(getCapacity());
+        this.field = field;
+        this.values = buildArray(getCapacity());
         this.missingEntries = missingEntries;
     }
 
     /**
      * Copy constructor.
+     *
      * @param source map to copy
      */
     public OpenIntToFieldHashMap(final OpenIntToFieldHashMap<T> source) {
@@ -110,6 +122,7 @@ public class OpenIntToFieldHashMap<T extends FieldElement<T>> extends AbstractOp
 
     /**
      * Get the stored value associated with the given key
+     *
      * @param key key associated with the data
      * @return data associated with the key
      */
@@ -123,13 +136,16 @@ public class OpenIntToFieldHashMap<T extends FieldElement<T>> extends AbstractOp
      * <p>The specialized iterators returned are fail-fast: they throw a
      * <code>ConcurrentModificationException</code> when they detect the map
      * has been modified during iteration.</p>
+     *
      * @return iterator over the map elements
      */
     public Iterator iterator() {
         return new Iterator();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(final Object o) {
         if (this == o) {
@@ -138,15 +154,16 @@ public class OpenIntToFieldHashMap<T extends FieldElement<T>> extends AbstractOp
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        @SuppressWarnings("unchecked")
-        final OpenIntToFieldHashMap<T> that = (OpenIntToFieldHashMap<T>) o;
+        @SuppressWarnings("unchecked") final OpenIntToFieldHashMap<T> that = (OpenIntToFieldHashMap<T>) o;
         return equalKeys(that) &&
-               equalStates(that) &&
-               field.equals(that.field) &&
-               Arrays.equals(values, that.values);
+                equalStates(that) &&
+                field.equals(that.field) &&
+                Arrays.equals(values, that.values);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return keysStatesHashCode() + 67 * field.hashCode() + Arrays.hashCode(values);
@@ -154,6 +171,7 @@ public class OpenIntToFieldHashMap<T extends FieldElement<T>> extends AbstractOp
 
     /**
      * Remove the value associated with a key.
+     *
      * @param key key to which the value is associated
      * @return removed value
      */
@@ -171,7 +189,8 @@ public class OpenIntToFieldHashMap<T extends FieldElement<T>> extends AbstractOp
 
     /**
      * Put a value associated with a key in the map.
-     * @param key key to which value is associated
+     *
+     * @param key   key to which value is associated
      * @param value value to put in the map
      * @return previous value associated with the key
      */
@@ -188,45 +207,52 @@ public class OpenIntToFieldHashMap<T extends FieldElement<T>> extends AbstractOp
     @Override
     protected int growTable(final int oldIndex) {
         final T[] newValues = buildArray(RESIZE_MULTIPLIER * values.length);
-        final int newIndex  = doGrowTable(oldIndex, (src, dest) -> newValues[dest] = values[src]);
+        final int newIndex = doGrowTable(oldIndex, (src, dest) -> newValues[dest] = values[src]);
         values = newValues;
         return newIndex;
     }
 
-    /** Iterator class for the map. */
-    public class Iterator extends BaseIterator {
-
-        /** Get the value of current entry.
-         * @return value of current entry
-         * @exception ConcurrentModificationException if the map is modified during iteration
-         * @exception NoSuchElementException if there is no element left in the map
-         */
-        public T value() throws ConcurrentModificationException, NoSuchElementException {
-            return values[getCurrent()];
-        }
-
-    }
-
     /**
      * Read a serialized object.
+     *
      * @param stream input stream
-     * @throws IOException if object cannot be read
+     * @throws IOException            if object cannot be read
      * @throws ClassNotFoundException if the class corresponding
-     * to the serialized object cannot be found
+     *                                to the serialized object cannot be found
      */
     private void readObject(final ObjectInputStream stream)
-        throws IOException, ClassNotFoundException {
+            throws IOException, ClassNotFoundException {
         stream.defaultReadObject();
         resetCount();
     }
 
-    /** Build an array of elements.
+    /**
+     * Build an array of elements.
+     *
      * @param length size of the array to build
      * @return a new array
      */
     @SuppressWarnings("unchecked") // field is of type T
     private T[] buildArray(final int length) {
         return (T[]) Array.newInstance(field.getRuntimeClass(), length);
+    }
+
+    /**
+     * Iterator class for the map.
+     */
+    public class Iterator extends BaseIterator {
+
+        /**
+         * Get the value of current entry.
+         *
+         * @return value of current entry
+         * @throws ConcurrentModificationException if the map is modified during iteration
+         * @throws NoSuchElementException          if there is no element left in the map
+         */
+        public T value() throws ConcurrentModificationException, NoSuchElementException {
+            return values[getCurrent()];
+        }
+
     }
 
 }

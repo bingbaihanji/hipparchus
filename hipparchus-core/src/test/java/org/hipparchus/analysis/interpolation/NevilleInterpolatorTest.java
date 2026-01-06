@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  * Test case for Neville interpolator.
  * <p>
  * The error of polynomial interpolation is
- *     f(z) - p(z) = f^(n)(zeta) * (z-x[0])(z-x[1])...(z-x[n-1]) / n!
+ * f(z) - p(z) = f^(n)(zeta) * (z-x[0])(z-x[1])...(z-x[n-1]) / n!
  * where f^(n) is the n-th derivative of the approximated function and
  * zeta is some point in the interval determined by x[] and z.
  * <p>
@@ -75,11 +75,15 @@ final class NevilleInterpolatorTest {
         double derivativebound = 1.0;
         UnivariateFunction p = interpolator.interpolate(x, y);
 
-        z = FastMath.PI / 4; expected = f.value(z); result = p.value(z);
+        z = FastMath.PI / 4;
+        expected = f.value(z);
+        result = p.value(z);
         tolerance = FastMath.abs(derivativebound * partialerror(x, z));
         assertEquals(expected, result, tolerance);
 
-        z = FastMath.PI * 1.5; expected = f.value(z); result = p.value(z);
+        z = FastMath.PI * 1.5;
+        expected = f.value(z);
+        result = p.value(z);
         tolerance = FastMath.abs(derivativebound * partialerror(x, z));
         assertEquals(expected, result, tolerance);
     }
@@ -112,15 +116,21 @@ final class NevilleInterpolatorTest {
         double derivativebound = FastMath.E;
         UnivariateFunction p = interpolator.interpolate(x, y);
 
-        z = 0.0; expected = f.value(z); result = p.value(z);
+        z = 0.0;
+        expected = f.value(z);
+        result = p.value(z);
         tolerance = FastMath.abs(derivativebound * partialerror(x, z));
         assertEquals(expected, result, tolerance);
 
-        z = 0.5; expected = f.value(z); result = p.value(z);
+        z = 0.5;
+        expected = f.value(z);
+        result = p.value(z);
         tolerance = FastMath.abs(derivativebound * partialerror(x, z));
         assertEquals(expected, result, tolerance);
 
-        z = -0.5; expected = f.value(z); result = p.value(z);
+        z = -0.5;
+        expected = f.value(z);
+        result = p.value(z);
         tolerance = FastMath.abs(derivativebound * partialerror(x, z));
         assertEquals(expected, result, tolerance);
     }
@@ -134,8 +144,8 @@ final class NevilleInterpolatorTest {
 
         try {
             // bad abscissas array
-            double[] x = { 1.0, 2.0, 2.0, 4.0 };
-            double[] y = { 0.0, 4.0, 4.0, 2.5 };
+            double[] x = {1.0, 2.0, 2.0, 4.0};
+            double[] y = {0.0, 4.0, 4.0, 2.5};
             UnivariateFunction p = interpolator.interpolate(x, y);
             p.value(0.0);
             fail("Expecting MathIllegalArgumentException - bad abscissas array");
@@ -148,11 +158,11 @@ final class NevilleInterpolatorTest {
      * Returns the partial error term (z-x[0])(z-x[1])...(z-x[n-1])/n!
      */
     protected double partialerror(double[] x, double z) throws
-        IllegalArgumentException {
+            IllegalArgumentException {
 
         if (x.length < 1) {
             throw new IllegalArgumentException
-                ("Interpolation array cannot be empty.");
+                    ("Interpolation array cannot be empty.");
         }
         double out = 1;
         for (int i = 0; i < x.length; i++) {

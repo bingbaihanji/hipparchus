@@ -20,9 +20,11 @@ import org.hipparchus.FieldElement;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.Pair;
 
-/** Interface for rules that determines the integration nodes and their weights.
+/**
+ * Interface for rules that determines the integration nodes and their weights.
+ *
  * @param <T> Type of the number used to represent the points and weights of
- * the quadrature rules.
+ *            the quadrature rules.
  * @since 2.0
  */
 public interface FieldRuleFactory<T extends FieldElement<T>> {
@@ -38,7 +40,7 @@ public interface FieldRuleFactory<T extends FieldElement<T>> {
      * @throws MathIllegalArgumentException if {@code numberOfPoints < 1}.
      * @throws MathIllegalArgumentException if {@code numberOfPoints > 1000}.
      * @throws MathIllegalArgumentException if the elements of the rule pair do not
-     * have the same length.
+     *                                      have the same length.
      */
     Pair<T[], T[]> getRule(int numberOfPoints) throws MathIllegalArgumentException;
 

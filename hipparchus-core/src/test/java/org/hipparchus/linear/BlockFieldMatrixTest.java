@@ -36,12 +36,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link BlockFieldMatrix} class.
@@ -52,16 +47,16 @@ final class BlockFieldMatrixTest {
 
     // 3 x 3 identity matrix
     protected Fraction[][] id = {
-            {new Fraction(1),new Fraction(0),new Fraction(0)},
-            {new Fraction(0),new Fraction(1),new Fraction(0)},
-            {new Fraction(0),new Fraction(0),new Fraction(1)}
+            {new Fraction(1), new Fraction(0), new Fraction(0)},
+            {new Fraction(0), new Fraction(1), new Fraction(0)},
+            {new Fraction(0), new Fraction(0), new Fraction(1)}
     };
 
     // Test data for group operations
     protected Fraction[][] testData = {
-            {new Fraction(1),new Fraction(2),new Fraction(3)},
-            {new Fraction(2),new Fraction(5),new Fraction(3)},
-            {new Fraction(1),new Fraction(0),new Fraction(8)}
+            {new Fraction(1), new Fraction(2), new Fraction(3)},
+            {new Fraction(2), new Fraction(5), new Fraction(3)},
+            {new Fraction(1), new Fraction(0), new Fraction(8)}
     };
     protected Fraction[][] testDataLU = {
             {new Fraction(2), new Fraction(5), new Fraction(3)},
@@ -69,68 +64,68 @@ final class BlockFieldMatrixTest {
             {new Fraction(1, 2), new Fraction(1, 5), new Fraction(1, 5)}
     };
     protected Fraction[][] testDataPlus2 = {
-            {new Fraction(3),new Fraction(4),new Fraction(5)},
-            {new Fraction(4),new Fraction(7),new Fraction(5)},
-            {new Fraction(3),new Fraction(2),new Fraction(10)}
+            {new Fraction(3), new Fraction(4), new Fraction(5)},
+            {new Fraction(4), new Fraction(7), new Fraction(5)},
+            {new Fraction(3), new Fraction(2), new Fraction(10)}
     };
     protected Fraction[][] testDataMinus = {
-            {new Fraction(-1),new Fraction(-2),new Fraction(-3)},
-            {new Fraction(-2),new Fraction(-5),new Fraction(-3)},
-            {new Fraction(-1),new Fraction(0),new Fraction(-8)}
+            {new Fraction(-1), new Fraction(-2), new Fraction(-3)},
+            {new Fraction(-2), new Fraction(-5), new Fraction(-3)},
+            {new Fraction(-1), new Fraction(0), new Fraction(-8)}
     };
-    protected Fraction[] testDataRow1 = {new Fraction(1),new Fraction(2),new Fraction(3)};
-    protected Fraction[] testDataCol3 = {new Fraction(3),new Fraction(3),new Fraction(8)};
+    protected Fraction[] testDataRow1 = {new Fraction(1), new Fraction(2), new Fraction(3)};
+    protected Fraction[] testDataCol3 = {new Fraction(3), new Fraction(3), new Fraction(8)};
     protected Fraction[][] testDataInv = {
-            {new Fraction(-40),new Fraction(16),new Fraction(9)},
-            {new Fraction(13),new Fraction(-5),new Fraction(-3)},
-            {new Fraction(5),new Fraction(-2),new Fraction(-1)}
+            {new Fraction(-40), new Fraction(16), new Fraction(9)},
+            {new Fraction(13), new Fraction(-5), new Fraction(-3)},
+            {new Fraction(5), new Fraction(-2), new Fraction(-1)}
     };
     protected Fraction[] preMultTest = {new Fraction(8), new Fraction(12), new Fraction(33)};
     protected Fraction[][] testData2 = {
-            {new Fraction(1),new Fraction(2),new Fraction(3)},
-            {new Fraction(2),new Fraction(5),new Fraction(3)}
+            {new Fraction(1), new Fraction(2), new Fraction(3)},
+            {new Fraction(2), new Fraction(5), new Fraction(3)}
     };
     protected Fraction[][] testData2T = {
-            {new Fraction(1),new Fraction(2)},
-            {new Fraction(2),new Fraction(5)},
-            {new Fraction(3),new Fraction(3)}
+            {new Fraction(1), new Fraction(2)},
+            {new Fraction(2), new Fraction(5)},
+            {new Fraction(3), new Fraction(3)}
     };
     protected Fraction[][] testDataPlusInv = {
-            {new Fraction(-39),new Fraction(18),new Fraction(12)},
-            {new Fraction(15),new Fraction(0),new Fraction(0)},
-            {new Fraction(6),new Fraction(-2),new Fraction(7)}
+            {new Fraction(-39), new Fraction(18), new Fraction(12)},
+            {new Fraction(15), new Fraction(0), new Fraction(0)},
+            {new Fraction(6), new Fraction(-2), new Fraction(7)}
     };
 
     // lu decomposition tests
     protected Fraction[][] luData = {
-            {new Fraction(2),new Fraction(3),new Fraction(3)},
-            {new Fraction(0),new Fraction(5),new Fraction(7)},
-            {new Fraction(6),new Fraction(9),new Fraction(8)}
+            {new Fraction(2), new Fraction(3), new Fraction(3)},
+            {new Fraction(0), new Fraction(5), new Fraction(7)},
+            {new Fraction(6), new Fraction(9), new Fraction(8)}
     };
     protected Fraction[][] luDataLUDecomposition = {
-            {new Fraction(6),new Fraction(9),new Fraction(8)},
-            {new Fraction(0),new Fraction(5),new Fraction(7)},
-            {new Fraction(1, 3),new Fraction(0),new Fraction(1, 3)}
+            {new Fraction(6), new Fraction(9), new Fraction(8)},
+            {new Fraction(0), new Fraction(5), new Fraction(7)},
+            {new Fraction(1, 3), new Fraction(0), new Fraction(1, 3)}
     };
 
     // singular matrices
-    protected Fraction[][] singular = { {new Fraction(2),new Fraction(3)}, {new Fraction(2),new Fraction(3)} };
+    protected Fraction[][] singular = {{new Fraction(2), new Fraction(3)}, {new Fraction(2), new Fraction(3)}};
     protected Fraction[][] bigSingular = {
-            {new Fraction(1),new Fraction(2),new Fraction(3),new Fraction(4)},
-            {new Fraction(2),new Fraction(5),new Fraction(3),new Fraction(4)},
-            {new Fraction(7),new Fraction(3),new Fraction(256),new Fraction(1930)},
-            {new Fraction(3),new Fraction(7),new Fraction(6),new Fraction(8)}
+            {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)},
+            {new Fraction(2), new Fraction(5), new Fraction(3), new Fraction(4)},
+            {new Fraction(7), new Fraction(3), new Fraction(256), new Fraction(1930)},
+            {new Fraction(3), new Fraction(7), new Fraction(6), new Fraction(8)}
     }; // 4th row = 1st + 2nd
     protected Fraction[][] detData = {
-            {new Fraction(1),new Fraction(2),new Fraction(3)},
-            {new Fraction(4),new Fraction(5),new Fraction(6)},
-            {new Fraction(7),new Fraction(8),new Fraction(10)}
+            {new Fraction(1), new Fraction(2), new Fraction(3)},
+            {new Fraction(4), new Fraction(5), new Fraction(6)},
+            {new Fraction(7), new Fraction(8), new Fraction(10)}
     };
-    protected Fraction[][] detData2 = { {new Fraction(1), new Fraction(3)}, {new Fraction(2), new Fraction(4)}};
+    protected Fraction[][] detData2 = {{new Fraction(1), new Fraction(3)}, {new Fraction(2), new Fraction(4)}};
 
     // vectors
-    protected Fraction[] testVector = {new Fraction(1),new Fraction(2),new Fraction(3)};
-    protected Fraction[] testVector2 = {new Fraction(1),new Fraction(2),new Fraction(3),new Fraction(4)};
+    protected Fraction[] testVector = {new Fraction(1), new Fraction(2), new Fraction(3)};
+    protected Fraction[] testVector2 = {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)};
 
     // submatrix accessor tests
     protected Fraction[][] subTestData = {
@@ -140,8 +135,8 @@ final class BlockFieldMatrixTest {
             {new Fraction(4), new Fraction(5), new Fraction(6), new Fraction(7)}
     };
     // array selections
-    protected Fraction[][] subRows02Cols13 = { {new Fraction(2), new Fraction(4)}, {new Fraction(4), new Fraction(8)}};
-    protected Fraction[][] subRows03Cols12 = { {new Fraction(2), new Fraction(3)}, {new Fraction(5), new Fraction(6)}};
+    protected Fraction[][] subRows02Cols13 = {{new Fraction(2), new Fraction(4)}, {new Fraction(4), new Fraction(8)}};
+    protected Fraction[][] subRows03Cols12 = {{new Fraction(2), new Fraction(3)}, {new Fraction(5), new Fraction(6)}};
     protected Fraction[][] subRows03Cols123 = {
             {new Fraction(2), new Fraction(3), new Fraction(4)},
             {new Fraction(5), new Fraction(6), new Fraction(7)}
@@ -153,12 +148,12 @@ final class BlockFieldMatrixTest {
     };
     protected Fraction[][] subRows31Cols31 = {{new Fraction(7), new Fraction(5)}, {new Fraction(9, 2), new Fraction(5, 2)}};
     // contiguous ranges
-    protected Fraction[][] subRows01Cols23 = {{new Fraction(3),new Fraction(4)} , {new Fraction(7, 2), new Fraction(9, 2)}};
-    protected Fraction[][] subRows23Cols00 = {{new Fraction(2)} , {new Fraction(4)}};
+    protected Fraction[][] subRows01Cols23 = {{new Fraction(3), new Fraction(4)}, {new Fraction(7, 2), new Fraction(9, 2)}};
+    protected Fraction[][] subRows23Cols00 = {{new Fraction(2)}, {new Fraction(4)}};
     protected Fraction[][] subRows00Cols33 = {{new Fraction(4)}};
     // row matrices
-    protected Fraction[][] subRow0 = {{new Fraction(1),new Fraction(2),new Fraction(3),new Fraction(4)}};
-    protected Fraction[][] subRow3 = {{new Fraction(4),new Fraction(5),new Fraction(6),new Fraction(7)}};
+    protected Fraction[][] subRow0 = {{new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)}};
+    protected Fraction[][] subRow3 = {{new Fraction(4), new Fraction(5), new Fraction(6), new Fraction(7)}};
     // column matrices
     protected Fraction[][] subColumn1 = {{new Fraction(2)}, {new Fraction(5, 2)}, {new Fraction(4)}, {new Fraction(5)}};
     protected Fraction[][] subColumn3 = {{new Fraction(4)}, {new Fraction(9, 2)}, {new Fraction(8)}, {new Fraction(7)}};
@@ -166,21 +161,36 @@ final class BlockFieldMatrixTest {
     // tolerances
     protected double entryTolerance = 10E-16;
     protected double normTolerance = 10E-14;
+    private Fraction[][] d3 = new Fraction[][]{
+            {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)},
+            {new Fraction(5), new Fraction(6), new Fraction(7), new Fraction(8)}
+    };
+    private Fraction[][] d4 = new Fraction[][]{
+            {new Fraction(1)},
+            {new Fraction(2)},
+            {new Fraction(3)},
+            {new Fraction(4)}
+    };
+    private Fraction[][] d5 = new Fraction[][]{{new Fraction(30)}, {new Fraction(70)}};
 
-    /** test dimensions */
+    /**
+     * test dimensions
+     */
     @Test
     void testDimensions() {
         BlockFieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
         BlockFieldMatrix<Fraction> m2 = new BlockFieldMatrix<Fraction>(testData2);
-        assertEquals(3,m.getRowDimension(),"testData row dimension");
-        assertEquals(3,m.getColumnDimension(),"testData column dimension");
-        assertTrue(m.isSquare(),"testData is square");
+        assertEquals(3, m.getRowDimension(), "testData row dimension");
+        assertEquals(3, m.getColumnDimension(), "testData column dimension");
+        assertTrue(m.isSquare(), "testData is square");
         assertEquals(2, m2.getRowDimension(), "testData2 row dimension");
         assertEquals(3, m2.getColumnDimension(), "testData2 column dimension");
         assertFalse(m2.isSquare(), "testData2 is not square");
     }
 
-    /** test copy functions */
+    /**
+     * test copy functions
+     */
     @Test
     void testCopyFunctions() {
         Random r = new Random(66636328996002l);
@@ -192,7 +202,9 @@ final class BlockFieldMatrixTest {
         assertEquals(m3, m4);
     }
 
-    /** test add */
+    /**
+     * test add
+     */
     @Test
     void testAdd() {
         BlockFieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
@@ -201,12 +213,14 @@ final class BlockFieldMatrixTest {
         Fraction[][] sumEntries = mPlusMInv.getData();
         for (int row = 0; row < m.getRowDimension(); row++) {
             for (int col = 0; col < m.getColumnDimension(); col++) {
-                assertEquals(testDataPlusInv[row][col],sumEntries[row][col]);
+                assertEquals(testDataPlusInv[row][col], sumEntries[row][col]);
             }
         }
     }
 
-    /** test add failure */
+    /**
+     * test add failure
+     */
     @Test
     void testAddFail() {
         BlockFieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
@@ -219,7 +233,11 @@ final class BlockFieldMatrixTest {
         }
     }
 
-    /** test m-n = m + -n */
+    //Additional Test for BlockFieldMatrix<Fraction>Test.testMultiply
+
+    /**
+     * test m-n = m + -n
+     */
     @Test
     void testPlusMinus() {
         BlockFieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
@@ -233,7 +251,9 @@ final class BlockFieldMatrixTest {
         }
     }
 
-    /** test multiply */
+    /**
+     * test multiply
+     */
     @Test
     void testMultiply() {
         BlockFieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
@@ -256,7 +276,7 @@ final class BlockFieldMatrixTest {
     @Test
     void testSeveralBlocks() {
         FieldMatrix<Fraction> m =
-            new BlockFieldMatrix<Fraction>(FractionField.getInstance(), 37, 41);
+                new BlockFieldMatrix<Fraction>(FractionField.getInstance(), 37, 41);
         for (int i = 0; i < m.getRowDimension(); ++i) {
             for (int j = 0; j < m.getColumnDimension(); ++j) {
                 m.setEntry(i, j, new Fraction(i * 11 + j, 11));
@@ -338,26 +358,12 @@ final class BlockFieldMatrixTest {
 
     }
 
-    //Additional Test for BlockFieldMatrix<Fraction>Test.testMultiply
-
-    private Fraction[][] d3 = new Fraction[][] {
-            {new Fraction(1),new Fraction(2),new Fraction(3),new Fraction(4)},
-            {new Fraction(5),new Fraction(6),new Fraction(7),new Fraction(8)}
-    };
-    private Fraction[][] d4 = new Fraction[][] {
-            {new Fraction(1)},
-            {new Fraction(2)},
-            {new Fraction(3)},
-            {new Fraction(4)}
-    };
-    private Fraction[][] d5 = new Fraction[][] {{new Fraction(30)},{new Fraction(70)}};
-
     @Test
     void testMultiply2() {
-       FieldMatrix<Fraction> m3 = new BlockFieldMatrix<Fraction>(d3);
-       FieldMatrix<Fraction> m4 = new BlockFieldMatrix<Fraction>(d4);
-       FieldMatrix<Fraction> m5 = new BlockFieldMatrix<Fraction>(d5);
-       UnitTestUtils.customAssertEquals(m3.multiply(m4), m5);
+        FieldMatrix<Fraction> m3 = new BlockFieldMatrix<Fraction>(d3);
+        FieldMatrix<Fraction> m4 = new BlockFieldMatrix<Fraction>(d4);
+        FieldMatrix<Fraction> m5 = new BlockFieldMatrix<Fraction>(d5);
+        UnitTestUtils.customAssertEquals(m3.multiply(m4), m5);
     }
 
     @Test
@@ -416,7 +422,7 @@ final class BlockFieldMatrixTest {
     void testMultiplyTransposedWrongDimensions() {
         try {
             new BlockFieldMatrix<Binary64>(Binary64Field.getInstance(), 2, 3).
-            multiplyTransposed(new BlockFieldMatrix<Binary64>(Binary64Field.getInstance(), 3, 2));
+                    multiplyTransposed(new BlockFieldMatrix<Binary64>(Binary64Field.getInstance(), 3, 2));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, miae.getSpecifier());
@@ -481,7 +487,7 @@ final class BlockFieldMatrixTest {
     void testTransposeMultiplyWrongDimensions() {
         try {
             new BlockFieldMatrix<Binary64>(Binary64Field.getInstance(), 2, 3).
-            transposeMultiply(new BlockFieldMatrix<Binary64>(Binary64Field.getInstance(), 3, 2));
+                    transposeMultiply(new BlockFieldMatrix<Binary64>(Binary64Field.getInstance(), 3, 2));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, miae.getSpecifier());
@@ -490,11 +496,13 @@ final class BlockFieldMatrixTest {
         }
     }
 
-    /** test trace */
+    /**
+     * test trace
+     */
     @Test
     void testTrace() {
         FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(id);
-        assertEquals(new Fraction(3),m.getTrace());
+        assertEquals(new Fraction(3), m.getTrace());
         m = new BlockFieldMatrix<Fraction>(testData2);
         try {
             m.getTrace();
@@ -504,15 +512,19 @@ final class BlockFieldMatrixTest {
         }
     }
 
-    /** test scalarAdd */
+    /**
+     * test scalarAdd
+     */
     @Test
     void testScalarAdd() {
         FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
         UnitTestUtils.customAssertEquals(new BlockFieldMatrix<Fraction>(testDataPlus2),
-                                         m.scalarAdd(new Fraction(2)));
+                m.scalarAdd(new Fraction(2)));
     }
 
-    /** test operate */
+    /**
+     * test operate
+     */
     @Test
     void testOperate() {
         FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(id);
@@ -531,7 +543,7 @@ final class BlockFieldMatrixTest {
     void testOperateLarge() {
         int p = (11 * BlockFieldMatrix.BLOCK_SIZE) / 10;
         int q = (11 * BlockFieldMatrix.BLOCK_SIZE) / 10;
-        int r =  BlockFieldMatrix.BLOCK_SIZE / 2;
+        int r = BlockFieldMatrix.BLOCK_SIZE / 2;
         Random random = new Random(111007463902334l);
         FieldMatrix<Fraction> m1 = createRandomMatrix(random, p, q);
         FieldMatrix<Fraction> m2 = createRandomMatrix(random, q, r);
@@ -545,7 +557,7 @@ final class BlockFieldMatrixTest {
     void testOperatePremultiplyLarge() {
         int p = (11 * BlockFieldMatrix.BLOCK_SIZE) / 10;
         int q = (11 * BlockFieldMatrix.BLOCK_SIZE) / 10;
-        int r =  BlockFieldMatrix.BLOCK_SIZE / 2;
+        int r = BlockFieldMatrix.BLOCK_SIZE / 2;
         Random random = new Random(111007463902334l);
         FieldMatrix<Fraction> m1 = createRandomMatrix(random, p, q);
         FieldMatrix<Fraction> m2 = createRandomMatrix(random, q, r);
@@ -555,22 +567,26 @@ final class BlockFieldMatrixTest {
         }
     }
 
-    /** test issue MATH-209 */
+    /**
+     * test issue MATH-209
+     */
     @Test
     void testMath209() {
-        FieldMatrix<Fraction> a = new BlockFieldMatrix<Fraction>(new Fraction[][] {
-                { new Fraction(1), new Fraction(2) },
-                { new Fraction(3), new Fraction(4) },
-                { new Fraction(5), new Fraction(6) }
+        FieldMatrix<Fraction> a = new BlockFieldMatrix<Fraction>(new Fraction[][]{
+                {new Fraction(1), new Fraction(2)},
+                {new Fraction(3), new Fraction(4)},
+                {new Fraction(5), new Fraction(6)}
         });
-        Fraction[] b = a.operate(new Fraction[] { new Fraction(1), new Fraction(1) });
+        Fraction[] b = a.operate(new Fraction[]{new Fraction(1), new Fraction(1)});
         assertEquals(a.getRowDimension(), b.length);
-        assertEquals( new Fraction(3), b[0]);
-        assertEquals( new Fraction(7), b[1]);
+        assertEquals(new Fraction(3), b[0]);
+        assertEquals(new Fraction(7), b[1]);
         assertEquals(new Fraction(11), b[2]);
     }
 
-    /** test transpose */
+    /**
+     * test transpose
+     */
     @Test
     void testTranspose() {
         FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
@@ -582,13 +598,15 @@ final class BlockFieldMatrixTest {
         UnitTestUtils.customAssertEquals(mt, m.transpose());
     }
 
-    /** test preMultiply by vector */
+    /**
+     * test preMultiply by vector
+     */
     @Test
     void testPremultiplyVector() {
         FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
         UnitTestUtils.customAssertEquals(m.preMultiply(testVector), preMultTest);
         UnitTestUtils.customAssertEquals(m.preMultiply(new ArrayFieldVector<Fraction>(testVector).toArray()),
-                                         preMultTest);
+                preMultTest);
         m = new BlockFieldMatrix<Fraction>(bigSingular);
         try {
             m.preMultiply(testVector);
@@ -642,28 +660,30 @@ final class BlockFieldMatrixTest {
     @Test
     void testGetEntry() {
         FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
-        assertEquals(m.getEntry(0,1),new Fraction(2));
+        assertEquals(m.getEntry(0, 1), new Fraction(2));
         try {
             m.getEntry(10, 4);
-            fail ("Expecting MathIllegalArgumentException");
+            fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
     }
 
-    /** test examples in user guide */
+    /**
+     * test examples in user guide
+     */
     @Test
     void testExamples() {
         // Create a real matrix with two rows and three columns
         Fraction[][] matrixData = {
-                {new Fraction(1),new Fraction(2),new Fraction(3)},
-                {new Fraction(2),new Fraction(5),new Fraction(3)}
+                {new Fraction(1), new Fraction(2), new Fraction(3)},
+                {new Fraction(2), new Fraction(5), new Fraction(3)}
         };
         FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(matrixData);
         // One more with three rows, two columns
         Fraction[][] matrixData2 = {
-                {new Fraction(1),new Fraction(2)},
-                {new Fraction(2),new Fraction(5)},
+                {new Fraction(1), new Fraction(2)},
+                {new Fraction(2), new Fraction(5)},
                 {new Fraction(1), new Fraction(7)}
         };
         FieldMatrix<Fraction> n = new BlockFieldMatrix<Fraction>(matrixData2);
@@ -684,24 +704,24 @@ final class BlockFieldMatrixTest {
         };
         FieldMatrix<Fraction> coefficients = new BlockFieldMatrix<Fraction>(coefficientsData);
         Fraction[] constants = {
-            new Fraction(1), new Fraction(-2), new Fraction(1)
+                new Fraction(1), new Fraction(-2), new Fraction(1)
         };
         Fraction[] solution;
         solution = new FieldLUDecomposition<Fraction>(coefficients)
-            .getSolver()
-            .solve(new ArrayFieldVector<Fraction>(constants, false)).toArray();
+                .getSolver()
+                .solve(new ArrayFieldVector<Fraction>(constants, false)).toArray();
         assertEquals(new Fraction(2).multiply(solution[0]).
-                     add(new Fraction(3).multiply(solution[1])).
-                     subtract(new Fraction(2).multiply(solution[2])),
-                     constants[0]);
+                        add(new Fraction(3).multiply(solution[1])).
+                        subtract(new Fraction(2).multiply(solution[2])),
+                constants[0]);
         assertEquals(new Fraction(-1).multiply(solution[0]).
-                     add(new Fraction(7).multiply(solution[1])).
-                     add(new Fraction(6).multiply(solution[2])),
-                     constants[1]);
+                        add(new Fraction(7).multiply(solution[1])).
+                        add(new Fraction(6).multiply(solution[2])),
+                constants[1]);
         assertEquals(new Fraction(4).multiply(solution[0]).
-                     subtract(new Fraction(3).multiply(solution[1])).
-                     subtract(new Fraction(5).multiply(solution[2])),
-                     constants[2]);
+                        subtract(new Fraction(3).multiply(solution[1])).
+                        subtract(new Fraction(5).multiply(solution[2])),
+                constants[2]);
 
     }
 
@@ -709,21 +729,21 @@ final class BlockFieldMatrixTest {
     @Test
     void testGetSubMatrix() {
         FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(subTestData);
-        checkGetSubMatrix(m, subRows23Cols00,  2 , 3 , 0, 0);
-        checkGetSubMatrix(m, subRows00Cols33,  0 , 0 , 3, 3);
-        checkGetSubMatrix(m, subRows01Cols23,  0 , 1 , 2, 3);
-        checkGetSubMatrix(m, subRows02Cols13,  new int[] { 0, 2 }, new int[] { 1, 3 });
-        checkGetSubMatrix(m, subRows03Cols12,  new int[] { 0, 3 }, new int[] { 1, 2 });
-        checkGetSubMatrix(m, subRows03Cols123, new int[] { 0, 3 }, new int[] { 1, 2, 3 });
-        checkGetSubMatrix(m, subRows20Cols123, new int[] { 2, 0 }, new int[] { 1, 2, 3 });
-        checkGetSubMatrix(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 });
-        checkGetSubMatrix(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 });
-        checkGetSubMatrix(m, null,  1, 0, 2, 4);
+        checkGetSubMatrix(m, subRows23Cols00, 2, 3, 0, 0);
+        checkGetSubMatrix(m, subRows00Cols33, 0, 0, 3, 3);
+        checkGetSubMatrix(m, subRows01Cols23, 0, 1, 2, 3);
+        checkGetSubMatrix(m, subRows02Cols13, new int[]{0, 2}, new int[]{1, 3});
+        checkGetSubMatrix(m, subRows03Cols12, new int[]{0, 3}, new int[]{1, 2});
+        checkGetSubMatrix(m, subRows03Cols123, new int[]{0, 3}, new int[]{1, 2, 3});
+        checkGetSubMatrix(m, subRows20Cols123, new int[]{2, 0}, new int[]{1, 2, 3});
+        checkGetSubMatrix(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1});
+        checkGetSubMatrix(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1});
+        checkGetSubMatrix(m, null, 1, 0, 2, 4);
         checkGetSubMatrix(m, null, -1, 1, 2, 2);
-        checkGetSubMatrix(m, null,  1, 0, 2, 2);
-        checkGetSubMatrix(m, null,  1, 0, 2, 4);
-        checkGetSubMatrix(m, null, new int[] {},    new int[] { 0 });
-        checkGetSubMatrix(m, null, new int[] { 0 }, new int[] { 4 });
+        checkGetSubMatrix(m, null, 1, 0, 2, 2);
+        checkGetSubMatrix(m, null, 1, 0, 2, 4);
+        checkGetSubMatrix(m, null, new int[]{}, new int[]{0});
+        checkGetSubMatrix(m, null, new int[]{0}, new int[]{4});
     }
 
     private void checkGetSubMatrix(FieldMatrix<Fraction> m, Fraction[][] reference,
@@ -734,7 +754,7 @@ final class BlockFieldMatrixTest {
                 assertEquals(new BlockFieldMatrix<Fraction>(reference), sub);
             } else {
                 fail("Expecting MathIllegalArgumentException or MathIllegalArgumentException"
-                     + " or MathIllegalArgumentException or MathIllegalArgumentException");
+                        + " or MathIllegalArgumentException or MathIllegalArgumentException");
             }
         } catch (MathIllegalArgumentException e) {
             if (reference != null) {
@@ -763,9 +783,9 @@ final class BlockFieldMatrixTest {
     void testGetSetMatrixLarge() {
         int n = 3 * BlockFieldMatrix.BLOCK_SIZE;
         FieldMatrix<Fraction> m =
-            new BlockFieldMatrix<Fraction>(FractionField.getInstance(), n, n);
+                new BlockFieldMatrix<Fraction>(FractionField.getInstance(), n, n);
         FieldMatrix<Fraction> sub =
-            new BlockFieldMatrix<Fraction>(FractionField.getInstance(), n - 4, n - 4).scalarAdd(new Fraction(1));
+                new BlockFieldMatrix<Fraction>(FractionField.getInstance(), n - 4, n - 4).scalarAdd(new Fraction(1));
 
         m.setSubMatrix(sub.getData(), 2, 2);
         for (int i = 0; i < n; ++i) {
@@ -783,30 +803,30 @@ final class BlockFieldMatrixTest {
     @Test
     void testCopySubMatrix() {
         FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(subTestData);
-        checkCopy(m, subRows23Cols00,  2 , 3 , 0, 0);
-        checkCopy(m, subRows00Cols33,  0 , 0 , 3, 3);
-        checkCopy(m, subRows01Cols23,  0 , 1 , 2, 3);
-        checkCopy(m, subRows02Cols13,  new int[] { 0, 2 }, new int[] { 1, 3 });
-        checkCopy(m, subRows03Cols12,  new int[] { 0, 3 }, new int[] { 1, 2 });
-        checkCopy(m, subRows03Cols123, new int[] { 0, 3 }, new int[] { 1, 2, 3 });
-        checkCopy(m, subRows20Cols123, new int[] { 2, 0 }, new int[] { 1, 2, 3 });
-        checkCopy(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 });
-        checkCopy(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 });
+        checkCopy(m, subRows23Cols00, 2, 3, 0, 0);
+        checkCopy(m, subRows00Cols33, 0, 0, 3, 3);
+        checkCopy(m, subRows01Cols23, 0, 1, 2, 3);
+        checkCopy(m, subRows02Cols13, new int[]{0, 2}, new int[]{1, 3});
+        checkCopy(m, subRows03Cols12, new int[]{0, 3}, new int[]{1, 2});
+        checkCopy(m, subRows03Cols123, new int[]{0, 3}, new int[]{1, 2, 3});
+        checkCopy(m, subRows20Cols123, new int[]{2, 0}, new int[]{1, 2, 3});
+        checkCopy(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1});
+        checkCopy(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1});
 
-        checkCopy(m, null,  1, 0, 2, 4);
+        checkCopy(m, null, 1, 0, 2, 4);
         checkCopy(m, null, -1, 1, 2, 2);
-        checkCopy(m, null,  1, 0, 2, 2);
-        checkCopy(m, null,  1, 0, 2, 4);
-        checkCopy(m, null, new int[] {}, new int[] { 0 });
-        checkCopy(m, null, new int[] { 0 }, new int[] { 4 });
+        checkCopy(m, null, 1, 0, 2, 2);
+        checkCopy(m, null, 1, 0, 2, 4);
+        checkCopy(m, null, new int[]{}, new int[]{0});
+        checkCopy(m, null, new int[]{0}, new int[]{4});
     }
 
     private void checkCopy(FieldMatrix<Fraction> m, Fraction[][] reference,
                            int startRow, int endRow, int startColumn, int endColumn) {
         try {
             Fraction[][] sub = (reference == null) ?
-                             new Fraction[1][1] :
-                             new Fraction[reference.length][reference[0].length];
+                    new Fraction[1][1] :
+                    new Fraction[reference.length][reference[0].length];
             m.copySubMatrix(startRow, endRow, startColumn, endColumn, sub);
             if (reference != null) {
                 assertEquals(new BlockFieldMatrix<Fraction>(reference), new BlockFieldMatrix<Fraction>(sub));
@@ -841,7 +861,7 @@ final class BlockFieldMatrixTest {
 
     @Test
     void testGetRowMatrix() {
-        FieldMatrix<Fraction> m     = new BlockFieldMatrix<Fraction>(subTestData);
+        FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(subTestData);
         FieldMatrix<Fraction> mRow0 = new BlockFieldMatrix<Fraction>(subRow0);
         FieldMatrix<Fraction> mRow3 = new BlockFieldMatrix<Fraction>(subRow3);
         assertEquals(mRow0, m.getRowMatrix(0), "Row0");
@@ -885,9 +905,9 @@ final class BlockFieldMatrixTest {
     void testGetSetRowMatrixLarge() {
         int n = 3 * BlockFieldMatrix.BLOCK_SIZE;
         FieldMatrix<Fraction> m =
-            new BlockFieldMatrix<Fraction>(FractionField.getInstance(), n, n);
+                new BlockFieldMatrix<Fraction>(FractionField.getInstance(), n, n);
         FieldMatrix<Fraction> sub =
-            new BlockFieldMatrix<Fraction>(FractionField.getInstance(), 1, n).scalarAdd(new Fraction(1));
+                new BlockFieldMatrix<Fraction>(FractionField.getInstance(), 1, n).scalarAdd(new Fraction(1));
 
         m.setRowMatrix(2, sub);
         for (int i = 0; i < n; ++i) {
@@ -949,9 +969,9 @@ final class BlockFieldMatrixTest {
     void testGetSetColumnMatrixLarge() {
         int n = 3 * BlockFieldMatrix.BLOCK_SIZE;
         FieldMatrix<Fraction> m =
-            new BlockFieldMatrix<Fraction>(FractionField.getInstance(), n, n);
+                new BlockFieldMatrix<Fraction>(FractionField.getInstance(), n, n);
         FieldMatrix<Fraction> sub =
-            new BlockFieldMatrix<Fraction>(FractionField.getInstance(), n, 1).scalarAdd(new Fraction(1));
+                new BlockFieldMatrix<Fraction>(FractionField.getInstance(), n, 1).scalarAdd(new Fraction(1));
 
         m.setColumnMatrix(2, sub);
         for (int i = 0; i < n; ++i) {
@@ -1260,56 +1280,56 @@ final class BlockFieldMatrixTest {
     @Test
     void testSetSubMatrix() {
         BlockFieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
-        m.setSubMatrix(detData2,1,1);
+        m.setSubMatrix(detData2, 1, 1);
         FieldMatrix<Fraction> expected = new BlockFieldMatrix<Fraction>
-            (new Fraction[][] {{new Fraction(1),new Fraction(2),new Fraction(3)},{new Fraction(2),new Fraction(1),new Fraction(3)},{new Fraction(1),new Fraction(2),new Fraction(4)}});
+                (new Fraction[][]{{new Fraction(1), new Fraction(2), new Fraction(3)}, {new Fraction(2), new Fraction(1), new Fraction(3)}, {new Fraction(1), new Fraction(2), new Fraction(4)}});
         assertEquals(expected, m);
 
-        m.setSubMatrix(detData2,0,0);
+        m.setSubMatrix(detData2, 0, 0);
         expected = new BlockFieldMatrix<Fraction>
-            (new Fraction[][] {{new Fraction(1),new Fraction(3),new Fraction(3)},{new Fraction(2),new Fraction(4),new Fraction(3)},{new Fraction(1),new Fraction(2),new Fraction(4)}});
+                (new Fraction[][]{{new Fraction(1), new Fraction(3), new Fraction(3)}, {new Fraction(2), new Fraction(4), new Fraction(3)}, {new Fraction(1), new Fraction(2), new Fraction(4)}});
         assertEquals(expected, m);
 
-        m.setSubMatrix(testDataPlus2,0,0);
+        m.setSubMatrix(testDataPlus2, 0, 0);
         expected = new BlockFieldMatrix<Fraction>
-            (new Fraction[][] {{new Fraction(3),new Fraction(4),new Fraction(5)},{new Fraction(4),new Fraction(7),new Fraction(5)},{new Fraction(3),new Fraction(2),new Fraction(10)}});
+                (new Fraction[][]{{new Fraction(3), new Fraction(4), new Fraction(5)}, {new Fraction(4), new Fraction(7), new Fraction(5)}, {new Fraction(3), new Fraction(2), new Fraction(10)}});
         assertEquals(expected, m);
 
         // javadoc example
         BlockFieldMatrix<Fraction> matrix =
-            new BlockFieldMatrix<Fraction>(new Fraction[][] {
-                    {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)},
-                    {new Fraction(5), new Fraction(6), new Fraction(7), new Fraction(8)},
-                    {new Fraction(9), new Fraction(0), new Fraction(1) , new Fraction(2)}
-            });
-        matrix.setSubMatrix(new Fraction[][] {
+                new BlockFieldMatrix<Fraction>(new Fraction[][]{
+                        {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)},
+                        {new Fraction(5), new Fraction(6), new Fraction(7), new Fraction(8)},
+                        {new Fraction(9), new Fraction(0), new Fraction(1), new Fraction(2)}
+                });
+        matrix.setSubMatrix(new Fraction[][]{
                 {new Fraction(3), new Fraction(4)},
                 {new Fraction(5), new Fraction(6)}
         }, 1, 1);
         expected =
-            new BlockFieldMatrix<Fraction>(new Fraction[][] {
-                    {new Fraction(1), new Fraction(2), new Fraction(3),new Fraction(4)},
-                    {new Fraction(5), new Fraction(3), new Fraction(4), new Fraction(8)},
-                    {new Fraction(9), new Fraction(5) ,new Fraction(6), new Fraction(2)}
-            });
+                new BlockFieldMatrix<Fraction>(new Fraction[][]{
+                        {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)},
+                        {new Fraction(5), new Fraction(3), new Fraction(4), new Fraction(8)},
+                        {new Fraction(9), new Fraction(5), new Fraction(6), new Fraction(2)}
+                });
         assertEquals(expected, matrix);
 
         // dimension overflow
         try {
-            m.setSubMatrix(testData,1,1);
+            m.setSubMatrix(testData, 1, 1);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
         }
         // dimension underflow
         try {
-            m.setSubMatrix(testData,-1,1);
+            m.setSubMatrix(testData, -1, 1);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
         }
         try {
-            m.setSubMatrix(testData,1,-1);
+            m.setSubMatrix(testData, 1, -1);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -1317,7 +1337,7 @@ final class BlockFieldMatrixTest {
 
         // null
         try {
-            m.setSubMatrix(null,1,1);
+            m.setSubMatrix(null, 1, 1);
             fail("expecting NullArgumentException");
         } catch (NullArgumentException e) {
             // expected
@@ -1325,7 +1345,7 @@ final class BlockFieldMatrixTest {
 
         // ragged
         try {
-            m.setSubMatrix(new Fraction[][] {{new Fraction(1)}, {new Fraction(2), new Fraction(3)}}, 0, 0);
+            m.setSubMatrix(new Fraction[][]{{new Fraction(1)}, {new Fraction(2), new Fraction(3)}}, 0, 0);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -1333,7 +1353,7 @@ final class BlockFieldMatrixTest {
 
         // empty
         try {
-            m.setSubMatrix(new Fraction[][] {{}}, 0, 0);
+            m.setSubMatrix(new Fraction[][]{{}}, 0, 0);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -1342,7 +1362,7 @@ final class BlockFieldMatrixTest {
 
     @Test
     void testWalk() {
-        int rows    = 150;
+        int rows = 150;
         int columns = 75;
 
         FieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(FractionField.getInstance(), rows, columns);
@@ -1428,40 +1448,14 @@ final class BlockFieldMatrixTest {
     }
 
     @Test
-    void testSerial()  {
+    void testSerial() {
         BlockFieldMatrix<Fraction> m = new BlockFieldMatrix<Fraction>(testData);
-        assertEquals(m,UnitTestUtils.serializeAndRecover(m));
-    }
-
-    private static class SetVisitor extends DefaultFieldMatrixChangingVisitor<Fraction> {
-        public SetVisitor() {
-            super(Fraction.ZERO);
-        }
-        @Override
-        public Fraction visit(int i, int j, Fraction value) {
-            return new Fraction(i * 11 + j, 11);
-        }
-    }
-
-    private static class GetVisitor extends DefaultFieldMatrixPreservingVisitor<Fraction> {
-        private int count;
-        public GetVisitor() {
-            super(Fraction.ZERO);
-            count = 0;
-        }
-        @Override
-        public void visit(int i, int j, Fraction value) {
-            ++count;
-            assertEquals(new Fraction(i * 11 + j, 11), value);
-        }
-        public int getCount() {
-            return count;
-        }
+        assertEquals(m, UnitTestUtils.serializeAndRecover(m));
     }
 
     private BlockFieldMatrix<Fraction> createRandomMatrix(Random r, int rows, int columns) {
         BlockFieldMatrix<Fraction> m =
-            new BlockFieldMatrix<Fraction>(FractionField.getInstance(), rows, columns);
+                new BlockFieldMatrix<Fraction>(FractionField.getInstance(), rows, columns);
         for (int i = 0; i < rows; ++i) {
             for (int j = 0; j < columns; ++j) {
                 int p = r.nextInt(20) - 10;
@@ -1473,6 +1467,36 @@ final class BlockFieldMatrixTest {
             }
         }
         return m;
+    }
+
+    private static class SetVisitor extends DefaultFieldMatrixChangingVisitor<Fraction> {
+        public SetVisitor() {
+            super(Fraction.ZERO);
+        }
+
+        @Override
+        public Fraction visit(int i, int j, Fraction value) {
+            return new Fraction(i * 11 + j, 11);
+        }
+    }
+
+    private static class GetVisitor extends DefaultFieldMatrixPreservingVisitor<Fraction> {
+        private int count;
+
+        public GetVisitor() {
+            super(Fraction.ZERO);
+            count = 0;
+        }
+
+        @Override
+        public void visit(int i, int j, Fraction value) {
+            ++count;
+            assertEquals(new Fraction(i * 11 + j, 11), value);
+        }
+
+        public int getCount() {
+            return count;
+        }
     }
 }
 

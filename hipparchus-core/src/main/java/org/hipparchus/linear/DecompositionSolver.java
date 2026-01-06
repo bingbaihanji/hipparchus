@@ -48,9 +48,8 @@ public interface DecompositionSolver {
      *
      * @param b right-hand side of the equation A &times; X = B
      * @return a vector X that minimizes the two norm of A &times; X - B
-     * @throws org.hipparchus.exception.MathIllegalArgumentException
-     * if the matrices dimensions do not match.
-     * @throws MathIllegalArgumentException if the decomposed matrix is singular.
+     * @throws org.hipparchus.exception.MathIllegalArgumentException if the matrices dimensions do not match.
+     * @throws MathIllegalArgumentException                          if the decomposed matrix is singular.
      */
     RealVector solve(RealVector b) throws MathIllegalArgumentException;
 
@@ -62,14 +61,14 @@ public interface DecompositionSolver {
      *
      * @param b right-hand side of the equation A &times; X = B
      * @return a matrix X that minimizes the two norm of A &times; X - B
-     * @throws org.hipparchus.exception.MathIllegalArgumentException
-     * if the matrices dimensions do not match.
-     * @throws MathIllegalArgumentException if the decomposed matrix is singular.
+     * @throws org.hipparchus.exception.MathIllegalArgumentException if the matrices dimensions do not match.
+     * @throws MathIllegalArgumentException                          if the decomposed matrix is singular.
      */
     RealMatrix solve(RealMatrix b) throws MathIllegalArgumentException;
 
     /**
      * Check if the decomposed matrix is non-singular.
+     *
      * @return true if the decomposed matrix is non-singular.
      */
     boolean isNonSingular();
@@ -97,7 +96,7 @@ public interface DecompositionSolver {
      * @return pseudo-inverse matrix (which is the inverse, if it exists),
      * if the decomposition can pseudo-invert the decomposed matrix
      * @throws MathIllegalArgumentException if the decomposed matrix is singular and the decomposition
-     * can not compute a pseudo-inverse
+     *                                      can not compute a pseudo-inverse
      */
     RealMatrix getInverse() throws MathIllegalArgumentException;
 

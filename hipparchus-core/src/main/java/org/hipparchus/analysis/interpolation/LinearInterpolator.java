@@ -21,8 +21,6 @@
  */
 package org.hipparchus.analysis.interpolation;
 
-import java.lang.reflect.Array;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.analysis.polynomials.FieldPolynomialFunction;
 import org.hipparchus.analysis.polynomials.FieldPolynomialSplineFunction;
@@ -33,17 +31,21 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
 
+import java.lang.reflect.Array;
+
 /**
  * Implements a linear function for interpolation of real univariate functions.
  *
  */
 public class LinearInterpolator implements UnivariateInterpolator, FieldUnivariateInterpolator {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public LinearInterpolator() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
@@ -57,22 +59,22 @@ public class LinearInterpolator implements UnivariateInterpolator, FieldUnivaria
      * @param y the values for the interpolation points
      * @return a function which interpolates the data set
      * @throws MathIllegalArgumentException if {@code x} and {@code y}
-     * have different sizes.
+     *                                      have different sizes.
      * @throws MathIllegalArgumentException if {@code x} is not sorted in
-     * strict increasing order.
+     *                                      strict increasing order.
      * @throws MathIllegalArgumentException if the size of {@code x} is smaller
-     * than 2.
+     *                                      than 2.
      */
     @Override
     public PolynomialSplineFunction interpolate(double[] x, double[] y)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         MathUtils.checkNotNull(x);
         MathUtils.checkNotNull(y);
         MathArrays.checkEqualLength(x, y);
 
         if (x.length < 2) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_POINTS,
-                                                x.length, 2, true);
+                    x.length, 2, true);
         }
 
         // Number of intervals.  The number of data points is n + 1.
@@ -100,28 +102,28 @@ public class LinearInterpolator implements UnivariateInterpolator, FieldUnivaria
     /**
      * Computes a linear interpolating function for the data set.
      *
-     * @param x the arguments for the interpolation points
-     * @param y the values for the interpolation points
+     * @param x   the arguments for the interpolation points
+     * @param y   the values for the interpolation points
      * @param <T> the type of the field elements
      * @return a function which interpolates the data set
      * @throws MathIllegalArgumentException if {@code x} and {@code y}
-     * have different sizes.
+     *                                      have different sizes.
      * @throws MathIllegalArgumentException if {@code x} is not sorted in
-     * strict increasing order.
+     *                                      strict increasing order.
      * @throws MathIllegalArgumentException if the size of {@code x} is smaller
-     * than 2.
+     *                                      than 2.
      * @since 1.5
      */
     @Override
     public <T extends CalculusFieldElement<T>> FieldPolynomialSplineFunction<T> interpolate(final T[] x, final T[] y)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         MathUtils.checkNotNull(x);
         MathUtils.checkNotNull(y);
         MathArrays.checkEqualLength(x, y);
 
         if (x.length < 2) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_POINTS,
-                                                x.length, 2, true);
+                    x.length, 2, true);
         }
 
         // Number of intervals.  The number of data points is n + 1.
@@ -135,9 +137,8 @@ public class LinearInterpolator implements UnivariateInterpolator, FieldUnivaria
             m[i] = y[i + 1].subtract(y[i]).divide(x[i + 1].subtract(x[i]));
         }
 
-        @SuppressWarnings("unchecked")
-        final FieldPolynomialFunction<T>[] polynomials =
-                        (FieldPolynomialFunction<T>[]) Array.newInstance(FieldPolynomialFunction.class, n);
+        @SuppressWarnings("unchecked") final FieldPolynomialFunction<T>[] polynomials =
+                (FieldPolynomialFunction<T>[]) Array.newInstance(FieldPolynomialFunction.class, n);
         final T[] coefficients = MathArrays.buildArray(x[0].getField(), 2);
         for (int i = 0; i < n; i++) {
             coefficients[0] = y[i];

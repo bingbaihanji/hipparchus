@@ -21,9 +21,9 @@
  */
 package org.hipparchus.clustering;
 
-import java.util.Locale;
-
 import org.hipparchus.exception.Localizable;
+
+import java.util.Locale;
 
 /**
  * Enumeration for localized messages formats used in exceptions messages.
@@ -41,31 +41,41 @@ import org.hipparchus.exception.Localizable;
  */
 public enum LocalizedClusteringFormats implements Localizable {
 
-    /** EMPTY_CLUSTER_IN_K_MEANS. */
+    /**
+     * EMPTY_CLUSTER_IN_K_MEANS.
+     */
     EMPTY_CLUSTER_IN_K_MEANS("empty cluster in k-means");
 
-    /** Source English format. */
+    /**
+     * Source English format.
+     */
     private final String sourceFormat;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param sourceFormat source English format to use when no
-     * localized version is available
+     *                     localized version is available
      */
     LocalizedClusteringFormats(final String sourceFormat) {
         this.sourceFormat = sourceFormat;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getSourceString() {
         return sourceFormat;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getLocalizedString(final Locale locale) {
         return getLocalizedString("assets/" + LocalizedClusteringFormats.class.getName().replaceAll("\\.", "/"),
-                                  name(), locale);
+                name(), locale);
     }
 
 }

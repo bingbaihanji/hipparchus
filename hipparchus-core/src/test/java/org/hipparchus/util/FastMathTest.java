@@ -43,10 +43,7 @@ import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FastMathTest {
 
@@ -55,6 +52,38 @@ class FastMathTest {
 
     private DfpField field;
     private RandomGenerator generator;
+
+    private static long poorManMultiplyHigh(final long p, final long q) {
+
+        BigInteger bigP = BigInteger.valueOf(p);
+        if (p < 0) {
+            bigP = BigInteger.ONE.shiftLeft(128).add(bigP);
+        }
+
+        BigInteger bigQ = BigInteger.valueOf(q);
+        if (q < 0) {
+            bigQ = BigInteger.ONE.shiftLeft(128).add(bigQ);
+        }
+
+        return bigP.multiply(bigQ).shiftRight(64).longValue();
+
+    }
+
+    private static long poorManUnsignedMultiplyHigh(final long p, final long q) {
+
+        BigInteger bigP = BigInteger.valueOf(p);
+        if (p < 0) {
+            bigP = BigInteger.ONE.shiftLeft(64).add(bigP);
+        }
+
+        BigInteger bigQ = BigInteger.valueOf(q);
+        if (q < 0) {
+            bigQ = BigInteger.ONE.shiftLeft(64).add(bigQ);
+        }
+
+        return bigP.multiply(bigQ).shiftRight(64).longValue();
+
+    }
 
     @BeforeEach
     void setUp() {
@@ -65,101 +94,101 @@ class FastMathTest {
     @Test
     void testMinMaxDouble() {
         double[][] pairs = {
-            { -50.0, 50.0 },
-            {  Double.POSITIVE_INFINITY, 1.0 },
-            {  Double.NEGATIVE_INFINITY, 1.0 },
-            {  Double.NaN, 1.0 },
-            {  Double.POSITIVE_INFINITY, 0.0 },
-            {  Double.NEGATIVE_INFINITY, 0.0 },
-            {  Double.NaN, 0.0 },
-            {  Double.NaN, Double.NEGATIVE_INFINITY },
-            {  Double.NaN, Double.POSITIVE_INFINITY },
-            { Precision.SAFE_MIN, Precision.EPSILON }
+                {-50.0, 50.0},
+                {Double.POSITIVE_INFINITY, 1.0},
+                {Double.NEGATIVE_INFINITY, 1.0},
+                {Double.NaN, 1.0},
+                {Double.POSITIVE_INFINITY, 0.0},
+                {Double.NEGATIVE_INFINITY, 0.0},
+                {Double.NaN, 0.0},
+                {Double.NaN, Double.NEGATIVE_INFINITY},
+                {Double.NaN, Double.POSITIVE_INFINITY},
+                {Precision.SAFE_MIN, Precision.EPSILON}
         };
         for (double[] pair : pairs) {
             assertEquals(Math.min(pair[0], pair[1]),
-                         FastMath.min(pair[0], pair[1]),
-                         Precision.EPSILON,
-                         "min(" + pair[0] + ", " + pair[1] + ")");
+                    FastMath.min(pair[0], pair[1]),
+                    Precision.EPSILON,
+                    "min(" + pair[0] + ", " + pair[1] + ")");
             assertEquals(Math.min(pair[1], pair[0]),
-                         FastMath.min(pair[1], pair[0]),
-                         Precision.EPSILON,
-                         "min(" + pair[1] + ", " + pair[0] + ")");
+                    FastMath.min(pair[1], pair[0]),
+                    Precision.EPSILON,
+                    "min(" + pair[1] + ", " + pair[0] + ")");
             assertEquals(Math.max(pair[0], pair[1]),
-                         FastMath.max(pair[0], pair[1]),
-                         Precision.EPSILON,
-                         "max(" + pair[0] + ", " + pair[1] + ")");
+                    FastMath.max(pair[0], pair[1]),
+                    Precision.EPSILON,
+                    "max(" + pair[0] + ", " + pair[1] + ")");
             assertEquals(Math.max(pair[1], pair[0]),
-                         FastMath.max(pair[1], pair[0]),
-                         Precision.EPSILON,
-                         "max(" + pair[1] + ", " + pair[0] + ")");
+                    FastMath.max(pair[1], pair[0]),
+                    Precision.EPSILON,
+                    "max(" + pair[1] + ", " + pair[0] + ")");
         }
     }
 
     @Test
     void testMinMaxField() {
         double[][] pairs = {
-            { -50.0, 50.0 },
-            {  Double.POSITIVE_INFINITY, 1.0 },
-            {  Double.NEGATIVE_INFINITY, 1.0 },
-            {  Double.NaN, 1.0 },
-            {  Double.POSITIVE_INFINITY, 0.0 },
-            {  Double.NEGATIVE_INFINITY, 0.0 },
-            {  Double.NaN, 0.0 },
-            {  Double.NaN, Double.NEGATIVE_INFINITY },
-            {  Double.NaN, Double.POSITIVE_INFINITY },
-            { Precision.SAFE_MIN, Precision.EPSILON }
+                {-50.0, 50.0},
+                {Double.POSITIVE_INFINITY, 1.0},
+                {Double.NEGATIVE_INFINITY, 1.0},
+                {Double.NaN, 1.0},
+                {Double.POSITIVE_INFINITY, 0.0},
+                {Double.NEGATIVE_INFINITY, 0.0},
+                {Double.NaN, 0.0},
+                {Double.NaN, Double.NEGATIVE_INFINITY},
+                {Double.NaN, Double.POSITIVE_INFINITY},
+                {Precision.SAFE_MIN, Precision.EPSILON}
         };
         for (double[] pair : pairs) {
             assertEquals(Math.min(pair[0], pair[1]),
-                         FastMath.min(new Binary64(pair[0]), new Binary64(pair[1])).getReal(),
-                         Precision.EPSILON,
-                         "min(" + pair[0] + ", " + pair[1] + ")");
+                    FastMath.min(new Binary64(pair[0]), new Binary64(pair[1])).getReal(),
+                    Precision.EPSILON,
+                    "min(" + pair[0] + ", " + pair[1] + ")");
             assertEquals(Math.min(pair[1], pair[0]),
-                         FastMath.min(new Binary64(pair[0]), new Binary64(pair[1])).getReal(),
-                         Precision.EPSILON,
-                         "min(" + pair[1] + ", " + pair[0] + ")");
+                    FastMath.min(new Binary64(pair[0]), new Binary64(pair[1])).getReal(),
+                    Precision.EPSILON,
+                    "min(" + pair[1] + ", " + pair[0] + ")");
             assertEquals(Math.max(pair[0], pair[1]),
-                         FastMath.max(new Binary64(pair[0]), new Binary64(pair[1])).getReal(),
-                         Precision.EPSILON,
-                         "max(" + pair[0] + ", " + pair[1] + ")");
+                    FastMath.max(new Binary64(pair[0]), new Binary64(pair[1])).getReal(),
+                    Precision.EPSILON,
+                    "max(" + pair[0] + ", " + pair[1] + ")");
             assertEquals(Math.max(pair[1], pair[0]),
-                         FastMath.max(new Binary64(pair[0]), new Binary64(pair[1])).getReal(),
-                         Precision.EPSILON,
-                         "max(" + pair[1] + ", " + pair[0] + ")");
+                    FastMath.max(new Binary64(pair[0]), new Binary64(pair[1])).getReal(),
+                    Precision.EPSILON,
+                    "max(" + pair[1] + ", " + pair[0] + ")");
         }
     }
 
     @Test
     void testMinMaxFloat() {
         float[][] pairs = {
-            { -50.0f, 50.0f },
-            {  Float.POSITIVE_INFINITY, 1.0f },
-            {  Float.NEGATIVE_INFINITY, 1.0f },
-            {  Float.NaN, 1.0f },
-            {  Float.POSITIVE_INFINITY, 0.0f },
-            {  Float.NEGATIVE_INFINITY, 0.0f },
-            {  Float.NaN, 0.0f },
-            {  Float.NaN, Float.NEGATIVE_INFINITY },
-            {  Float.NaN, Float.POSITIVE_INFINITY }
+                {-50.0f, 50.0f},
+                {Float.POSITIVE_INFINITY, 1.0f},
+                {Float.NEGATIVE_INFINITY, 1.0f},
+                {Float.NaN, 1.0f},
+                {Float.POSITIVE_INFINITY, 0.0f},
+                {Float.NEGATIVE_INFINITY, 0.0f},
+                {Float.NaN, 0.0f},
+                {Float.NaN, Float.NEGATIVE_INFINITY},
+                {Float.NaN, Float.POSITIVE_INFINITY}
         };
         for (float[] pair : pairs) {
             assertEquals(Math.min(pair[0], pair[1]),
-                         FastMath.min(pair[0], pair[1]),
-                         Precision.EPSILON,
-                         "min(" + pair[0] + ", " + pair[1] + ")");
+                    FastMath.min(pair[0], pair[1]),
+                    Precision.EPSILON,
+                    "min(" + pair[0] + ", " + pair[1] + ")");
             assertEquals(Math.min(pair[1], pair[0]),
-                         FastMath.min(pair[1], pair[0]),
-                         Precision.EPSILON,
-                         "min(" + pair[1] + ", " + pair[0] + ")");
+                    FastMath.min(pair[1], pair[0]),
+                    Precision.EPSILON,
+                    "min(" + pair[1] + ", " + pair[0] + ")");
             assertEquals(Math.max(pair[0], pair[1]),
-                         FastMath.max(pair[0], pair[1]),
-                         Precision.EPSILON,
-                         "max(" + pair[0] + ", " + pair[1] + ")");
+                    FastMath.max(pair[0], pair[1]),
+                    Precision.EPSILON,
+                    "max(" + pair[0] + ", " + pair[1] + ")");
             assertEquals(Math.max(pair[1], pair[0]),
-                         FastMath.max(pair[1], pair[0]),
-                         Precision.EPSILON,
-                         "max(" + pair[1] + ", " + pair[0] + ")");
+                    FastMath.max(pair[1], pair[0]),
+                    Precision.EPSILON,
+                    "max(" + pair[1] + ", " + pair[0] + ")");
         }
     }
 
@@ -183,12 +212,12 @@ class FastMathTest {
         assertEquals(+0.5 * FastMath.PI, FastMath.atan2(+1e20, -Precision.SAFE_MIN), Precision.SAFE_MIN);
         assertEquals(-0.5 * FastMath.PI, FastMath.atan2(-1e20, +Precision.SAFE_MIN), Precision.SAFE_MIN);
         assertEquals(-0.5 * FastMath.PI, FastMath.atan2(-1e20, -Precision.SAFE_MIN), Precision.SAFE_MIN);
-        assertEquals( 0.0,               FastMath.atan2(+Precision.SAFE_MIN, +1e20), Precision.SAFE_MIN);
-        assertEquals(+1.0,               FastMath.copySign(1.0, FastMath.atan2(+Precision.SAFE_MIN, +1e20)), Precision.SAFE_MIN);
-        assertEquals( 0.0,               FastMath.atan2(-Precision.SAFE_MIN, +1e20), Precision.SAFE_MIN);
-        assertEquals(-1.0,               FastMath.copySign(1.0, FastMath.atan2(-Precision.SAFE_MIN, +1e20)), Precision.SAFE_MIN);
-        assertEquals(+FastMath.PI,       FastMath.atan2(+Precision.SAFE_MIN, -1e20), Precision.SAFE_MIN);
-        assertEquals(-FastMath.PI,       FastMath.atan2(-Precision.SAFE_MIN, -1e20), Precision.SAFE_MIN);
+        assertEquals(0.0, FastMath.atan2(+Precision.SAFE_MIN, +1e20), Precision.SAFE_MIN);
+        assertEquals(+1.0, FastMath.copySign(1.0, FastMath.atan2(+Precision.SAFE_MIN, +1e20)), Precision.SAFE_MIN);
+        assertEquals(0.0, FastMath.atan2(-Precision.SAFE_MIN, +1e20), Precision.SAFE_MIN);
+        assertEquals(-1.0, FastMath.copySign(1.0, FastMath.atan2(-Precision.SAFE_MIN, +1e20)), Precision.SAFE_MIN);
+        assertEquals(+FastMath.PI, FastMath.atan2(+Precision.SAFE_MIN, -1e20), Precision.SAFE_MIN);
+        assertEquals(-FastMath.PI, FastMath.atan2(-Precision.SAFE_MIN, -1e20), Precision.SAFE_MIN);
     }
 
     @Test
@@ -224,9 +253,9 @@ class FastMathTest {
         final double x = -1;
         final double y = (5 + 1e-15) * 1e15;
         assertEquals(Math.pow(x, y),
-                     FastMath.pow(x, y), 0);
+                FastMath.pow(x, y), 0);
         assertEquals(Math.pow(x, -y),
-                     FastMath.pow(x, -y), 0);
+                FastMath.pow(x, -y), 0);
     }
 
     @Test
@@ -279,7 +308,7 @@ class FastMathTest {
         final double vM = Math.exp(arg);
         final double vFM = FastMath.exp(arg);
         assertTrue(Precision.equalsIncludingNaN(vM, vFM),
-                   "exp(" + arg + ") is " + vFM + " instead of " + vM);
+                "exp(" + arg + ") is " + vFM + " instead of " + vM);
     }
 
     @Test
@@ -316,7 +345,7 @@ class FastMathTest {
 
             if (err != 0.0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.log(field.newDfp(x))).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -340,7 +369,7 @@ class FastMathTest {
 
             if (err != 0.0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.log(field.newDfp(x)).divide(DfpMath.log(field.newDfp("10")))).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -364,7 +393,7 @@ class FastMathTest {
 
             if (err != 0.0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.log(field.newDfp(x).add(field.getOne()))).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -471,17 +500,17 @@ class FastMathTest {
     void testPowAllSpecialCases() {
         final double EXACT = 0;
         final double[] DOUBLES = new double[]
-            {
-                Double.NEGATIVE_INFINITY, -0.0, Double.NaN, 0.0, Double.POSITIVE_INFINITY,
-                Long.MIN_VALUE, Integer.MIN_VALUE, Short.MIN_VALUE, Byte.MIN_VALUE,
-                -(double)Long.MIN_VALUE, -(double)Integer.MIN_VALUE, -(double)Short.MIN_VALUE, -(double)Byte.MIN_VALUE,
-                Byte.MAX_VALUE, Short.MAX_VALUE, Integer.MAX_VALUE, Long.MAX_VALUE,
-                -Byte.MAX_VALUE, -Short.MAX_VALUE, -Integer.MAX_VALUE, -Long.MAX_VALUE,
-                Float.MAX_VALUE, Double.MAX_VALUE, Double.MIN_VALUE, Float.MIN_VALUE,
-                -Float.MAX_VALUE, -Double.MAX_VALUE, -Double.MIN_VALUE, -Float.MIN_VALUE,
-                0.5, 0.1, 0.2, 0.8, 1.1, 1.2, 1.5, 1.8, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 1.3, 2.2, 2.5, 2.8, 33.0, 33.1, 33.5, 33.8, 10.0, 300.0, 400.0, 500.0,
-                -0.5, -0.1, -0.2, -0.8, -1.1, -1.2, -1.5, -1.8, -1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0, -8.0, -9.0, -1.3, -2.2, -2.5, -2.8, -33.0, -33.1, -33.5, -33.8, -10.0, -300.0, -400.0, -500.0
-            };
+                {
+                        Double.NEGATIVE_INFINITY, -0.0, Double.NaN, 0.0, Double.POSITIVE_INFINITY,
+                        Long.MIN_VALUE, Integer.MIN_VALUE, Short.MIN_VALUE, Byte.MIN_VALUE,
+                        -(double) Long.MIN_VALUE, -(double) Integer.MIN_VALUE, -(double) Short.MIN_VALUE, -(double) Byte.MIN_VALUE,
+                        Byte.MAX_VALUE, Short.MAX_VALUE, Integer.MAX_VALUE, Long.MAX_VALUE,
+                        -Byte.MAX_VALUE, -Short.MAX_VALUE, -Integer.MAX_VALUE, -Long.MAX_VALUE,
+                        Float.MAX_VALUE, Double.MAX_VALUE, Double.MIN_VALUE, Float.MIN_VALUE,
+                        -Float.MAX_VALUE, -Double.MAX_VALUE, -Double.MIN_VALUE, -Float.MIN_VALUE,
+                        0.5, 0.1, 0.2, 0.8, 1.1, 1.2, 1.5, 1.8, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 1.3, 2.2, 2.5, 2.8, 33.0, 33.1, 33.5, 33.8, 10.0, 300.0, 400.0, 500.0,
+                        -0.5, -0.1, -0.2, -0.8, -1.1, -1.2, -1.5, -1.8, -1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0, -8.0, -9.0, -1.3, -2.2, -2.5, -2.8, -33.0, -33.1, -33.5, -33.8, -10.0, -300.0, -400.0, -500.0
+                };
 
         // Special cases from Math.pow javadoc:
         // If the second argument is positive or negative zero, then the result is 1.0.
@@ -613,9 +642,10 @@ class FastMathTest {
                     if (Math.abs(i) <= Double.MAX_VALUE) {
                         // if the second argument is a finite even integer, the result is equal to the result of raising the absolute value of the first argument to the power of the second argument
                         if (i % 2.0 == 0.0) assertEquals(FastMath.pow(-d, i), FastMath.pow(d, i), EXACT);
-                        // if the second argument is a finite odd integer, the result is equal to the negative of the result of raising the absolute value of the first argument to the power of the second argument
-                        else if (Math.abs(i) % 2.0 == 1.0) assertEquals(-FastMath.pow(-d, i), FastMath.pow(d, i), EXACT);
-                        // if the second argument is finite and not an integer, then the result is NaN.
+                            // if the second argument is a finite odd integer, the result is equal to the negative of the result of raising the absolute value of the first argument to the power of the second argument
+                        else if (Math.abs(i) % 2.0 == 1.0)
+                            assertEquals(-FastMath.pow(-d, i), FastMath.pow(d, i), EXACT);
+                            // if the second argument is finite and not an integer, then the result is NaN.
                         else assertEquals(Double.NaN, FastMath.pow(d, i), EXACT);
                     }
                 }
@@ -626,7 +656,7 @@ class FastMathTest {
         final int TOO_BIG_TO_CALCULATE = 18; // This value is empirical: 2^18 > 200.000 resulting bits after raising d to power i.
         for (double d : DOUBLES) {
             if (d % 1.0 == 0.0) {
-                boolean dNegative = Double.doubleToRawLongBits( d ) < 0L;
+                boolean dNegative = Double.doubleToRawLongBits(d) < 0L;
                 for (double i : DOUBLES) {
                     if (i % 1.0 == 0.0) {
                         BigInteger bd = BigDecimal.valueOf(d).toBigInteger().abs();
@@ -642,10 +672,10 @@ class FastMathTest {
                             } else if (res.signum() == 0) {
                                 expected = Double.POSITIVE_INFINITY;
                             } else {
-                                expected = BigDecimal.ONE.divide( new BigDecimal( res ), 1024, RoundingMode.HALF_UP ).doubleValue();
+                                expected = BigDecimal.ONE.divide(new BigDecimal(res), 1024, RoundingMode.HALF_UP).doubleValue();
                             }
                         }
-                        if (dNegative && bi.testBit( 0 )) {
+                        if (dNegative && bi.testBit(0)) {
                             expected = -expected;
                         }
                         assertEquals(expected, FastMath.pow(d, i), expected == 0.0 || Double.isInfinite(expected) || Double.isNaN(expected) ? EXACT : 2.0 * Math.ulp(expected), d + "^" + i + "=" + expected + ", Math.pow=" + Math.pow(d, i));
@@ -658,11 +688,11 @@ class FastMathTest {
     @Test
     void testPowLargeIntegralDouble() {
         double y = FastMath.scalb(1.0, 65);
-        assertEquals(Double.POSITIVE_INFINITY, FastMath.pow(FastMath.nextUp(1.0), y),    1.0);
-        assertEquals(1.0,                      FastMath.pow(1.0, y),                     1.0);
-        assertEquals(0.0,                      FastMath.pow(FastMath.nextDown(1.0), y),  1.0);
-        assertEquals(0.0,                      FastMath.pow(FastMath.nextUp(-1.0), y),   1.0);
-        assertEquals(1.0,                      FastMath.pow(-1.0, y),                    1.0);
+        assertEquals(Double.POSITIVE_INFINITY, FastMath.pow(FastMath.nextUp(1.0), y), 1.0);
+        assertEquals(1.0, FastMath.pow(1.0, y), 1.0);
+        assertEquals(0.0, FastMath.pow(FastMath.nextDown(1.0), y), 1.0);
+        assertEquals(0.0, FastMath.pow(FastMath.nextUp(-1.0), y), 1.0);
+        assertEquals(1.0, FastMath.pow(-1.0, y), 1.0);
         assertEquals(Double.POSITIVE_INFINITY, FastMath.pow(FastMath.nextDown(-1.0), y), 1.0);
     }
 
@@ -690,15 +720,15 @@ class FastMathTest {
         assertEquals(-FastMath.PI / 2.0, FastMath.atan2(Double.NEGATIVE_INFINITY, 0.1), Precision.EPSILON, "atan2(-Inf, 0.1) should be -PI/2");
         assertEquals(-FastMath.PI / 2.0, FastMath.atan2(Double.NEGATIVE_INFINITY, -0.1), Precision.EPSILON, "atan2(-Inf, -0.1) should be -PI/2");
         assertEquals(FastMath.PI / 4.0, FastMath.atan2(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY),
-                     Precision.EPSILON,
-                     "atan2(Inf, Inf) should be PI/4");
+                Precision.EPSILON,
+                "atan2(Inf, Inf) should be PI/4");
         assertEquals(FastMath.PI * 3.0 / 4.0,
-                     FastMath.atan2(Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY), Precision.EPSILON, "atan2(Inf, -Inf) should be PI * 3/4");
+                FastMath.atan2(Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY), Precision.EPSILON, "atan2(Inf, -Inf) should be PI * 3/4");
         assertEquals(-FastMath.PI / 4.0, FastMath.atan2(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY),
-                     Precision.EPSILON,
-                     "atan2(-Inf, Inf) should be -PI/4");
-        assertEquals(- FastMath.PI * 3.0 / 4.0,
-                     FastMath.atan2(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY), Precision.EPSILON, "atan2(-Inf, -Inf) should be -PI * 3/4");
+                Precision.EPSILON,
+                "atan2(-Inf, Inf) should be -PI/4");
+        assertEquals(-FastMath.PI * 3.0 / 4.0,
+                FastMath.atan2(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY), Precision.EPSILON, "atan2(-Inf, -Inf) should be -PI * 3/4");
     }
 
     @Test
@@ -722,7 +752,7 @@ class FastMathTest {
 
             if (err != 0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.pow(field.newDfp(x), field.newDfp(y))).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + y + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -749,7 +779,7 @@ class FastMathTest {
 
             if (err != 0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.exp(field.newDfp(x))).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -762,11 +792,11 @@ class FastMathTest {
 
     @Test
     void testSinCosSpecialCases() {
-        for (double x : new double[] {
-            -0.0, +0.0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
-            Double.NaN, Precision.EPSILON, -Precision.EPSILON,
-            Precision.SAFE_MIN, -Precision.SAFE_MIN,
-            FastMath.PI, MathUtils.TWO_PI
+        for (double x : new double[]{
+                -0.0, +0.0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
+                Double.NaN, Precision.EPSILON, -Precision.EPSILON,
+                Precision.SAFE_MIN, -Precision.SAFE_MIN,
+                FastMath.PI, MathUtils.TWO_PI
         }) {
             doTestSinCos(x);
         }
@@ -791,11 +821,11 @@ class FastMathTest {
         final RandomGenerator random = new Well19937a(0x4aab62a42c9eb940L);
         for (int i = 0; i < 1000000; ++i) {
             final double alpha = 10.0 * (2.0 * random.nextDouble() - 1.0);
-            final double beta  = 10.0 * (2.0 * random.nextDouble() - 1.0);
-            final SinCos scAlpha         = FastMath.sinCos(alpha);
-            final SinCos scBeta          = FastMath.sinCos(beta);
+            final double beta = 10.0 * (2.0 * random.nextDouble() - 1.0);
+            final SinCos scAlpha = FastMath.sinCos(alpha);
+            final SinCos scBeta = FastMath.sinCos(beta);
             final SinCos scAlphaPlusBeta = FastMath.sinCos(alpha + beta);
-            final SinCos scSum           = SinCos.sum(scAlpha, scBeta);
+            final SinCos scSum = SinCos.sum(scAlpha, scBeta);
             assertEquals(scAlphaPlusBeta.sin(), scSum.sin(), 2.0e-15);
             assertEquals(scAlphaPlusBeta.cos(), scSum.cos(), 2.0e-15);
         }
@@ -806,11 +836,11 @@ class FastMathTest {
         final RandomGenerator random = new Well19937a(0x589aaf49471b03d5L);
         for (int i = 0; i < 1000000; ++i) {
             final double alpha = 10.0 * (2.0 * random.nextDouble() - 1.0);
-            final double beta  = 10.0 * (2.0 * random.nextDouble() - 1.0);
-            final SinCos scAlpha          = FastMath.sinCos(alpha);
-            final SinCos scBeta           = FastMath.sinCos(beta);
+            final double beta = 10.0 * (2.0 * random.nextDouble() - 1.0);
+            final SinCos scAlpha = FastMath.sinCos(alpha);
+            final SinCos scBeta = FastMath.sinCos(beta);
             final SinCos scAlphaMinusBeta = FastMath.sinCos(alpha - beta);
-            final SinCos scdifference     = SinCos.difference(scAlpha, scBeta);
+            final SinCos scdifference = SinCos.difference(scAlpha, scBeta);
             assertEquals(scAlphaMinusBeta.sin(), scdifference.sin(), 2.0e-15);
             assertEquals(scAlphaMinusBeta.cos(), scdifference.cos(), 2.0e-15);
         }
@@ -824,7 +854,7 @@ class FastMathTest {
             /* double x = 1.0 + i/1024.0/2.0; */
             // double x = ((generator.nextDouble() * 1416.0) - 708.0) * generator.nextDouble();
             double x = ((generator.nextDouble() * Math.PI) - Math.PI / 2.0) *
-                       Math.pow(2, 21) * generator.nextDouble();
+                    Math.pow(2, 21) * generator.nextDouble();
             // double x = (generator.nextDouble() * 20.0) - 10.0;
             // double x = ((generator.nextDouble() * 2.0) - 1.0) * generator.nextDouble();
             /* double x = 3.0 / 512.0 * i - 3.0; */
@@ -834,7 +864,7 @@ class FastMathTest {
 
             if (err != 0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.sin(field.newDfp(x))).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -853,7 +883,7 @@ class FastMathTest {
             /* double x = 1.0 + i/1024.0/2.0; */
             // double x = ((generator.nextDouble() * 1416.0) - 708.0) * generator.nextDouble();
             double x = ((generator.nextDouble() * Math.PI) - Math.PI / 2.0) *
-                       Math.pow(2, 21) * generator.nextDouble();
+                    Math.pow(2, 21) * generator.nextDouble();
             // double x = (generator.nextDouble() * 20.0) - 10.0;
             // double x = ((generator.nextDouble() * 2.0) - 1.0) * generator.nextDouble();
             /* double x = 3.0 / 512.0 * i - 3.0; */
@@ -863,7 +893,7 @@ class FastMathTest {
 
             if (err != 0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.cos(field.newDfp(x))).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -882,7 +912,7 @@ class FastMathTest {
             /* double x = 1.0 + i/1024.0/2.0; */
             // double x = ((generator.nextDouble() * 1416.0) - 708.0) * generator.nextDouble();
             double x = ((generator.nextDouble() * Math.PI) - Math.PI / 2.0) *
-                       Math.pow(2, 12) * generator.nextDouble();
+                    Math.pow(2, 12) * generator.nextDouble();
             // double x = (generator.nextDouble() * 20.0) - 10.0;
             // double x = ((generator.nextDouble() * 2.0) - 1.0) * generator.nextDouble();
             /* double x = 3.0 / 512.0 * i - 3.0; */
@@ -892,7 +922,7 @@ class FastMathTest {
 
             if (err != 0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.tan(field.newDfp(x))).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -923,7 +953,7 @@ class FastMathTest {
 
             if (err != 0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.atan(field.newDfp(x))).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -961,7 +991,7 @@ class FastMathTest {
 
             if (err != 0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(refdfp).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + y + "\t" + tst + "\t" + ref + "\t" + errulp);
 
@@ -992,7 +1022,7 @@ class FastMathTest {
 
             if (err != 0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.exp(field.newDfp(x)).subtract(field.getOne())).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -1007,7 +1037,7 @@ class FastMathTest {
     void testAsinAccuracy() {
         double maxerrulp = 0.0;
 
-        for (int i=0; i<10000; i++) {
+        for (int i = 0; i < 10000; i++) {
             double x = ((generator.nextDouble() * 2.0) - 1.0) * generator.nextDouble();
 
             double tst = FastMath.asin(x);
@@ -1030,7 +1060,7 @@ class FastMathTest {
     void testAcosAccuracy() {
         double maxerrulp = 0.0;
 
-        for (int i=0; i<10000; i++) {
+        for (int i = 0; i < 10000; i++) {
             double x = ((generator.nextDouble() * 2.0) - 1.0) * generator.nextDouble();
 
             double tst = FastMath.acos(x);
@@ -1078,24 +1108,24 @@ class FastMathTest {
     }
 
     private Dfp cosh(Dfp x) {
-      return DfpMath.exp(x).add(DfpMath.exp(x.negate())).half();
+        return DfpMath.exp(x).add(DfpMath.exp(x.negate())).half();
     }
 
     private Dfp sinh(Dfp x) {
-      return DfpMath.exp(x).subtract(DfpMath.exp(x.negate())).half();
+        return DfpMath.exp(x).subtract(DfpMath.exp(x.negate())).half();
     }
 
     private Dfp tanh(Dfp x) {
-      return sinh(x).divide(cosh(x));
+        return sinh(x).divide(cosh(x));
     }
 
     @Test
     void testSinhCoshSpecialCases() {
-        for (double x : new double[] {
-            -0.0, +0.0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
-            Double.NaN, Precision.EPSILON, -Precision.EPSILON,
-            Precision.SAFE_MIN, -Precision.SAFE_MIN,
-            FastMath.PI, MathUtils.TWO_PI
+        for (double x : new double[]{
+                -0.0, +0.0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
+                Double.NaN, Precision.EPSILON, -Precision.EPSILON,
+                Precision.SAFE_MIN, -Precision.SAFE_MIN,
+                FastMath.PI, MathUtils.TWO_PI
         }) {
             doTestSinhCosh(x);
         }
@@ -1120,13 +1150,13 @@ class FastMathTest {
         final RandomGenerator random = new Well19937a(0x11cf5123446bc9ffL);
         for (int i = 0; i < 1000000; ++i) {
             final double alpha = 2.0 * (2.0 * random.nextDouble() - 1.0);
-            final double beta  = 2.0 * (2.0 * random.nextDouble() - 1.0);
-            final SinhCosh schAlpha         = FastMath.sinhCosh(alpha);
-            final SinhCosh schBeta          = FastMath.sinhCosh(beta);
+            final double beta = 2.0 * (2.0 * random.nextDouble() - 1.0);
+            final SinhCosh schAlpha = FastMath.sinhCosh(alpha);
+            final SinhCosh schBeta = FastMath.sinhCosh(beta);
             final SinhCosh schAlphaPlusBeta = FastMath.sinhCosh(alpha + beta);
-            final SinhCosh schSum           = SinhCosh.sum(schAlpha, schBeta);
+            final SinhCosh schSum = SinhCosh.sum(schAlpha, schBeta);
             final double tol = 8 * FastMath.max(FastMath.max(FastMath.ulp(schAlpha.sinh()), FastMath.ulp(schAlpha.cosh())),
-                                                FastMath.max(FastMath.ulp(schBeta.sinh()), FastMath.ulp(schBeta.cosh())));
+                    FastMath.max(FastMath.ulp(schBeta.sinh()), FastMath.ulp(schBeta.cosh())));
             assertEquals(schAlphaPlusBeta.sinh(), schSum.sinh(), tol);
             assertEquals(schAlphaPlusBeta.cosh(), schSum.cosh(), tol);
         }
@@ -1137,13 +1167,13 @@ class FastMathTest {
         final RandomGenerator random = new Well19937a(0x219fd680c53974bbL);
         for (int i = 0; i < 1000000; ++i) {
             final double alpha = 2.0 * (2.0 * random.nextDouble() - 1.0);
-            final double beta  = 2.0 * (2.0 * random.nextDouble() - 1.0);
-            final SinhCosh schAlpha          = FastMath.sinhCosh(alpha);
-            final SinhCosh schBeta           = FastMath.sinhCosh(beta);
+            final double beta = 2.0 * (2.0 * random.nextDouble() - 1.0);
+            final SinhCosh schAlpha = FastMath.sinhCosh(alpha);
+            final SinhCosh schBeta = FastMath.sinhCosh(beta);
             final SinhCosh schAlphaMinusBeta = FastMath.sinhCosh(alpha - beta);
-            final SinhCosh schDifference     = SinhCosh.difference(schAlpha, schBeta);
+            final SinhCosh schDifference = SinhCosh.difference(schAlpha, schBeta);
             final double tol = 8 * FastMath.max(FastMath.max(FastMath.ulp(schAlpha.sinh()), FastMath.ulp(schAlpha.cosh())),
-                                                FastMath.max(FastMath.ulp(schBeta.sinh()), FastMath.ulp(schBeta.cosh())));
+                    FastMath.max(FastMath.ulp(schBeta.sinh()), FastMath.ulp(schBeta.cosh())));
             assertEquals(schAlphaMinusBeta.sinh(), schDifference.sinh(), tol);
             assertEquals(schAlphaMinusBeta.cosh(), schDifference.cosh(), tol);
         }
@@ -1153,7 +1183,7 @@ class FastMathTest {
     void testSinhAccuracy() {
         double maxerrulp = 0.0;
 
-        for (int i=0; i<10000; i++) {
+        for (int i = 0; i < 10000; i++) {
             double x = ((generator.nextDouble() * 16.0) - 8.0) * generator.nextDouble();
 
             double tst = FastMath.sinh(x);
@@ -1175,7 +1205,7 @@ class FastMathTest {
     void testCoshAccuracy() {
         double maxerrulp = 0.0;
 
-        for (int i=0; i<10000; i++) {
+        for (int i = 0; i < 10000; i++) {
             double x = ((generator.nextDouble() * 16.0) - 8.0) * generator.nextDouble();
 
             double tst = FastMath.cosh(x);
@@ -1197,7 +1227,7 @@ class FastMathTest {
     void testTanhAccuracy() {
         double maxerrulp = 0.0;
 
-        for (int i=0; i<10000; i++) {
+        for (int i = 0; i < 10000; i++) {
             double x = ((generator.nextDouble() * 16.0) - 8.0) * generator.nextDouble();
 
             double tst = FastMath.tanh(x);
@@ -1219,7 +1249,7 @@ class FastMathTest {
     void testCbrtAccuracy() {
         double maxerrulp = 0.0;
 
-        for (int i=0; i<10000; i++) {
+        for (int i = 0; i < 10000; i++) {
             double x = ((generator.nextDouble() * 200.0) - 100.0) * generator.nextDouble();
 
             double tst = FastMath.cbrt(x);
@@ -1238,7 +1268,7 @@ class FastMathTest {
     }
 
     private Dfp cbrt(Dfp x) {
-        boolean negative=false;
+        boolean negative = false;
 
         if (x.lessThan(field.getZero())) {
             negative = true;
@@ -1265,7 +1295,7 @@ class FastMathTest {
 
             if (err != 0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.exp(field.newDfp(x)).subtract(field.getOne())).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -1286,7 +1316,7 @@ class FastMathTest {
 
             if (err != 0) {
                 double ulp = Math.abs(ref -
-                                      Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
+                        Double.longBitsToDouble((Double.doubleToLongBits(ref) ^ 1)));
                 double errulp = field.newDfp(tst).subtract(DfpMath.exp(field.newDfp(x)).subtract(field.getOne())).divide(field.newDfp(ulp)).toDouble();
 //                System.out.println(x + "\t" + tst + "\t" + ref + "\t" + err + "\t" + errulp);
 
@@ -1363,11 +1393,11 @@ class FastMathTest {
 
     @Test
     void testDoubleNextAfterSpecialCases() {
-        assertEquals(-Double.MAX_VALUE,FastMath.nextAfter(Double.NEGATIVE_INFINITY, 0D), 0D);
-        assertEquals(Double.MAX_VALUE,FastMath.nextAfter(Double.POSITIVE_INFINITY, 0D), 0D);
-        assertEquals(Double.NaN,FastMath.nextAfter(Double.NaN, 0D), 0D);
-        assertEquals(Double.POSITIVE_INFINITY,FastMath.nextAfter(Double.MAX_VALUE, Double.POSITIVE_INFINITY), 0D);
-        assertEquals(Double.NEGATIVE_INFINITY,FastMath.nextAfter(-Double.MAX_VALUE, Double.NEGATIVE_INFINITY), 0D);
+        assertEquals(-Double.MAX_VALUE, FastMath.nextAfter(Double.NEGATIVE_INFINITY, 0D), 0D);
+        assertEquals(Double.MAX_VALUE, FastMath.nextAfter(Double.POSITIVE_INFINITY, 0D), 0D);
+        assertEquals(Double.NaN, FastMath.nextAfter(Double.NaN, 0D), 0D);
+        assertEquals(Double.POSITIVE_INFINITY, FastMath.nextAfter(Double.MAX_VALUE, Double.POSITIVE_INFINITY), 0D);
+        assertEquals(Double.NEGATIVE_INFINITY, FastMath.nextAfter(-Double.MAX_VALUE, Double.NEGATIVE_INFINITY), 0D);
         assertEquals(Double.MIN_VALUE, FastMath.nextAfter(0D, 1D), 0D);
         assertEquals(-Double.MIN_VALUE, FastMath.nextAfter(0D, -1D), 0D);
         assertEquals(0D, FastMath.nextAfter(Double.MIN_VALUE, -1), 0D);
@@ -1376,11 +1406,11 @@ class FastMathTest {
 
     @Test
     void testFloatNextAfterSpecialCases() {
-        assertEquals(-Float.MAX_VALUE,FastMath.nextAfter(Float.NEGATIVE_INFINITY, 0F), 0F);
-        assertEquals(Float.MAX_VALUE,FastMath.nextAfter(Float.POSITIVE_INFINITY, 0F), 0F);
-        assertEquals(Float.NaN,FastMath.nextAfter(Float.NaN, 0F), 0F);
-        assertEquals(Float.POSITIVE_INFINITY,FastMath.nextUp(Float.MAX_VALUE), 0F);
-        assertEquals(Float.NEGATIVE_INFINITY,FastMath.nextDown(-Float.MAX_VALUE), 0F);
+        assertEquals(-Float.MAX_VALUE, FastMath.nextAfter(Float.NEGATIVE_INFINITY, 0F), 0F);
+        assertEquals(Float.MAX_VALUE, FastMath.nextAfter(Float.POSITIVE_INFINITY, 0F), 0F);
+        assertEquals(Float.NaN, FastMath.nextAfter(Float.NaN, 0F), 0F);
+        assertEquals(Float.POSITIVE_INFINITY, FastMath.nextUp(Float.MAX_VALUE), 0F);
+        assertEquals(Float.NEGATIVE_INFINITY, FastMath.nextDown(-Float.MAX_VALUE), 0F);
         assertEquals(Float.MIN_VALUE, FastMath.nextAfter(0F, 1F), 0F);
         assertEquals(-Float.MIN_VALUE, FastMath.nextAfter(0F, -1F), 0F);
         assertEquals(0F, FastMath.nextAfter(Float.MIN_VALUE, -1F), 0F);
@@ -1389,10 +1419,10 @@ class FastMathTest {
 
     @Test
     void testClampInt() {
-        assertEquals( 3, FastMath.clamp(-17,  3, 4));
-        assertEquals( 4, FastMath.clamp(+17,  3, 4));
-        assertEquals( 0, FastMath.clamp(-17,  0, 4));
-        assertEquals( 0, FastMath.clamp(+17, -3, 0));
+        assertEquals(3, FastMath.clamp(-17, 3, 4));
+        assertEquals(4, FastMath.clamp(+17, 3, 4));
+        assertEquals(0, FastMath.clamp(-17, 0, 4));
+        assertEquals(0, FastMath.clamp(+17, -3, 0));
     }
 
     @Test
@@ -1405,67 +1435,67 @@ class FastMathTest {
 
     @Test
     void testClampLongInt() {
-        assertEquals( 3, FastMath.clamp(-17L, 3, 4));
-        assertEquals( 4, FastMath.clamp(+17L, 3, 4));
-        assertEquals( 0, FastMath.clamp(-17L, 0, 4));
-        assertEquals( 0, FastMath.clamp(+17L, -3, 0));
+        assertEquals(3, FastMath.clamp(-17L, 3, 4));
+        assertEquals(4, FastMath.clamp(+17L, 3, 4));
+        assertEquals(0, FastMath.clamp(-17L, 0, 4));
+        assertEquals(0, FastMath.clamp(+17L, -3, 0));
     }
 
     @Test
     void testClampFloat() {
-        assertEquals( 3.0f, FastMath.clamp(-17.0f, 3.0f, 4.0f), 1.0e-15f);
-        assertEquals( 4.0f, FastMath.clamp(+17.0f, 3.0f, 4.0f), 1.0e-15f);
-        assertEquals( 0.0f, FastMath.clamp(-17.0f, -0.0f, 4.0f), 1.0e-15f);
+        assertEquals(3.0f, FastMath.clamp(-17.0f, 3.0f, 4.0f), 1.0e-15f);
+        assertEquals(4.0f, FastMath.clamp(+17.0f, 3.0f, 4.0f), 1.0e-15f);
+        assertEquals(0.0f, FastMath.clamp(-17.0f, -0.0f, 4.0f), 1.0e-15f);
         assertEquals(-1.0f, FastMath.copySign(1.0f, FastMath.clamp(-17.0f, -0.0f, 4.0f)), 1.0e-15f);
-        assertEquals( 0.0f, FastMath.clamp(-17.0f, +0.0f, 4.0f), 1.0e-15f);
+        assertEquals(0.0f, FastMath.clamp(-17.0f, +0.0f, 4.0f), 1.0e-15f);
         assertEquals(+1.0f, FastMath.copySign(1.0f, FastMath.clamp(-17.0f, +0.0f, 4.0f)), 1.0e-15f);
-        assertEquals( 0.0f, FastMath.clamp(+17.0f, -3.0f, -0.0f), 1.0e-15f);
+        assertEquals(0.0f, FastMath.clamp(+17.0f, -3.0f, -0.0f), 1.0e-15f);
         assertEquals(-1.0f, FastMath.copySign(1.0f, FastMath.clamp(+17.0f, -3.0f, -0.0f)), 1.0e-15f);
-        assertEquals( 0.0f, FastMath.clamp(+17.0f, -3.0f, +0.0f), 1.0e-15f);
+        assertEquals(0.0f, FastMath.clamp(+17.0f, -3.0f, +0.0f), 1.0e-15f);
         assertEquals(+1.0f, FastMath.copySign(1.0f, FastMath.clamp(+17.0f, -3.0f, +0.0f)), 1.0e-15f);
     }
 
     @Test
     void testClampDouble() {
-        assertEquals( 3.0, FastMath.clamp(-17.0, 3.0, 4.0), 1.0e-15);
-        assertEquals( 4.0, FastMath.clamp(+17.0, 3.0, 4.0), 1.0e-15);
-        assertEquals( 0.0, FastMath.clamp(-17.0, -0.0, 4.0), 1.0e-15);
+        assertEquals(3.0, FastMath.clamp(-17.0, 3.0, 4.0), 1.0e-15);
+        assertEquals(4.0, FastMath.clamp(+17.0, 3.0, 4.0), 1.0e-15);
+        assertEquals(0.0, FastMath.clamp(-17.0, -0.0, 4.0), 1.0e-15);
         assertEquals(-1.0, FastMath.copySign(1.0, FastMath.clamp(-17.0, -0.0, 4.0)), 1.0e-15);
-        assertEquals( 0.0, FastMath.clamp(-17.0, +0.0, 4.0), 1.0e-15);
+        assertEquals(0.0, FastMath.clamp(-17.0, +0.0, 4.0), 1.0e-15);
         assertEquals(+1.0, FastMath.copySign(1.0, FastMath.clamp(-17.0, +0.0, 4.0)), 1.0e-15);
-        assertEquals( 0.0, FastMath.clamp(+17.0, -3.0, -0.0), 1.0e-15);
+        assertEquals(0.0, FastMath.clamp(+17.0, -3.0, -0.0), 1.0e-15);
         assertEquals(-1.0, FastMath.copySign(1.0, FastMath.clamp(+17.0, -3.0, -0.0)), 1.0e-15);
-        assertEquals( 0.0, FastMath.clamp(+17.0, -3.0, +0.0), 1.0e-15);
+        assertEquals(0.0, FastMath.clamp(+17.0, -3.0, +0.0), 1.0e-15);
         assertEquals(+1.0, FastMath.copySign(1.0, FastMath.clamp(+17.0, -3.0, +0.0)), 1.0e-15);
     }
 
     @Test
     void testDoubleScalbSpecialCases() {
-        assertEquals(0d,                       FastMath.scalb(0d, 1100),                0d);
-        assertEquals(Double.POSITIVE_INFINITY,  FastMath.scalb(Double.POSITIVE_INFINITY, 1100), 0);
-        assertEquals(Double.NEGATIVE_INFINITY,  FastMath.scalb(Double.NEGATIVE_INFINITY, 1100), 0);
+        assertEquals(0d, FastMath.scalb(0d, 1100), 0d);
+        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb(Double.POSITIVE_INFINITY, 1100), 0);
+        assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(Double.NEGATIVE_INFINITY, 1100), 0);
         assertTrue(Double.isNaN(FastMath.scalb(Double.NaN, 1100)));
-        assertEquals(2.5269841324701218E-175,  FastMath.scalb(2.2250738585072014E-308, 442), 0D);
-        assertEquals(1.307993905256674E297,    FastMath.scalb(1.1102230246251565E-16, 1040), 0D);
-        assertEquals(7.2520887996488946E-217,  FastMath.scalb(Double.MIN_VALUE,        356), 0D);
-        assertEquals(8.98846567431158E307,     FastMath.scalb(Double.MIN_VALUE,       2097), 0D);
-        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb(Double.MIN_VALUE,       2098), 0D);
-        assertEquals(1.1125369292536007E-308,  FastMath.scalb(2.225073858507201E-308,   -1), 0D);
-        assertEquals(1.0E-323,                 FastMath.scalb(Double.MAX_VALUE,      -2097), 0D);
-        assertEquals(Double.MIN_VALUE,         FastMath.scalb(Double.MAX_VALUE,      -2098), 0D);
-        assertEquals(0,                        FastMath.scalb(Double.MAX_VALUE,      -2099), 0D);
+        assertEquals(2.5269841324701218E-175, FastMath.scalb(2.2250738585072014E-308, 442), 0D);
+        assertEquals(1.307993905256674E297, FastMath.scalb(1.1102230246251565E-16, 1040), 0D);
+        assertEquals(7.2520887996488946E-217, FastMath.scalb(Double.MIN_VALUE, 356), 0D);
+        assertEquals(8.98846567431158E307, FastMath.scalb(Double.MIN_VALUE, 2097), 0D);
+        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb(Double.MIN_VALUE, 2098), 0D);
+        assertEquals(1.1125369292536007E-308, FastMath.scalb(2.225073858507201E-308, -1), 0D);
+        assertEquals(1.0E-323, FastMath.scalb(Double.MAX_VALUE, -2097), 0D);
+        assertEquals(Double.MIN_VALUE, FastMath.scalb(Double.MAX_VALUE, -2098), 0D);
+        assertEquals(0, FastMath.scalb(Double.MAX_VALUE, -2099), 0D);
         assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb(Double.POSITIVE_INFINITY, -1000000), 0D);
-        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb( 1.1102230246251565E-16, 1078), 0D);
+        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb(1.1102230246251565E-16, 1078), 0D);
         assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-1.1102230246251565E-16, 1078), 0D);
-        assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-1.1102230246251565E-16,  1079), 0D);
+        assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-1.1102230246251565E-16, 1079), 0D);
         assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-2.2250738585072014E-308, 2047), 0D);
         assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-2.2250738585072014E-308, 2048), 0D);
-        assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-1.7976931348623157E308,  2147483647), 0D);
-        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb( 1.7976931348623157E308,  2147483647), 0D);
-        assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-1.1102230246251565E-16,  2147483647), 0D);
-        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb( 1.1102230246251565E-16,  2147483647), 0D);
+        assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-1.7976931348623157E308, 2147483647), 0D);
+        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb(1.7976931348623157E308, 2147483647), 0D);
+        assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-1.1102230246251565E-16, 2147483647), 0D);
+        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb(1.1102230246251565E-16, 2147483647), 0D);
         assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-2.2250738585072014E-308, 2147483647), 0D);
-        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb( 2.2250738585072014E-308, 2147483647), 0D);
+        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb(2.2250738585072014E-308, 2147483647), 0D);
         assertEquals(0L, Double.doubleToRawLongBits(FastMath.scalb(4.0, -2099)));
         assertEquals(1L << 63, Double.doubleToRawLongBits(FastMath.scalb(-4.0, -2099)));
         assertEquals(0L, Double.doubleToRawLongBits(FastMath.scalb(0.0, 12)));
@@ -1477,31 +1507,31 @@ class FastMathTest {
         assertEquals(0L, Double.doubleToRawLongBits(FastMath.scalb(0x1.2345p28, -1104)));
         assertEquals(1L << 63, Double.doubleToRawLongBits(FastMath.scalb(-0x1.2345p28, -1104)));
         assertEquals(0x1.2345p27, FastMath.scalb(0x1.2345p-1023, 1050), 0x1.0p-25);
-        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb( 0x1.2345p-1023, 2047), 1.0);
+        assertEquals(Double.POSITIVE_INFINITY, FastMath.scalb(0x1.2345p-1023, 2047), 1.0);
         assertEquals(Double.NEGATIVE_INFINITY, FastMath.scalb(-0x1.2345p-1023, 2047), 1.0);
         assertEquals(0x1p-1057, FastMath.scalb(0x1.0p23, -1080), 0x1.0p-1073);
     }
 
     @Test
     void testFloatScalbSpecialCases() {
-        assertEquals(0f,                       FastMath.scalb(0f, 130),                0F);
-        assertEquals(Float.POSITIVE_INFINITY,  FastMath.scalb(Float.POSITIVE_INFINITY, 130), 0F);
-        assertEquals(Float.NEGATIVE_INFINITY,  FastMath.scalb(Float.NEGATIVE_INFINITY, 130), 0F);
+        assertEquals(0f, FastMath.scalb(0f, 130), 0F);
+        assertEquals(Float.POSITIVE_INFINITY, FastMath.scalb(Float.POSITIVE_INFINITY, 130), 0F);
+        assertEquals(Float.NEGATIVE_INFINITY, FastMath.scalb(Float.NEGATIVE_INFINITY, 130), 0F);
         assertTrue(Float.isNaN(FastMath.scalb(Float.NaN, 130)));
-        assertEquals(0f,                       FastMath.scalb(Float.MIN_VALUE,  -30), 0F);
-        assertEquals(2 * Float.MIN_VALUE,      FastMath.scalb(Float.MIN_VALUE,    1), 0F);
-        assertEquals(7.555786e22f,             FastMath.scalb(Float.MAX_VALUE,  -52), 0F);
-        assertEquals(1.7014118e38f,            FastMath.scalb(Float.MIN_VALUE,  276), 0F);
-        assertEquals(Float.POSITIVE_INFINITY,  FastMath.scalb(Float.MIN_VALUE,  277), 0F);
-        assertEquals(5.8774718e-39f,           FastMath.scalb(1.1754944e-38f,    -1), 0F);
-        assertEquals(2 * Float.MIN_VALUE,      FastMath.scalb(Float.MAX_VALUE, -276), 0F);
-        assertEquals(Float.MIN_VALUE,          FastMath.scalb(Float.MAX_VALUE, -277), 0F);
-        assertEquals(0,                        FastMath.scalb(Float.MAX_VALUE, -278), 0F);
-        assertEquals(Float.POSITIVE_INFINITY,  FastMath.scalb(Float.POSITIVE_INFINITY, -1000000), 0F);
-        assertEquals(-3.13994498e38f,          FastMath.scalb(-1.1e-7f,         151), 0F);
-        assertEquals(Float.NEGATIVE_INFINITY,  FastMath.scalb(-1.1e-7f,         152), 0F);
-        assertEquals(Float.POSITIVE_INFINITY,  FastMath.scalb(3.4028235E38f,  2147483647), 0F);
-        assertEquals(Float.NEGATIVE_INFINITY,  FastMath.scalb(-3.4028235E38f, 2147483647), 0F);
+        assertEquals(0f, FastMath.scalb(Float.MIN_VALUE, -30), 0F);
+        assertEquals(2 * Float.MIN_VALUE, FastMath.scalb(Float.MIN_VALUE, 1), 0F);
+        assertEquals(7.555786e22f, FastMath.scalb(Float.MAX_VALUE, -52), 0F);
+        assertEquals(1.7014118e38f, FastMath.scalb(Float.MIN_VALUE, 276), 0F);
+        assertEquals(Float.POSITIVE_INFINITY, FastMath.scalb(Float.MIN_VALUE, 277), 0F);
+        assertEquals(5.8774718e-39f, FastMath.scalb(1.1754944e-38f, -1), 0F);
+        assertEquals(2 * Float.MIN_VALUE, FastMath.scalb(Float.MAX_VALUE, -276), 0F);
+        assertEquals(Float.MIN_VALUE, FastMath.scalb(Float.MAX_VALUE, -277), 0F);
+        assertEquals(0, FastMath.scalb(Float.MAX_VALUE, -278), 0F);
+        assertEquals(Float.POSITIVE_INFINITY, FastMath.scalb(Float.POSITIVE_INFINITY, -1000000), 0F);
+        assertEquals(-3.13994498e38f, FastMath.scalb(-1.1e-7f, 151), 0F);
+        assertEquals(Float.NEGATIVE_INFINITY, FastMath.scalb(-1.1e-7f, 152), 0F);
+        assertEquals(Float.POSITIVE_INFINITY, FastMath.scalb(3.4028235E38f, 2147483647), 0F);
+        assertEquals(Float.NEGATIVE_INFINITY, FastMath.scalb(-3.4028235E38f, 2147483647), 0F);
         assertEquals(0, Float.floatToRawIntBits(FastMath.scalb(4.0f, -278)));
         assertEquals(1 << 31, Float.floatToRawIntBits(FastMath.scalb(-4.0f, -278)));
         assertEquals(0, Float.floatToRawIntBits(FastMath.scalb(0.0f, 12)));
@@ -1510,26 +1540,26 @@ class FastMathTest {
         assertEquals(Float.POSITIVE_INFINITY, FastMath.scalb(Float.POSITIVE_INFINITY, 12), 1.0);
         assertEquals(Float.NEGATIVE_INFINITY, FastMath.scalb(Float.NEGATIVE_INFINITY, 12), 1.0);
         assertEquals(0x1.2345p-106f, FastMath.scalb(0x1.2345p28f, -134), 0x1.0p-130f);
-        assertEquals(0,       Float.floatToRawIntBits(FastMath.scalb( 0x1.2345p28f, -179)));
+        assertEquals(0, Float.floatToRawIntBits(FastMath.scalb(0x1.2345p28f, -179)));
         assertEquals(1 << 31, Float.floatToRawIntBits(FastMath.scalb(-0x1.2345p28f, -179)));
         assertEquals(0x1.2345p127f, FastMath.scalb(0x1.2345p-123f, 250), 0x1.0p3f);
-        assertEquals(Float.POSITIVE_INFINITY, FastMath.scalb( 0x1.2345p-127f, 255), 1.0f);
+        assertEquals(Float.POSITIVE_INFINITY, FastMath.scalb(0x1.2345p-127f, 255), 1.0f);
         assertEquals(Float.NEGATIVE_INFINITY, FastMath.scalb(-0x1.2345p-127f, 255), 1.0f);
-        assertEquals(Float.POSITIVE_INFINITY, FastMath.scalb( 0x1.2345p-123f, 252), 1.0f);
+        assertEquals(Float.POSITIVE_INFINITY, FastMath.scalb(0x1.2345p-123f, 252), 1.0f);
         assertEquals(Float.NEGATIVE_INFINITY, FastMath.scalb(-0x1.2345p-123f, 252), 1.0f);
         assertEquals(0x1p-130f, FastMath.scalb(0x1.0p23f, -153), 0x1.0p-148f);
     }
 
-    private boolean compareClassMethods(Class<?> class1, Class<?> class2){
+    private boolean compareClassMethods(Class<?> class1, Class<?> class2) {
         boolean allfound = true;
-        for(Method method1 : class1.getDeclaredMethods()){
-            if (Modifier.isPublic(method1.getModifiers())){
-                Type []params = method1.getGenericParameterTypes();
+        for (Method method1 : class1.getDeclaredMethods()) {
+            if (Modifier.isPublic(method1.getModifiers())) {
+                Type[] params = method1.getGenericParameterTypes();
                 try {
                     class2.getDeclaredMethod(method1.getName(), (Class[]) params);
                 } catch (NoSuchMethodException e) {
                     allfound = false;
-                    System.out.println(class2.getSimpleName()+" does not implement: "+method1);
+                    System.out.println(class2.getSimpleName() + " does not implement: " + method1);
                 }
             }
         }
@@ -1569,78 +1599,78 @@ class FastMathTest {
     @Test
     void testCopySignDouble() {
 
-        assertEquals(-2.0, FastMath.copySign(-2.0, -5.0),                     1.0e-10);
-        assertEquals(-2.0, FastMath.copySign(+2.0, -5.0),                     1.0e-10);
-        assertEquals(+2.0, FastMath.copySign(-2.0, +5.0),                     1.0e-10);
-        assertEquals(+2.0, FastMath.copySign(+2.0, +5.0),                     1.0e-10);
+        assertEquals(-2.0, FastMath.copySign(-2.0, -5.0), 1.0e-10);
+        assertEquals(-2.0, FastMath.copySign(+2.0, -5.0), 1.0e-10);
+        assertEquals(+2.0, FastMath.copySign(-2.0, +5.0), 1.0e-10);
+        assertEquals(+2.0, FastMath.copySign(+2.0, +5.0), 1.0e-10);
         assertEquals(-2.0, FastMath.copySign(-2.0, Double.NEGATIVE_INFINITY), 1.0e-10);
         assertEquals(-2.0, FastMath.copySign(+2.0, Double.NEGATIVE_INFINITY), 1.0e-10);
         assertEquals(+2.0, FastMath.copySign(-2.0, Double.POSITIVE_INFINITY), 1.0e-10);
         assertEquals(+2.0, FastMath.copySign(+2.0, Double.POSITIVE_INFINITY), 1.0e-10);
-        assertEquals(+2.0, FastMath.copySign(-2.0, Double.NaN),               1.0e-10);
-        assertEquals(+2.0, FastMath.copySign(-2.0, Double.NaN),               1.0e-10);
-        assertEquals(+2.0, FastMath.copySign(-2.0, -Double.NaN),              1.0e-10);
-        assertEquals(+2.0, FastMath.copySign(-2.0, -Double.NaN),              1.0e-10);
-        assertEquals(-2.0, FastMath.copySign(-2.0, -0.0),                     1.0e-10);
-        assertEquals(-2.0, FastMath.copySign(+2.0, -0.0),                     1.0e-10);
-        assertEquals(+2.0, FastMath.copySign(-2.0, +0.0),                     1.0e-10);
-        assertEquals(+2.0, FastMath.copySign(+2.0, +0.0),                     1.0e-10);
+        assertEquals(+2.0, FastMath.copySign(-2.0, Double.NaN), 1.0e-10);
+        assertEquals(+2.0, FastMath.copySign(-2.0, Double.NaN), 1.0e-10);
+        assertEquals(+2.0, FastMath.copySign(-2.0, -Double.NaN), 1.0e-10);
+        assertEquals(+2.0, FastMath.copySign(-2.0, -Double.NaN), 1.0e-10);
+        assertEquals(-2.0, FastMath.copySign(-2.0, -0.0), 1.0e-10);
+        assertEquals(-2.0, FastMath.copySign(+2.0, -0.0), 1.0e-10);
+        assertEquals(+2.0, FastMath.copySign(-2.0, +0.0), 1.0e-10);
+        assertEquals(+2.0, FastMath.copySign(+2.0, +0.0), 1.0e-10);
 
-        assertEquals(-3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, -5.0)),                     1.0e-10);
-        assertEquals(-3.0, FastMath.copySign(+3.0, FastMath.copySign(+0.0, -5.0)),                     1.0e-10);
-        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, +5.0)),                     1.0e-10);
-        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(+0.0, +5.0)),                     1.0e-10);
+        assertEquals(-3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, -5.0)), 1.0e-10);
+        assertEquals(-3.0, FastMath.copySign(+3.0, FastMath.copySign(+0.0, -5.0)), 1.0e-10);
+        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, +5.0)), 1.0e-10);
+        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(+0.0, +5.0)), 1.0e-10);
         assertEquals(-3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, Double.NEGATIVE_INFINITY)), 1.0e-10);
         assertEquals(-3.0, FastMath.copySign(+3.0, FastMath.copySign(+0.0, Double.NEGATIVE_INFINITY)), 1.0e-10);
         assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, Double.POSITIVE_INFINITY)), 1.0e-10);
         assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(+0.0, Double.POSITIVE_INFINITY)), 1.0e-10);
-        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, Double.NaN)),               1.0e-10);
-        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, Double.NaN)),               1.0e-10);
-        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, -Double.NaN)),              1.0e-10);
-        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, -Double.NaN)),              1.0e-10);
-        assertEquals(-3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, -0.0)),                     1.0e-10);
-        assertEquals(-3.0, FastMath.copySign(+3.0, FastMath.copySign(+0.0, -0.0)),                     1.0e-10);
-        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, +0.0)),                     1.0e-10);
-        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(+0.0, +0.0)),                     1.0e-10);
+        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, Double.NaN)), 1.0e-10);
+        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, Double.NaN)), 1.0e-10);
+        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, -Double.NaN)), 1.0e-10);
+        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, -Double.NaN)), 1.0e-10);
+        assertEquals(-3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, -0.0)), 1.0e-10);
+        assertEquals(-3.0, FastMath.copySign(+3.0, FastMath.copySign(+0.0, -0.0)), 1.0e-10);
+        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(-0.0, +0.0)), 1.0e-10);
+        assertEquals(+3.0, FastMath.copySign(+3.0, FastMath.copySign(+0.0, +0.0)), 1.0e-10);
 
     }
 
     @Test
     void testCopySignFloat() {
 
-        assertEquals(-2.0f, FastMath.copySign(-2.0f, -5.0f),                   1.0e-10f);
-        assertEquals(-2.0f, FastMath.copySign(+2.0f, -5.0f),                   1.0e-10f);
-        assertEquals(+2.0f, FastMath.copySign(-2.0f, +5.0f),                   1.0e-10f);
-        assertEquals(+2.0f, FastMath.copySign(+2.0f, +5.0f),                   1.0e-10f);
+        assertEquals(-2.0f, FastMath.copySign(-2.0f, -5.0f), 1.0e-10f);
+        assertEquals(-2.0f, FastMath.copySign(+2.0f, -5.0f), 1.0e-10f);
+        assertEquals(+2.0f, FastMath.copySign(-2.0f, +5.0f), 1.0e-10f);
+        assertEquals(+2.0f, FastMath.copySign(+2.0f, +5.0f), 1.0e-10f);
         assertEquals(-2.0f, FastMath.copySign(-2.0f, Float.NEGATIVE_INFINITY), 1.0e-10f);
         assertEquals(-2.0f, FastMath.copySign(+2.0f, Float.NEGATIVE_INFINITY), 1.0e-10f);
         assertEquals(+2.0f, FastMath.copySign(-2.0f, Float.POSITIVE_INFINITY), 1.0e-10f);
         assertEquals(+2.0f, FastMath.copySign(+2.0f, Float.POSITIVE_INFINITY), 1.0e-10f);
-        assertEquals(+2.0f, FastMath.copySign(-2.0f, Float.NaN),               1.0e-10f);
-        assertEquals(+2.0f, FastMath.copySign(-2.0f, Float.NaN),               1.0e-10f);
-        assertEquals(+2.0f, FastMath.copySign(-2.0f, -Float.NaN),              1.0e-10f);
-        assertEquals(+2.0f, FastMath.copySign(-2.0f, -Float.NaN),              1.0e-10f);
-        assertEquals(-2.0f, FastMath.copySign(-2.0f, -0.0f),                   1.0e-10f);
-        assertEquals(-2.0f, FastMath.copySign(+2.0f, -0.0f),                   1.0e-10f);
-        assertEquals(+2.0f, FastMath.copySign(-2.0f, +0.0f),                   1.0e-10f);
-        assertEquals(+2.0f, FastMath.copySign(+2.0f, +0.0f),                   1.0e-10f);
+        assertEquals(+2.0f, FastMath.copySign(-2.0f, Float.NaN), 1.0e-10f);
+        assertEquals(+2.0f, FastMath.copySign(-2.0f, Float.NaN), 1.0e-10f);
+        assertEquals(+2.0f, FastMath.copySign(-2.0f, -Float.NaN), 1.0e-10f);
+        assertEquals(+2.0f, FastMath.copySign(-2.0f, -Float.NaN), 1.0e-10f);
+        assertEquals(-2.0f, FastMath.copySign(-2.0f, -0.0f), 1.0e-10f);
+        assertEquals(-2.0f, FastMath.copySign(+2.0f, -0.0f), 1.0e-10f);
+        assertEquals(+2.0f, FastMath.copySign(-2.0f, +0.0f), 1.0e-10f);
+        assertEquals(+2.0f, FastMath.copySign(+2.0f, +0.0f), 1.0e-10f);
 
-        assertEquals(-3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, -5.0f)),                   1.0e-10f);
-        assertEquals(-3.0f, FastMath.copySign(+3.0f, FastMath.copySign(+0.0f, -5.0f)),                   1.0e-10f);
-        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, +5.0f)),                   1.0e-10f);
-        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(+0.0f, +5.0f)),                   1.0e-10f);
+        assertEquals(-3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, -5.0f)), 1.0e-10f);
+        assertEquals(-3.0f, FastMath.copySign(+3.0f, FastMath.copySign(+0.0f, -5.0f)), 1.0e-10f);
+        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, +5.0f)), 1.0e-10f);
+        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(+0.0f, +5.0f)), 1.0e-10f);
         assertEquals(-3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, Float.NEGATIVE_INFINITY)), 1.0e-10f);
         assertEquals(-3.0f, FastMath.copySign(+3.0f, FastMath.copySign(+0.0f, Float.NEGATIVE_INFINITY)), 1.0e-10f);
         assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, Float.POSITIVE_INFINITY)), 1.0e-10f);
         assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(+0.0f, Float.POSITIVE_INFINITY)), 1.0e-10f);
-        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, Float.NaN)),               1.0e-10f);
-        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, Float.NaN)),               1.0e-10f);
-        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, -Float.NaN)),              1.0e-10f);
-        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, -Float.NaN)),              1.0e-10f);
-        assertEquals(-3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, -0.0f)),                   1.0e-10f);
-        assertEquals(-3.0f, FastMath.copySign(+3.0f, FastMath.copySign(+0.0f, -0.0f)),                   1.0e-10f);
-        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, +0.0f)),                   1.0e-10f);
-        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(+0.0f, +0.0f)),                   1.0e-10f);
+        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, Float.NaN)), 1.0e-10f);
+        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, Float.NaN)), 1.0e-10f);
+        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, -Float.NaN)), 1.0e-10f);
+        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, -Float.NaN)), 1.0e-10f);
+        assertEquals(-3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, -0.0f)), 1.0e-10f);
+        assertEquals(-3.0f, FastMath.copySign(+3.0f, FastMath.copySign(+0.0f, -0.0f)), 1.0e-10f);
+        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(-0.0f, +0.0f)), 1.0e-10f);
+        assertEquals(+3.0f, FastMath.copySign(+3.0f, FastMath.copySign(+0.0f, +0.0f)), 1.0e-10f);
 
     }
 
@@ -1706,8 +1736,8 @@ class FastMathTest {
         Dfp dfpPower = field.getOne();
         for (int i = 0; i < maxExp; i++) {
             assertEquals(dfpPower.toDouble(), FastMath.pow(base, i),
-                         0.6 * FastMath.ulp(dfpPower.toDouble()),
-                         "exp=" + i);
+                    0.6 * FastMath.ulp(dfpPower.toDouble()),
+                    "exp=" + i);
             dfpPower = dfpPower.multiply(baseDfp);
         }
     }
@@ -1729,20 +1759,20 @@ class FastMathTest {
     void testIntPowSpecialCases() {
         final double EXACT = 1.0;
         final double[] DOUBLES = new double[]
-            {
-                Double.NEGATIVE_INFINITY, -0.0, Double.NaN, 0.0, Double.POSITIVE_INFINITY,
-                Long.MIN_VALUE, Integer.MIN_VALUE, Short.MIN_VALUE, Byte.MIN_VALUE,
-                -(double)Long.MIN_VALUE, -(double)Integer.MIN_VALUE, -(double)Short.MIN_VALUE, -(double)Byte.MIN_VALUE,
-                Byte.MAX_VALUE, Short.MAX_VALUE, Integer.MAX_VALUE, Long.MAX_VALUE,
-                -Byte.MAX_VALUE, -Short.MAX_VALUE, -Integer.MAX_VALUE, -Long.MAX_VALUE,
-                Float.MAX_VALUE, Double.MAX_VALUE, Double.MIN_VALUE, Float.MIN_VALUE,
-                -Float.MAX_VALUE, -Double.MAX_VALUE, -Double.MIN_VALUE, -Float.MIN_VALUE,
-                0.5, 0.1, 0.2, 0.8, 1.1, 1.2, 1.5, 1.8, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 1.3, 2.2, 2.5, 2.8, 33.0, 33.1, 33.5, 33.8, 10.0, 300.0, 400.0, 500.0,
-                -0.5, -0.1, -0.2, -0.8, -1.1, -1.2, -1.5, -1.8, -1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0, -8.0, -9.0, -1.3, -2.2, -2.5, -2.8, -33.0, -33.1, -33.5, -33.8, -10.0, -300.0, -400.0, -500.0
-            };
+                {
+                        Double.NEGATIVE_INFINITY, -0.0, Double.NaN, 0.0, Double.POSITIVE_INFINITY,
+                        Long.MIN_VALUE, Integer.MIN_VALUE, Short.MIN_VALUE, Byte.MIN_VALUE,
+                        -(double) Long.MIN_VALUE, -(double) Integer.MIN_VALUE, -(double) Short.MIN_VALUE, -(double) Byte.MIN_VALUE,
+                        Byte.MAX_VALUE, Short.MAX_VALUE, Integer.MAX_VALUE, Long.MAX_VALUE,
+                        -Byte.MAX_VALUE, -Short.MAX_VALUE, -Integer.MAX_VALUE, -Long.MAX_VALUE,
+                        Float.MAX_VALUE, Double.MAX_VALUE, Double.MIN_VALUE, Float.MIN_VALUE,
+                        -Float.MAX_VALUE, -Double.MAX_VALUE, -Double.MIN_VALUE, -Float.MIN_VALUE,
+                        0.5, 0.1, 0.2, 0.8, 1.1, 1.2, 1.5, 1.8, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 1.3, 2.2, 2.5, 2.8, 33.0, 33.1, 33.5, 33.8, 10.0, 300.0, 400.0, 500.0,
+                        -0.5, -0.1, -0.2, -0.8, -1.1, -1.2, -1.5, -1.8, -1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0, -8.0, -9.0, -1.3, -2.2, -2.5, -2.8, -33.0, -33.1, -33.5, -33.8, -10.0, -300.0, -400.0, -500.0
+                };
 
         final long[]
-                        INTS = new long[]{Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2, Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2, 0, 1, 2, 3, 5, 8, 10, 20, 100, 300, 500, -1, -2, -3, -5, -8, -10, -20, -100, -300, -500};
+                INTS = new long[]{Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2, Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2, 0, 1, 2, 3, 5, 8, 10, 20, 100, 300, 500, -1, -2, -3, -5, -8, -10, -20, -100, -300, -500};
         // Special cases from Math.pow javadoc:
         // If the second argument is positive or negative zero, then the result is 1.0.
         for (double d : DOUBLES) {
@@ -1884,7 +1914,7 @@ class FastMathTest {
                 for (long i : INTS) {
                     // if the second argument is a finite even integer, the result is equal to the result of raising the absolute value of the first argument to the power of the second argument
                     if ((i & 1L) == 0L) assertEquals(FastMath.pow(-d, i), FastMath.pow(d, i), EXACT);
-                    // if the second argument is a finite odd integer, the result is equal to the negative of the result of raising the absolute value of the first argument to the power of the second argument
+                        // if the second argument is a finite odd integer, the result is equal to the negative of the result of raising the absolute value of the first argument to the power of the second argument
                     else assertEquals(-FastMath.pow(-d, i), FastMath.pow(d, i), EXACT);
                     // if the second argument is finite and not an integer, then the result is NaN. <- Impossible with int.
                 }
@@ -1896,18 +1926,18 @@ class FastMathTest {
 
     @Test
     void testIncrementExactInt() {
-        int[] specialValues = new int[] {
-            Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
-            Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
-            -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
+        int[] specialValues = new int[]{
+                Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
+                Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
+                -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
         };
         for (int a : specialValues) {
-            BigInteger bdA   = BigInteger.valueOf(a);
+            BigInteger bdA = BigInteger.valueOf(a);
             BigInteger bdSum = bdA.add(BigInteger.ONE);
             if (bdSum.compareTo(BigInteger.valueOf(Integer.MIN_VALUE)) < 0 ||
-                bdSum.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
+                    bdSum.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
                 try {
                     FastMath.incrementExact(a);
                     fail("an exception should have been thrown");
@@ -1922,18 +1952,18 @@ class FastMathTest {
 
     @Test
     void testIncrementExactLong() {
-        long[] specialValues = new long[] {
-            Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
-            Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
-            -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
+        long[] specialValues = new long[]{
+                Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
+                Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
+                -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
         };
         for (long a : specialValues) {
-            BigInteger bdA   = BigInteger.valueOf(a);
+            BigInteger bdA = BigInteger.valueOf(a);
             BigInteger bdSum = bdA.add(BigInteger.ONE);
             if (bdSum.compareTo(BigInteger.valueOf(Long.MIN_VALUE)) < 0 ||
-                bdSum.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
+                    bdSum.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
                 try {
                     FastMath.incrementExact(a);
                     fail("an exception should have been thrown");
@@ -1948,18 +1978,18 @@ class FastMathTest {
 
     @Test
     void testDecrementExactInt() {
-        int[] specialValues = new int[] {
-            Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
-            Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
-            -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
+        int[] specialValues = new int[]{
+                Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
+                Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
+                -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
         };
         for (int a : specialValues) {
-            BigInteger bdA   = BigInteger.valueOf(a);
+            BigInteger bdA = BigInteger.valueOf(a);
             BigInteger bdSub = bdA.subtract(BigInteger.ONE);
             if (bdSub.compareTo(BigInteger.valueOf(Integer.MIN_VALUE)) < 0 ||
-                bdSub.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
+                    bdSub.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
                 try {
                     FastMath.decrementExact(a);
                     fail("an exception should have been thrown");
@@ -1974,18 +2004,18 @@ class FastMathTest {
 
     @Test
     void testDecrementExactLong() {
-        long[] specialValues = new long[] {
-            Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
-            Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
-            -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
+        long[] specialValues = new long[]{
+                Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
+                Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
+                -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
         };
         for (long a : specialValues) {
-            BigInteger bdA   = BigInteger.valueOf(a);
+            BigInteger bdA = BigInteger.valueOf(a);
             BigInteger bdSub = bdA.subtract(BigInteger.ONE);
             if (bdSub.compareTo(BigInteger.valueOf(Long.MIN_VALUE)) < 0 ||
-                bdSub.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
+                    bdSub.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
                 try {
                     FastMath.decrementExact(a);
                     fail("an exception should have been thrown");
@@ -2000,17 +2030,17 @@ class FastMathTest {
 
     @Test
     void testAddExactInt() {
-        int[] specialValues = new int[] {
-            Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
-            Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
-            -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
+        int[] specialValues = new int[]{
+                Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
+                Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
+                -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
         };
         for (int a : specialValues) {
             for (int b : specialValues) {
-                BigInteger bdA   = BigInteger.valueOf(a);
-                BigInteger bdB   = BigInteger.valueOf(b);
+                BigInteger bdA = BigInteger.valueOf(a);
+                BigInteger bdB = BigInteger.valueOf(b);
                 BigInteger bdSum = bdA.add(bdB);
                 if (bdSum.compareTo(BigInteger.valueOf(Integer.MIN_VALUE)) < 0 ||
                         bdSum.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
@@ -2029,17 +2059,17 @@ class FastMathTest {
 
     @Test
     void testAddExactLong() {
-        long[] specialValues = new long[] {
-            Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
-            Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
-            -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
+        long[] specialValues = new long[]{
+                Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
+                Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
+                -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
         };
         for (long a : specialValues) {
             for (long b : specialValues) {
-                BigInteger bdA   = BigInteger.valueOf(a);
-                BigInteger bdB   = BigInteger.valueOf(b);
+                BigInteger bdA = BigInteger.valueOf(a);
+                BigInteger bdB = BigInteger.valueOf(b);
                 BigInteger bdSum = bdA.add(bdB);
                 if (bdSum.compareTo(BigInteger.valueOf(Long.MIN_VALUE)) < 0 ||
                         bdSum.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
@@ -2058,17 +2088,17 @@ class FastMathTest {
 
     @Test
     void testSubtractExactInt() {
-        int[] specialValues = new int[] {
-            Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
-            Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
-            -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
+        int[] specialValues = new int[]{
+                Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
+                Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
+                -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
         };
         for (int a : specialValues) {
             for (int b : specialValues) {
-                BigInteger bdA   = BigInteger.valueOf(a);
-                BigInteger bdB   = BigInteger.valueOf(b);
+                BigInteger bdA = BigInteger.valueOf(a);
+                BigInteger bdB = BigInteger.valueOf(b);
                 BigInteger bdSub = bdA.subtract(bdB);
                 if (bdSub.compareTo(BigInteger.valueOf(Integer.MIN_VALUE)) < 0 ||
                         bdSub.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
@@ -2087,17 +2117,17 @@ class FastMathTest {
 
     @Test
     void testSubtractExactLong() {
-        long[] specialValues = new long[] {
-            Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
-            Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
-            -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
+        long[] specialValues = new long[]{
+                Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
+                Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
+                -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
         };
         for (long a : specialValues) {
             for (long b : specialValues) {
-                BigInteger bdA   = BigInteger.valueOf(a);
-                BigInteger bdB   = BigInteger.valueOf(b);
+                BigInteger bdA = BigInteger.valueOf(a);
+                BigInteger bdB = BigInteger.valueOf(b);
                 BigInteger bdSub = bdA.subtract(bdB);
                 if (bdSub.compareTo(BigInteger.valueOf(Long.MIN_VALUE)) < 0 ||
                         bdSub.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
@@ -2116,20 +2146,20 @@ class FastMathTest {
 
     @Test
     void testMultiplyExactInt() {
-        int[] specialValues = new int[] {
-            Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
-            Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
-            -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
+        int[] specialValues = new int[]{
+                Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
+                Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
+                -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
         };
         for (int a : specialValues) {
             for (int b : specialValues) {
-                BigInteger bdA   = BigInteger.valueOf(a);
-                BigInteger bdB   = BigInteger.valueOf(b);
+                BigInteger bdA = BigInteger.valueOf(a);
+                BigInteger bdB = BigInteger.valueOf(b);
                 BigInteger bdMul = bdA.multiply(bdB);
                 if (bdMul.compareTo(BigInteger.valueOf(Integer.MIN_VALUE)) < 0 ||
-                    bdMul.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
+                        bdMul.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
                     try {
                         FastMath.multiplyExact(a, b);
                         fail("an exception should have been thrown " + a + b);
@@ -2146,27 +2176,27 @@ class FastMathTest {
 
     @Test
     void testMultiplyExactLongInt() {
-        long[] specialValuesL = new long[] {
-            Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
-            Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
-            -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
+        long[] specialValuesL = new long[]{
+                Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
+                Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
+                -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
         };
-        int[] specialValuesI = new int[] {
-            Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
-            Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
-            -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
+        int[] specialValuesI = new int[]{
+                Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
+                Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
+                -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
         };
         for (long a : specialValuesL) {
             for (int b : specialValuesI) {
-                BigInteger bdA   = BigInteger.valueOf(a);
-                BigInteger bdB   = BigInteger.valueOf(b);
+                BigInteger bdA = BigInteger.valueOf(a);
+                BigInteger bdB = BigInteger.valueOf(b);
                 BigInteger bdMul = bdA.multiply(bdB);
                 if (bdMul.compareTo(BigInteger.valueOf(Long.MIN_VALUE)) < 0 ||
-                    bdMul.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
+                        bdMul.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
                     try {
                         FastMath.multiplyExact(a, b);
                         fail("an exception should have been thrown " + a + b);
@@ -2182,20 +2212,20 @@ class FastMathTest {
 
     @Test
     void testMultiplyExactLong() {
-        long[] specialValues = new long[] {
-            Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
-            Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
-            -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
+        long[] specialValues = new long[]{
+                Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
+                Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
+                -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
         };
         for (long a : specialValues) {
             for (long b : specialValues) {
-                BigInteger bdA   = BigInteger.valueOf(a);
-                BigInteger bdB   = BigInteger.valueOf(b);
+                BigInteger bdA = BigInteger.valueOf(a);
+                BigInteger bdB = BigInteger.valueOf(b);
                 BigInteger bdMul = bdA.multiply(bdB);
                 if (bdMul.compareTo(BigInteger.valueOf(Long.MIN_VALUE)) < 0 ||
-                    bdMul.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
+                        bdMul.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
                     try {
                         FastMath.multiplyExact(a, b);
                         fail("an exception should have been thrown " + a + b);
@@ -2211,12 +2241,12 @@ class FastMathTest {
 
     @Test
     void testDivideExactInt() {
-        int[] specialValues = new int[] {
-            Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
-            Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
-            -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
+        int[] specialValues = new int[]{
+                Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 2,
+                Integer.MAX_VALUE, Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Integer.MIN_VALUE / 2), -(Integer.MIN_VALUE / 2), 1 - (Integer.MIN_VALUE / 2),
+                -1 + (Integer.MAX_VALUE / 2), (Integer.MAX_VALUE / 2), 1 + (Integer.MAX_VALUE / 2),
         };
         for (int a : specialValues) {
             for (int b : specialValues) {
@@ -2228,11 +2258,11 @@ class FastMathTest {
                         assertEquals(LocalizedCoreFormats.ZERO_DENOMINATOR, mae.getSpecifier());
                     }
                 } else {
-                    BigInteger bdA   = BigInteger.valueOf(a);
-                    BigInteger bdB   = BigInteger.valueOf(b);
+                    BigInteger bdA = BigInteger.valueOf(a);
+                    BigInteger bdB = BigInteger.valueOf(b);
                     BigInteger bdDiv = bdA.divide(bdB);
                     if (bdDiv.compareTo(BigInteger.valueOf(Integer.MIN_VALUE)) < 0 ||
-                                    bdDiv.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
+                            bdDiv.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
                         try {
                             FastMath.divideExact(a, b);
                             fail("an exception should have been thrown " + a + b);
@@ -2249,12 +2279,12 @@ class FastMathTest {
 
     @Test
     void testDivideExactLong() {
-        long[] specialValues = new long[] {
-            Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
-            Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
-            -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
-            -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
+        long[] specialValues = new long[]{
+                Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MIN_VALUE + 2,
+                Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2,
+                -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                -1 - (Long.MIN_VALUE / 2), -(Long.MIN_VALUE / 2), 1 - (Long.MIN_VALUE / 2),
+                -1 + (Long.MAX_VALUE / 2), (Long.MAX_VALUE / 2), 1 + (Long.MAX_VALUE / 2),
         };
         for (long a : specialValues) {
             for (long b : specialValues) {
@@ -2266,11 +2296,11 @@ class FastMathTest {
                         assertEquals(LocalizedCoreFormats.ZERO_DENOMINATOR, mae.getSpecifier());
                     }
                 } else {
-                    BigInteger bdA   = BigInteger.valueOf(a);
-                    BigInteger bdB   = BigInteger.valueOf(b);
+                    BigInteger bdA = BigInteger.valueOf(a);
+                    BigInteger bdB = BigInteger.valueOf(b);
                     BigInteger bdDiv = bdA.divide(bdB);
                     if (bdDiv.compareTo(BigInteger.valueOf(Long.MIN_VALUE)) < 0 ||
-                                    bdDiv.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
+                            bdDiv.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
                         try {
                             FastMath.divideExact(a, b);
                             fail("an exception should have been thrown " + a + b);
@@ -2357,9 +2387,9 @@ class FastMathTest {
             assertEquals(n, FastMath.toIntExact((long) n));
         }
         assertEquals(Integer.MIN_VALUE, FastMath.toIntExact(
-                        (long) Integer.MIN_VALUE));
+                (long) Integer.MIN_VALUE));
         assertEquals(Integer.MAX_VALUE, FastMath.toIntExact(
-                        (long) Integer.MAX_VALUE));
+                (long) Integer.MAX_VALUE));
     }
 
     @Test
@@ -2524,7 +2554,7 @@ class FastMathTest {
                 }
             } else {
                 long d = FastMath.ceilDiv(a, b);
-                int  m = FastMath.ceilMod(a, b);
+                int m = FastMath.ceilMod(a, b);
                 assertEquals(poorManCeilDiv(a, b), d);
                 assertEquals(poorManCeilMod(a, b), m);
                 assertEquals(a, d * b + m);
@@ -2732,18 +2762,18 @@ class FastMathTest {
     private int poorManCeilDiv(int a, int b) {
 
         // find q0, r0 such that a = q0 b + r0
-        BigInteger q0   = BigInteger.valueOf(a / b);
-        BigInteger r0   = BigInteger.valueOf(a % b);
-        BigInteger fd   = BigInteger.valueOf(Integer.MIN_VALUE);
+        BigInteger q0 = BigInteger.valueOf(a / b);
+        BigInteger r0 = BigInteger.valueOf(a % b);
+        BigInteger fd = BigInteger.valueOf(Integer.MIN_VALUE);
         BigInteger bigB = BigInteger.valueOf(b);
 
         for (int k = -2; k < 2; ++k) {
             // find another pair q, r such that a = q b + r
             BigInteger bigK = BigInteger.valueOf(k);
-            BigInteger q    = q0.subtract(bigK);
-            BigInteger r    = r0.add(bigK.multiply(bigB));
+            BigInteger q = q0.subtract(bigK);
+            BigInteger r = r0.add(bigK.multiply(bigB));
             if (r.abs().compareTo(bigB.abs()) < 0 &&
-                (r.intValue() == 0 || ((r.intValue() ^ b) & 0x80000000) != 0)) {
+                    (r.intValue() == 0 || ((r.intValue() ^ b) & 0x80000000) != 0)) {
                 if (fd.compareTo(q) < 0) {
                     fd = q;
                 }
@@ -2757,18 +2787,18 @@ class FastMathTest {
     private long poorManCeilDiv(long a, long b) {
 
         // find q0, r0 such that a = q0 b + r0
-        BigInteger q0   = BigInteger.valueOf(a / b);
-        BigInteger r0   = BigInteger.valueOf(a % b);
-        BigInteger fd   = BigInteger.valueOf(Long.MIN_VALUE);
+        BigInteger q0 = BigInteger.valueOf(a / b);
+        BigInteger r0 = BigInteger.valueOf(a % b);
+        BigInteger fd = BigInteger.valueOf(Long.MIN_VALUE);
         BigInteger bigB = BigInteger.valueOf(b);
 
         for (int k = -2; k < 2; ++k) {
             // find another pair q, r such that a = q b + r
             BigInteger bigK = BigInteger.valueOf(k);
-            BigInteger q    = q0.subtract(bigK);
-            BigInteger r    = r0.add(bigK.multiply(bigB));
+            BigInteger q = q0.subtract(bigK);
+            BigInteger r = r0.add(bigK.multiply(bigB));
             if (r.abs().compareTo(bigB.abs()) < 0 &&
-                (r.longValue() == 0L || ((r.longValue() ^ b) & 0x8000000000000000L) != 0)) {
+                    (r.longValue() == 0L || ((r.longValue() ^ b) & 0x8000000000000000L) != 0)) {
                 if (fd.compareTo(q) < 0) {
                     fd = q;
                 }
@@ -2786,18 +2816,18 @@ class FastMathTest {
     private int poorManFloorDiv(int a, int b) {
 
         // find q0, r0 such that a = q0 b + r0
-        BigInteger q0   = BigInteger.valueOf(a / b);
-        BigInteger r0   = BigInteger.valueOf(a % b);
-        BigInteger fd   = BigInteger.valueOf(Integer.MIN_VALUE);
+        BigInteger q0 = BigInteger.valueOf(a / b);
+        BigInteger r0 = BigInteger.valueOf(a % b);
+        BigInteger fd = BigInteger.valueOf(Integer.MIN_VALUE);
         BigInteger bigB = BigInteger.valueOf(b);
 
         for (int k = -2; k < 2; ++k) {
             // find another pair q, r such that a = q b + r
             BigInteger bigK = BigInteger.valueOf(k);
-            BigInteger q    = q0.subtract(bigK);
-            BigInteger r    = r0.add(bigK.multiply(bigB));
+            BigInteger q = q0.subtract(bigK);
+            BigInteger r = r0.add(bigK.multiply(bigB));
             if (r.abs().compareTo(bigB.abs()) < 0 &&
-                (r.intValue() == 0 || ((r.intValue() ^ b) & 0x80000000) == 0)) {
+                    (r.intValue() == 0 || ((r.intValue() ^ b) & 0x80000000) == 0)) {
                 if (fd.compareTo(q) < 0) {
                     fd = q;
                 }
@@ -2815,18 +2845,18 @@ class FastMathTest {
     private long poorManFloorDiv(long a, long b) {
 
         // find q0, r0 such that a = q0 b + r0
-        BigInteger q0   = BigInteger.valueOf(a / b);
-        BigInteger r0   = BigInteger.valueOf(a % b);
-        BigInteger fd   = BigInteger.valueOf(Long.MIN_VALUE);
+        BigInteger q0 = BigInteger.valueOf(a / b);
+        BigInteger r0 = BigInteger.valueOf(a % b);
+        BigInteger fd = BigInteger.valueOf(Long.MIN_VALUE);
         BigInteger bigB = BigInteger.valueOf(b);
 
         for (int k = -2; k < 2; ++k) {
             // find another pair q, r such that a = q b + r
             BigInteger bigK = BigInteger.valueOf(k);
-            BigInteger q    = q0.subtract(bigK);
-            BigInteger r    = r0.add(bigK.multiply(bigB));
+            BigInteger q = q0.subtract(bigK);
+            BigInteger r = r0.add(bigK.multiply(bigB));
             if (r.abs().compareTo(bigB.abs()) < 0 &&
-                (r.longValue() == 0L || ((r.longValue() ^ b) & 0x8000000000000000L) == 0)) {
+                    (r.longValue() == 0L || ((r.longValue() ^ b) & 0x8000000000000000L) == 0)) {
                 if (fd.compareTo(q) < 0) {
                     fd = q;
                 }
@@ -2893,15 +2923,15 @@ class FastMathTest {
     void testFMADouble() {
         // examples from official javadoc
         assertEquals(Double.doubleToRawLongBits(+0.0),
-                            Double.doubleToRawLongBits(FastMath.fma(-0.0, +0.0, +0.0)));
+                Double.doubleToRawLongBits(FastMath.fma(-0.0, +0.0, +0.0)));
         assertEquals(Double.doubleToRawLongBits(-0.0),
-                            Double.doubleToRawLongBits(-0.0 * +0.0));
+                Double.doubleToRawLongBits(-0.0 * +0.0));
 
         // computed using Emacs calculator with 50 digits
-        double a   =  0x1.123456789abcdp-04;
-        double b   =  0x1.dcba987654321p+01;
-        double c   = -0x1.fea12e1ce4000p-03;
-        double fma =  0x1.fb864494872dap-44;
+        double a = 0x1.123456789abcdp-04;
+        double b = 0x1.dcba987654321p+01;
+        double c = -0x1.fea12e1ce4000p-03;
+        double fma = 0x1.fb864494872dap-44;
         assertEquals(fma, FastMath.fma(a, b, c), 1.0e-50);
         assertTrue(FastMath.fma(a, b, c) - (a * b + c) > 5.0e-18);
 
@@ -2911,15 +2941,15 @@ class FastMathTest {
     void testFMAFloat() {
         // examples from official javadoc
         assertEquals(Float.floatToRawIntBits(+0.0f),
-                            Float.floatToRawIntBits(FastMath.fma(-0.0f, +0.0f, +0.0f)));
+                Float.floatToRawIntBits(FastMath.fma(-0.0f, +0.0f, +0.0f)));
         assertEquals(Float.floatToRawIntBits(-0.0f),
-                            Float.floatToRawIntBits(-0.0f * +0.0f));
+                Float.floatToRawIntBits(-0.0f * +0.0f));
 
         // computed using Emacs calculator with 50 digits
-        float a   =  0x1.123456p-04f;
-        float b   =  0x1.654322p+01f;
-        float c   = -0x1.7eaa00p-03f;
-        float fma =  0x1.c816eap-20f;
+        float a = 0x1.123456p-04f;
+        float b = 0x1.654322p+01f;
+        float c = -0x1.7eaa00p-03f;
+        float fma = 0x1.c816eap-20f;
         assertEquals(fma, FastMath.fma(a, b, c), 1.0e-20f);
         assertTrue(FastMath.fma(a, b, c) - (a * b + c) > 3.0e-10f);
 
@@ -2942,11 +2972,11 @@ class FastMathTest {
         assertEquals(Long.MIN_VALUE, c1 * c2);          // but result is negative despite c1 and c2 are both positive
 
         // some small and large integers
-        final long[] values = new long[] {
-            -1L, 0L, 1L, 10L, 0x100000000L, 0x200000000L, 0x400000000L, -0x100000000L, -0x200000000L, -0x400000000L,
-            ((long) Integer.MIN_VALUE) -1, ((long) Integer.MIN_VALUE), ((long) Integer.MIN_VALUE) +1,
-            ((long) Integer.MAX_VALUE) -1, ((long) Integer.MAX_VALUE), ((long) Integer.MAX_VALUE) +1,
-            Long.MIN_VALUE, Long.MAX_VALUE
+        final long[] values = new long[]{
+                -1L, 0L, 1L, 10L, 0x100000000L, 0x200000000L, 0x400000000L, -0x100000000L, -0x200000000L, -0x400000000L,
+                ((long) Integer.MIN_VALUE) - 1, ((long) Integer.MIN_VALUE), ((long) Integer.MIN_VALUE) + 1,
+                ((long) Integer.MAX_VALUE) - 1, ((long) Integer.MAX_VALUE), ((long) Integer.MAX_VALUE) + 1,
+                Long.MIN_VALUE, Long.MAX_VALUE
         };
         for (final long p : values) {
             for (long q : values) {
@@ -2980,11 +3010,11 @@ class FastMathTest {
         assertEquals(Long.MIN_VALUE, c1 * c2);          // but result is negative despite c1 and c2 are both positive
 
         // some small and large integers
-        final long[] values = new long[] {
-            -1L, 0L, 1L, 10L, 0x100000000L, 0x200000000L, 0x400000000L, -0x100000000L, -0x200000000L, -0x400000000L,
-            ((long) Integer.MIN_VALUE) -1, ((long) Integer.MIN_VALUE), ((long) Integer.MIN_VALUE) +1,
-            ((long) Integer.MAX_VALUE) -1, ((long) Integer.MAX_VALUE), ((long) Integer.MAX_VALUE) +1,
-            Long.MIN_VALUE, Long.MAX_VALUE
+        final long[] values = new long[]{
+                -1L, 0L, 1L, 10L, 0x100000000L, 0x200000000L, 0x400000000L, -0x100000000L, -0x200000000L, -0x400000000L,
+                ((long) Integer.MIN_VALUE) - 1, ((long) Integer.MIN_VALUE), ((long) Integer.MIN_VALUE) + 1,
+                ((long) Integer.MAX_VALUE) - 1, ((long) Integer.MAX_VALUE), ((long) Integer.MAX_VALUE) + 1,
+                Long.MIN_VALUE, Long.MAX_VALUE
         };
         for (final long p : values) {
             for (long q : values) {
@@ -3003,68 +3033,36 @@ class FastMathTest {
 
     @Test
     void testGetExponentDouble() {
-        assertEquals( 1024, FastMath.getExponent(Double.NaN));
-        assertEquals( 1024, FastMath.getExponent(Double.POSITIVE_INFINITY));
-        assertEquals( 1024, FastMath.getExponent(Double.NEGATIVE_INFINITY));
+        assertEquals(1024, FastMath.getExponent(Double.NaN));
+        assertEquals(1024, FastMath.getExponent(Double.POSITIVE_INFINITY));
+        assertEquals(1024, FastMath.getExponent(Double.NEGATIVE_INFINITY));
         assertEquals(-1023, FastMath.getExponent(+0.0));
         assertEquals(-1023, FastMath.getExponent(-0.0));
-        assertEquals(    1, FastMath.getExponent(+2.0));
-        assertEquals(    1, FastMath.getExponent(-2.0));
+        assertEquals(1, FastMath.getExponent(+2.0));
+        assertEquals(1, FastMath.getExponent(-2.0));
         for (int i = -1022; i < 1024; ++i) {
-            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.0,   i)));
-            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.2,   i)));
-            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.5,   i)));
+            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.0, i)));
+            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.2, i)));
+            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.5, i)));
             assertEquals(i, FastMath.getExponent(FastMath.scalb(1.999, i)));
         }
     }
 
     @Test
     void testGetExponentFloat() {
-        assertEquals( 128, FastMath.getExponent(Float.NaN));
-        assertEquals( 128, FastMath.getExponent(Float.POSITIVE_INFINITY));
-        assertEquals( 128, FastMath.getExponent(Float.NEGATIVE_INFINITY));
+        assertEquals(128, FastMath.getExponent(Float.NaN));
+        assertEquals(128, FastMath.getExponent(Float.POSITIVE_INFINITY));
+        assertEquals(128, FastMath.getExponent(Float.NEGATIVE_INFINITY));
         assertEquals(-127, FastMath.getExponent(+0.0f));
         assertEquals(-127, FastMath.getExponent(-0.0f));
-        assertEquals(   1, FastMath.getExponent(+2.0f));
-        assertEquals(   1, FastMath.getExponent(-2.0f));
+        assertEquals(1, FastMath.getExponent(+2.0f));
+        assertEquals(1, FastMath.getExponent(-2.0f));
         for (int i = -126; i < 128; ++i) {
-            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.0f,   i)));
-            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.2f,   i)));
-            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.5f,   i)));
+            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.0f, i)));
+            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.2f, i)));
+            assertEquals(i, FastMath.getExponent(FastMath.scalb(1.5f, i)));
             assertEquals(i, FastMath.getExponent(FastMath.scalb(1.999f, i)));
         }
-    }
-
-    private static long poorManMultiplyHigh(final long p, final long q) {
-
-        BigInteger bigP = BigInteger.valueOf(p);
-        if (p < 0) {
-            bigP = BigInteger.ONE.shiftLeft(128).add(bigP);
-        }
-
-        BigInteger bigQ = BigInteger.valueOf(q);
-        if (q < 0) {
-            bigQ = BigInteger.ONE.shiftLeft(128).add(bigQ);
-        }
-
-        return bigP.multiply(bigQ).shiftRight(64).longValue();
-
-    }
-
-    private static long poorManUnsignedMultiplyHigh(final long p, final long q) {
-
-        BigInteger bigP = BigInteger.valueOf(p);
-        if (p < 0) {
-            bigP = BigInteger.ONE.shiftLeft(64).add(bigP);
-        }
-
-        BigInteger bigQ = BigInteger.valueOf(q);
-        if (q < 0) {
-            bigQ = BigInteger.ONE.shiftLeft(64).add(bigQ);
-        }
-
-        return bigP.multiply(bigQ).shiftRight(64).longValue();
-
     }
 
 }

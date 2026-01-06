@@ -45,20 +45,24 @@ import org.hipparchus.util.MathArrays;
  */
 
 public class HighamHall54FieldIntegrator<T extends CalculusFieldElement<T>>
-    extends EmbeddedRungeKuttaFieldIntegrator<T> {
+        extends EmbeddedRungeKuttaFieldIntegrator<T> {
 
-    /** Name of integration scheme. */
+    /**
+     * Name of integration scheme.
+     */
     public static final String METHOD_NAME = HighamHall54Integrator.METHOD_NAME;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a fifth order Higham and Hall integrator with the given step bounds
-     * @param field field to which the time and state vector elements belong
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param field                 field to which the time and state vector elements belong
+     * @param minStep               minimal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
+     * @param maxStep               maximal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
      * @param scalAbsoluteTolerance allowed absolute error
      * @param scalRelativeTolerance allowed relative error
      */
@@ -67,18 +71,20 @@ public class HighamHall54FieldIntegrator<T extends CalculusFieldElement<T>>
                                        final double scalAbsoluteTolerance,
                                        final double scalRelativeTolerance) {
         super(field, METHOD_NAME, -1,
-              minStep, maxStep, scalAbsoluteTolerance, scalRelativeTolerance);
+                minStep, maxStep, scalAbsoluteTolerance, scalRelativeTolerance);
     }
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a fifth order Higham and Hall integrator with the given step bounds
-     * @param field field to which the time and state vector elements belong
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param field                field to which the time and state vector elements belong
+     * @param minStep              minimal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
+     * @param maxStep              maximal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
      * @param vecAbsoluteTolerance allowed absolute error
      * @param vecRelativeTolerance allowed relative error
      */
@@ -87,10 +93,12 @@ public class HighamHall54FieldIntegrator<T extends CalculusFieldElement<T>>
                                        final double[] vecAbsoluteTolerance,
                                        final double[] vecRelativeTolerance) {
         super(field, HighamHall54Integrator.METHOD_NAME, -1,
-              minStep, maxStep, vecAbsoluteTolerance, vecRelativeTolerance);
+                minStep, maxStep, vecAbsoluteTolerance, vecRelativeTolerance);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[] getC() {
         final T[] c = MathArrays.buildArray(getField(), 6);
@@ -103,70 +111,80 @@ public class HighamHall54FieldIntegrator<T extends CalculusFieldElement<T>>
         return c;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[][] getA() {
         final T[][] a = MathArrays.buildArray(getField(), 6, -1);
         for (int i = 0; i < a.length; ++i) {
             a[i] = MathArrays.buildArray(getField(), i + 1);
         }
-        a[0][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),      2,     9);
-        a[1][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),      1,    12);
-        a[1][1] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),      1,     4);
-        a[2][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),      1,     8);
+        a[0][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 2, 9);
+        a[1][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 1, 12);
+        a[1][1] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 1, 4);
+        a[2][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 1, 8);
         a[2][1] = getField().getZero();
-        a[2][2] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),     3,     8);
-        a[3][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),     91,   500);
-        a[3][1] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),    -27,   100);
-        a[3][2] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),     78,   125);
-        a[3][3] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),      8,   125);
-        a[4][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),    -11,    20);
-        a[4][1] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),     27,    20);
-        a[4][2] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),     12,     5);
-        a[4][3] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),    -36,     5);
-        a[4][4] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),      5,     1);
-        a[5][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),      1,    12);
+        a[2][2] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 3, 8);
+        a[3][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 91, 500);
+        a[3][1] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), -27, 100);
+        a[3][2] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 78, 125);
+        a[3][3] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 8, 125);
+        a[4][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), -11, 20);
+        a[4][1] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 27, 20);
+        a[4][2] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 12, 5);
+        a[4][3] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), -36, 5);
+        a[4][4] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 5, 1);
+        a[5][0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 1, 12);
         a[5][1] = getField().getZero();
-        a[5][2] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),     27,    32);
-        a[5][3] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),     -4,     3);
-        a[5][4] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),    125,    96);
-        a[5][5] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),      5,    48);
+        a[5][2] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 27, 32);
+        a[5][3] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), -4, 3);
+        a[5][4] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 125, 96);
+        a[5][5] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 5, 48);
         return a;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[] getB() {
         final T[] b = MathArrays.buildArray(getField(), 7);
-        b[0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),   1, 12);
+        b[0] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 1, 12);
         b[1] = getField().getZero();
-        b[2] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),  27, 32);
-        b[3] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),  -4,  3);
+        b[2] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 27, 32);
+        b[3] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), -4, 3);
         b[4] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 125, 96);
-        b[5] = FieldExplicitRungeKuttaIntegrator.fraction(getField(),   5, 48);
+        b[5] = FieldExplicitRungeKuttaIntegrator.fraction(getField(), 5, 48);
         b[6] = getField().getZero();
         return b;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected HighamHall54FieldStateInterpolator<T>
-        createInterpolator(final boolean forward, T[][] yDotK,
-                           final FieldODEStateAndDerivative<T> globalPreviousState,
-                           final FieldODEStateAndDerivative<T> globalCurrentState, final FieldEquationsMapper<T> mapper) {
+    createInterpolator(final boolean forward, T[][] yDotK,
+                       final FieldODEStateAndDerivative<T> globalPreviousState,
+                       final FieldODEStateAndDerivative<T> globalCurrentState, final FieldEquationsMapper<T> mapper) {
         return new HighamHall54FieldStateInterpolator<>(getField(), forward, yDotK,
-                                                        globalPreviousState, globalCurrentState,
-                                                        globalPreviousState, globalCurrentState,
-                                                        mapper);
+                globalPreviousState, globalCurrentState,
+                globalPreviousState, globalCurrentState,
+                mapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getOrder() {
         return 5;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected double estimateError(final T[][] yDotK, final T[] y0, final T[] y1, final T h) {
 
@@ -178,7 +196,7 @@ public class HighamHall54FieldIntegrator<T extends CalculusFieldElement<T>>
             for (int l = 1; l < HighamHall54Integrator.STATIC_E.length; ++l) {
                 errSum += HighamHall54Integrator.STATIC_E[l] * yDotK[l][j].getReal();
             }
-            final double tol   = helper.getTolerance(j, FastMath.max(FastMath.abs(y0[j].getReal()), FastMath.abs(y1[j].getReal())));
+            final double tol = helper.getTolerance(j, FastMath.max(FastMath.abs(y0[j].getReal()), FastMath.abs(y1[j].getReal())));
             final double ratio = h.getReal() * errSum / tol;
             error += ratio * ratio;
 

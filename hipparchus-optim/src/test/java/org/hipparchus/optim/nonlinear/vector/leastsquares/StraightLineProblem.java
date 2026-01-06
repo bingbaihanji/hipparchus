@@ -22,13 +22,13 @@
 
 package org.hipparchus.optim.nonlinear.vector.leastsquares;
 
-import java.util.ArrayList;
-
 import org.hipparchus.UnitTestUtils;
 import org.hipparchus.UnitTestUtils.SimpleRegression;
 import org.hipparchus.analysis.MultivariateMatrixFunction;
 import org.hipparchus.analysis.MultivariateVectorFunction;
 import org.hipparchus.analysis.UnivariateFunction;
+
+import java.util.ArrayList;
 
 /**
  * Class that models a straight line defined as {@code y = a x + b}.
@@ -43,9 +43,13 @@ import org.hipparchus.analysis.UnivariateFunction;
  * </ul>
  */
 class StraightLineProblem {
-    /** Cloud of points assumed to be fitted by a straight line. */
+    /**
+     * Cloud of points assumed to be fitted by a straight line.
+     */
     private final ArrayList<double[]> points;
-    /** Error (on the y-coordinate of the points). */
+    /**
+     * Error (on the y-coordinate of the points).
+     */
     private final double sigma;
 
     /**
@@ -57,7 +61,7 @@ class StraightLineProblem {
     }
 
     public void addPoint(double px, double py) {
-        points.add(new double[] { px, py });
+        points.add(new double[]{px, py});
     }
 
     /**
@@ -128,7 +132,7 @@ class StraightLineProblem {
             regress.addData(d[0], d[1]);
         }
 
-        final double[] result = { regress.getSlope(), regress.getIntercept() };
+        final double[] result = {regress.getSlope(), regress.getIntercept()};
         return result;
     }
 

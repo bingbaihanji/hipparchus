@@ -36,53 +36,53 @@ class RotationOrderTest {
     @Test
     void testName() {
 
-    RotationOrder[] orders = {
-      RotationOrder.XYZ, RotationOrder.XZY, RotationOrder.YXZ,
-      RotationOrder.YZX, RotationOrder.ZXY, RotationOrder.ZYX,
-      RotationOrder.XYX, RotationOrder.XZX, RotationOrder.YXY,
-      RotationOrder.YZY, RotationOrder.ZXZ, RotationOrder.ZYZ
-    };
+        RotationOrder[] orders = {
+                RotationOrder.XYZ, RotationOrder.XZY, RotationOrder.YXZ,
+                RotationOrder.YZX, RotationOrder.ZXY, RotationOrder.ZYX,
+                RotationOrder.XYX, RotationOrder.XZX, RotationOrder.YXY,
+                RotationOrder.YZY, RotationOrder.ZXZ, RotationOrder.ZYZ
+        };
 
-    for (int i = 0; i < orders.length; ++i) {
-      assertEquals(getFieldName(orders[i]), orders[i].toString());
+        for (int i = 0; i < orders.length; ++i) {
+            assertEquals(getFieldName(orders[i]), orders[i].toString());
+        }
+
     }
-
-  }
 
     @Test
     void testIssue72() {
-      for (RotationOrder order : RotationOrder.values()) {
-          RotationOrder buildOrder = RotationOrder.getRotationOrder(order.toString());
-          assertEquals(0.0, Vector3D.distance1(order.getA1(), buildOrder.getA1()), Double.MIN_VALUE);
-          assertEquals(0.0, Vector3D.distance1(order.getA2(), buildOrder.getA2()), Double.MIN_VALUE);
-          assertEquals(0.0, Vector3D.distance1(order.getA3(), buildOrder.getA3()), Double.MIN_VALUE);
-      }
-  }
+        for (RotationOrder order : RotationOrder.values()) {
+            RotationOrder buildOrder = RotationOrder.getRotationOrder(order.toString());
+            assertEquals(0.0, Vector3D.distance1(order.getA1(), buildOrder.getA1()), Double.MIN_VALUE);
+            assertEquals(0.0, Vector3D.distance1(order.getA2(), buildOrder.getA2()), Double.MIN_VALUE);
+            assertEquals(0.0, Vector3D.distance1(order.getA3(), buildOrder.getA3()), Double.MIN_VALUE);
+        }
+    }
 
     @Test
     void testIssue72InvalidName() {
-      String wrongName = "BCE";
-      try {
-          RotationOrder.getRotationOrder(wrongName);
-      } catch (MathIllegalStateException mise) {
-          assertEquals(LocalizedGeometryFormats.INVALID_ROTATION_ORDER_NAME, mise.getSpecifier());
-          assertEquals(wrongName, mise.getParts()[0]);
-      }
-  }
-
-
-  private String getFieldName(RotationOrder order) {
-    try {
-      Field[] fields = RotationOrder.class.getFields();
-      for (int i = 0; i < fields.length; ++i) {
-        if (fields[i].get(null) == order) {
-          return fields[i].getName();
+        String wrongName = "BCE";
+        try {
+            RotationOrder.getRotationOrder(wrongName);
+        } catch (MathIllegalStateException mise) {
+            assertEquals(LocalizedGeometryFormats.INVALID_ROTATION_ORDER_NAME, mise.getSpecifier());
+            assertEquals(wrongName, mise.getParts()[0]);
         }
-      }
-    } catch (IllegalAccessException iae) {
-      // ignored
     }
-    return "unknown";
-  }
+
+
+    private String getFieldName(RotationOrder order) {
+        try {
+            Field[] fields = RotationOrder.class.getFields();
+            for (int i = 0; i < fields.length; ++i) {
+                if (fields[i].get(null) == order) {
+                    return fields[i].getName();
+                }
+            }
+        } catch (IllegalAccessException iae) {
+            // ignored
+        }
+        return "unknown";
+    }
 
 }

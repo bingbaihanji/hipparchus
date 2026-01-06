@@ -35,9 +35,9 @@ class EulerFieldStateInterpolatorTest extends RungeKuttaFieldStateInterpolatorAb
                        FieldODEStateAndDerivative<T> softPreviousState,
                        FieldODEStateAndDerivative<T> softCurrentState, FieldEquationsMapper<T> mapper) {
         return new EulerFieldStateInterpolator<T>(field, forward, yDotK,
-                                                  globalPreviousState, globalCurrentState,
-                                                  softPreviousState, softCurrentState,
-                                                  mapper);
+                globalPreviousState, globalCurrentState,
+                softPreviousState, softCurrentState,
+                mapper);
     }
 
     protected <T extends CalculusFieldElement<T>> FieldButcherArrayProvider<T>

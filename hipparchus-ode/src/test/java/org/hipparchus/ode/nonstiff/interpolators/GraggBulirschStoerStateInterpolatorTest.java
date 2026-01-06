@@ -35,11 +35,11 @@ class GraggBulirschStoerStateInterpolatorTest extends ODEStateInterpolatorAbstra
         // evaluate scaled derivatives at mid-step
         final int derivationOrder = 7;
         DerivativeStructure middleT = new DSFactory(1, derivationOrder).variable(0, 0.5 * (t0 + t1));
-        DerivativeStructure[] derivatives =  eqn.theoreticalState(middleT);
+        DerivativeStructure[] derivatives = eqn.theoreticalState(middleT);
 
         final double[][] yMidDots = new double[derivationOrder + 1][eqn.getDimension()];
-        final double     h        = t1 - t0;
-        double           hK       = 1.0;
+        final double h = t1 - t0;
+        double hK = 1.0;
         for (int k = 0; k < yMidDots.length; ++k) {
             for (int i = 0; i < derivatives.length; ++i) {
                 yMidDots[k][i] = hK * derivatives[i].getPartialDerivative(k);
@@ -53,8 +53,8 @@ class GraggBulirschStoerStateInterpolatorTest extends ODEStateInterpolatorAbstra
         ODEStateAndDerivative s1 = mapper.mapStateAndDerivative(t1, y1, eqn.computeDerivatives(t1, y1));
 
         GraggBulirschStoerStateInterpolator interpolator =
-                        new GraggBulirschStoerStateInterpolator(t1 >= t0, s0, s1, s0, s1,
-                                                                mapper, yMidDots, derivationOrder);
+                new GraggBulirschStoerStateInterpolator(t1 >= t0, s0, s1, s0, s1,
+                        mapper, yMidDots, derivationOrder);
         return interpolator;
 
     }

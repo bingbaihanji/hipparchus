@@ -29,15 +29,12 @@ import java.util.Enumeration;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class LocalizedFormatsAbstractTest {
 
     protected abstract Class<? extends Enum<?>> getFormatsClass();
+
     protected abstract int getExpectedNumber();
 
     private Localizable[] getValues() {
@@ -49,7 +46,7 @@ public abstract class LocalizedFormatsAbstractTest {
                 localizable[i] = (Localizable) a[i];
             }
         } catch (NoSuchMethodException | SecurityException | IllegalAccessException |
-                        IllegalArgumentException | InvocationTargetException e) {
+                 IllegalArgumentException | InvocationTargetException e) {
             fail(e.getLocalizedMessage());
         }
         return localizable;
@@ -76,17 +73,17 @@ public abstract class LocalizedFormatsAbstractTest {
     public void testAllKeysPresentInPropertiesFiles() {
         Class<? extends Enum<?>> c = getFormatsClass();
         final String path = c.getName().replaceAll("\\.", "/");
-        for (final String language : new String[] { "fr" } ) {
+        for (final String language : new String[]{"fr"}) {
             ResourceBundle bundle =
-                ResourceBundle.getBundle("assets/" + path, new Locale(language), c.getClassLoader());
+                    ResourceBundle.getBundle("assets/" + path, new Locale(language), c.getClassLoader());
             for (Localizable message : getValues()) {
                 final String messageKey = message.toString();
                 boolean keyPresent = false;
-                for (final Enumeration<String> keys = bundle.getKeys(); keys.hasMoreElements();) {
+                for (final Enumeration<String> keys = bundle.getKeys(); keys.hasMoreElements(); ) {
                     keyPresent |= messageKey.equals(keys.nextElement());
                 }
                 assertTrue(keyPresent,
-                                  "missing key \"" + message.toString() + "\" for language " + language);
+                        "missing key \"" + message.toString() + "\" for language " + language);
             }
             assertEquals(language, bundle.getLocale().getLanguage());
         }
@@ -97,10 +94,10 @@ public abstract class LocalizedFormatsAbstractTest {
     public void testAllPropertiesCorrespondToKeys() {
         Class<? extends Enum<?>> c = getFormatsClass();
         final String path = c.getName().replaceAll("\\.", "/");
-        for (final String language : new String[] { "fr" } ) {
+        for (final String language : new String[]{"fr"}) {
             ResourceBundle bundle =
-                ResourceBundle.getBundle("assets/" + path, new Locale(language), c.getClassLoader());
-            for (final Enumeration<String> keys = bundle.getKeys(); keys.hasMoreElements();) {
+                    ResourceBundle.getBundle("assets/" + path, new Locale(language), c.getClassLoader());
+            for (final Enumeration<String> keys = bundle.getKeys(); keys.hasMoreElements(); ) {
                 final String propertyKey = keys.nextElement();
                 try {
                     assertNotNull(valueOf(propertyKey));
@@ -131,14 +128,14 @@ public abstract class LocalizedFormatsAbstractTest {
 
     @Test
     public void testVariablePartsConsistency() {
-        for (final String language : new String[] { "fr" } ) {
+        for (final String language : new String[]{"fr"}) {
             Locale locale = new Locale(language);
             for (Localizable message : getValues()) {
-                MessageFormat source     = new MessageFormat(message.getSourceString());
+                MessageFormat source = new MessageFormat(message.getSourceString());
                 MessageFormat translated = new MessageFormat(message.getLocalizedString(locale));
                 assertEquals(source.getFormatsByArgumentIndex().length,
-                                    translated.getFormatsByArgumentIndex().length,
-                                    message.toString() + " (" + language + ")");
+                        translated.getFormatsByArgumentIndex().length,
+                        message.toString() + " (" + language + ")");
             }
         }
     }

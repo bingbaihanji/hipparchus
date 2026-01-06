@@ -31,12 +31,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ConjugateGradientTest {
 
@@ -225,12 +220,12 @@ class ConjugateGradientTest {
                     final double expected = r.getEntry(i);
                     final double delta = 1E-6 * FastMath.abs(expected);
                     final String msg = String
-                        .format("column %d, residual %d", i, j);
+                            .format("column %d, residual %d", i, j);
                     assertEquals(expected, actual, delta, msg);
                 }
             }
             assertTrue(caught,
-                            "MathIllegalStateException should have been caught");
+                    "MathIllegalStateException should have been caught");
         }
     }
 
@@ -434,7 +429,7 @@ class ConjugateGradientTest {
         cg = new ConjugateGradient(maxIterations, 1E-6, true);
         final RealVector b = new ArrayRealVector(n);
         final String pattern = "preconditioned gradient (%d iterations) should"
-                               + " have been faster than unpreconditioned (%d iterations)";
+                + " have been faster than unpreconditioned (%d iterations)";
         String msg;
         for (int j = 0; j < 1; j++) {
             b.set(0.);
@@ -467,7 +462,7 @@ class ConjugateGradientTest {
          * count[2] = number of calls to iterationPerformed
          * count[3] = number of calls to terminationPerformed
          */
-        final int[] count = new int[] {0, 0, 0, 0};
+        final int[] count = new int[]{0, 0, 0, 0};
         final IterationListener listener = new IterationListener() {
             private void doTestVectorsAreUnmodifiable(final IterationEvent e) {
                 final IterativeLinearSolverEvent evt;
@@ -475,19 +470,19 @@ class ConjugateGradientTest {
                 try {
                     evt.getResidual().set(0.0);
                     fail("r is modifiable");
-                } catch (MathRuntimeException exc){
+                } catch (MathRuntimeException exc) {
                     // Expected behavior
                 }
                 try {
                     evt.getRightHandSideVector().set(0.0);
                     fail("b is modifiable");
-                } catch (MathRuntimeException exc){
+                } catch (MathRuntimeException exc) {
                     // Expected behavior
                 }
                 try {
                     evt.getSolution().set(0.0);
                     fail("x is modifiable");
-                } catch (MathRuntimeException exc){
+                } catch (MathRuntimeException exc) {
                     // Expected behavior
                 }
             }
@@ -545,8 +540,8 @@ class ConjugateGradientTest {
                 final RealVector r = b.subtract(a.operate(x));
                 final double rnorm = r.getNorm();
                 assertEquals(rnorm, evt.getNormOfResidual(),
-                    FastMath.max(1E-5 * rnorm, 1E-10),
-                    "iteration performed (residual)");
+                        FastMath.max(1E-5 * rnorm, 1E-10),
+                        "iteration performed (residual)");
             }
 
             public void initializationPerformed(final IterationEvent e) {
@@ -592,8 +587,8 @@ class ConjugateGradientTest {
                 final RealVector r = b.subtract(a.operate(x));
                 final double rnorm = r.getNorm();
                 assertEquals(rnorm, evt.getNormOfResidual(),
-                    FastMath.max(1E-5 * rnorm, 1E-10),
-                    "iteration performed (residual)");
+                        FastMath.max(1E-5 * rnorm, 1E-10),
+                        "iteration performed (residual)");
             }
 
             public void initializationPerformed(final IterationEvent e) {

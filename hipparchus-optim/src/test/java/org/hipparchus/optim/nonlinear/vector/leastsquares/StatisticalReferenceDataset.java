@@ -21,12 +21,12 @@
  */
 package org.hipparchus.optim.nonlinear.vector.leastsquares;
 
+import org.hipparchus.analysis.MultivariateMatrixFunction;
+import org.hipparchus.analysis.MultivariateVectorFunction;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
-
-import org.hipparchus.analysis.MultivariateMatrixFunction;
-import org.hipparchus.analysis.MultivariateVectorFunction;
 
 /**
  * This class gives access to the statistical reference datasets provided by the
@@ -36,31 +36,51 @@ import org.hipparchus.analysis.MultivariateVectorFunction;
  * {@link StatisticalReferenceDatasetFactory}.
  */
 public abstract class StatisticalReferenceDataset {
-    /** The name of this dataset. */
+    /**
+     * The name of this dataset.
+     */
     private final String name;
-    /** The total number of observations (data points). */
+    /**
+     * The total number of observations (data points).
+     */
     private final int numObservations;
-    /** The total number of parameters. */
+    /**
+     * The total number of parameters.
+     */
     private final int numParameters;
-    /** The total number of starting points for the optimizations. */
+    /**
+     * The total number of starting points for the optimizations.
+     */
     private final int numStartingPoints;
-    /** The values of the predictor. */
+    /**
+     * The values of the predictor.
+     */
     private final double[] x;
-    /** The values of the response. */
+    /**
+     * The values of the response.
+     */
     private final double[] y;
     /**
      * The starting values. {@code startingValues[j][i]} is the value of the
      * {@code i}-th parameter in the {@code j}-th set of starting values.
      */
     private final double[][] startingValues;
-    /** The certified values of the parameters. */
+    /**
+     * The certified values of the parameters.
+     */
     private final double[] a;
-    /** The certified values of the standard deviation of the parameters. */
+    /**
+     * The certified values of the standard deviation of the parameters.
+     */
     private final double[] sigA;
-    /** The certified value of the residual sum of squares. */
-    private double residualSumOfSquares;
-    /** The least-squares problem. */
+    /**
+     * The least-squares problem.
+     */
     private final LeastSquaresProblem problem;
+    /**
+     * The certified value of the residual sum of squares.
+     */
+    private double residualSumOfSquares;
 
     /**
      * Creates a new instance of this class from the specified data file. The
@@ -70,7 +90,7 @@ public abstract class StatisticalReferenceDataset {
      * @throws IOException if an I/O error occurs
      */
     public StatisticalReferenceDataset(final BufferedReader in)
-        throws IOException {
+            throws IOException {
 
         final ArrayList<String> lines = new ArrayList<String>();
         for (String line = in.readLine(); line != null; line = in.readLine()) {
@@ -94,7 +114,7 @@ public abstract class StatisticalReferenceDataset {
         index = findLineNumbers("Starting Values", lines);
         if (index == null) {
             throw new AssertionError(
-                                     "could not find line indices for starting values");
+                    "could not find line indices for starting values");
         }
         this.numParameters = index[1] - index[0] + 1;
 
@@ -124,8 +144,8 @@ public abstract class StatisticalReferenceDataset {
         for (String line : lines) {
             if (line.contains("Dataset Name:")) {
                 dummyString = line
-                    .substring(line.indexOf("Dataset Name:") + 13,
-                               line.indexOf("(")).trim();
+                        .substring(line.indexOf("Dataset Name:") + 13,
+                                line.indexOf("(")).trim();
             }
             if (line.contains("Residual Sum of Squares")) {
                 final String[] tokens = line.split(" ++");
@@ -134,7 +154,7 @@ public abstract class StatisticalReferenceDataset {
         }
         if (Double.isNaN(dummyDouble)) {
             throw new IOException(
-                                  "could not find certified value of residual sum of squares");
+                    "could not find certified value of residual sum of squares");
         }
         this.residualSumOfSquares = dummyDouble;
 
@@ -146,28 +166,44 @@ public abstract class StatisticalReferenceDataset {
         this.problem = new LeastSquaresProblem();
     }
 
-    class LeastSquaresProblem {
-        public MultivariateVectorFunction getModelFunction() {
-            return a -> {
-                final int n = getNumObservations();
-                final double[] yhat = new double[n];
-                for (int i = 0; i < n; i++) {
-                    yhat[i] = getModelValue(getX(i), a);
-                }
-                return yhat;
-            };
+    /**
+     * <p>
+     * Parses the specified text lines, and extracts the indices of the first
+     * and last lines of the data defined by the specified {@code key}. This key
+     * must be one of
+     * </p>
+     * <ul>
+     * <li>{@code "Starting Values"},</li>
+     * <li>{@code "Certified Values"},</li>
+     * <li>{@code "Data"}.</li>
+     * </ul>
+     * <p>
+     * In the NIST data files, the line indices are separated by the keywords
+     * {@code "lines"} and {@code "to"}.
+     * </p>
+     *
+     * @param lines the line of text to be parsed
+     * @return an array of two {@code int}s. First value is the index of the
+     * first line, second value is the index of the last line.
+     * {@code null} if the line could not be parsed.
+     */
+    private static int[] findLineNumbers(final String key,
+                                         final Iterable<String> lines) {
+        for (String text : lines) {
+            boolean flag = text.contains(key) && text.contains("lines") &&
+                    text.contains("to") && text.contains(")");
+            if (flag) {
+                final int[] numbers = new int[2];
+                final String from = text.substring(text.indexOf("lines") + 5,
+                        text.indexOf("to"));
+                numbers[0] = Integer.parseInt(from.trim());
+                final String to = text.substring(text.indexOf("to") + 2,
+                        text.indexOf(")"));
+                numbers[1] = Integer.parseInt(to.trim());
+                return numbers;
+            }
         }
-
-        public MultivariateMatrixFunction getModelFunctionJacobian() {
-            return a -> {
-                final int n = getNumObservations();
-                final double[][] j = new double[n][];
-                for (int i = 0; i < n; i++) {
-                    j[i] = getModelDerivatives(getX(i), a);
-                }
-                return j;
-            };
-        }
+        return null;
     }
 
     /**
@@ -195,7 +231,7 @@ public abstract class StatisticalReferenceDataset {
      * @return the array of data points.
      */
     public double[][] getData() {
-        return new double[][] { x.clone(), y.clone() };
+        return new double[][]{x.clone(), y.clone()};
     }
 
     /**
@@ -326,43 +362,27 @@ public abstract class StatisticalReferenceDataset {
     public abstract double[] getModelDerivatives(final double x,
                                                  final double[] a);
 
-    /**
-     * <p>
-     * Parses the specified text lines, and extracts the indices of the first
-     * and last lines of the data defined by the specified {@code key}. This key
-     * must be one of
-     * </p>
-     * <ul>
-     * <li>{@code "Starting Values"},</li>
-     * <li>{@code "Certified Values"},</li>
-     * <li>{@code "Data"}.</li>
-     * </ul>
-     * <p>
-     * In the NIST data files, the line indices are separated by the keywords
-     * {@code "lines"} and {@code "to"}.
-     * </p>
-     *
-     * @param lines the line of text to be parsed
-     * @return an array of two {@code int}s. First value is the index of the
-     *         first line, second value is the index of the last line.
-     *         {@code null} if the line could not be parsed.
-     */
-    private static int[] findLineNumbers(final String key,
-                                         final Iterable<String> lines) {
-        for (String text : lines) {
-            boolean flag = text.contains(key) && text.contains("lines") &&
-                           text.contains("to") && text.contains(")");
-            if (flag) {
-                final int[] numbers = new int[2];
-                final String from = text.substring(text.indexOf("lines") + 5,
-                                                   text.indexOf("to"));
-                numbers[0] = Integer.parseInt(from.trim());
-                final String to = text.substring(text.indexOf("to") + 2,
-                                                 text.indexOf(")"));
-                numbers[1] = Integer.parseInt(to.trim());
-                return numbers;
-            }
+    class LeastSquaresProblem {
+        public MultivariateVectorFunction getModelFunction() {
+            return a -> {
+                final int n = getNumObservations();
+                final double[] yhat = new double[n];
+                for (int i = 0; i < n; i++) {
+                    yhat[i] = getModelValue(getX(i), a);
+                }
+                return yhat;
+            };
         }
-        return null;
+
+        public MultivariateMatrixFunction getModelFunctionJacobian() {
+            return a -> {
+                final int n = getNumObservations();
+                final double[][] j = new double[n][];
+                for (int i = 0; i < n; i++) {
+                    j[i] = getModelDerivatives(getX(i), a);
+                }
+                return j;
+            };
+        }
     }
 }

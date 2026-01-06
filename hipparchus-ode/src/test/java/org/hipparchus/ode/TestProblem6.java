@@ -24,7 +24,7 @@ package org.hipparchus.ode;
 
 /**
  * This class is used in the junit tests for the ODE integrators.
-
+ *
  * <p>This specific problem is the following differential equation :
  * <pre>
  *    y' = 3x^5 - y
@@ -35,7 +35,6 @@ package org.hipparchus.ode;
  *   y (t) = 3x^5 - 15x^4 + 60x^3 - 180x^2 + 360x - 360
  * </pre>
  * </p>
-
  */
 public class TestProblem6 extends TestProblemAbstract {
 
@@ -43,16 +42,16 @@ public class TestProblem6 extends TestProblemAbstract {
      * Simple constructor.
      */
     public TestProblem6() {
-        super(0.0, new double[] { -360.0 }, 1.0, new double[] { 1.0 });
+        super(0.0, new double[]{-360.0}, 1.0, new double[]{1.0});
     }
 
     @Override
     public double[] doComputeDerivatives(double t, double[] y) {
 
-        final  double[] yDot = new double[getDimension()];
+        final double[] yDot = new double[getDimension()];
 
         // compute the derivatives
-        double t2 = t  * t;
+        double t2 = t * t;
         double t4 = t2 * t2;
         double t5 = t4 * t;
         for (int i = 0; i < getDimension(); ++i) {

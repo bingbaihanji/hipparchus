@@ -30,7 +30,7 @@ import org.hipparchus.util.Pair;
  * Such a quadrature rule allows the calculation of improper integrals
  * of a function
  * <p>
- *  \(f(x) e^{-x^2}\)
+ * \(f(x) e^{-x^2}\)
  * </p><p>
  * Recurrence relation and weights computation follow
  * <a href="http://en.wikipedia.org/wiki/Abramowitz_and_Stegun">
@@ -39,32 +39,37 @@ import org.hipparchus.util.Pair;
  * The coefficients of the standard Hermite polynomials grow very rapidly.
  * In order to avoid overflows, each Hermite polynomial is normalized with
  * respect to the underlying scalar product.
+ *
  * @param <T> Type of the number used to represent the points and weights of
- * the quadrature rules.
+ *            the quadrature rules.
  * @since 2.0
  */
 public class FieldHermiteRuleFactory<T extends CalculusFieldElement<T>> extends FieldAbstractRuleFactory<T> {
 
-    /** Simple constructor
+    /**
+     * Simple constructor
+     *
      * @param field field to which rule coefficients belong
      */
     public FieldHermiteRuleFactory(final Field<T> field) {
         super(field);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected Pair<T[], T[]> computeRule(int numberOfPoints)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
-        final Field<T> field  = getField();
-        final T        sqrtPi = field.getZero().getPi().sqrt();
+        final Field<T> field = getField();
+        final T sqrtPi = field.getZero().getPi().sqrt();
 
         if (numberOfPoints == 1) {
             // Break recursion.
-            final T[] points  = MathArrays.buildArray(field, numberOfPoints);
+            final T[] points = MathArrays.buildArray(field, numberOfPoints);
             final T[] weights = MathArrays.buildArray(field, numberOfPoints);
-            points[0]  = field.getZero();
+            points[0] = field.getZero();
             weights[0] = sqrtPi;
             return new Pair<>(points, weights);
         }
@@ -85,10 +90,11 @@ public class FieldHermiteRuleFactory<T extends CalculusFieldElement<T>> extends 
 
     }
 
-    /** Hermite polynomial, normalized to avoid overflow.
+    /**
+     * Hermite polynomial, normalized to avoid overflow.
      * <p>
      * The regular Hermite polynomials and associated weights are given by:
-     *   <pre>
+     * <pre>
      *     H₀(x)   = 1
      *     H₁(x)   = 2 x
      *     Hₙ₊₁(x) = 2x Hₙ(x) - 2n Hₙ₋₁(x), and H'ₙ(x) = 2n Hₙ₋₁(x)
@@ -98,33 +104,42 @@ public class FieldHermiteRuleFactory<T extends CalculusFieldElement<T>> extends 
      * <p>
      * In order to avoid overflow with normalize the polynomials hₙ(x) = Hₙ(x) / √[2ⁿ n!]
      * so the recurrence relations and weights become:
-     *   <pre>
+     * <pre>
      *     h₀(x)   = 1
      *     h₁(x)   = √2 x
      *     hₙ₊₁(x) = [√2 x hₙ(x) - √n hₙ₋₁(x)]/√(n+1), and h'ₙ(x) = 2n hₙ₋₁(x)
      *     uₙ(xᵢ) = √π/[n Nₙ₋₁(xᵢ)²]
      *   </pre>
      * </p>
+     *
      * @param <T> Type of the field elements.
      */
     private static class Hermite<T extends CalculusFieldElement<T>> {
 
-        /** √2. */
+        /**
+         * √2.
+         */
         private final T sqrt2;
 
-        /** Degree. */
+        /**
+         * Degree.
+         */
         private final int degree;
 
-        /** Simple constructor.
-         * @param field field to which rule coefficients belong
+        /**
+         * Simple constructor.
+         *
+         * @param field  field to which rule coefficients belong
          * @param degree polynomial degree
          */
         Hermite(Field<T> field, int degree) {
-            this.sqrt2  = field.getZero().newInstance(2).sqrt();
+            this.sqrt2 = field.getZero().newInstance(2).sqrt();
             this.degree = degree;
         }
 
-        /** Compute ratio H(x)/H'(x).
+        /**
+         * Compute ratio H(x)/H'(x).
+         *
          * @param x point at which ratio must be computed
          * @return ratio H(x)/H'(x)
          */
@@ -133,7 +148,9 @@ public class FieldHermiteRuleFactory<T extends CalculusFieldElement<T>> extends 
             return h[0].divide(h[1].multiply(2 * degree));
         }
 
-        /** Compute Nₙ(x) and Nₙ₋₁(x).
+        /**
+         * Compute Nₙ(x) and Nₙ₋₁(x).
+         *
          * @param x point at which polynomials are evaluated
          * @return array containing Nₙ(x) at index 0 and Nₙ₋₁(x) at index 1
          */
@@ -146,8 +163,8 @@ public class FieldHermiteRuleFactory<T extends CalculusFieldElement<T>> extends 
                 // apply recurrence relation hₙ₊₁(x) = [√2 x hₙ(x) - √n hₙ₋₁(x)]/√(n+1)
                 final T sqrtNp = x.getField().getZero().newInstance(n + 1).sqrt();
                 final T hp = (h[0].multiply(x).multiply(sqrt2).subtract(h[1].multiply(sqrtN))).divide(sqrtNp);
-                h[1]  = h[0];
-                h[0]  = hp;
+                h[1] = h[0];
+                h[0] = hp;
                 sqrtN = sqrtNp;
             }
             return h;

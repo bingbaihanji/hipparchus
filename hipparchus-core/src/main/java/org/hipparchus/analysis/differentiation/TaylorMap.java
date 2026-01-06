@@ -23,40 +23,48 @@ import org.hipparchus.linear.MatrixUtils;
 import org.hipparchus.linear.RealMatrix;
 import org.hipparchus.util.MathUtils;
 
-/** Container for a Taylor map.
+/**
+ * Container for a Taylor map.
  * <p>
  * A Taylor map is a set of n {@link DerivativeStructure}
  * \((f_1, f_2, \ldots, f_n)\) depending on m parameters \((p_1, p_2, \ldots, p_m)\),
  * with positive n and m.
  * </p>
+ *
  * @since 2.2
  */
 public class TaylorMap implements DifferentialAlgebra {
 
-    /** Evaluation point. */
+    /**
+     * Evaluation point.
+     */
     private final double[] point;
 
-    /** Mapping functions. */
+    /**
+     * Mapping functions.
+     */
     private final DerivativeStructure[] functions;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * <p>
      * The number of number of parameters and derivation orders of all
      * functions must match.
      * </p>
-     * @param point point at which map is evaluated
+     *
+     * @param point     point at which map is evaluated
      * @param functions functions composing the map (must contain at least one element)
      */
     public TaylorMap(final double[] point, final DerivativeStructure[] functions) {
         if (point == null || point.length == 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_ELEMENTS_SHOULD_BE_POSITIVE,
-                                                   point == null ? 0 : point.length);
+                    point == null ? 0 : point.length);
         }
         if (functions == null || functions.length == 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_ELEMENTS_SHOULD_BE_POSITIVE,
-                                                   functions == null ? 0 : functions.length);
+                    functions == null ? 0 : functions.length);
         }
-        this.point     = point.clone();
+        this.point = point.clone();
         this.functions = functions.clone();
         final DSFactory factory0 = functions[0].getFactory();
         MathUtils.checkDimension(point.length, factory0.getCompiler().getFreeParameters());
@@ -65,12 +73,14 @@ public class TaylorMap implements DifferentialAlgebra {
         }
     }
 
-    /** Constructor for identity map.
+    /**
+     * Constructor for identity map.
      * <p>
      * The identity is considered to be evaluated at origin.
      * </p>
-     * @param parameters number of free parameters
-     * @param order derivation order
+     *
+     * @param parameters  number of free parameters
+     * @param order       derivation order
      * @param nbFunctions number of functions
      */
     public TaylorMap(final int parameters, final int order, final int nbFunctions) {
@@ -81,42 +91,54 @@ public class TaylorMap implements DifferentialAlgebra {
         }
     }
 
-    /** Build an empty map evaluated at origin.
-     * @param parameters number of free parameters
+    /**
+     * Build an empty map evaluated at origin.
+     *
+     * @param parameters  number of free parameters
      * @param nbFunctions number of functions
      */
     private TaylorMap(final int parameters, final int nbFunctions) {
-        this.point     = new double[parameters];
+        this.point = new double[parameters];
         this.functions = new DerivativeStructure[nbFunctions];
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getFreeParameters() {
         return point.length;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getOrder() {
         return functions[0].getOrder();
     }
 
-    /** Get the number of functions of the map.
+    /**
+     * Get the number of functions of the map.
+     *
      * @return number of functions of the map
      */
     public int getNbFunctions() {
         return functions.length;
     }
 
-    /** Get the point at which map is evaluated.
+    /**
+     * Get the point at which map is evaluated.
+     *
      * @return point at which map is evaluated
      */
     public double[] getPoint() {
         return point.clone();
     }
 
-    /** Get a function from the map.
+    /**
+     * Get a function from the map.
+     *
      * @param i index of the function (must be between 0 included and {@link #getNbFunctions()} excluded
      * @return function at index i
      */
@@ -124,7 +146,9 @@ public class TaylorMap implements DifferentialAlgebra {
         return functions[i];
     }
 
-    /** Subtract two maps.
+    /**
+     * Subtract two maps.
+     *
      * @param map map to subtract from instance
      * @return this - map
      */
@@ -136,7 +160,9 @@ public class TaylorMap implements DifferentialAlgebra {
         return result;
     }
 
-    /** Evaluate Taylor expansion of the map at some offset.
+    /**
+     * Evaluate Taylor expansion of the map at some offset.
+     *
      * @param deltaP parameters offsets \((\Delta p_1, \Delta p_2, \ldots, \Delta p_n)\)
      * @return value of the Taylor expansion at \((p_1 + \Delta p_1, p_2 + \Delta p_2, \ldots, p_n + \Delta p_n)\)
      */
@@ -148,7 +174,9 @@ public class TaylorMap implements DifferentialAlgebra {
         return value;
     }
 
-    /** Compose the instance with another Taylor map as \(\mathrm{this} \circ \mathrm{other}\).
+    /**
+     * Compose the instance with another Taylor map as \(\mathrm{this} \circ \mathrm{other}\).
+     *
      * @param other map with which instance must be composed
      * @return composed map \(\mathrm{this} \circ \mathrm{other}\)
      */
@@ -166,7 +194,8 @@ public class TaylorMap implements DifferentialAlgebra {
 
     }
 
-    /** Invert the instance.
+    /**
+     * Invert the instance.
      * <p>
      * Consider {@link #value(double[]) Taylor expansion} of the map with
      * small parameters offsets \((\Delta p_1, \Delta p_2, \ldots, \Delta p_n)\)
@@ -178,6 +207,7 @@ public class TaylorMap implements DifferentialAlgebra {
      * The map must be square to be invertible (i.e. the number of functions and the
      * number of parameters in the functions must match)
      * </p>
+     *
      * @param decomposer matrix decomposer to user for inverting the linear part
      * @return inverted map
      * @see <a href="https://doi.org/10.1016/S1076-5670(08)70228-3">chapter
@@ -186,15 +216,15 @@ public class TaylorMap implements DifferentialAlgebra {
      */
     public TaylorMap invert(final MatrixDecomposer decomposer) {
 
-        final DSFactory  factory  = functions[0].getFactory();
+        final DSFactory factory = functions[0].getFactory();
         final DSCompiler compiler = factory.getCompiler();
-        final int        n        = functions.length;
+        final int n = functions.length;
 
         // safety check
         MathUtils.checkDimension(n, functions[0].getFreeParameters());
 
         // set up an indirection array between linear terms and complete derivatives arrays
-        final int[] indirection    = new int[n];
+        final int[] indirection = new int[n];
         int linearIndex = 0;
         for (int k = 1; linearIndex < n; ++k) {
             if (compiler.getPartialDerivativeOrdersSum(k) == 1) {
@@ -203,8 +233,8 @@ public class TaylorMap implements DifferentialAlgebra {
         }
 
         // separate linear and non-linear terms
-        final RealMatrix linear      = MatrixUtils.createRealMatrix(n, n);
-        final TaylorMap  nonLinearTM = new TaylorMap(n, n);
+        final RealMatrix linear = MatrixUtils.createRealMatrix(n, n);
+        final TaylorMap nonLinearTM = new TaylorMap(n, n);
         for (int i = 0; i < n; ++i) {
             nonLinearTM.functions[i] = factory.build(functions[i].getAllDerivatives());
             nonLinearTM.functions[i].setDerivativeComponent(0, 0.0);
@@ -219,7 +249,7 @@ public class TaylorMap implements DifferentialAlgebra {
         final RealMatrix linearInvert = decomposer.decompose(linear).getInverse();
 
         // convert the invert of linear part back to a Taylor map
-        final TaylorMap  linearInvertTM = new TaylorMap(n, n);
+        final TaylorMap linearInvertTM = new TaylorMap(n, n);
         for (int i = 0; i < n; ++i) {
             linearInvertTM.functions[i] = new DerivativeStructure(factory);
             for (int j = 0; j < n; ++j) {

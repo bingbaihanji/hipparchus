@@ -21,46 +21,37 @@
  */
 package org.hipparchus.geometry.euclidean.twod;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
-
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.geometry.LocalizedGeometryFormats;
-import org.hipparchus.geometry.euclidean.oned.Euclidean1D;
-import org.hipparchus.geometry.euclidean.oned.Interval;
-import org.hipparchus.geometry.euclidean.oned.IntervalsSet;
-import org.hipparchus.geometry.euclidean.oned.OrientedPoint;
-import org.hipparchus.geometry.euclidean.oned.SubOrientedPoint;
-import org.hipparchus.geometry.euclidean.oned.Vector1D;
-import org.hipparchus.geometry.partitioning.AbstractRegion;
-import org.hipparchus.geometry.partitioning.BSPTree;
-import org.hipparchus.geometry.partitioning.BSPTreeVisitor;
-import org.hipparchus.geometry.partitioning.BoundaryAttribute;
-import org.hipparchus.geometry.partitioning.InteriorPointFinder;
-import org.hipparchus.geometry.partitioning.Side;
-import org.hipparchus.geometry.partitioning.SubHyperplane;
+import org.hipparchus.geometry.euclidean.oned.*;
+import org.hipparchus.geometry.partitioning.*;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 
-/** This class represents a 2D region: a set of polygons.
+import java.util.*;
+
+/**
+ * This class represents a 2D region: a set of polygons.
  */
 public class PolygonsSet
-    extends AbstractRegion<Euclidean2D, Vector2D, Line, SubLine, Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> {
+        extends AbstractRegion<Euclidean2D, Vector2D, Line, SubLine, Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> {
 
-    /** Vertices organized as boundary loops. */
+    /**
+     * Vertices organized as boundary loops.
+     */
     private Vector2D[][] vertices;
 
-    /** Build a polygons set representing the whole plane.
+    /**
+     * Build a polygons set representing the whole plane.
+     *
      * @param tolerance tolerance below which points are considered identical
      */
     public PolygonsSet(final double tolerance) {
         super(tolerance);
     }
 
-    /** Build a polygons set from a BSP tree.
+    /**
+     * Build a polygons set from a BSP tree.
      * <p>The leaf nodes of the BSP tree <em>must</em> have a
      * {@code Boolean} attribute representing the inside status of
      * the corresponding cell (true for inside cells, false for outside
@@ -77,14 +68,16 @@ public class PolygonsSet
      * This limitation is known and explains why this constructor is for expert
      * use only. The caller does have the responsibility to provided correct arguments.
      * </p>
-     * @param tree inside/outside BSP tree representing the region
+     *
+     * @param tree      inside/outside BSP tree representing the region
      * @param tolerance tolerance below which points are considered identical
      */
     public PolygonsSet(final BSPTree<Euclidean2D, Vector2D, Line, SubLine> tree, final double tolerance) {
         super(tree, tolerance);
     }
 
-    /** Build a polygons set from a Boundary REPresentation (B-rep).
+    /**
+     * Build a polygons set from a Boundary REPresentation (B-rep).
      * <p>The boundary is provided as a collection of {@link
      * SubHyperplane sub-hyperplanes}. Each sub-hyperplane has the
      * interior part of the region on its minus side and the exterior on
@@ -101,19 +94,22 @@ public class PolygonsSet
      * checkPoint} method will not be meaningful anymore.</p>
      * <p>If the boundary is empty, the region will represent the whole
      * space.</p>
-     * @param boundary collection of boundary elements, as a
-     * collection of {@link SubHyperplane SubHyperplane} objects
+     *
+     * @param boundary  collection of boundary elements, as a
+     *                  collection of {@link SubHyperplane SubHyperplane} objects
      * @param tolerance tolerance below which points are considered identical
      */
     public PolygonsSet(final Collection<SubLine> boundary, final double tolerance) {
         super(boundary, tolerance);
     }
 
-    /** Build a parallellepipedic box.
-     * @param xMin low bound along the x direction
-     * @param xMax high bound along the x direction
-     * @param yMin low bound along the y direction
-     * @param yMax high bound along the y direction
+    /**
+     * Build a parallellepipedic box.
+     *
+     * @param xMin      low bound along the x direction
+     * @param xMax      high bound along the x direction
+     * @param yMin      low bound along the y direction
+     * @param yMax      high bound along the y direction
      * @param tolerance tolerance below which points are considered identical
      */
     public PolygonsSet(final double xMin, final double xMax,
@@ -122,7 +118,8 @@ public class PolygonsSet
         super(boxBoundary(xMin, xMax, yMin, yMax, tolerance), tolerance);
     }
 
-    /** Build a polygon from a simple list of vertices.
+    /**
+     * Build a polygon from a simple list of vertices.
      * <p>The boundary is provided as a list of points considering to
      * represent the vertices of a simple loop. The interior part of the
      * region is on the left side of this path and the exterior is on its
@@ -130,7 +127,7 @@ public class PolygonsSet
      * <p>This constructor does not handle polygons with a boundary
      * forming several disconnected paths (such as polygons with holes).</p>
      * <p>For cases where this simple constructor applies, it is expected to
-     * be numerically more robust than the {@link #PolygonsSet(Collection,double) general
+     * be numerically more robust than the {@link #PolygonsSet(Collection, double) general
      * constructor} using {@link SubHyperplane subhyperplanes}.</p>
      * <p>If the list is empty, the region will represent the whole
      * space.</p>
@@ -148,19 +145,22 @@ public class PolygonsSet
      * most accurate detail needed is a good value for the {@code hyperplaneThickness}
      * parameter.
      * </p>
+     *
      * @param hyperplaneThickness tolerance below which points are considered to
-     * belong to the hyperplane (which is therefore more a slab)
-     * @param vertices vertices of the simple loop boundary
+     *                            belong to the hyperplane (which is therefore more a slab)
+     * @param vertices            vertices of the simple loop boundary
      */
-    public PolygonsSet(final double hyperplaneThickness, final Vector2D ... vertices) {
+    public PolygonsSet(final double hyperplaneThickness, final Vector2D... vertices) {
         super(verticesToTree(hyperplaneThickness, vertices), hyperplaneThickness);
     }
 
-    /** Create a list of hyperplanes representing the boundary of a box.
-     * @param xMin low bound along the x direction
-     * @param xMax high bound along the x direction
-     * @param yMin low bound along the y direction
-     * @param yMax high bound along the y direction
+    /**
+     * Create a list of hyperplanes representing the boundary of a box.
+     *
+     * @param xMin      low bound along the x direction
+     * @param xMax      high bound along the x direction
+     * @param yMin      low bound along the y direction
+     * @param yMax      high bound along the y direction
      * @param tolerance tolerance below which points are considered identical
      * @return boundary of the box
      */
@@ -175,15 +175,16 @@ public class PolygonsSet
         final Vector2D minMax = new Vector2D(xMin, yMax);
         final Vector2D maxMin = new Vector2D(xMax, yMin);
         final Vector2D maxMax = new Vector2D(xMax, yMax);
-        return new Line[] {
-            new Line(minMin, maxMin, tolerance),
-            new Line(maxMin, maxMax, tolerance),
-            new Line(maxMax, minMax, tolerance),
-            new Line(minMax, minMin, tolerance)
+        return new Line[]{
+                new Line(minMin, maxMin, tolerance),
+                new Line(maxMin, maxMax, tolerance),
+                new Line(maxMax, minMax, tolerance),
+                new Line(minMax, minMin, tolerance)
         };
     }
 
-    /** Build the BSP tree of a polygons set from a simple list of vertices.
+    /**
+     * Build the BSP tree of a polygons set from a simple list of vertices.
      * <p>The boundary is provided as a list of points considering to
      * represent the vertices of a simple loop. The interior part of the
      * region is on the left side of this path and the exterior is on its
@@ -191,15 +192,16 @@ public class PolygonsSet
      * <p>This constructor does not handle polygons with a boundary
      * forming several disconnected paths (such as polygons with holes).</p>
      * <p>For cases where this simple constructor applies, it is expected to
-     * be numerically more robust than the {@link #PolygonsSet(Collection,double) general
+     * be numerically more robust than the {@link #PolygonsSet(Collection, double) general
      * constructor} using {@link SubHyperplane subhyperplanes}.</p>
+     *
      * @param hyperplaneThickness tolerance below which points are consider to
-     * belong to the hyperplane (which is therefore more a slab)
-     * @param vertices vertices of the simple loop boundary
+     *                            belong to the hyperplane (which is therefore more a slab)
+     * @param vertices            vertices of the simple loop boundary
      * @return the BSP tree of the input vertices
      */
     private static BSPTree<Euclidean2D, Vector2D, Line, SubLine> verticesToTree(final double hyperplaneThickness,
-                                                                                final Vector2D ... vertices) {
+                                                                                final Vector2D... vertices) {
 
         final int n = vertices.length;
         if (n == 0) {
@@ -221,7 +223,7 @@ public class PolygonsSet
 
             // get the endpoints of the edge
             final Vertex start = vArray[i];
-            final Vertex end   = vArray[(i + 1) % n];
+            final Vertex end = vArray[(i + 1) % n];
 
             // get the line supporting the edge, taking care not to recreate it if it was
             // already created earlier due to another edge being aligned with the current one
@@ -240,13 +242,15 @@ public class PolygonsSet
 
     }
 
-    /** Get the supporting line for two vertices.
-     * @param start start vertex of an edge being built
-     * @param end end vertex of an edge being built
-     * @param vArray array containing all vertices
-     * @param bindings bindings between vertices and lines
+    /**
+     * Get the supporting line for two vertices.
+     *
+     * @param start               start vertex of an edge being built
+     * @param end                 end vertex of an edge being built
+     * @param vArray              array containing all vertices
+     * @param bindings            bindings between vertices and lines
      * @param hyperplaneThickness tolerance below which points are consider to
-     * belong to the hyperplane (which is therefore more a slab)
+     *                            belong to the hyperplane (which is therefore more a slab)
      * @return line bound with both start and end and in the proper orientation
      */
     private static Line supportingLine(final Vertex start, final Vertex end,
@@ -273,8 +277,8 @@ public class PolygonsSet
 
         // we need to create a new circle
         final Line newLine = (toBeReversed == null) ?
-                             new Line(start.getLocation(), end.getLocation(), hyperplaneThickness) :
-                             toBeReversed.getReverse();
+                new Line(start.getLocation(), end.getLocation(), hyperplaneThickness) :
+                toBeReversed.getReverse();
 
         bindings.get(start).add(newLine);
         bindings.get(end).add(newLine);
@@ -282,7 +286,7 @@ public class PolygonsSet
         // check if another vertex also happens to be on this line
         for (final Vertex vertex : vArray) {
             if (vertex != start && vertex != end &&
-                FastMath.abs(newLine.getOffset(vertex.getLocation())) <= hyperplaneThickness) {
+                    FastMath.abs(newLine.getOffset(vertex.getLocation())) <= hyperplaneThickness) {
                 bindings.get(vertex).add(newLine);
             }
         }
@@ -291,13 +295,15 @@ public class PolygonsSet
 
     }
 
-    /** Recursively build a tree by inserting cut sub-hyperplanes.
+    /**
+     * Recursively build a tree by inserting cut sub-hyperplanes.
+     *
      * @param hyperplaneThickness tolerance below which points are consider to
-     * belong to the hyperplane (which is therefore more a slab)
-     * @param node current tree node (it is a leaf node at the beginning
-     * of the call)
-     * @param edges list of edges to insert in the cell defined by this node
-     * (excluding edges not belonging to the cell defined by this node)
+     *                            belong to the hyperplane (which is therefore more a slab)
+     * @param node                current tree node (it is a leaf node at the beginning
+     *                            of the call)
+     * @param edges               list of edges to insert in the cell defined by this node
+     *                            (excluding edges not belonging to the cell defined by this node)
      */
     private static void insertEdges(final double hyperplaneThickness,
                                     final BSPTree<Euclidean2D, Vector2D, Line, SubLine> node,
@@ -305,7 +311,7 @@ public class PolygonsSet
 
         // find an edge with an hyperplane that can be inserted in the node
         int index = 0;
-        Edge inserted =null;
+        Edge inserted = null;
         while (inserted == null && index < edges.size()) {
             inserted = edges.get(index++);
             if (inserted.getNode() == null) {
@@ -333,16 +339,16 @@ public class PolygonsSet
 
         // we have split the node by inserting an edge as a cut sub-hyperplane
         // distribute the remaining edges in the two sub-trees
-        final List<Edge> plusList  = new ArrayList<>();
+        final List<Edge> plusList = new ArrayList<>();
         final List<Edge> minusList = new ArrayList<>();
         for (final Edge edge : edges) {
             if (edge != inserted) {
                 final double startOffset = inserted.getLine().getOffset(edge.getStart().getLocation());
-                final double endOffset   = inserted.getLine().getOffset(edge.getEnd().getLocation());
+                final double endOffset = inserted.getLine().getOffset(edge.getEnd().getLocation());
                 Side startSide = (FastMath.abs(startOffset) <= hyperplaneThickness) ?
-                                 Side.HYPER : ((startOffset < 0) ? Side.MINUS : Side.PLUS);
-                Side endSide   = (FastMath.abs(endOffset) <= hyperplaneThickness) ?
-                                 Side.HYPER : ((endOffset < 0) ? Side.MINUS : Side.PLUS);
+                        Side.HYPER : ((startOffset < 0) ? Side.MINUS : Side.PLUS);
+                Side endSide = (FastMath.abs(endOffset) <= hyperplaneThickness) ?
+                        Side.HYPER : ((endOffset < 0) ? Side.MINUS : Side.PLUS);
                 switch (startSide) {
                     case PLUS:
                         if (endSide == Side.MINUS) {
@@ -377,7 +383,7 @@ public class PolygonsSet
 
         // recurse through lower levels
         if (!plusList.isEmpty()) {
-            insertEdges(hyperplaneThickness, node.getPlus(),  plusList);
+            insertEdges(hyperplaneThickness, node.getPlus(), plusList);
         } else {
             node.getPlus().setAttribute(Boolean.FALSE);
         }
@@ -389,168 +395,17 @@ public class PolygonsSet
 
     }
 
-    /** Internal class for holding vertices while they are processed to build a BSP tree. */
-    private static class Vertex {
-
-        /** Vertex location. */
-        private final Vector2D location;
-
-        /** Incoming edge. */
-        private Edge incoming;
-
-        /** Outgoing edge. */
-        private Edge outgoing;
-
-        /** Build a non-processed vertex not owned by any node yet.
-         * @param location vertex location
-         */
-        Vertex(final Vector2D location) {
-            this.location = location;
-            this.incoming = null;
-            this.outgoing = null;
-        }
-
-        /** Get Vertex location.
-         * @return vertex location
-         */
-        public Vector2D getLocation() {
-            return location;
-        }
-
-        /** Set incoming edge.
-         * <p>
-         * The line supporting the incoming edge is automatically bound
-         * with the instance.
-         * </p>
-         * @param incoming incoming edge
-         */
-        public void setIncoming(final Edge incoming) {
-            this.incoming = incoming;
-        }
-
-        /** Get incoming edge.
-         * @return incoming edge
-         */
-        public Edge getIncoming() {
-            return incoming;
-        }
-
-        /** Set outgoing edge.
-         * <p>
-         * The line supporting the outgoing edge is automatically bound
-         * with the instance.
-         * </p>
-         * @param outgoing outgoing edge
-         */
-        public void setOutgoing(final Edge outgoing) {
-            this.outgoing = outgoing;
-        }
-
-        /** Get outgoing edge.
-         * @return outgoing edge
-         */
-        public Edge getOutgoing() {
-            return outgoing;
-        }
-
-    }
-
-    /** Internal class for holding edges while they are processed to build a BSP tree. */
-    private static class Edge {
-
-        /** Start vertex. */
-        private final Vertex start;
-
-        /** End vertex. */
-        private final Vertex end;
-
-        /** Line supporting the edge. */
-        private final Line line;
-
-        /** Node whose cut hyperplane contains this edge. */
-        private BSPTree<Euclidean2D, Vector2D, Line, SubLine> node;
-
-        /** Build an edge not contained in any node yet.
-         * @param start start vertex
-         * @param end end vertex
-         * @param line line supporting the edge
-         */
-        Edge(final Vertex start, final Vertex end, final Line line) {
-
-            this.start = start;
-            this.end   = end;
-            this.line  = line;
-            this.node  = null;
-
-            // connect the vertices back to the edge
-            start.setOutgoing(this);
-            end.setIncoming(this);
-
-        }
-
-        /** Get start vertex.
-         * @return start vertex
-         */
-        public Vertex getStart() {
-            return start;
-        }
-
-        /** Get end vertex.
-         * @return end vertex
-         */
-        public Vertex getEnd() {
-            return end;
-        }
-
-        /** Get the line supporting this edge.
-         * @return line supporting this edge
-         */
-        public Line getLine() {
-            return line;
-        }
-
-        /** Set the node whose cut hyperplane contains this edge.
-         * @param node node whose cut hyperplane contains this edge
-         */
-        public void setNode(final BSPTree<Euclidean2D, Vector2D, Line, SubLine> node) {
-            this.node = node;
-        }
-
-        /** Get the node whose cut hyperplane contains this edge.
-         * @return node whose cut hyperplane contains this edge
-         * (null if edge has not yet been inserted into the BSP tree)
-         */
-        public BSPTree<Euclidean2D, Vector2D, Line, SubLine> getNode() {
-            return node;
-        }
-
-        /** Split the edge.
-         * <p>
-         * Once split, this edge is not referenced anymore by the vertices,
-         * it is replaced by the two half-edges and an intermediate splitting
-         * vertex is introduced to connect these two halves.
-         * </p>
-         * @param splitLine line splitting the edge in two halves
-         * @return split vertex (its incoming and outgoing edges are the two halves)
-         */
-        public Vertex split(final Line splitLine) {
-            final Vertex splitVertex = new Vertex(line.intersection(splitLine));
-            final Edge startHalf = new Edge(start, splitVertex, line);
-            final Edge endHalf   = new Edge(splitVertex, end, line);
-            startHalf.node = node;
-            endHalf.node   = node;
-            return splitVertex;
-        }
-
-    }
-
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public PolygonsSet buildNew(final BSPTree<Euclidean2D, Vector2D, Line, SubLine> tree) {
         return new PolygonsSet(tree, getTolerance());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Vector2D getInteriorPoint() {
         final InteriorPointFinder<Euclidean2D, Vector2D, Line, SubLine> finder =
@@ -560,7 +415,9 @@ public class PolygonsSet
         return interior == null ? null : interior.getPoint();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected void computeGeometricalProperties() {
 
@@ -583,7 +440,7 @@ public class PolygonsSet
         } else {
             // all loops are closed, we compute some integrals around the shape
 
-            double sum  = 0;
+            double sum = 0;
             double sumX = 0;
             double sumY = 0;
 
@@ -596,7 +453,7 @@ public class PolygonsSet
                     x1 = point.getX();
                     y1 = point.getY();
                     final double factor = x0 * y1 - y0 * x1;
-                    sum  += factor;
+                    sum += factor;
                     sumX += factor * (x0 + x1);
                     sumY += factor * (y0 + y1);
                 }
@@ -615,7 +472,8 @@ public class PolygonsSet
 
     }
 
-    /** Get the vertices of the polygon.
+    /**
+     * Get the vertices of the polygon.
      * <p>The polygon boundary can be represented as an array of loops,
      * each loop being itself an array of vertices.</p>
      * <p>In order to identify open loops which start and end by
@@ -634,6 +492,7 @@ public class PolygonsSet
      * when moving in the underlying line direction. This means that
      * closed loops surrounding finite areas obey the direct
      * trigonometric orientation.</p>
+     *
      * @return vertices of the polygon, organized as oriented boundary
      * loops with the open loops first (the returned value is guaranteed
      * to be non-null)
@@ -689,10 +548,10 @@ public class PolygonsSet
                     if (loop.size() < 2) {
                         // single infinite line
                         final Line line = loop.get(0).getLine();
-                        vertices[i++] = new Vector2D[] {
-                            null,
-                            line.toSpace(new Vector1D(-Float.MAX_VALUE)),
-                            line.toSpace(new Vector1D(+Float.MAX_VALUE))
+                        vertices[i++] = new Vector2D[]{
+                                null,
+                                line.toSpace(new Vector1D(-Float.MAX_VALUE)),
+                                line.toSpace(new Vector1D(+Float.MAX_VALUE))
                         };
                     } else if (loop.get(0).getStart() == null) {
                         // open loop with at least one real point
@@ -740,7 +599,9 @@ public class PolygonsSet
 
     }
 
-    /** Connect the segments using only natural follower information.
+    /**
+     * Connect the segments using only natural follower information.
+     *
      * @param segments segments complete segments list
      * @return number of connections performed
      */
@@ -749,11 +610,11 @@ public class PolygonsSet
         for (final ConnectableSegment segment : segments) {
             if (segment.getNext() == null) {
                 final BSPTree<Euclidean2D, Vector2D, Line, SubLine> node = segment.getNode();
-                final BSPTree<Euclidean2D, Vector2D, Line, SubLine> end  = segment.getEndNode();
+                final BSPTree<Euclidean2D, Vector2D, Line, SubLine> end = segment.getEndNode();
                 for (final ConnectableSegment candidateNext : segments) {
-                    if (candidateNext.getPrevious()  == null &&
-                        candidateNext.getNode()      == end &&
-                        candidateNext.getStartNode() == node) {
+                    if (candidateNext.getPrevious() == null &&
+                            candidateNext.getNode() == end &&
+                            candidateNext.getStartNode() == node) {
                         // connect the two segments
                         segment.setNext(candidateNext);
                         candidateNext.setPrevious(segment);
@@ -766,7 +627,9 @@ public class PolygonsSet
         return connected;
     }
 
-    /** Connect the segments resulting from a line splitting a straight edge.
+    /**
+     * Connect the segments resulting from a line splitting a straight edge.
+     *
      * @param segments segments complete segments list
      * @return number of connections performed
      */
@@ -775,11 +638,11 @@ public class PolygonsSet
         for (final ConnectableSegment segment : segments) {
             if (segment.getNext() == null) {
                 final Line hyperplane = segment.getNode().getCut().getHyperplane();
-                final BSPTree<Euclidean2D, Vector2D, Line, SubLine> end  = segment.getEndNode();
+                final BSPTree<Euclidean2D, Vector2D, Line, SubLine> end = segment.getEndNode();
                 for (final ConnectableSegment candidateNext : segments) {
-                    if (candidateNext.getPrevious()                      == null &&
-                        candidateNext.getNode().getCut().getHyperplane() == hyperplane &&
-                        candidateNext.getStartNode()                     == end) {
+                    if (candidateNext.getPrevious() == null &&
+                            candidateNext.getNode().getCut().getHyperplane() == hyperplane &&
+                            candidateNext.getStartNode() == end) {
                         // connect the two segments
                         segment.setNext(candidateNext);
                         candidateNext.setPrevious(segment);
@@ -792,11 +655,13 @@ public class PolygonsSet
         return connected;
     }
 
-    /** Connect the segments using Euclidean distance.
+    /**
+     * Connect the segments using Euclidean distance.
      * <p>
      * This connection heuristic should be used last, as it relies
      * only on a fuzzy distance criterion.
      * </p>
+     *
      * @param segments segments complete segments list
      * @return number of connections performed
      */
@@ -812,7 +677,7 @@ public class PolygonsSet
                         final double distance = Vector2D.distance(end, candidateNext.getStart());
                         if (distance < min) {
                             selectedNext = candidateNext;
-                            min          = distance;
+                            min = distance;
                         }
                     }
                 }
@@ -827,7 +692,9 @@ public class PolygonsSet
         return connected;
     }
 
-    /** Get first unprocessed segment from a list.
+    /**
+     * Get first unprocessed segment from a list.
+     *
      * @param segments segments list
      * @return first segment that has not been processed yet
      * or null if all segments have been processed
@@ -841,10 +708,12 @@ public class PolygonsSet
         return null;
     }
 
-    /** Build the loop containing a segment.
+    /**
+     * Build the loop containing a segment.
      * <p>
      * The segment put in the loop will be marked as processed.
      * </p>
+     *
      * @param defining segment used to define the loop
      * @return loop containing the segment (may be null if the loop is a
      * degenerated infinitely thin 2 points loop)
@@ -886,7 +755,9 @@ public class PolygonsSet
 
     }
 
-    /** Filter out spurious vertices on straight lines (at machine precision).
+    /**
+     * Filter out spurious vertices on straight lines (at machine precision).
+     *
      * @param loop segments loop to filter (will be modified in-place)
      */
     private void filterSpuriousVertices(final List<Segment> loop) {
@@ -895,7 +766,7 @@ public class PolygonsSet
             int j = (i + 1) % loop.size();
             final Segment next = loop.get(j);
             if (next != null &&
-                Precision.equals(previous.getLine().getAngle(), next.getLine().getAngle(), Precision.EPSILON)) {
+                    Precision.equals(previous.getLine().getAngle(), next.getLine().getAngle(), Precision.EPSILON)) {
                 // the vertex between the two edges is a spurious one
                 // replace the two segments by a single one
                 loop.set(j, new Segment(previous.getStart(), next.getEnd(), previous.getLine()));
@@ -904,141 +775,385 @@ public class PolygonsSet
         }
     }
 
-    /** Private extension of Segment allowing connection. */
+    /**
+     * Internal class for holding vertices while they are processed to build a BSP tree.
+     */
+    private static class Vertex {
+
+        /**
+         * Vertex location.
+         */
+        private final Vector2D location;
+
+        /**
+         * Incoming edge.
+         */
+        private Edge incoming;
+
+        /**
+         * Outgoing edge.
+         */
+        private Edge outgoing;
+
+        /**
+         * Build a non-processed vertex not owned by any node yet.
+         *
+         * @param location vertex location
+         */
+        Vertex(final Vector2D location) {
+            this.location = location;
+            this.incoming = null;
+            this.outgoing = null;
+        }
+
+        /**
+         * Get Vertex location.
+         *
+         * @return vertex location
+         */
+        public Vector2D getLocation() {
+            return location;
+        }
+
+        /**
+         * Get incoming edge.
+         *
+         * @return incoming edge
+         */
+        public Edge getIncoming() {
+            return incoming;
+        }
+
+        /**
+         * Set incoming edge.
+         * <p>
+         * The line supporting the incoming edge is automatically bound
+         * with the instance.
+         * </p>
+         *
+         * @param incoming incoming edge
+         */
+        public void setIncoming(final Edge incoming) {
+            this.incoming = incoming;
+        }
+
+        /**
+         * Get outgoing edge.
+         *
+         * @return outgoing edge
+         */
+        public Edge getOutgoing() {
+            return outgoing;
+        }
+
+        /**
+         * Set outgoing edge.
+         * <p>
+         * The line supporting the outgoing edge is automatically bound
+         * with the instance.
+         * </p>
+         *
+         * @param outgoing outgoing edge
+         */
+        public void setOutgoing(final Edge outgoing) {
+            this.outgoing = outgoing;
+        }
+
+    }
+
+    /**
+     * Internal class for holding edges while they are processed to build a BSP tree.
+     */
+    private static class Edge {
+
+        /**
+         * Start vertex.
+         */
+        private final Vertex start;
+
+        /**
+         * End vertex.
+         */
+        private final Vertex end;
+
+        /**
+         * Line supporting the edge.
+         */
+        private final Line line;
+
+        /**
+         * Node whose cut hyperplane contains this edge.
+         */
+        private BSPTree<Euclidean2D, Vector2D, Line, SubLine> node;
+
+        /**
+         * Build an edge not contained in any node yet.
+         *
+         * @param start start vertex
+         * @param end   end vertex
+         * @param line  line supporting the edge
+         */
+        Edge(final Vertex start, final Vertex end, final Line line) {
+
+            this.start = start;
+            this.end = end;
+            this.line = line;
+            this.node = null;
+
+            // connect the vertices back to the edge
+            start.setOutgoing(this);
+            end.setIncoming(this);
+
+        }
+
+        /**
+         * Get start vertex.
+         *
+         * @return start vertex
+         */
+        public Vertex getStart() {
+            return start;
+        }
+
+        /**
+         * Get end vertex.
+         *
+         * @return end vertex
+         */
+        public Vertex getEnd() {
+            return end;
+        }
+
+        /**
+         * Get the line supporting this edge.
+         *
+         * @return line supporting this edge
+         */
+        public Line getLine() {
+            return line;
+        }
+
+        /**
+         * Get the node whose cut hyperplane contains this edge.
+         *
+         * @return node whose cut hyperplane contains this edge
+         * (null if edge has not yet been inserted into the BSP tree)
+         */
+        public BSPTree<Euclidean2D, Vector2D, Line, SubLine> getNode() {
+            return node;
+        }
+
+        /**
+         * Set the node whose cut hyperplane contains this edge.
+         *
+         * @param node node whose cut hyperplane contains this edge
+         */
+        public void setNode(final BSPTree<Euclidean2D, Vector2D, Line, SubLine> node) {
+            this.node = node;
+        }
+
+        /**
+         * Split the edge.
+         * <p>
+         * Once split, this edge is not referenced anymore by the vertices,
+         * it is replaced by the two half-edges and an intermediate splitting
+         * vertex is introduced to connect these two halves.
+         * </p>
+         *
+         * @param splitLine line splitting the edge in two halves
+         * @return split vertex (its incoming and outgoing edges are the two halves)
+         */
+        public Vertex split(final Line splitLine) {
+            final Vertex splitVertex = new Vertex(line.intersection(splitLine));
+            final Edge startHalf = new Edge(start, splitVertex, line);
+            final Edge endHalf = new Edge(splitVertex, end, line);
+            startHalf.node = node;
+            endHalf.node = node;
+            return splitVertex;
+        }
+
+    }
+
+    /**
+     * Private extension of Segment allowing connection.
+     */
     private static class ConnectableSegment extends Segment {
 
-        /** Node containing segment. */
+        /**
+         * Node containing segment.
+         */
         private final BSPTree<Euclidean2D, Vector2D, Line, SubLine> node;
 
-        /** Node whose intersection with current node defines start point. */
+        /**
+         * Node whose intersection with current node defines start point.
+         */
         private final BSPTree<Euclidean2D, Vector2D, Line, SubLine> startNode;
 
-        /** Node whose intersection with current node defines end point. */
+        /**
+         * Node whose intersection with current node defines end point.
+         */
         private final BSPTree<Euclidean2D, Vector2D, Line, SubLine> endNode;
 
-        /** Previous segment. */
+        /**
+         * Previous segment.
+         */
         private ConnectableSegment previous;
 
-        /** Next segment. */
+        /**
+         * Next segment.
+         */
         private ConnectableSegment next;
 
-        /** Indicator for completely processed segments. */
+        /**
+         * Indicator for completely processed segments.
+         */
         private boolean processed;
 
-        /** Build a segment.
-         * @param start start point of the segment
-         * @param end end point of the segment
-         * @param line line containing the segment
-         * @param node node containing the segment
+        /**
+         * Build a segment.
+         *
+         * @param start     start point of the segment
+         * @param end       end point of the segment
+         * @param line      line containing the segment
+         * @param node      node containing the segment
          * @param startNode node whose intersection with current node defines start point
-         * @param endNode node whose intersection with current node defines end point
+         * @param endNode   node whose intersection with current node defines end point
          */
         ConnectableSegment(final Vector2D start, final Vector2D end, final Line line,
                            final BSPTree<Euclidean2D, Vector2D, Line, SubLine> node,
                            final BSPTree<Euclidean2D, Vector2D, Line, SubLine> startNode,
                            final BSPTree<Euclidean2D, Vector2D, Line, SubLine> endNode) {
             super(start, end, line);
-            this.node      = node;
+            this.node = node;
             this.startNode = startNode;
-            this.endNode   = endNode;
-            this.previous  = null;
-            this.next      = null;
+            this.endNode = endNode;
+            this.previous = null;
+            this.next = null;
             this.processed = false;
         }
 
-        /** Get the node containing segment.
+        /**
+         * Get the node containing segment.
+         *
          * @return node containing segment
          */
         public BSPTree<Euclidean2D, Vector2D, Line, SubLine> getNode() {
             return node;
         }
 
-        /** Get the node whose intersection with current node defines start point.
+        /**
+         * Get the node whose intersection with current node defines start point.
+         *
          * @return node whose intersection with current node defines start point
          */
         public BSPTree<Euclidean2D, Vector2D, Line, SubLine> getStartNode() {
             return startNode;
         }
 
-        /** Get the node whose intersection with current node defines end point.
+        /**
+         * Get the node whose intersection with current node defines end point.
+         *
          * @return node whose intersection with current node defines end point
          */
         public BSPTree<Euclidean2D, Vector2D, Line, SubLine> getEndNode() {
             return endNode;
         }
 
-        /** Get the previous segment.
+        /**
+         * Get the previous segment.
+         *
          * @return previous segment
          */
         public ConnectableSegment getPrevious() {
             return previous;
         }
 
-        /** Set the previous segment.
+        /**
+         * Set the previous segment.
+         *
          * @param previous previous segment
          */
         public void setPrevious(final ConnectableSegment previous) {
             this.previous = previous;
         }
 
-        /** Get the next segment.
+        /**
+         * Get the next segment.
+         *
          * @return next segment
          */
         public ConnectableSegment getNext() {
             return next;
         }
 
-        /** Set the next segment.
+        /**
+         * Set the next segment.
+         *
          * @param next previous segment
          */
         public void setNext(final ConnectableSegment next) {
             this.next = next;
         }
 
-        /** Set the processed flag.
-         * @param processed processed flag to set
-         */
-        public void setProcessed(final boolean processed) {
-            this.processed = processed;
-        }
-
-        /** Check if the segment has been processed.
+        /**
+         * Check if the segment has been processed.
+         *
          * @return true if the segment has been processed
          */
         public boolean isProcessed() {
             return processed;
         }
 
+        /**
+         * Set the processed flag.
+         *
+         * @param processed processed flag to set
+         */
+        public void setProcessed(final boolean processed) {
+            this.processed = processed;
+        }
+
     }
 
-    /** Visitor building segments. */
+    /**
+     * Visitor building segments.
+     */
     private static class SegmentsBuilder implements BSPTreeVisitor<Euclidean2D, Vector2D, Line, SubLine> {
 
-        /** Tolerance for close nodes connection. */
+        /**
+         * Tolerance for close nodes connection.
+         */
         private final double tolerance;
 
-        /** Built segments. */
+        /**
+         * Built segments.
+         */
         private final List<ConnectableSegment> segments;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param tolerance tolerance for close nodes connection
          */
         SegmentsBuilder(final double tolerance) {
             this.tolerance = tolerance;
-            this.segments  = new ArrayList<>();
+            this.segments = new ArrayList<>();
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Order visitOrder(final BSPTree<Euclidean2D, Vector2D, Line, SubLine> node) {
             return Order.MINUS_SUB_PLUS;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void visitInternalNode(final BSPTree<Euclidean2D, Vector2D, Line, SubLine> node) {
-            @SuppressWarnings("unchecked")
-            final BoundaryAttribute<Euclidean2D, Vector2D, Line, SubLine> attribute =
+            @SuppressWarnings("unchecked") final BoundaryAttribute<Euclidean2D, Vector2D, Line, SubLine> attribute =
                     (BoundaryAttribute<Euclidean2D, Vector2D, Line, SubLine>) node.getAttribute();
             final Iterable<BSPTree<Euclidean2D, Vector2D, Line, SubLine>> splitters = attribute.getSplitters();
             if (attribute.getPlusOutside() != null) {
@@ -1049,16 +1164,20 @@ public class PolygonsSet
             }
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void visitLeafNode(final BSPTree<Euclidean2D, Vector2D, Line, SubLine> node) {
         }
 
-        /** Add the contribution of a boundary facet.
-         * @param sub boundary facet
-         * @param node node containing segment
+        /**
+         * Add the contribution of a boundary facet.
+         *
+         * @param sub       boundary facet
+         * @param node      node containing segment
          * @param splitters splitters for the boundary facet
-         * @param reversed if true, the facet has the inside on its plus side
+         * @param reversed  if true, the facet has the inside on its plus side
          */
         private void addContribution(final SubLine sub,
                                      final BSPTree<Euclidean2D, Vector2D, Line, SubLine> node,
@@ -1069,32 +1188,34 @@ public class PolygonsSet
 
                 // find the 2D points
                 final Vector2D startV = Double.isInfinite(i.getInf()) ?
-                                        null : sub.getHyperplane().toSpace(new Vector1D(i.getInf()));
-                final Vector2D endV   = Double.isInfinite(i.getSup()) ?
-                                        null : sub.getHyperplane().toSpace(new Vector1D(i.getSup()));
+                        null : sub.getHyperplane().toSpace(new Vector1D(i.getInf()));
+                final Vector2D endV = Double.isInfinite(i.getSup()) ?
+                        null : sub.getHyperplane().toSpace(new Vector1D(i.getSup()));
 
                 // recover the connectivity information
                 final BSPTree<Euclidean2D, Vector2D, Line, SubLine> startN = selectClosest(startV, splitters);
-                final BSPTree<Euclidean2D, Vector2D, Line, SubLine> endN   = selectClosest(endV, splitters);
+                final BSPTree<Euclidean2D, Vector2D, Line, SubLine> endN = selectClosest(endV, splitters);
 
                 if (reversed) {
                     segments.add(new ConnectableSegment(endV, startV, sub.getHyperplane().getReverse(),
-                                                        node, endN, startN));
+                            node, endN, startN));
                 } else {
                     segments.add(new ConnectableSegment(startV, endV, sub.getHyperplane(),
-                                                        node, startN, endN));
+                            node, startN, endN));
                 }
 
             }
         }
 
-        /** Select the node whose cut sub-hyperplane is closest to specified point.
-         * @param point reference point
+        /**
+         * Select the node whose cut sub-hyperplane is closest to specified point.
+         *
+         * @param point      reference point
          * @param candidates candidate nodes
          * @return node closest to point, or null if no node is closer than tolerance
          */
         private BSPTree<Euclidean2D, Vector2D, Line, SubLine>
-            selectClosest(final Vector2D point, final Iterable<BSPTree<Euclidean2D, Vector2D, Line, SubLine>> candidates) {
+        selectClosest(final Vector2D point, final Iterable<BSPTree<Euclidean2D, Vector2D, Line, SubLine>> candidates) {
 
             if (point == null) {
                 return null;
@@ -1107,7 +1228,7 @@ public class PolygonsSet
                 final double distance = FastMath.abs(node.getCut().getHyperplane().getOffset(point));
                 if (distance < min) {
                     selected = node;
-                    min      = distance;
+                    min = distance;
                 }
             }
 
@@ -1115,7 +1236,9 @@ public class PolygonsSet
 
         }
 
-        /** Get the segments.
+        /**
+         * Get the segments.
+         *
          * @return built segments
          */
         public List<ConnectableSegment> getSegments() {

@@ -16,14 +16,14 @@
  */
 package org.hipparchus.linear;
 
+import org.hipparchus.complex.Complex;
+
 import java.util.Arrays;
 import java.util.Comparator;
 
-import org.hipparchus.complex.Complex;
-
 /**
  * Given a matrix A, it computes a complex eigen decomposition A = VDV^{T}.
- *
+ * <p>
  * It ensures that eigen values in the diagonal of D are in ascending order.
  *
  */
@@ -53,23 +53,24 @@ public class OrderedComplexEigenDecomposition extends ComplexEigenDecomposition 
      * double, double, Comparator)} with a comparator using real ordering as the primary
      * sort order and imaginary ordering as the secondary sort order..
      * </p>
-     * @param matrix real matrix.
+     *
+     * @param matrix               real matrix.
      * @param eigenVectorsEquality threshold below which eigenvectors are considered equal
-     * @param epsilon Epsilon used for internal tests (e.g. is singular, eigenvalue ratio, etc.)
-     * @param epsilonAVVDCheck Epsilon criteria for final AV=VD check
+     * @param epsilon              Epsilon used for internal tests (e.g. is singular, eigenvalue ratio, etc.)
+     * @param epsilonAVVDCheck     Epsilon criteria for final AV=VD check
      * @since 1.9
      */
     public OrderedComplexEigenDecomposition(final RealMatrix matrix, final double eigenVectorsEquality,
                                             final double epsilon, final double epsilonAVVDCheck) {
         this(matrix, eigenVectorsEquality, epsilon, epsilonAVVDCheck,
-             (c1, c2) -> {
-                 final int cR = Double.compare(c1.getReal(), c2.getReal());
-                 if (cR == 0) {
-                     return Double.compare(c1.getImaginary(), c2.getImaginary());
-                 } else {
-                     return cR;
-                 }
-             });
+                (c1, c2) -> {
+                    final int cR = Double.compare(c1.getReal(), c2.getReal());
+                    if (cR == 0) {
+                        return Double.compare(c1.getImaginary(), c2.getImaginary());
+                    } else {
+                        return cR;
+                    }
+                });
     }
 
     /**
@@ -82,10 +83,11 @@ public class OrderedComplexEigenDecomposition extends ComplexEigenDecomposition 
      * a new inverse iteration with a different start vector. This value should be
      * much larger than {@code epsilon} which is used for convergence
      * </p>
-     * @param matrix real matrix.
-     * @param eigenVectorsEquality threshold below which eigenvectors are considered equal
-     * @param epsilon Epsilon used for internal tests (e.g. is singular, eigenvalue ratio, etc.)
-     * @param epsilonAVVDCheck Epsilon criteria for final AV=VD check
+     *
+     * @param matrix                real matrix.
+     * @param eigenVectorsEquality  threshold below which eigenvectors are considered equal
+     * @param epsilon               Epsilon used for internal tests (e.g. is singular, eigenvalue ratio, etc.)
+     * @param epsilonAVVDCheck      Epsilon criteria for final AV=VD check
      * @param eigenValuesComparator comparator for sorting eigen values
      * @since 3.0
      */
@@ -117,7 +119,7 @@ public class OrderedComplexEigenDecomposition extends ComplexEigenDecomposition 
             D.setEntry(eij.index, eij.index, previousValue);
 
             // exchanging V
-            for (int k = 0; k  < matrix.getRowDimension(); ++k) {
+            for (int k = 0; k < matrix.getRowDimension(); ++k) {
                 final Complex previous = V.getEntry(k, ij);
                 V.setEntry(k, ij, V.getEntry(k, eij.index));
                 V.setEntry(k, eij.index, previous);
@@ -139,31 +141,42 @@ public class OrderedComplexEigenDecomposition extends ComplexEigenDecomposition 
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldMatrix<Complex> getVT() {
         return getV().transpose();
     }
 
-    /** Container for index and eigenvalue pair. */
+    /**
+     * Container for index and eigenvalue pair.
+     */
     private static class IndexedEigenvalue {
 
-        /** Index in the diagonal matrix. */
+        /**
+         * Eigenvalue.
+         */
+        private final Complex eigenValue;
+        /**
+         * Index in the diagonal matrix.
+         */
         private int index;
 
-        /** Eigenvalue. */
-        private final Complex eigenValue;
-
-        /** Build the container from its fields.
-         * @param index index in the diagonal matrix
+        /**
+         * Build the container from its fields.
+         *
+         * @param index      index in the diagonal matrix
          * @param eigenvalue eigenvalue
          */
         IndexedEigenvalue(final int index, final Complex eigenvalue) {
-            this.index      = index;
+            this.index = index;
             this.eigenValue = eigenvalue;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean equals(final Object other) {
 
@@ -182,6 +195,7 @@ public class OrderedComplexEigenDecomposition extends ComplexEigenDecomposition 
 
         /**
          * Get a hashCode for the pair.
+         *
          * @return a hash code value for this object
          */
         @Override

@@ -27,12 +27,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.regex.Pattern;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the MathUtils class.
@@ -58,15 +53,15 @@ final class MathUtilsTest {
     @Test
     void testHash() {
         double[] testArray = {
-            Double.NaN,
-            Double.POSITIVE_INFINITY,
-            Double.NEGATIVE_INFINITY,
-            1d,
-            0d,
-            1E-14,
-            (1 + 1E-14),
-            Double.MIN_VALUE,
-            Double.MAX_VALUE };
+                Double.NaN,
+                Double.POSITIVE_INFINITY,
+                Double.NEGATIVE_INFINITY,
+                1d,
+                0d,
+                1E-14,
+                (1 + 1E-14),
+                Double.MIN_VALUE,
+                Double.MAX_VALUE};
         for (int i = 0; i < testArray.length; i++) {
             for (int j = 0; j < testArray.length; j++) {
                 if (i == j) {
@@ -83,14 +78,14 @@ final class MathUtilsTest {
     @Test
     void testArrayHash() {
         assertEquals(0, MathUtils.hash(null));
-        assertEquals(MathUtils.hash(new double[] {
-                                      Double.NaN, Double.POSITIVE_INFINITY,
-                                      Double.NEGATIVE_INFINITY, 1d, 0d
-                                    }),
-                     MathUtils.hash(new double[] {
-                                      Double.NaN, Double.POSITIVE_INFINITY,
-                                      Double.NEGATIVE_INFINITY, 1d, 0d
-                                    }));
+        assertEquals(MathUtils.hash(new double[]{
+                        Double.NaN, Double.POSITIVE_INFINITY,
+                        Double.NEGATIVE_INFINITY, 1d, 0d
+                }),
+                MathUtils.hash(new double[]{
+                        Double.NaN, Double.POSITIVE_INFINITY,
+                        Double.NEGATIVE_INFINITY, 1d, 0d
+                }));
         assertNotEquals(MathUtils.hash(new double[]{1d}), MathUtils.hash(new double[]{FastMath.nextAfter(1d, 2d)}));
         assertNotEquals(MathUtils.hash(new double[]{1d}), MathUtils.hash(new double[]{1d, 1d}));
     }
@@ -127,9 +122,9 @@ final class MathUtilsTest {
 
     @Test
     void testIndicatorByte() {
-        assertEquals((byte)1, MathUtils.copySign((byte)1, (byte)2));
-        assertEquals((byte)1, MathUtils.copySign((byte)1, (byte)0));
-        assertEquals((byte)(-1), MathUtils.copySign((byte)1, (byte)(-2)));
+        assertEquals((byte) 1, MathUtils.copySign((byte) 1, (byte) 2));
+        assertEquals((byte) 1, MathUtils.copySign((byte) 1, (byte) 0));
+        assertEquals((byte) (-1), MathUtils.copySign((byte) 1, (byte) (-2)));
     }
 
     @Test
@@ -148,9 +143,9 @@ final class MathUtilsTest {
 
     @Test
     void testIndicatorShort() {
-        assertEquals((short)1, MathUtils.copySign((short)1, (short)2));
-        assertEquals((short)1, MathUtils.copySign((short)1, (short)0));
-        assertEquals((short)(-1), MathUtils.copySign((short)1, (short)(-2)));
+        assertEquals((short) 1, MathUtils.copySign((short) 1, (short) 2));
+        assertEquals((short) 1, MathUtils.copySign((short) 1, (short) 0));
+        assertEquals((short) (-1), MathUtils.copySign((short) 1, (short) (-2)));
     }
 
     @Test
@@ -195,29 +190,29 @@ final class MathUtilsTest {
         double orig = offset + 122456789 * period + delta;
         double expected = delta;
         assertEquals(expected,
-                            MathUtils.reduce(orig, period, offset),
-                            1e-7);
+                MathUtils.reduce(orig, period, offset),
+                1e-7);
         assertEquals(expected,
-                            MathUtils.reduce(orig, -period, offset),
-                            1e-7);
+                MathUtils.reduce(orig, -period, offset),
+                1e-7);
 
         orig = offset - 123356789 * period - delta;
         expected = FastMath.abs(period) - delta;
         assertEquals(expected,
-                            MathUtils.reduce(orig, period, offset),
-                            1e-6);
+                MathUtils.reduce(orig, period, offset),
+                1e-6);
         assertEquals(expected,
-                            MathUtils.reduce(orig, -period, offset),
-                            1e-6);
+                MathUtils.reduce(orig, -period, offset),
+                1e-6);
 
         orig = offset - 123446789 * period + delta;
         expected = delta;
         assertEquals(expected,
-                            MathUtils.reduce(orig, period, offset),
-                            1e-6);
+                MathUtils.reduce(orig, period, offset),
+                1e-6);
         assertEquals(expected,
-                            MathUtils.reduce(orig, -period, offset),
-                            1e-6);
+                MathUtils.reduce(orig, -period, offset),
+                1e-6);
 
         assertTrue(Double.isNaN(MathUtils.reduce(orig, Double.NaN, offset)));
         assertTrue(Double.isNaN(MathUtils.reduce(Double.NaN, period, offset)));
@@ -235,7 +230,7 @@ final class MathUtilsTest {
         assertTrue(Double.isNaN(MathUtils.reduce(Double.POSITIVE_INFINITY,
                 Double.POSITIVE_INFINITY, offset)));
         assertTrue(Double.isNaN(MathUtils.reduce(Double.POSITIVE_INFINITY,
-                Double.POSITIVE_INFINITY,  Double.POSITIVE_INFINITY)));
+                Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY)));
     }
 
     @Test
@@ -302,19 +297,19 @@ final class MathUtilsTest {
         }
 
         try {
-            MathUtils.checkFinite(new double[] {0, -1, Double.POSITIVE_INFINITY, -2, 3});
+            MathUtils.checkFinite(new double[]{0, -1, Double.POSITIVE_INFINITY, -2, 3});
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.NOT_FINITE_NUMBER, e.getSpecifier());
         }
         try {
-            MathUtils.checkFinite(new double[] {1, Double.NEGATIVE_INFINITY, -2, 3});
+            MathUtils.checkFinite(new double[]{1, Double.NEGATIVE_INFINITY, -2, 3});
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.NOT_FINITE_NUMBER, e.getSpecifier());
         }
         try {
-            MathUtils.checkFinite(new double[] {4, 3, -1, Double.NaN, -2, 1});
+            MathUtils.checkFinite(new double[]{4, 3, -1, Double.NaN, -2, 1});
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.NOT_FINITE_NUMBER, e.getSpecifier());

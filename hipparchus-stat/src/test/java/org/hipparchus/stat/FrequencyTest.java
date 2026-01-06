@@ -30,12 +30,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link Frequency} class.
@@ -44,14 +39,16 @@ final class FrequencyTest {
     private static final long ONE_LONG = 1L;
     private static final long TWO_LONG = 2L;
     private static final long THREE_LONG = 3L;
-    private static final int  ONE = 1;
-    private static final int  TWO = 2;
-    private static final int  THREE = 3 ;
+    private static final int ONE = 1;
+    private static final int TWO = 2;
+    private static final int THREE = 3;
     private static final char CHAR_A = 'a';
 
     private static final double TOLERANCE = 10E-15d;
 
-    /** test freq counts */
+    /**
+     * test freq counts
+     */
     @Test
     void testCounts() {
         Frequency<Long> f = new Frequency<>();
@@ -66,8 +63,8 @@ final class FrequencyTest {
         assertEquals(0, f.getCount(3L), "three frequency count");
         assertEquals(4, f.getSumFreq(), "total count");
         assertEquals(0, f.getCumFreq(0L), "zero cumulative frequency");
-        assertEquals(3,  f.getCumFreq(1L),  "one cumulative frequency");
-        assertEquals(4,  f.getCumFreq(2L),  "two cumulative frequency");
+        assertEquals(3, f.getCumFreq(1L), "one cumulative frequency");
+        assertEquals(4, f.getCumFreq(2L), "two cumulative frequency");
         assertEquals(4, f.getCumFreq(5L), "five cumulative frequency");
 
         f.clear();
@@ -116,9 +113,9 @@ final class FrequencyTest {
         f.addValue("One");
         f.addValue("oNe");
         f.addValue("Z");
-        assertEquals(3 ,  f.getCount("one"),  "one count");
-        assertEquals(1 ,  f.getCumPct("Z"), TOLERANCE, "Z cumulative pct -- case insensitive");
-        assertEquals(1 ,  f.getCumPct("z"), TOLERANCE, "z cumulative pct -- case insensitive");
+        assertEquals(3, f.getCount("one"), "one count");
+        assertEquals(1, f.getCumPct("Z"), TOLERANCE, "Z cumulative pct -- case insensitive");
+        assertEquals(1, f.getCumPct("z"), TOLERANCE, "z cumulative pct -- case insensitive");
     }
 
     @Test
@@ -140,7 +137,9 @@ final class FrequencyTest {
         assertEquals(1.0, f.getCumPct('e'), 0.0);
     }
 
-    /** test pcts */
+    /**
+     * test pcts
+     */
     @Test
     void testPcts() {
         Frequency<Long> f = new Frequency<>();
@@ -164,7 +163,9 @@ final class FrequencyTest {
         assertEquals(0.0, f.getCumPct(0L), TOLERANCE, "zero cum pct");
     }
 
-    /** test empty table */
+    /**
+     * test empty table
+     */
     @Test
     void testEmptyTable() {
         final Frequency<Integer> freq = new Frequency<>();
@@ -190,10 +191,10 @@ final class FrequencyTest {
         f.addValue(6);
 
         assertEquals(0.25d, f.getCumPct(3), TOLERANCE, "cum freq, single entry");
-        assertEquals(1.0d,  f.getCumPct(6), TOLERANCE, "cum freq, single entry");
+        assertEquals(1.0d, f.getCumPct(6), TOLERANCE, "cum freq, single entry");
 
-        assertEquals(0.0d,  f.getCumPct(1), TOLERANCE, "cum freq, single entry");
-        assertEquals(1.0d,  f.getCumPct(10), TOLERANCE, "cum freq, single entry");
+        assertEquals(0.0d, f.getCumPct(1), TOLERANCE, "cum freq, single entry");
+        assertEquals(1.0d, f.getCumPct(10), TOLERANCE, "cum freq, single entry");
     }
 
     /**
@@ -378,7 +379,7 @@ final class FrequencyTest {
         mode = f.getMode();
         assertEquals(2, mode.size());
         assertEquals("2", mode.get(0));
-        assertEquals("3",mode.get(1));
+        assertEquals("3", mode.get(1));
 
         f.addValue("2");
         mode = f.getMode();

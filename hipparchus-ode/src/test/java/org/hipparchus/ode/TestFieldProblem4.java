@@ -22,8 +22,6 @@
 
 package org.hipparchus.ode;
 
-import java.lang.reflect.Array;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.analysis.solvers.BracketedRealFieldUnivariateSolver;
@@ -35,9 +33,11 @@ import org.hipparchus.ode.events.FieldODEEventHandler;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathArrays;
 
+import java.lang.reflect.Array;
+
 /**
  * This class is used in the junit tests for the ODE integrators.
-
+ *
  * <p>This specific problem is the following differential equation :
  * <pre>
  *    x'' = -x
@@ -48,25 +48,29 @@ import org.hipparchus.util.MathArrays;
  * </pre>
  * The theoretical solution of this problem is x = |sin(t+a)|
  * </p>
-
+ *
  * @param <T> the type of the field elements
  */
 public class TestFieldProblem4<T extends CalculusFieldElement<T>>
-    extends TestFieldProblemAbstract<T> {
+        extends TestFieldProblemAbstract<T> {
 
     private static final double OFFSET = 1.2;
 
-    /** Time offset. */
+    /**
+     * Time offset.
+     */
     private T a;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param field field to which elements belong
      */
     public TestFieldProblem4(Field<T> field) {
         super(convert(field, 0.0),
-              createY0(field),
-              convert(field, 15),
-              convert(field, 1.0, 0.0));
+                createY0(field),
+                convert(field, 15),
+                convert(field, 1.0, 0.0));
         a = convert(field, OFFSET);
     }
 
@@ -82,7 +86,7 @@ public class TestFieldProblem4<T extends CalculusFieldElement<T>>
     public FieldODEEventDetector<T>[] getEventDetectors(final double maxCheck, final T threshold, final int maxIter) {
         @SuppressWarnings("unchecked")
         FieldODEEventDetector<T>[] handlers =
-                        (FieldODEEventDetector<T>[]) Array.newInstance(FieldODEEventDetector.class, 2);
+                (FieldODEEventDetector<T>[]) Array.newInstance(FieldODEEventDetector.class, 2);
         handlers[0] = new Bounce<>(maxCheck, threshold, maxIter);
         handlers[1] = new Stop<>(maxCheck, threshold, maxIter);
         return handlers;
@@ -90,6 +94,7 @@ public class TestFieldProblem4<T extends CalculusFieldElement<T>>
 
     /**
      * Get the theoretical events times.
+     *
      * @return theoretical events times
      */
     @Override
@@ -122,19 +127,19 @@ public class TestFieldProblem4<T extends CalculusFieldElement<T>>
     }
 
     private static abstract class BaseDetector<T extends CalculusFieldElement<T>>
-        implements FieldODEEventDetector<T>, FieldODEEventHandler<T> {
+            implements FieldODEEventDetector<T>, FieldODEEventHandler<T> {
 
-        final double                                maxCheck;
-        final int                                   maxIter;
+        final double maxCheck;
+        final int maxIter;
         final BracketedRealFieldUnivariateSolver<T> solver;
 
         protected BaseDetector(final double maxCheck, final T threshold, final int maxIter) {
-            this.maxCheck  = maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new FieldBracketingNthOrderBrentSolver<>(threshold.getField().getZero(),
-                                                                      threshold,
-                                                                      threshold.getField().getZero(),
-                                                                      5);
+            this.maxCheck = maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new FieldBracketingNthOrderBrentSolver<>(threshold.getField().getZero(),
+                    threshold,
+                    threshold.getField().getZero(),
+                    5);
         }
 
         public FieldAdaptableInterval<T> getMaxCheckInterval() {

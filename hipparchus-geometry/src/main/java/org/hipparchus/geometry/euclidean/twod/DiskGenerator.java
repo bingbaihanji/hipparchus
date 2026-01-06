@@ -21,29 +21,34 @@
  */
 package org.hipparchus.geometry.euclidean.twod;
 
-import java.util.List;
-
 import org.hipparchus.fraction.BigFraction;
 import org.hipparchus.geometry.enclosing.EnclosingBall;
 import org.hipparchus.geometry.enclosing.SupportBallGenerator;
 import org.hipparchus.util.FastMath;
 
-/** Class generating an enclosing ball from its support points.
+import java.util.List;
+
+/**
+ * Class generating an enclosing ball from its support points.
  */
 public class DiskGenerator implements SupportBallGenerator<Euclidean2D, Vector2D> {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public DiskGenerator() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public EnclosingBall<Euclidean2D, Vector2D> ballOnSupport(final List<Vector2D> support) {
 
@@ -66,7 +71,7 @@ public class DiskGenerator implements SupportBallGenerator<Euclidean2D, Vector2D
                     // points belong to the ball
                     // see <https://github.com/Hipparchus-Math/hipparchus/issues/20>
                     final double r = FastMath.max(Vector2D.distance(vA, center),
-                                                  Vector2D.distance(vB, center));
+                            Vector2D.distance(vB, center));
                     return new EnclosingBall<>(center, r, vA, vB);
 
                 } else {
@@ -93,32 +98,32 @@ public class DiskGenerator implements SupportBallGenerator<Euclidean2D, Vector2D
                     // Note that the minors m_11, m_12 and m_13 all have the last column
                     // filled with 1.0, hence simplifying the computation
                     final BigFraction[] c2 = {
-                        new BigFraction(vA.getX()), new BigFraction(vB.getX()), new BigFraction(vC.getX())
+                            new BigFraction(vA.getX()), new BigFraction(vB.getX()), new BigFraction(vC.getX())
                     };
                     final BigFraction[] c3 = {
-                        new BigFraction(vA.getY()), new BigFraction(vB.getY()), new BigFraction(vC.getY())
+                            new BigFraction(vA.getY()), new BigFraction(vB.getY()), new BigFraction(vC.getY())
                     };
                     final BigFraction[] c1 = {
-                        c2[0].multiply(c2[0]).add(c3[0].multiply(c3[0])),
-                        c2[1].multiply(c2[1]).add(c3[1].multiply(c3[1])),
-                        c2[2].multiply(c2[2]).add(c3[2].multiply(c3[2]))
+                            c2[0].multiply(c2[0]).add(c3[0].multiply(c3[0])),
+                            c2[1].multiply(c2[1]).add(c3[1].multiply(c3[1])),
+                            c2[2].multiply(c2[2]).add(c3[2].multiply(c3[2]))
                     };
                     final BigFraction twoM11 = minor(c2, c3).multiply(2);
-                    final BigFraction m12    = minor(c1, c3);
-                    final BigFraction m13    = minor(c1, c2);
-                    final Vector2D center    = new Vector2D( m12.divide(twoM11).doubleValue(),
-                                                            -m13.divide(twoM11).doubleValue());
+                    final BigFraction m12 = minor(c1, c3);
+                    final BigFraction m13 = minor(c1, c2);
+                    final Vector2D center = new Vector2D(m12.divide(twoM11).doubleValue(),
+                            -m13.divide(twoM11).doubleValue());
 
-                     // we could have computed r directly from the minors above
-                     // (it was done this way up to Hipparchus 1.0), but as center
-                     // is approximated in the computation above, it is better to
-                     // take the final value of center and compute r from the distances
-                     // to center of all support points, using a max to ensure all support
-                     // points belong to the ball
-                     // see <https://github.com/Hipparchus-Math/hipparchus/issues/20>
-                     final double r = FastMath.max(Vector2D.distance(vA, center),
-                                                   FastMath.max(Vector2D.distance(vB, center),
-                                                                Vector2D.distance(vC, center)));
+                    // we could have computed r directly from the minors above
+                    // (it was done this way up to Hipparchus 1.0), but as center
+                    // is approximated in the computation above, it is better to
+                    // take the final value of center and compute r from the distances
+                    // to center of all support points, using a max to ensure all support
+                    // points belong to the ball
+                    // see <https://github.com/Hipparchus-Math/hipparchus/issues/20>
+                    final double r = FastMath.max(Vector2D.distance(vA, center),
+                            FastMath.max(Vector2D.distance(vB, center),
+                                    Vector2D.distance(vC, center)));
                     return new EnclosingBall<>(center, r, vA, vB, vC);
 
                 }
@@ -126,13 +131,15 @@ public class DiskGenerator implements SupportBallGenerator<Euclidean2D, Vector2D
         }
     }
 
-    /** Compute a dimension 3 minor, when 3<sup>d</sup> column is known to be filled with 1.0.
+    /**
+     * Compute a dimension 3 minor, when 3<sup>d</sup> column is known to be filled with 1.0.
+     *
      * @param c1 first column
      * @param c2 second column
      * @return value of the minor computed has an exact fraction
      */
     private BigFraction minor(final BigFraction[] c1, final BigFraction[] c2) {
-        return      c2[0].multiply(c1[2].subtract(c1[1])).
+        return c2[0].multiply(c1[2].subtract(c1[1])).
                 add(c2[1].multiply(c1[0].subtract(c1[2]))).
                 add(c2[2].multiply(c1[1].subtract(c1[0])));
     }

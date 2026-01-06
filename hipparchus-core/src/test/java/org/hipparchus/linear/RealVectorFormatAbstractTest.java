@@ -29,19 +29,12 @@ import java.text.NumberFormat;
 import java.text.ParsePosition;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class RealVectorFormatAbstractTest {
 
     RealVectorFormat realVectorFormat = null;
     RealVectorFormat realVectorFormatSquare = null;
-
-    protected abstract Locale getLocale();
-
-    protected abstract char getDecimalCharacter();
 
     public RealVectorFormatAbstractTest() {
         realVectorFormat = RealVectorFormat.getRealVectorFormat(getLocale());
@@ -50,9 +43,13 @@ public abstract class RealVectorFormatAbstractTest {
         realVectorFormatSquare = new RealVectorFormat("[", "]", " : ", nf);
     }
 
+    protected abstract Locale getLocale();
+
+    protected abstract char getDecimalCharacter();
+
     @Test
     public void testSimpleNoDecimals() {
-        ArrayRealVector c = new ArrayRealVector(new double[] {1, 1, 1});
+        ArrayRealVector c = new ArrayRealVector(new double[]{1, 1, 1});
         String expected = "{1; 1; 1}";
         String actual = realVectorFormat.format(c);
         assertEquals(expected, actual);
@@ -60,67 +57,67 @@ public abstract class RealVectorFormatAbstractTest {
 
     @Test
     public void testSimpleWithDecimals() {
-        ArrayRealVector c = new ArrayRealVector(new double[] {1.23, 1.43, 1.63});
+        ArrayRealVector c = new ArrayRealVector(new double[]{1.23, 1.43, 1.63});
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "23; 1" + getDecimalCharacter() +
-            "43; 1" + getDecimalCharacter() +
-            "63}";
+                "{1" + getDecimalCharacter() +
+                        "23; 1" + getDecimalCharacter() +
+                        "43; 1" + getDecimalCharacter() +
+                        "63}";
         String actual = realVectorFormat.format(c);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testSimpleWithDecimalsTrunc() {
-        ArrayRealVector c = new ArrayRealVector(new double[] {1.232323232323, 1.43434343434343, 1.633333333333});
+        ArrayRealVector c = new ArrayRealVector(new double[]{1.232323232323, 1.43434343434343, 1.633333333333});
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "2323232323; 1" + getDecimalCharacter() +
-            "4343434343; 1" + getDecimalCharacter() +
-            "6333333333}";
+                "{1" + getDecimalCharacter() +
+                        "2323232323; 1" + getDecimalCharacter() +
+                        "4343434343; 1" + getDecimalCharacter() +
+                        "6333333333}";
         String actual = realVectorFormat.format(c);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testNegativeX() {
-        ArrayRealVector c = new ArrayRealVector(new double[] {-1.232323232323, 1.43, 1.63});
+        ArrayRealVector c = new ArrayRealVector(new double[]{-1.232323232323, 1.43, 1.63});
         String expected =
-            "{-1"    + getDecimalCharacter() +
-            "2323232323; 1" + getDecimalCharacter() +
-            "43; 1" + getDecimalCharacter() +
-            "63}";
+                "{-1" + getDecimalCharacter() +
+                        "2323232323; 1" + getDecimalCharacter() +
+                        "43; 1" + getDecimalCharacter() +
+                        "63}";
         String actual = realVectorFormat.format(c);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testNegativeY() {
-        ArrayRealVector c = new ArrayRealVector(new double[] {1.23, -1.434343434343, 1.63});
+        ArrayRealVector c = new ArrayRealVector(new double[]{1.23, -1.434343434343, 1.63});
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "23; -1" + getDecimalCharacter() +
-            "4343434343; 1" + getDecimalCharacter() +
-            "63}";
+                "{1" + getDecimalCharacter() +
+                        "23; -1" + getDecimalCharacter() +
+                        "4343434343; 1" + getDecimalCharacter() +
+                        "63}";
         String actual = realVectorFormat.format(c);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testNegativeZ() {
-        ArrayRealVector c = new ArrayRealVector(new double[] {1.23, 1.43, -1.633333333333});
+        ArrayRealVector c = new ArrayRealVector(new double[]{1.23, 1.43, -1.633333333333});
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "23; 1" + getDecimalCharacter() +
-            "43; -1" + getDecimalCharacter() +
-            "6333333333}";
+                "{1" + getDecimalCharacter() +
+                        "23; 1" + getDecimalCharacter() +
+                        "43; -1" + getDecimalCharacter() +
+                        "6333333333}";
         String actual = realVectorFormat.format(c);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testNonDefaultSetting() {
-        ArrayRealVector c = new ArrayRealVector(new double[] {1, 1, 1});
+        ArrayRealVector c = new ArrayRealVector(new double[]{1, 1, 1});
         String expected = "[1 : 1 : 1]";
         String actual = realVectorFormatSquare.format(c);
         assertEquals(expected, actual);
@@ -131,12 +128,12 @@ public abstract class RealVectorFormatAbstractTest {
         Locale defaultLocal = Locale.getDefault();
         Locale.setDefault(getLocale());
 
-        ArrayRealVector c = new ArrayRealVector(new double[] {232.22222222222, -342.3333333333, 432.44444444444});
+        ArrayRealVector c = new ArrayRealVector(new double[]{232.22222222222, -342.3333333333, 432.44444444444});
         String expected =
-            "{232"    + getDecimalCharacter() +
-            "2222222222; -342" + getDecimalCharacter() +
-            "3333333333; 432" + getDecimalCharacter() +
-            "4444444444}";
+                "{232" + getDecimalCharacter() +
+                        "2222222222; -342" + getDecimalCharacter() +
+                        "3333333333; 432" + getDecimalCharacter() +
+                        "4444444444}";
         String actual = (new RealVectorFormat()).format(c);
         assertEquals(expected, actual);
 
@@ -145,7 +142,7 @@ public abstract class RealVectorFormatAbstractTest {
 
     @Test
     public void testNan() {
-        ArrayRealVector c = new ArrayRealVector(new double[] {Double.NaN, Double.NaN, Double.NaN});
+        ArrayRealVector c = new ArrayRealVector(new double[]{Double.NaN, Double.NaN, Double.NaN});
         String expected = "{(NaN); (NaN); (NaN)}";
         String actual = realVectorFormat.format(c);
         assertEquals(expected, actual);
@@ -153,7 +150,7 @@ public abstract class RealVectorFormatAbstractTest {
 
     @Test
     public void testPositiveInfinity() {
-        ArrayRealVector c = new ArrayRealVector(new double[] {
+        ArrayRealVector c = new ArrayRealVector(new double[]{
                 Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY
         });
         String expected = "{(Infinity); (Infinity); (Infinity)}";
@@ -163,7 +160,7 @@ public abstract class RealVectorFormatAbstractTest {
 
     @Test
     public void tesNegativeInfinity() {
-        ArrayRealVector c = new ArrayRealVector(new double[] {
+        ArrayRealVector c = new ArrayRealVector(new double[]{
                 Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY
         });
         String expected = "{(-Infinity); (-Infinity); (-Infinity)}";
@@ -174,14 +171,14 @@ public abstract class RealVectorFormatAbstractTest {
     @Test
     public void testParseSimpleNoDecimals() {
         String source = "{1; 1; 1}";
-        ArrayRealVector expected = new ArrayRealVector(new double[] {1, 1, 1});
+        ArrayRealVector expected = new ArrayRealVector(new double[]{1, 1, 1});
         ArrayRealVector actual = realVectorFormat.parse(source);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testParseIgnoredWhitespace() {
-        ArrayRealVector expected = new ArrayRealVector(new double[] {1, 1, 1});
+        ArrayRealVector expected = new ArrayRealVector(new double[]{1, 1, 1});
         ParsePosition pos1 = new ParsePosition(0);
         String source1 = "{1;1;1}";
         assertEquals(expected, realVectorFormat.parse(source1, pos1));
@@ -195,11 +192,11 @@ public abstract class RealVectorFormatAbstractTest {
     @Test
     public void testParseSimpleWithDecimals() {
         String source =
-            "{1" + getDecimalCharacter() +
-            "23; 1" + getDecimalCharacter() +
-            "43; 1" + getDecimalCharacter() +
-            "63}";
-        ArrayRealVector expected = new ArrayRealVector(new double[] {1.23, 1.43, 1.63});
+                "{1" + getDecimalCharacter() +
+                        "23; 1" + getDecimalCharacter() +
+                        "43; 1" + getDecimalCharacter() +
+                        "63}";
+        ArrayRealVector expected = new ArrayRealVector(new double[]{1.23, 1.43, 1.63});
         ArrayRealVector actual = realVectorFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -207,11 +204,11 @@ public abstract class RealVectorFormatAbstractTest {
     @Test
     public void testParseSimpleWithDecimalsTrunc() {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323; 1" + getDecimalCharacter() +
-            "4343; 1" + getDecimalCharacter() +
-            "6333}";
-        ArrayRealVector expected = new ArrayRealVector(new double[] {1.2323, 1.4343, 1.6333});
+                "{1" + getDecimalCharacter() +
+                        "2323; 1" + getDecimalCharacter() +
+                        "4343; 1" + getDecimalCharacter() +
+                        "6333}";
+        ArrayRealVector expected = new ArrayRealVector(new double[]{1.2323, 1.4343, 1.6333});
         ArrayRealVector actual = realVectorFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -219,11 +216,11 @@ public abstract class RealVectorFormatAbstractTest {
     @Test
     public void testParseNegativeX() {
         String source =
-            "{-1" + getDecimalCharacter() +
-            "2323; 1" + getDecimalCharacter() +
-            "4343; 1" + getDecimalCharacter() +
-            "6333}";
-        ArrayRealVector expected = new ArrayRealVector(new double[] {-1.2323, 1.4343, 1.6333});
+                "{-1" + getDecimalCharacter() +
+                        "2323; 1" + getDecimalCharacter() +
+                        "4343; 1" + getDecimalCharacter() +
+                        "6333}";
+        ArrayRealVector expected = new ArrayRealVector(new double[]{-1.2323, 1.4343, 1.6333});
         ArrayRealVector actual = realVectorFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -231,11 +228,11 @@ public abstract class RealVectorFormatAbstractTest {
     @Test
     public void testParseNegativeY() {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323; -1" + getDecimalCharacter() +
-            "4343; 1" + getDecimalCharacter() +
-            "6333}";
-        ArrayRealVector expected = new ArrayRealVector(new double[] {1.2323, -1.4343, 1.6333});
+                "{1" + getDecimalCharacter() +
+                        "2323; -1" + getDecimalCharacter() +
+                        "4343; 1" + getDecimalCharacter() +
+                        "6333}";
+        ArrayRealVector expected = new ArrayRealVector(new double[]{1.2323, -1.4343, 1.6333});
         ArrayRealVector actual = realVectorFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -243,11 +240,11 @@ public abstract class RealVectorFormatAbstractTest {
     @Test
     public void testParseNegativeZ() {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323; 1" + getDecimalCharacter() +
-            "4343; -1" + getDecimalCharacter() +
-            "6333}";
-        ArrayRealVector expected = new ArrayRealVector(new double[] {1.2323, 1.4343, -1.6333});
+                "{1" + getDecimalCharacter() +
+                        "2323; 1" + getDecimalCharacter() +
+                        "4343; -1" + getDecimalCharacter() +
+                        "6333}";
+        ArrayRealVector expected = new ArrayRealVector(new double[]{1.2323, 1.4343, -1.6333});
         ArrayRealVector actual = realVectorFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -255,11 +252,11 @@ public abstract class RealVectorFormatAbstractTest {
     @Test
     public void testParseNegativeAll() {
         String source =
-            "{-1" + getDecimalCharacter() +
-            "2323; -1" + getDecimalCharacter() +
-            "4343; -1" + getDecimalCharacter() +
-            "6333}";
-        ArrayRealVector expected = new ArrayRealVector(new double[] {-1.2323, -1.4343, -1.6333});
+                "{-1" + getDecimalCharacter() +
+                        "2323; -1" + getDecimalCharacter() +
+                        "4343; -1" + getDecimalCharacter() +
+                        "6333}";
+        ArrayRealVector expected = new ArrayRealVector(new double[]{-1.2323, -1.4343, -1.6333});
         ArrayRealVector actual = realVectorFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -267,11 +264,11 @@ public abstract class RealVectorFormatAbstractTest {
     @Test
     public void testParseZeroX() {
         String source =
-            "{0" + getDecimalCharacter() +
-            "0; -1" + getDecimalCharacter() +
-            "4343; 1" + getDecimalCharacter() +
-            "6333}";
-        ArrayRealVector expected = new ArrayRealVector(new double[] {0.0, -1.4343, 1.6333});
+                "{0" + getDecimalCharacter() +
+                        "0; -1" + getDecimalCharacter() +
+                        "4343; 1" + getDecimalCharacter() +
+                        "6333}";
+        ArrayRealVector expected = new ArrayRealVector(new double[]{0.0, -1.4343, 1.6333});
         ArrayRealVector actual = realVectorFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -279,11 +276,11 @@ public abstract class RealVectorFormatAbstractTest {
     @Test
     public void testParseNonDefaultSetting() {
         String source =
-            "[1" + getDecimalCharacter() +
-            "2323 : 1" + getDecimalCharacter() +
-            "4343 : 1" + getDecimalCharacter() +
-            "6333]";
-        ArrayRealVector expected = new ArrayRealVector(new double[] {1.2323, 1.4343, 1.6333});
+                "[1" + getDecimalCharacter() +
+                        "2323 : 1" + getDecimalCharacter() +
+                        "4343 : 1" + getDecimalCharacter() +
+                        "6333]";
+        ArrayRealVector expected = new ArrayRealVector(new double[]{1.2323, 1.4343, 1.6333});
         ArrayRealVector actual = realVectorFormatSquare.parse(source);
         assertEquals(expected, actual);
     }
@@ -292,14 +289,14 @@ public abstract class RealVectorFormatAbstractTest {
     public void testParseNan() {
         String source = "{(NaN); (NaN); (NaN)}";
         ArrayRealVector actual = realVectorFormat.parse(source);
-        assertEquals(new ArrayRealVector(new double[] {Double.NaN, Double.NaN, Double.NaN}), actual);
+        assertEquals(new ArrayRealVector(new double[]{Double.NaN, Double.NaN, Double.NaN}), actual);
     }
 
     @Test
     public void testParsePositiveInfinity() {
         String source = "{(Infinity); (Infinity); (Infinity)}";
         ArrayRealVector actual = realVectorFormat.parse(source);
-        assertEquals(new ArrayRealVector(new double[] {
+        assertEquals(new ArrayRealVector(new double[]{
                 Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY
         }), actual);
     }
@@ -308,7 +305,7 @@ public abstract class RealVectorFormatAbstractTest {
     public void testParseNegativeInfinity() {
         String source = "{(-Infinity); (-Infinity); (-Infinity)}";
         ArrayRealVector actual = realVectorFormat.parse(source);
-        assertEquals(new ArrayRealVector(new double[] {
+        assertEquals(new ArrayRealVector(new double[]{
                 Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY
         }), actual);
     }
@@ -341,7 +338,7 @@ public abstract class RealVectorFormatAbstractTest {
     public void testForgottenPrefix() {
         ParsePosition pos = new ParsePosition(0);
         final String source = "1; 1; 1}";
-        assertNull(new RealVectorFormat().parse(source, pos),"Should not parse <"+source+">");
+        assertNull(new RealVectorFormat().parse(source, pos), "Should not parse <" + source + ">");
         assertEquals(0, pos.getErrorIndex());
     }
 
@@ -349,7 +346,7 @@ public abstract class RealVectorFormatAbstractTest {
     public void testForgottenSeparator() {
         ParsePosition pos = new ParsePosition(0);
         final String source = "{1; 1 1}";
-        assertNull(new RealVectorFormat().parse(source, pos),"Should not parse <"+source+">");
+        assertNull(new RealVectorFormat().parse(source, pos), "Should not parse <" + source + ">");
         assertEquals(6, pos.getErrorIndex());
     }
 
@@ -357,7 +354,7 @@ public abstract class RealVectorFormatAbstractTest {
     public void testForgottenSuffix() {
         ParsePosition pos = new ParsePosition(0);
         final String source = "{1; 1; 1 ";
-        assertNull(new RealVectorFormat().parse(source, pos),"Should not parse <"+source+">");
+        assertNull(new RealVectorFormat().parse(source, pos), "Should not parse <" + source + ">");
         assertEquals(8, pos.getErrorIndex());
     }
 }

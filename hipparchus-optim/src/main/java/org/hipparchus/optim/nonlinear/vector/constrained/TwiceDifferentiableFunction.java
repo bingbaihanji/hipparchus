@@ -17,19 +17,21 @@
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
 
-
 import org.hipparchus.analysis.MultivariateFunction;
+import org.hipparchus.linear.ArrayRealVector;
 import org.hipparchus.linear.RealMatrix;
 import org.hipparchus.linear.RealVector;
-import org.hipparchus.linear.ArrayRealVector;
 
-/** A MultivariateFunction that also has a defined gradient and Hessian.
+/**
+ * A MultivariateFunction that also has a defined gradient and Hessian.
+ *
  * @since 3.1
  */
 public abstract class TwiceDifferentiableFunction implements MultivariateFunction {
     /**
      * Returns the dimensionality of the function domain.
      * If dim() returns (n) then this function expects an n-vector as its input.
+     *
      * @return the expected dimension of the function's domain
      */
     public abstract int dim();

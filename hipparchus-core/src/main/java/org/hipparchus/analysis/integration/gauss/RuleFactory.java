@@ -19,7 +19,9 @@ package org.hipparchus.analysis.integration.gauss;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.Pair;
 
-/** Interface for rules that determines the integration nodes and their weights.
+/**
+ * Interface for rules that determines the integration nodes and their weights.
+ *
  * @since 2.0
  */
 public interface RuleFactory {
@@ -35,7 +37,7 @@ public interface RuleFactory {
      * @throws MathIllegalArgumentException if {@code numberOfPoints < 1}.
      * @throws MathIllegalArgumentException if {@code numberOfPoints > 1000}.
      * @throws MathIllegalArgumentException if the elements of the rule pair do not
-     * have the same length.
+     *                                      have the same length.
      */
     Pair<double[], double[]> getRule(int numberOfPoints) throws MathIllegalArgumentException;
 

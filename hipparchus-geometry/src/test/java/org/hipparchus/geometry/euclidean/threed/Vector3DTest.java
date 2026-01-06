@@ -36,34 +36,28 @@ import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class Vector3DTest {
     @Test
     void testConstructors() throws MathIllegalArgumentException {
-        double r = FastMath.sqrt(2) /2;
+        double r = FastMath.sqrt(2) / 2;
         checkVector(new Vector3D(2, new Vector3D(FastMath.PI / 3, -FastMath.PI / 4)),
-                    r, r * FastMath.sqrt(3), -2 * r);
+                r, r * FastMath.sqrt(3), -2 * r);
         checkVector(new Vector3D(2, Vector3D.PLUS_I,
-                                 -3, Vector3D.MINUS_K),
-                    2, 0, 3);
+                        -3, Vector3D.MINUS_K),
+                2, 0, 3);
         checkVector(new Vector3D(2, Vector3D.PLUS_I,
-                                 5, Vector3D.PLUS_J,
-                                 -3, Vector3D.MINUS_K),
-                    2, 5, 3);
+                        5, Vector3D.PLUS_J,
+                        -3, Vector3D.MINUS_K),
+                2, 5, 3);
         checkVector(new Vector3D(2, Vector3D.PLUS_I,
-                                 5, Vector3D.PLUS_J,
-                                 5, Vector3D.MINUS_J,
-                                 -3, Vector3D.MINUS_K),
-                    2, 0, 3);
-        checkVector(new Vector3D(new double[] { 2,  5,  -3 }),
-                    2, 5, -3);
+                        5, Vector3D.PLUS_J,
+                        5, Vector3D.MINUS_J,
+                        -3, Vector3D.MINUS_K),
+                2, 0, 3);
+        checkVector(new Vector3D(new double[]{2, 5, -3}),
+                2, 5, -3);
     }
 
     @Test
@@ -238,8 +232,8 @@ class Vector3DTest {
         assertEquals(0.0, Vector3D.distanceSq(Vector3D.MINUS_I, Vector3D.MINUS_I), 0);
         assertEquals(50.0, Vector3D.distanceSq(v1, v2), 1.0e-12);
         assertEquals(Vector3D.distance(v1, v2) * Vector3D.distance(v1, v2),
-                            Vector3D.distanceSq(v1, v2), 1.0e-12);
-  }
+                Vector3D.distanceSq(v1, v2), 1.0e-12);
+    }
 
     @Test
     void testDistanceInf() {
@@ -301,8 +295,8 @@ class Vector3DTest {
         Vector3D v2 = new Vector3D(9070467123.0, 4535233561.0, 1);
         checkVector(Vector3D.crossProduct(v1, v2), -1, 2, 1);
 
-        double scale    = FastMath.scalb(1.0, 100);
-        Vector3D big1   = new Vector3D(scale, v1);
+        double scale = FastMath.scalb(1.0, 100);
+        Vector3D big1 = new Vector3D(scale, v1);
         Vector3D small2 = new Vector3D(1 / scale, v2);
         checkVector(Vector3D.crossProduct(big1, small2), -1, 2, 1);
 
@@ -310,15 +304,15 @@ class Vector3DTest {
 
     @Test
     void testAngular() {
-        assertEquals(0,           Vector3D.PLUS_I.getAlpha(), 1.0e-10);
-        assertEquals(0,           Vector3D.PLUS_I.getDelta(), 1.0e-10);
+        assertEquals(0, Vector3D.PLUS_I.getAlpha(), 1.0e-10);
+        assertEquals(0, Vector3D.PLUS_I.getDelta(), 1.0e-10);
         assertEquals(FastMath.PI / 2, Vector3D.PLUS_J.getAlpha(), 1.0e-10);
-        assertEquals(0,           Vector3D.PLUS_J.getDelta(), 1.0e-10);
-        assertEquals(0,           Vector3D.PLUS_K.getAlpha(), 1.0e-10);
+        assertEquals(0, Vector3D.PLUS_J.getDelta(), 1.0e-10);
+        assertEquals(0, Vector3D.PLUS_K.getAlpha(), 1.0e-10);
         assertEquals(FastMath.PI / 2, Vector3D.PLUS_K.getDelta(), 1.0e-10);
 
         Vector3D u = new Vector3D(-1, 1, -1);
-        assertEquals(3 * FastMath.PI /4, u.getAlpha(), 1.0e-10);
+        assertEquals(3 * FastMath.PI / 4, u.getAlpha(), 1.0e-10);
         assertEquals(-1.0 / FastMath.sqrt(3), FastMath.sin(u.getDelta()), 1.0e-10);
     }
 
@@ -326,12 +320,12 @@ class Vector3DTest {
     void testAngularSeparation() throws MathRuntimeException {
         Vector3D v1 = new Vector3D(2, -1, 4);
 
-        Vector3D  k = v1.normalize();
-        Vector3D  i = k.orthogonal();
+        Vector3D k = v1.normalize();
+        Vector3D i = k.orthogonal();
         Vector3D v2 = k.scalarMultiply(FastMath.cos(1.2)).add(i.scalarMultiply(FastMath.sin(1.2)));
 
         assertTrue(FastMath.abs(Vector3D.angle(v1, v2) - 1.2) < 1.0e-12);
-  }
+    }
 
     @Test
     void testNormalize() throws MathRuntimeException {
@@ -370,14 +364,14 @@ class Vector3DTest {
     @Test
     void testAngle() throws MathRuntimeException {
         assertEquals(0.22572612855273393616,
-                            Vector3D.angle(new Vector3D(1, 2, 3), new Vector3D(4, 5, 6)),
-                            1.0e-12);
+                Vector3D.angle(new Vector3D(1, 2, 3), new Vector3D(4, 5, 6)),
+                1.0e-12);
         assertEquals(7.98595620686106654517199e-8,
-                            Vector3D.angle(new Vector3D(1, 2, 3), new Vector3D(2, 4, 6.000001)),
-                            1.0e-12);
+                Vector3D.angle(new Vector3D(1, 2, 3), new Vector3D(2, 4, 6.000001)),
+                1.0e-12);
         assertEquals(3.14159257373023116985197793156,
-                            Vector3D.angle(new Vector3D(1, 2, 3), new Vector3D(-2, -4, -6.000001)),
-                            1.0e-12);
+                Vector3D.angle(new Vector3D(1, 2, 3), new Vector3D(-2, -4, -6.000001)),
+                1.0e-12);
         try {
             Vector3D.angle(Vector3D.ZERO, Vector3D.PLUS_I);
             fail("an exception should have been thrown");
@@ -391,12 +385,12 @@ class Vector3DTest {
         // the following two vectors are nearly but not exactly orthogonal
         // naive dot product (i.e. computing u1.x * u2.x + u1.y * u2.y + u1.z * u2.z
         // leads to a result of 0.0, instead of the correct -1.855129...
-        Vector3D u1 = new Vector3D(-1321008684645961.0 /  268435456.0,
-                                   -5774608829631843.0 /  268435456.0,
-                                   -7645843051051357.0 / 8589934592.0);
-        Vector3D u2 = new Vector3D(-5712344449280879.0 /    2097152.0,
-                                   -4550117129121957.0 /    2097152.0,
-                                    8846951984510141.0 /     131072.0);
+        Vector3D u1 = new Vector3D(-1321008684645961.0 / 268435456.0,
+                -5774608829631843.0 / 268435456.0,
+                -7645843051051357.0 / 8589934592.0);
+        Vector3D u2 = new Vector3D(-5712344449280879.0 / 2097152.0,
+                -4550117129121957.0 / 2097152.0,
+                8846951984510141.0 / 131072.0);
         double sNaive = u1.getX() * u2.getX() + u1.getY() * u2.getY() + u1.getZ() * u2.getZ();
         double sAccurate = u1.dotProduct(u2);
         assertEquals(0.0, sNaive, 1.0e-30);
@@ -428,18 +422,18 @@ class Vector3DTest {
         // computing u1.x * u2.x + u1.y * u2.y + u1.z * u2.z
         // leads to a result of   [0.0009765, -0.0001220, -0.0039062],
         // instead of the correct [0.0006913, -0.0001254, -0.0007909]
-        final Vector3D u1 = new Vector3D(-1321008684645961.0 /   268435456.0,
-                                         -5774608829631843.0 /   268435456.0,
-                                         -7645843051051357.0 /  8589934592.0);
-        final Vector3D u2 = new Vector3D( 1796571811118507.0 /  2147483648.0,
-                                          7853468008299307.0 /  2147483648.0,
-                                          2599586637357461.0 / 17179869184.0);
+        final Vector3D u1 = new Vector3D(-1321008684645961.0 / 268435456.0,
+                -5774608829631843.0 / 268435456.0,
+                -7645843051051357.0 / 8589934592.0);
+        final Vector3D u2 = new Vector3D(1796571811118507.0 / 2147483648.0,
+                7853468008299307.0 / 2147483648.0,
+                2599586637357461.0 / 17179869184.0);
         final Vector3D u3 = new Vector3D(12753243807587107.0 / 18446744073709551616.0,
-                                         -2313766922703915.0 / 18446744073709551616.0,
-                                          -227970081415313.0 /   288230376151711744.0);
+                -2313766922703915.0 / 18446744073709551616.0,
+                -227970081415313.0 / 288230376151711744.0);
         Vector3D cNaive = new Vector3D(u1.getY() * u2.getZ() - u1.getZ() * u2.getY(),
-                                       u1.getZ() * u2.getX() - u1.getX() * u2.getZ(),
-                                       u1.getX() * u2.getY() - u1.getY() * u2.getX());
+                u1.getZ() * u2.getX() - u1.getX() * u2.getZ(),
+                u1.getX() * u2.getY() - u1.getY() * u2.getX());
         Vector3D cAccurate = u1.crossProduct(u2);
         assertTrue(u3.distance(cNaive) > 2.9 * u3.getNorm());
         assertEquals(0.0, u3.distance(cAccurate), 1.0e-30 * cAccurate.getNorm());
@@ -467,8 +461,8 @@ class Vector3DTest {
     void testArithmeticBlending() {
 
         // Given
-        final Vector3D v1 = new Vector3D(1,2,3);
-        final Vector3D v2 = new Vector3D(4,5,6);
+        final Vector3D v1 = new Vector3D(1, 2, 3);
+        final Vector3D v2 = new Vector3D(4, 5, 6);
 
         final double blendingValue = 0.7;
 
@@ -482,8 +476,8 @@ class Vector3DTest {
     @Test
     void testMoveTowards() {
         checkVector(new Vector3D(5.0, -1.0, 2.0).moveTowards(new Vector3D(3.0, 4.0, 6.0), 0.0), 5.0, -1.0, 2.0);
-        checkVector(new Vector3D(5.0, -1.0, 2.0).moveTowards(new Vector3D(3.0, 4.0, 6.0), 0.5), 4.0,  1.5, 4.0);
-        checkVector(new Vector3D(5.0, -1.0, 2.0).moveTowards(new Vector3D(3.0, 4.0, 6.0), 1.0), 3.0,  4.0, 6.0);
+        checkVector(new Vector3D(5.0, -1.0, 2.0).moveTowards(new Vector3D(3.0, 4.0, 6.0), 0.5), 4.0, 1.5, 4.0);
+        checkVector(new Vector3D(5.0, -1.0, 2.0).moveTowards(new Vector3D(3.0, 4.0, 6.0), 1.0), 3.0, 4.0, 6.0);
     }
 
     private void checkVector(Vector3D v, double x, double y, double z) {

@@ -16,10 +16,6 @@
  */
 package org.hipparchus.analysis.integration.gauss;
 
-import java.util.Arrays;
-import java.util.SortedMap;
-import java.util.TreeMap;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.analysis.CalculusFieldUnivariateFunction;
@@ -30,50 +26,64 @@ import org.hipparchus.util.Incrementor;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.Pair;
 
+import java.util.Arrays;
+import java.util.SortedMap;
+import java.util.TreeMap;
+
 /**
  * Base class for rules that determines the integration nodes and their
  * weights.
  * Subclasses must implement the {@link #computeRule(int) computeRule} method.
  *
  * @param <T> Type of the number used to represent the points and weights of
- * the quadrature rules.
+ *            the quadrature rules.
  * @since 2.0
  */
 public abstract class FieldAbstractRuleFactory<T extends CalculusFieldElement<T>> implements FieldRuleFactory<T> {
 
-    /** Field to which rule coefficients belong. */
+    /**
+     * Field to which rule coefficients belong.
+     */
     private final Field<T> field;
 
-    /** List of points and weights, indexed by the order of the rule. */
+    /**
+     * List of points and weights, indexed by the order of the rule.
+     */
     private final SortedMap<Integer, Pair<T[], T[]>> pointsAndWeights;
 
-    /** Simple constructor
+    /**
+     * Simple constructor
+     *
      * @param field field to which rule coefficients belong
      */
     protected FieldAbstractRuleFactory(final Field<T> field) {
-        this.field            = field;
+        this.field = field;
         this.pointsAndWeights = new TreeMap<>();
     }
 
-    /** Get the field to which rule coefficients belong.
+    /**
+     * Get the field to which rule coefficients belong.
+     *
      * @return field to which rule coefficients belong
      */
     public Field<T> getField() {
         return field;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Pair<T[], T[]> getRule(int numberOfPoints)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         if (numberOfPoints <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_POINTS,
-                                                   numberOfPoints);
+                    numberOfPoints);
         }
         if (numberOfPoints > 1000) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE,
-                                                   numberOfPoints, 1000);
+                    numberOfPoints, 1000);
         }
 
         Pair<T[], T[]> rule;
@@ -103,25 +113,27 @@ public abstract class FieldAbstractRuleFactory<T extends CalculusFieldElement<T>
      * @param numberOfPoints Order of the rule to be computed.
      * @return the computed rule.
      * @throws MathIllegalArgumentException if the elements of the pair do not
-     * have the same length.
+     *                                      have the same length.
      */
     protected abstract Pair<T[], T[]> computeRule(int numberOfPoints)
-        throws MathIllegalArgumentException;
+            throws MathIllegalArgumentException;
 
-    /** Computes roots of the associated orthogonal polynomials.
+    /**
+     * Computes roots of the associated orthogonal polynomials.
      * <p>
      * The roots are found using the <a href="https://en.wikipedia.org/wiki/Aberth_method">Aberth method</a>.
      * The guess points for initializing search for degree n are fixed for degrees 1 and 2 and are
      * selected from n-1 roots of rule n-1 (the two extreme roots are used, plus the n-1 intermediate
      * points between all roots).
      * </p>
-     * @param n number of roots to search for
+     *
+     * @param n              number of roots to search for
      * @param ratioEvaluator function evaluating the ratio Pₙ(x)/Pₙ'(x)
      * @return sorted array of roots
      */
     protected T[] findRoots(final int n, final CalculusFieldUnivariateFunction<T> ratioEvaluator) {
 
-        final T[] roots  = MathArrays.buildArray(field, n);
+        final T[] roots = MathArrays.buildArray(field, n);
 
         // set up initial guess
         if (n == 1) {
@@ -151,10 +163,10 @@ public abstract class FieldAbstractRuleFactory<T extends CalculusFieldElement<T>
         }
 
         // use Aberth method to find all roots simultaneously
-        final T[]         ratio       = MathArrays.buildArray(field, n);
+        final T[] ratio = MathArrays.buildArray(field, n);
         final Incrementor incrementor = new Incrementor(1000);
-        double            tol;
-        double            maxOffset;
+        double tol;
+        double maxOffset;
         do {
 
             // safety check that triggers an exception if too much iterations are made
@@ -194,7 +206,9 @@ public abstract class FieldAbstractRuleFactory<T extends CalculusFieldElement<T>
 
     }
 
-    /** Enforce symmetry of roots.
+    /**
+     * Enforce symmetry of roots.
+     *
      * @param roots roots to process in place
      */
     protected void enforceSymmetry(final T[] roots) {
@@ -205,7 +219,7 @@ public abstract class FieldAbstractRuleFactory<T extends CalculusFieldElement<T>
         for (int i = 0; i < n / 2; ++i) {
             final int idx = n - i - 1;
             final T c = roots[i].subtract(roots[idx]).multiply(0.5);
-            roots[i]   = c;
+            roots[i] = c;
             roots[idx] = c.negate();
         }
 

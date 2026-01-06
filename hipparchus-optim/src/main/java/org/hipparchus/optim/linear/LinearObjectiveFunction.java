@@ -21,15 +21,15 @@
  */
 package org.hipparchus.optim.linear;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.Serializable;
-
 import org.hipparchus.analysis.MultivariateFunction;
 import org.hipparchus.linear.ArrayRealVector;
 import org.hipparchus.linear.RealVector;
 import org.hipparchus.optim.OptimizationData;
+
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 
 /**
  * An objective function for a linear optimization problem.
@@ -44,17 +44,25 @@ import org.hipparchus.optim.OptimizationData;
  *
  */
 public class LinearObjectiveFunction
-    implements MultivariateFunction,
-               OptimizationData,
-               Serializable {
-    /** Serializable version identifier. */
+        implements MultivariateFunction,
+        OptimizationData,
+        Serializable {
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = -4531815507568396090L;
-    /** Coefficients of the linear equation (c<sub>i</sub>). */
+    /**
+     * Coefficients of the linear equation (c<sub>i</sub>).
+     */
     private final transient RealVector coefficients;
-    /** Constant term of the linear equation. */
+    /**
+     * Constant term of the linear equation.
+     */
     private final double constantTerm;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param coefficients Coefficients for the linear equation being optimized.
      * @param constantTerm Constant term of the linear equation.
      */
@@ -62,7 +70,9 @@ public class LinearObjectiveFunction
         this(new ArrayRealVector(coefficients), constantTerm);
     }
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param coefficients Coefficients for the linear equation being optimized.
      * @param constantTerm Constant term of the linear equation.
      */
@@ -110,7 +120,9 @@ public class LinearObjectiveFunction
         return coefficients.dotProduct(point) + constantTerm;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(Object other) {
         if (this == other) {
@@ -118,13 +130,15 @@ public class LinearObjectiveFunction
         }
         if (other instanceof LinearObjectiveFunction) {
             LinearObjectiveFunction rhs = (LinearObjectiveFunction) other;
-          return (constantTerm == rhs.constantTerm) && coefficients.equals(rhs.coefficients);
+            return (constantTerm == rhs.constantTerm) && coefficients.equals(rhs.coefficients);
         }
 
         return false;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return Double.valueOf(constantTerm).hashCode() ^ coefficients.hashCode();
@@ -132,11 +146,12 @@ public class LinearObjectiveFunction
 
     /**
      * Serialize the instance.
+     *
      * @param oos stream where object should be written
      * @throws IOException if object cannot be written to stream
      */
     private void writeObject(ObjectOutputStream oos)
-        throws IOException {
+            throws IOException {
         oos.defaultWriteObject();
         final int n = coefficients.getDimension();
         oos.writeInt(n);
@@ -147,12 +162,13 @@ public class LinearObjectiveFunction
 
     /**
      * Deserialize the instance.
+     *
      * @param ois stream from which the object should be read
      * @throws ClassNotFoundException if a class in the stream cannot be found
-     * @throws IOException if object cannot be read from the stream
+     * @throws IOException            if object cannot be read from the stream
      */
     private void readObject(ObjectInputStream ois)
-      throws ClassNotFoundException, IOException {
+            throws ClassNotFoundException, IOException {
         ois.defaultReadObject();
 
         // read the vector data

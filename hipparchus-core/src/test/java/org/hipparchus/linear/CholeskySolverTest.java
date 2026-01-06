@@ -31,19 +31,21 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 class CholeskySolverTest {
 
-    private double[][] testData = new double[][] {
-            {  1,  2,   4,   7,  11 },
-            {  2, 13,  23,  38,  58 },
-            {  4, 23,  77, 122, 182 },
-            {  7, 38, 122, 294, 430 },
-            { 11, 58, 182, 430, 855 }
+    private double[][] testData = new double[][]{
+            {1, 2, 4, 7, 11},
+            {2, 13, 23, 38, 58},
+            {4, 23, 77, 122, 182},
+            {7, 38, 122, 294, 430},
+            {11, 58, 182, 430, 855}
     };
 
-    /** test solve dimension errors */
+    /**
+     * test solve dimension errors
+     */
     @Test
     void testSolveDimensionErrors() {
         DecompositionSolver solver =
-            new CholeskyDecomposition(MatrixUtils.createRealMatrix(testData)).getSolver();
+                new CholeskyDecomposition(MatrixUtils.createRealMatrix(testData)).getSolver();
         RealMatrix b = MatrixUtils.createRealMatrix(new double[2][2]);
         try {
             solver.solve(b);
@@ -65,24 +67,26 @@ class CholeskySolverTest {
         }
     }
 
-    /** test solve */
+    /**
+     * test solve
+     */
     @Test
     void testSolve() {
         DecompositionSolver solver =
-            new CholeskyDecomposition(MatrixUtils.createRealMatrix(testData)).getSolver();
-        RealMatrix b = MatrixUtils.createRealMatrix(new double[][] {
-                {   78,  -13,    1 },
-                {  414,  -62,   -1 },
-                { 1312, -202,  -37 },
-                { 2989, -542,  145 },
-                { 5510, -1465, 201 }
+                new CholeskyDecomposition(MatrixUtils.createRealMatrix(testData)).getSolver();
+        RealMatrix b = MatrixUtils.createRealMatrix(new double[][]{
+                {78, -13, 1},
+                {414, -62, -1},
+                {1312, -202, -37},
+                {2989, -542, 145},
+                {5510, -1465, 201}
         });
-        RealMatrix xRef = MatrixUtils.createRealMatrix(new double[][] {
-                { 1,  0,  1 },
-                { 0,  1,  1 },
-                { 2,  1, -4 },
-                { 2,  2,  2 },
-                { 5, -3,  0 }
+        RealMatrix xRef = MatrixUtils.createRealMatrix(new double[][]{
+                {1, 0, 1},
+                {0, 1, 1},
+                {2, 1, -4},
+                {2, 2, 2},
+                {5, -3, 0}
         });
 
         // using RealMatrix
@@ -91,22 +95,24 @@ class CholeskySolverTest {
         // using ArrayRealVector
         for (int i = 0; i < b.getColumnDimension(); ++i) {
             assertEquals(0,
-                         solver.solve(b.getColumnVector(i)).subtract(xRef.getColumnVector(i)).getNorm(),
-                         1.0e-13);
+                    solver.solve(b.getColumnVector(i)).subtract(xRef.getColumnVector(i)).getNorm(),
+                    1.0e-13);
         }
 
         // using RealVector with an alternate implementation
         for (int i = 0; i < b.getColumnDimension(); ++i) {
             ArrayRealVectorTest.RealVectorTestImpl v =
-                new ArrayRealVectorTest.RealVectorTestImpl(b.getColumn(i));
+                    new ArrayRealVectorTest.RealVectorTestImpl(b.getColumn(i));
             assertEquals(0,
-                         solver.solve(v).subtract(xRef.getColumnVector(i)).getNorm(),
-                         1.0e-13);
+                    solver.solve(v).subtract(xRef.getColumnVector(i)).getNorm(),
+                    1.0e-13);
         }
 
     }
 
-    /** test determinant */
+    /**
+     * test determinant
+     */
     @Test
     void testDeterminant() {
         assertEquals(7290000.0, getDeterminant(MatrixUtils.createRealMatrix(testData)), 1.0e-15);

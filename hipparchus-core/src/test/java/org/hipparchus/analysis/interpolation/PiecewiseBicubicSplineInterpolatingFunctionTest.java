@@ -31,10 +31,7 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test case for the piecewise bicubic function.
@@ -45,8 +42,8 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
      */
     @Test
     void testPreconditions() {
-        double[] xval = new double[] { 3, 4, 5, 6.5, 7.5 };
-        double[] yval = new double[] { -4, -3, -1, 2.5, 3.5 };
+        double[] xval = new double[]{3, 4, 5, 6.5, 7.5};
+        double[] yval = new double[]{-4, -3, -1, 2.5, 3.5};
         double[][] zval = new double[xval.length][yval.length];
 
         @SuppressWarnings("unused")
@@ -107,7 +104,7 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
         }
 
         try {
-            final double[] xval1 = { 0.0, 1.0, 2.0, 3.0 };
+            final double[] xval1 = {0.0, 1.0, 2.0, 3.0};
             new PiecewiseBicubicSplineInterpolatingFunction(xval1, yval, zval);
             fail("Failed to detect insufficient x data");
         } catch (MathIllegalArgumentException iae) {
@@ -115,7 +112,7 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
         }
 
         try {
-            final double[] yval1 = { 0.0, 1.0, 2.0, 3.0 };
+            final double[] yval1 = {0.0, 1.0, 2.0, 3.0};
             new PiecewiseBicubicSplineInterpolatingFunction(xval, yval1, zval);
             fail("Failed to detect insufficient y data");
         } catch (MathIllegalArgumentException iae) {
@@ -139,7 +136,7 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
         }
 
         try {
-            final double[] xval1 = { 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 };
+            final double[] xval1 = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
             new PiecewiseBicubicSplineInterpolatingFunction(xval1, yval, zval);
             fail("Failed to detect data set array with different sizes.");
         } catch (MathIllegalArgumentException iae) {
@@ -147,7 +144,7 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
         }
 
         try {
-            final double[] yval1 = { 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 };
+            final double[] yval1 = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
             new PiecewiseBicubicSplineInterpolatingFunction(xval, yval1, zval);
             fail("Failed to detect data set array with different sizes.");
         } catch (MathIllegalArgumentException iae) {
@@ -156,7 +153,7 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
 
         // X values not sorted.
         try {
-            final double[] xval1 = { 0.0, 1.0, 0.5, 7.0, 3.5 };
+            final double[] xval1 = {0.0, 1.0, 0.5, 7.0, 3.5};
             new PiecewiseBicubicSplineInterpolatingFunction(xval1, yval, zval);
             fail("Failed to detect unsorted x arguments.");
         } catch (MathIllegalArgumentException iae) {
@@ -165,7 +162,7 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
 
         // Y values not sorted.
         try {
-            final double[] yval1 = { 0.0, 1.0, 1.5, 0.0, 3.0 };
+            final double[] yval1 = {0.0, 1.0, 1.5, 0.0, 3.0};
             new PiecewiseBicubicSplineInterpolatingFunction(xval, yval1, zval);
             fail("Failed to detect unsorted y arguments.");
         } catch (MathIllegalArgumentException iae) {
@@ -195,14 +192,14 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
         CalculusFieldBivariateFunction<Binary64> fT = (x, y) -> x.twice().subtract(y.multiply(3)).add(5);
 
         testInterpolation(minimumX,
-                          maximumX,
-                          minimumY,
-                          maximumY,
-                          numberOfElements,
-                          numberOfSamples,
-                          f, fT,
-                          interpolationTolerance,
-                          maxTolerance);
+                maximumX,
+                minimumY,
+                maximumY,
+                numberOfElements,
+                numberOfSamples,
+                f, fT,
+                interpolationTolerance,
+                maxTolerance);
     }
 
     /**
@@ -225,32 +222,32 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
         // Function values
         BivariateFunction f = (x, y) -> 2 * x * x - 3 * y * y + 4 * x * y - 5;
         CalculusFieldBivariateFunction<Binary64> fT = (x, y) -> x.square().twice().
-                                                             subtract(y.square().multiply(3)).
-                                                             add(x.multiply(y).multiply(4)).
-                                                             subtract(5);
+                subtract(y.square().multiply(3)).
+                add(x.multiply(y).multiply(4)).
+                subtract(5);
 
         testInterpolation(minimumX,
-                          maximumX,
-                          minimumY,
-                          maximumY,
-                          numberOfElements,
-                          numberOfSamples,
-                          f, fT,
-                          interpolationTolerance,
-                          maxTolerance);
+                maximumX,
+                minimumY,
+                maximumY,
+                numberOfElements,
+                numberOfSamples,
+                f, fT,
+                interpolationTolerance,
+                maxTolerance);
     }
 
     /**
-     * @param minimumX Lower bound of interpolation range along the x-coordinate.
-     * @param maximumX Higher bound of interpolation range along the x-coordinate.
-     * @param minimumY Lower bound of interpolation range along the y-coordinate.
-     * @param maximumY Higher bound of interpolation range along the y-coordinate.
+     * @param minimumX         Lower bound of interpolation range along the x-coordinate.
+     * @param maximumX         Higher bound of interpolation range along the x-coordinate.
+     * @param minimumY         Lower bound of interpolation range along the y-coordinate.
+     * @param maximumY         Higher bound of interpolation range along the y-coordinate.
      * @param numberOfElements Number of data points (along each dimension).
-     * @param numberOfSamples Number of test points.
-     * @param f Function to test.
-     * @param fT Binary64 version of the function to test
-     * @param meanTolerance Allowed average error (mean error on all interpolated values).
-     * @param maxTolerance Allowed error on each interpolated value.
+     * @param numberOfSamples  Number of test points.
+     * @param f                Function to test.
+     * @param fT               Binary64 version of the function to test
+     * @param meanTolerance    Allowed average error (mean error on all interpolated values).
+     * @param maxTolerance     Allowed error on each interpolated value.
      */
     private void testInterpolation(double minimumX,
                                    double maximumX,
@@ -285,9 +282,9 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
         }
 
         final PiecewiseBicubicSplineInterpolatingFunction interpolation
-            = new PiecewiseBicubicSplineInterpolatingFunction(xValues,
-                                                              yValues,
-                                                              zValues);
+                = new PiecewiseBicubicSplineInterpolatingFunction(xValues,
+                yValues,
+                zValues);
 
         for (int i = 0; i < numberOfElements; i++) {
             currentX = xValues[i];
@@ -296,15 +293,15 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
                 currentY = yValues[j];
                 currentY64 = new Binary64(currentY);
                 assertTrue(Precision.equals(f.value(currentX, currentY),
-                                                   interpolation.value(currentX, currentY)));
+                        interpolation.value(currentX, currentY)));
                 assertTrue(Precision.equals(fT.value(currentX64, currentY64).getReal(),
-                                                   interpolation.value(currentX64, currentY64).getReal()));
+                        interpolation.value(currentX64, currentY64).getReal()));
             }
         }
 
         final RandomDataGenerator gen = new RandomDataGenerator(1234567L);
 
-        double sumError   = 0;
+        double sumError = 0;
         double sumError64 = 0;
         for (int i = 0; i < numberOfSamples; i++) {
             currentX = gen.nextUniform(xValues[0], xValues[xValues.length - 1]);
@@ -315,7 +312,7 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
             actual = interpolation.value(currentX, currentY);
             expected64 = fT.value(currentX64, currentY64);
             actual64 = interpolation.value(currentX64, currentY64);
-            sumError   += FastMath.abs(actual - expected);
+            sumError += FastMath.abs(actual - expected);
             sumError64 += FastMath.abs(actual64.subtract(expected64)).getReal();
             assertEquals(expected, actual, maxTolerance);
             assertEquals(expected64.getReal(), actual64.getReal(), maxTolerance);
@@ -331,7 +328,7 @@ final class PiecewiseBicubicSplineInterpolatingFunctionTest {
     @Test
     void testIsValidPoint() {
         // GIVEN
-        final double[] x = new double[] { 0., 1., 2., 3., 4. };
+        final double[] x = new double[]{0., 1., 2., 3., 4.};
         final double[] y = x.clone();
         final PiecewiseBicubicSplineInterpolatingFunction interpolatingFunction =
                 new PiecewiseBicubicSplineInterpolatingFunction(x, y, new double[x.length][y.length]);

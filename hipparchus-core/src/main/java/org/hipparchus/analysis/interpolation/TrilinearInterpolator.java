@@ -31,17 +31,20 @@ public class TrilinearInterpolator implements TrivariateGridInterpolator {
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 4.1
      */
     public TrilinearInterpolator() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public TrilinearInterpolatingFunction interpolate(final double[] xval, final double[] yval, final double[] zval,
                                                       final double[][][] fval)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return new TrilinearInterpolatingFunction(xval, yval, zval, fval);
     }
 

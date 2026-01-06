@@ -17,12 +17,7 @@
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
 import org.hipparchus.exception.MathIllegalArgumentException;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.CholeskyDecomposition;
-import org.hipparchus.linear.DecompositionSolver;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.optim.OptimizationData;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.util.FastMath;
@@ -84,12 +79,14 @@ public class QPDualActiveSolver extends QPOptimizer {
      */
     private LinearBoundedConstraint bConstraints;
 
-    /** Tolerance for symmetric matrix decomposition.
+    /**
+     * Tolerance for symmetric matrix decomposition.
+     *
      * @since 4.1
      */
     private MatrixDecompositionTolerance matrixDecompositionTolerance;
 
-     /**
+    /**
      * Inverse of Cholesky factorization if passed from external.
      */
     private RealMatrix inverseL;
@@ -97,6 +94,7 @@ public class QPDualActiveSolver extends QPOptimizer {
     /**
      * Parses optimization data to extract the objective function and various
      * constraint sets.
+     *
      * @param optData optimization data
      */
     @Override
@@ -130,9 +128,9 @@ public class QPDualActiveSolver extends QPOptimizer {
     /**
      * Finds step for a primal move.
      *
-     * @param z search direction
-     * @param ai constraint row vector
-     * @param sv current violation offset
+     * @param z        search direction
+     * @param ai       constraint row vector
+     * @param sv       current violation offset
      * @param equality true if constraint is equality
      * @return the primal step size
      */
@@ -155,10 +153,10 @@ public class QPDualActiveSolver extends QPOptimizer {
     /**
      * Finds the blocking step for a dual move.
      *
-     * @param u current multipliers
-     * @param r dual direction
+     * @param u         current multipliers
+     * @param r         dual direction
      * @param activeSet map of active indices -> constraint ids
-     * @param me threshold index for equality
+     * @param me        threshold index for equality
      * @return the blocking step and index
      */
     private Pair<Integer, Double> findDualBlockingConstraint(final RealVector u, final RealVector r,
@@ -187,9 +185,9 @@ public class QPDualActiveSolver extends QPOptimizer {
     /**
      * Updates multipliers when adding a constraint.
      *
-     * @param u current u or null
-     * @param r dual direction
-     * @param alpha step length
+     * @param u       current u or null
+     * @param r       dual direction
+     * @param alpha   step length
      * @param partial new partial multiplier
      * @return updated multipliers
      */
@@ -208,16 +206,16 @@ public class QPDualActiveSolver extends QPOptimizer {
     /**
      * Updates multipliers when removing a constraint.
      *
-     * @param u current multipliers
-     * @param r dual direction
-     * @param alpha step length
+     * @param u         current multipliers
+     * @param r         dual direction
+     * @param alpha     step length
      * @param dropIndex index to remove
      * @return updated multipliers
      */
     private RealVector updateMultipliersOnRemoval(final RealVector u, final RealVector r,
                                                   final double alpha, final int dropIndex) {
         if (u.getDimension() == 1) {
-            return new ArrayRealVector(0,0);
+            return new ArrayRealVector(0, 0);
         }
         RealVector tmp = u.add(r.mapMultiply(-alpha));
         int size = tmp.getDimension();
@@ -230,13 +228,14 @@ public class QPDualActiveSolver extends QPOptimizer {
         RealVector tail = tmp.getSubVector(dropIndex + 1, size - dropIndex - 1);
         return head.append(tail);
     }
+
     /**
      * Find the most violated constraint.
      *
-     * @param sv current constraint evalutation
+     * @param sv        current constraint evalutation
      * @param blackList dependent constraint
      * @param activeSet constraint in active set
-     * @param me equality constraint numbers
+     * @param me        equality constraint numbers
      * @return the violation value and index
      */
     private Pair<Integer, Double> mostViolatedConstraint(RealVector sv, Set<Integer> blackList, List<Integer> activeSet, int me) {
@@ -282,7 +281,7 @@ public class QPDualActiveSolver extends QPOptimizer {
         RealMatrix CI = null;
         RealVector ci0 = null;
         if (m > 0) {
-            CI  = MatrixUtils.createRealMatrix(n, m);
+            CI = MatrixUtils.createRealMatrix(n, m);
             ci0 = new ArrayRealVector(m);
             if (m1 > 0) {
                 RealMatrix Aineq = iqConstraints.jacobian(null);
@@ -292,8 +291,8 @@ public class QPDualActiveSolver extends QPOptimizer {
             }
             if (b1 > 0) {
                 RealMatrix Abound = bConstraints.jacobian(null);
-                RealVector lower  = bConstraints.getLowerBound();
-                RealVector upper  = bConstraints.getUpperBound();
+                RealVector lower = bConstraints.getLowerBound();
+                RealVector upper = bConstraints.getUpperBound();
                 CI.setSubMatrix(Abound.transpose().getData(), 0, m1);
                 CI.setSubMatrix(Abound.scalarMultiply(-1.0).transpose().getData(), 0, m1 + b1);
                 ci0.setSubVector(m1, lower.mapMultiply(-1.0));
@@ -314,14 +313,14 @@ public class QPDualActiveSolver extends QPOptimizer {
                 L = cholesky.getL();
                 L1 = inverseLowerTriangular(L);
                 //c1 trace of G matrix
-               double c1 = FastMath.sqrt(G.getTrace());
-               //c2 trace of inverse of cholesky factorization
-               double c2 = FastMath.sqrt(L1.getTrace());
-               tol = m * c1 * c2 * Precision.EPSILON * 100.0;
+                double c1 = FastMath.sqrt(G.getTrace());
+                //c2 trace of inverse of cholesky factorization
+                double c2 = FastMath.sqrt(L1.getTrace());
+                tol = m * c1 * c2 * Precision.EPSILON * 100.0;
                 qrUpdater = new QRUpdater(L1);
             } catch (MathIllegalArgumentException ex) {
                 // matrix is not positive definite return empty solution
-                return new LagrangeSolution(new ArrayRealVector(0,0), new ArrayRealVector(0,0), 0.0);
+                return new LagrangeSolution(new ArrayRealVector(0, 0), new ArrayRealVector(0, 0), 0.0);
             }
         } else {
             L = this.inverseL;
@@ -335,8 +334,8 @@ public class QPDualActiveSolver extends QPOptimizer {
         }
         if (m + p == 0) {
             return new LagrangeSolution(x,
-                                        new ArrayRealVector(0,0),
-                                        0.5 * x.dotProduct(G.operate(x)) + g0.dotProduct(x) + g);
+                    new ArrayRealVector(0, 0),
+                    0.5 * x.dotProduct(G.operate(x)) + g0.dotProduct(x) + g);
         }
         //max iteration adjusted in base of problem dimension
         this.maxIter = 40 * (n + m + p);
@@ -345,10 +344,10 @@ public class QPDualActiveSolver extends QPOptimizer {
         //ActiveSet and blackLit(dependent constraints)
 
         final Set<Integer> blacklist = new HashSet<>();
-        List<Integer>      active    = new ArrayList<>();
+        List<Integer> active = new ArrayList<>();
 
-        RealVector u = new ArrayRealVector(0,0);
-        RealVector r = new ArrayRealVector(0,0);
+        RealVector u = new ArrayRealVector(0, 0);
+        RealVector r = new ArrayRealVector(0, 0);
         RealVector d = null;
         RealVector z = null;
         // Add equality constraints in the active set updating x solution and multipliers
@@ -359,8 +358,8 @@ public class QPDualActiveSolver extends QPOptimizer {
             d = Q.transpose().operate(ai);
             RealMatrix J2 = qrUpdater.getJ2();
             z = (n - active.size() > 0) ?
-                J2.operate(d.getSubVector(active.size(), n - active.size())) :
-                new ArrayRealVector(n);
+                    J2.operate(d.getSubVector(active.size(), n - active.size())) :
+                    new ArrayRealVector(n);
             if (!active.isEmpty()) {
                 r = qrUpdater.getRInv().operate(d.getSubVector(0, active.size()));
             }
@@ -417,8 +416,8 @@ public class QPDualActiveSolver extends QPOptimizer {
                     d = qrUpdater.getJ().transpose().operate(np);
                     J2 = qrUpdater.getJ2();
                     z = (n - active.size() > 0) ?
-                        J2.operate(d.getSubVector(active.size(), n - active.size())) :
-                        new ArrayRealVector(n);
+                            J2.operate(d.getSubVector(active.size(), n - active.size())) :
+                            new ArrayRealVector(n);
 
                     if (!active.isEmpty()) {
                         r = qrUpdater.getRInv().operate(d.getSubVector(0, active.size()));
@@ -446,7 +445,7 @@ public class QPDualActiveSolver extends QPOptimizer {
                     }
                 }
                 // Manage full step
-                if (qrUpdater.addConstraint(d)&& active.size()<n) {
+                if (qrUpdater.addConstraint(d) && active.size() < n) {
 
                     active.add(p + mostViolated.getKey());
                     x = x.add(z.mapMultiply(t));
@@ -464,23 +463,24 @@ public class QPDualActiveSolver extends QPOptimizer {
             }
         }
         if (iteration == maxIter) {
-            return new LagrangeSolution(new ArrayRealVector(0,0),
-                                        new ArrayRealVector(0,0),
-                                        0.0); // no optimal solution is found
+            return new LagrangeSolution(new ArrayRealVector(0, 0),
+                    new ArrayRealVector(0, 0),
+                    0.0); // no optimal solution is found
         }
         return buildSolution(x, u, active, G, g0, g, p, m);
     }
 
     /**
      * Builds the final solution object with primal x and multipliers lambda.
-     * @param x solution
-     * @param u active set multipliers
+     *
+     * @param x         solution
+     * @param u         active set multipliers
      * @param activeSet active set constraints
-     * @param G square matrix of weights for quadratic terms
-     * @param g0 vector of weights for linear terms
-     * @param g constant term
-     * @param p number of equalities
-     * @param m number of inequalities
+     * @param G         square matrix of weights for quadratic terms
+     * @param g0        vector of weights for linear terms
+     * @param g         constant term
+     * @param p         number of equalities
+     * @param m         number of inequalities
      * @return the optimal solution
      */
     private LagrangeSolution buildSolution(final RealVector x, final RealVector u, final List<Integer> activeSet,
@@ -492,13 +492,14 @@ public class QPDualActiveSolver extends QPOptimizer {
             }
         }
         final double value = 0.5 * x.dotProduct(G.operate(x)) +
-                             g0.dotProduct(x) + g;
+                g0.dotProduct(x) + g;
         return new LagrangeSolution(x, lambda, value);
     }
 
     /**
      * Computes the inverse of a lower-triangular matrix via forward
      * substitution.
+     *
      * @param L lower triangular matrix
      * @return inverse of Lower Triangular Matrix
      */

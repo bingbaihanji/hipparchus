@@ -17,13 +17,14 @@
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
 
-
 import org.hipparchus.analysis.MultivariateVectorFunction;
 import org.hipparchus.linear.ArrayRealVector;
 import org.hipparchus.linear.RealMatrix;
 import org.hipparchus.linear.RealVector;
 
-/** A MultivariateFunction that also has a defined gradient and Hessian.
+/**
+ * A MultivariateFunction that also has a defined gradient and Hessian.
+ *
  * @since 3.1
  */
 public interface VectorDifferentiableFunction extends MultivariateVectorFunction {
@@ -31,11 +32,12 @@ public interface VectorDifferentiableFunction extends MultivariateVectorFunction
     /**
      * Returns the dimensionality of the function domain.
      * If dim() returns (n) then this function expects an n-vector as its input.
+     *
      * @return the expected dimension of the function's domain
      */
     int dim();
 
-     /**
+    /**
      * Returns the dimensionality of the function eval.
      *
      * @return the expected dimension of the function's eval

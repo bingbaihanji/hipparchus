@@ -16,21 +16,17 @@
  */
 package org.hipparchus.geometry.euclidean.twod.hull;
 
-import java.io.Serializable;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.geometry.LocalizedGeometryFormats;
-import org.hipparchus.geometry.euclidean.twod.Euclidean2D;
-import org.hipparchus.geometry.euclidean.twod.Line;
-import org.hipparchus.geometry.euclidean.twod.Segment;
-import org.hipparchus.geometry.euclidean.twod.SubLine;
-import org.hipparchus.geometry.euclidean.twod.Vector2D;
+import org.hipparchus.geometry.euclidean.twod.*;
 import org.hipparchus.geometry.hull.ConvexHull;
 import org.hipparchus.geometry.partitioning.Region;
 import org.hipparchus.geometry.partitioning.RegionFactory;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.Precision;
+
+import java.io.Serializable;
 
 /**
  * This class represents a convex hull in an two-dimensional euclidean space.
@@ -38,13 +34,19 @@ import org.hipparchus.util.Precision;
  */
 public class ConvexHull2D implements ConvexHull<Euclidean2D, Vector2D, Line, SubLine>, Serializable {
 
-    /** Serializable UID. */
+    /**
+     * Serializable UID.
+     */
     private static final long serialVersionUID = 20140129L;
 
-    /** Vertices of the hull. */
+    /**
+     * Vertices of the hull.
+     */
     private final Vector2D[] vertices;
 
-    /** Tolerance threshold used during creation of the hull vertices. */
+    /**
+     * Tolerance threshold used during creation of the hull vertices.
+     */
     private final double tolerance;
 
     /**
@@ -55,12 +57,13 @@ public class ConvexHull2D implements ConvexHull<Euclidean2D, Vector2D, Line, Sub
 
     /**
      * Simple constructor.
-     * @param vertices the vertices of the convex hull, must be ordered
+     *
+     * @param vertices  the vertices of the convex hull, must be ordered
      * @param tolerance tolerance below which points are considered identical
      * @throws MathIllegalArgumentException if the vertices do not form a convex hull
      */
     public ConvexHull2D(final Vector2D[] vertices, final double tolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         // assign tolerance as it will be used by the isConvex method
         this.tolerance = tolerance;
@@ -74,6 +77,7 @@ public class ConvexHull2D implements ConvexHull<Euclidean2D, Vector2D, Line, Sub
 
     /**
      * Checks whether the given hull vertices form a convex hull.
+     *
      * @param hullVertices the hull vertices
      * @return {@code true} if the vertices form a convex hull, {@code false} otherwise
      */
@@ -105,7 +109,9 @@ public class ConvexHull2D implements ConvexHull<Euclidean2D, Vector2D, Line, Sub
         return true;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Vector2D[] getVertices() {
         return vertices.clone();
@@ -113,6 +119,7 @@ public class ConvexHull2D implements ConvexHull<Euclidean2D, Vector2D, Line, Sub
 
     /**
      * Get the line segments of the convex hull, ordered.
+     *
      * @return the line segments of the convex hull
      */
     public Segment[] getLineSegments() {
@@ -157,7 +164,9 @@ public class ConvexHull2D implements ConvexHull<Euclidean2D, Vector2D, Line, Sub
         return lineSegments;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Region<Euclidean2D, Vector2D, Line, SubLine> createRegion() throws MathIllegalArgumentException {
         if (vertices.length < 3) {

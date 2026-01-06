@@ -27,7 +27,9 @@ package org.hipparchus.analysis.solvers;
  *
  */
 public final class PegasusSolverTest extends BaseSecantSolverAbstractTest {
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected UnivariateSolver getSolver() {
         UnivariateSolver solver = new PegasusSolver();
@@ -35,9 +37,11 @@ public final class PegasusSolverTest extends BaseSecantSolverAbstractTest {
         return solver;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected int[] getQuinticEvalCounts() {
-        return new int[] {3, 7, 9, 8, 9, 8, 10, 10, 12, 16, 18};
+        return new int[]{3, 7, 9, 8, 9, 8, 10, 10, 12, 16, 18};
     }
 }

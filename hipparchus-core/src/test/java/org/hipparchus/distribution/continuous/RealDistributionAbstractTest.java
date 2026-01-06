@@ -73,47 +73,73 @@ import static org.junit.jupiter.api.Assertions.fail;
 public abstract class RealDistributionAbstractTest {
 
 //-------------------- Private test instance data -------------------------
-    /**  Distribution instance used to perform tests */
+    /**
+     * Distribution instance used to perform tests
+     */
     private RealDistribution distribution;
 
-    /** Tolerance used in comparing expected and returned values */
+    /**
+     * Tolerance used in comparing expected and returned values
+     */
     private double tolerance = 1E-4;
 
-    /** Arguments used to test cumulative probability density calculations */
+    /**
+     * Arguments used to test cumulative probability density calculations
+     */
     private double[] cumulativeTestPoints;
 
-    /** Values used to test cumulative probability density calculations */
+    /**
+     * Values used to test cumulative probability density calculations
+     */
     private double[] cumulativeTestValues;
 
-    /** Arguments used to test inverse cumulative probability density calculations */
+    /**
+     * Arguments used to test inverse cumulative probability density calculations
+     */
     private double[] inverseCumulativeTestPoints;
 
-    /** Values used to test inverse cumulative probability density calculations */
+    /**
+     * Values used to test inverse cumulative probability density calculations
+     */
     private double[] inverseCumulativeTestValues;
 
-    /** Values used to test density calculations */
+    /**
+     * Values used to test density calculations
+     */
     private double[] densityTestValues;
 
-    /** Values used to test logarithmic density calculations */
+    /**
+     * Values used to test logarithmic density calculations
+     */
     private double[] logDensityTestValues;
 
     //-------------------- Abstract methods -----------------------------------
 
-    /** Creates the default continuous distribution instance to use in tests. */
+    /**
+     * Creates the default continuous distribution instance to use in tests.
+     */
     public abstract RealDistribution makeDistribution();
 
-    /** Creates the default cumulative probability test input values */
+    /**
+     * Creates the default cumulative probability test input values
+     */
     public abstract double[] makeCumulativeTestPoints();
 
-    /** Creates the default cumulative probability test expected values */
+    /**
+     * Creates the default cumulative probability test expected values
+     */
     public abstract double[] makeCumulativeTestValues();
 
-    /** Creates the default density test expected values */
+    /**
+     * Creates the default density test expected values
+     */
     public abstract double[] makeDensityTestValues();
 
-    /** Creates the default logarithmic density test expected values.
+    /**
+     * Creates the default logarithmic density test expected values.
      * The default implementation simply computes the logarithm
-     * of each value returned by {@link #makeDensityTestValues()}.*/
+     * of each value returned by {@link #makeDensityTestValues()}.
+     */
     public double[] makeLogDensityTestValues() {
         final double[] densityTestValues = makeDensityTestValues();
         final double[] logDensityTestValues = new double[densityTestValues.length];
@@ -125,12 +151,16 @@ public abstract class RealDistributionAbstractTest {
 
     //---- Default implementations of inverse test data generation methods ----
 
-    /** Creates the default inverse cumulative probability test input values */
+    /**
+     * Creates the default inverse cumulative probability test input values
+     */
     public double[] makeInverseCumulativeTestPoints() {
         return makeCumulativeTestValues();
     }
 
-    /** Creates the default inverse cumulative probability density test expected values */
+    /**
+     * Creates the default inverse cumulative probability density test expected values
+     */
     public double[] makeInverseCumulativeTestValues() {
         return makeCumulativeTestPoints();
     }
@@ -175,17 +205,17 @@ public abstract class RealDistributionAbstractTest {
         // verify cumulativeProbability(double)
         for (int i = 0; i < cumulativeTestPoints.length; i++) {
             UnitTestUtils.customAssertEquals("Incorrect cumulative probability value returned for "
-                + cumulativeTestPoints[i], cumulativeTestValues[i],
-                                             distribution.cumulativeProbability(cumulativeTestPoints[i]),
-                                             getTolerance());
+                            + cumulativeTestPoints[i], cumulativeTestValues[i],
+                    distribution.cumulativeProbability(cumulativeTestPoints[i]),
+                    getTolerance());
         }
         // verify probability(double, double)
         for (int i = 0; i < cumulativeTestPoints.length; i++) {
             for (int j = 0; j < cumulativeTestPoints.length; j++) {
                 if (cumulativeTestPoints[i] <= cumulativeTestPoints[j]) {
                     UnitTestUtils.customAssertEquals(cumulativeTestValues[j] - cumulativeTestValues[i],
-                                                     distribution.probability(cumulativeTestPoints[i], cumulativeTestPoints[j]),
-                                                     getTolerance());
+                            distribution.probability(cumulativeTestPoints[i], cumulativeTestPoints[j]),
+                            getTolerance());
                 } else {
                     try {
                         distribution.probability(cumulativeTestPoints[i], cumulativeTestPoints[j]);
@@ -205,9 +235,9 @@ public abstract class RealDistributionAbstractTest {
     protected void verifyInverseCumulativeProbabilities() {
         for (int i = 0; i < inverseCumulativeTestPoints.length; i++) {
             UnitTestUtils.customAssertEquals("Incorrect inverse cumulative probability value returned for "
-                + inverseCumulativeTestPoints[i], inverseCumulativeTestValues[i],
-                                             distribution.inverseCumulativeProbability(inverseCumulativeTestPoints[i]),
-                                             getTolerance());
+                            + inverseCumulativeTestPoints[i], inverseCumulativeTestValues[i],
+                    distribution.inverseCumulativeProbability(inverseCumulativeTestPoints[i]),
+                    getTolerance());
         }
     }
 
@@ -217,9 +247,9 @@ public abstract class RealDistributionAbstractTest {
     protected void verifyDensities() {
         for (int i = 0; i < cumulativeTestPoints.length; i++) {
             UnitTestUtils.customAssertEquals("Incorrect probability density value returned for "
-                + cumulativeTestPoints[i], densityTestValues[i],
-                                             distribution.density(cumulativeTestPoints[i]),
-                                             getTolerance());
+                            + cumulativeTestPoints[i], densityTestValues[i],
+                    distribution.density(cumulativeTestPoints[i]),
+                    getTolerance());
         }
     }
 
@@ -229,9 +259,9 @@ public abstract class RealDistributionAbstractTest {
     protected void verifyLogDensities() {
         for (int i = 0; i < cumulativeTestPoints.length; i++) {
             UnitTestUtils.customAssertEquals("Incorrect probability density value returned for "
-                    + cumulativeTestPoints[i], logDensityTestValues[i],
-                                             distribution.logDensity(cumulativeTestPoints[i]),
-                                             getTolerance());
+                            + cumulativeTestPoints[i], logDensityTestValues[i],
+                    distribution.logDensity(cumulativeTestPoints[i]),
+                    getTolerance());
         }
     }
 
@@ -278,18 +308,18 @@ public abstract class RealDistributionAbstractTest {
      */
     @Test
     public void testConsistency() {
-        for (int i=1; i < cumulativeTestPoints.length; i++) {
+        for (int i = 1; i < cumulativeTestPoints.length; i++) {
 
             // check that cdf(x, x) = 0
             UnitTestUtils.customAssertEquals(0d,
-                                             distribution.probability
-                 (cumulativeTestPoints[i], cumulativeTestPoints[i]), tolerance);
+                    distribution.probability
+                            (cumulativeTestPoints[i], cumulativeTestPoints[i]), tolerance);
 
             // check that P(a < X <= b) = P(X <= b) - P(X <= a)
-            double upper = FastMath.max(cumulativeTestPoints[i], cumulativeTestPoints[i -1]);
-            double lower = FastMath.min(cumulativeTestPoints[i], cumulativeTestPoints[i -1]);
+            double upper = FastMath.max(cumulativeTestPoints[i], cumulativeTestPoints[i - 1]);
+            double lower = FastMath.min(cumulativeTestPoints[i], cumulativeTestPoints[i - 1]);
             double diff = distribution.cumulativeProbability(upper) -
-                distribution.cumulativeProbability(lower);
+                    distribution.cumulativeProbability(lower);
             double direct = distribution.probability(lower, upper);
             UnitTestUtils.customAssertEquals("Inconsistent probability for ("
                     + lower + "," + upper + ")", diff, direct, tolerance);
@@ -333,7 +363,7 @@ public abstract class RealDistributionAbstractTest {
     public void testDensityIntegrals() {
         final double tol = 1.0e-9;
         final BaseAbstractUnivariateIntegrator integrator =
-            new IterativeLegendreGaussIntegrator(5, 1.0e-12, 1.0e-10);
+                new IterativeLegendreGaussIntegrator(5, 1.0e-12, 1.0e-10);
         final UnivariateFunction d = x -> distribution.density(x);
         final ArrayList<Double> integrationTestPoints = new ArrayList<Double>();
         for (int i = 0; i < cumulativeTestPoints.length; i++) {
@@ -349,14 +379,15 @@ public abstract class RealDistributionAbstractTest {
             assertEquals(
                     distribution.probability(
                             integrationTestPoints.get(0), integrationTestPoints.get(i)),
-                            integrator.integrate(
-                                    1000000, // Triangle integrals are very slow to converge
-                                    d, integrationTestPoints.get(0),
-                                    integrationTestPoints.get(i)), tol);
+                    integrator.integrate(
+                            1000000, // Triangle integrals are very slow to converge
+                            d, integrationTestPoints.get(0),
+                            integrationTestPoints.get(i)), tol);
         }
     }
 
     //------------------ Getters / Setters for test instance data -----------
+
     /**
      * @return Returns the cumulativeTestPoints.
      */

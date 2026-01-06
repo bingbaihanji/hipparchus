@@ -43,6 +43,7 @@ class RealLinearOperatorTest {
     private class DefaultOperator implements RealLinearOperator {
 
         RealMatrix m;
+
         public DefaultOperator(RealMatrix m) {
             this.m = m;
         }

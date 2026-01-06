@@ -25,9 +25,7 @@ package org.hipparchus.ode;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ExpandableODETest {
 
@@ -38,8 +36,8 @@ class ExpandableODETest {
         assertEquals(main.getDimension(), equation.getMapper().getTotalDimension());
         assertEquals(1, equation.getMapper().getNumberOfEquations());
         double t0 = 10;
-        double t  = 100;
-        double[] complete    = new double[equation.getMapper().getTotalDimension()];
+        double t = 100;
+        double[] complete = new double[equation.getMapper().getTotalDimension()];
         for (int i = 0; i < complete.length; ++i) {
             complete[i] = i;
         }
@@ -47,13 +45,13 @@ class ExpandableODETest {
         equation.init(equation.getMapper().mapStateAndDerivative(t0, complete, completeDot), t);
         ODEStateAndDerivative state = equation.getMapper().mapStateAndDerivative(t0, complete, completeDot);
         assertEquals(0, state.getNumberOfSecondaryStates());
-        double[] mainState    = state.getPrimaryState();
+        double[] mainState = state.getPrimaryState();
         double[] mainStateDot = state.getPrimaryDerivative();
         assertEquals(main.getDimension(), mainState.length);
         for (int i = 0; i < main.getDimension(); ++i) {
-            assertEquals(i, mainState[i],   1.0e-15);
+            assertEquals(i, mainState[i], 1.0e-15);
             assertEquals(i, mainStateDot[i], 1.0e-15);
-            assertEquals(i, completeDot[i],  1.0e-15);
+            assertEquals(i, completeDot[i], 1.0e-15);
         }
     }
 
@@ -66,45 +64,45 @@ class ExpandableODETest {
         SecondaryODE secondary2 = new Linear(5, main.getDimension() + secondary1.getDimension());
         int i2 = equation.addSecondaryEquations(secondary2);
         assertEquals(main.getDimension() + secondary1.getDimension() + secondary2.getDimension(),
-                            equation.getMapper().getTotalDimension());
+                equation.getMapper().getTotalDimension());
         assertEquals(3, equation.getMapper().getNumberOfEquations());
         assertEquals(1, i1);
         assertEquals(2, i2);
 
         double t0 = 10;
-        double t  = 100;
-        double[] complete    = new double[equation.getMapper().getTotalDimension()];
+        double t = 100;
+        double[] complete = new double[equation.getMapper().getTotalDimension()];
         for (int i = 0; i < complete.length; ++i) {
             complete[i] = i;
         }
         double[] completeDot = equation.computeDerivatives(t0, complete);
         equation.init(equation.getMapper().mapStateAndDerivative(t0, complete, completeDot), t);
 
-        double[] mainState    = equation.getMapper().extractEquationData(0,  complete);
-        double[] mainStateDot = equation.getMapper().extractEquationData(0,  completeDot);
+        double[] mainState = equation.getMapper().extractEquationData(0, complete);
+        double[] mainStateDot = equation.getMapper().extractEquationData(0, completeDot);
         assertEquals(main.getDimension(), mainState.length);
         for (int i = 0; i < main.getDimension(); ++i) {
-            assertEquals(i, mainState[i],   1.0e-15);
+            assertEquals(i, mainState[i], 1.0e-15);
             assertEquals(i, mainStateDot[i], 1.0e-15);
-            assertEquals(i, completeDot[i],  1.0e-15);
+            assertEquals(i, completeDot[i], 1.0e-15);
         }
 
-        double[] secondaryState1    = equation.getMapper().extractEquationData(i1,  complete);
-        double[] secondaryState1Dot = equation.getMapper().extractEquationData(i1,  completeDot);
+        double[] secondaryState1 = equation.getMapper().extractEquationData(i1, complete);
+        double[] secondaryState1Dot = equation.getMapper().extractEquationData(i1, completeDot);
         assertEquals(secondary1.getDimension(), secondaryState1.length);
         for (int i = 0; i < secondary1.getDimension(); ++i) {
-            assertEquals(i + main.getDimension(), secondaryState1[i],   1.0e-15);
+            assertEquals(i + main.getDimension(), secondaryState1[i], 1.0e-15);
             assertEquals(-i, secondaryState1Dot[i], 1.0e-15);
-            assertEquals(-i, completeDot[i + main.getDimension()],  1.0e-15);
+            assertEquals(-i, completeDot[i + main.getDimension()], 1.0e-15);
         }
 
-        double[] secondaryState2    = equation.getMapper().extractEquationData(i2,  complete);
-        double[] secondaryState2Dot = equation.getMapper().extractEquationData(i2,  completeDot);
+        double[] secondaryState2 = equation.getMapper().extractEquationData(i2, complete);
+        double[] secondaryState2Dot = equation.getMapper().extractEquationData(i2, completeDot);
         assertEquals(secondary2.getDimension(), secondaryState2.length);
         for (int i = 0; i < secondary2.getDimension(); ++i) {
-            assertEquals(i + main.getDimension() + secondary1.getDimension(), secondaryState2[i],   1.0e-15);
+            assertEquals(i + main.getDimension() + secondary1.getDimension(), secondaryState2[i], 1.0e-15);
             assertEquals(-i, secondaryState2Dot[i], 1.0e-15);
-            assertEquals(-i, completeDot[i + main.getDimension() + secondary1.getDimension()],  1.0e-15);
+            assertEquals(-i, completeDot[i + main.getDimension() + secondary1.getDimension()], 1.0e-15);
         }
 
     }
@@ -118,16 +116,16 @@ class ExpandableODETest {
         SecondaryODE secondary2 = new Linear(5, main.getDimension() + secondary1.getDimension());
         int i2 = equation.addSecondaryEquations(secondary2);
         assertEquals(main.getDimension() + secondary1.getDimension() + secondary2.getDimension(),
-                            equation.getMapper().getTotalDimension());
+                equation.getMapper().getTotalDimension());
         assertEquals(3, equation.getMapper().getNumberOfEquations());
         assertEquals(1, i1);
         assertEquals(2, i2);
 
         double t0 = 10;
-        double t  = 100;
-        double[] complete    = new double[equation.getMapper().getTotalDimension()];
+        double t = 100;
+        double[] complete = new double[equation.getMapper().getTotalDimension()];
         for (int i = 0; i < complete.length; ++i) {
-            complete[i]    = i;
+            complete[i] = i;
         }
         double[] completeDot = equation.computeDerivatives(t0, complete);
         equation.init(equation.getMapper().mapStateAndDerivative(t0, complete, completeDot), t);
@@ -146,39 +144,39 @@ class ExpandableODETest {
         }
         ODEStateAndDerivative state = equation.getMapper().mapStateAndDerivative(t0, complete, completeDot);
         assertEquals(2, state.getNumberOfSecondaryStates());
-        assertEquals(main.getDimension(),       state.getSecondaryStateDimension(0));
+        assertEquals(main.getDimension(), state.getSecondaryStateDimension(0));
         assertEquals(secondary1.getDimension(), state.getSecondaryStateDimension(i1));
         assertEquals(secondary2.getDimension(), state.getSecondaryStateDimension(i2));
 
-        double[] mainState             = state.getPrimaryState();
-        double[] mainStateDot          = state.getPrimaryDerivative();
-        double[] mainStateAlternate    = state.getSecondaryState(0);
+        double[] mainState = state.getPrimaryState();
+        double[] mainStateDot = state.getPrimaryDerivative();
+        double[] mainStateAlternate = state.getSecondaryState(0);
         double[] mainStateDotAlternate = state.getSecondaryDerivative(0);
         assertEquals(main.getDimension(), mainState.length);
         for (int i = 0; i < main.getDimension(); ++i) {
-            assertEquals(i, mainState[i],             1.0e-15);
-            assertEquals(i, mainStateDot[i],          1.0e-15);
-            assertEquals(i, mainStateAlternate[i],    1.0e-15);
+            assertEquals(i, mainState[i], 1.0e-15);
+            assertEquals(i, mainStateDot[i], 1.0e-15);
+            assertEquals(i, mainStateAlternate[i], 1.0e-15);
             assertEquals(i, mainStateDotAlternate[i], 1.0e-15);
-            assertEquals(i, completeDot[i],           1.0e-15);
+            assertEquals(i, completeDot[i], 1.0e-15);
         }
 
-        double[] secondaryState1    = state.getSecondaryState(i1);
+        double[] secondaryState1 = state.getSecondaryState(i1);
         double[] secondaryState1Dot = state.getSecondaryDerivative(i1);
         assertEquals(secondary1.getDimension(), secondaryState1.length);
         for (int i = 0; i < secondary1.getDimension(); ++i) {
-            assertEquals(i + main.getDimension(), secondaryState1[i],   1.0e-15);
+            assertEquals(i + main.getDimension(), secondaryState1[i], 1.0e-15);
             assertEquals(-i, secondaryState1Dot[i], 1.0e-15);
-            assertEquals(-i, completeDot[i + main.getDimension()],  1.0e-15);
+            assertEquals(-i, completeDot[i + main.getDimension()], 1.0e-15);
         }
 
-        double[] secondaryState2    = state.getSecondaryState(i2);
+        double[] secondaryState2 = state.getSecondaryState(i2);
         double[] secondaryState2Dot = state.getSecondaryDerivative(i2);
         assertEquals(secondary2.getDimension(), secondaryState2.length);
         for (int i = 0; i < secondary2.getDimension(); ++i) {
-            assertEquals(i + main.getDimension() + secondary1.getDimension(), secondaryState2[i],   1.0e-15);
+            assertEquals(i + main.getDimension() + secondary1.getDimension(), secondaryState2[i], 1.0e-15);
             assertEquals(-i, secondaryState2Dot[i], 1.0e-15);
-            assertEquals(-i, completeDot[i + main.getDimension() + secondary1.getDimension()],  1.0e-15);
+            assertEquals(-i, completeDot[i + main.getDimension() + secondary1.getDimension()], 1.0e-15);
         }
 
         double[] remappedState = state.getCompleteState();
@@ -186,7 +184,7 @@ class ExpandableODETest {
         assertEquals(equation.getMapper().getTotalDimension(), remappedState.length);
         assertEquals(equation.getMapper().getTotalDimension(), remappedDerivative.length);
         for (int i = 0; i < remappedState.length; ++i) {
-            assertEquals(complete[i],    remappedState[i],      1.0e-15);
+            assertEquals(complete[i], remappedState[i], 1.0e-15);
             assertEquals(completeDot[i], remappedDerivative[i], 1.0e-15);
         }
     }
@@ -250,14 +248,14 @@ class ExpandableODETest {
         });
     }
 
-    private static class  Linear implements  OrdinaryDifferentialEquation, SecondaryODE {
+    private static class Linear implements OrdinaryDifferentialEquation, SecondaryODE {
 
         private final int dimension;
         private final int start;
 
         private Linear(final int dimension, final int start) {
             this.dimension = dimension;
-            this.start     = start;
+            this.start = start;
         }
 
         public int getDimension() {
@@ -266,7 +264,7 @@ class ExpandableODETest {
 
         public void init(final double t0, final double[] y0, final double finalTime) {
             assertEquals(dimension, y0.length);
-            assertEquals(10.0,  t0, 1.0e-15);
+            assertEquals(10.0, t0, 1.0e-15);
             assertEquals(100.0, finalTime, 1.0e-15);
             for (int i = 0; i < y0.length; ++i) {
                 assertEquals(i, y0[i], 1.0e-15);
@@ -283,7 +281,7 @@ class ExpandableODETest {
 
         public void init(final double t0, final double[] primary0, final double[] secondary0, final double finalTime) {
             assertEquals(dimension, secondary0.length);
-            assertEquals(10.0,  t0, 1.0e-15);
+            assertEquals(10.0, t0, 1.0e-15);
             assertEquals(100.0, finalTime, 1.0e-15);
             for (int i = 0; i < primary0.length; ++i) {
                 assertEquals(i, primary0[i], 1.0e-15);

@@ -19,13 +19,16 @@ package org.hipparchus.linear;
 
 import org.hipparchus.exception.MathIllegalArgumentException;
 
-/** Interface for all algorithms providing matrix decomposition.
+/**
+ * Interface for all algorithms providing matrix decomposition.
+ *
  * @since 1.3
  */
 public interface MatrixDecomposer {
 
     /**
      * Get a solver for finding the A &times; X = B solution in least square sense.
+     *
      * @param a coefficient matrix A to decompose
      * @return a solver
      * @throws MathIllegalArgumentException if decomposition fails

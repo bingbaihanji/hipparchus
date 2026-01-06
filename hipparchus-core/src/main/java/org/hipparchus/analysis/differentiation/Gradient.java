@@ -16,20 +16,15 @@
  */
 package org.hipparchus.analysis.differentiation;
 
+import org.hipparchus.exception.LocalizedCoreFormats;
+import org.hipparchus.exception.MathIllegalArgumentException;
+import org.hipparchus.util.*;
+
 import java.io.Serializable;
 import java.util.Arrays;
 
-import org.hipparchus.exception.LocalizedCoreFormats;
-import org.hipparchus.exception.MathIllegalArgumentException;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.FieldSinCos;
-import org.hipparchus.util.FieldSinhCosh;
-import org.hipparchus.util.MathArrays;
-import org.hipparchus.util.MathUtils;
-import org.hipparchus.util.SinCos;
-import org.hipparchus.util.SinhCosh;
-
-/** Class representing both the value and the differentials of a function.
+/**
+ * Class representing both the value and the differentials of a function.
  * <p>This class is a stripped-down version of {@link DerivativeStructure}
  * with {@link DerivativeStructure#getOrder() derivation order} limited to one.
  * It should have less overhead than {@link DerivativeStructure} in its domain.</p>
@@ -45,6 +40,7 @@ import org.hipparchus.util.SinhCosh;
  * to compute the derivatives by themselves and allowing to switch for one
  * derivative implementation to another as they all share the same filed API.</p>
  * <p>Instances of this class are guaranteed to be immutable.</p>
+ *
  * @see DerivativeStructure
  * @see UnivariateDerivative1
  * @see UnivariateDerivative2
@@ -56,36 +52,48 @@ import org.hipparchus.util.SinhCosh;
  */
 public class Gradient implements Derivative1<Gradient>, Serializable {
 
-    /** Serializable UID. */
+    /**
+     * Serializable UID.
+     */
     private static final long serialVersionUID = 20200520L;
 
-    /** Value of the function. */
+    /**
+     * Value of the function.
+     */
     private final double value;
 
-    /** Gradient of the function. */
+    /**
+     * Gradient of the function.
+     */
     private final double[] grad;
 
-    /** Build an instance with values and uninitialized derivatives array.
-     * @param value value of the function
+    /**
+     * Build an instance with values and uninitialized derivatives array.
+     *
+     * @param value          value of the function
      * @param freeParameters number of free parameters
      */
     private Gradient(final double value, int freeParameters) {
         this.value = value;
-        this.grad  = new double[freeParameters];
+        this.grad = new double[freeParameters];
     }
 
-    /** Build an instance with value and derivatives array, used for performance internally (no copy).
-     * @param value value of the function
+    /**
+     * Build an instance with value and derivatives array, used for performance internally (no copy).
+     *
+     * @param value    value of the function
      * @param gradient derivatives
      * @since 3.1
      */
     private Gradient(final double[] gradient, final double value) {
         this.value = value;
-        this.grad  = gradient;
+        this.grad = gradient;
     }
 
-    /** Build an instance with values and derivative.
-     * @param value value of the function
+    /**
+     * Build an instance with values and derivative.
+     *
+     * @param value    value of the function
      * @param gradient gradient of the function
      */
     public Gradient(final double value, final double... gradient) {
@@ -93,10 +101,12 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         System.arraycopy(gradient, 0, grad, 0, grad.length);
     }
 
-    /** Build an instance from a {@link DerivativeStructure}.
+    /**
+     * Build an instance from a {@link DerivativeStructure}.
+     *
      * @param ds derivative structure
-     * @exception MathIllegalArgumentException if {@code ds} order
-     * is not 1
+     * @throws MathIllegalArgumentException if {@code ds} order
+     *                                      is not 1
      */
     public Gradient(final DerivativeStructure ds) throws MathIllegalArgumentException {
         this(ds.getValue(), ds.getFreeParameters());
@@ -104,23 +114,27 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         System.arraycopy(ds.getAllDerivatives(), 1, grad, 0, grad.length);
     }
 
-    /** Build an instance corresponding to a constant value.
+    /**
+     * Build an instance corresponding to a constant value.
+     *
      * @param freeParameters number of free parameters (i.e. dimension of the gradient)
-     * @param value constant value of the function
+     * @param value          constant value of the function
      * @return a {@code Gradient} with a constant value and all derivatives set to 0.0
      */
     public static Gradient constant(final int freeParameters, final double value) {
         return new Gradient(value, freeParameters);
     }
 
-    /** Build a {@code Gradient} representing a variable.
+    /**
+     * Build a {@code Gradient} representing a variable.
      * <p>Instances built using this method are considered
      * to be the free variables with respect to which differentials
      * are computed. As such, their differential with respect to
      * themselves is +1.</p>
+     *
      * @param freeParameters number of free parameters (i.e. dimension of the gradient)
-     * @param index index of the variable (from 0 to {@link #getFreeParameters() getFreeParameters()} - 1)
-     * @param value value of the variable
+     * @param index          index of the variable (from 0 to {@link #getFreeParameters() getFreeParameters()} - 1)
+     * @param value          value of the variable
      * @return a {@code Gradient} with a constant value and all derivatives set to 0.0 except the
      * one at {@code index} which will be set to 1.0
      */
@@ -130,25 +144,54 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return g;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * Compute a<sup>x</sup> where a is a double and x a {@link Gradient}
+     *
+     * @param a number to exponentiate
+     * @param x power to apply
+     * @return a<sup>x</sup>
+     */
+    public static Gradient pow(final double a, final Gradient x) {
+        if (a == 0) {
+            return x.getField().getZero();
+        } else {
+            final double aX = FastMath.pow(a, x.value);
+            final double aXlnA = aX * FastMath.log(a);
+            final double[] gradient = new double[x.getFreeParameters()];
+            for (int i = 0; i < gradient.length; ++i) {
+                gradient[i] = aXlnA * x.grad[i];
+            }
+            return new Gradient(gradient, aX);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient newInstance(final double c) {
         return new Gradient(c, new double[grad.length]);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient withValue(final double v) {
         return new Gradient(v, grad);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient getAddendum() {
         return new Gradient(0, grad);
     }
 
-    /** Get the value part of the function.
+    /**
+     * Get the value part of the function.
+     *
      * @return value part of the value of the function
      */
     @Override
@@ -156,7 +199,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return value;
     }
 
-    /** Get the gradient part of the function.
+    /**
+     * Get the gradient part of the function.
+     *
      * @return gradient part of the value of the function
      * @see #getPartialDerivative(int)
      */
@@ -164,15 +209,19 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return grad.clone();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getFreeParameters() {
         return grad.length;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public double getPartialDerivative(final int ... orders)
+    public double getPartialDerivative(final int... orders)
             throws MathIllegalArgumentException {
 
         // check the number of components
@@ -199,11 +248,13 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
 
     }
 
-    /** Get the partial derivative with respect to one parameter.
+    /**
+     * Get the partial derivative with respect to one parameter.
+     *
      * @param n index of the parameter (counting from 0)
      * @return partial derivative with respect to the n<sup>th</sup> parameter
-     * @exception MathIllegalArgumentException if n is either negative or larger
-     * or equal to {@link #getFreeParameters()}
+     * @throws MathIllegalArgumentException if n is either negative or larger
+     *                                      or equal to {@link #getFreeParameters()}
      */
     public double getPartialDerivative(final int n) throws MathIllegalArgumentException {
         if (n < 0 || n >= grad.length) {
@@ -212,7 +263,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return grad[n];
     }
 
-    /** Convert the instance to a {@link DerivativeStructure}.
+    /**
+     * Convert the instance to a {@link DerivativeStructure}.
+     *
      * @return derivative structure with same value and derivative as the instance
      */
     public DerivativeStructure toDerivativeStructure() {
@@ -222,7 +275,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return getField().getConversionFactory().build(derivatives);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient add(final Gradient a) {
         final double[] gradient = new double[grad.length];
@@ -232,7 +287,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, value + a.value);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient subtract(final Gradient a) {
         final double[] gradient = new double[grad.length];
@@ -242,7 +299,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, value - a.value);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient multiply(final int n) {
         final double[] gradient = new double[grad.length];
@@ -252,7 +311,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, value * n);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient multiply(final double a) {
         final double[] gradient = new double[grad.length];
@@ -262,7 +323,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, value * a);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient multiply(final Gradient a) {
         final double[] gradient = new double[grad.length];
@@ -272,7 +335,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, value * a.value);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient divide(final double a) {
         final double[] gradient = new double[grad.length];
@@ -282,7 +347,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, value / a);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient divide(final Gradient a) {
         final double inv1 = 1.0 / a.value;
@@ -294,13 +361,15 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, value * inv1);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient remainder(final Gradient a) {
 
         // compute k such that lhs % rhs = lhs - k rhs
         final double rem = FastMath.IEEEremainder(value, a.value);
-        final double k   = FastMath.rint((value - rem) / a.value);
+        final double k = FastMath.rint((value - rem) / a.value);
 
         final double[] gradient = new double[grad.length];
         for (int i = 0; i < grad.length; ++i) {
@@ -310,7 +379,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient negate() {
         final double[] gradient = new double[grad.length];
@@ -320,7 +391,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, -value);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient abs() {
         if (Double.doubleToLongBits(value) < 0) {
@@ -331,7 +404,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient copySign(final Gradient sign) {
         long m = Double.doubleToLongBits(value);
@@ -342,7 +417,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient copySign(final double sign) {
         long m = Double.doubleToLongBits(value);
@@ -353,7 +430,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient scalb(final int n) {
         final double[] gradient = new double[grad.length];
@@ -363,7 +442,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, FastMath.scalb(value, n));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient hypot(final Gradient y) {
 
@@ -402,14 +483,18 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient compose(final double... f) {
         MathUtils.checkDimension(f.length, getOrder() + 1);
         return compose(f[0], f[1]);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient compose(final double f0, final double f1) {
         final double[] gradient = new double[grad.length];
@@ -419,32 +504,17 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, f0);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public GradientField getField() {
         return GradientField.getField(getFreeParameters());
     }
 
-    /** Compute a<sup>x</sup> where a is a double and x a {@link Gradient}
-     * @param a number to exponentiate
-     * @param x power to apply
-     * @return a<sup>x</sup>
+    /**
+     * {@inheritDoc}
      */
-    public static Gradient pow(final double a, final Gradient x) {
-        if (a == 0) {
-            return x.getField().getZero();
-        } else {
-            final double aX = FastMath.pow(a, x.value);
-            final double aXlnA = aX * FastMath.log(a);
-            final double[] gradient = new double[x.getFreeParameters()];
-            for (int i = 0; i < gradient.length; ++i) {
-                gradient[i] =  aXlnA * x.grad[i];
-            }
-            return new Gradient(gradient, aX);
-        }
-    }
-
-    /** {@inheritDoc} */
     @Override
     public Gradient pow(final double p) {
         if (p == 0) {
@@ -455,7 +525,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient pow(final int n) {
         if (n == 0) {
@@ -466,22 +538,26 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldSinCos<Gradient> sinCos() {
         final SinCos sinCos = FastMath.sinCos(value);
         final double[] gradSin = new double[grad.length];
         final double[] gradCos = new double[grad.length];
         for (int i = 0; i < grad.length; ++i) {
-            gradSin[i] =  grad[i] * sinCos.cos();
-            gradCos[i] =  -grad[i] * sinCos.sin();
+            gradSin[i] = grad[i] * sinCos.cos();
+            gradCos[i] = -grad[i] * sinCos.sin();
         }
         final Gradient sin = new Gradient(gradSin, sinCos.sin());
         final Gradient cos = new Gradient(gradCos, sinCos.cos());
         return new FieldSinCos<>(sin, cos);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient atan2(final Gradient x) {
         final double inv = 1.0 / (value * value + x.value * x.value);
@@ -492,7 +568,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, FastMath.atan2(value, x.value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldSinhCosh<Gradient> sinhCosh() {
         final SinhCosh sinhCosh = FastMath.sinhCosh(value);
@@ -507,7 +585,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new FieldSinhCosh<>(sinh, cosh);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient toDegrees() {
         final double[] gradient = new double[grad.length];
@@ -517,7 +597,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, FastMath.toDegrees(value));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient toRadians() {
         final double[] gradient = new double[grad.length];
@@ -527,7 +609,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, FastMath.toRadians(value));
     }
 
-    /** Evaluate Taylor expansion a derivative structure.
+    /**
+     * Evaluate Taylor expansion a derivative structure.
+     *
      * @param delta parameters offsets (&Delta;x, &Delta;y, ...)
      * @return value of the Taylor expansion at x + &Delta;x, y + &Delta;y, ...
      */
@@ -539,12 +623,14 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient linearCombination(final Gradient[] a, final Gradient[] b) {
 
         // extract values and first derivatives
-        final int      n  = a.length;
+        final int n = a.length;
         final double[] a0 = new double[n];
         final double[] b0 = new double[n];
         final double[] a1 = new double[2 * n];
@@ -552,9 +638,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         for (int i = 0; i < n; ++i) {
             final Gradient ai = a[i];
             final Gradient bi = b[i];
-            a0[i]         = ai.value;
-            b0[i]         = bi.value;
-            a1[2 * i]     = ai.value;
+            a0[i] = ai.value;
+            b0[i] = bi.value;
+            a1[2 * i] = ai.value;
             b1[2 * i + 1] = bi.value;
         }
 
@@ -562,7 +648,7 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         for (int k = 0; k < grad.length; ++k) {
             for (int i = 0; i < n; ++i) {
                 a1[2 * i + 1] = a[i].grad[k];
-                b1[2 * i]     = b[i].grad[k];
+                b1[2 * i] = b[i].grad[k];
             }
             result.grad[k] = MathArrays.linearCombination(a1, b1);
         }
@@ -570,12 +656,14 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient linearCombination(final double[] a, final Gradient[] b) {
 
         // extract values and first derivatives
-        final int      n  = b.length;
+        final int n = b.length;
         final double[] b0 = new double[n];
         final double[] b1 = new double[n];
         for (int i = 0; i < n; ++i) {
@@ -593,22 +681,26 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient linearCombination(final Gradient a1, final Gradient b1,
                                       final Gradient a2, final Gradient b2) {
         final Gradient result = newInstance(MathArrays.linearCombination(a1.value, b1.value,
                 a2.value, b2.value));
         for (int i = 0; i < b1.grad.length; ++i) {
-            result.grad[i] = MathArrays.linearCombination(a1.value,       b1.grad[i],
+            result.grad[i] = MathArrays.linearCombination(a1.value, b1.grad[i],
                     a1.grad[i], b1.value,
-                    a2.value,       b2.grad[i],
+                    a2.value, b2.grad[i],
                     a2.grad[i], b2.value);
         }
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient linearCombination(final double a1, final Gradient b1,
                                       final double a2, final Gradient b2) {
@@ -621,7 +713,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient linearCombination(final Gradient a1, final Gradient b1,
                                       final Gradient a2, final Gradient b2,
@@ -647,7 +741,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient linearCombination(final double a1, final Gradient b1,
                                       final double a2, final Gradient b2,
@@ -663,7 +759,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient linearCombination(final Gradient a1, final Gradient b1,
                                       final Gradient a2, final Gradient b2,
@@ -693,7 +791,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient linearCombination(final double a1, final Gradient b1,
                                       final double a2, final Gradient b2,
@@ -712,7 +812,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return result;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double norm() {
         double sum = FastMath.abs(getValue());
@@ -724,6 +826,7 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
 
     /**
      * Add an independent variable to the Taylor expansion.
+     *
      * @return object with one more variable
      * @since 4.0
      */
@@ -733,12 +836,14 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return new Gradient(gradient, this.getValue());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isSmall(final Gradient base, final double relativeThreshold) {
         if (grad.length != base.grad.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   grad.length, base.grad.length);
+                    grad.length, base.grad.length);
         }
         boolean ok = FastMath.abs(value) <= FastMath.abs(base.value * relativeThreshold);
         for (int i = 0; i < grad.length && ok; ++i) {
@@ -747,10 +852,12 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
         return ok;
     }
 
-    /** Test for the equality of two univariate derivatives.
+    /**
+     * Test for the equality of two univariate derivatives.
      * <p>
      * univariate derivatives are considered equal if they have the same derivatives.
      * </p>
+     *
      * @param other Object to test for equality to this
      * @return true if two univariate derivatives are equal
      */
@@ -770,7 +877,9 @@ public class Gradient implements Derivative1<Gradient>, Serializable {
 
     }
 
-    /** Get a hashCode for the univariate derivative.
+    /**
+     * Get a hashCode for the univariate derivative.
+     *
      * @return a hash code value for this object
      */
     @Override

@@ -21,12 +21,12 @@
  */
 package org.hipparchus.clustering;
 
-import java.util.Collection;
-import java.util.List;
-
 import org.hipparchus.clustering.distance.DistanceMeasure;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
+
+import java.util.Collection;
+import java.util.List;
 
 /**
  * Base class for clustering algorithms.
@@ -35,7 +35,9 @@ import org.hipparchus.exception.MathIllegalStateException;
  */
 public abstract class Clusterer<T extends Clusterable> {
 
-    /** The distance measure to use. */
+    /**
+     * The distance measure to use.
+     */
     private DistanceMeasure measure;
 
     /**
@@ -53,9 +55,9 @@ public abstract class Clusterer<T extends Clusterable> {
      * @param points the set of {@link Clusterable} instances
      * @return a {@link List} of clusters
      * @throws MathIllegalArgumentException if points are null or the number of
-     *   data points is not compatible with this clusterer
-     * @throws MathIllegalStateException if the algorithm has not yet converged after
-     *   the maximum number of iterations has been exceeded
+     *                                      data points is not compatible with this clusterer
+     * @throws MathIllegalStateException    if the algorithm has not yet converged after
+     *                                      the maximum number of iterations has been exceeded
      */
     public abstract List<? extends Cluster<T>> cluster(Collection<T> points)
             throws MathIllegalArgumentException, MathIllegalStateException;

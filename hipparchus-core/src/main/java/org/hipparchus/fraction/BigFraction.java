@@ -21,6 +21,11 @@
  */
 package org.hipparchus.fraction;
 
+import org.hipparchus.FieldElement;
+import org.hipparchus.exception.*;
+import org.hipparchus.fraction.ConvergentsIterator.ConvergenceStep;
+import org.hipparchus.util.*;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -28,84 +33,109 @@ import java.math.RoundingMode;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import org.hipparchus.FieldElement;
-import org.hipparchus.exception.LocalizedCoreFormats;
-import org.hipparchus.exception.MathIllegalArgumentException;
-import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.exception.MathRuntimeException;
-import org.hipparchus.exception.NullArgumentException;
-import org.hipparchus.fraction.ConvergentsIterator.ConvergenceStep;
-import org.hipparchus.util.ArithmeticUtils;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.MathUtils;
-import org.hipparchus.util.Pair;
-import org.hipparchus.util.Precision;
-
 /**
  * Representation of a rational number without any overflow. This class is
  * immutable.
  *
  */
 public class BigFraction
-    extends Number
-    implements FieldElement<BigFraction>, Comparable<BigFraction>, Serializable {
+        extends Number
+        implements FieldElement<BigFraction>, Comparable<BigFraction>, Serializable {
 
-    /** A fraction representing "2 / 1". */
+    /**
+     * A fraction representing "2 / 1".
+     */
     public static final BigFraction TWO = new BigFraction(2);
 
-    /** A fraction representing "1". */
+    /**
+     * A fraction representing "1".
+     */
     public static final BigFraction ONE = new BigFraction(1);
 
-    /** A fraction representing "0". */
+    /**
+     * A fraction representing "0".
+     */
     public static final BigFraction ZERO = new BigFraction(0);
 
-    /** A fraction representing "-1 / 1". */
+    /**
+     * A fraction representing "-1 / 1".
+     */
     public static final BigFraction MINUS_ONE = new BigFraction(-1);
 
-    /** A fraction representing "4/5". */
+    /**
+     * A fraction representing "4/5".
+     */
     public static final BigFraction FOUR_FIFTHS = new BigFraction(4, 5);
 
-    /** A fraction representing "1/5". */
+    /**
+     * A fraction representing "1/5".
+     */
     public static final BigFraction ONE_FIFTH = new BigFraction(1, 5);
 
-    /** A fraction representing "1/2". */
+    /**
+     * A fraction representing "1/2".
+     */
     public static final BigFraction ONE_HALF = new BigFraction(1, 2);
 
-    /** A fraction representing "1/4". */
+    /**
+     * A fraction representing "1/4".
+     */
     public static final BigFraction ONE_QUARTER = new BigFraction(1, 4);
 
-    /** A fraction representing "1/3". */
+    /**
+     * A fraction representing "1/3".
+     */
     public static final BigFraction ONE_THIRD = new BigFraction(1, 3);
 
-    /** A fraction representing "3/5". */
+    /**
+     * A fraction representing "3/5".
+     */
     public static final BigFraction THREE_FIFTHS = new BigFraction(3, 5);
 
-    /** A fraction representing "3/4". */
+    /**
+     * A fraction representing "3/4".
+     */
     public static final BigFraction THREE_QUARTERS = new BigFraction(3, 4);
 
-    /** A fraction representing "2/5". */
+    /**
+     * A fraction representing "2/5".
+     */
     public static final BigFraction TWO_FIFTHS = new BigFraction(2, 5);
 
-    /** A fraction representing "2/4". */
+    /**
+     * A fraction representing "2/4".
+     */
     public static final BigFraction TWO_QUARTERS = new BigFraction(2, 4);
 
-    /** A fraction representing "2/3". */
+    /**
+     * A fraction representing "2/3".
+     */
     public static final BigFraction TWO_THIRDS = new BigFraction(2, 3);
 
-    /** Serializable version identifier. */
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = -5630213147331578515L;
 
-    /** <code>BigInteger</code> representation of 100. */
+    /**
+     * <code>BigInteger</code> representation of 100.
+     */
     private static final BigInteger ONE_HUNDRED = BigInteger.valueOf(100);
 
-    /** Convert a convergence step to the corresponding double fraction. */
+    /**
+     * Convert a convergence step to the corresponding double fraction.
+     */
     private static final Function<ConvergenceStep, BigFraction> STEP_TO_FRACTION = //
             s -> new BigFraction(s.getNumerator(), s.getDenominator());
 
-    /** The numerator. */
+    /**
+     * The numerator.
+     */
     private final BigInteger numerator;
 
-    /** The denominator. */
+    /**
+     * The denominator.
+     */
     private final BigInteger denominator;
 
     /**
@@ -114,8 +144,7 @@ public class BigFraction
      * "num / 1".
      * </p>
      *
-     * @param num
-     *            the numerator.
+     * @param num the numerator.
      */
     public BigFraction(final BigInteger num) {
         this(num, BigInteger.ONE);
@@ -128,7 +157,7 @@ public class BigFraction
      * @param num the numerator, must not be {@code null}.
      * @param den the denominator, must not be {@code null}.
      * @throws MathIllegalArgumentException if the denominator is zero.
-     * @throws NullArgumentException if either of the arguments is null
+     * @throws NullArgumentException        if either of the arguments is null
      */
     public BigFraction(BigInteger num, BigInteger den) {
         MathUtils.checkNotNull(num, LocalizedCoreFormats.NUMERATOR);
@@ -137,7 +166,7 @@ public class BigFraction
             throw new MathIllegalArgumentException(LocalizedCoreFormats.ZERO_DENOMINATOR);
         }
         if (num.signum() == 0) {
-            numerator   = BigInteger.ZERO;
+            numerator = BigInteger.ZERO;
             denominator = BigInteger.ONE;
         } else {
 
@@ -155,7 +184,7 @@ public class BigFraction
             }
 
             // store the values in the final fields
-            numerator   = num;
+            numerator = num;
             denominator = den;
 
         }
@@ -178,9 +207,10 @@ public class BigFraction
      * because the double number passed to the constructor is not exactly 1/3
      * (this number cannot be stored exactly in IEEE754).
      * </p>
-     * @see #BigFraction(double, double, int)
+     *
      * @param value the double value to convert to a fraction.
-     * @exception MathIllegalArgumentException if value is NaN or infinite
+     * @throws MathIllegalArgumentException if value is NaN or infinite
+     * @see #BigFraction(double, double, int)
      */
     public BigFraction(final double value) throws MathIllegalArgumentException {
         if (Double.isNaN(value)) {
@@ -191,10 +221,10 @@ public class BigFraction
         }
 
         // compute m and k such that value = m * 2^k
-        final long bits     = Double.doubleToLongBits(value);
-        final long sign     = bits & 0x8000000000000000L;
+        final long bits = Double.doubleToLongBits(value);
+        final long sign = bits & 0x8000000000000000L;
         final long exponent = bits & 0x7ff0000000000000L;
-        long m              = bits & 0x000fffffffffffffL;
+        long m = bits & 0x000fffffffffffffL;
         if (exponent != 0) {
             // this was a normalized number, add the implicit most significant bit
             m |= 0x0010000000000000L;
@@ -209,10 +239,10 @@ public class BigFraction
         }
 
         if (k < 0) {
-            numerator   = BigInteger.valueOf(m);
+            numerator = BigInteger.valueOf(m);
             denominator = BigInteger.ZERO.flipBit(-k);
         } else {
-            numerator   = BigInteger.valueOf(m).multiply(BigInteger.ZERO.flipBit(k));
+            numerator = BigInteger.valueOf(m).multiply(BigInteger.ZERO.flipBit(k));
             denominator = BigInteger.ONE;
         }
 
@@ -226,20 +256,16 @@ public class BigFraction
      * Continued Fraction</a> equations (11) and (22)-(26)</li>
      * </ul>
      *
-     * @param value
-     *            the double value to convert to a fraction.
-     * @param epsilon
-     *            maximum error allowed. The resulting fraction is within
-     *            <code>epsilon</code> of <code>value</code>, in absolute terms.
-     * @param maxIterations
-     *            maximum number of convergents.
-     * @throws MathIllegalStateException
-     *             if the continued fraction failed to converge.
+     * @param value         the double value to convert to a fraction.
+     * @param epsilon       maximum error allowed. The resulting fraction is within
+     *                      <code>epsilon</code> of <code>value</code>, in absolute terms.
+     * @param maxIterations maximum number of convergents.
+     * @throws MathIllegalStateException if the continued fraction failed to converge.
      * @see #BigFraction(double)
      */
     public BigFraction(final double value, final double epsilon,
                        final int maxIterations)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
         ConvergenceStep converged = ConvergentsIterator.convergent(value, maxIterations, s -> {
             final double quotient = s.getFractionValue();
             return Precision.equals(quotient, value, 1) || FastMath.abs(quotient - value) < epsilon;
@@ -249,7 +275,7 @@ public class BigFraction
             this.denominator = BigInteger.valueOf(converged.getDenominator());
         } else {
             throw new MathIllegalStateException(LocalizedCoreFormats.FAILED_FRACTION_CONVERSION,
-                                                value, maxIterations);
+                    value, maxIterations);
         }
     }
 
@@ -261,15 +287,12 @@ public class BigFraction
      * Continued Fraction</a> equations (11) and (22)-(26)</li>
      * </ul>
      *
-     * @param value
-     *            the double value to convert to a fraction.
-     * @param maxDenominator
-     *            The maximum allowed value for denominator.
-     * @throws MathIllegalStateException
-     *             if the continued fraction failed to converge.
+     * @param value          the double value to convert to a fraction.
+     * @param maxDenominator The maximum allowed value for denominator.
+     * @throws MathIllegalStateException if the continued fraction failed to converge.
      */
     public BigFraction(final double value, final long maxDenominator)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
         final int maxIterations = 100;
         ConvergenceStep[] lastValid = new ConvergenceStep[1];
         ConvergentsIterator.convergent(value, maxIterations, s -> {
@@ -279,11 +302,11 @@ public class BigFraction
             return Precision.equals(s.getFractionValue(), value, 1);
         });
         if (lastValid[0] != null) {
-            this.numerator   = BigInteger.valueOf(lastValid[0].getNumerator());
+            this.numerator = BigInteger.valueOf(lastValid[0].getNumerator());
             this.denominator = BigInteger.valueOf(lastValid[0].getDenominator());
         } else {
             throw new MathIllegalStateException(LocalizedCoreFormats.FAILED_FRACTION_CONVERSION,
-                                                value, maxIterations);
+                    value, maxIterations);
         }
     }
 
@@ -293,8 +316,7 @@ public class BigFraction
      * "num / 1".
      * </p>
      *
-     * @param num
-     *            the numerator.
+     * @param num the numerator.
      */
     public BigFraction(final int num) {
         this(BigInteger.valueOf(num), BigInteger.ONE);
@@ -306,10 +328,8 @@ public class BigFraction
      * {@code int}. The {@link BigFraction} is reduced to lowest terms.
      * </p>
      *
-     * @param num
-     *            the numerator.
-     * @param den
-     *            the denominator.
+     * @param num the numerator.
+     * @param den the denominator.
      */
     public BigFraction(final int num, final int den) {
         this(BigInteger.valueOf(num), BigInteger.valueOf(den));
@@ -320,8 +340,7 @@ public class BigFraction
      * Create a {@link BigFraction} equivalent to the passed long, ie "num / 1".
      * </p>
      *
-     * @param num
-     *            the numerator.
+     * @param num the numerator.
      */
     public BigFraction(final long num) {
         this(BigInteger.valueOf(num), BigInteger.ONE);
@@ -333,33 +352,17 @@ public class BigFraction
      * {@code long}. The {@link BigFraction} is reduced to lowest terms.
      * </p>
      *
-     * @param num
-     *            the numerator.
-     * @param den
-     *            the denominator.
+     * @param num the numerator.
+     * @param den the denominator.
      */
     public BigFraction(final long num, final long den) {
         this(BigInteger.valueOf(num), BigInteger.valueOf(den));
     }
 
     /**
-     * A test to determine if a series of fractions has converged.
-     */
-    @FunctionalInterface
-    public interface ConvergenceTest {
-        /**
-         * Evaluates if the fraction formed by {@code numerator/denominator} satisfies
-         * this convergence test.
-         *
-         * @param numerator   the numerator
-         * @param denominator the denominator
-         * @return if this convergence test is satisfied
-         */
-        boolean test(long numerator, long denominator); // NOPMD - this is not a Junit test, PMD false positive here
-    }
-
-    /** Generate a {@link Stream stream} of convergents from a real number.
-     * @param value value to approximate
+     * Generate a {@link Stream stream} of convergents from a real number.
+     *
+     * @param value          value to approximate
      * @param maxConvergents maximum number of convergents.
      * @return stream of {@link BigFraction} convergents approximating  {@code value}
      * @since 2.1
@@ -387,19 +390,13 @@ public class BigFraction
      * @param maxConvergents  maximum number of convergents to examine
      * @param convergenceTest the test if the series has converged at a step
      * @return the pair of last element of the series of convergents and a boolean
-     *         indicating if that element satisfies the specified convergent test
+     * indicating if that element satisfies the specified convergent test
      */
     public static Pair<BigFraction, Boolean> convergent(double value, int maxConvergents,
-            ConvergenceTest convergenceTest) {
+                                                        ConvergenceTest convergenceTest) {
         Pair<ConvergenceStep, Boolean> converged = ConvergentsIterator.convergent(value, maxConvergents,
                 s -> convergenceTest.test(s.getNumerator(), s.getDenominator()));
         return Pair.create(STEP_TO_FRACTION.apply(converged.getKey()), converged.getValue());
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public double getReal() {
-        return doubleValue();
     }
 
     /**
@@ -412,14 +409,11 @@ public class BigFraction
      * Any negative signs are resolved to be on the numerator.
      * </p>
      *
-     * @param numerator
-     *            the numerator, for example the three in 'three sevenths'.
-     * @param denominator
-     *            the denominator, for example the seven in 'three sevenths'.
+     * @param numerator   the numerator, for example the three in 'three sevenths'.
+     * @param denominator the denominator, for example the seven in 'three sevenths'.
      * @return a new fraction instance, with the numerator and denominator
-     *         reduced.
-     * @throws ArithmeticException
-     *             if the denominator is <code>zero</code>.
+     * reduced.
+     * @throws ArithmeticException if the denominator is <code>zero</code>.
      */
     public static BigFraction getReducedFraction(final int numerator,
                                                  final int denominator) {
@@ -428,6 +422,32 @@ public class BigFraction
         }
 
         return new BigFraction(numerator, denominator);
+    }
+
+    /**
+     * {@link java.math.BigInteger} number least common multiple.
+     *
+     * @param i0 first number
+     * @param i1 second number
+     * @return Least Common Multiple of both numbers
+     * @since 3.1
+     */
+    private static BigInteger lcm(final BigInteger i0, final BigInteger i1) {
+        if (i0.signum() == 0 && i1.signum() == 0) {
+            return BigInteger.ZERO;
+        }
+        BigInteger a = i0.abs();
+        BigInteger b = i1.abs();
+        BigInteger gcd = i0.gcd(b);
+        return (a.multiply(b)).divide(gcd);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double getReal() {
+        return doubleValue();
     }
 
     /**
@@ -441,18 +461,22 @@ public class BigFraction
         return (numerator.signum() == 1) ? this : negate();
     }
 
-    /** Check if a fraction is an integer.
+    /**
+     * Check if a fraction is an integer.
+     *
      * @return true of fraction is an integer
      */
     public boolean isInteger() {
         return denominator.equals(BigInteger.ONE);
     }
 
-    /** Returns the signum function of this {@link BigFraction}.
+    /**
+     * Returns the signum function of this {@link BigFraction}.
      * <p>
      * The return value is -1 if the specified value is negative;
      * 0 if the specified value is zero; and 1 if the specified value is positive.
      * </p>
+     *
      * @return the signum function of this {@link BigFraction}
      * @since 1.7
      */
@@ -466,11 +490,9 @@ public class BigFraction
      * returning the result in reduced form.
      * </p>
      *
-     * @param bg
-     *            the {@link BigInteger} to add, must'nt be <code>null</code>.
+     * @param bg the {@link BigInteger} to add, must'nt be <code>null</code>.
      * @return a {@code BigFraction} instance with the resulting values.
-     * @throws NullArgumentException
-     *             if the {@link BigInteger} is <code>null</code>.
+     * @throws NullArgumentException if the {@link BigInteger} is <code>null</code>.
      */
     public BigFraction add(final BigInteger bg) throws NullArgumentException {
         MathUtils.checkNotNull(bg);
@@ -491,8 +513,7 @@ public class BigFraction
      * the result in reduced form.
      * </p>
      *
-     * @param i
-     *            the {@code integer} to add.
+     * @param i the {@code integer} to add.
      * @return a {@code BigFraction} instance with the resulting values.
      */
     public BigFraction add(final int i) {
@@ -505,8 +526,7 @@ public class BigFraction
      * the result in reduced form.
      * </p>
      *
-     * @param l
-     *            the {@code long} to add.
+     * @param l the {@code long} to add.
      * @return a {@code BigFraction} instance with the resulting values.
      */
     public BigFraction add(final long l) {
@@ -519,8 +539,7 @@ public class BigFraction
      * reduced form.
      * </p>
      *
-     * @param fraction
-     *            the {@link BigFraction} to add, must not be <code>null</code>.
+     * @param fraction the {@link BigFraction} to add, must not be <code>null</code>.
      * @return a {@link BigFraction} instance with the resulting values.
      * @throws NullArgumentException if the {@link BigFraction} is {@code null}.
      */
@@ -559,9 +578,8 @@ public class BigFraction
      * </p>
      *
      * @return the fraction as a <code>BigDecimal</code>.
-     * @throws ArithmeticException
-     *             if the exact quotient does not have a terminating decimal
-     *             expansion.
+     * @throws ArithmeticException if the exact quotient does not have a terminating decimal
+     *                             expansion.
      * @see BigDecimal
      */
     public BigDecimal bigDecimalValue() {
@@ -575,12 +593,10 @@ public class BigFraction
      * denominator.
      * </p>
      *
-     * @param roundingMode
-     *            rounding mode to apply. see {@link BigDecimal} constants.
+     * @param roundingMode rounding mode to apply. see {@link BigDecimal} constants.
      * @return the fraction as a <code>BigDecimal</code>.
-     * @throws IllegalArgumentException
-     *             if {@code roundingMode} does not represent a valid rounding
-     *             mode.
+     * @throws IllegalArgumentException if {@code roundingMode} does not represent a valid rounding
+     *                                  mode.
      * @see BigDecimal
      */
     public BigDecimal bigDecimalValue(final RoundingMode roundingMode) {
@@ -594,11 +610,9 @@ public class BigFraction
      * by denominator.
      * </p>
      *
-     * @param scale
-     *            scale of the <code>BigDecimal</code> quotient to be returned.
-     *            see {@link BigDecimal} for more information.
-     * @param roundingMode
-     *            rounding mode to apply. see {@link BigDecimal} constants.
+     * @param scale        scale of the <code>BigDecimal</code> quotient to be returned.
+     *                     see {@link BigDecimal} for more information.
+     * @param roundingMode rounding mode to apply. see {@link BigDecimal} constants.
      * @return the fraction as a <code>BigDecimal</code>.
      * @see BigDecimal
      */
@@ -611,10 +625,9 @@ public class BigFraction
      * Compares this object to another based on size.
      * </p>
      *
-     * @param object
-     *            the object to compare to, must not be <code>null</code>.
+     * @param object the object to compare to, must not be <code>null</code>.
      * @return -1 if this is less than {@code object}, +1 if this is greater
-     *         than {@code object}, 0 if they are equal.
+     * than {@code object}, 0 if they are equal.
      * @see java.lang.Comparable#compareTo(java.lang.Object)
      */
     @Override
@@ -643,7 +656,7 @@ public class BigFraction
      * @param bg the {@code BigInteger} to divide by, must not be {@code null}
      * @return a {@link BigFraction} instance with the resulting values
      * @throws NullArgumentException if the {@code BigInteger} is {@code null}
-     * @throws MathRuntimeException if the fraction to divide by is zero
+     * @throws MathRuntimeException  if the fraction to divide by is zero
      */
     public BigFraction divide(final BigInteger bg) {
         MathUtils.checkNotNull(bg);
@@ -693,7 +706,7 @@ public class BigFraction
      * @param fraction Fraction to divide by, must not be {@code null}.
      * @return a {@link BigFraction} instance with the resulting values.
      * @throws NullArgumentException if the {@code fraction} is {@code null}.
-     * @throws MathRuntimeException if the fraction to divide by is zero
+     * @throws MathRuntimeException  if the fraction to divide by is zero
      */
     @Override
     public BigFraction divide(final BigFraction fraction) {
@@ -724,9 +737,9 @@ public class BigFraction
             // Numerator and/or denominator must be out of range:
             // Calculate how far to shift them to put them in range.
             int shift = FastMath.max(numerator.bitLength(),
-                                     denominator.bitLength()) - FastMath.getExponent(Double.MAX_VALUE);
+                    denominator.bitLength()) - FastMath.getExponent(Double.MAX_VALUE);
             result = numerator.shiftRight(shift).doubleValue() /
-                denominator.shiftRight(shift).doubleValue();
+                    denominator.shiftRight(shift).doubleValue();
         }
         return result;
     }
@@ -738,12 +751,11 @@ public class BigFraction
      * considered to be equal.
      * </p>
      *
-     * @param other
-     *            fraction to test for equality to this fraction, can be
-     *            <code>null</code>.
+     * @param other fraction to test for equality to this fraction, can be
+     *              <code>null</code>.
      * @return true if two fractions are equal, false if object is
-     *         <code>null</code>, not an instance of {@link BigFraction}, or not
-     *         equal to this fraction instance.
+     * <code>null</code>, not an instance of {@link BigFraction}, or not
+     * equal to this fraction instance.
      * @see java.lang.Object#equals(java.lang.Object)
      */
     @Override
@@ -776,29 +788,11 @@ public class BigFraction
             // Numerator and/or denominator must be out of range:
             // Calculate how far to shift them to put them in range.
             int shift = FastMath.max(numerator.bitLength(),
-                                     denominator.bitLength()) - FastMath.getExponent(Float.MAX_VALUE);
+                    denominator.bitLength()) - FastMath.getExponent(Float.MAX_VALUE);
             result = numerator.shiftRight(shift).floatValue() /
-                denominator.shiftRight(shift).floatValue();
+                    denominator.shiftRight(shift).floatValue();
         }
         return result;
-    }
-
-    /**
-     * {@link java.math.BigInteger} number least common multiple.
-     *
-     * @param i0 first number
-     * @param i1 second number
-     * @return Least Common Multiple of both numbers
-     * @since 3.1
-     */
-    private static BigInteger lcm(final BigInteger i0, final BigInteger i1) {
-      if (i0.signum() == 0 && i1.signum() == 0) {
-        return BigInteger.ZERO;
-      }
-      BigInteger a = i0.abs();
-      BigInteger b = i1.abs();
-      BigInteger gcd = i0.gcd(b);
-      return (a.multiply(b)).divide(gcd);
     }
 
     /**
@@ -809,15 +803,15 @@ public class BigFraction
      * @since 3.1
      */
     public BigFraction gcd(BigFraction s) {
-      if (s.isZero()) {
-        return this;
-      }
-      if (this.isZero()) {
-        return s;
-      }
-      BigInteger p = numerator.gcd(s.numerator);
-      BigInteger q = lcm(denominator, s.denominator);
-      return new BigFraction(p, q);
+        if (s.isZero()) {
+            return this;
+        }
+        if (this.isZero()) {
+            return s;
+        }
+        BigInteger p = numerator.gcd(s.numerator);
+        BigInteger q = lcm(denominator, s.denominator);
+        return new BigFraction(p, q);
     }
 
     /**
@@ -828,13 +822,13 @@ public class BigFraction
      * @since 3.1
      */
     public BigFraction lcm(BigFraction s) {
-      if (s.isZero()) {
-        return ZERO;
-      }
-      if (this.isZero()) {
-        return ZERO;
-      }
-      return new BigFraction(lcm(numerator, s.numerator), denominator.gcd(s.denominator));
+        if (s.isZero()) {
+            return ZERO;
+        }
+        if (this.isZero()) {
+            return ZERO;
+        }
+        return new BigFraction(lcm(numerator, s.numerator), denominator.gcd(s.denominator));
     }
 
     /**
@@ -968,8 +962,7 @@ public class BigFraction
      * the result in reduced form.
      * </p>
      *
-     * @param i
-     *            the {@code int} to multiply by.
+     * @param i the {@code int} to multiply by.
      * @return a {@link BigFraction} instance with the resulting values.
      */
     @Override
@@ -987,8 +980,7 @@ public class BigFraction
      * returning the result in reduced form.
      * </p>
      *
-     * @param l
-     *            the {@code long} to multiply by.
+     * @param l the {@code long} to multiply by.
      * @return a {@link BigFraction} instance with the resulting values.
      */
     public BigFraction multiply(final long l) {
@@ -1013,11 +1005,11 @@ public class BigFraction
     public BigFraction multiply(final BigFraction fraction) {
         MathUtils.checkNotNull(fraction, LocalizedCoreFormats.FRACTION);
         if (numerator.signum() == 0 ||
-            fraction.numerator.signum() == 0) {
+                fraction.numerator.signum() == 0) {
             return ZERO;
         }
         return new BigFraction(numerator.multiply(fraction.numerator),
-                               denominator.multiply(fraction.denominator));
+                denominator.multiply(fraction.denominator));
     }
 
     /**
@@ -1051,9 +1043,8 @@ public class BigFraction
      * {@code (this<sup>exponent</sup>)}, returning the result in reduced form.
      * </p>
      *
-     * @param exponent
-     *            exponent to which this {@code BigFraction} is to be
-     *            raised.
+     * @param exponent exponent to which this {@code BigFraction} is to be
+     *                 raised.
      * @return this<sup>exponent</sup>
      */
     public BigFraction pow(final int exponent) {
@@ -1076,8 +1067,7 @@ public class BigFraction
      * this<sup>exponent</sup>, returning the result in reduced form.
      * </p>
      *
-     * @param exponent
-     *            exponent to which this {@code BigFraction} is to be raised.
+     * @param exponent exponent to which this {@code BigFraction} is to be raised.
      * @return this<sup>exponent</sup> as a {@code BigFraction}.
      */
     public BigFraction pow(final long exponent) {
@@ -1090,10 +1080,10 @@ public class BigFraction
 
         if (exponent < 0) {
             return new BigFraction(ArithmeticUtils.pow(denominator, -exponent),
-                                   ArithmeticUtils.pow(numerator,   -exponent));
+                    ArithmeticUtils.pow(numerator, -exponent));
         }
-        return new BigFraction(ArithmeticUtils.pow(numerator,   exponent),
-                               ArithmeticUtils.pow(denominator, exponent));
+        return new BigFraction(ArithmeticUtils.pow(numerator, exponent),
+                ArithmeticUtils.pow(denominator, exponent));
     }
 
     /**
@@ -1102,8 +1092,7 @@ public class BigFraction
      * this<sup>exponent</sup>, returning the result in reduced form.
      * </p>
      *
-     * @param exponent
-     *            exponent to which this {@code BigFraction} is to be raised.
+     * @param exponent exponent to which this {@code BigFraction} is to be raised.
      * @return this<sup>exponent</sup> as a {@code BigFraction}.
      */
     public BigFraction pow(final BigInteger exponent) {
@@ -1117,10 +1106,10 @@ public class BigFraction
         if (exponent.signum() == -1) {
             final BigInteger eNeg = exponent.negate();
             return new BigFraction(ArithmeticUtils.pow(denominator, eNeg),
-                                   ArithmeticUtils.pow(numerator,   eNeg));
+                    ArithmeticUtils.pow(numerator, eNeg));
         }
-        return new BigFraction(ArithmeticUtils.pow(numerator,   exponent),
-                               ArithmeticUtils.pow(denominator, exponent));
+        return new BigFraction(ArithmeticUtils.pow(numerator, exponent),
+                ArithmeticUtils.pow(denominator, exponent));
     }
 
     /**
@@ -1129,13 +1118,12 @@ public class BigFraction
      * this<sup>exponent</sup>, returning the result in reduced form.
      * </p>
      *
-     * @param exponent
-     *            exponent to which this {@code BigFraction} is to be raised.
+     * @param exponent exponent to which this {@code BigFraction} is to be raised.
      * @return this<sup>exponent</sup>
      */
     public double pow(final double exponent) {
-        return FastMath.pow(numerator.doubleValue(),   exponent) /
-               FastMath.pow(denominator.doubleValue(), exponent);
+        return FastMath.pow(numerator.doubleValue(), exponent) /
+                FastMath.pow(denominator.doubleValue(), exponent);
     }
 
     /**
@@ -1156,7 +1144,7 @@ public class BigFraction
      * </p>
      *
      * @return the reduced {@code BigFraction}. It doesn't change anything if
-     *         the fraction can be reduced.
+     * the fraction can be reduced.
      */
     public BigFraction reduce() {
         final BigInteger gcd = numerator.gcd(denominator);
@@ -1269,10 +1257,28 @@ public class BigFraction
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public BigFractionField getField() {
         return BigFractionField.getInstance();
+    }
+
+    /**
+     * A test to determine if a series of fractions has converged.
+     */
+    @FunctionalInterface
+    public interface ConvergenceTest {
+        /**
+         * Evaluates if the fraction formed by {@code numerator/denominator} satisfies
+         * this convergence test.
+         *
+         * @param numerator   the numerator
+         * @param denominator the denominator
+         * @return if this convergence test is satisfied
+         */
+        boolean test(long numerator, long denominator); // NOPMD - this is not a Junit test, PMD false positive here
     }
 
 }

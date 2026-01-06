@@ -22,57 +22,85 @@ import org.hipparchus.linear.RealMatrix;
 import org.hipparchus.linear.RealVector;
 import org.hipparchus.util.FastMath;
 
-/** TBD.
+/**
+ * TBD.
+ *
  * @since 3.1
  */
 public class ADMMQPModifiedRuizEquilibrium {
 
-    /** Minimum scaling value. */
+    /**
+     * Minimum scaling value.
+     */
     private static final double MIN_SCALING = 1.0e-6;
 
-    /** Maximum scaling value. */
+    /**
+     * Maximum scaling value.
+     */
     private static final double MAX_SCALING = 1.0e+6;
 
-    /** Square matrix of weights for quadratic terms. */
+    /**
+     * Square matrix of weights for quadratic terms.
+     */
     private final RealMatrix H;
 
-    /** Vector of weights for linear terms. */
+    /**
+     * Vector of weights for linear terms.
+     */
     private final RealVector q;
 
-    /** Constraints coefficients matrix. */
+    /**
+     * Constraints coefficients matrix.
+     */
     private final RealMatrix A;
 
-    /** TBC. */
+    /**
+     * TBC.
+     */
     private RealMatrix D;
 
-    /** TBC. */
+    /**
+     * TBC.
+     */
     private RealMatrix E;
 
-    /** TBC. */
+    /**
+     * TBC.
+     */
     private double c;
 
-    /** Inverse of D. */
+    /**
+     * Inverse of D.
+     */
     private RealMatrix Dinv;
 
-    /** Inverse of E. */
+    /**
+     * Inverse of E.
+     */
     private RealMatrix Einv;
 
-    /** Inverse of c. */
+    /**
+     * Inverse of c.
+     */
     private double cinv;
 
-    /** Simple constructor
+    /**
+     * Simple constructor
+     *
      * @param H square matrix of weights for quadratic terms
      * @param A constraints coefficients matrix
      * @param q vector of weights for linear terms
      */
     public ADMMQPModifiedRuizEquilibrium(RealMatrix H, RealMatrix A, RealVector q) {
-        this.H  = H;
-        this.A  = A;
-        this.q  = q;
+        this.H = H;
+        this.A = A;
+        this.q = q;
     }
 
-    /** Normalize matrices.
-     * @param epsilon TBD
+    /**
+     * Normalize matrices.
+     *
+     * @param epsilon      TBD
      * @param maxIteration TBD
      */
     public void normalize(double epsilon, int maxIteration) {
@@ -92,7 +120,7 @@ public class ADMMQPModifiedRuizEquilibrium {
         RealMatrix SE = MatrixUtils.createRealIdentityMatrix(A.getRowDimension());
         RealVector H1norm = new ArrayRealVector(H1.getColumnDimension());
         while (iteration < maxIteration) {
-       // while (1.0 - gamma.getLInfNorm() > epsilon && iteration < maxIteration) {
+            // while (1.0 - gamma.getLInfNorm() > epsilon && iteration < maxIteration) {
 
             for (int i = 0; i < H1.getColumnDimension(); i++) {
                 double norma = (new ArrayRealVector(H1.getColumn(i), A1.getColumn(i))).getLInfNorm();
@@ -133,7 +161,7 @@ public class ADMMQPModifiedRuizEquilibrium {
             qnorm = limitScaling(new ArrayRealVector(1, qnorm)).getEntry(0);
             double mean = 0;
             for (int i = 0; i < H1norm.getDimension(); i++) {
-                mean+=H1norm.getEntry(i) / H1norm.getDimension();
+                mean += H1norm.getEntry(i) / H1norm.getDimension();
             }
 
             lambda = 1.0 / limitScaling(new ArrayRealVector(1, FastMath.max(mean, qnorm))).getEntry(0);
@@ -145,36 +173,44 @@ public class ADMMQPModifiedRuizEquilibrium {
             SE = diagE.multiply(SE.copy());
             iteration += 1;
         }
-        this.E    = SE.copy();
-        this.D    = SD.copy();
+        this.E = SE.copy();
+        this.D = SD.copy();
         this.Einv = MatrixUtils.inverse(SE);
         this.Dinv = MatrixUtils.inverse(SD);
         this.cinv = 1.0 / c;
 
     }
 
-    /** Get scaled square matrix of weights for quadratic terms.
+    /**
+     * Get scaled square matrix of weights for quadratic terms.
+     *
      * @return scaled square matrix of weights for quadratic terms
      */
     public RealMatrix getScaledH() {
         return D.multiply(H).multiply(D).scalarMultiply(c);
     }
 
-    /** Get scaled constraints coefficients matrix.
+    /**
+     * Get scaled constraints coefficients matrix.
+     *
      * @return scaled constraints coefficients matrix
      */
     public RealMatrix getScaledA() {
         return E.multiply(A).multiply(D);
     }
 
-    /** Get scaled vector of weights for linear terms.
+    /**
+     * Get scaled vector of weights for linear terms.
+     *
      * @return scaled vector of weights for linear terms
      */
     public RealVector getScaledQ() {
         return D.operate(q.mapMultiply(c));
     }
 
-    /** Get scaled upper bound
+    /**
+     * Get scaled upper bound
+     *
      * @param lb1 unscaled lower bound
      * @return scaled lower bound
      */
@@ -190,7 +226,9 @@ public class ADMMQPModifiedRuizEquilibrium {
         return scaledLUb;
     }
 
-    /** Unscale solution vector.
+    /**
+     * Unscale solution vector.
+     *
      * @param x scaled solution vector
      * @return unscaled solution vector
      */
@@ -198,7 +236,9 @@ public class ADMMQPModifiedRuizEquilibrium {
         return D.operate(x);
     }
 
-    /** Unscale Y vector.
+    /**
+     * Unscale Y vector.
+     *
      * @param y scaled Y vector
      * @return unscaled Y vector
      */
@@ -206,7 +246,9 @@ public class ADMMQPModifiedRuizEquilibrium {
         return E.operate(y).mapMultiply(cinv);
     }
 
-    /** Unscale Z vector.
+    /**
+     * Unscale Z vector.
+     *
      * @param z scaled Z vector
      * @return unscaled Z vector
      */
@@ -214,7 +256,9 @@ public class ADMMQPModifiedRuizEquilibrium {
         return Einv.operate(z);
     }
 
-    /** Scale solution vector.
+    /**
+     * Scale solution vector.
+     *
      * @param x unscaled solution vector
      * @return scaled solution vector
      */
@@ -222,7 +266,9 @@ public class ADMMQPModifiedRuizEquilibrium {
         return Dinv.operate(x);
     }
 
-    /** Limit scaling.
+    /**
+     * Limit scaling.
+     *
      * @param v vector to limit
      * @return rescaled vector, taking scaling limits into account
      */
@@ -230,8 +276,8 @@ public class ADMMQPModifiedRuizEquilibrium {
 
         RealVector result = new ArrayRealVector(v.getDimension());
         for (int i = 0; i < v.getDimension(); i++) {
-            result.setEntry(i,  v.getEntry(i) < MIN_SCALING ? 1.0 : v.getEntry(i));
-            result.setEntry(i,  v.getEntry(i) > MAX_SCALING ? MAX_SCALING : v.getEntry(i));
+            result.setEntry(i, v.getEntry(i) < MIN_SCALING ? 1.0 : v.getEntry(i));
+            result.setEntry(i, v.getEntry(i) > MAX_SCALING ? MAX_SCALING : v.getEntry(i));
         }
 
         return result;

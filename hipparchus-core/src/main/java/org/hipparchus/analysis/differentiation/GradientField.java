@@ -16,38 +16,52 @@
  */
 package org.hipparchus.analysis.differentiation;
 
-import java.util.concurrent.atomic.AtomicReference;
-
 import org.hipparchus.Field;
 import org.hipparchus.util.FastMath;
 
-/** Field for {@link Gradient} instances.
+import java.util.concurrent.atomic.AtomicReference;
+
+/**
+ * Field for {@link Gradient} instances.
+ *
  * @since 1.7
  */
 public class GradientField implements Field<Gradient> {
 
-    /** Array of all fields created so far. */
+    /**
+     * Array of all fields created so far.
+     */
     private static AtomicReference<GradientField[]> fields = new AtomicReference<>(null);
 
-    /** Zero constant. */
+    /**
+     * Zero constant.
+     */
     private final Gradient zero;
 
-    /** One constant. */
+    /**
+     * One constant.
+     */
     private final Gradient one;
 
-    /** Associated factory for conversions to {@link DerivativeStructure}. */
+    /**
+     * Associated factory for conversions to {@link DerivativeStructure}.
+     */
     private final DSFactory factory;
 
-    /** Private constructor.
+    /**
+     * Private constructor.
+     *
      * @param parameters number of free parameters
      */
     private GradientField(final int parameters) {
-        zero    = new Gradient(0.0, new double[parameters]);
-        one     = new Gradient(1.0, new double[parameters]);
+        zero = new Gradient(0.0, new double[parameters]);
+        one = new Gradient(1.0, new double[parameters]);
         factory = new DSFactory(parameters, 1);
     }
 
-    /** Get the field for number of free parameters.
+    /**
+     * Get the field for number of free parameters.
+     *
      * @param parameters number of free parameters
      * @return cached field
      */
@@ -79,25 +93,32 @@ public class GradientField implements Field<Gradient> {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient getOne() {
         return one;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Gradient getZero() {
         return zero;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Class<Gradient> getRuntimeClass() {
         return Gradient.class;
     }
 
-    /** Get the factory for converting to {@link DerivativeStructure}.
+    /**
+     * Get the factory for converting to {@link DerivativeStructure}.
      * <p>
      * This factory is used only for conversions. {@code Gradient} by
      * itself does not rely at all on {@link DSFactory}, {@link DSCompiler}
@@ -106,19 +127,24 @@ public class GradientField implements Field<Gradient> {
      * only {@link Gradient#toDerivativeStructure()} can call it on an
      * existing {@link Gradient} instance
      * </p>
+     *
      * @return factory for conversions
      */
     DSFactory getConversionFactory() {
         return factory;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(final Object other) {
         return this == other;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return 0x26ca1af0;

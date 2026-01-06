@@ -28,9 +28,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -51,18 +49,22 @@ final class SimpsonIntegratorTest {
         UnivariateIntegrator integrator = new SimpsonIntegrator();
         double min, max, expected, result, tolerance;
 
-        min = 0; max = FastMath.PI; expected = 2;
+        min = 0;
+        max = FastMath.PI;
+        expected = 2;
         tolerance = FastMath.abs(expected * integrator.getRelativeAccuracy());
         result = integrator.integrate(1000, f, min, max);
         assertTrue(integrator.getEvaluations() < 100);
-        assertTrue(integrator.getIterations()  < 10);
+        assertTrue(integrator.getIterations() < 10);
         assertEquals(expected, result, tolerance);
 
-        min = -FastMath.PI/3; max = 0; expected = -0.5;
+        min = -FastMath.PI / 3;
+        max = 0;
+        expected = -0.5;
         tolerance = FastMath.abs(expected * integrator.getRelativeAccuracy());
         result = integrator.integrate(1000, f, min, max);
         assertTrue(integrator.getEvaluations() < 50);
-        assertTrue(integrator.getIterations()  < 10);
+        assertTrue(integrator.getIterations() < 10);
         assertEquals(expected, result, tolerance);
     }
 
@@ -75,25 +77,31 @@ final class SimpsonIntegratorTest {
         UnivariateIntegrator integrator = new SimpsonIntegrator();
         double min, max, expected, result, tolerance;
 
-        min = 0; max = 1; expected = -1.0/48;
+        min = 0;
+        max = 1;
+        expected = -1.0 / 48;
         tolerance = FastMath.abs(expected * integrator.getRelativeAccuracy());
         result = integrator.integrate(1000, f, min, max);
         assertTrue(integrator.getEvaluations() < 150);
-        assertTrue(integrator.getIterations()  < 10);
+        assertTrue(integrator.getIterations() < 10);
         assertEquals(expected, result, tolerance);
 
-        min = 0; max = 0.5; expected = 11.0/768;
+        min = 0;
+        max = 0.5;
+        expected = 11.0 / 768;
         tolerance = FastMath.abs(expected * integrator.getRelativeAccuracy());
         result = integrator.integrate(1000, f, min, max);
         assertTrue(integrator.getEvaluations() < 100);
-        assertTrue(integrator.getIterations()  < 10);
+        assertTrue(integrator.getIterations() < 10);
         assertEquals(expected, result, tolerance);
 
-        min = -1; max = 4; expected = 2048/3.0 - 78 + 1.0/48;
+        min = -1;
+        max = 4;
+        expected = 2048 / 3.0 - 78 + 1.0 / 48;
         tolerance = FastMath.abs(expected * integrator.getRelativeAccuracy());
         result = integrator.integrate(1000, f, min, max);
         assertTrue(integrator.getEvaluations() < 150);
-        assertTrue(integrator.getIterations()  < 10);
+        assertTrue(integrator.getIterations() < 10);
         assertEquals(expected, result, tolerance);
     }
 

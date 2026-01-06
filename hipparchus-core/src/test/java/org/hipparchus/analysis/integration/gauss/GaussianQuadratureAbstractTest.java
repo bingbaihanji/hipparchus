@@ -47,7 +47,7 @@ public abstract class GaussianQuadratureAbstractTest {
 
     /**
      * Checks that the value of the integral of each monomial
-     *   <code>x<sup>0</sup>, ... , x<sup>p</sup></code>
+     * <code>x<sup>0</sup>, ... , x<sup>p</sup></code>
      * returned by the quadrature rule under test conforms with the expected
      * value.
      * Here {@code p} denotes the degree of the highest polynomial for which
@@ -67,13 +67,13 @@ public abstract class GaussianQuadratureAbstractTest {
             //                    + " " + expected + " " + actual + " " + Math.ulp(expected));
             if (expected == 0) {
                 assertEquals(expected, actual, eps, "while integrating monomial x**" + n +
-                                    " with a " +
-                                    integrator.getNumberOfPoints() + "-point quadrature rule");
+                        " with a " +
+                        integrator.getNumberOfPoints() + "-point quadrature rule");
             } else {
                 double err = FastMath.abs(actual - expected) / Math.ulp(expected);
                 assertEquals(expected, actual, Math.ulp(expected) * numUlps, "while integrating monomial x**" + n + " with a " +
-                                    + integrator.getNumberOfPoints() + "-point quadrature rule, " +
-                                    " error was " + err + " ulps");
+                        +integrator.getNumberOfPoints() + "-point quadrature rule, " +
+                        " error was " + err + " ulps");
             }
         }
     }

@@ -42,30 +42,35 @@ import org.hipparchus.util.MathArrays;
  *       |  0    1
  * </pre>
  *
+ * @param <T> the type of the field elements
  * @see EulerFieldIntegrator
  * @see ClassicalRungeKuttaFieldIntegrator
  * @see GillFieldIntegrator
  * @see ThreeEighthesFieldIntegrator
  * @see LutherFieldIntegrator
- *
- * @param <T> the type of the field elements
  */
 
 public class MidpointFieldIntegrator<T extends CalculusFieldElement<T>> extends FixedStepRungeKuttaFieldIntegrator<T> {
 
-    /** Name of integration scheme. */
+    /**
+     * Name of integration scheme.
+     */
     public static final String METHOD_NAME = MidpointIntegrator.METHOD_NAME;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a midpoint integrator with the given step.
+     *
      * @param field field to which the time and state vector elements belong
-     * @param step integration step
+     * @param step  integration step
      */
     public MidpointFieldIntegrator(final Field<T> field, final T step) {
         super(field, METHOD_NAME, step);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[] getC() {
         final T[] c = MathArrays.buildArray(getField(), 1);
@@ -73,7 +78,9 @@ public class MidpointFieldIntegrator<T extends CalculusFieldElement<T>> extends 
         return c;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[][] getA() {
         final T[][] a = MathArrays.buildArray(getField(), 1, 1);
@@ -81,7 +88,9 @@ public class MidpointFieldIntegrator<T extends CalculusFieldElement<T>> extends 
         return a;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[] getB() {
         final T[] b = MathArrays.buildArray(getField(), 2);
@@ -90,15 +99,17 @@ public class MidpointFieldIntegrator<T extends CalculusFieldElement<T>> extends 
         return b;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected MidpointFieldStateInterpolator<T>
-        createInterpolator(final boolean forward, T[][] yDotK,
-                           final FieldODEStateAndDerivative<T> globalPreviousState,
-                           final FieldODEStateAndDerivative<T> globalCurrentState,
-                           final FieldEquationsMapper<T> mapper) {
+    createInterpolator(final boolean forward, T[][] yDotK,
+                       final FieldODEStateAndDerivative<T> globalPreviousState,
+                       final FieldODEStateAndDerivative<T> globalCurrentState,
+                       final FieldEquationsMapper<T> mapper) {
         return new MidpointFieldStateInterpolator<>(getField(), forward, yDotK, globalPreviousState, globalCurrentState,
-                                                    globalPreviousState, globalCurrentState, mapper);
+                globalPreviousState, globalCurrentState, mapper);
     }
 
 }

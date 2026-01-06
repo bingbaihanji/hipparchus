@@ -21,11 +21,12 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 
 /**
  * Interpolate grid data using tri-linear interpolation.
+ *
  * @param <T> type of the field elements
  * @since 4.1
  */
 public class FieldTrilinearInterpolator<T extends CalculusFieldElement<T>>
-    implements FieldTrivariateGridInterpolator<T> {
+        implements FieldTrivariateGridInterpolator<T> {
 
     /**
      * Empty constructor.
@@ -33,16 +34,19 @@ public class FieldTrilinearInterpolator<T extends CalculusFieldElement<T>>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 4.1
      */
     public FieldTrilinearInterpolator() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldTrilinearInterpolatingFunction<T> interpolate(final T[] xval, final T[] yval, final T[] zval, final T[][][] fval)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return new FieldTrilinearInterpolatingFunction<>(xval, yval, zval, fval);
     }
 

@@ -14,6 +14,7 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Utilities
 
 ## Overview
@@ -22,14 +23,13 @@ The [org.hipparchus.util](../apidocs/org/hipparchus/util/package-summary.html)
 package collects a group of array utilities, value transformers, and numerical
 routines used by implementation classes in Hipparchus.
 
-
 ## Double array utilities
 
 To maintain statistics based on a "rolling" window of values, a resizable
 array implementation was developed and is provided for reuse in the
-`util` package.  The core functionality provided is described in
+`util` package. The core functionality provided is described in
 the documentation for the interface,
-[DoubleArray](../apidocs/org/hipparchus/util/DoubleArray.html). 
+[DoubleArray](../apidocs/org/hipparchus/util/DoubleArray.html).
 This interface adds one method, `addElementRolling(double)` to basic list accessors.
 The `addElementRolling` method adds an element (the actual parameter) to the end
 of the list and removes the first element in the list.
@@ -41,16 +41,15 @@ When `addElementRolling` is invoked, the underlying
 array is expanded if necessary, the new element is added to the end of the
 array and the "usable window" of the array is moved forward, so that
 the first element is effectively discarded, what was the second becomes the
-first, and so on.  To efficiently manage storage, two maintenance
+first, and so on. To efficiently manage storage, two maintenance
 operations need to be periodically performed -- orphaned elements at the
 beginning of the array need to be reclaimed and space for new elements at
-the end needs to be created.  Both of these operations are handled
+the end needs to be created. Both of these operations are handled
 automatically, with frequency / effect driven by the configuration
 properties `expansionMode`, `expansionFactor` and
 `contractionCriteria.`  See
 [ResizableDoubleArray](../apidocs/org/hipparchus/util/ResizableDoubleArray.html)
 for details.
-
 
 ## Primitive int/double hash map
 
@@ -60,14 +59,13 @@ has a much smaller memory overhead than standard `java.util.HashMap` class.
 It uses open addressing and primitive arrays, which greatly reduces the number of
 intermediate objects and improve data locality.
 
-
 ## Continued Fractions
 
 The [ContinuedFraction](../apidocs/org/hipparchus/util/ContinuedFraction.html)
 class provides a generic way to create and evaluate continued fractions.
 The easiest way to create a continued fraction is to subclass `ContinuedFraction`
 and override the `getA` and `getB` methods which return
-the continued fraction terms.  The precise definition of these terms is
+the continued fraction terms. The precise definition of these terms is
 explained in [Continued Fraction, equation (1)](http://mathworld.wolfram.com/ContinuedFraction.html)
 from MathWorld.
 
@@ -120,7 +118,6 @@ The following anonymous class provides its implementation:
 Then, to evaluate *e*<sup>x</sup> for any value x, simply call any of the
 `evaluate` methods.
 
-
 ## Fast mathematical functions
 
 Hipparchus provides a faster, more accurate, portable alternative
@@ -162,7 +159,8 @@ FastMath additionally implements the following methods not found in Math/StrictM
 * atanh(double)
 * pow(double,int)
 
-The following methods are found in Math/StrictMath since 1.6 only, they are provided by FastMath even in 1.5 Java virtual machines
+The following methods are found in Math/StrictMath since 1.6 only, they are provided by FastMath even in 1.5 Java
+virtual machines
 
 * copySign(double, double)
 * getExponent(double)
@@ -175,15 +173,17 @@ The following methods are found in Math/StrictMath since 1.6 only, they are prov
 * nextUp(float)
 * scalb(float, int)
 
-
 ## Miscellaneous
 
 A collection of reusable math functions is provided in the
 [ArithmeticUtils](../apidocs/org/hipparchus/util/ArithmeticUtils.html)
 
-* Binomial coefficients -- "n choose k" available as an (exact) long value, `binomialCoefficient(int, int)` for small n, k; as a double, `binomialCoefficientDouble(int, int)` for larger values; and in a "super-sized" version, `binomialCoefficientLog(int, int)` that returns the natural logarithm of the value.
+* Binomial coefficients -- "n choose k" available as an (exact) long value, `binomialCoefficient(int, int)` for small n,
+  k; as a double, `binomialCoefficientDouble(int, int)` for larger values; and in a "super-sized" version,
+  `binomialCoefficientLog(int, int)` that returns the natural logarithm of the value.
 * Stirling numbers of the second kind -- S(n,k) as an exact long value `stirlingS2(int, int)` for small n, k.
-* Factorials -- like binomial coefficients, these are available as exact long values, `factorial(int)`; doubles, `factorialDouble(int)`; or logs, `factorialLog(int)`.
+* Factorials -- like binomial coefficients, these are available as exact long values, `factorial(int)`; doubles,
+  `factorialDouble(int)`; or logs, `factorialLog(int)`.
 * Least common multiple and greatest common denominator functions.
 
 The [MultidimensionalCounter](../apidocs/org/hipparchus/util/MultidimensionalCounter.html)

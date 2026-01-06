@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  */
 public class SequentialGaussNewtonOptimizerWithQRTest
-    extends AbstractSequentialLeastSquaresOptimizerAbstractTest {
+        extends AbstractSequentialLeastSquaresOptimizerAbstractTest {
 
     @Override
     public int getMaxIterations() {
@@ -48,9 +48,9 @@ public class SequentialGaussNewtonOptimizerWithQRTest
     @Override
     public void defineOptimizer(Evaluation evaluation) {
         this.optimizer = new SequentialGaussNewtonOptimizer().
-                         withDecomposer(new QRDecomposer(1.0e-11)).
-                         withFormNormalEquations(false).
-                         withEvaluation(evaluation);
+                withDecomposer(new QRDecomposer(1.0e-11)).
+                withFormNormalEquations(false).
+                withEvaluation(evaluation);
     }
 
     @Override
@@ -71,24 +71,24 @@ public class SequentialGaussNewtonOptimizerWithQRTest
     void testMaxEvaluations() throws Exception {
         try {
             CircleVectorial circle = new CircleVectorial();
-            circle.addPoint( 30.0,  68.0);
-            circle.addPoint( 50.0,  -6.0);
+            circle.addPoint(30.0, 68.0);
+            circle.addPoint(50.0, -6.0);
             circle.addPoint(110.0, -20.0);
-            circle.addPoint( 35.0,  15.0);
-            circle.addPoint( 45.0,  97.0);
+            circle.addPoint(35.0, 15.0);
+            circle.addPoint(45.0, 97.0);
 
             LeastSquaresProblem lsp = builder(circle)
-                            .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
-                            .maxIterations(Integer.MAX_VALUE)
-                            .start(new double[]{98.680, 47.345})
-                            .build();
+                    .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
+                    .maxIterations(Integer.MAX_VALUE)
+                    .start(new double[]{98.680, 47.345})
+                    .build();
 
             defineOptimizer(null);
             optimizer.optimize(lsp);
             customFail(optimizer);
         } catch (MathIllegalStateException e) {
             assertEquals(LocalizedCoreFormats.MAX_COUNT_EXCEEDED,
-                                e.getSpecifier());
+                    e.getSpecifier());
         }
     }
 

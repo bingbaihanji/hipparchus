@@ -31,23 +31,30 @@ import org.hipparchus.util.FastMath;
  *
  */
 public class Power implements UnivariateDifferentiableFunction {
-    /** Power. */
+    /**
+     * Power.
+     */
     private final double p;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param p Power.
      */
     public Power(double p) {
         this.p = p;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double value(double x) {
         return FastMath.pow(x, p);
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public <T extends Derivative<T>> T value(T t) {

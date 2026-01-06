@@ -22,16 +22,21 @@ import org.hipparchus.linear.RealVector;
 import org.hipparchus.optim.OptimizationData;
 import org.hipparchus.util.MathUtils;
 
-/** Set of linear inequality constraints expressed as \( A x \gt B\).
+/**
+ * Set of linear inequality constraints expressed as \( A x \gt B\).
+ *
  * @since 3.1
  */
 public class LinearInequalityConstraint extends InequalityConstraint implements OptimizationData {
 
-    /** Corresponding set of individual linear constraint functions. */
+    /**
+     * Corresponding set of individual linear constraint functions.
+     */
     private final RealMatrix a;
 
     /**
      * Construct a set of linear inequality constraints from \( A x \gt B\).
+     *
      * @param a A matrix linear coefficient vectors
      * @param b A vector of constants
      */
@@ -43,6 +48,7 @@ public class LinearInequalityConstraint extends InequalityConstraint implements 
 
     /**
      * Construct a set of linear inequality constraints from Ax &gt; B
+     *
      * @param a A matrix linear coefficient vectors
      * @param b A vector of constants
      */
@@ -50,7 +56,7 @@ public class LinearInequalityConstraint extends InequalityConstraint implements 
         this(MatrixUtils.createRealMatrix(a), MatrixUtils.createRealVector(b));
     }
 
-     @Override
+    @Override
     public int dim() {
         return a.getColumnDimension();
     }

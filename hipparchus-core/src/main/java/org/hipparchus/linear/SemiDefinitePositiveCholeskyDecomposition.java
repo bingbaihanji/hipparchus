@@ -17,11 +17,11 @@
 
 package org.hipparchus.linear;
 
-import java.util.Arrays;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
+
+import java.util.Arrays;
 
 /**
  * Calculates the Cholesky decomposition of a positive semidefinite matrix.
@@ -32,21 +32,27 @@ import org.hipparchus.util.FastMath;
  * Unscented Kalman Filter.
  *
  * @see "J. Hartikainen, A. Solin, and S. Särkkä. Optimal ﬁltering with Kalman ﬁlters and smoothers,
- *       Dept. of Biomedica Engineering and Computational Sciences, Aalto University School of Science, Aug. 2011."
- *
+ * Dept. of Biomedica Engineering and Computational Sciences, Aalto University School of Science, Aug. 2011."
  * @since 2.2
  */
 public class SemiDefinitePositiveCholeskyDecomposition {
 
-    /** Default threshold below which elements are not considered positive. */
+    /**
+     * Default threshold below which elements are not considered positive.
+     */
     public static final double POSITIVITY_THRESHOLD = 1.0e-15;
-    /** Cached value of L. */
+    /**
+     * Cached value of L.
+     */
     private RealMatrix cachedL;
-    /** Cached value of LT. */
+    /**
+     * Cached value of LT.
+     */
     private RealMatrix cachedLT;
 
     /**
      * Calculates the Cholesky decomposition of the given matrix.
+     *
      * @param matrix the matrix to decompose
      * @throws MathIllegalArgumentException if the matrix is not square.
      * @see #SemiDefinitePositiveCholeskyDecomposition(RealMatrix, double)
@@ -58,7 +64,8 @@ public class SemiDefinitePositiveCholeskyDecomposition {
 
     /**
      * Calculates the Cholesky decomposition of the given matrix.
-     * @param matrix the matrix to decompose
+     *
+     * @param matrix              the matrix to decompose
      * @param positivityThreshold threshold below which elements are not considered positive
      * @throws MathIllegalArgumentException if the matrix is not square.
      */
@@ -66,13 +73,13 @@ public class SemiDefinitePositiveCholeskyDecomposition {
                                                      final double positivityThreshold) {
         if (!matrix.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   matrix.getRowDimension(), matrix.getColumnDimension());
+                    matrix.getRowDimension(), matrix.getColumnDimension());
         }
 
         final int order = matrix.getRowDimension();
         final double[][] lTData = matrix.getData();
-        cachedL  = MatrixUtils.createRealMatrix(lTData);
-        int def  = 1;
+        cachedL = MatrixUtils.createRealMatrix(lTData);
+        int def = 1;
 
         final double[] zeroArray = new double[order];
         Arrays.fill(zeroArray, 0.);
@@ -118,6 +125,7 @@ public class SemiDefinitePositiveCholeskyDecomposition {
     /**
      * Returns the matrix L of the decomposition.
      * <p>L is an lower-triangular matrix</p>
+     *
      * @return the L matrix
      */
     public RealMatrix getL() {
@@ -128,10 +136,11 @@ public class SemiDefinitePositiveCholeskyDecomposition {
     /**
      * Returns the transpose of the matrix L of the decomposition.
      * <p>L<sup>T</sup> is an upper-triangular matrix</p>
+     *
      * @return the transpose of the matrix L of the decomposition
      */
     public RealMatrix getLT() {
-         // return the cached matrix
+        // return the cached matrix
         return cachedLT;
     }
 

@@ -27,17 +27,22 @@ import org.hipparchus.linear.RealVector;
 
 /**
  * Kalman filter for {@link LinearProcess linear process}.
+ *
  * @param <T> the type of the measurements
  * @since 1.3
  */
 public class LinearKalmanFilter<T extends Measurement> extends AbstractKalmanFilter<T> {
 
-    /** Process to be estimated. */
+    /**
+     * Process to be estimated.
+     */
     private final LinearProcess<T> process;
 
-    /** Simple constructor.
-     * @param decomposer decomposer to use for the correction phase
-     * @param process linear process to estimate
+    /**
+     * Simple constructor.
+     *
+     * @param decomposer   decomposer to use for the correction phase
+     * @param process      linear process to estimate
      * @param initialState initial state
      */
     public LinearKalmanFilter(final MatrixDecomposer decomposer,
@@ -47,18 +52,20 @@ public class LinearKalmanFilter<T extends Measurement> extends AbstractKalmanFil
         this.process = process;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ProcessEstimate estimationStep(final T measurement)
-        throws MathRuntimeException {
+            throws MathRuntimeException {
 
         final LinearEvolution evolution = process.getEvolution(measurement);
 
         // prediction phase
-        final RealMatrix      a         = evolution.getStateTransitionMatrix();
-        final RealMatrix      b         = evolution.getControlMatrix();
-        final RealVector      u         = (b == null) ? null : evolution.getCommand();
-        final RealMatrix      q         = evolution.getProcessNoiseMatrix();
+        final RealMatrix a = evolution.getStateTransitionMatrix();
+        final RealMatrix b = evolution.getControlMatrix();
+        final RealVector u = (b == null) ? null : evolution.getCommand();
+        final RealMatrix q = evolution.getProcessNoiseMatrix();
 
         RealVector predXk = a.operate(getCorrected().getState());
         if (b != null) {
@@ -68,8 +75,8 @@ public class LinearKalmanFilter<T extends Measurement> extends AbstractKalmanFil
         predict(measurement.getTime(), predXk, a, q);
 
         // correction phase
-        final RealMatrix h          = evolution.getMeasurementJacobian();
-        final RealMatrix s          = computeInnovationCovarianceMatrix(measurement.getCovariance(), h);
+        final RealMatrix h = evolution.getMeasurementJacobian();
+        final RealMatrix s = computeInnovationCovarianceMatrix(measurement.getCovariance(), h);
         final RealVector innovation = (h == null) ? null : measurement.getValue().subtract(h.operate(predXk));
         correct(measurement, a, innovation, h, s);
 

@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Test cases for the {@link Variance} class.
  */
-public class VarianceTest extends StorelessUnivariateStatisticAbstractTest{
+public class VarianceTest extends StorelessUnivariateStatisticAbstractTest {
 
     @Override
     public Variance getUnivariateStatistic() {
@@ -44,7 +44,9 @@ public class VarianceTest extends StorelessUnivariateStatisticAbstractTest{
         return this.var;
     }
 
-    /** Expected value for  the testArray defined in UnivariateStatisticAbstractTest */
+    /**
+     * Expected value for  the testArray defined in UnivariateStatisticAbstractTest
+     */
     public double expectedWeightedValue() {
         return this.weightedVar;
     }
@@ -65,7 +67,7 @@ public class VarianceTest extends StorelessUnivariateStatisticAbstractTest{
      */
     @Test
     void testPopulation() {
-        double[] values = { -1.0d, 3.1d, 4.0d, -2.1d, 22d, 11.7d, 3d, 14d };
+        double[] values = {-1.0d, 3.1d, 4.0d, -2.1d, 22d, 11.7d, 3d, 14d};
         SecondMoment m = new SecondMoment();
         m.incrementAll(values);  // side effect is to add values
         Variance v1 = new Variance();
@@ -88,7 +90,7 @@ public class VarianceTest extends StorelessUnivariateStatisticAbstractTest{
         double mean = StatUtils.mean(v);
         double sum = 0;
         for (double val : v) {
-           sum += (val - mean) * (val - mean);
+            sum += (val - mean) * (val - mean);
         }
         return sum / v.length;
     }
@@ -97,21 +99,21 @@ public class VarianceTest extends StorelessUnivariateStatisticAbstractTest{
     void testWeightedVariance() {
         Variance variance = getUnivariateStatistic();
         assertEquals(expectedWeightedValue(),
-                     variance.evaluate(testArray, testWeightsArray, 0, testArray.length),
-                     getTolerance());
+                variance.evaluate(testArray, testWeightsArray, 0, testArray.length),
+                getTolerance());
 
         // All weights = 1 -> weighted variance = unweighted variance
         assertEquals(expectedValue(),
-                     variance.evaluate(testArray, unitWeightsArray, 0, testArray.length),
-                     getTolerance());
+                variance.evaluate(testArray, unitWeightsArray, 0, testArray.length),
+                getTolerance());
 
         // All weights the same -> when weights are normalized to sum to the length of the values array,
         // weighted variance = unweighted value
         assertEquals(expectedValue(),
-                     variance.evaluate(testArray,
-                                       MathArrays.normalizeArray(identicalWeightsArray, testArray.length),
-                                       0, testArray.length),
-                     getTolerance());
+                variance.evaluate(testArray,
+                        MathArrays.normalizeArray(identicalWeightsArray, testArray.length),
+                        0, testArray.length),
+                getTolerance());
 
     }
 

@@ -17,33 +17,16 @@
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
 import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.RealVector;
 import org.hipparchus.linear.RealMatrix;
+import org.hipparchus.linear.RealVector;
 import org.hipparchus.optim.InitialGuess;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.util.FastMath;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class HS043Test {
-
-    private static class HS043Obj extends TwiceDifferentiableFunction {
-        @Override public int dim() { return 4; }
-        @Override public double value(RealVector x) {
-            return (((((((FastMath.pow(x.getEntry(0), 2) + FastMath.pow(x.getEntry(1), 2)) + (2 * FastMath.pow(x.getEntry(2), 2))) + FastMath.pow(x.getEntry(3), 2)) - (5 * x.getEntry(0))) - (5 * x.getEntry(1))) - (21 * x.getEntry(2))) + (7 * x.getEntry(3)));
-        }
-        @Override public RealVector gradient(RealVector x) { throw new UnsupportedOperationException(); }
-        @Override public RealMatrix hessian(RealVector x) { throw new UnsupportedOperationException(); }
-    }
-
-    private static class HS043Ineq extends InequalityConstraint {
-        HS043Ineq() { super(new ArrayRealVector(new double[]{ 0.0, 0.0, 0.0 })); }
-        @Override public RealVector value(RealVector x) {
-            return new ArrayRealVector(new double[]{ (8) - ((((((((FastMath.pow(x.getEntry(0), 2) + FastMath.pow(x.getEntry(1), 2)) + FastMath.pow(x.getEntry(2), 2)) + FastMath.pow(x.getEntry(3), 2)) + x.getEntry(0)) - x.getEntry(1)) + x.getEntry(2)) - x.getEntry(3))), (10) - ((((((FastMath.pow(x.getEntry(0), 2) + (2 * FastMath.pow(x.getEntry(1), 2))) + FastMath.pow(x.getEntry(2), 2)) + (2 * FastMath.pow(x.getEntry(3), 2))) - x.getEntry(0)) - x.getEntry(3))), (5) - (((((((2 * FastMath.pow(x.getEntry(0), 2)) + FastMath.pow(x.getEntry(1), 2)) + FastMath.pow(x.getEntry(2), 2)) + (2 * x.getEntry(0))) - x.getEntry(1)) - x.getEntry(3))) });
-        }
-        @Override public RealMatrix jacobian(RealVector x) { throw new UnsupportedOperationException(); }
-        @Override public int dim() { return 4; }
-    }
 
     @Test
     public void testHS043() {
@@ -52,5 +35,48 @@ public class HS043Test {
         double val = -44.0;
         LagrangeSolution sol = optimizer.optimize(guess, new ObjectiveFunction(new HS043Obj()), new HS043Ineq());
         assertEquals(val, sol.getValue(), 1e-6);
+    }
+
+    private static class HS043Obj extends TwiceDifferentiableFunction {
+        @Override
+        public int dim() {
+            return 4;
+        }
+
+        @Override
+        public double value(RealVector x) {
+            return (((((((FastMath.pow(x.getEntry(0), 2) + FastMath.pow(x.getEntry(1), 2)) + (2 * FastMath.pow(x.getEntry(2), 2))) + FastMath.pow(x.getEntry(3), 2)) - (5 * x.getEntry(0))) - (5 * x.getEntry(1))) - (21 * x.getEntry(2))) + (7 * x.getEntry(3)));
+        }
+
+        @Override
+        public RealVector gradient(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public RealMatrix hessian(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    private static class HS043Ineq extends InequalityConstraint {
+        HS043Ineq() {
+            super(new ArrayRealVector(new double[]{0.0, 0.0, 0.0}));
+        }
+
+        @Override
+        public RealVector value(RealVector x) {
+            return new ArrayRealVector(new double[]{(8) - ((((((((FastMath.pow(x.getEntry(0), 2) + FastMath.pow(x.getEntry(1), 2)) + FastMath.pow(x.getEntry(2), 2)) + FastMath.pow(x.getEntry(3), 2)) + x.getEntry(0)) - x.getEntry(1)) + x.getEntry(2)) - x.getEntry(3))), (10) - ((((((FastMath.pow(x.getEntry(0), 2) + (2 * FastMath.pow(x.getEntry(1), 2))) + FastMath.pow(x.getEntry(2), 2)) + (2 * FastMath.pow(x.getEntry(3), 2))) - x.getEntry(0)) - x.getEntry(3))), (5) - (((((((2 * FastMath.pow(x.getEntry(0), 2)) + FastMath.pow(x.getEntry(1), 2)) + FastMath.pow(x.getEntry(2), 2)) + (2 * x.getEntry(0))) - x.getEntry(1)) - x.getEntry(3)))});
+        }
+
+        @Override
+        public RealMatrix jacobian(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public int dim() {
+            return 4;
+        }
     }
 }

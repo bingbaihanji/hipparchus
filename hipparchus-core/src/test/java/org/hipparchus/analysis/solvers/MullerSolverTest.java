@@ -54,15 +54,19 @@ final class MullerSolverTest {
         UnivariateSolver solver = new MullerSolver();
         double min, max, expected, result, tolerance;
 
-        min = 3.0; max = 4.0; expected = FastMath.PI;
+        min = 3.0;
+        max = 4.0;
+        expected = FastMath.PI;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
 
-        min = -1.0; max = 1.5; expected = 0.0;
+        min = -1.0;
+        max = 1.5;
+        expected = 0.0;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
     }
@@ -76,21 +80,27 @@ final class MullerSolverTest {
         UnivariateSolver solver = new MullerSolver();
         double min, max, expected, result, tolerance;
 
-        min = -0.4; max = 0.2; expected = 0.0;
+        min = -0.4;
+        max = 0.2;
+        expected = 0.0;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
 
-        min = 0.75; max = 1.5; expected = 1.0;
+        min = 0.75;
+        max = 1.5;
+        expected = 1.0;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
 
-        min = -0.9; max = -0.2; expected = -0.5;
+        min = -0.9;
+        max = -0.2;
+        expected = -0.5;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
     }
@@ -108,21 +118,27 @@ final class MullerSolverTest {
         UnivariateSolver solver = new MullerSolver();
         double min, max, expected, result, tolerance;
 
-        min = -1.0; max = 2.0; expected = 0.0;
+        min = -1.0;
+        max = 2.0;
+        expected = 0.0;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
 
-        min = -20.0; max = 10.0; expected = 0.0;
+        min = -20.0;
+        max = 10.0;
+        expected = 0.0;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
 
-        min = -50.0; max = 100.0; expected = 0.0;
+        min = -50.0;
+        max = 100.0;
+        expected = 0.0;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
     }

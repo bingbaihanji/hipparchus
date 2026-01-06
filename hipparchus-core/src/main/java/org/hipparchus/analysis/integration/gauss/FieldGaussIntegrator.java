@@ -31,9 +31,13 @@ import org.hipparchus.util.Pair;
  * @since 2.0
  */
 public class FieldGaussIntegrator<T extends CalculusFieldElement<T>> {
-    /** Nodes. */
+    /**
+     * Nodes.
+     */
     private final T[] points;
-    /** Nodes weights. */
+    /**
+     * Nodes weights.
+     */
     private final T[] weights;
 
     /**
@@ -41,14 +45,14 @@ public class FieldGaussIntegrator<T extends CalculusFieldElement<T>> {
      * The integration interval is defined by the first and last value of
      * {@code points} which must be sorted in increasing order.
      *
-     * @param points Integration points.
+     * @param points  Integration points.
      * @param weights Weights of the corresponding integration nodes.
      * @throws MathIllegalArgumentException if the {@code points} are not
-     * sorted in increasing order.
+     *                                      sorted in increasing order.
      * @throws MathIllegalArgumentException if points and weights don't have the same length
      */
     public FieldGaussIntegrator(T[] points, T[] weights)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         MathArrays.checkEqualLength(points, weights);
         MathArrays.checkOrder(points, MathArrays.OrderDirection.INCREASING, true, true);
@@ -63,12 +67,11 @@ public class FieldGaussIntegrator<T extends CalculusFieldElement<T>> {
      *
      * @param pointsAndWeights Integration points and corresponding weights.
      * @throws MathIllegalArgumentException if the {@code points} are not
-     * sorted in increasing order.
-     *
+     *                                      sorted in increasing order.
      * @see #FieldGaussIntegrator(CalculusFieldElement[], CalculusFieldElement[])
      */
     public FieldGaussIntegrator(Pair<T[], T[]> pointsAndWeights)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(pointsAndWeights.getFirst(), pointsAndWeights.getSecond());
     }
 
@@ -96,7 +99,9 @@ public class FieldGaussIntegrator<T extends CalculusFieldElement<T>> {
         return s;
     }
 
-    /** Get order of the integration rule.
+    /**
+     * Get order of the integration rule.
+     *
      * @return the order of the integration rule (the number of integration
      * points).
      */
@@ -107,6 +112,7 @@ public class FieldGaussIntegrator<T extends CalculusFieldElement<T>> {
     /**
      * Gets the integration point at the given index.
      * The index must be in the valid range but no check is performed.
+     *
      * @param index index of the integration point
      * @return the integration point.
      */
@@ -117,6 +123,7 @@ public class FieldGaussIntegrator<T extends CalculusFieldElement<T>> {
     /**
      * Gets the weight of the integration point at the given index.
      * The index must be in the valid range but no check is performed.
+     *
      * @param index index of the integration point
      * @return the weight.
      */

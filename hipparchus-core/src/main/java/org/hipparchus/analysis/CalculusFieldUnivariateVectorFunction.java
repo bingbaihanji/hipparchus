@@ -21,13 +21,14 @@ import org.hipparchus.CalculusFieldElement;
 /**
  * An interface representing a univariate vectorial function for any field type.
  *
-     * @param <T> the type of the field elements
+ * @param <T> the type of the field elements
  * @since 1.3
  */
-public interface CalculusFieldUnivariateVectorFunction<T extends CalculusFieldElement<T>>  {
+public interface CalculusFieldUnivariateVectorFunction<T extends CalculusFieldElement<T>> {
 
     /**
      * Compute the value for the function.
+     *
      * @param x the point for which the function value should be computed
      * @return the value
      */

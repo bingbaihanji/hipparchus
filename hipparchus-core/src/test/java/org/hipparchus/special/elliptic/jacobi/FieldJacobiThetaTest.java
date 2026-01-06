@@ -44,13 +44,13 @@ class FieldJacobiThetaTest {
     }
 
     private <T extends CalculusFieldElement<T>> void doTestRealZero(Field<T> field) {
-        final T k      = field.getZero().newInstance(0.675);
-        final T m      = k.multiply(k);
-        final T q      = LegendreEllipticIntegral.nome(m);
-        final T t3Ref  = field.getOne().add(q.
-                                            add(FastMath.pow(q, 4)).
-                                            add(FastMath.pow(q, 9)).
-                                            add(FastMath.pow(q, 16)).twice());
+        final T k = field.getZero().newInstance(0.675);
+        final T m = k.multiply(k);
+        final T q = LegendreEllipticIntegral.nome(m);
+        final T t3Ref = field.getOne().add(q.
+                add(FastMath.pow(q, 4)).
+                add(FastMath.pow(q, 9)).
+                add(FastMath.pow(q, 16)).twice());
         final T theta3 = new FieldJacobiTheta<>(q).values(field.getZero()).theta3();
         assertEquals(t3Ref.getReal(), theta3.getReal(), 1.0e-12);
     }
@@ -61,13 +61,13 @@ class FieldJacobiThetaTest {
     }
 
     private <T extends CalculusFieldElement<T>> void doTestQuarterPeriod(Field<T> field) {
-        final T k      = field.getZero().newInstance(0.675);
-        final T m      = k.multiply(k);
-        final T q      = LegendreEllipticIntegral.nome(m);
+        final T k = field.getZero().newInstance(0.675);
+        final T m = k.multiply(k);
+        final T q = LegendreEllipticIntegral.nome(m);
         final T theta3 = new FieldJacobiTheta<>(q).values(field.getZero()).theta3();
         assertEquals(LegendreEllipticIntegral.bigK(m).getReal(),
-                            theta3.multiply(theta3).multiply(MathUtils.SEMI_PI).getReal(),
-                            1.0e-12);
+                theta3.multiply(theta3).multiply(MathUtils.SEMI_PI).getReal(),
+                1.0e-12);
     }
 
     @Test
@@ -77,15 +77,15 @@ class FieldJacobiThetaTest {
 
     private <T extends CalculusFieldElement<T>> void doTestEllipticFunctions(Field<T> field) {
 
-        final T                   z      = field.getZero().newInstance(1.3);
-        final T                   k      = field.getZero().newInstance(0.675);
-        final T                   m      = k.multiply(k);
-        final T                   q      =  LegendreEllipticIntegral.nome(m);
-        final T                   bigK   = LegendreEllipticIntegral.bigK(m);
-        final T                   zeta   = z.divide(bigK).multiply(MathUtils.SEMI_PI);
-        final FieldJacobiTheta<T> jt     = new FieldJacobiTheta<>(q);
-        final FieldTheta<T>       theta0 = jt.values(field.getZero());
-        final FieldTheta<T>       thetaZ = jt.values(zeta);
+        final T z = field.getZero().newInstance(1.3);
+        final T k = field.getZero().newInstance(0.675);
+        final T m = k.multiply(k);
+        final T q = LegendreEllipticIntegral.nome(m);
+        final T bigK = LegendreEllipticIntegral.bigK(m);
+        final T zeta = z.divide(bigK).multiply(MathUtils.SEMI_PI);
+        final FieldJacobiTheta<T> jt = new FieldJacobiTheta<>(q);
+        final FieldTheta<T> theta0 = jt.values(field.getZero());
+        final FieldTheta<T> thetaZ = jt.values(zeta);
 
         // the theta functions are related to the elliptic functions
         // see https://dlmf.nist.gov/22.2
@@ -100,12 +100,12 @@ class FieldJacobiThetaTest {
         final T tz2 = thetaZ.theta2();
         final T tz3 = thetaZ.theta3();
         final T tz4 = thetaZ.theta4();
-        assertEquals(valuesN.sn().getReal(), t03.multiply(tz1)              .divide(t02.multiply(tz4)).getReal(),               3.0e-15);
-        assertEquals(valuesN.cn().getReal(), t04.multiply(tz2)              .divide(t02.multiply(tz4)).getReal(),               3.0e-15);
-        assertEquals(valuesN.dn().getReal(), t04.multiply(tz3)              .divide(t03.multiply(tz4)).getReal(),               3.0e-15);
+        assertEquals(valuesN.sn().getReal(), t03.multiply(tz1).divide(t02.multiply(tz4)).getReal(), 3.0e-15);
+        assertEquals(valuesN.cn().getReal(), t04.multiply(tz2).divide(t02.multiply(tz4)).getReal(), 3.0e-15);
+        assertEquals(valuesN.dn().getReal(), t04.multiply(tz3).divide(t03.multiply(tz4)).getReal(), 3.0e-15);
         assertEquals(valuesD.sd().getReal(), t03.multiply(t03).multiply(tz1).divide(t02.multiply(t04).multiply(tz3)).getReal(), 3.0e-15);
-        assertEquals(valuesD.cd().getReal(), t03.multiply(tz2)              .divide(t02.multiply(tz3)).getReal(),               3.0e-15);
-        assertEquals(valuesC.sc().getReal(), t03.multiply(tz1)              .divide(t04.multiply(tz2)).getReal(),               3.0e-15);
+        assertEquals(valuesD.cd().getReal(), t03.multiply(tz2).divide(t02.multiply(tz3)).getReal(), 3.0e-15);
+        assertEquals(valuesC.sc().getReal(), t03.multiply(tz1).divide(t04.multiply(tz2)).getReal(), 3.0e-15);
 
     }
 

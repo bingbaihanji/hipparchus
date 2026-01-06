@@ -26,11 +26,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * <code>PoissonDistributionTest</code>
@@ -62,7 +58,7 @@ public class PoissonDistributionTest extends IntegerDistributionAbstractTest {
      */
     @Override
     public int[] makeDensityTestPoints() {
-        return new int[] { -1, 0, 1, 2, 3, 4, 5, 10, 20};
+        return new int[]{-1, 0, 1, 2, 3, 4, 5, 10, 20};
     }
 
     /**
@@ -71,7 +67,7 @@ public class PoissonDistributionTest extends IntegerDistributionAbstractTest {
      */
     @Override
     public double[] makeDensityTestValues() {
-        return new double[] { 0d, 0.0183156388887d,  0.073262555555d,
+        return new double[]{0d, 0.0183156388887d, 0.073262555555d,
                 0.14652511111d, 0.195366814813d, 0.195366814813,
                 0.156293451851d, 0.00529247667642d, 8.27746364655e-09};
     }
@@ -82,7 +78,7 @@ public class PoissonDistributionTest extends IntegerDistributionAbstractTest {
      */
     @Override
     public double[] makeLogDensityTestValues() {
-        return new double[] { Double.NEGATIVE_INFINITY, -4.000000000000d,
+        return new double[]{Double.NEGATIVE_INFINITY, -4.000000000000d,
                 -2.613705638880d, -1.920558458320d, -1.632876385868d,
                 -1.632876385868d, -1.856019937183d, -5.241468961877d,
                 -18.609729238356d};
@@ -93,7 +89,7 @@ public class PoissonDistributionTest extends IntegerDistributionAbstractTest {
      */
     @Override
     public int[] makeCumulativeTestPoints() {
-        return new int[] { -1, 0, 1, 2, 3, 4, 5, 10, 20 };
+        return new int[]{-1, 0, 1, 2, 3, 4, 5, 10, 20};
     }
 
     /**
@@ -101,9 +97,9 @@ public class PoissonDistributionTest extends IntegerDistributionAbstractTest {
      */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] { 0d,  0.0183156388887d, 0.0915781944437d,
+        return new double[]{0d, 0.0183156388887d, 0.0915781944437d,
                 0.238103305554d, 0.433470120367d, 0.62883693518,
-                0.78513038703d,  0.99716023388d, 0.999999998077 };
+                0.78513038703d, 0.99716023388d, 0.999999998077};
     }
 
     /**
@@ -112,7 +108,7 @@ public class PoissonDistributionTest extends IntegerDistributionAbstractTest {
     @Override
     public double[] makeInverseCumulativeTestPoints() {
         IntegerDistribution dist = getDistribution();
-        return new double[] { 0d, 0.018315638886d, 0.018315638890d,
+        return new double[]{0d, 0.018315638886d, 0.018315638890d,
                 0.091578194441d, 0.091578194445d, 0.238103305552d,
                 0.238103305556d, dist.cumulativeProbability(3),
                 dist.cumulativeProbability(4), dist.cumulativeProbability(5),
@@ -124,7 +120,7 @@ public class PoissonDistributionTest extends IntegerDistributionAbstractTest {
      */
     @Override
     public int[] makeInverseCumulativeTestValues() {
-        return new int[] { 0, 0, 1, 1, 2, 2, 3, 3, 4, 5, 10, 20};
+        return new int[]{0, 0, 1, 1, 2, 2, 3, 3, 4, 5, 10, 20};
     }
 
     /**
@@ -141,7 +137,7 @@ public class PoissonDistributionTest extends IntegerDistributionAbstractTest {
 
         dist = new PoissonDistribution(10000);
         result = dist.normalApproximateProbability(10200)
-        - dist.normalApproximateProbability(9899);
+                - dist.normalApproximateProbability(9899);
         assertEquals(0.820070051552, result, 1E-10);
     }
 
@@ -179,7 +175,7 @@ public class PoissonDistributionTest extends IntegerDistributionAbstractTest {
             while (x >= 0) {
                 try {
                     p = dist.cumulativeProbability((int) x);
-                    assertFalse(Double.isNaN(p),"NaN cumulative probability returned for mean = " +
+                    assertFalse(Double.isNaN(p), "NaN cumulative probability returned for mean = " +
                             mean + " x = " + x);
                     if (x > mean - 2 * sigma) {
                         assertTrue(p > 0, "Zero cum probaility returned for mean = " +

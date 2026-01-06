@@ -40,14 +40,18 @@ import java.util.NoSuchElementException;
  */
 public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Serializable {
 
-    /** Serializable version identifier */
+    /**
+     * Serializable version identifier
+     */
     private static final long serialVersionUID = 20240326L;
-
-    /** Values table. */
-    private double[] values;
-
-    /** Return value for missing entries. */
+    /**
+     * Return value for missing entries.
+     */
     private final double missingEntries;
+    /**
+     * Values table.
+     */
+    private double[] values;
 
     /**
      * Build an empty map with default size and using NaN for missing entries.
@@ -58,6 +62,7 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
 
     /**
      * Build an empty map with default size
+     *
      * @param missingEntries value to return when a missing entry is fetched
      */
     public OpenIntToDoubleHashMap(final double missingEntries) {
@@ -66,6 +71,7 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
 
     /**
      * Build an empty map with specified size and using NaN for missing entries.
+     *
      * @param expectedSize expected number of elements in the map
      */
     public OpenIntToDoubleHashMap(final int expectedSize) {
@@ -74,7 +80,8 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
 
     /**
      * Build an empty map with specified size.
-     * @param expectedSize expected number of elements in the map
+     *
+     * @param expectedSize   expected number of elements in the map
      * @param missingEntries value to return when a missing entry is fetched
      */
     public OpenIntToDoubleHashMap(final int expectedSize,
@@ -86,6 +93,7 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
 
     /**
      * Copy constructor.
+     *
      * @param source map to copy
      */
     public OpenIntToDoubleHashMap(final OpenIntToDoubleHashMap source) {
@@ -97,6 +105,7 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
 
     /**
      * Get the stored value associated with the given key
+     *
      * @param key key associated with the data
      * @return data associated with the key
      */
@@ -110,13 +119,16 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
      * <p>The specialized iterators returned are fail-fast: they throw a
      * <code>ConcurrentModificationException</code> when they detect the map
      * has been modified during iteration.</p>
+     *
      * @return iterator over the map elements
      */
     public Iterator iterator() {
         return new Iterator();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(final Object o) {
         if (this == o) {
@@ -129,7 +141,9 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
         return equalKeys(that) && equalStates(that) && Arrays.equals(values, that.values);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return keysStatesHashCode() + Arrays.hashCode(values);
@@ -137,6 +151,7 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
 
     /**
      * Remove the value associated with a key.
+     *
      * @param key key to which the value is associated
      * @return removed value
      */
@@ -154,7 +169,8 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
 
     /**
      * Put a value associated with a key in the map.
-     * @param key key to which value is associated
+     *
+     * @param key   key to which value is associated
      * @param value value to put in the map
      * @return previous value associated with the key
      */
@@ -165,82 +181,86 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
         return previous;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected int growTable(final int oldIndex) {
         final double[] newValues = new double[RESIZE_MULTIPLIER * values.length];
-        final int      newIndex  = doGrowTable(oldIndex, (src, dest) -> newValues[dest] = values[src]);
+        final int newIndex = doGrowTable(oldIndex, (src, dest) -> newValues[dest] = values[src]);
         values = newValues;
         return newIndex;
     }
 
-    /** Iterator class for the map. */
-    public class Iterator extends BaseIterator {
-
-        /** Get the value of current entry.
-         * @return value of current entry
-         * @exception ConcurrentModificationException if the map is modified during iteration
-         * @exception NoSuchElementException if there is no element left in the map
-         */
-        public double value() throws ConcurrentModificationException, NoSuchElementException {
-            return values[getCurrent()];
-        }
-
-    }
-
     /**
      * Read a serialized object.
+     *
      * @param stream input stream
-     * @throws IOException if object cannot be read
+     * @throws IOException            if object cannot be read
      * @throws ClassNotFoundException if the class corresponding
-     * to the serialized object cannot be found
+     *                                to the serialized object cannot be found
      */
     private void readObject(final ObjectInputStream stream)
-        throws IOException, ClassNotFoundException {
+            throws IOException, ClassNotFoundException {
         stream.defaultReadObject();
         resetCount();
     }
 
     /**
      * Replace the instance with a data transfer object for serialization.
+     *
      * @return data transfer object that will be serialized
      */
     private Object writeReplace() {
         return new DataTransferObject(missingEntries, getSize(), iterator());
     }
 
-    /** Internal class used only for serialization. */
+    /**
+     * Internal class used only for serialization.
+     */
     private static class DataTransferObject implements Serializable {
 
-        /** Serializable UID. */
+        /**
+         * Serializable UID.
+         */
         private static final long serialVersionUID = 20240326L;
 
-        /** Return value for missing entries. */
+        /**
+         * Return value for missing entries.
+         */
         private final double missingEntries;
 
-        /** Keys table. */
+        /**
+         * Keys table.
+         */
         private final int[] keys;
 
-        /** Values table. */
+        /**
+         * Values table.
+         */
         private final double[] values;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param missingEntries return value for missing entries
-         * @param size number of objects in the map
-         * @param iterator iterator on serialized map
+         * @param size           number of objects in the map
+         * @param iterator       iterator on serialized map
          */
         DataTransferObject(final double missingEntries, final int size, final Iterator iterator) {
             this.missingEntries = missingEntries;
-            this.keys           = new int[size];
-            this.values         = new double[size];
+            this.keys = new int[size];
+            this.values = new double[size];
             for (int i = 0; i < size; ++i) {
                 iterator.advance();
-                keys[i]   = iterator.key();
+                keys[i] = iterator.key();
                 values[i] = iterator.value();
             }
         }
 
-        /** Replace the deserialized data transfer object with a {@link OpenIntToDoubleHashMap}.
+        /**
+         * Replace the deserialized data transfer object with a {@link OpenIntToDoubleHashMap}.
+         *
          * @return replacement {@link OpenIntToDoubleHashMap}
          */
         private Object readResolve() {
@@ -249,6 +269,24 @@ public class OpenIntToDoubleHashMap extends AbstractOpenIntHashMap implements Se
                 map.put(keys[i], values[i]);
             }
             return map;
+        }
+
+    }
+
+    /**
+     * Iterator class for the map.
+     */
+    public class Iterator extends BaseIterator {
+
+        /**
+         * Get the value of current entry.
+         *
+         * @return value of current entry
+         * @throws ConcurrentModificationException if the map is modified during iteration
+         * @throws NoSuchElementException          if there is no element left in the map
+         */
+        public double value() throws ConcurrentModificationException, NoSuchElementException {
+            return values[getCurrent()];
         }
 
     }

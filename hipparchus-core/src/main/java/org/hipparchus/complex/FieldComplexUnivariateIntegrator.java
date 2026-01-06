@@ -16,23 +16,28 @@
  */
 package org.hipparchus.complex;
 
-import java.util.function.Function;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.analysis.CalculusFieldUnivariateFunction;
 import org.hipparchus.analysis.integration.FieldUnivariateIntegrator;
 
+import java.util.function.Function;
+
 /**
  * Wrapper to perform univariate complex integration using an underlying real integration algorithms.
+ *
  * @param <T> the type of the field elements
  * @since 2.0
  */
-public class FieldComplexUnivariateIntegrator<T extends CalculusFieldElement<T>>  {
+public class FieldComplexUnivariateIntegrator<T extends CalculusFieldElement<T>> {
 
-    /** Underlying real integrator. */
+    /**
+     * Underlying real integrator.
+     */
     private FieldUnivariateIntegrator<T> integrator;
 
-    /** Crate a complex integrator from a real integrator.
+    /**
+     * Crate a complex integrator from a real integrator.
+     *
      * @param integrator underlying real integrator to use
      */
     public FieldComplexUnivariateIntegrator(final FieldUnivariateIntegrator<T> integrator) {
@@ -43,24 +48,24 @@ public class FieldComplexUnivariateIntegrator<T extends CalculusFieldElement<T>>
      * Integrate a function along a straight path between points.
      *
      * @param maxEval maximum number of evaluations (real and imaginary
-     * parts are evaluated separately, so up to twice this number may be used)
-     * @param f the integrand function
-     * @param start start point of the integration path
-     * @param end end point of the integration path
+     *                parts are evaluated separately, so up to twice this number may be used)
+     * @param f       the integrand function
+     * @param start   start point of the integration path
+     * @param end     end point of the integration path
      * @return the value of integral along the straight path
      */
     public FieldComplex<T> integrate(final int maxEval, final CalculusFieldUnivariateFunction<FieldComplex<T>> f,
                                      final FieldComplex<T> start, final FieldComplex<T> end) {
 
         // linear mapping from real interval [0; 1] to function value along complex straight path from start to end
-        final FieldComplex<T>              rate   = end.subtract(start);
+        final FieldComplex<T> rate = end.subtract(start);
         final Function<T, FieldComplex<T>> mapped = t -> f.value(start.add(rate.multiply(t)));
 
         final T zero = start.getRealPart().getField().getZero();
-        final T one  = start.getRealPart().getField().getOne();
+        final T one = start.getRealPart().getField().getOne();
 
         // integrate real and imaginary parts separately
-        final T real      = integrator.integrate(maxEval, t -> mapped.apply(t).getRealPart(),      zero, one);
+        final T real = integrator.integrate(maxEval, t -> mapped.apply(t).getRealPart(), zero, one);
         final T imaginary = integrator.integrate(maxEval, t -> mapped.apply(t).getImaginaryPart(), zero, one);
 
         // combine integrals
@@ -72,17 +77,17 @@ public class FieldComplexUnivariateIntegrator<T extends CalculusFieldElement<T>>
      * Integrate a function along a polyline path between any number of points.
      *
      * @param maxEval maximum number of evaluations (real and imaginary
-     * parts are evaluated separately and each path segments are also evaluated
-     * separately, so up to 2n times this number may be used for n segments)
-     * @param f the integrand function
-     * @param start start point of the integration path
-     * @param path successive points defining the path vertices
+     *                parts are evaluated separately and each path segments are also evaluated
+     *                separately, so up to 2n times this number may be used for n segments)
+     * @param f       the integrand function
+     * @param start   start point of the integration path
+     * @param path    successive points defining the path vertices
      * @return the value of integral along the polyline path
      */
     public FieldComplex<T> integrate(final int maxEval, final CalculusFieldUnivariateFunction<FieldComplex<T>> f,
                                      final FieldComplex<T> start,
-                                     @SuppressWarnings("unchecked") final FieldComplex<T>...path) {
-        FieldComplex<T> sum      = start.newInstance(0);
+                                     @SuppressWarnings("unchecked") final FieldComplex<T>... path) {
+        FieldComplex<T> sum = start.newInstance(0);
         FieldComplex<T> previous = start;
         for (final FieldComplex<T> current : path) {
             sum = sum.add(integrate(maxEval, f, previous, current));

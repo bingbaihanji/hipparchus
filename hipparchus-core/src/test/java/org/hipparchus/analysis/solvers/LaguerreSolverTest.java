@@ -50,13 +50,15 @@ final class LaguerreSolverTest {
         double min, max, expected, result, tolerance;
 
         // p(x) = 4x - 1
-        double[] coefficients = { -1.0, 4.0 };
+        double[] coefficients = {-1.0, 4.0};
         PolynomialFunction f = new PolynomialFunction(coefficients);
         LaguerreSolver solver = new LaguerreSolver();
 
-        min = 0.0; max = 1.0; expected = 0.25;
+        min = 0.0;
+        max = 1.0;
+        expected = 0.25;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
     }
@@ -69,19 +71,23 @@ final class LaguerreSolverTest {
         double min, max, expected, result, tolerance;
 
         // p(x) = 2x^2 + 5x - 3 = (x+3)(2x-1)
-        double[] coefficients = { -3.0, 5.0, 2.0 };
+        double[] coefficients = {-3.0, 5.0, 2.0};
         PolynomialFunction f = new PolynomialFunction(coefficients);
         LaguerreSolver solver = new LaguerreSolver();
 
-        min = 0.0; max = 2.0; expected = 0.5;
+        min = 0.0;
+        max = 2.0;
+        expected = 0.5;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
 
-        min = -4.0; max = -1.0; expected = -3.0;
+        min = -4.0;
+        max = -1.0;
+        expected = -3.0;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
     }
@@ -94,25 +100,31 @@ final class LaguerreSolverTest {
         double min, max, expected, result, tolerance;
 
         // p(x) = x^5 - x^4 - 12x^3 + x^2 - x - 12 = (x+1)(x+3)(x-4)(x^2-x+1)
-        double[] coefficients = { -12.0, -1.0, 1.0, -12.0, -1.0, 1.0 };
+        double[] coefficients = {-12.0, -1.0, 1.0, -12.0, -1.0, 1.0};
         PolynomialFunction f = new PolynomialFunction(coefficients);
         LaguerreSolver solver = new LaguerreSolver();
 
-        min = -2.0; max = 2.0; expected = -1.0;
+        min = -2.0;
+        max = 2.0;
+        expected = -1.0;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
 
-        min = -5.0; max = -2.5; expected = -3.0;
+        min = -5.0;
+        max = -2.5;
+        expected = -3.0;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
 
-        min = 3.0; max = 6.0; expected = 4.0;
+        min = 3.0;
+        max = 6.0;
+        expected = 4.0;
         tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                    FastMath.abs(expected * solver.getRelativeAccuracy()));
+                FastMath.abs(expected * solver.getRelativeAccuracy()));
         result = solver.solve(100, f, min, max);
         assertEquals(expected, result, tolerance);
     }
@@ -124,17 +136,17 @@ final class LaguerreSolverTest {
     @Test
     void testQuinticFunction2() {
         // p(x) = x^5 + 4x^3 + x^2 + 4 = (x+1)(x^2-x+1)(x^2+4)
-        final double[] coefficients = { 4.0, 0.0, 1.0, 4.0, 0.0, 1.0 };
+        final double[] coefficients = {4.0, 0.0, 1.0, 4.0, 0.0, 1.0};
         final LaguerreSolver solver = new LaguerreSolver();
         final Complex[] result = solver.solveAllComplex(coefficients, 0);
 
-        for (Complex expected : new Complex[] { new Complex(0, -2),
-                                                new Complex(0, 2),
-                                                new Complex(0.5, 0.5 * FastMath.sqrt(3)),
-                                                new Complex(-1, 0),
-                                                new Complex(0.5, -0.5 * FastMath.sqrt(3.0)) }) {
+        for (Complex expected : new Complex[]{new Complex(0, -2),
+                new Complex(0, 2),
+                new Complex(0.5, 0.5 * FastMath.sqrt(3)),
+                new Complex(-1, 0),
+                new Complex(0.5, -0.5 * FastMath.sqrt(3.0))}) {
             final double tolerance = FastMath.max(solver.getAbsoluteAccuracy(),
-                                                  FastMath.abs(expected.norm() * solver.getRelativeAccuracy()));
+                    FastMath.abs(expected.norm() * solver.getRelativeAccuracy()));
             UnitTestUtils.customAssertContains(result, expected, tolerance);
         }
     }
@@ -144,7 +156,7 @@ final class LaguerreSolverTest {
      */
     @Test
     void testParameters() {
-        double[] coefficients = { -3.0, 5.0, 2.0 };
+        double[] coefficients = {-3.0, 5.0, 2.0};
         PolynomialFunction f = new PolynomialFunction(coefficients);
         LaguerreSolver solver = new LaguerreSolver();
 
@@ -166,9 +178,9 @@ final class LaguerreSolverTest {
 
     @Test
     void testIssue177() {
-        doTestIssue177(new double[] {-100.0,    0.0, 0.0, 0.0, 1.0}, FastMath.sqrt(10.0));
-        doTestIssue177(new double[] {        -100.0, 0.0, 0.0, 1.0}, FastMath.cbrt(100.0));
-        doTestIssue177(new double[] { -16.0,    0.0, 0.0, 0.0, 1.0}, 2.0);
+        doTestIssue177(new double[]{-100.0, 0.0, 0.0, 0.0, 1.0}, FastMath.sqrt(10.0));
+        doTestIssue177(new double[]{-100.0, 0.0, 0.0, 1.0}, FastMath.cbrt(100.0));
+        doTestIssue177(new double[]{-16.0, 0.0, 0.0, 0.0, 1.0}, 2.0);
     }
 
     private void doTestIssue177(final double[] coefficients, final double expected) {

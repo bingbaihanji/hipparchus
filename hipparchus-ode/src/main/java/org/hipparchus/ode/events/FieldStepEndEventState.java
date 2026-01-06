@@ -22,23 +22,33 @@ import org.hipparchus.ode.FieldODEState;
 import org.hipparchus.ode.FieldODEStateAndDerivative;
 import org.hipparchus.ode.sampling.FieldODEStateInterpolator;
 
-/** This class handles the state for one {@link ODEEventHandler
+/**
+ * This class handles the state for one {@link ODEEventHandler
  * event handler} that triggers at step end.
- * @since 3.0
+ *
  * @param <T> the type of the field elements
+ * @since 3.0
  */
 public class FieldStepEndEventState<T extends CalculusFieldElement<T>> implements FieldEventState<T> {
 
-    /** Step end handler. */
+    /**
+     * Step end handler.
+     */
     private final FieldODEStepEndHandler<T> handler;
 
-    /** Time at step end. */
+    /**
+     * Time at step end.
+     */
     private T stepEnd;
 
-    /** Integration direction. */
+    /**
+     * Integration direction.
+     */
     private boolean forward;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param handler step end handler
      */
     public FieldStepEndEventState(final FieldODEStepEndHandler<T> handler) {
@@ -46,39 +56,51 @@ public class FieldStepEndEventState<T extends CalculusFieldElement<T>> implement
         this.stepEnd = null;
     }
 
-    /** Get the underlying step end handler.
+    /**
+     * Get the underlying step end handler.
+     *
      * @return underlying step end handler
      */
     public FieldODEStepEndHandler<T> getHandler() {
         return handler;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void init(final FieldODEStateAndDerivative<T> s0, final T t) {
         forward = t.subtract(s0.getTime()).getReal() >= 0;
     }
 
-    /** Set the step end.
+    /**
+     * Set the step end.
+     *
      * @param stepEnd step end
      */
     public void setStepEnd(final T stepEnd) {
         this.stepEnd = stepEnd;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean evaluateStep(final FieldODEStateInterpolator<T> interpolator) {
         return stepEnd != null && stepEnd.subtract(interpolator.getCurrentState().getTime()).isZero();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T getEventTime() {
         return stepEnd;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldEventOccurrence<T> doEvent(final FieldODEStateAndDerivative<T> state) {
 

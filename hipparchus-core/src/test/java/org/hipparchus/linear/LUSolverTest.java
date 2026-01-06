@@ -25,52 +25,53 @@ package org.hipparchus.linear;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class LUSolverTest {
     private double[][] testData = {
-            { 1.0, 2.0, 3.0},
-            { 2.0, 5.0, 3.0},
-            { 1.0, 0.0, 8.0}
+            {1.0, 2.0, 3.0},
+            {2.0, 5.0, 3.0},
+            {1.0, 0.0, 8.0}
     };
     private double[][] luData = {
-            { 2.0, 3.0, 3.0 },
-            { 0.0, 5.0, 7.0 },
-            { 6.0, 9.0, 8.0 }
+            {2.0, 3.0, 3.0},
+            {0.0, 5.0, 7.0},
+            {6.0, 9.0, 8.0}
     };
 
     // singular matrices
     private double[][] singular = {
-            { 2.0, 3.0 },
-            { 2.0, 3.0 }
+            {2.0, 3.0},
+            {2.0, 3.0}
     };
     private double[][] bigSingular = {
-            { 1.0, 2.0,   3.0,    4.0 },
-            { 2.0, 5.0,   3.0,    4.0 },
-            { 7.0, 3.0, 256.0, 1930.0 },
-            { 3.0, 7.0,   6.0,    8.0 }
+            {1.0, 2.0, 3.0, 4.0},
+            {2.0, 5.0, 3.0, 4.0},
+            {7.0, 3.0, 256.0, 1930.0},
+            {3.0, 7.0, 6.0, 8.0}
     }; // 4th row = 1st + 2nd
 
-    /** test threshold impact */
+    /**
+     * test threshold impact
+     */
     @Test
     void testThreshold() {
-        final RealMatrix matrix = MatrixUtils.createRealMatrix(new double[][] {
-                                                       { 1.0, 2.0, 3.0},
-                                                       { 2.0, 5.0, 3.0},
-                                                       { 4.000001, 9.0, 9.0}
-                                                     });
+        final RealMatrix matrix = MatrixUtils.createRealMatrix(new double[][]{
+                {1.0, 2.0, 3.0},
+                {2.0, 5.0, 3.0},
+                {4.000001, 9.0, 9.0}
+        });
         assertFalse(new LUDecomposer(1.0e-5).decompose(matrix).isNonSingular());
         assertTrue(new LUDecomposer(1.0e-10).decompose(matrix).isNonSingular());
     }
 
-    /** test singular */
+    /**
+     * test singular
+     */
     @Test
     void testSingular() {
         DecompositionSolver solver =
-            new LUDecomposition(MatrixUtils.createRealMatrix(testData)).getSolver();
+                new LUDecomposition(MatrixUtils.createRealMatrix(testData)).getSolver();
         assertTrue(solver.isNonSingular());
         solver = new LUDecomposition(MatrixUtils.createRealMatrix(singular)).getSolver();
         assertFalse(solver.isNonSingular());
@@ -78,11 +79,13 @@ class LUSolverTest {
         assertFalse(solver.isNonSingular());
     }
 
-    /** test solve dimension errors */
+    /**
+     * test solve dimension errors
+     */
     @Test
     void testSolveDimensionErrors() {
         DecompositionSolver solver =
-            new LUDecomposition(MatrixUtils.createRealMatrix(testData)).getSolver();
+                new LUDecomposition(MatrixUtils.createRealMatrix(testData)).getSolver();
         RealMatrix b = MatrixUtils.createRealMatrix(new double[2][2]);
         try {
             solver.solve(b);
@@ -104,11 +107,13 @@ class LUSolverTest {
         }
     }
 
-    /** test solve singularity errors */
+    /**
+     * test solve singularity errors
+     */
     @Test
     void testSolveSingularityErrors() {
         DecompositionSolver solver =
-            new LUDecomposition(MatrixUtils.createRealMatrix(singular)).getSolver();
+                new LUDecomposition(MatrixUtils.createRealMatrix(singular)).getSolver();
         RealMatrix b = MatrixUtils.createRealMatrix(new double[2][2]);
         try {
             solver.solve(b);
@@ -130,16 +135,18 @@ class LUSolverTest {
         }
     }
 
-    /** test solve */
+    /**
+     * test solve
+     */
     @Test
     void testSolve() {
         DecompositionSolver solver =
-            new LUDecomposition(MatrixUtils.createRealMatrix(testData)).getSolver();
-        RealMatrix b = MatrixUtils.createRealMatrix(new double[][] {
-                { 1, 0 }, { 2, -5 }, { 3, 1 }
+                new LUDecomposition(MatrixUtils.createRealMatrix(testData)).getSolver();
+        RealMatrix b = MatrixUtils.createRealMatrix(new double[][]{
+                {1, 0}, {2, -5}, {3, 1}
         });
-        RealMatrix xRef = MatrixUtils.createRealMatrix(new double[][] {
-                { 19, -71 }, { -6, 22 }, { -2, 9 }
+        RealMatrix xRef = MatrixUtils.createRealMatrix(new double[][]{
+                {19, -71}, {-6, 22}, {-2, 9}
         });
 
         // using RealMatrix
@@ -148,27 +155,29 @@ class LUSolverTest {
         // using ArrayRealVector
         for (int i = 0; i < b.getColumnDimension(); ++i) {
             assertEquals(0,
-                         solver.solve(b.getColumnVector(i)).subtract(xRef.getColumnVector(i)).getNorm(),
-                         1.0e-13);
+                    solver.solve(b.getColumnVector(i)).subtract(xRef.getColumnVector(i)).getNorm(),
+                    1.0e-13);
         }
 
         // using RealVector with an alternate implementation
         for (int i = 0; i < b.getColumnDimension(); ++i) {
             ArrayRealVectorTest.RealVectorTestImpl v =
-                new ArrayRealVectorTest.RealVectorTestImpl(b.getColumn(i));
+                    new ArrayRealVectorTest.RealVectorTestImpl(b.getColumn(i));
             assertEquals(0,
-                         solver.solve(v).subtract(xRef.getColumnVector(i)).getNorm(),
-                         1.0e-13);
+                    solver.solve(v).subtract(xRef.getColumnVector(i)).getNorm(),
+                    1.0e-13);
         }
     }
 
-    /** test determinant */
+    /**
+     * test determinant
+     */
     @Test
     void testDeterminant() {
-        assertEquals( -1, getDeterminant(MatrixUtils.createRealMatrix(testData)), 1.0e-15);
+        assertEquals(-1, getDeterminant(MatrixUtils.createRealMatrix(testData)), 1.0e-15);
         assertEquals(-10, getDeterminant(MatrixUtils.createRealMatrix(luData)), 1.0e-14);
-        assertEquals(  0, getDeterminant(MatrixUtils.createRealMatrix(singular)), 1.0e-17);
-        assertEquals(  0, getDeterminant(MatrixUtils.createRealMatrix(bigSingular)), 1.0e-10);
+        assertEquals(0, getDeterminant(MatrixUtils.createRealMatrix(singular)), 1.0e-17);
+        assertEquals(0, getDeterminant(MatrixUtils.createRealMatrix(bigSingular)), 1.0e-10);
     }
 
     private double getDeterminant(RealMatrix m) {

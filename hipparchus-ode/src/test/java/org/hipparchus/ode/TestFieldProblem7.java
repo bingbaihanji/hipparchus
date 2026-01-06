@@ -27,7 +27,7 @@ import org.hipparchus.util.MathArrays;
 
 /**
  * This class is used in the junit tests for the ODE integrators.
-
+ *
  * <p>This specific problem correspond to torque-free motion of a solid body
  * with moments of inertia I₁, I₂, and I₃ with respect to body axes x, y, and z.
  * We use here the notations from Landau and Lifchitz Course of Theoretical Physics,
@@ -62,41 +62,53 @@ import org.hipparchus.util.MathArrays;
  * This problem solves only solves the rotation rate part, whereas {@code FieldTestProblem8}
  * solves the full motion (rotation rate and rotation).
  * </p>
+ *
  * @param <T> the type of the field elements
  */
 public class TestFieldProblem7<T extends CalculusFieldElement<T>>
-    extends TestFieldProblemAbstract<T> {
+        extends TestFieldProblemAbstract<T> {
 
-    /** Moments of inertia. */
+    /**
+     * Moments of inertia.
+     */
     final T i1;
     final T i2;
     final T i3;
 
-    /** Twice the angular kinetic energy. */
+    /**
+     * Twice the angular kinetic energy.
+     */
     final T twoE;
 
     final T m2;
 
-    /** Time scaling factor. */
+    /**
+     * Time scaling factor.
+     */
     final T tScale;
 
-    /** State scaling factors. */
+    /**
+     * State scaling factors.
+     */
     final T o1Scale;
     final T o2Scale;
     final T o3Scale;
 
-    /** Jacobi elliptic function. */
+    /**
+     * Jacobi elliptic function.
+     */
     final FieldJacobiElliptic<T> jacobi;
 
     /**
      * Simple constructor.
+     *
      * @param field field to which elements belong
      */
     public TestFieldProblem7(Field<T> field) {
         super(convert(field, 0.0),
-              convert(field, new double[] { 5.0, 0.0, 4.0 }),
-              convert(field, 4.0),
-              convert(field, new double[] { 1.0, 1.0, 1.0 }));
+                convert(field, new double[]{5.0, 0.0, 4.0}),
+                convert(field, 4.0),
+                convert(field, new double[]{1.0, 1.0, 1.0}));
         i1 = convert(field, 3.0 / 8.0);
         i2 = convert(field, 1.0 / 2.0);
         i3 = convert(field, 5.0 / 8.0);
@@ -105,9 +117,9 @@ public class TestFieldProblem7<T extends CalculusFieldElement<T>>
         final T o12 = s0[0].multiply(s0[0]);
         final T o22 = s0[1].multiply(s0[1]);
         final T o32 = s0[2].multiply(s0[2]);
-        twoE    =  i1.multiply(o12).add(i2.multiply(o22)).add(i3.multiply(o32));
-        m2      =  i1.multiply(i1.multiply(o12)).add(i2.multiply(i2.multiply(o22))).add(i3.multiply(i3.multiply(o32)));
-        tScale  = FastMath.sqrt(i3.subtract(i2).multiply(m2.subtract(twoE.multiply(i1))).divide(i1.multiply(i2).multiply(i3)));
+        twoE = i1.multiply(o12).add(i2.multiply(o22)).add(i3.multiply(o32));
+        m2 = i1.multiply(i1.multiply(o12)).add(i2.multiply(i2.multiply(o22))).add(i3.multiply(i3.multiply(o32)));
+        tScale = FastMath.sqrt(i3.subtract(i2).multiply(m2.subtract(twoE.multiply(i1))).divide(i1.multiply(i2).multiply(i3)));
         o1Scale = FastMath.sqrt(twoE.multiply(i3).subtract(m2).divide(i1.multiply(i3.subtract(i1))));
         o2Scale = FastMath.sqrt(twoE.multiply(i3).subtract(m2).divide(i2.multiply(i3.subtract(i2))));
         o3Scale = FastMath.sqrt(m2.subtract(twoE.multiply(i1)).divide(i3.multiply(i3.subtract(i1))));

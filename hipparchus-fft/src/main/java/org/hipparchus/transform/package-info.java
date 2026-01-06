@@ -21,7 +21,7 @@
  */
 /**
  *
- *     Implementations of transform methods, including Fast Fourier transforms.
+ * Implementations of transform methods, including Fast Fourier transforms.
  *
  */
 package org.hipparchus.transform;

@@ -40,7 +40,7 @@ class FieldDerivativeStructureBinary64Test extends FieldDerivativeStructureAbstr
     void testNorm() {
         final FDSFactory<Binary64> factory = buildFactory(1, 1);
         final FieldDerivativeStructure<Binary64> fds = new FieldDerivativeStructure<>(factory,
-                new Binary64[]{ Binary64.ONE, Binary64.PI});
+                new Binary64[]{Binary64.ONE, Binary64.PI});
         final double norm = fds.norm();
         Assertions.assertEquals(1 + FastMath.PI, norm);
     }
@@ -48,13 +48,13 @@ class FieldDerivativeStructureBinary64Test extends FieldDerivativeStructureAbstr
     @Override
     @Test
     public void testComposeField() {
-        doTestComposeField(new double[] { 1.0e-100, 5.0e-14, 2.0e-13, 3.0e-13, 2.0e-13, 1.0e-100 });
+        doTestComposeField(new double[]{1.0e-100, 5.0e-14, 2.0e-13, 3.0e-13, 2.0e-13, 1.0e-100});
     }
 
     @Override
     @Test
     public void testComposePrimitive() {
-        doTestComposePrimitive(new double[] { 1.0e-100, 5.0e-14, 2.0e-13, 3.0e-13, 2.0e-13, 1.0e-100 });
+        doTestComposePrimitive(new double[]{1.0e-100, 5.0e-14, 2.0e-13, 3.0e-13, 2.0e-13, 1.0e-100});
     }
 
     @Override

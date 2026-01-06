@@ -16,9 +16,6 @@
  */
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.linear.Array2DRowRealMatrix;
@@ -32,78 +29,101 @@ import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathUtils;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Alternating Direction Method of Multipliers Quadratic Programming Optimizer.
  * \[
- *  min \frac{1}{2} X^T Q X + G X a\\
- *  A  X    = B_1\\
- *  B  X    \ge B_2\\
- *  l_b \le C X \le u_b
+ * min \frac{1}{2} X^T Q X + G X a\\
+ * A  X    = B_1\\
+ * B  X    \ge B_2\\
+ * l_b \le C X \le u_b
  * \]
  * Algorithm based on paper:"An Operator Splitting Solver for Quadratic Programs(Bartolomeo Stellato, Goran Banjac, Paul Goulart, Alberto Bemporad, Stephen Boyd,February 13 2020)"
+ *
  * @since 3.1
  */
 
 public class ADMMQPOptimizer extends QPOptimizer {
 
-    /** Algorithm settings. */
-    private ADMMQPOption settings;
-
-    /** Equality constraint (may be null). */
-    private LinearEqualityConstraint eqConstraint;
-
-    /** Inequality constraint (may be null). */
-    private LinearInequalityConstraint iqConstraint;
-
-    /** Boundary constraint (may be null). */
-    private LinearBoundedConstraint bqConstraint;
-
-    /** Objective function. */
-    private QuadraticFunction function;
-
-    /** Problem solver. */
+    /**
+     * Problem solver.
+     */
     private final ADMMQPKKT solver;
-
-    /** Problem convergence checker. */
+    /**
+     * Algorithm settings.
+     */
+    private ADMMQPOption settings;
+    /**
+     * Equality constraint (may be null).
+     */
+    private LinearEqualityConstraint eqConstraint;
+    /**
+     * Inequality constraint (may be null).
+     */
+    private LinearInequalityConstraint iqConstraint;
+    /**
+     * Boundary constraint (may be null).
+     */
+    private LinearBoundedConstraint bqConstraint;
+    /**
+     * Objective function.
+     */
+    private QuadraticFunction function;
+    /**
+     * Problem convergence checker.
+     */
     private ADMMQPConvergenceChecker checker;
 
-    /** Convergence indicator. */
+    /**
+     * Convergence indicator.
+     */
     private boolean converged;
 
-    /** Current step size. */
+    /**
+     * Current step size.
+     */
     private double rho;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * <p>
      * This constructor sets all {@link ADMMQPOption options} to their default values
      * </p>
      */
     public ADMMQPOptimizer() {
-        settings  = new ADMMQPOption();
-        solver    = new ADMMQPKKT();
+        settings = new ADMMQPOption();
+        solver = new ADMMQPKKT();
         converged = false;
-        rho       = 0.1;
+        rho = 0.1;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ConvergenceChecker<LagrangeSolution> getConvergenceChecker() {
         return checker;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public LagrangeSolution optimize(OptimizationData... optData) {
         return super.optimize(optData);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected void parseOptimizationData(OptimizationData... optData) {
         super.parseOptimizationData(optData);
-        for (OptimizationData data: optData) {
+        for (OptimizationData data : optData) {
 
-             if (data instanceof ObjectiveFunction) {
+            if (data instanceof ObjectiveFunction) {
                 function = (QuadraticFunction) ((ObjectiveFunction) data).getObjectiveFunction();
                 continue;
             }
@@ -148,7 +168,9 @@ public class ADMMQPOptimizer extends QPOptimizer {
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public LagrangeSolution doOptimize() {
         final int n = function.dim();
@@ -186,19 +208,19 @@ public class ADMMQPOptimizer extends QPOptimizer {
         RealMatrix A = new Array2DRowRealMatrix(me + mi + mb, n);
         if (eqConstraint != null) {
             A.setSubMatrix(eqConstraint.jacobian(null).getData(), 0, 0);
-            lb.setSubVector(0,eqConstraint.getLowerBound());
-            ub.setSubVector(0,eqConstraint.getUpperBound());
+            lb.setSubVector(0, eqConstraint.getLowerBound());
+            ub.setSubVector(0, eqConstraint.getUpperBound());
         }
         if (iqConstraint != null) {
             A.setSubMatrix(iqConstraint.jacobian(null).getData(), me, 0);
-            ub.setSubVector(me,iqConstraint.getUpperBound());
-            lb.setSubVector(me,iqConstraint.getLowerBound());
+            ub.setSubVector(me, iqConstraint.getUpperBound());
+            lb.setSubVector(me, iqConstraint.getLowerBound());
         }
 
         if (mb > 0) {
             A.setSubMatrix(bqConstraint.jacobian(null).getData(), me + mi, 0);
-            ub.setSubVector(me + mi,bqConstraint.getUpperBound());
-            lb.setSubVector(me + mi,bqConstraint.getLowerBound());
+            ub.setSubVector(me + mi, bqConstraint.getUpperBound());
+            lb.setSubVector(me + mi, bqConstraint.getLowerBound());
         }
 
         checker = new ADMMQPConvergenceChecker(H, A, q, settings.getEps(), settings.getEps());
@@ -216,10 +238,10 @@ public class ADMMQPOptimizer extends QPOptimizer {
             x = new ArrayRealVector(function.dim());
         }
 
-        ADMMQPModifiedRuizEquilibrium dec = new ADMMQPModifiedRuizEquilibrium(H, A,q);
+        ADMMQPModifiedRuizEquilibrium dec = new ADMMQPModifiedRuizEquilibrium(H, A, q);
 
         if (settings.isScaling()) {
-           //
+            //
             dec.normalize(settings.getEps(), settings.getScaleMaxIteration());
             Hw = dec.getScaledH();
             Aw = dec.getScaledA();
@@ -249,10 +271,10 @@ public class ADMMQPOptimizer extends QPOptimizer {
             z = sol.getZ();
             //new ArrayRealVector(me + mi + mb);
             if (rhoUpdateCount < settings.getMaxRhoIteration()) {
-                double rp       = checkerRho.residualPrime(x, z);
-                double rd       = checkerRho.residualDual(x, y);
-                double maxP     = checkerRho.maxPrimal(x, z);
-                double maxD     = checkerRho.maxDual(x, y);
+                double rp = checkerRho.residualPrime(x, z);
+                double rd = checkerRho.residualDual(x, y);
+                double maxP = checkerRho.maxPrimal(x, z);
+                double maxD = checkerRho.maxDual(x, y);
                 boolean updated = manageRho(me, rp, rd, maxP, maxD);
 
                 if (updated) {
@@ -275,10 +297,10 @@ public class ADMMQPOptimizer extends QPOptimizer {
 
             }
 
-            double rp        = checker.residualPrime(xstar, zstar);
-            double rd        = checker.residualDual(xstar, ystar);
+            double rp = checker.residualPrime(xstar, zstar);
+            double rd = checker.residualDual(xstar, ystar);
             double maxPrimal = checker.maxPrimal(xstar, zstar);
-            double maxDual   = checker.maxDual(xstar, ystar);
+            double maxDual = checker.maxDual(xstar, ystar);
 
             if (checker.converged(rp, rd, maxPrimal, maxDual)) {
                 converged = true;
@@ -307,30 +329,34 @@ public class ADMMQPOptimizer extends QPOptimizer {
 
     }
 
-    /** Check if convergence has been reached.
+    /**
+     * Check if convergence has been reached.
+     *
      * @return true if convergence has been reached
      */
     public boolean isConverged() {
         return converged;
     }
 
-    /** Polish solution.
-     * @param H quadratic term matrix
-     * @param A constraint coefficients matrix
-     * @param q linear term matrix
+    /**
+     * Polish solution.
+     *
+     * @param H  quadratic term matrix
+     * @param A  constraint coefficients matrix
+     * @param q  linear term matrix
      * @param lb lower bound
      * @param ub upper bound
-     * @param x primal problem solution
-     * @param y dual problem solution
-     * @param z auxiliary variable
+     * @param x  primal problem solution
+     * @param y  dual problem solution
+     * @param z  auxiliary variable
      * @return polished solution
      */
     private ADMMQPSolution polish(RealMatrix H, RealMatrix A, RealVector q, RealVector lb, RealVector ub,
                                   RealVector x, RealVector y, RealVector z) {
 
-        List<double[]> Aentry    = new ArrayList<>();
-        List<Double>  lubEntry   = new ArrayList<>();
-        List<Double>  yEntry     = new ArrayList<>();
+        List<double[]> Aentry = new ArrayList<>();
+        List<Double> lubEntry = new ArrayList<>();
+        List<Double> yEntry = new ArrayList<>();
 
         // FIND ACTIVE ON LOWER BAND
         for (int j = 0; j < A.getRowDimension(); j++) {
@@ -365,14 +391,14 @@ public class ADMMQPOptimizer extends QPOptimizer {
             lub = new ArrayRealVector(lubEntry.toArray(new Double[0]));
             ystar = new ArrayRealVector(yEntry.toArray(new Double[0]));
             solver.initialize(H, Aactive, q, 0, lub, lub,
-                              settings.getSigma(), settings.getSigma(), settings.getAlpha());
+                    settings.getSigma(), settings.getSigma(), settings.getAlpha());
 
             for (int i = 0; i < settings.getPolishIteration(); i++) {
                 RealVector kttx = (H.operate(xstar)).add(Aactive.transpose().operate(ystar));
                 RealVector ktty = Aactive.operate(xstar);
                 RealVector b1 = q.mapMultiply(-1.0).subtract(kttx);
                 RealVector b2 = lub.mapMultiply(1.0).subtract(ktty);
-                ADMMQPSolution dxz = solver.solve(b1,b2);
+                ADMMQPSolution dxz = solver.solve(b1, b2);
                 xstar = xstar.add(dxz.getX());
                 ystar = ystar.add(dxz.getV());
             }
@@ -384,12 +410,14 @@ public class ADMMQPOptimizer extends QPOptimizer {
         }
     }
 
-    /** Manage step size.
-     * @param me number of equality constraints
-     * @param rp primal residual
-     * @param rd dual residual
+    /**
+     * Manage step size.
+     *
+     * @param me        number of equality constraints
+     * @param rp        primal residual
+     * @param rd        dual residual
      * @param maxPrimal primal vectors max
-     * @param maxDual dual vectors max
+     * @param maxDual   dual vectors max
      * @return true if rho has been updated
      */
     private boolean manageRho(int me, double rp, double rd, double maxPrimal, double maxDual) {
@@ -398,8 +426,8 @@ public class ADMMQPOptimizer extends QPOptimizer {
 
             // estimate new step size
             double rhonew = FastMath.min(FastMath.max(rho * FastMath.sqrt((rp * maxDual) / (rd * maxPrimal)),
-                                                      settings.getRhoMin()),
-                                         settings.getRhoMax());
+                            settings.getRhoMin()),
+                    settings.getRhoMax());
 
             if ((rhonew > rho * 5.0) || (rhonew < rho / 5.0)) {
 

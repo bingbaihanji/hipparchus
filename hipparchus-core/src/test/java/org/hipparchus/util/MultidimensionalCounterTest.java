@@ -27,11 +27,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.NoSuchElementException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link MultidimensionalCounter} class.
@@ -116,7 +112,7 @@ class MultidimensionalCounterTest {
         final int dim2 = 4;
 
         final MultidimensionalCounter.Iterator iter
-            = new MultidimensionalCounter(dim1, dim2).iterator();
+                = new MultidimensionalCounter(dim1, dim2).iterator();
 
         final int max = dim1 * dim2;
         for (int i = 0; i < max; i++) {
@@ -133,7 +129,7 @@ class MultidimensionalCounterTest {
     void testIteratorNoMoreElements() {
         assertThrows(NoSuchElementException.class, () -> {
             final MultidimensionalCounter.Iterator iter
-                = new MultidimensionalCounter(4, 2).iterator();
+                    = new MultidimensionalCounter(4, 2).iterator();
 
             while (iter.hasNext()) {
                 iter.next();
@@ -152,7 +148,7 @@ class MultidimensionalCounterTest {
 
     @Test
     void testAccessors() {
-        final int[] originalSize = new int[] {2, 6, 5};
+        final int[] originalSize = new int[]{2, 6, 5};
         final MultidimensionalCounter c = new MultidimensionalCounter(originalSize);
         final int nDim = c.getDimension();
         assertEquals(nDim, originalSize.length);
@@ -166,31 +162,31 @@ class MultidimensionalCounterTest {
     @Test
     void testIterationConsistency() {
         final MultidimensionalCounter c = new MultidimensionalCounter(2, 3, 4);
-        final int[][] expected = new int[][] {
-            { 0, 0, 0 },
-            { 0, 0, 1 },
-            { 0, 0, 2 },
-            { 0, 0, 3 },
-            { 0, 1, 0 },
-            { 0, 1, 1 },
-            { 0, 1, 2 },
-            { 0, 1, 3 },
-            { 0, 2, 0 },
-            { 0, 2, 1 },
-            { 0, 2, 2 },
-            { 0, 2, 3 },
-            { 1, 0, 0 },
-            { 1, 0, 1 },
-            { 1, 0, 2 },
-            { 1, 0, 3 },
-            { 1, 1, 0 },
-            { 1, 1, 1 },
-            { 1, 1, 2 },
-            { 1, 1, 3 },
-            { 1, 2, 0 },
-            { 1, 2, 1 },
-            { 1, 2, 2 },
-            { 1, 2, 3 }
+        final int[][] expected = new int[][]{
+                {0, 0, 0},
+                {0, 0, 1},
+                {0, 0, 2},
+                {0, 0, 3},
+                {0, 1, 0},
+                {0, 1, 1},
+                {0, 1, 2},
+                {0, 1, 3},
+                {0, 2, 0},
+                {0, 2, 1},
+                {0, 2, 2},
+                {0, 2, 3},
+                {1, 0, 0},
+                {1, 0, 1},
+                {1, 0, 2},
+                {1, 0, 3},
+                {1, 1, 0},
+                {1, 1, 1},
+                {1, 1, 2},
+                {1, 1, 3},
+                {1, 2, 0},
+                {1, 2, 1},
+                {1, 2, 2},
+                {1, 2, 3}
         };
 
         final int totalSize = c.getSize();

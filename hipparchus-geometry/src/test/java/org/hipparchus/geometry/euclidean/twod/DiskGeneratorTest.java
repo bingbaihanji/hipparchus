@@ -31,10 +31,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class DiskGeneratorTest {
@@ -56,11 +53,11 @@ class DiskGeneratorTest {
         assertTrue(disk.contains(support.get(0)));
         assertTrue(disk.contains(support.get(0), 0.5));
         assertFalse(disk.contains(new Vector2D(support.get(0).getX() + 0.1,
-                                                      support.get(0).getY() - 0.1),
-                                         0.001));
+                        support.get(0).getY() - 0.1),
+                0.001));
         assertTrue(disk.contains(new Vector2D(support.get(0).getX() + 0.1,
-                                                     support.get(0).getY() - 0.1),
-                                        0.5));
+                        support.get(0).getY() - 0.1),
+                0.5));
         assertEquals(0, support.get(0).distance(disk.getCenter()), 1.0e-10);
         assertEquals(1, disk.getSupportSize());
         assertSame(support.get(0), disk.getSupport()[0]);
@@ -69,7 +66,7 @@ class DiskGeneratorTest {
     @Test
     void testSupport2Points() {
         List<Vector2D> support = Arrays.asList(new Vector2D(1, 0),
-                                               new Vector2D(3, 0));
+                new Vector2D(3, 0));
         EnclosingBall<Euclidean2D, Vector2D> disk = new DiskGenerator().ballOnSupport(support);
         assertEquals(1.0, disk.getRadius(), 1.0e-10);
         int i = 0;
@@ -87,8 +84,8 @@ class DiskGeneratorTest {
     @Test
     void testSupport3Points() {
         List<Vector2D> support = Arrays.asList(new Vector2D(1, 0),
-                                               new Vector2D(3, 0),
-                                               new Vector2D(2, 2));
+                new Vector2D(3, 0),
+                new Vector2D(2, 2));
         EnclosingBall<Euclidean2D, Vector2D> disk = new DiskGenerator().ballOnSupport(support);
         assertEquals(5.0 / 4.0, disk.getRadius(), 1.0e-10);
         int i = 0;
@@ -98,8 +95,8 @@ class DiskGeneratorTest {
             assertSame(v, disk.getSupport()[i++]);
         }
         assertTrue(disk.contains(new Vector2D(2, 0.9)));
-        assertFalse(disk.contains(new Vector2D(0.9,  0)));
-        assertFalse(disk.contains(new Vector2D(3.1,  0)));
+        assertFalse(disk.contains(new Vector2D(0.9, 0)));
+        assertFalse(disk.contains(new Vector2D(3.1, 0)));
         assertTrue(disk.contains(new Vector2D(2.0, -0.499)));
         assertFalse(disk.contains(new Vector2D(2.0, -0.501)));
         assertEquals(0.0, new Vector2D(2.0, 3.0 / 4.0).distance(disk.getCenter()), 1.0e-10);

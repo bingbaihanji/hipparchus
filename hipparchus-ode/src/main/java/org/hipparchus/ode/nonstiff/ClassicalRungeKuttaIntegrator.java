@@ -46,52 +46,64 @@ import org.hipparchus.ode.nonstiff.interpolators.ClassicalRungeKuttaStateInterpo
 
 public class ClassicalRungeKuttaIntegrator extends FixedStepRungeKuttaIntegrator {
 
-    /** Name of integration scheme. */
+    /**
+     * Name of integration scheme.
+     */
     public static final String METHOD_NAME = "classical Runge-Kutta";
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a fourth-order Runge-Kutta integrator with the given
      * step.
+     *
      * @param step integration step
      */
     public ClassicalRungeKuttaIntegrator(final double step) {
         super(METHOD_NAME, step);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[] getC() {
-        return new double[] {
-            1.0 / 2.0, 1.0 / 2.0, 1.0
+        return new double[]{
+                1.0 / 2.0, 1.0 / 2.0, 1.0
         };
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[][] getA() {
-        return new double[][] {
-            { 1.0 / 2.0 },
-            { 0.0, 1.0 / 2.0 },
-            { 0.0, 0.0, 1.0 }
+        return new double[][]{
+                {1.0 / 2.0},
+                {0.0, 1.0 / 2.0},
+                {0.0, 0.0, 1.0}
         };
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[] getB() {
-        return new double[] {
-            1.0 / 6.0, 1.0 / 3.0, 1.0 / 3.0, 1.0 / 6.0
+        return new double[]{
+                1.0 / 6.0, 1.0 / 3.0, 1.0 / 3.0, 1.0 / 6.0
         };
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected ClassicalRungeKuttaStateInterpolator createInterpolator(final boolean forward, final double[][] yDotK,
                                                                       final ODEStateAndDerivative globalPreviousState,
                                                                       final ODEStateAndDerivative globalCurrentState,
                                                                       final EquationsMapper mapper) {
         return new ClassicalRungeKuttaStateInterpolator(forward, yDotK, globalPreviousState, globalCurrentState,
-                                                       globalPreviousState, globalCurrentState, mapper);
+                globalPreviousState, globalCurrentState, mapper);
     }
 
 }

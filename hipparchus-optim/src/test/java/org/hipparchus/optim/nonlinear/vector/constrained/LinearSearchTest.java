@@ -45,20 +45,20 @@ class LinearSearchTest {
     private MeritFunctionL2 buildMeritFunction(final double startX, final double startY) {
         final TwiceDifferentiableFunction objective = new RosenbrockFunction();
         final InequalityConstraint iqConstraint =
-                new LinearInequalityConstraint(new double[][] {
-                        { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }
-                }, new double[] {
+                new LinearInequalityConstraint(new double[][]{
+                        {1, 0}, {-1, 0}, {0, 1}, {0, -1}
+                }, new double[]{
                         -1.5, -1.5, -1.5, -1.5
                 });
-        final RealVector x = new ArrayRealVector(new double[] { startX, startY });
+        final RealVector x = new ArrayRealVector(new double[]{startX, startY});
         final MeritFunctionL2 f = new MeritFunctionL2(objective, null, iqConstraint, x);
         f.update(objective.gradient(x),
-                 null,
-                 iqConstraint.gradient(x.toArray()),
-                 x,
-                 new ArrayRealVector(iqConstraint.dimY()),
-                 new ArrayRealVector(new double[] { -1.0, 1.0 }),
-                 new ArrayRealVector(new double[4]));
+                null,
+                iqConstraint.gradient(x.toArray()),
+                x,
+                new ArrayRealVector(iqConstraint.dimY()),
+                new ArrayRealVector(new double[]{-1.0, 1.0}),
+                new ArrayRealVector(new double[4]));
         return f;
     }
 

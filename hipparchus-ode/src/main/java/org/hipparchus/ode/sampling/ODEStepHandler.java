@@ -39,7 +39,8 @@ import org.hipparchus.ode.ODEStateAndDerivative;
 
 public interface ODEStepHandler {
 
-    /** Initialize step handler at the start of an ODE integration.
+    /**
+     * Initialize step handler at the start of an ODE integration.
      * <p>
      * This method is called once at the start of the integration. It
      * may be used by the step handler to initialize some internal data
@@ -48,8 +49,9 @@ public interface ODEStepHandler {
      * <p>
      * The default implementation does nothing
      * </p>
+     *
      * @param initialState initial time, state vector and derivative
-     * @param finalTime target time for the integration
+     * @param finalTime    target time for the integration
      */
     default void init(ODEStateAndDerivative initialState, double finalTime) {
         // nothing by default
@@ -57,12 +59,14 @@ public interface ODEStepHandler {
 
     /**
      * Handle the last accepted step.
+     *
      * @param interpolator interpolator for the last accepted step
      */
     void handleStep(ODEStateInterpolator interpolator);
 
     /**
      * Finalize integration.
+     *
      * @param finalState state at integration end
      * @since 2.0
      */

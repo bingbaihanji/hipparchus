@@ -34,12 +34,7 @@ import org.hipparchus.util.Binary64;
 import org.hipparchus.util.Binary64Field;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link Array2DRowFieldMatrix} class.
@@ -48,91 +43,94 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 final class Array2DRowFieldMatrixTest {
 
+    private final Fraction[][] d3 = new Fraction[][]{{new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)}, {new Fraction(5), new Fraction(6), new Fraction(7), new Fraction(8)}};
+    private final Fraction[][] d4 = new Fraction[][]{{new Fraction(1)}, {new Fraction(2)}, {new Fraction(3)}, {new Fraction(4)}};
+    private final Fraction[][] d5 = new Fraction[][]{{new Fraction(30)}, {new Fraction(70)}};
     // 3 x 3 identity matrix
-    protected Fraction[][] id = { {new Fraction(1),new Fraction(0),new Fraction(0)}, {new Fraction(0),new Fraction(1),new Fraction(0)}, {new Fraction(0),new Fraction(0),new Fraction(1)} };
-
+    protected Fraction[][] id = {{new Fraction(1), new Fraction(0), new Fraction(0)}, {new Fraction(0), new Fraction(1), new Fraction(0)}, {new Fraction(0), new Fraction(0), new Fraction(1)}};
     // Test data for group operations
-    protected Fraction[][] testData = { {new Fraction(1),new Fraction(2),new Fraction(3)}, {new Fraction(2),new Fraction(5),new Fraction(3)}, {new Fraction(1),new Fraction(0),new Fraction(8)} };
+    protected Fraction[][] testData = {{new Fraction(1), new Fraction(2), new Fraction(3)}, {new Fraction(2), new Fraction(5), new Fraction(3)}, {new Fraction(1), new Fraction(0), new Fraction(8)}};
     protected Fraction[][] testDataLU = {{new Fraction(2), new Fraction(5), new Fraction(3)}, {new Fraction(1, 2), new Fraction(-5, 2), new Fraction(13, 2)}, {new Fraction(1, 2), new Fraction(1, 5), new Fraction(1, 5)}};
-    protected Fraction[][] testDataPlus2 = { {new Fraction(3),new Fraction(4),new Fraction(5)}, {new Fraction(4),new Fraction(7),new Fraction(5)}, {new Fraction(3),new Fraction(2),new Fraction(10)} };
-    protected Fraction[][] testDataMinus = { {new Fraction(-1),new Fraction(-2),new Fraction(-3)}, {new Fraction(-2),new Fraction(-5),new Fraction(-3)},
-       {new Fraction(-1),new Fraction(0),new Fraction(-8)} };
-    protected Fraction[] testDataRow1 = {new Fraction(1),new Fraction(2),new Fraction(3)};
-    protected Fraction[] testDataCol3 = {new Fraction(3),new Fraction(3),new Fraction(8)};
+    protected Fraction[][] testDataPlus2 = {{new Fraction(3), new Fraction(4), new Fraction(5)}, {new Fraction(4), new Fraction(7), new Fraction(5)}, {new Fraction(3), new Fraction(2), new Fraction(10)}};
+    protected Fraction[][] testDataMinus = {{new Fraction(-1), new Fraction(-2), new Fraction(-3)}, {new Fraction(-2), new Fraction(-5), new Fraction(-3)},
+            {new Fraction(-1), new Fraction(0), new Fraction(-8)}};
+    protected Fraction[] testDataRow1 = {new Fraction(1), new Fraction(2), new Fraction(3)};
+    protected Fraction[] testDataCol3 = {new Fraction(3), new Fraction(3), new Fraction(8)};
     protected Fraction[][] testDataInv =
-        { {new Fraction(-40),new Fraction(16),new Fraction(9)}, {new Fraction(13),new Fraction(-5),new Fraction(-3)}, {new Fraction(5),new Fraction(-2),new Fraction(-1)} };
-    protected Fraction[] preMultTest = {new Fraction(8),new Fraction(12),new Fraction(33)};
-    protected Fraction[][] testData2 ={ {new Fraction(1),new Fraction(2),new Fraction(3)}, {new Fraction(2),new Fraction(5),new Fraction(3)}};
-    protected Fraction[][] testData2T = { {new Fraction(1),new Fraction(2)}, {new Fraction(2),new Fraction(5)}, {new Fraction(3),new Fraction(3)}};
+            {{new Fraction(-40), new Fraction(16), new Fraction(9)}, {new Fraction(13), new Fraction(-5), new Fraction(-3)}, {new Fraction(5), new Fraction(-2), new Fraction(-1)}};
+    protected Fraction[] preMultTest = {new Fraction(8), new Fraction(12), new Fraction(33)};
+    protected Fraction[][] testData2 = {{new Fraction(1), new Fraction(2), new Fraction(3)}, {new Fraction(2), new Fraction(5), new Fraction(3)}};
+    protected Fraction[][] testData2T = {{new Fraction(1), new Fraction(2)}, {new Fraction(2), new Fraction(5)}, {new Fraction(3), new Fraction(3)}};
     protected Fraction[][] testDataPlusInv =
-        { {new Fraction(-39),new Fraction(18),new Fraction(12)}, {new Fraction(15),new Fraction(0),new Fraction(0)}, {new Fraction(6),new Fraction(-2),new Fraction(7)} };
-
+            {{new Fraction(-39), new Fraction(18), new Fraction(12)}, {new Fraction(15), new Fraction(0), new Fraction(0)}, {new Fraction(6), new Fraction(-2), new Fraction(7)}};
     // lu decomposition tests
-    protected Fraction[][] luData = { {new Fraction(2),new Fraction(3),new Fraction(3)}, {new Fraction(0),new Fraction(5),new Fraction(7)}, {new Fraction(6),new Fraction(9),new Fraction(8)} };
-    protected Fraction[][] luDataLUDecomposition = { {new Fraction(6),new Fraction(9),new Fraction(8)}, {new Fraction(0),new Fraction(5),new Fraction(7)},
-            {new Fraction(1, 3),new Fraction(0),new Fraction(1, 3)} };
-
+    protected Fraction[][] luData = {{new Fraction(2), new Fraction(3), new Fraction(3)}, {new Fraction(0), new Fraction(5), new Fraction(7)}, {new Fraction(6), new Fraction(9), new Fraction(8)}};
+    protected Fraction[][] luDataLUDecomposition = {{new Fraction(6), new Fraction(9), new Fraction(8)}, {new Fraction(0), new Fraction(5), new Fraction(7)},
+            {new Fraction(1, 3), new Fraction(0), new Fraction(1, 3)}};
     // singular matrices
-    protected Fraction[][] singular = { {new Fraction(2),new Fraction(3)}, {new Fraction(2),new Fraction(3)} };
-    protected Fraction[][] bigSingular = {{new Fraction(1),new Fraction(2),new Fraction(3),new Fraction(4)}, {new Fraction(2),new Fraction(5),new Fraction(3),new Fraction(4)},
-        {new Fraction(7),new Fraction(3),new Fraction(256),new Fraction(1930)}, {new Fraction(3),new Fraction(7),new Fraction(6),new Fraction(8)}}; // 4th row = 1st + 2nd
-    protected Fraction[][] detData = { {new Fraction(1),new Fraction(2),new Fraction(3)}, {new Fraction(4),new Fraction(5),new Fraction(6)}, {new Fraction(7),new Fraction(8),new Fraction(10)} };
-    protected Fraction[][] detData2 = { {new Fraction(1), new Fraction(3)}, {new Fraction(2), new Fraction(4)}};
-
+    protected Fraction[][] singular = {{new Fraction(2), new Fraction(3)}, {new Fraction(2), new Fraction(3)}};
+    protected Fraction[][] bigSingular = {{new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)}, {new Fraction(2), new Fraction(5), new Fraction(3), new Fraction(4)},
+            {new Fraction(7), new Fraction(3), new Fraction(256), new Fraction(1930)}, {new Fraction(3), new Fraction(7), new Fraction(6), new Fraction(8)}}; // 4th row = 1st + 2nd
+    protected Fraction[][] detData = {{new Fraction(1), new Fraction(2), new Fraction(3)}, {new Fraction(4), new Fraction(5), new Fraction(6)}, {new Fraction(7), new Fraction(8), new Fraction(10)}};
+    protected Fraction[][] detData2 = {{new Fraction(1), new Fraction(3)}, {new Fraction(2), new Fraction(4)}};
     // vectors
-    protected Fraction[] testVector = {new Fraction(1),new Fraction(2),new Fraction(3)};
-    protected Fraction[] testVector2 = {new Fraction(1),new Fraction(2),new Fraction(3),new Fraction(4)};
-
+    protected Fraction[] testVector = {new Fraction(1), new Fraction(2), new Fraction(3)};
+    protected Fraction[] testVector2 = {new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)};
     // submatrix accessor tests
     protected Fraction[][] subTestData = {{new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)}, {new Fraction(3, 2), new Fraction(5, 2), new Fraction(7, 2), new Fraction(9, 2)},
             {new Fraction(2), new Fraction(4), new Fraction(6), new Fraction(8)}, {new Fraction(4), new Fraction(5), new Fraction(6), new Fraction(7)}};
     // array selections
-    protected Fraction[][] subRows02Cols13 = { {new Fraction(2), new Fraction(4)}, {new Fraction(4), new Fraction(8)}};
-    protected Fraction[][] subRows03Cols12 = { {new Fraction(2), new Fraction(3)}, {new Fraction(5), new Fraction(6)}};
-    protected Fraction[][] subRows03Cols123 = { {new Fraction(2), new Fraction(3), new Fraction(4)} , {new Fraction(5), new Fraction(6), new Fraction(7)}};
+    protected Fraction[][] subRows02Cols13 = {{new Fraction(2), new Fraction(4)}, {new Fraction(4), new Fraction(8)}};
+    protected Fraction[][] subRows03Cols12 = {{new Fraction(2), new Fraction(3)}, {new Fraction(5), new Fraction(6)}};
+    protected Fraction[][] subRows03Cols123 = {{new Fraction(2), new Fraction(3), new Fraction(4)}, {new Fraction(5), new Fraction(6), new Fraction(7)}};
     // effective permutations
-    protected Fraction[][] subRows20Cols123 = { {new Fraction(4), new Fraction(6), new Fraction(8)} , {new Fraction(2), new Fraction(3), new Fraction(4)}};
+    protected Fraction[][] subRows20Cols123 = {{new Fraction(4), new Fraction(6), new Fraction(8)}, {new Fraction(2), new Fraction(3), new Fraction(4)}};
     protected Fraction[][] subRows31Cols31 = {{new Fraction(7), new Fraction(5)}, {new Fraction(9, 2), new Fraction(5, 2)}};
     // contiguous ranges
-    protected Fraction[][] subRows01Cols23 = {{new Fraction(3),new Fraction(4)} , {new Fraction(7, 2), new Fraction(9, 2)}};
-    protected Fraction[][] subRows23Cols00 = {{new Fraction(2)} , {new Fraction(4)}};
+    protected Fraction[][] subRows01Cols23 = {{new Fraction(3), new Fraction(4)}, {new Fraction(7, 2), new Fraction(9, 2)}};
+    protected Fraction[][] subRows23Cols00 = {{new Fraction(2)}, {new Fraction(4)}};
     protected Fraction[][] subRows00Cols33 = {{new Fraction(4)}};
     // row matrices
-    protected Fraction[][] subRow0 = {{new Fraction(1),new Fraction(2),new Fraction(3),new Fraction(4)}};
-    protected Fraction[][] subRow3 = {{new Fraction(4),new Fraction(5),new Fraction(6),new Fraction(7)}};
+    protected Fraction[][] subRow0 = {{new Fraction(1), new Fraction(2), new Fraction(3), new Fraction(4)}};
+    protected Fraction[][] subRow3 = {{new Fraction(4), new Fraction(5), new Fraction(6), new Fraction(7)}};
     // column matrices
     protected Fraction[][] subColumn1 = {{new Fraction(2)}, {new Fraction(5, 2)}, {new Fraction(4)}, {new Fraction(5)}};
     protected Fraction[][] subColumn3 = {{new Fraction(4)}, {new Fraction(9, 2)}, {new Fraction(8)}, {new Fraction(7)}};
-
     // tolerances
     protected double entryTolerance = 10E-16;
     protected double normTolerance = 10E-14;
 
-    /** test dimensions */
+    /**
+     * test dimensions
+     */
     @Test
     void testDimensions() {
         Array2DRowFieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
         Array2DRowFieldMatrix<Fraction> m2 = new Array2DRowFieldMatrix<Fraction>(testData2);
-        assertEquals(3,m.getRowDimension(),"testData row dimension");
-        assertEquals(3,m.getColumnDimension(),"testData column dimension");
-        assertTrue(m.isSquare(),"testData is square");
+        assertEquals(3, m.getRowDimension(), "testData row dimension");
+        assertEquals(3, m.getColumnDimension(), "testData column dimension");
+        assertTrue(m.isSquare(), "testData is square");
         assertEquals(2, m2.getRowDimension(), "testData2 row dimension");
         assertEquals(3, m2.getColumnDimension(), "testData2 column dimension");
         assertFalse(m2.isSquare(), "testData2 is not square");
     }
 
-    /** test copy functions */
+    /**
+     * test copy functions
+     */
     @Test
     void testCopyFunctions() {
         Array2DRowFieldMatrix<Fraction> m1 = new Array2DRowFieldMatrix<Fraction>(testData);
         Array2DRowFieldMatrix<Fraction> m2 = new Array2DRowFieldMatrix<Fraction>(m1.getData());
-        assertEquals(m2,m1);
+        assertEquals(m2, m1);
         Array2DRowFieldMatrix<Fraction> m3 = new Array2DRowFieldMatrix<Fraction>(testData);
         Array2DRowFieldMatrix<Fraction> m4 = new Array2DRowFieldMatrix<Fraction>(m3.getData(), false);
-        assertEquals(m4,m3);
+        assertEquals(m4, m3);
     }
 
-    /** test add */
+    /**
+     * test add
+     */
     @Test
     void testAdd() {
         Array2DRowFieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
@@ -141,12 +139,16 @@ final class Array2DRowFieldMatrixTest {
         Fraction[][] sumEntries = mPlusMInv.getData();
         for (int row = 0; row < m.getRowDimension(); row++) {
             for (int col = 0; col < m.getColumnDimension(); col++) {
-                assertEquals(testDataPlusInv[row][col],sumEntries[row][col]);
+                assertEquals(testDataPlusInv[row][col], sumEntries[row][col]);
             }
         }
     }
 
-    /** test add failure */
+    //Additional Test for Array2DRowFieldMatrix<Fraction>Test.testMultiply
+
+    /**
+     * test add failure
+     */
     @Test
     void testAddFail() {
         Array2DRowFieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
@@ -159,7 +161,9 @@ final class Array2DRowFieldMatrixTest {
         }
     }
 
-    /** test m-n = m + -n */
+    /**
+     * test m-n = m + -n
+     */
     @Test
     void testPlusMinus() {
         Array2DRowFieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
@@ -173,7 +177,9 @@ final class Array2DRowFieldMatrixTest {
         }
     }
 
-    /** test multiply */
+    /**
+     * test multiply
+     */
     @Test
     void testMultiply() {
         Array2DRowFieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
@@ -193,18 +199,12 @@ final class Array2DRowFieldMatrixTest {
         }
     }
 
-    //Additional Test for Array2DRowFieldMatrix<Fraction>Test.testMultiply
-
-    private final Fraction[][] d3 = new Fraction[][] {{new Fraction(1),new Fraction(2),new Fraction(3),new Fraction(4)},{new Fraction(5),new Fraction(6),new Fraction(7),new Fraction(8)}};
-    private final Fraction[][] d4 = new Fraction[][] {{new Fraction(1)},{new Fraction(2)},{new Fraction(3)},{new Fraction(4)}};
-    private final Fraction[][] d5 = new Fraction[][] {{new Fraction(30)},{new Fraction(70)}};
-
     @Test
     void testMultiply2() {
-       FieldMatrix<Fraction> m3 = new Array2DRowFieldMatrix<Fraction>(d3);
-       FieldMatrix<Fraction> m4 = new Array2DRowFieldMatrix<Fraction>(d4);
-       FieldMatrix<Fraction> m5 = new Array2DRowFieldMatrix<Fraction>(d5);
-       UnitTestUtils.customAssertEquals(m3.multiply(m4), m5);
+        FieldMatrix<Fraction> m3 = new Array2DRowFieldMatrix<Fraction>(d3);
+        FieldMatrix<Fraction> m4 = new Array2DRowFieldMatrix<Fraction>(d4);
+        FieldMatrix<Fraction> m5 = new Array2DRowFieldMatrix<Fraction>(d5);
+        UnitTestUtils.customAssertEquals(m3.multiply(m4), m5);
     }
 
     @Test
@@ -263,7 +263,7 @@ final class Array2DRowFieldMatrixTest {
     void testMultiplyTransposedWrongDimensions() {
         try {
             new Array2DRowFieldMatrix<Binary64>(Binary64Field.getInstance(), 2, 3).
-            multiplyTransposed(new Array2DRowFieldMatrix<Binary64>(Binary64Field.getInstance(), 3, 2));
+                    multiplyTransposed(new Array2DRowFieldMatrix<Binary64>(Binary64Field.getInstance(), 3, 2));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, miae.getSpecifier());
@@ -328,7 +328,7 @@ final class Array2DRowFieldMatrixTest {
     void testTransposeMultiplyWrongDimensions() {
         try {
             new Array2DRowFieldMatrix<Binary64>(Binary64Field.getInstance(), 2, 3).
-            transposeMultiply(new Array2DRowFieldMatrix<Binary64>(Binary64Field.getInstance(), 3, 2));
+                    transposeMultiply(new Array2DRowFieldMatrix<Binary64>(Binary64Field.getInstance(), 3, 2));
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, miae.getSpecifier());
@@ -383,11 +383,13 @@ final class Array2DRowFieldMatrixTest {
         }
     }
 
-    /** test trace */
+    /**
+     * test trace
+     */
     @Test
     void testTrace() {
         FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(id);
-        assertEquals(new Fraction(3),m.getTrace(),"identity trace");
+        assertEquals(new Fraction(3), m.getTrace(), "identity trace");
         m = new Array2DRowFieldMatrix<Fraction>(testData2);
         try {
             m.getTrace();
@@ -397,14 +399,18 @@ final class Array2DRowFieldMatrixTest {
         }
     }
 
-    /** test sclarAdd */
+    /**
+     * test sclarAdd
+     */
     @Test
     void testScalarAdd() {
         FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
         UnitTestUtils.customAssertEquals(new Array2DRowFieldMatrix<Fraction>(testDataPlus2), m.scalarAdd(new Fraction(2)));
     }
 
-    /** test operate */
+    /**
+     * test operate
+     */
     @Test
     void testOperate() {
         FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(id);
@@ -419,20 +425,24 @@ final class Array2DRowFieldMatrixTest {
         }
     }
 
-    /** test issue MATH-209 */
+    /**
+     * test issue MATH-209
+     */
     @Test
     void testMath209() {
-        FieldMatrix<Fraction> a = new Array2DRowFieldMatrix<Fraction>(new Fraction[][] {
-                { new Fraction(1), new Fraction(2) }, { new Fraction(3), new Fraction(4) }, { new Fraction(5), new Fraction(6) }
+        FieldMatrix<Fraction> a = new Array2DRowFieldMatrix<Fraction>(new Fraction[][]{
+                {new Fraction(1), new Fraction(2)}, {new Fraction(3), new Fraction(4)}, {new Fraction(5), new Fraction(6)}
         }, false);
-        Fraction[] b = a.operate(new Fraction[] { new Fraction(1), new Fraction(1) });
+        Fraction[] b = a.operate(new Fraction[]{new Fraction(1), new Fraction(1)});
         assertEquals(a.getRowDimension(), b.length);
-        assertEquals( new Fraction(3), b[0]);
-        assertEquals( new Fraction(7), b[1]);
+        assertEquals(new Fraction(3), b[0]);
+        assertEquals(new Fraction(7), b[1]);
         assertEquals(new Fraction(11), b[2]);
     }
 
-    /** test transpose */
+    /**
+     * test transpose
+     */
     @Test
     void testTranspose() {
         FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
@@ -444,13 +454,15 @@ final class Array2DRowFieldMatrixTest {
         UnitTestUtils.customAssertEquals(mt, m.transpose());
     }
 
-    /** test preMultiply by vector */
+    /**
+     * test preMultiply by vector
+     */
     @Test
     void testPremultiplyVector() {
         FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
         UnitTestUtils.customAssertEquals(m.preMultiply(testVector), preMultTest);
         UnitTestUtils.customAssertEquals(m.preMultiply(new ArrayFieldVector<Fraction>(testVector).toArray()),
-                                         preMultTest);
+                preMultTest);
         m = new Array2DRowFieldMatrix<Fraction>(bigSingular);
         try {
             m.preMultiply(testVector);
@@ -504,28 +516,30 @@ final class Array2DRowFieldMatrixTest {
     @Test
     void testGetEntry() {
         FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
-        assertEquals(m.getEntry(0,1), new Fraction(2), "get entry");
+        assertEquals(m.getEntry(0, 1), new Fraction(2), "get entry");
         try {
             m.getEntry(10, 4);
-            fail ("Expecting MathIllegalArgumentException");
+            fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
     }
 
-    /** test examples in user guide */
+    /**
+     * test examples in user guide
+     */
     @Test
     void testExamples() {
         // Create a real matrix with two rows and three columns
         Fraction[][] matrixData = {
-                {new Fraction(1),new Fraction(2),new Fraction(3)},
-                {new Fraction(2),new Fraction(5),new Fraction(3)}
+                {new Fraction(1), new Fraction(2), new Fraction(3)},
+                {new Fraction(2), new Fraction(5), new Fraction(3)}
         };
         FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(matrixData);
         // One more with three rows, two columns
         Fraction[][] matrixData2 = {
-                {new Fraction(1),new Fraction(2)},
-                {new Fraction(2),new Fraction(5)},
+                {new Fraction(1), new Fraction(2)},
+                {new Fraction(2), new Fraction(5)},
                 {new Fraction(1), new Fraction(7)}
         };
         FieldMatrix<Fraction> n = new Array2DRowFieldMatrix<Fraction>(matrixData2);
@@ -546,21 +560,21 @@ final class Array2DRowFieldMatrixTest {
         };
         FieldMatrix<Fraction> coefficients = new Array2DRowFieldMatrix<Fraction>(coefficientsData);
         Fraction[] constants = {
-            new Fraction(1), new Fraction(-2), new Fraction(1)
+                new Fraction(1), new Fraction(-2), new Fraction(1)
         };
         Fraction[] solution;
         solution = new FieldLUDecomposition<Fraction>(coefficients)
-            .getSolver()
-            .solve(new ArrayFieldVector<Fraction>(constants, false)).toArray();
+                .getSolver()
+                .solve(new ArrayFieldVector<Fraction>(constants, false)).toArray();
         assertEquals(new Fraction(2).multiply(solution[0]).
-                     add(new Fraction(3).multiply(solution[1])).
-                     subtract(new Fraction(2).multiply(solution[2])), constants[0]);
+                add(new Fraction(3).multiply(solution[1])).
+                subtract(new Fraction(2).multiply(solution[2])), constants[0]);
         assertEquals(new Fraction(-1).multiply(solution[0]).
-                     add(new Fraction(7).multiply(solution[1])).
-                     add(new Fraction(6).multiply(solution[2])), constants[1]);
+                add(new Fraction(7).multiply(solution[1])).
+                add(new Fraction(6).multiply(solution[2])), constants[1]);
         assertEquals(new Fraction(4).multiply(solution[0]).
-                     subtract(new Fraction(3).multiply(solution[1])).
-                     subtract(new Fraction(5).multiply(solution[2])), constants[2]);
+                subtract(new Fraction(3).multiply(solution[1])).
+                subtract(new Fraction(5).multiply(solution[2])), constants[2]);
 
     }
 
@@ -568,21 +582,21 @@ final class Array2DRowFieldMatrixTest {
     @Test
     void testGetSubMatrix() {
         FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(subTestData);
-        checkGetSubMatrix(m, subRows23Cols00,  2 , 3 , 0, 0);
-        checkGetSubMatrix(m, subRows00Cols33,  0 , 0 , 3, 3);
-        checkGetSubMatrix(m, subRows01Cols23,  0 , 1 , 2, 3);
-        checkGetSubMatrix(m, subRows02Cols13,  new int[] { 0, 2 }, new int[] { 1, 3 });
-        checkGetSubMatrix(m, subRows03Cols12,  new int[] { 0, 3 }, new int[] { 1, 2 });
-        checkGetSubMatrix(m, subRows03Cols123, new int[] { 0, 3 }, new int[] { 1, 2, 3 });
-        checkGetSubMatrix(m, subRows20Cols123, new int[] { 2, 0 }, new int[] { 1, 2, 3 });
-        checkGetSubMatrix(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 });
-        checkGetSubMatrix(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 });
-        checkGetSubMatrix(m, null,  1, 0, 2, 4);
+        checkGetSubMatrix(m, subRows23Cols00, 2, 3, 0, 0);
+        checkGetSubMatrix(m, subRows00Cols33, 0, 0, 3, 3);
+        checkGetSubMatrix(m, subRows01Cols23, 0, 1, 2, 3);
+        checkGetSubMatrix(m, subRows02Cols13, new int[]{0, 2}, new int[]{1, 3});
+        checkGetSubMatrix(m, subRows03Cols12, new int[]{0, 3}, new int[]{1, 2});
+        checkGetSubMatrix(m, subRows03Cols123, new int[]{0, 3}, new int[]{1, 2, 3});
+        checkGetSubMatrix(m, subRows20Cols123, new int[]{2, 0}, new int[]{1, 2, 3});
+        checkGetSubMatrix(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1});
+        checkGetSubMatrix(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1});
+        checkGetSubMatrix(m, null, 1, 0, 2, 4);
         checkGetSubMatrix(m, null, -1, 1, 2, 2);
-        checkGetSubMatrix(m, null,  1, 0, 2, 2);
-        checkGetSubMatrix(m, null,  1, 0, 2, 4);
-        checkGetSubMatrix(m, null, new int[] {},    new int[] { 0 });
-        checkGetSubMatrix(m, null, new int[] { 0 }, new int[] { 4 });
+        checkGetSubMatrix(m, null, 1, 0, 2, 2);
+        checkGetSubMatrix(m, null, 1, 0, 2, 4);
+        checkGetSubMatrix(m, null, new int[]{}, new int[]{0});
+        checkGetSubMatrix(m, null, new int[]{0}, new int[]{4});
     }
 
     private void checkGetSubMatrix(FieldMatrix<Fraction> m, Fraction[][] reference,
@@ -593,7 +607,7 @@ final class Array2DRowFieldMatrixTest {
                 assertEquals(new Array2DRowFieldMatrix<Fraction>(reference), sub);
             } else {
                 fail("Expecting MathIllegalArgumentException or MathIllegalArgumentException"
-                     + " or MathIllegalArgumentException or MathIllegalArgumentException");
+                        + " or MathIllegalArgumentException or MathIllegalArgumentException");
             }
         } catch (MathIllegalArgumentException e) {
             if (reference != null) {
@@ -610,7 +624,7 @@ final class Array2DRowFieldMatrixTest {
                 assertEquals(new Array2DRowFieldMatrix<Fraction>(reference), sub);
             } else {
                 fail("Expecting MathIllegalArgumentException or MathIllegalArgumentException"
-                     + " or MathIllegalArgumentException or MathIllegalArgumentException");
+                        + " or MathIllegalArgumentException or MathIllegalArgumentException");
             }
         } catch (MathIllegalArgumentException e) {
             if (reference != null) {
@@ -622,30 +636,30 @@ final class Array2DRowFieldMatrixTest {
     @Test
     void testCopySubMatrix() {
         FieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(subTestData);
-        checkCopy(m, subRows23Cols00,  2 , 3 , 0, 0);
-        checkCopy(m, subRows00Cols33,  0 , 0 , 3, 3);
-        checkCopy(m, subRows01Cols23,  0 , 1 , 2, 3);
-        checkCopy(m, subRows02Cols13,  new int[] { 0, 2 }, new int[] { 1, 3 });
-        checkCopy(m, subRows03Cols12,  new int[] { 0, 3 }, new int[] { 1, 2 });
-        checkCopy(m, subRows03Cols123, new int[] { 0, 3 }, new int[] { 1, 2, 3 });
-        checkCopy(m, subRows20Cols123, new int[] { 2, 0 }, new int[] { 1, 2, 3 });
-        checkCopy(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 });
-        checkCopy(m, subRows31Cols31,  new int[] { 3, 1 }, new int[] { 3, 1 });
+        checkCopy(m, subRows23Cols00, 2, 3, 0, 0);
+        checkCopy(m, subRows00Cols33, 0, 0, 3, 3);
+        checkCopy(m, subRows01Cols23, 0, 1, 2, 3);
+        checkCopy(m, subRows02Cols13, new int[]{0, 2}, new int[]{1, 3});
+        checkCopy(m, subRows03Cols12, new int[]{0, 3}, new int[]{1, 2});
+        checkCopy(m, subRows03Cols123, new int[]{0, 3}, new int[]{1, 2, 3});
+        checkCopy(m, subRows20Cols123, new int[]{2, 0}, new int[]{1, 2, 3});
+        checkCopy(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1});
+        checkCopy(m, subRows31Cols31, new int[]{3, 1}, new int[]{3, 1});
 
-        checkCopy(m, null,  1, 0, 2, 4);
+        checkCopy(m, null, 1, 0, 2, 4);
         checkCopy(m, null, -1, 1, 2, 2);
-        checkCopy(m, null,  1, 0, 2, 2);
-        checkCopy(m, null,  1, 0, 2, 4);
-        checkCopy(m, null, new int[] {},    new int[] { 0 });
-        checkCopy(m, null, new int[] { 0 }, new int[] { 4 });
+        checkCopy(m, null, 1, 0, 2, 2);
+        checkCopy(m, null, 1, 0, 2, 4);
+        checkCopy(m, null, new int[]{}, new int[]{0});
+        checkCopy(m, null, new int[]{0}, new int[]{4});
     }
 
     private void checkCopy(FieldMatrix<Fraction> m, Fraction[][] reference,
                            int startRow, int endRow, int startColumn, int endColumn) {
         try {
             Fraction[][] sub = (reference == null) ?
-                             new Fraction[1][1] :
-                             new Fraction[reference.length][reference[0].length];
+                    new Fraction[1][1] :
+                    new Fraction[reference.length][reference[0].length];
             m.copySubMatrix(startRow, endRow, startColumn, endColumn, sub);
             if (reference != null) {
                 assertEquals(new Array2DRowFieldMatrix<Fraction>(reference), new Array2DRowFieldMatrix<Fraction>(sub));
@@ -983,49 +997,49 @@ final class Array2DRowFieldMatrixTest {
     @Test
     void testSetSubMatrix() {
         Array2DRowFieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
-        m.setSubMatrix(detData2,1,1);
+        m.setSubMatrix(detData2, 1, 1);
         FieldMatrix<Fraction> expected = new Array2DRowFieldMatrix<Fraction>
-            (new Fraction[][] {
-                    {new Fraction(1),new Fraction(2),new Fraction(3)},
-                    {new Fraction(2),new Fraction(1),new Fraction(3)},
-                    {new Fraction(1),new Fraction(2),new Fraction(4)}
-             });
+                (new Fraction[][]{
+                        {new Fraction(1), new Fraction(2), new Fraction(3)},
+                        {new Fraction(2), new Fraction(1), new Fraction(3)},
+                        {new Fraction(1), new Fraction(2), new Fraction(4)}
+                });
         assertEquals(expected, m);
 
-        m.setSubMatrix(detData2,0,0);
+        m.setSubMatrix(detData2, 0, 0);
         expected = new Array2DRowFieldMatrix<Fraction>
-            (new Fraction[][] {
-                    {new Fraction(1),new Fraction(3),new Fraction(3)},
-                    {new Fraction(2),new Fraction(4),new Fraction(3)},
-                    {new Fraction(1),new Fraction(2),new Fraction(4)}
-             });
+                (new Fraction[][]{
+                        {new Fraction(1), new Fraction(3), new Fraction(3)},
+                        {new Fraction(2), new Fraction(4), new Fraction(3)},
+                        {new Fraction(1), new Fraction(2), new Fraction(4)}
+                });
         assertEquals(expected, m);
 
-        m.setSubMatrix(testDataPlus2,0,0);
+        m.setSubMatrix(testDataPlus2, 0, 0);
         expected = new Array2DRowFieldMatrix<Fraction>
-            (new Fraction[][] {
-                    {new Fraction(3),new Fraction(4),new Fraction(5)},
-                    {new Fraction(4),new Fraction(7),new Fraction(5)},
-                    {new Fraction(3),new Fraction(2),new Fraction(10)}
-             });
+                (new Fraction[][]{
+                        {new Fraction(3), new Fraction(4), new Fraction(5)},
+                        {new Fraction(4), new Fraction(7), new Fraction(5)},
+                        {new Fraction(3), new Fraction(2), new Fraction(10)}
+                });
         assertEquals(expected, m);
 
         // dimension overflow
         try {
-            m.setSubMatrix(testData,1,1);
+            m.setSubMatrix(testData, 1, 1);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
         }
         // dimension underflow
         try {
-            m.setSubMatrix(testData,-1,1);
+            m.setSubMatrix(testData, -1, 1);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
         }
         try {
-            m.setSubMatrix(testData,1,-1);
+            m.setSubMatrix(testData, 1, -1);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -1040,13 +1054,13 @@ final class Array2DRowFieldMatrixTest {
         }
         Array2DRowFieldMatrix<Fraction> m2 = new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance());
         try {
-            m2.setSubMatrix(testData,0,1);
+            m2.setSubMatrix(testData, 0, 1);
             fail("expecting MathIllegalStateException");
         } catch (MathIllegalStateException e) {
             // expected
         }
         try {
-            m2.setSubMatrix(testData,1,0);
+            m2.setSubMatrix(testData, 1, 0);
             fail("expecting MathIllegalStateException");
         } catch (MathIllegalStateException e) {
             // expected
@@ -1054,7 +1068,7 @@ final class Array2DRowFieldMatrixTest {
 
         // ragged
         try {
-            m.setSubMatrix(new Fraction[][] {{new Fraction(1)}, {new Fraction(2), new Fraction(3)}}, 0, 0);
+            m.setSubMatrix(new Fraction[][]{{new Fraction(1)}, {new Fraction(2), new Fraction(3)}}, 0, 0);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -1062,7 +1076,7 @@ final class Array2DRowFieldMatrixTest {
 
         // empty
         try {
-            m.setSubMatrix(new Fraction[][] {{}}, 0, 0);
+            m.setSubMatrix(new Fraction[][]{{}}, 0, 0);
             fail("expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException e) {
             // expected
@@ -1072,11 +1086,11 @@ final class Array2DRowFieldMatrixTest {
 
     @Test
     void testWalk() {
-        int rows    = 150;
+        int rows = 150;
         int columns = 75;
 
         FieldMatrix<Fraction> m =
-            new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), rows, columns);
+                new Array2DRowFieldMatrix<Fraction>(FractionField.getInstance(), rows, columns);
         m.walkInRowOrder(new SetVisitor());
         GetVisitor getVisitor = new GetVisitor();
         m.walkInOptimizedOrder(getVisitor);
@@ -1158,62 +1172,36 @@ final class Array2DRowFieldMatrixTest {
     }
 
     @Test
-    void testSerial()  {
+    void testSerial() {
         Array2DRowFieldMatrix<Fraction> m = new Array2DRowFieldMatrix<Fraction>(testData);
-        assertEquals(m,UnitTestUtils.serializeAndRecover(m));
+        assertEquals(m, UnitTestUtils.serializeAndRecover(m));
     }
 
-    private static class SetVisitor extends DefaultFieldMatrixChangingVisitor<Fraction> {
-        public SetVisitor() {
-            super(Fraction.ZERO);
-        }
-        @Override
-        public Fraction visit(int i, int j, Fraction value) {
-            return new Fraction(i * 1024 + j, 1024);
-        }
-    }
-
-    private static class GetVisitor extends DefaultFieldMatrixPreservingVisitor<Fraction> {
-        private int count;
-        public GetVisitor() {
-            super(Fraction.ZERO);
-            count = 0;
-        }
-        @Override
-        public void visit(int i, int j, Fraction value) {
-            ++count;
-            assertEquals(new Fraction(i * 1024 + j, 1024), value);
-        }
-        public int getCount() {
-            return count;
-        }
-    }
-
-    //--------------- -----------------Protected methods
-
-    /** extracts the l  and u matrices from compact lu representation */
+    /**
+     * extracts the l  and u matrices from compact lu representation
+     */
     protected void splitLU(FieldMatrix<Fraction> lu,
                            Fraction[][] lowerData,
                            Fraction[][] upperData) {
         if (!lu.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   lu.getRowDimension(), lu.getColumnDimension());
+                    lu.getRowDimension(), lu.getColumnDimension());
         }
         if (lowerData.length != lowerData[0].length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   lowerData.length, lowerData[0].length);
+                    lowerData.length, lowerData[0].length);
         }
         if (upperData.length != upperData[0].length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   upperData.length, upperData[0].length);
+                    upperData.length, upperData[0].length);
         }
         if (lowerData.length != upperData.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   lowerData.length, upperData.length);
+                    lowerData.length, upperData.length);
         }
         if (lowerData.length != lu.getRowDimension()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   lowerData.length, lu.getRowDimension());
+                    lowerData.length, lu.getRowDimension());
         }
         int n = lu.getRowDimension();
         for (int i = 0; i < n; i++) {
@@ -1232,15 +1220,17 @@ final class Array2DRowFieldMatrixTest {
         }
     }
 
-    /** Returns the result of applying the given row permutation to the matrix */
+    /**
+     * Returns the result of applying the given row permutation to the matrix
+     */
     protected FieldMatrix<Fraction> permuteRows(FieldMatrix<Fraction> matrix, int[] permutation) {
         if (!matrix.isSquare()) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NON_SQUARE_MATRIX,
-                                                   matrix.getRowDimension(), matrix.getColumnDimension());
+                    matrix.getRowDimension(), matrix.getColumnDimension());
         }
         if (matrix.getRowDimension() != permutation.length) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   matrix.getRowDimension(), permutation.length);
+                    matrix.getRowDimension(), permutation.length);
         }
         int n = matrix.getRowDimension();
         int m = matrix.getColumnDimension();
@@ -1251,5 +1241,37 @@ final class Array2DRowFieldMatrixTest {
             }
         }
         return new Array2DRowFieldMatrix<Fraction>(out);
+    }
+
+    //--------------- -----------------Protected methods
+
+    private static class SetVisitor extends DefaultFieldMatrixChangingVisitor<Fraction> {
+        public SetVisitor() {
+            super(Fraction.ZERO);
+        }
+
+        @Override
+        public Fraction visit(int i, int j, Fraction value) {
+            return new Fraction(i * 1024 + j, 1024);
+        }
+    }
+
+    private static class GetVisitor extends DefaultFieldMatrixPreservingVisitor<Fraction> {
+        private int count;
+
+        public GetVisitor() {
+            super(Fraction.ZERO);
+            count = 0;
+        }
+
+        @Override
+        public void visit(int i, int j, Fraction value) {
+            ++count;
+            assertEquals(new Fraction(i * 1024 + j, 1024), value);
+        }
+
+        public int getCount() {
+            return count;
+        }
     }
 }

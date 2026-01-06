@@ -36,19 +36,9 @@ import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link PSquarePercentile} class which naturally extends
@@ -57,11 +47,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class PSquarePercentileTest extends
         StorelessUnivariateStatisticAbstractTest {
 
+    final int TINY = 10, SMALL = 50, NOMINAL = 100, MEDIUM = 500,
+            STANDARD = 1000, BIG = 10000, VERY_BIG = 50000, LARGE = 1000000,
+            VERY_LARGE = 10000000;
+    private final RandomGenerator randomGenerator = new Well19937c(1000);
     protected double percentile5 = 8.2299d;
     protected double percentile95 = 16.72195;// 20.82d; this is approximation
     protected double tolerance = 10E-12;
-
-    private final RandomGenerator randomGenerator = new Well19937c(1000);
 
     @Override
     public PSquarePercentile getUnivariateStatistic() {
@@ -155,7 +147,7 @@ public class PSquarePercentileTest extends
         double p = 0.5;
         PSquareMarkers markers =
                 PSquarePercentile.newMarkers(
-                        Arrays.asList(new Double[] { 0.02, 1.18, 9.15, 21.91, 38.62 }), p);
+                        Arrays.asList(new Double[]{0.02, 1.18, 9.15, 21.91, 38.62}), p);
         // Markers equality
         assertEquals(markers, markers);
         assertNotEquals(null, markers);
@@ -165,30 +157,30 @@ public class PSquarePercentileTest extends
         PSquarePercentile p1 = new PSquarePercentile();
         PSquarePercentile p2 = new PSquarePercentile();
         assertEquals(p1, p2);
-        p1.evaluate(new double[] { 1.0, 2.0, 3.0 });
-        p2.evaluate(new double[] { 1.0, 2.0, 3.0 });
+        p1.evaluate(new double[]{1.0, 2.0, 3.0});
+        p2.evaluate(new double[]{1.0, 2.0, 3.0});
         assertEquals(p1, p2);
         // Move p2 alone with more values just to make sure markers are not null
         // for p2
-        p2.incrementAll(new double[] { 5.0, 7.0, 11.0 });
+        p2.incrementAll(new double[]{5.0, 7.0, 11.0});
         assertNotEquals(p1, p2);
         assertNotEquals(p2, p1);
         // Next add different data to p1 to make number of elements match and
         // markers are not null however actual results will vary
-        p1.incrementAll(new double[] { 20, 21, 22, 23 });
+        p1.incrementAll(new double[]{20, 21, 22, 23});
         assertNotEquals(p1, p2);// though markers are non null, N matches, results wont
     }
 
     @Test
     void testMarkersOORLow() {
         assertThrows(MathIllegalArgumentException.class, () -> PSquarePercentile.newMarkers(
-            Arrays.asList(new Double[]{0.02, 1.18, 9.15, 21.91, 38.62}), 0.5).estimate(0));
+                Arrays.asList(new Double[]{0.02, 1.18, 9.15, 21.91, 38.62}), 0.5).estimate(0));
     }
 
     @Test
     void testMarkersOORHigh() {
         assertThrows(MathIllegalArgumentException.class, () -> PSquarePercentile.newMarkers(
-            Arrays.asList(new Double[]{0.02, 1.18, 9.15, 21.91, 38.62}), 0.5).estimate(5));
+                Arrays.asList(new Double[]{0.02, 1.18, 9.15, 21.91, 38.62}), 0.5).estimate(5));
     }
 
     @Test
@@ -196,11 +188,11 @@ public class PSquarePercentileTest extends
         double p = 0.5;
         PSquareMarkers markers =
                 PSquarePercentile.newMarkers(
-                        Arrays.asList(new Double[] { 0.02, 1.18, 9.15, 21.91, 38.62 }), p);
+                        Arrays.asList(new Double[]{0.02, 1.18, 9.15, 21.91, 38.62}), p);
 
         PSquareMarkers markersNew =
                 PSquarePercentile.newMarkers(
-                        Arrays.asList(new Double[] { 0.02, 1.18, 9.15, 21.91, 38.62 }), p);
+                        Arrays.asList(new Double[]{0.02, 1.18, 9.15, 21.91, 38.62}), p);
 
         assertEquals(markers, markersNew);
         // If just one element of markers got changed then its still false.
@@ -219,8 +211,8 @@ public class PSquarePercentileTest extends
         assertEquals(1, s.size());
         assertEquals(p, s.iterator().next());
         double[] d =
-                new double[] { 95.1772, 95.1567, 95.1937, 95.1959, 95.1442, 95.0610,
-                               95.1591, 95.1195, 95.1772, 95.0925, 95.1990, 95.1682 };
+                new double[]{95.1772, 95.1567, 95.1937, 95.1959, 95.1442, 95.0610,
+                        95.1591, 95.1195, 95.1772, 95.0925, 95.1990, 95.1682};
         assertEquals(95.1981, p.evaluate(d), 1.0e-2); // change
         assertEquals(95.1981, p2.evaluate(d), 1.0e-2); // change
         s.clear();
@@ -231,14 +223,14 @@ public class PSquarePercentileTest extends
 
         PSquareMarkers m1 =
                 PSquarePercentile.newMarkers(
-                        Arrays.asList(new Double[] { 95.1772, 95.1567, 95.1937,
+                        Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
                                 95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
-                                95.1772, 95.0925, 95.1990, 95.1682 }), 0.0);
+                                95.1772, 95.0925, 95.1990, 95.1682}), 0.0);
         PSquareMarkers m2 =
                 PSquarePercentile.newMarkers(
-                        Arrays.asList(new Double[] { 95.1772, 95.1567, 95.1937,
+                        Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
                                 95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
-                                95.1772, 95.0925, 95.1990, 95.1682 }), 0.0);
+                                95.1772, 95.0925, 95.1990, 95.1682}), 0.0);
         assertEquals(m1, m2);
         Set<PSquareMarkers> setMarkers = new LinkedHashSet<PSquareMarkers>();
         assertTrue(setMarkers.add(m1));
@@ -247,18 +239,18 @@ public class PSquarePercentileTest extends
 
         PSquareMarkers mThis =
                 PSquarePercentile.newMarkers(
-                        Arrays.asList(new Double[] { 195.1772, 195.1567,
+                        Arrays.asList(new Double[]{195.1772, 195.1567,
                                 195.1937, 195.1959, 95.1442, 195.0610,
                                 195.1591, 195.1195, 195.1772, 95.0925, 95.1990,
-                                195.1682 }), 0.50);
+                                195.1682}), 0.50);
         PSquareMarkers mThat =
                 PSquarePercentile.newMarkers(
-                        Arrays.asList(new Double[] { 95.1772, 95.1567, 95.1937,
+                        Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
                                 95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
-                                95.1772, 95.0925, 95.1990, 95.1682 }), 0.50);
+                                95.1772, 95.0925, 95.1990, 95.1682}), 0.50);
         assertEquals(mThis, mThis);
         assertNotEquals(mThis, mThat);
-        String s1="";
+        String s1 = "";
         assertNotEquals(mThis, s1);
         for (int i = 0; i < testArray.length; i++) {
             mThat.processDataPoint(testArray[i]);
@@ -269,7 +261,7 @@ public class PSquarePercentileTest extends
         assertTrue(setMarkers.contains(mThat));
         assertTrue(setMarkers.contains(mThis));
         assertEquals(3, setMarkers.size());
-        Iterator<PSquareMarkers> iterator=setMarkers.iterator();
+        Iterator<PSquareMarkers> iterator = setMarkers.iterator();
         assertEquals(m1, iterator.next());
         assertEquals(mThat, iterator.next());
         assertEquals(mThis, iterator.next());
@@ -279,10 +271,10 @@ public class PSquarePercentileTest extends
     void testMarkersWithLowerIndex() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             PSquareMarkers mThat =
-                PSquarePercentile.newMarkers(
-                    Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
-                        95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
-                        95.1772, 95.0925, 95.1990, 95.1682}), 0.50);
+                    PSquarePercentile.newMarkers(
+                            Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
+                                    95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
+                                    95.1772, 95.0925, 95.1990, 95.1682}), 0.50);
             for (int i = 0; i < testArray.length; i++) {
                 mThat.processDataPoint(testArray[i]);
             }
@@ -294,10 +286,10 @@ public class PSquarePercentileTest extends
     void testMarkersWithHigherIndex() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             PSquareMarkers mThat =
-                PSquarePercentile.newMarkers(
-                    Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
-                        95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
-                        95.1772, 95.0925, 95.1990, 95.1682}), 0.50);
+                    PSquarePercentile.newMarkers(
+                            Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
+                                    95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
+                                    95.1772, 95.0925, 95.1990, 95.1682}), 0.50);
             for (int i = 0; i < testArray.length; i++) {
                 mThat.processDataPoint(testArray[i]);
             }
@@ -309,10 +301,10 @@ public class PSquarePercentileTest extends
     void testMarkerHeightWithLowerIndex() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             PSquareMarkers mThat =
-                PSquarePercentile.newMarkers(
-                    Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
-                        95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
-                        95.1772, 95.0925, 95.1990, 95.1682}), 0.50);
+                    PSquarePercentile.newMarkers(
+                            Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
+                                    95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
+                                    95.1772, 95.0925, 95.1990, 95.1682}), 0.50);
             mThat.height(0);
         });
     }
@@ -321,10 +313,10 @@ public class PSquarePercentileTest extends
     void testMarkerHeightWithHigherIndex() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             PSquareMarkers mThat =
-                PSquarePercentile.newMarkers(
-                    Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
-                        95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
-                        95.1772, 95.0925, 95.1990, 95.1682}), 0.50);
+                    PSquarePercentile.newMarkers(
+                            Arrays.asList(new Double[]{95.1772, 95.1567, 95.1937,
+                                    95.1959, 95.1442, 95.0610, 95.1591, 95.1195,
+                                    95.1772, 95.0925, 95.1990, 95.1682}), 0.50);
             mThat.height(6);
         });
     }
@@ -341,7 +333,7 @@ public class PSquarePercentileTest extends
         assertTrue(Double.isNaN(ptile.getResult()));
         assertTrue(Double.isNaN(new PSquarePercentile(100).getResult()));
 
-        double[] d = new double[] { 1, 3, 2, 4, 9, 10, 11 };
+        double[] d = new double[]{1, 3, 2, 4, 9, 10, 11};
         ptile.incrementAll(d);
         assertEquals(ptile, ptile);
         assertEquals(1d, ptile.getResult(), 1e-02);// this calls min
@@ -363,7 +355,7 @@ public class PSquarePercentileTest extends
 
     @Test
     void testHighPercentile() {
-        double[] d = new double[] { 1, 2, 3 };
+        double[] d = new double[]{1, 2, 3};
         PSquarePercentile p = new PSquarePercentile(75.0);
         assertEquals(2, p.evaluate(d), 1.0e-5);
         PSquarePercentile p95 = new PSquarePercentile();
@@ -372,14 +364,14 @@ public class PSquarePercentileTest extends
 
     @Test
     void testLowPercentile() {
-        double[] d = new double[] { 0, 1 };
+        double[] d = new double[]{0, 1};
         PSquarePercentile p = new PSquarePercentile(25.0);
         assertEquals(0d, p.evaluate(d), Double.MIN_VALUE);
     }
 
     @Test
     void testPercentile() {
-        double[] d = new double[] { 1, 3, 2, 4 };
+        double[] d = new double[]{1, 3, 2, 4};
         PSquarePercentile p = new PSquarePercentile(30d);
         assertEquals(1.0, p.evaluate(d), 1.0e-5);
         p = new PSquarePercentile(25);
@@ -399,9 +391,9 @@ public class PSquarePercentileTest extends
     void testNegativeInvalidValues() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             double[] d =
-                new double[]{95.1772, 95.1567, 95.1937, 95.1959, 95.1442,
-                    95.0610, 95.1591, 95.1195, 95.1772, 95.0925, 95.1990,
-                    95.1682};
+                    new double[]{95.1772, 95.1567, 95.1937, 95.1959, 95.1442,
+                            95.0610, 95.1591, 95.1195, 95.1772, 95.0925, 95.1990,
+                            95.1682};
             PSquarePercentile p = new PSquarePercentile(-1.0);
             p.evaluate(d, 0, d.length);
         });
@@ -411,9 +403,9 @@ public class PSquarePercentileTest extends
     void testPositiveInvalidValues() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             double[] d =
-                new double[]{95.1772, 95.1567, 95.1937, 95.1959, 95.1442,
-                    95.0610, 95.1591, 95.1195, 95.1772, 95.0925, 95.1990,
-                    95.1682};
+                    new double[]{95.1772, 95.1567, 95.1937, 95.1959, 95.1442,
+                            95.0610, 95.1591, 95.1195, 95.1772, 95.0925, 95.1990,
+                            95.1682};
             PSquarePercentile p = new PSquarePercentile(101.0);
             p.evaluate(d, 0, d.length);
         });
@@ -422,9 +414,9 @@ public class PSquarePercentileTest extends
     @Test
     void testNISTExample() {
         double[] d =
-                new double[] { 95.1772, 95.1567, 95.1937, 95.1959, 95.1442,
+                new double[]{95.1772, 95.1567, 95.1937, 95.1959, 95.1442,
                         95.0610, 95.1591, 95.1195, 95.1772, 95.0925, 95.1990,
-                        95.1682 };
+                        95.1682};
         assertEquals(95.1981, new PSquarePercentile(90d).evaluate(d), 1.0e-2); // changed the accuracy to 1.0e-2
         assertEquals(95.061, new PSquarePercentile(0d).evaluate(d), 0);
         assertEquals(95.1990, new PSquarePercentile(100d).evaluate(d, 0, d.length), 0);
@@ -448,14 +440,14 @@ public class PSquarePercentileTest extends
     @Test
     void testEmpty() {
         PSquarePercentile percentile = new PSquarePercentile(50d);
-        double[] emptyArray = new double[] {};
+        double[] emptyArray = new double[]{};
         assertTrue(Double.isNaN(percentile.evaluate(emptyArray)));
     }
 
     @Test
     void testSingleton() {
         PSquarePercentile percentile = new PSquarePercentile(50d);
-        double[] singletonArray = new double[] { 1d };
+        double[] singletonArray = new double[]{1d};
         assertEquals(1d, percentile.evaluate(singletonArray), 0);
         assertEquals(1d, percentile.evaluate(singletonArray, 0, 1), 0);
         percentile = new PSquarePercentile(5);
@@ -469,18 +461,18 @@ public class PSquarePercentileTest extends
     @Test
     void testSpecialValues() {
         PSquarePercentile percentile = new PSquarePercentile(50d);
-        double[] specialValues = new double[] { 0d, 1d, 2d, 3d, 4d, Double.NaN };
+        double[] specialValues = new double[]{0d, 1d, 2d, 3d, 4d, Double.NaN};
         assertEquals(2d, percentile.evaluate(specialValues), 0);
         specialValues =
-            new double[] { Double.NEGATIVE_INFINITY, 1d, 2d, 3d, Double.NaN, Double.POSITIVE_INFINITY };
+                new double[]{Double.NEGATIVE_INFINITY, 1d, 2d, 3d, Double.NaN, Double.POSITIVE_INFINITY};
         assertEquals(2d, percentile.evaluate(specialValues), 0);
         specialValues =
-            new double[] { 1d, 1d, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY };
+                new double[]{1d, 1d, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY};
         assertFalse(Double.isInfinite(percentile.evaluate(specialValues)));
-        specialValues = new double[] { 1d, 1d, Double.NaN, Double.NaN };
+        specialValues = new double[]{1d, 1d, Double.NaN, Double.NaN};
         assertFalse(Double.isNaN(percentile.evaluate(specialValues)));
         specialValues =
-            new double[] { 1d, 1d, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY };
+                new double[]{1d, 1d, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY};
         percentile = new PSquarePercentile(50d);
         // Interpolation results in NEGATIVE_INFINITY + POSITIVE_INFINITY
         // changed the result check to infinity instead of NaN
@@ -540,7 +532,7 @@ public class PSquarePercentileTest extends
             double percentage = FastMath.abs(a - b) / max;
             double deviation = delta;
             assertTrue(percentage < deviation, String.format("Deviated = %f and is beyond %f as a=%f,  b=%f",
-                                     percentage, deviation, a, b));
+                    percentage, deviation, a, b));
         }
     }
 
@@ -584,11 +576,11 @@ public class PSquarePercentileTest extends
     void testCannedDataSet() {
         // test.unoverride("dump");
         Integer[] seedInput =
-                new Integer[] { 283, 285, 298, 304, 310, 31, 319, 32, 33, 339,
+                new Integer[]{283, 285, 298, 304, 310, 31, 319, 32, 33, 339,
                         342, 348, 350, 354, 354, 357, 36, 36, 369, 37, 37, 375,
                         378, 383, 390, 396, 405, 408, 41, 414, 419, 416, 42,
                         420, 430, 430, 432, 444, 447, 447, 449, 45, 451, 456,
-                        468, 470, 471, 474, 600, 695, 70, 83, 97, 109, 113, 128 };
+                        468, 470, 471, 474, 600, 695, 70, 83, 97, 109, 113, 128};
         Integer[] input = new Integer[seedInput.length * 100];
         for (int i = 0; i < input.length; i++) {
             input[i] = seedInput[i % seedInput.length] + i;
@@ -648,7 +640,7 @@ public class PSquarePercentileTest extends
 
     @Test
     void test0PercentileValuesWithFewerThan5Values() {
-        double[] test = { 1d, 2d, 3d, 4d };
+        double[] test = {1d, 2d, 3d, 4d};
         PSquarePercentile p = new PSquarePercentile(0d);
         assertEquals(1d, p.evaluate(test), 0);
         assertNotNull(p.toString());
@@ -660,12 +652,12 @@ public class PSquarePercentileTest extends
         // This data as input is considered from
         // http://www.cs.wustl.edu/~jain/papers/ftp/psqr.pdf
         double[] data =
-                { 0.02, 0.5, 0.74, 3.39, 0.83, 22.37, 10.15, 15.43, 38.62,
-                  15.92, 34.6, 10.28, 1.47, 0.4, 0.05, 11.39, 0.27, 0.42,
-                  0.09, 11.37,
+                {0.02, 0.5, 0.74, 3.39, 0.83, 22.37, 10.15, 15.43, 38.62,
+                        15.92, 34.6, 10.28, 1.47, 0.4, 0.05, 11.39, 0.27, 0.42,
+                        0.09, 11.37,
 
-                  11.39, 15.43, 15.92, 22.37, 34.6, 38.62, 18.9, 19.2,
-                  27.6, 12.8, 13.7, 21.9
+                        11.39, 15.43, 15.92, 22.37, 34.6, 38.62, 18.9, 19.2,
+                        27.6, 12.8, 13.7, 21.9
                 };
 
         PSquarePercentile psquared = new PSquarePercentile(50);
@@ -687,10 +679,6 @@ public class PSquarePercentileTest extends
         // 4.44
         assertEquals(expected, p2value, 0.25, String.format("Expected=%f, Actual=%f", expected, p2value));
     }
-
-    final int TINY = 10, SMALL = 50, NOMINAL = 100, MEDIUM = 500,
-              STANDARD = 1000, BIG = 10000, VERY_BIG = 50000, LARGE = 1000000,
-              VERY_LARGE = 10000000;
 
     private void doDistributionTest(RealDistribution distribution) {
         double[] data;

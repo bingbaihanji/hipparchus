@@ -30,27 +30,39 @@ import org.hipparchus.util.MathUtils;
  * Factory for generating a cloud of points that approximate a circle.
  */
 public class RandomCirclePointGenerator {
-    /** Radius of the circle. */
+    /**
+     * Radius of the circle.
+     */
     private final double radius;
-    /** Random data generator */
+    /**
+     * Random data generator
+     */
     private final RandomDataGenerator randomDataGenerator;
-    /** Error on the x-coordinate of the circumference points. */
+    /**
+     * Error on the x-coordinate of the circumference points.
+     */
     private final double xSigma;
-    /** Error on the y-coordinate of the circumference points. */
+    /**
+     * Error on the y-coordinate of the circumference points.
+     */
     private final double ySigma;
-    /** Abscissa of the circle center. */
+    /**
+     * Abscissa of the circle center.
+     */
     private final double x;
-    /** Ordinate of the circle center. */
+    /**
+     * Ordinate of the circle center.
+     */
     private final double y;
 
 
     /**
-     * @param x Abscissa of the circle center.
-     * @param y Ordinate of the circle center.
+     * @param x      Abscissa of the circle center.
+     * @param y      Ordinate of the circle center.
      * @param radius Radius of the circle.
      * @param xSigma Error on the x-coordinate of the circumference points.
      * @param ySigma Error on the y-coordinate of the circumference points.
-     * @param seed RNG seed.
+     * @param seed   RNG seed.
      */
     public RandomCirclePointGenerator(double x,
                                       double y,
@@ -86,7 +98,7 @@ public class RandomCirclePointGenerator {
      * @return a point.
      */
     private Vector2D create() {
-        final double t = randomDataGenerator.nextUniform(0,  MathUtils.TWO_PI);
+        final double t = randomDataGenerator.nextUniform(0, MathUtils.TWO_PI);
         final double pX = randomDataGenerator.nextNormal(x, xSigma) + radius * FastMath.cos(t);
         final double pY = randomDataGenerator.nextNormal(y, ySigma) + radius * FastMath.sin(t);
 

@@ -23,42 +23,50 @@ import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.ode.FieldODEStateAndDerivative;
 import org.hipparchus.ode.sampling.FieldODEStateInterpolator;
 
-/** This interface handles the state for either one {@link FieldODEEventHandler
+/**
+ * This interface handles the state for either one {@link FieldODEEventHandler
  * event handler} or one {@link FieldODEStepEndHandler step end handler}
  * during integration steps.
- * @since 3.0
+ *
  * @param <T> the type of the field elements
+ * @since 3.0
  */
 public interface FieldEventState<T extends CalculusFieldElement<T>> {
 
-    /** Initialize handler at the start of an integration.
+    /**
+     * Initialize handler at the start of an integration.
      * <p>
      * This method is called once at the start of the integration. It
      * may be used by the event handler to initialize some internal data
      * if needed.
      * </p>
+     *
      * @param s0 initial state
-     * @param t target time for the integration
+     * @param t  target time for the integration
      *
      */
     void init(FieldODEStateAndDerivative<T> s0, T t);
 
-    /** Get the occurrence time of the event triggered in the current step.
+    /**
+     * Get the occurrence time of the event triggered in the current step.
+     *
      * @return occurrence time of the event triggered in the current
      * step or infinity if no events are triggered
      */
     T getEventTime();
 
-    /** Evaluate the impact of the proposed step on the event handler.
+    /**
+     * Evaluate the impact of the proposed step on the event handler.
+     *
      * @param interpolator step interpolator for the proposed step
      * @return true if the event handler triggers an event before
      * the end of the proposed step
-     * @exception MathIllegalStateException if the interpolator throws one because
-     * the number of functions evaluations is exceeded
-     * @exception MathIllegalArgumentException if the event cannot be bracketed
+     * @throws MathIllegalStateException    if the interpolator throws one because
+     *                                      the number of functions evaluations is exceeded
+     * @throws MathIllegalArgumentException if the event cannot be bracketed
      */
     boolean evaluateStep(FieldODEStateInterpolator<T> interpolator)
-        throws MathIllegalArgumentException, MathIllegalStateException;
+            throws MathIllegalArgumentException, MathIllegalStateException;
 
     /**
      * Notify the user's listener of the event. The event occurs wholly within this method

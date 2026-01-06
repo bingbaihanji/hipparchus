@@ -21,7 +21,8 @@ import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.ode.FieldODEState;
 import org.hipparchus.ode.FieldODEStateAndDerivative;
 
-/** This interface represents a handler for discrete events triggered
+/**
+ * This interface represents a handler for discrete events triggered
  * during ODE integration.
  *
  * <p>Some events can be triggered at discrete times as an ODE problem
@@ -54,12 +55,14 @@ import org.hipparchus.ode.FieldODEStateAndDerivative;
  * used in event detection and event handling, hence allowing users to
  * reuse predefined events detectors with custom handlers.
  * </p>
- * @see org.hipparchus.ode.events
+ *
  * @param <T> the type of the field elements
+ * @see org.hipparchus.ode.events
  */
-public interface FieldODEEventHandler<T extends CalculusFieldElement<T>>  {
+public interface FieldODEEventHandler<T extends CalculusFieldElement<T>> {
 
-    /** Initialize event handler at the start of an ODE integration.
+    /**
+     * Initialize event handler at the start of an ODE integration.
      * <p>
      * This method is called once at the start of the integration. It
      * may be used by the event handler to initialize some internal data
@@ -68,16 +71,18 @@ public interface FieldODEEventHandler<T extends CalculusFieldElement<T>>  {
      * <p>
      * The default implementation does nothing
      * </p>
+     *
      * @param initialState initial time, state vector and derivative
-     * @param finalTime target time for the integration
-     * @param detector event detector related to the event handler
+     * @param finalTime    target time for the integration
+     * @param detector     event detector related to the event handler
      */
     default void init(FieldODEStateAndDerivative<T> initialState, T finalTime, FieldODEEventDetector<T> detector) {
         // nothing by default
     }
 
-    /** Handle an event and choose what to do next.
-
+    /**
+     * Handle an event and choose what to do next.
+     *
      * <p>This method is called when the integrator has accepted a step
      * ending exactly on a sign change of the function, just <em>after</em>
      * the step handler itself is called (see below for scheduling). It
@@ -111,12 +116,12 @@ public interface FieldODEEventHandler<T extends CalculusFieldElement<T>>  {
      * called by this method and user code called by step handlers to get values
      * of the independent time variable consistent with integration direction.</p>
      *
-     * @param state current value of the independent <i>time</i> variable, state vector
-     * and derivative
-     * @param detector detector that triggered the event
+     * @param state      current value of the independent <i>time</i> variable, state vector
+     *                   and derivative
+     * @param detector   detector that triggered the event
      * @param increasing if true, the value of the switching function increases
-     * when times increases around event (note that increase is measured with respect
-     * to physical time, not with respect to integration which may go backward in time)
+     *                   when times increases around event (note that increase is measured with respect
+     *                   to physical time, not with respect to integration which may go backward in time)
      * @return indication of what the integrator should do next, this
      * value must be one of {@link Action#STOP}, {@link Action#RESET_STATE},
      * {@link Action#RESET_DERIVATIVES}, {@link Action#RESET_EVENTS}, or
@@ -124,8 +129,9 @@ public interface FieldODEEventHandler<T extends CalculusFieldElement<T>>  {
      */
     Action eventOccurred(FieldODEStateAndDerivative<T> state, FieldODEEventDetector<T> detector, boolean increasing);
 
-    /** Reset the state prior to continue the integration.
-
+    /**
+     * Reset the state prior to continue the integration.
+     *
      * <p>This method is called after the step handler has returned and
      * before the next step is started, but only when {@link
      * #eventOccurred(FieldODEStateAndDerivative, FieldODEEventDetector, boolean) eventOccurred}
@@ -133,9 +139,10 @@ public interface FieldODEEventHandler<T extends CalculusFieldElement<T>>  {
      * the state vector for the next step, without perturbing the step handler of the
      * finishing step.</p>
      * <p>The default implementation returns its argument.</p>
+     *
      * @param detector detector that triggered the event
-     * @param state current value of the independent <i>time</i> variable, state vector
-     * and derivative
+     * @param state    current value of the independent <i>time</i> variable, state vector
+     *                 and derivative
      * @return reset state (note that it does not include the derivatives, they will
      * be added automatically by the integrator afterwards)
      */

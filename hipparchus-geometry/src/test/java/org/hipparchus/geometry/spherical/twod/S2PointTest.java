@@ -29,13 +29,7 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathUtils;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class S2PointTest {
 
@@ -114,7 +108,7 @@ class S2PointTest {
         RandomGenerator generator = new Well1024a(0x79d1bc2e0999d238L);
         for (int i = 0; i < 100000; ++i) {
             S2Point p = new S2Point(MathUtils.TWO_PI * generator.nextDouble(),
-                                    FastMath.PI * generator.nextDouble());
+                    FastMath.PI * generator.nextDouble());
             S2Point np = new S2Point(p.negate().getTheta(), p.negate().getPhi());
             assertEquals(FastMath.PI, p.distance(np), 1.4e-15);
         }

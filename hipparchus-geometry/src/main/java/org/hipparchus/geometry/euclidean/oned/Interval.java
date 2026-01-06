@@ -21,67 +21,85 @@
  */
 package org.hipparchus.geometry.euclidean.oned;
 
-import org.hipparchus.geometry.partitioning.Region.Location;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
+import org.hipparchus.geometry.partitioning.Region.Location;
 
 
-/** This class represents a 1D interval.
+/**
+ * This class represents a 1D interval.
+ *
  * @see IntervalsSet
  */
 public class Interval {
 
-    /** The lower bound of the interval. */
+    /**
+     * The lower bound of the interval.
+     */
     private final double lower;
 
-    /** The upper bound of the interval. */
+    /**
+     * The upper bound of the interval.
+     */
     private final double upper;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param lower lower bound of the interval
      * @param upper upper bound of the interval
      */
     public Interval(final double lower, final double upper) {
         if (upper < lower) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.ENDPOINTS_NOT_AN_INTERVAL,
-                                                upper, lower, true);
+                    upper, lower, true);
         }
         this.lower = lower;
         this.upper = upper;
     }
 
-    /** Get the lower bound of the interval.
+    /**
+     * Get the lower bound of the interval.
+     *
      * @return lower bound of the interval
      */
     public double getInf() {
         return lower;
     }
 
-    /** Get the upper bound of the interval.
+    /**
+     * Get the upper bound of the interval.
+     *
      * @return upper bound of the interval
      */
     public double getSup() {
         return upper;
     }
 
-    /** Get the size of the interval.
+    /**
+     * Get the size of the interval.
+     *
      * @return size of the interval
      */
     public double getSize() {
         return upper - lower;
     }
 
-    /** Get the barycenter of the interval.
+    /**
+     * Get the barycenter of the interval.
+     *
      * @return barycenter of the interval
      */
     public double getBarycenter() {
         return 0.5 * (lower + upper);
     }
 
-    /** Check a point with respect to the interval.
-     * @param point point to check
+    /**
+     * Check a point with respect to the interval.
+     *
+     * @param point     point to check
      * @param tolerance tolerance below which points are considered to
-     * belong to the boundary
+     *                  belong to the boundary
      * @return a code representing the point status: either {@link
      * Location#INSIDE}, {@link Location#OUTSIDE} or {@link Location#BOUNDARY}
      */

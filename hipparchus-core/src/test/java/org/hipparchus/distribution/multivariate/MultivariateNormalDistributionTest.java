@@ -46,9 +46,9 @@ class MultivariateNormalDistributionTest {
      */
     @Test
     void testGetMean() {
-        final double[] mu = { -1.5, 2 };
-        final double[][] sigma = { { 2, -1.1 },
-                                   { -1.1, 2 } };
+        final double[] mu = {-1.5, 2};
+        final double[][] sigma = {{2, -1.1},
+                {-1.1, 2}};
         final MultivariateNormalDistribution d = new MultivariateNormalDistribution(mu, sigma);
 
         final double[] m = d.getMeans();
@@ -62,9 +62,9 @@ class MultivariateNormalDistributionTest {
      */
     @Test
     void testGetCovarianceMatrix() {
-        final double[] mu = { -1.5, 2 };
-        final double[][] sigma = { { 2, -1.1 },
-                                   { -1.1, 2 } };
+        final double[] mu = {-1.5, 2};
+        final double[][] sigma = {{2, -1.1},
+                {-1.1, 2}};
         final MultivariateNormalDistribution d = new MultivariateNormalDistribution(mu, sigma);
 
         final RealMatrix s = d.getCovariances();
@@ -81,9 +81,9 @@ class MultivariateNormalDistributionTest {
      */
     @Test
     void testSampling() {
-        final double[] mu = { -1.5, 2 };
-        final double[][] sigma = { { 2, -1.1 },
-                                   { -1.1, 2 } };
+        final double[] mu = {-1.5, 2};
+        final double[][] sigma = {{2, -1.1},
+                {-1.1, 2}};
         final MultivariateNormalDistribution d = new MultivariateNormalDistribution(mu, sigma);
         d.reseedRandomGenerator(50);
 
@@ -119,25 +119,25 @@ class MultivariateNormalDistributionTest {
      */
     @Test
     void testDensities() {
-        final double[] mu = { -1.5, 2 };
-        final double[][] sigma = { { 2, -1.1 },
-                                   { -1.1, 2 } };
+        final double[] mu = {-1.5, 2};
+        final double[][] sigma = {{2, -1.1},
+                {-1.1, 2}};
         final MultivariateNormalDistribution d = new MultivariateNormalDistribution(mu, sigma);
 
-        final double[][] testValues = { { -1.5, 2 },
-                                        { 4, 4 },
-                                        { 1.5, -2 },
-                                        { 0, 0 } };
+        final double[][] testValues = {{-1.5, 2},
+                {4, 4},
+                {1.5, -2},
+                {0, 0}};
         final double[] densities = new double[testValues.length];
         for (int i = 0; i < densities.length; i++) {
             densities[i] = d.density(testValues[i]);
         }
 
         // From dmvnorm function in R 2.15 CRAN package Mixtools v0.4.5
-        final double[] correctDensities = { 0.09528357207691344,
-                                            5.80932710124009e-09,
-                                            0.001387448895173267,
-                                            0.03309922090210541 };
+        final double[] correctDensities = {0.09528357207691344,
+                5.80932710124009e-09,
+                0.001387448895173267,
+                0.03309922090210541};
 
         for (int i = 0; i < testValues.length; i++) {
             assertEquals(correctDensities[i], densities[i], 1e-16);
@@ -149,8 +149,8 @@ class MultivariateNormalDistributionTest {
      */
     @Test
     void testUnivariateDistribution() {
-        final double[] mu = { -1.5 };
-        final double[][] sigma = { { 1 } };
+        final double[] mu = {-1.5};
+        final double[][] sigma = {{1}};
 
         final MultivariateNormalDistribution multi = new MultivariateNormalDistribution(mu, sigma);
 
@@ -160,7 +160,7 @@ class MultivariateNormalDistributionTest {
         final double tol = Math.ulp(1d);
         for (int i = 0; i < numCases; i++) {
             final double v = rng.nextDouble() * 10 - 5;
-            assertEquals(uni.density(v), multi.density(new double[] { v }), tol);
+            assertEquals(uni.density(v), multi.density(new double[]{v}), tol);
         }
     }
 
@@ -169,8 +169,8 @@ class MultivariateNormalDistributionTest {
      */
     @Test
     void testGetSingularMatrixTolerance() {
-        final double[] mu = { -1.5 };
-        final double[][] sigma = { { 1 } };
+        final double[] mu = {-1.5};
+        final double[][] sigma = {{1}};
 
         final double tolerance1 = 1e-2;
         final MultivariateNormalDistribution mvd1 = new MultivariateNormalDistribution(mu, sigma, tolerance1);
@@ -185,7 +185,7 @@ class MultivariateNormalDistributionTest {
     void testNotPositiveDefinite() {
         try {
             new MultivariateNormalDistribution(new Well19937c(0x543l), new double[2],
-                                               new double[][] { { -1.0, 0.0 }, { 0.0, -2.0 } });
+                    new double[][]{{-1.0, 0.0}, {0.0, -2.0}});
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.NOT_POSITIVE_DEFINITE_MATRIX, miae.getSpecifier());
@@ -195,7 +195,7 @@ class MultivariateNormalDistributionTest {
     @Test
     void testStd() {
         MultivariateNormalDistribution d = new MultivariateNormalDistribution(new Well19937c(0x543l), new double[2],
-                                                                              new double[][] { { 4.0, 0.0 }, { 0.0, 9.0 } });
+                new double[][]{{4.0, 0.0}, {0.0, 9.0}});
         double[] s = d.getStandardDeviations();
         assertEquals(2, s.length);
         assertEquals(2.0, s[0], 1.0e-15);
@@ -206,7 +206,7 @@ class MultivariateNormalDistributionTest {
     void testWrongDensity() {
         try {
             MultivariateNormalDistribution d = new MultivariateNormalDistribution(new Well19937c(0x543l), new double[2],
-                                                                                  new double[][] { { 4.0, 0.0 }, { 0.0, 4.0 } });
+                    new double[][]{{4.0, 0.0}, {0.0, 4.0}});
             d.density(new double[3]);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {

@@ -14,9 +14,11 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Random Data Generation
 
 ## Overview
+
 The Hipparchus random package includes utilities for
 
 * generating random numbers
@@ -27,16 +29,16 @@ The Hipparchus random package includes utilities for
 * generating data for grouped frequency distributions or histograms
 
 The source of random data used by the data generation utilities is
-pluggable.  In most cases, the default is a Well generator.  Whenever a default is provided, the javadoc indicates what the default is. Other good PRNGs suitable for Monte-Carlo analysis (but <strong>not</strong>
+pluggable. In most cases, the default is a Well generator. Whenever a default is provided, the javadoc indicates what
+the default is. Other good PRNGs suitable for Monte-Carlo analysis (but <strong>not</strong>
 for cryptography) provided by the library in the  [raondom](../apidocs/org/hipparchus/random/package.html).
 
 Sections 2.2-2.6 below show how to use the Hipparchus API to generate
-different kinds of random data.  The examples all use the default
-JDK-supplied PRNG.  PRNG pluggability is covered in 2.7.  The only
+different kinds of random data. The examples all use the default
+JDK-supplied PRNG. PRNG pluggability is covered in 2.7. The only
 modification required to the examples to use alternative PRNGs is to
 replace the argumentless constructor calls with invocations including
 a `RandomGenerator` instance as a parameter.
-
 
 ## Random numbers
 
@@ -47,13 +49,13 @@ of numbers. The API contracts of these methods use the following concepts:
 ### Random sequence of numbers from a probability distribution
 
 There is no such thing as a single "random number."  What can be
-generated  are <i>sequences</i> of numbers that appear to be random.  When
+generated are <i>sequences</i> of numbers that appear to be random. When
 using the built-in JDK function `Math.random(),` sequences of
 values generated follow the
 [Uniform Distribution](http://www.itl.nist.gov/div898/handbook/eda/section3/eda3662.htm),
-which means that the values are evenly spread over the interval  between 0 and 1,
+which means that the values are evenly spread over the interval between 0 and 1,
 with no sub-interval having a greater probability of containing generated values than
-any other interval of the same length.  The mathematical concept of a
+any other interval of the same length. The mathematical concept of a
 [probability distribution](http://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm)
 basically amounts to asserting that different ranges in the set of possible values of
 a random variable have different probabilities of containing the value. Hipparchus supports
@@ -61,23 +63,33 @@ generating random sequences from each of the distributions in the
 [distributions](../apidocs/org/hipparchus/distribution/package-summary.html) package.
 The javadoc for the `nextXxx` methods in
 [RandomDataGenerator](../apidocs/org/hipparchus/random/RandomDataGenerator.html)
-describes the algorithms used to generate random deviates.  The `nextXxx` methods allow you to get random deviates directly, without instantiating distributions.  For example, to get a random value following a normal (Gaussian) distribution with mean 3 and standard deviation 1.5, you can use
+describes the algorithms used to generate random deviates. The `nextXxx` methods allow you to get random deviates
+directly, without instantiating distributions. For example, to get a random value following a normal (Gaussian)
+distribution with mean 3 and standard deviation 1.5, you can use
 
     RandomDataGenerator randomDataGenerator = new RandomDataGenerator(1000)
     randomDataGenerator.nextNormal(3,1.5)
 
-Here the default Well generator is used the source of randomness and 1000 is passed to it as initial seed.  To generate a sequence of random values to use in a simulation, you should always just create one RandomDataGenerator instance and reuse it.
+Here the default Well generator is used the source of randomness and 1000 is passed to it as initial seed. To generate a
+sequence of random values to use in a simulation, you should always just create one RandomDataGenerator instance and
+reuse it.
 
-For user-defined distributions, or Hipparchus distributions not included among the `nextXxx` methods of `RandomDataGenerator`, one can use the `nextDeviate` methods, which take real or integer distribution instances as arguments, implementing a generic inversion-based sampling method for arbitrary distributions.  There are also `nextDeviates` methods that take a distribution and an integer as arguments.  These are handy when you want to generate an array of random values.  Any distribution, including thos covered by the `nextXxx` methods, can be passed to these methods and `RandomDataGenerator` will use the best implementation that it has.
+For user-defined distributions, or Hipparchus distributions not included among the `nextXxx` methods of
+`RandomDataGenerator`, one can use the `nextDeviate` methods, which take real or integer distribution instances as
+arguments, implementing a generic inversion-based sampling method for arbitrary distributions. There are also
+`nextDeviates` methods that take a distribution and an integer as arguments. These are handy when you want to generate
+an array of random values. Any distribution, including thos covered by the `nextXxx` methods, can be passed to these
+methods and `RandomDataGenerator` will use the best implementation that it has.
 
 ### Seeding pseudo-random number generators
 
 By default, the implementation provided in `RandomDataGenerator`
-uses a Well19937c generator seeded with the system time and its system identity hashcode. Starting with the same seed always produces the
+uses a Well19937c generator seeded with the system time and its system identity hashcode. Starting with the same seed
+always produces the
 same sequence of values. To generate sequences of random data values, you should always
 instantiate __one__ ` RandomDataGenerator` and use it
 repeatedly instead of creating new instances for subsequent values in the
-sequence.  For example, the following will generate a random sequence of 50
+sequence. For example, the following will generate a random sequence of 50
 long integers between 1 and 1,000,000:
 
     RandomDataGenerator randomData = new RandomDataGenerator(); 
@@ -140,8 +152,8 @@ common case is when the generated vector should be drawn from a
     ... 
 
 The `mean` argument is a double[] array holding the means of the random vector
-components.  In the bivariate case, it must have length 2.  The `covariance` argument
-is a RealMatrix, which needs to be 2 x 2.  The main diagonal elements are the
+components. In the bivariate case, it must have length 2. The `covariance` argument
+is a RealMatrix, which needs to be 2 x 2. The main diagonal elements are the
 variances of the vector components and the off-diagonal elements are the covariances.
 For example, if the means are 1 and 2 respectively, and the desired standard deviations
 are 3 and 4, respectively, then we need to use
@@ -152,23 +164,23 @@ are 3 and 4, respectively, then we need to use
 
 where c is the desired covariance. If you are starting with a desired correlation,
 you need to translate this to a covariance by multiplying it by the product of the
-standard deviations.  For example, if you want to generate data that will give Pearson's
+standard deviations. For example, if you want to generate data that will give Pearson's
 R of 0.5, you would use c = 3 * 4 * .5 = 6.
 
 In addition to multivariate normal distributions, correlated vectors from multivariate uniform
 distributions can be generated by creating a
 [UniformRandomGenerator](../apidocs/org/hipparchus/random/UniformRandomGenerator.html)
-in place of the `GaussianRandomGenerator` above.  More generally, any
+in place of the `GaussianRandomGenerator` above. More generally, any
 [NormalizedRandomGenerator](../apidocs/org/hipparchus/random/NormalizedRandomGenerator.html)
 may be used.
-
 
 ### Low discrepancy sequences
 
 Several quasi-random sequences exist with the property that for all values of N, the subsequence
 x<sub>1</sub>, ..., x<sub>N</sub> has low discrepancy, which results in equi-distributed samples.
 While their quasi-randomness makes them unsuitable for most applications (i.e. the sequence of values
-is completely deterministic), their unique properties give them an important advantage for quasi-Monte Carlo simulations.
+is completely deterministic), their unique properties give them an important advantage for quasi-Monte Carlo
+simulations.
 
 Currently, the following low-discrepancy sequences are supported:
 
@@ -179,7 +191,6 @@ Currently, the following low-discrepancy sequences are supported:
 * analyzing distributions of values in an input file and generating values "like" the values in the file
 * generating data for grouped frequency distributions or histograms
 
-
     // Create a Sobol sequence generator for 2-dimensional vectors
     RandomVectorGenerator generator = new SobolSequence(2);
     
@@ -188,25 +199,26 @@ Currently, the following low-discrepancy sequences are supported:
     ... 
 
 The figure below illustrates the unique properties of low-discrepancy sequences when generating N samples
-in the interval [0, 1]. Roughly speaking, such sequences "fill" the respective space more evenly which leads to faster convergence in quasi-Monte Carlo simulations.
+in the interval [0, 1]. Roughly speaking, such sequences "fill" the respective space more evenly which leads to faster
+convergence in quasi-Monte Carlo simulations.
 
 ![Comparison of low-discrepancy sequences](images/userguide/low_discrepancy_sequences.png)
 
 ## Random Strings
 
 The method `nextHexString` can be used to generate random strings of hexadecimal characters.
-It produces sequences of strings with good dispersion properties.  The implementation of
+It produces sequences of strings with good dispersion properties. The implementation of
 `nextHexString(n)` in `RandomDataGenerator` uses the
 following simple algorithm to generate a string of `n` hex digits:
 
 * `n/2+1` binary bytes are generated using the underlying RandomGenerator
 * Each binary byte is translated into 2 hex digits
-    
+
 ## Random permutations, combinations, sampling
 
 To select a random sample of objects in a collection, you can use the
 `nextSample` method implemented by `RandomDataGenerator`.
-Specifically,  if `c` is a collection containing at least
+Specifically, if `c` is a collection containing at least
 `k` objects, and `randomData` is a `RandomDataGenerator` instance
 `randomData.nextSample(c, k)` will return an `object[]` array of
 length `k` consisting of elements randomly selected from the collection.
@@ -223,12 +235,10 @@ without repetition, from the integers `0` through
 `n-1` (inclusive), i.e., `randomData.nextPermutation(n, k)` returns
 a random permutation of  `n` taken `k` at a time.
 
-
 ## Generating data 'like' an input file
 
 Using the `ValueServer` class, you can generate data based on
 the values in an input file in one of two ways:
-
 
 ### Replay Mode
 
@@ -246,9 +256,8 @@ the beginning again when all values have been read.
 
 The values in the file are not stored in memory, so it does not matter
 how large the file is, but you do need to explicitly close the file
-as above.  The expected file format is \n -delimited (i.e. one per line)
+as above. The expected file format is \n -delimited (i.e. one per line)
 strings representing valid floating point numbers.
-
 
 ### Digest Mode
 
@@ -256,13 +265,13 @@ When used in Digest Mode, the ValueServer reads the entire input file
 and estimates a probability density function based on data from the file.
 The estimation method is essentially the
 [Variable Kernel Method](http://nedwww.ipac.caltech.edu/level5/March02/Silverman/Silver2_6.html)
-with Gaussian smoothing.  Once the density
+with Gaussian smoothing. Once the density
 has been estimated, `getNext()` returns random values whose
 probability distribution matches the empirical distribution -- i.e., if
 you generate a large number of such values, their distribution should
-"look like" the distribution of the values in the input file.  The values
+"look like" the distribution of the values in the input file. The values
 are not stored in memory in this case either, so there is no limit to the
-size of the input file.  Here is an example:
+size of the input file. Here is an example:
 
           ValueServer vs = new ValueServer();
           vs.setValuesFileURL(url); 
@@ -274,17 +283,16 @@ size of the input file.  Here is an example:
 See the javadoc for `ValueServer` and `EmpiricalDistribution` for more details.
 Note that `computeDistribution()` opens and closes the input file by itself.
 
-
 ## PRNG Pluggability
 
 To enable alternative PRNGs to be "plugged in" to the Hipparchus data
 generation utilities and to provide a generic means to replace
 `java.util.Random` in applications, a random generator
-adaptor framework has been added to Hipparchus.  The
+adaptor framework has been added to Hipparchus. The
 [RandomGenerator](../apidocs/org/hipparchus/random/RandomGenerator.html)
 interface abstracts the public interface of `java.util.Random` and any
 implementation of this interface can be used as the source of random data
-for the Hipparchus data generation classes.  An abstract base class,
+for the Hipparchus data generation classes. An abstract base class,
 [AbstractRandomGenerator](../apidocs/org/hipparchus/random/AbstractRandomGenerator.html)
 is provided to make implementation easier. This class provides default
 implementations of "derived" data generation methods based on the primitive,
@@ -320,7 +328,6 @@ Generators Based on Linear Recurrences Modulo 2</a> ACM Transactions on Mathemat
 32, 1 (2006). The errata for the paper are in <a
 href="http://www.iro.umontreal.ca/~lecuyer/myftp/papers/wellrng-errata.txt">wellrng-errata.txt</a>.
 
-
 For simple sampling, any of these generators is sufficient. For Monte-Carlo simulations the
 JDK generator does not have any of the good mathematical properties of the other generators,
 so it should be avoided. The Mersenne twister and WELL generators have equidistribution properties
@@ -335,7 +342,6 @@ of type double. so for Monte-Carlo simulation where less the 16 doubles are gene
 WELL1024 may be sufficient. If a larger number of doubles are needed a generator with a larger pool
 would be useful.
 
-
 The WELL generators are more modern then MersenneTwister (the paper describing than has been published
 in 2006 instead of 1998) and fix some of its (few) drawbacks. If initialization array contains many
 zero bits, MersenneTwister may take a very long time (several hundreds of thousands of iterations to
@@ -346,31 +352,27 @@ size for which they are not equidistributed). The Well512a, Well1024a, Well19937
 maximally equidistributed for blocks size up to 32 bits (they should behave correctly also for double
 based on more than 32 bits blocks, but equidistribution is not proven at these blocks sizes).
 
-
 The MersenneTwister generator uses a 624 elements integer array, so it consumes less than 2.5 kilobytes.
 The WELL generators use 6 integer arrays with a size equal to the pool size, so for example the
 WELL44497b generator uses about 33 kilobytes. This may be important if a very large number of
 generator instances were used at the same time.
-
 
 All generators are quite fast. As an example, here are some comparisons, obtained on a 64 bits JVM on a
 linux computer with a 2008 processor (AMD phenom Quad 9550 at 2.2 GHz). The generation rate for
 MersenneTwister was between 25 and 27 millions doubles per second (remember we generate two 32 bits integers for
 each double). Generation rates for other PRNG, relative to MersenneTwister:
 
-
-| <font size="+1">Example of performances</font> |
-| --- |
-| Name | generation rate (relative to MersenneTwister) |
-| [MersenneTwister](../apidocs/org/hipparchus/random/MersenneTwister.html) | 1 |
+| <font size="+1">Example of performances</font>                                 |
+|--------------------------------------------------------------------------------|
+| Name                                                                           | generation rate (relative to MersenneTwister) |
+| [MersenneTwister](../apidocs/org/hipparchus/random/MersenneTwister.html)       | 1 |
 | [JDKRandomGenerator](../apidocs/org/hipparchus/random/JDKRandomGenerator.html) | between 0.96 and 1.16 |
-| [Well512a](../apidocs/org/hipparchus/random/Well512a.html) | between 0.85 and 0.88 |
-| [Well1024a](../apidocs/org/hipparchus/random/Well1024a.html) | between 0.63 and 0.73 |
-| [Well19937a](../apidocs/org/hipparchus/random/Well19937a.html) | between 0.70 and 0.71 |
-| [Well19937c](../apidocs/org/hipparchus/random/Well19937c.html) | between 0.57 and 0.71 |
-| [Well44497a](../apidocs/org/hipparchus/random/Well44497a.html) | between 0.69 and 0.71 |
-| [Well44497b](../apidocs/org/hipparchus/random/Well44497b.html) | between 0.65 and 0.71 |
-
+| [Well512a](../apidocs/org/hipparchus/random/Well512a.html)                     | between 0.85 and 0.88 |
+| [Well1024a](../apidocs/org/hipparchus/random/Well1024a.html)                   | between 0.63 and 0.73 |
+| [Well19937a](../apidocs/org/hipparchus/random/Well19937a.html)                 | between 0.70 and 0.71 |
+| [Well19937c](../apidocs/org/hipparchus/random/Well19937c.html)                 | between 0.57 and 0.71 |
+| [Well44497a](../apidocs/org/hipparchus/random/Well44497a.html)                 | between 0.69 and 0.71 |
+| [Well44497b](../apidocs/org/hipparchus/random/Well44497b.html)                 | between 0.65 and 0.71 |
 
 So for most simulation problems, the better generators like <a
 href="../apidocs/org.hipparchus/random/Well19937c.html">Well19937c</a> and <a
@@ -418,7 +420,6 @@ overriding the derived methods that the RngPack implementation provides:
             return random.coin();
         }
     }
-
 
 ### Use the Mersenne Twister RandomGenerator in place of `java.util.Random` in `RandomData`
 

@@ -29,6 +29,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UnitSphereRandomVectorGeneratorTest {
     /**
+     * @return length (L2 norm) of given vector
+     */
+    private static double length(double[] vector) {
+        double total = 0;
+        for (double d : vector) {
+            total += d * d;
+        }
+        return FastMath.sqrt(total);
+    }
+
+    /**
      * Test the distribution of points from {@link UnitSphereRandomVectorGenerator#nextVector()}
      * in two dimensions.
      */
@@ -58,18 +69,7 @@ class UnitSphereRandomVectorGeneratorTest {
         final int expectedBucketSize = steps / angleBuckets.length;
         for (int bucket : angleBuckets) {
             assertTrue(FastMath.abs(expectedBucketSize - bucket) < 350,
-                              "Bucket count " + bucket + " vs expected " + expectedBucketSize);
+                    "Bucket count " + bucket + " vs expected " + expectedBucketSize);
         }
-    }
-
-    /**
-     * @return length (L2 norm) of given vector
-     */
-    private static double length(double[] vector) {
-        double total = 0;
-        for (double d : vector) {
-            total += d * d;
-        }
-        return FastMath.sqrt(total);
     }
 }

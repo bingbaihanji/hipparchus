@@ -21,7 +21,7 @@
  */
 /**
  *
- *      Classes providing rank transformations.
+ * Classes providing rank transformations.
  *
  */
 package org.hipparchus.stat.ranking;

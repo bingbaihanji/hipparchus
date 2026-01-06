@@ -30,10 +30,7 @@ import org.hipparchus.stat.ranking.NaNStrategy;
 import org.hipparchus.stat.ranking.NaturalRanking;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for Spearman's rank correlation
@@ -50,7 +47,7 @@ class SpearmansRankCorrelationTest extends PearsonsCorrelationTest {
         RealMatrix matrix = createRealMatrix(longleyData, 16, 7);
         SpearmansCorrelation corrInstance = new SpearmansCorrelation(matrix);
         RealMatrix correlationMatrix = corrInstance.getCorrelationMatrix();
-        double[] rData = new double[] {
+        double[] rData = new double[]{
                 1, 0.982352941176471, 0.985294117647059, 0.564705882352941, 0.2264705882352941, 0.976470588235294,
                 0.976470588235294, 0.982352941176471, 1, 0.997058823529412, 0.664705882352941, 0.2205882352941176,
                 0.997058823529412, 0.997058823529412, 0.985294117647059, 0.997058823529412, 1, 0.638235294117647,
@@ -71,11 +68,11 @@ class SpearmansRankCorrelationTest extends PearsonsCorrelationTest {
         RealMatrix matrix = createRealMatrix(swissData, 47, 5);
         SpearmansCorrelation corrInstance = new SpearmansCorrelation(matrix);
         RealMatrix correlationMatrix = corrInstance.getCorrelationMatrix();
-        double[] rData = new double[] {
+        double[] rData = new double[]{
                 1, 0.2426642769364176, -0.660902996352354, -0.443257690360988, 0.4136455623012432,
                 0.2426642769364176, 1, -0.598859938748963, -0.650463814145816, 0.2886878090882852,
-               -0.660902996352354, -0.598859938748963, 1, 0.674603831406147, -0.4750575257171745,
-               -0.443257690360988, -0.650463814145816, 0.674603831406147, 1, -0.1444163088302244,
+                -0.660902996352354, -0.598859938748963, 1, 0.674603831406147, -0.4750575257171745,
+                -0.443257690360988, -0.650463814145816, 0.674603831406147, 1, -0.1444163088302244,
                 0.4136455623012432, 0.2886878090882852, -0.4750575257171745, -0.1444163088302244, 1
         };
         UnitTestUtils.customAssertEquals("Spearman's correlation matrix", createRealMatrix(rData, 5, 5), correlationMatrix, 10E-15);
@@ -87,8 +84,8 @@ class SpearmansRankCorrelationTest extends PearsonsCorrelationTest {
     @Override
     @Test
     public void testConstant() {
-        double[] noVariance = new double[] {1, 1, 1, 1};
-        double[] values = new double[] {1, 2, 3, 4};
+        double[] noVariance = new double[]{1, 1, 1, 1};
+        double[] values = new double[]{1, 2, 3, 4};
         assertTrue(Double.isNaN(new SpearmansCorrelation().correlation(noVariance, values)));
     }
 
@@ -98,15 +95,15 @@ class SpearmansRankCorrelationTest extends PearsonsCorrelationTest {
     @Override
     @Test
     public void testInsufficientData() {
-        double[] one = new double[] {1};
-        double[] two = new double[] {2};
+        double[] one = new double[]{1};
+        double[] two = new double[]{2};
         try {
             new SpearmansCorrelation().correlation(one, two);
             fail("Expecting MathIllegalArgumentException");
         } catch (MathIllegalArgumentException ex) {
             // Expected
         }
-        RealMatrix matrix = new BlockRealMatrix(new double[][] {{0},{1}});
+        RealMatrix matrix = new BlockRealMatrix(new double[][]{{0}, {1}});
         try {
             new SpearmansCorrelation(matrix);
             fail("Expecting MathIllegalArgumentException");
@@ -126,7 +123,7 @@ class SpearmansRankCorrelationTest extends PearsonsCorrelationTest {
         assertEquals(new SpearmansCorrelation().correlation(x, y),
                 corrInstance.getCorrelationMatrix().getEntry(0, 1), Double.MIN_VALUE);
         UnitTestUtils.customAssertEquals("Correlation matrix", corrInstance.getCorrelationMatrix(),
-                                         new SpearmansCorrelation().computeCorrelationMatrix(data), Double.MIN_VALUE);
+                new SpearmansCorrelation().computeCorrelationMatrix(data), Double.MIN_VALUE);
     }
 
     @Test
@@ -167,9 +164,12 @@ class SpearmansRankCorrelationTest extends PearsonsCorrelationTest {
     // Not relevant here
     @Override
     @Test
-    public void testStdErrorConsistency() {}
+    public void testStdErrorConsistency() {
+    }
+
     @Override
     @Test
-    public void testCovarianceConsistency() {}
+    public void testCovarianceConsistency() {
+    }
 
 }

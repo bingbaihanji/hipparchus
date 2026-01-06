@@ -18,29 +18,39 @@ package org.hipparchus.optim.nonlinear.vector.constrained;
 
 import org.hipparchus.linear.RealVector;
 
-/** Container for Lagrange t-uple.
+/**
+ * Container for Lagrange t-uple.
+ *
  * @since 3.1
  */
 public class LagrangeSolution {
 
-    /** Solution vector. */
+    /**
+     * Solution vector.
+     */
     private final RealVector x;
 
-    /** Lagrange multipliers. */
+    /**
+     * Lagrange multipliers.
+     */
     private final RealVector lambda;
 
-    /** Objective function value. */
+    /**
+     * Objective function value.
+     */
     private final double value;
 
-    /** Simple constructor.
-     * @param x solution
+    /**
+     * Simple constructor.
+     *
+     * @param x      solution
      * @param lambda Lagrange multipliers
-     * @param value objective function value
+     * @param value  objective function value
      */
-    public LagrangeSolution(final RealVector x, final RealVector lambda, final double value){
-        this.x      = x;
+    public LagrangeSolution(final RealVector x, final RealVector lambda, final double value) {
+        this.x = x;
         this.lambda = lambda;
-        this.value  = value;
+        this.value = value;
     }
 
     /**

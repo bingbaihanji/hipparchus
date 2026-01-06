@@ -22,13 +22,7 @@ import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.geometry.euclidean.twod.Vector2D;
-import org.hipparchus.linear.Array2DRowRealMatrix;
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.BlockRealMatrix;
-import org.hipparchus.linear.DiagonalMatrix;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.optim.SimpleVectorValueChecker;
 import org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresOptimizer.Optimum;
 import org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresProblem.Evaluation;
@@ -40,13 +34,9 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.Arrays;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.CoreMatchers.not;
-import static org.hamcrest.CoreMatchers.sameInstance;
+import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Some of the unit tests are re-implementations of the MINPACK <a
@@ -59,9 +49,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public abstract class AbstractSequentialLeastSquaresOptimizerAbstractTest {
 
-    /** default absolute tolerance of comparisons */
+    /**
+     * default absolute tolerance of comparisons
+     */
     public static final double TOl = 1e-10;
-    
+
     /**
      * The subject under test.
      */
@@ -101,11 +93,12 @@ public abstract class AbstractSequentialLeastSquaresOptimizerAbstractTest {
 
     /**
      * Check the value of a vector.
+     *
      * @param tolerance the absolute tolerance of comparisons
-     * @param actual the vector to test
-     * @param expected the expected values
+     * @param actual    the vector to test
+     * @param expected  the expected values
      */
-    public void customAssertEquals(double tolerance, RealVector actual, double... expected){
+    public void customAssertEquals(double tolerance, RealVector actual, double... expected) {
         for (int i = 0; i < expected.length; i++) {
             assertEquals(expected[i], actual.getEntry(i), tolerance);
         }
@@ -114,12 +107,13 @@ public abstract class AbstractSequentialLeastSquaresOptimizerAbstractTest {
 
     /**
      * @return the default number of allowed iterations (which will be used when not
-     *         specified otherwise).
+     * specified otherwise).
      */
     public abstract int getMaxIterations();
 
     /**
      * Set an instance of the optimizer under test.
+     *
      * @param evaluation previous evaluation
      */
     public abstract void defineOptimizer(Evaluation evaluation);
@@ -168,7 +162,7 @@ public abstract class AbstractSequentialLeastSquaresOptimizerAbstractTest {
 
     @Test
     public void testQRColumnsPermutation() {
-        
+
         LinearProblem problem
                 = new LinearProblem(new double[][]{{1, -1}, {0, 2}, {1, -2}},
                 new double[]{4, 6, 1});
@@ -239,11 +233,11 @@ public abstract class AbstractSequentialLeastSquaresOptimizerAbstractTest {
     public void testNonInvertible() throws Exception {
         try {
             LinearProblem problem = new LinearProblem(new double[][]{
-                {1, 2, -3},
-                {2, 1, 3},
-                {-3, 0, -9}
+                    {1, 2, -3},
+                    {2, 1, 3},
+                    {-3, 0, -9}
             }, new double[]{1, 1, 1});
-            
+
             defineOptimizer(null);
 
             optimizer.optimize(problem.getBuilder().build());
@@ -409,59 +403,59 @@ public abstract class AbstractSequentialLeastSquaresOptimizerAbstractTest {
     @Test
     public void testSequential() throws Exception {
 
-        CircleVectorial circleAll    = new CircleVectorial();
-        CircleVectorial circleFirst  = new CircleVectorial();
+        CircleVectorial circleAll = new CircleVectorial();
+        CircleVectorial circleFirst = new CircleVectorial();
         CircleVectorial circleSecond = new CircleVectorial();
-        circleAll.addPoint( 30.0,  68.0);
-        circleFirst.addPoint( 30.0,  68.0);
-        circleAll.addPoint( 50.0,  -6.0);
-        circleFirst.addPoint( 50.0,  -6.0);
+        circleAll.addPoint(30.0, 68.0);
+        circleFirst.addPoint(30.0, 68.0);
+        circleAll.addPoint(50.0, -6.0);
+        circleFirst.addPoint(50.0, -6.0);
         circleAll.addPoint(110.0, -20.0);
         circleFirst.addPoint(110.0, -20.0);
-        circleAll.addPoint( 35.0,  15.0);
-        circleSecond.addPoint( 35.0,  15.0);
-        circleAll.addPoint( 45.0,  97.0);
-        circleSecond.addPoint( 45.0,  97.0);
+        circleAll.addPoint(35.0, 15.0);
+        circleSecond.addPoint(35.0, 15.0);
+        circleAll.addPoint(45.0, 97.0);
+        circleSecond.addPoint(45.0, 97.0);
 
         // first use the 5 observations in one run
         defineOptimizer(null);
         Optimum oneRun = optimizer.optimize(builder(circleAll).
-                                            checkerPair(new SimpleVectorValueChecker(1e-3, 1e-3)).
-                                            start(new double[] { 98.680, 47.345 }).
-                                            build());
+                checkerPair(new SimpleVectorValueChecker(1e-3, 1e-3)).
+                start(new double[]{98.680, 47.345}).
+                build());
         assertEquals(2, oneRun.getJacobian().getColumnDimension());
         Vector2D oneShotCenter = new Vector2D(oneRun.getPoint().getEntry(0), oneRun.getPoint().getEntry(1));
-        assertEquals(96.075901, oneShotCenter.getX(),               1.0e-6);
-        assertEquals(48.135169, oneShotCenter.getY(),               1.0e-6);
+        assertEquals(96.075901, oneShotCenter.getX(), 1.0e-6);
+        assertEquals(48.135169, oneShotCenter.getY(), 1.0e-6);
         assertEquals(69.960161, circleAll.getRadius(oneShotCenter), 1.0e-6);
 
         // then split the observations in two sets,
         // the first one using 3 observations and the second one using 2 observations
         defineOptimizer(null);
         Optimum firstRun = optimizer.optimize(builder(circleFirst).
-                                              checkerPair(new SimpleVectorValueChecker(1e-3, 1e-3)).
-                                              start(new double[] { 98.680, 47.345 }).
-                                              build());
+                checkerPair(new SimpleVectorValueChecker(1e-3, 1e-3)).
+                start(new double[]{98.680, 47.345}).
+                build());
         assertEquals(2, firstRun.getJacobian().getColumnDimension());
         Vector2D firstRunCenter = new Vector2D(firstRun.getPoint().getEntry(0), firstRun.getPoint().getEntry(1));
-        assertEquals(93.650000, firstRunCenter.getX(),               1.0e-6);
-        assertEquals(45.500000, firstRunCenter.getY(),               1.0e-6);
+        assertEquals(93.650000, firstRunCenter.getX(), 1.0e-6);
+        assertEquals(45.500000, firstRunCenter.getY(), 1.0e-6);
         assertEquals(67.896265, circleAll.getRadius(firstRunCenter), 1.0e-6);
 
         // for the second run, we start from the state and covariance only,
         // instead of using the evaluation "firstRun" that we have
         // (we could have used firstRun directly, but this is for testing this feature)
         optimizer = optimizer.withAPrioriData(firstRun.getPoint(), firstRun.getCovariances(1.0e-8));
-        Optimum  secondRun       = optimizer.optimize(builder(circleSecond).
-                                                      checkerPair(new SimpleVectorValueChecker(1e-3, 1e-3)).
-                                                      start(new double[] { firstRunCenter.getX(), firstRunCenter.getY() }).
-                                                      build());
+        Optimum secondRun = optimizer.optimize(builder(circleSecond).
+                checkerPair(new SimpleVectorValueChecker(1e-3, 1e-3)).
+                start(new double[]{firstRunCenter.getX(), firstRunCenter.getY()}).
+                build());
         assertEquals(2, secondRun.getJacobian().getColumnDimension());
         Vector2D secondRunCenter = new Vector2D(secondRun.getPoint().getEntry(0), secondRun.getPoint().getEntry(1));
-        assertEquals(97.070437, secondRunCenter.getX(),               1.0e-6);
-        assertEquals(49.039898, secondRunCenter.getY(),               1.0e-6);
+        assertEquals(97.070437, secondRunCenter.getX(), 1.0e-6);
+        assertEquals(49.039898, secondRunCenter.getY(), 1.0e-6);
         assertEquals(70.789016, circleAll.getRadius(secondRunCenter), 1.0e-6);
-        
+
     }
 
     protected void doTestStRD(final StatisticalReferenceDataset dataset,
@@ -504,7 +498,7 @@ public abstract class AbstractSequentialLeastSquaresOptimizerAbstractTest {
                             previous.getPoint(),
                             not(sameInstance(current.getPoint())));
                     assertArrayEquals(new double[3], previous.getPoint().toArray(), 0);
-                    assertArrayEquals(new double[] {1, 2, 3}, current.getPoint().toArray(), TOl);
+                    assertArrayEquals(new double[]{1, 2, 3}, current.getPoint().toArray(), TOl);
                     checked[0] = true;
                     return true;
                 });
@@ -513,21 +507,23 @@ public abstract class AbstractSequentialLeastSquaresOptimizerAbstractTest {
 
         assertThat(checked[0], is(true));
     }
-    
+
     @Test
     public void testPointDifferentDim() {
         LinearProblem problem
-        = new LinearProblem(new double[][]{{2}},
-        new double[]{3});
-        
+                = new LinearProblem(new double[][]{{2}},
+                new double[]{3});
+
         LeastSquaresProblem lsp = problem.getBuilder().build();
-        defineOptimizer(new AbstractEvaluation(2){
+        defineOptimizer(new AbstractEvaluation(2) {
             public RealMatrix getJacobian() {
                 return MatrixUtils.createRealMatrix(2, 2);
             }
+
             public RealVector getPoint() {
                 return MatrixUtils.createRealVector(2);
             }
+
             public RealVector getResiduals() {
                 return MatrixUtils.createRealVector(2);
             }

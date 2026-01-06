@@ -28,9 +28,7 @@ import org.hipparchus.linear.RealVector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public abstract class MultipleLinearRegressionAbstractTest {
@@ -38,7 +36,7 @@ public abstract class MultipleLinearRegressionAbstractTest {
     protected AbstractMultipleLinearRegression regression;
 
     @BeforeEach
-    public void setUp(){
+    public void setUp() {
         regression = createRegression();
     }
 
@@ -49,25 +47,25 @@ public abstract class MultipleLinearRegressionAbstractTest {
     protected abstract int getSampleSize();
 
     @Test
-    public void canEstimateRegressionParameters(){
+    public void canEstimateRegressionParameters() {
         double[] beta = regression.estimateRegressionParameters();
         assertEquals(getNumberOfRegressors(), beta.length);
     }
 
     @Test
-    public void canEstimateResiduals(){
+    public void canEstimateResiduals() {
         double[] e = regression.estimateResiduals();
         assertEquals(getSampleSize(), e.length);
     }
 
     @Test
-    public void canEstimateRegressionParametersVariance(){
+    public void canEstimateRegressionParametersVariance() {
         double[][] variance = regression.estimateRegressionParametersVariance();
         assertEquals(getNumberOfRegressors(), variance.length);
     }
 
     @Test
-    public void canEstimateRegressandVariance(){
+    public void canEstimateRegressandVariance() {
         if (getSampleSize() > getNumberOfRegressors()) {
             double variance = regression.estimateRegressandVariance();
             assertTrue(variance > 0.0);
@@ -80,18 +78,18 @@ public abstract class MultipleLinearRegressionAbstractTest {
      */
     @Test
     public void testNewSample() {
-        double[] design = new double[] {
-          1, 19, 22, 33,
-          2, 20, 30, 40,
-          3, 25, 35, 45,
-          4, 27, 37, 47
+        double[] design = new double[]{
+                1, 19, 22, 33,
+                2, 20, 30, 40,
+                3, 25, 35, 45,
+                4, 27, 37, 47
         };
-        double[] y = new double[] {1, 2, 3, 4};
-        double[][] x = new double[][] {
-          {19, 22, 33},
-          {20, 30, 40},
-          {25, 35, 45},
-          {27, 37, 47}
+        double[] y = new double[]{1, 2, 3, 4};
+        double[][] x = new double[][]{
+                {19, 22, 33},
+                {20, 30, 40},
+                {25, 35, 45},
+                {27, 37, 47}
         };
         AbstractMultipleLinearRegression regression = createRegression();
         regression.newSampleData(design, 4, 3);

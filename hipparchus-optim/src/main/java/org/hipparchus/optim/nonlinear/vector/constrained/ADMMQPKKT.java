@@ -17,58 +17,80 @@
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
 
-import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.DecompositionSolver;
-import org.hipparchus.linear.EigenDecompositionSymmetric;
-import org.hipparchus.linear.MatrixUtils;
-import org.hipparchus.linear.RealMatrix;
-import org.hipparchus.linear.RealVector;
+import org.hipparchus.linear.*;
 import org.hipparchus.util.FastMath;
 
-/** Alternative Direction Method of Multipliers Solver.
+/**
+ * Alternative Direction Method of Multipliers Solver.
+ *
  * @since 3.1
  */
 public class ADMMQPKKT implements KarushKuhnTuckerSolver<ADMMQPSolution> {
 
-    /** Tolerance for symmetric matrices decomposition.
+    /**
+     * Tolerance for symmetric matrices decomposition.
+     *
      * @since 4.1
      */
     private double decompositionEpsilon;
 
-    /** Square matrix of weights for quadratic terms. */
+    /**
+     * Square matrix of weights for quadratic terms.
+     */
     private RealMatrix H;
 
-    /** Vector of weights for linear terms. */
+    /**
+     * Vector of weights for linear terms.
+     */
     private RealVector q;
 
-    /** Constraints coefficients matrix. */
+    /**
+     * Constraints coefficients matrix.
+     */
     private RealMatrix A;
 
-    /** Regularization term sigma for Karush–Kuhn–Tucker solver. */
+    /**
+     * Regularization term sigma for Karush–Kuhn–Tucker solver.
+     */
     private double sigma;
 
-    /** TBC. */
+    /**
+     * TBC.
+     */
     private RealMatrix R;
 
-    /** Inverse of R. */
+    /**
+     * Inverse of R.
+     */
     private RealMatrix Rinv;
 
-    /** Lower bound. */
+    /**
+     * Lower bound.
+     */
     private RealVector lb;
 
-    /** Upper bound. */
+    /**
+     * Upper bound.
+     */
     private RealVector ub;
 
-    /** Alpha filter for ADMM iteration. */
+    /**
+     * Alpha filter for ADMM iteration.
+     */
     private double alpha;
 
-    /** Constrained problem KKT matrix. */
+    /**
+     * Constrained problem KKT matrix.
+     */
     private RealMatrix M; // NOPMD
 
-    /** Solver for M. */
+    /**
+     * Solver for M.
+     */
     private DecompositionSolver dsX;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * <p>
      * BEWARE, nothing is initialized here, it is {@link #initialize(RealMatrix, RealMatrix,
      * RealVector, int, RealVector, RealVector, double, double, double) initialize} <em>must</em>
@@ -79,14 +101,18 @@ public class ADMMQPKKT implements KarushKuhnTuckerSolver<ADMMQPSolution> {
         decompositionEpsilon = EigenDecompositionSymmetric.DEFAULT_EPSILON;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ADMMQPSolution solve(RealVector b1, final RealVector b2) {
         RealVector z = dsX.solve(new ArrayRealVector((ArrayRealVector) b1, b2));
-        return new ADMMQPSolution(z.getSubVector(0,b1.getDimension()), z.getSubVector(b1.getDimension(), b2.getDimension()));
+        return new ADMMQPSolution(z.getSubVector(0, b1.getDimension()), z.getSubVector(b1.getDimension(), b2.getDimension()));
     }
 
-    /** Update tolerance for matrix decomposition
+    /**
+     * Update tolerance for matrix decomposition
+     *
      * @param newDecompositionEpsilon tolerance for symmetric matrix decomposition
      * @since 4.1
      */
@@ -94,32 +120,36 @@ public class ADMMQPKKT implements KarushKuhnTuckerSolver<ADMMQPSolution> {
         this.decompositionEpsilon = newDecompositionEpsilon;
     }
 
-    /** Update steps
+    /**
+     * Update steps
+     *
      * @param newSigma new regularization term sigma for Karush–Kuhn–Tucker solver
-     * @param me number of equality constraints
-     * @param rho new step size
+     * @param me       number of equality constraints
+     * @param rho      new step size
      */
     public void updateSigmaRho(double newSigma, int me, double rho) {
         this.sigma = newSigma;
         this.H = H.add(MatrixUtils.createRealIdentityMatrix(H.getColumnDimension()).scalarMultiply(newSigma));
         createPenaltyMatrix(me, rho);
-        M =  MatrixUtils.createRealMatrix(H.getRowDimension() + A.getRowDimension(),
-                                          H.getRowDimension() + A.getRowDimension());
-        M.setSubMatrix(H.getData(), 0,0);
-        M.setSubMatrix(A.getData(), H.getRowDimension(),0);
+        M = MatrixUtils.createRealMatrix(H.getRowDimension() + A.getRowDimension(),
+                H.getRowDimension() + A.getRowDimension());
+        M.setSubMatrix(H.getData(), 0, 0);
+        M.setSubMatrix(A.getData(), H.getRowDimension(), 0);
         M.setSubMatrix(A.transpose().getData(), 0, H.getRowDimension());
-        M.setSubMatrix(Rinv.scalarMultiply(-1.0).getData(), H.getRowDimension(),H.getRowDimension());
+        M.setSubMatrix(Rinv.scalarMultiply(-1.0).getData(), H.getRowDimension(), H.getRowDimension());
         dsX = new EigenDecompositionSymmetric(M, decompositionEpsilon, true).getSolver();
     }
 
-    /** Initialize problem
-     * @param newH square matrix of weights for quadratic term
-     * @param newA constraints coefficients matrix
-     * @param newQ TBD
-     * @param me number of equality constraints
-     * @param newLb lower bound
-     * @param newUb upper bound
-     * @param rho step size
+    /**
+     * Initialize problem
+     *
+     * @param newH     square matrix of weights for quadratic term
+     * @param newA     constraints coefficients matrix
+     * @param newQ     TBD
+     * @param me       number of equality constraints
+     * @param newLb    lower bound
+     * @param newUb    upper bound
+     * @param rho      step size
      * @param newSigma regularization term sigma for Karush–Kuhn–Tucker solver
      * @param newAlpha alpha filter for ADMM iteration
      */
@@ -135,12 +165,12 @@ public class ADMMQPKKT implements KarushKuhnTuckerSolver<ADMMQPSolution> {
         this.q = newQ.copy();
         createPenaltyMatrix(me, rho);
 
-        M =  MatrixUtils.createRealMatrix(newH.getRowDimension() + newA.getRowDimension(),
-                                          newH.getRowDimension() + newA.getRowDimension());
-        M.setSubMatrix(newH.getData(),0,0);
-        M.setSubMatrix(newA.getData(),newH.getRowDimension(),0);
-        M.setSubMatrix(newA.transpose().getData(),0,newH.getRowDimension());
-        M.setSubMatrix(Rinv.scalarMultiply(-1.0).getData(),newH.getRowDimension(),newH.getRowDimension());
+        M = MatrixUtils.createRealMatrix(newH.getRowDimension() + newA.getRowDimension(),
+                newH.getRowDimension() + newA.getRowDimension());
+        M.setSubMatrix(newH.getData(), 0, 0);
+        M.setSubMatrix(newA.getData(), newH.getRowDimension(), 0);
+        M.setSubMatrix(newA.transpose().getData(), 0, newH.getRowDimension());
+        M.setSubMatrix(Rinv.scalarMultiply(-1.0).getData(), newH.getRowDimension(), newH.getRowDimension());
         dsX = new EigenDecompositionSymmetric(M, decompositionEpsilon, true).getSolver();
     }
 
@@ -159,7 +189,9 @@ public class ADMMQPKKT implements KarushKuhnTuckerSolver<ADMMQPSolution> {
         this.Rinv = MatrixUtils.inverse(R);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ADMMQPSolution iterate(RealVector... previousSol) {
         double onealfa = 1.0 - alpha;

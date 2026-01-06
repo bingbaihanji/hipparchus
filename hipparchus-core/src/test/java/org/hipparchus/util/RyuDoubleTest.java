@@ -118,29 +118,29 @@ class RyuDoubleTest {
 
     @Test
     void testMantissaSize() {
-        assertEquals("1.0",                    RyuDouble.doubleToString(1.0,                -20, 20));
-        assertEquals("21.0",                   RyuDouble.doubleToString(21.0,               -20, 20));
-        assertEquals("321.0",                  RyuDouble.doubleToString(321.0,              -20, 20));
-        assertEquals("4321.0",                 RyuDouble.doubleToString(4321.0,             -20, 20));
-        assertEquals("54321.0",                RyuDouble.doubleToString(54321.0,            -20, 20));
-        assertEquals("654321.0",               RyuDouble.doubleToString(654321.0,           -20, 20));
-        assertEquals("7654321.0",              RyuDouble.doubleToString(7654321.0,          -20, 20));
-        assertEquals("87654321.0",             RyuDouble.doubleToString(87654321.0,         -20, 20));
-        assertEquals("987654321.0",            RyuDouble.doubleToString(987654321.0,        -20, 20));
-        assertEquals("1987654321.0",           RyuDouble.doubleToString(1987654321.0,       -20, 20));
-        assertEquals("21987654321.0",          RyuDouble.doubleToString(21987654321.0,      -20, 20));
-        assertEquals("321987654321.0",         RyuDouble.doubleToString(321987654321.0,     -20, 20));
-        assertEquals("4321987654321.0",        RyuDouble.doubleToString(4321987654321.0,    -20, 20));
-        assertEquals("54321987654321.0",       RyuDouble.doubleToString(54321987654321.0,   -20, 20));
-        assertEquals("654321987654321.0",      RyuDouble.doubleToString(654321987654321.0,  -20, 20));
-        assertEquals("7654321987654321.0",     RyuDouble.doubleToString(7654321987654321.0, -20, 20));
+        assertEquals("1.0", RyuDouble.doubleToString(1.0, -20, 20));
+        assertEquals("21.0", RyuDouble.doubleToString(21.0, -20, 20));
+        assertEquals("321.0", RyuDouble.doubleToString(321.0, -20, 20));
+        assertEquals("4321.0", RyuDouble.doubleToString(4321.0, -20, 20));
+        assertEquals("54321.0", RyuDouble.doubleToString(54321.0, -20, 20));
+        assertEquals("654321.0", RyuDouble.doubleToString(654321.0, -20, 20));
+        assertEquals("7654321.0", RyuDouble.doubleToString(7654321.0, -20, 20));
+        assertEquals("87654321.0", RyuDouble.doubleToString(87654321.0, -20, 20));
+        assertEquals("987654321.0", RyuDouble.doubleToString(987654321.0, -20, 20));
+        assertEquals("1987654321.0", RyuDouble.doubleToString(1987654321.0, -20, 20));
+        assertEquals("21987654321.0", RyuDouble.doubleToString(21987654321.0, -20, 20));
+        assertEquals("321987654321.0", RyuDouble.doubleToString(321987654321.0, -20, 20));
+        assertEquals("4321987654321.0", RyuDouble.doubleToString(4321987654321.0, -20, 20));
+        assertEquals("54321987654321.0", RyuDouble.doubleToString(54321987654321.0, -20, 20));
+        assertEquals("654321987654321.0", RyuDouble.doubleToString(654321987654321.0, -20, 20));
+        assertEquals("7654321987654321.0", RyuDouble.doubleToString(7654321987654321.0, -20, 20));
     }
 
     @Test
     void testStandard() {
         RandomGenerator random = new Well19937a(0xca939d6d82eff2d6l);
         for (int i = 0; i < 1000000; ++i) {
-            final long   l = random.nextLong();
+            final long l = random.nextLong();
             final double d = Double.longBitsToDouble(l);
             final String s1 = Double.toString(d);
             final String s2 = RyuDouble.doubleToString(d);

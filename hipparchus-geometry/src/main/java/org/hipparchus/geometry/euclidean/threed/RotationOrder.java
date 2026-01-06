@@ -29,115 +29,144 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
 
-/** Enumerate representing a rotation order specification for Cardan or Euler angles.
+/**
+ * Enumerate representing a rotation order specification for Cardan or Euler angles.
  * <p>
  * Since Hipparchus 1.7 this class is an enumerate class.
  * </p>
  */
 public enum RotationOrder {
 
-    /** Set of Cardan angles.
+    /**
+     * Set of Cardan angles.
      * this ordered set of rotations is around X, then around Y, then
      * around Z
      */
-     XYZ(RotationStage.X, RotationStage.Y, RotationStage.Z),
+    XYZ(RotationStage.X, RotationStage.Y, RotationStage.Z),
 
-    /** Set of Cardan angles.
+    /**
+     * Set of Cardan angles.
      * this ordered set of rotations is around X, then around Z, then
      * around Y
      */
-     XZY(RotationStage.X, RotationStage.Z, RotationStage.Y),
+    XZY(RotationStage.X, RotationStage.Z, RotationStage.Y),
 
-    /** Set of Cardan angles.
+    /**
+     * Set of Cardan angles.
      * this ordered set of rotations is around Y, then around X, then
      * around Z
      */
-     YXZ(RotationStage.Y, RotationStage.X, RotationStage.Z),
+    YXZ(RotationStage.Y, RotationStage.X, RotationStage.Z),
 
-    /** Set of Cardan angles.
+    /**
+     * Set of Cardan angles.
      * this ordered set of rotations is around Y, then around Z, then
      * around X
      */
-     YZX(RotationStage.Y, RotationStage.Z, RotationStage.X),
+    YZX(RotationStage.Y, RotationStage.Z, RotationStage.X),
 
-    /** Set of Cardan angles.
+    /**
+     * Set of Cardan angles.
      * this ordered set of rotations is around Z, then around X, then
      * around Y
      */
-     ZXY(RotationStage.Z, RotationStage.X, RotationStage.Y),
+    ZXY(RotationStage.Z, RotationStage.X, RotationStage.Y),
 
-    /** Set of Cardan angles.
+    /**
+     * Set of Cardan angles.
      * this ordered set of rotations is around Z, then around Y, then
      * around X
      */
-     ZYX(RotationStage.Z, RotationStage.Y, RotationStage.X),
+    ZYX(RotationStage.Z, RotationStage.Y, RotationStage.X),
 
-    /** Set of Euler angles.
+    /**
+     * Set of Euler angles.
      * this ordered set of rotations is around X, then around Y, then
      * around X
      */
-     XYX(RotationStage.X, RotationStage.Y, RotationStage.X),
+    XYX(RotationStage.X, RotationStage.Y, RotationStage.X),
 
-    /** Set of Euler angles.
+    /**
+     * Set of Euler angles.
      * this ordered set of rotations is around X, then around Z, then
      * around X
      */
-     XZX(RotationStage.X, RotationStage.Z, RotationStage.X),
+    XZX(RotationStage.X, RotationStage.Z, RotationStage.X),
 
-    /** Set of Euler angles.
+    /**
+     * Set of Euler angles.
      * this ordered set of rotations is around Y, then around X, then
      * around Y
      */
-     YXY(RotationStage.Y, RotationStage.X, RotationStage.Y),
+    YXY(RotationStage.Y, RotationStage.X, RotationStage.Y),
 
-    /** Set of Euler angles.
+    /**
+     * Set of Euler angles.
      * this ordered set of rotations is around Y, then around Z, then
      * around Y
      */
-     YZY(RotationStage.Y, RotationStage.Z, RotationStage.Y),
+    YZY(RotationStage.Y, RotationStage.Z, RotationStage.Y),
 
-    /** Set of Euler angles.
+    /**
+     * Set of Euler angles.
      * this ordered set of rotations is around Z, then around X, then
      * around Z
      */
-     ZXZ(RotationStage.Z, RotationStage.X, RotationStage.Z),
+    ZXZ(RotationStage.Z, RotationStage.X, RotationStage.Z),
 
-    /** Set of Euler angles.
+    /**
+     * Set of Euler angles.
      * this ordered set of rotations is around Z, then around Y, then
      * around Z
      */
-     ZYZ(RotationStage.Z, RotationStage.Y, RotationStage.Z);
+    ZYZ(RotationStage.Z, RotationStage.Y, RotationStage.Z);
 
-    /** Switch to safe computation of asin/acos.
+    /**
+     * Switch to safe computation of asin/acos.
+     *
      * @since 3.1
      */
     private static final double SAFE_SWITCH = 0.999;
 
-    /** Name of the rotations order. */
+    /**
+     * Name of the rotations order.
+     */
     private final String name;
 
-    /** First stage. */
+    /**
+     * First stage.
+     */
     private final RotationStage stage1;
 
-    /** Second stage. */
+    /**
+     * Second stage.
+     */
     private final RotationStage stage2;
 
-    /** Third stage. */
+    /**
+     * Third stage.
+     */
     private final RotationStage stage3;
 
-    /** Missing stage (for Euler rotations). */
+    /**
+     * Missing stage (for Euler rotations).
+     */
     private final RotationStage missing;
 
-    /** Sign for direct order (i.e. X before Y, Y before Z, Z before X). */
+    /**
+     * Sign for direct order (i.e. X before Y, Y before Z, Z before X).
+     */
     private final double sign;
 
-    /** Enum constructor.
+    /**
+     * Enum constructor.
+     *
      * @param stage1 first stage
      * @param stage2 second stage
      * @param stage3 third stage
      */
     RotationOrder(final RotationStage stage1, final RotationStage stage2, final RotationStage stage3) {
-        this.name   = stage1.name() + stage2.name() + stage3.name();
+        this.name = stage1.name() + stage2.name() + stage3.name();
         this.stage1 = stage1;
         this.stage2 = stage2;
         this.stage3 = stage3;
@@ -164,36 +193,9 @@ public enum RotationOrder {
 
     }
 
-    /** Get a string representation of the instance.
-     * @return a string representation of the instance (in fact, its name)
-     */
-    @Override
-    public String toString() {
-        return name;
-    }
-
-    /** Get the axis of the first rotation.
-     * @return axis of the first rotation
-     */
-    public Vector3D getA1() {
-        return stage1.getAxis();
-    }
-
-    /** Get the axis of the second rotation.
-     * @return axis of the second rotation
-     */
-    public Vector3D getA2() {
-        return stage2.getAxis();
-    }
-
-    /** Get the axis of the third rotation.
-     * @return axis of the third rotation
-     */
-    public Vector3D getA3() {
-        return stage3.getAxis();
-    }
-
-    /** Get the rotation order corresponding to a string representation.
+    /**
+     * Get the rotation order corresponding to a string representation.
+     *
      * @param value name
      * @return a rotation order object
      * @since 1.7
@@ -204,12 +206,150 @@ public enum RotationOrder {
         } catch (IllegalArgumentException iae) {
             // Invalid value. An exception is thrown
             throw new MathIllegalStateException(iae,
-                                                LocalizedGeometryFormats.INVALID_ROTATION_ORDER_NAME,
-                                                value);
+                    LocalizedGeometryFormats.INVALID_ROTATION_ORDER_NAME,
+                    value);
         }
     }
 
-    /** Get the Cardan or Euler angles corresponding to the instance.
+    /**
+     * Safe computation of acos(some vector coordinate) working around singularities.
+     *
+     * @param cos  cosine coordinate
+     * @param sin1 one of the sine coordinates
+     * @param sin2 other sine coordinate
+     * @return acos of the coordinate
+     * @since 3.1
+     */
+    private static double safeAcos(final double cos, final double sin1, final double sin2) {
+        if (cos < -SAFE_SWITCH) {
+            return FastMath.PI - FastMath.asin(FastMath.sqrt(sin1 * sin1 + sin2 * sin2));
+        } else if (cos > SAFE_SWITCH) {
+            return FastMath.asin(FastMath.sqrt(sin1 * sin1 + sin2 * sin2));
+        } else {
+            return FastMath.acos(cos);
+        }
+    }
+
+    /**
+     * Safe computation of asin(some vector coordinate) working around singularities.
+     *
+     * @param sin  sine coordinate
+     * @param cos1 one of the cosine coordinates
+     * @param cos2 other cosine coordinate
+     * @return asin of the coordinate
+     * @since 3.1
+     */
+    private static double safeAsin(final double sin, final double cos1, final double cos2) {
+        if (sin < -SAFE_SWITCH) {
+            return -FastMath.acos(FastMath.sqrt(cos1 * cos1 + cos2 * cos2));
+        } else if (sin > SAFE_SWITCH) {
+            return FastMath.acos(FastMath.sqrt(cos1 * cos1 + cos2 * cos2));
+        } else {
+            return FastMath.asin(sin);
+        }
+    }
+
+    /**
+     * Safe computation of acos(some vector coordinate) working around singularities.
+     *
+     * @param <T>  type of the field elements
+     * @param cos  cosine coordinate
+     * @param sin1 one of the sine coordinates
+     * @param sin2 other sine coordinate
+     * @return acos of the coordinate
+     * @since 3.1
+     */
+    private static <T extends CalculusFieldElement<T>> T safeAcos(final T cos,
+                                                                  final T sin1,
+                                                                  final T sin2) {
+        if (cos.getReal() < -SAFE_SWITCH) {
+            return FastMath.asin(FastMath.sqrt(sin1.square().add(sin2.square()))).subtract(sin1.getPi()).negate();
+        } else if (cos.getReal() > SAFE_SWITCH) {
+            return FastMath.asin(FastMath.sqrt(sin1.square().add(sin2.square())));
+        } else {
+            return FastMath.acos(cos);
+        }
+    }
+
+    /**
+     * Safe computation of asin(some vector coordinate) working around singularities.
+     *
+     * @param <T>  type of the field elements
+     * @param sin  sine coordinate
+     * @param cos1 one of the cosine coordinates
+     * @param cos2 other cosine coordinate
+     * @return asin of the coordinate
+     * @since 3.1
+     */
+    private static <T extends CalculusFieldElement<T>> T safeAsin(final T sin,
+                                                                  final T cos1,
+                                                                  final T cos2) {
+        if (sin.getReal() < -SAFE_SWITCH) {
+            return FastMath.acos(FastMath.sqrt(cos1.square().add(cos2.square()))).negate();
+        } else if (sin.getReal() > SAFE_SWITCH) {
+            return FastMath.acos(FastMath.sqrt(cos1.square().add(cos2.square())));
+        } else {
+            return FastMath.asin(sin);
+        }
+    }
+
+    /**
+     * Create a dimension 3 array.
+     *
+     * @param <T> type of the field elements
+     * @param a0  first array element
+     * @param a1  second array element
+     * @param a2  third array element
+     * @return new array
+     * @since 3.1
+     */
+    private static <T extends CalculusFieldElement<T>> T[] buildArray(final T a0, final T a1, final T a2) {
+        final T[] array = MathArrays.buildArray(a0.getField(), 3);
+        array[0] = a0;
+        array[1] = a1;
+        array[2] = a2;
+        return array;
+    }
+
+    /**
+     * Get a string representation of the instance.
+     *
+     * @return a string representation of the instance (in fact, its name)
+     */
+    @Override
+    public String toString() {
+        return name;
+    }
+
+    /**
+     * Get the axis of the first rotation.
+     *
+     * @return axis of the first rotation
+     */
+    public Vector3D getA1() {
+        return stage1.getAxis();
+    }
+
+    /**
+     * Get the axis of the second rotation.
+     *
+     * @return axis of the second rotation
+     */
+    public Vector3D getA2() {
+        return stage2.getAxis();
+    }
+
+    /**
+     * Get the axis of the third rotation.
+     *
+     * @return axis of the third rotation
+     */
+    public Vector3D getA3() {
+        return stage3.getAxis();
+    }
+
+    /**
+     * Get the Cardan or Euler angles corresponding to the instance.
      * <p>
      * The algorithm used here works even when the rotation is exactly at the
      * the singularity of the rotation order and convention. In this case, one of
@@ -220,7 +360,8 @@ public enum RotationOrder {
      * the angles of a rotation never fails (it used to trigger an exception in singular
      * cases up to Hipparchus 3.0).
      * </p>
-     * @param rotation rotation from which angles should be extracted
+     *
+     * @param rotation   rotation from which angles should be extracted
      * @param convention convention to use for the semantics of the angle
      * @return an array of three angles, in the order specified by the set
      * @since 3.1
@@ -284,18 +425,18 @@ public enum RotationOrder {
                 final double c = stage3.getComponent(vRow);
                 if (s * s + c * c > 1.0e-30) {
                     // regular case
-                    return new double[] {
-                        FastMath.atan2(s, c),
-                        safeAsin(stage1.getComponent(vRow), stage2.getComponent(vRow), stage3.getComponent(vRow)) * sign,
-                        FastMath.atan2(stage2.getComponent(vCol) * -sign, stage1.getComponent(vCol))
+                    return new double[]{
+                            FastMath.atan2(s, c),
+                            safeAsin(stage1.getComponent(vRow), stage2.getComponent(vRow), stage3.getComponent(vRow)) * sign,
+                            FastMath.atan2(stage2.getComponent(vCol) * -sign, stage1.getComponent(vCol))
                     };
                 } else {
                     // near singularity
                     final Vector3D midCol = rotation.applyTo(stage2.getAxis());
-                    return new double[] {
-                        0.0,
-                        FastMath.copySign(MathUtils.SEMI_PI, stage1.getComponent(vRow) * sign),
-                        FastMath.atan2(stage1.getComponent(midCol) * sign, stage2.getComponent(midCol))
+                    return new double[]{
+                            0.0,
+                            FastMath.copySign(MathUtils.SEMI_PI, stage1.getComponent(vRow) * sign),
+                            FastMath.atan2(stage1.getComponent(midCol) * sign, stage2.getComponent(midCol))
                     };
                 }
             } else {
@@ -303,18 +444,18 @@ public enum RotationOrder {
                 final double c = stage3.getComponent(vCol);
                 if (s * s + c * c > 1.0e-30) {
                     // regular case
-                    return new double[] {
-                        FastMath.atan2(s, c),
-                        safeAsin(stage3.getComponent(vRow), stage1.getComponent(vRow), stage2.getComponent(vRow)) * sign,
-                        FastMath.atan2(stage2.getComponent(vRow) * -sign, stage1.getComponent(vRow))
+                    return new double[]{
+                            FastMath.atan2(s, c),
+                            safeAsin(stage3.getComponent(vRow), stage1.getComponent(vRow), stage2.getComponent(vRow)) * sign,
+                            FastMath.atan2(stage2.getComponent(vRow) * -sign, stage1.getComponent(vRow))
                     };
                 } else {
                     // near singularity
                     final Vector3D midRow = rotation.applyInverseTo(stage2.getAxis());
-                    return new double[] {
-                        0.0,
-                        FastMath.copySign(MathUtils.SEMI_PI, stage3.getComponent(vRow) * sign),
-                        FastMath.atan2(stage1.getComponent(midRow) * sign, stage2.getComponent(midRow))
+                    return new double[]{
+                            0.0,
+                            FastMath.copySign(MathUtils.SEMI_PI, stage3.getComponent(vRow) * sign),
+                            FastMath.atan2(stage1.getComponent(midRow) * sign, stage2.getComponent(midRow))
                     };
                 }
             }
@@ -325,19 +466,19 @@ public enum RotationOrder {
                 final double c = missing.getComponent(vRow) * -sign;
                 if (s * s + c * c > 1.0e-30) {
                     // regular case
-                    return new double[] {
-                        FastMath.atan2(s, c),
-                        safeAcos(stage1.getComponent(vRow), stage2.getComponent(vRow), missing.getComponent(vRow)),
-                        FastMath.atan2(stage2.getComponent(vCol), missing.getComponent(vCol) * sign)
+                    return new double[]{
+                            FastMath.atan2(s, c),
+                            safeAcos(stage1.getComponent(vRow), stage2.getComponent(vRow), missing.getComponent(vRow)),
+                            FastMath.atan2(stage2.getComponent(vCol), missing.getComponent(vCol) * sign)
                     };
                 } else {
                     // near singularity
                     final Vector3D midCol = rotation.applyTo(stage2.getAxis());
-                    return new double[] {
-                        FastMath.atan2(missing.getComponent(midCol) * -sign, stage2.getComponent(midCol)) *
-                        FastMath.copySign(1, stage1.getComponent(vRow)),
-                        stage1.getComponent(vRow) > 0 ? 0 : FastMath.PI,
-                        0.0
+                    return new double[]{
+                            FastMath.atan2(missing.getComponent(midCol) * -sign, stage2.getComponent(midCol)) *
+                                    FastMath.copySign(1, stage1.getComponent(vRow)),
+                            stage1.getComponent(vRow) > 0 ? 0 : FastMath.PI,
+                            0.0
                     };
                 }
             } else {
@@ -345,26 +486,27 @@ public enum RotationOrder {
                 final double c = missing.getComponent(vCol) * -sign;
                 if (s * s + c * c > 1.0e-30) {
                     // regular case
-                    return new double[] {
-                        FastMath.atan2(s, c),
-                        safeAcos(stage1.getComponent(vRow), stage2.getComponent(vRow), missing.getComponent(vRow)),
-                        FastMath.atan2(stage2.getComponent(vRow), missing.getComponent(vRow) * sign)
+                    return new double[]{
+                            FastMath.atan2(s, c),
+                            safeAcos(stage1.getComponent(vRow), stage2.getComponent(vRow), missing.getComponent(vRow)),
+                            FastMath.atan2(stage2.getComponent(vRow), missing.getComponent(vRow) * sign)
                     };
                 } else {
                     // near singularity
                     final Vector3D midRow = rotation.applyInverseTo(stage2.getAxis());
-                    return new double[] {
-                        FastMath.atan2(missing.getComponent(midRow) * -sign, stage2.getComponent(midRow)) *
-                        FastMath.copySign(1, stage1.getComponent(vRow)),
-                        stage1.getComponent(vRow) > 0 ? 0 : FastMath.PI,
-                        0.0
+                    return new double[]{
+                            FastMath.atan2(missing.getComponent(midRow) * -sign, stage2.getComponent(midRow)) *
+                                    FastMath.copySign(1, stage1.getComponent(vRow)),
+                            stage1.getComponent(vRow) > 0 ? 0 : FastMath.PI,
+                            0.0
                     };
                 }
             }
         }
     }
 
-    /** Get the Cardan or Euler angles corresponding to the instance.
+    /**
+     * Get the Cardan or Euler angles corresponding to the instance.
      * <p>
      * The algorithm used here works even when the rotation is exactly at the
      * the singularity of the rotation order and convention. In this case, one of
@@ -375,8 +517,9 @@ public enum RotationOrder {
      * the angles of a rotation never fails (it used to trigger an exception in singular
      * cases up to Hipparchus 3.0).
      * </p>
-     * @param <T> type of the field elements
-     * @param rotation rotation from which angles should be extracted
+     *
+     * @param <T>        type of the field elements
+     * @param rotation   rotation from which angles should be extracted
      * @param convention convention to use for the semantics of the angle
      * @return an array of three angles, in the order specified by the set
      * @since 3.1
@@ -440,14 +583,14 @@ public enum RotationOrder {
                 if (s.square().add(c.square()).getReal() > 1.0e-30) {
                     // regular case
                     return buildArray(FastMath.atan2(s, c),
-                                      safeAsin(stage1.getComponent(vRow), stage2.getComponent(vRow), stage3.getComponent(vRow)).multiply(sign),
-                                      FastMath.atan2(stage2.getComponent(vCol).multiply(-sign), stage1.getComponent(vCol)));
+                            safeAsin(stage1.getComponent(vRow), stage2.getComponent(vRow), stage3.getComponent(vRow)).multiply(sign),
+                            FastMath.atan2(stage2.getComponent(vCol).multiply(-sign), stage1.getComponent(vCol)));
                 } else {
                     // near singularity
                     final FieldVector3D<T> midCol = rotation.applyTo(stage2.getAxis());
                     return buildArray(s.getField().getZero(),
-                                      FastMath.copySign(s.getPi().multiply(0.5), stage1.getComponent(vRow).multiply(sign)),
-                                      FastMath.atan2(stage1.getComponent(midCol).multiply(sign), stage2.getComponent(midCol)));
+                            FastMath.copySign(s.getPi().multiply(0.5), stage1.getComponent(vRow).multiply(sign)),
+                            FastMath.atan2(stage1.getComponent(midCol).multiply(sign), stage2.getComponent(midCol)));
                 }
             } else {
                 final T s = stage2.getComponent(vCol).multiply(-sign);
@@ -455,14 +598,14 @@ public enum RotationOrder {
                 if (s.square().add(c.square()).getReal() > 1.0e-30) {
                     // regular case
                     return buildArray(FastMath.atan2(stage2.getComponent(vCol).multiply(-sign), stage3.getComponent(vCol)),
-                                      safeAsin(stage3.getComponent(vRow), stage1.getComponent(vRow), stage2.getComponent(vRow)).multiply(sign),
-                                      FastMath.atan2(stage2.getComponent(vRow).multiply(-sign), stage1.getComponent(vRow)));
+                            safeAsin(stage3.getComponent(vRow), stage1.getComponent(vRow), stage2.getComponent(vRow)).multiply(sign),
+                            FastMath.atan2(stage2.getComponent(vRow).multiply(-sign), stage1.getComponent(vRow)));
                 } else {
                     // near singularity
                     final FieldVector3D<T> midRow = rotation.applyInverseTo(stage2.getAxis());
                     return buildArray(s.getField().getZero(),
-                                      FastMath.copySign(s.getPi().multiply(0.5), stage3.getComponent(vRow).multiply(sign)),
-                                      FastMath.atan2(stage1.getComponent(midRow).multiply(sign), stage2.getComponent(midRow)));
+                            FastMath.copySign(s.getPi().multiply(0.5), stage3.getComponent(vRow).multiply(sign)),
+                            FastMath.atan2(stage1.getComponent(midRow).multiply(sign), stage2.getComponent(midRow)));
                 }
             }
         } else {
@@ -473,15 +616,15 @@ public enum RotationOrder {
                 if (s.square().add(c.square()).getReal() > 1.0e-30) {
                     // regular case
                     return buildArray(FastMath.atan2(s, c),
-                                      safeAcos(stage1.getComponent(vRow), stage2.getComponent(vRow), missing.getComponent(vRow)),
-                                      FastMath.atan2(stage2.getComponent(vCol), missing.getComponent(vCol).multiply(sign)));
+                            safeAcos(stage1.getComponent(vRow), stage2.getComponent(vRow), missing.getComponent(vRow)),
+                            FastMath.atan2(stage2.getComponent(vCol), missing.getComponent(vCol).multiply(sign)));
                 } else {
                     // near singularity
                     final FieldVector3D<T> midCol = rotation.applyTo(stage2.getAxis());
                     return buildArray(FastMath.atan2(missing.getComponent(midCol).multiply(-sign), stage2.getComponent(midCol)).
-                                      multiply(FastMath.copySign(1, stage1.getComponent(vRow).getReal())),
-                                      stage1.getComponent(vRow).getReal() > 0 ? s.getField().getZero() : s.getPi(),
-                                      s.getField().getZero());
+                                    multiply(FastMath.copySign(1, stage1.getComponent(vRow).getReal())),
+                            stage1.getComponent(vRow).getReal() > 0 ? s.getField().getZero() : s.getPi(),
+                            s.getField().getZero());
                 }
             } else {
                 final T s = stage2.getComponent(vCol);
@@ -489,22 +632,24 @@ public enum RotationOrder {
                 if (s.square().add(c.square()).getReal() > 1.0e-30) {
                     // regular case
                     return buildArray(FastMath.atan2(s, c),
-                                      safeAcos(stage1.getComponent(vRow), stage2.getComponent(vRow), missing.getComponent(vRow)),
-                                      FastMath.atan2(stage2.getComponent(vRow), missing.getComponent(vRow).multiply(sign)));
+                            safeAcos(stage1.getComponent(vRow), stage2.getComponent(vRow), missing.getComponent(vRow)),
+                            FastMath.atan2(stage2.getComponent(vRow), missing.getComponent(vRow).multiply(sign)));
                 } else {
                     // near singularity
                     final FieldVector3D<T> midRow = rotation.applyInverseTo(stage2.getAxis());
                     return buildArray(FastMath.atan2(missing.getComponent(midRow).multiply(-sign), stage2.getComponent(midRow)).
-                                      multiply(FastMath.copySign(1, stage1.getComponent(vRow).getReal())),
-                                      stage1.getComponent(vRow).getReal() > 0 ? s.getField().getZero() : s.getPi(),
-                                      s.getField().getZero());
+                                    multiply(FastMath.copySign(1, stage1.getComponent(vRow).getReal())),
+                            stage1.getComponent(vRow).getReal() > 0 ? s.getField().getZero() : s.getPi(),
+                            s.getField().getZero());
                 }
             }
         }
     }
 
-    /** Get the simplest column vector from the rotation matrix.
-     * @param rotation rotation
+    /**
+     * Get the simplest column vector from the rotation matrix.
+     *
+     * @param rotation   rotation
      * @param convention convention to use for the semantics of the angle
      * @return column vector
      * @since 3.1
@@ -512,12 +657,14 @@ public enum RotationOrder {
     private Vector3D getColumnVector(final Rotation rotation,
                                      final RotationConvention convention) {
         return rotation.applyTo(convention == RotationConvention.VECTOR_OPERATOR ?
-                                stage3.getAxis() :
-                                stage1.getAxis());
+                stage3.getAxis() :
+                stage1.getAxis());
     }
 
-    /** Get the simplest row vector from the rotation matrix.
-     * @param rotation rotation
+    /**
+     * Get the simplest row vector from the rotation matrix.
+     *
+     * @param rotation   rotation
      * @param convention convention to use for the semantics of the angle
      * @return row vector
      * @since 3.1
@@ -525,13 +672,15 @@ public enum RotationOrder {
     private Vector3D getRowVector(final Rotation rotation,
                                   final RotationConvention convention) {
         return rotation.applyInverseTo(convention == RotationConvention.VECTOR_OPERATOR ?
-                                       stage1.getAxis() :
-                                       stage3.getAxis());
+                stage1.getAxis() :
+                stage3.getAxis());
     }
 
-    /** Get the simplest column vector from the rotation matrix.
-     * @param <T> type of the field elements
-     * @param rotation rotation
+    /**
+     * Get the simplest column vector from the rotation matrix.
+     *
+     * @param <T>        type of the field elements
+     * @param rotation   rotation
      * @param convention convention to use for the semantics of the angle
      * @return column vector
      * @since 3.1
@@ -539,13 +688,15 @@ public enum RotationOrder {
     private <T extends CalculusFieldElement<T>> FieldVector3D<T> getColumnVector(final FieldRotation<T> rotation,
                                                                                  final RotationConvention convention) {
         return rotation.applyTo(convention == RotationConvention.VECTOR_OPERATOR ?
-                                stage3.getAxis() :
-                                stage1.getAxis());
+                stage3.getAxis() :
+                stage1.getAxis());
     }
 
-    /** Get the simplest row vector from the rotation matrix.
-     * @param <T> type of the field elements
-     * @param rotation rotation
+    /**
+     * Get the simplest row vector from the rotation matrix.
+     *
+     * @param <T>        type of the field elements
+     * @param rotation   rotation
      * @param convention convention to use for the semantics of the angle
      * @return row vector
      * @since 3.1
@@ -553,98 +704,8 @@ public enum RotationOrder {
     private <T extends CalculusFieldElement<T>> FieldVector3D<T> getRowVector(final FieldRotation<T> rotation,
                                                                               final RotationConvention convention) {
         return rotation.applyInverseTo(convention == RotationConvention.VECTOR_OPERATOR ?
-                                       stage1.getAxis() :
-                                       stage3.getAxis());
-    }
-
-    /** Safe computation of acos(some vector coordinate) working around singularities.
-     * @param cos  cosine coordinate
-     * @param sin1 one of the sine coordinates
-     * @param sin2 other sine coordinate
-     * @return acos of the coordinate
-     * @since 3.1
-     */
-    private static double safeAcos(final double cos, final double sin1, final double sin2) {
-        if (cos < -SAFE_SWITCH) {
-            return FastMath.PI - FastMath.asin(FastMath.sqrt(sin1 * sin1 + sin2 * sin2));
-        } else if (cos > SAFE_SWITCH) {
-            return FastMath.asin(FastMath.sqrt(sin1 * sin1 + sin2 * sin2));
-        } else {
-            return FastMath.acos(cos);
-        }
-    }
-
-    /** Safe computation of asin(some vector coordinate) working around singularities.
-     * @param sin sine coordinate
-     * @param cos1 one of the cosine coordinates
-     * @param cos2 other cosine coordinate
-     * @return asin of the coordinate
-     * @since 3.1
-     */
-    private static double safeAsin(final double sin, final double cos1, final double cos2) {
-        if (sin < -SAFE_SWITCH) {
-            return -FastMath.acos(FastMath.sqrt(cos1 * cos1 + cos2 * cos2));
-        } else if (sin > SAFE_SWITCH) {
-            return FastMath.acos(FastMath.sqrt(cos1 * cos1 + cos2 * cos2));
-        } else {
-            return FastMath.asin(sin);
-        }
-    }
-
-    /** Safe computation of acos(some vector coordinate) working around singularities.
-     * @param <T> type of the field elements
-     * @param cos  cosine coordinate
-     * @param sin1 one of the sine coordinates
-     * @param sin2 other sine coordinate
-     * @return acos of the coordinate
-     * @since 3.1
-     */
-    private static <T extends CalculusFieldElement<T>> T safeAcos(final T cos,
-                                                                  final T sin1,
-                                                                  final T sin2) {
-        if (cos.getReal() < -SAFE_SWITCH) {
-            return FastMath.asin(FastMath.sqrt(sin1.square().add(sin2.square()))).subtract(sin1.getPi()).negate();
-        } else if (cos.getReal() > SAFE_SWITCH) {
-            return FastMath.asin(FastMath.sqrt(sin1.square().add(sin2.square())));
-        } else {
-            return FastMath.acos(cos);
-        }
-    }
-
-    /** Safe computation of asin(some vector coordinate) working around singularities.
-     * @param <T> type of the field elements
-     * @param sin sine coordinate
-     * @param cos1 one of the cosine coordinates
-     * @param cos2 other cosine coordinate
-     * @return asin of the coordinate
-     * @since 3.1
-     */
-    private static <T extends CalculusFieldElement<T>> T safeAsin(final T sin,
-                                                                  final T cos1,
-                                                                  final T cos2) {
-        if (sin.getReal() < -SAFE_SWITCH) {
-            return FastMath.acos(FastMath.sqrt(cos1.square().add(cos2.square()))).negate();
-        } else if (sin.getReal() > SAFE_SWITCH) {
-            return FastMath.acos(FastMath.sqrt(cos1.square().add(cos2.square())));
-        } else {
-            return FastMath.asin(sin);
-        }
-    }
-
-    /** Create a dimension 3 array.
-     * @param <T> type of the field elements
-     * @param a0 first array element
-     * @param a1 second array element
-     * @param a2 third array element
-     * @return new array
-     * @since 3.1
-     */
-    private static <T extends CalculusFieldElement<T>> T[] buildArray(final T a0, final T a1, final T a2) {
-        final T[] array = MathArrays.buildArray(a0.getField(), 3);
-        array[0] = a0;
-        array[1] = a1;
-        array[2] = a2;
-        return array;
+                stage1.getAxis() :
+                stage3.getAxis());
     }
 
 }

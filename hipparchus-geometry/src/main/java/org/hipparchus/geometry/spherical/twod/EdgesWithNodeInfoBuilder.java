@@ -16,9 +16,6 @@
  */
 package org.hipparchus.geometry.spherical.twod;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hipparchus.geometry.partitioning.BSPTree;
 import org.hipparchus.geometry.partitioning.BSPTreeVisitor;
 import org.hipparchus.geometry.partitioning.BoundaryAttribute;
@@ -27,36 +24,50 @@ import org.hipparchus.geometry.spherical.oned.ArcsSet;
 import org.hipparchus.geometry.spherical.oned.S1Point;
 import org.hipparchus.util.FastMath;
 
-/** Visitor building edges.
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Visitor building edges.
+ *
  * @since 1.4
  */
 class EdgesWithNodeInfoBuilder implements BSPTreeVisitor<Sphere2D, S2Point, Circle, SubCircle> {
 
-    /** Tolerance for close nodes connection. */
+    /**
+     * Tolerance for close nodes connection.
+     */
     private final double tolerance;
 
-    /** Built segments. */
+    /**
+     * Built segments.
+     */
     private final List<EdgeWithNodeInfo> edges;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param tolerance below which points are consider to be identical
      */
     EdgesWithNodeInfoBuilder(final double tolerance) {
         this.tolerance = tolerance;
-        this.edges     = new ArrayList<>();
+        this.edges = new ArrayList<>();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Order visitOrder(final BSPTree<Sphere2D, S2Point, Circle, SubCircle> node) {
         return Order.MINUS_SUB_PLUS;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void visitInternalNode(final BSPTree<Sphere2D, S2Point, Circle, SubCircle> node) {
-        @SuppressWarnings("unchecked")
-        final BoundaryAttribute<Sphere2D, S2Point, Circle, SubCircle> attribute =
+        @SuppressWarnings("unchecked") final BoundaryAttribute<Sphere2D, S2Point, Circle, SubCircle> attribute =
                 (BoundaryAttribute<Sphere2D, S2Point, Circle, SubCircle>) node.getAttribute();
         final Iterable<BSPTree<Sphere2D, S2Point, Circle, SubCircle>> splitters = attribute.getSplitters();
         if (attribute.getPlusOutside() != null) {
@@ -67,31 +78,35 @@ class EdgesWithNodeInfoBuilder implements BSPTreeVisitor<Sphere2D, S2Point, Circ
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void visitLeafNode(final BSPTree<Sphere2D, S2Point, Circle, SubCircle> node) {
     }
 
-    /** Add the contribution of a boundary edge.
-     * @param sub boundary facet
-     * @param node node to which the edge belongs
+    /**
+     * Add the contribution of a boundary edge.
+     *
+     * @param sub       boundary facet
+     * @param node      node to which the edge belongs
      * @param splitters splitters for the boundary facet
-     * @param reversed if true, the facet has the inside on its plus side
+     * @param reversed  if true, the facet has the inside on its plus side
      */
     private void addContribution(final SubCircle sub, final BSPTree<Sphere2D, S2Point, Circle, SubCircle> node,
                                  final Iterable<BSPTree<Sphere2D, S2Point, Circle, SubCircle>> splitters,
                                  final boolean reversed) {
-        final Circle circle  = sub.getHyperplane();
+        final Circle circle = sub.getHyperplane();
         final List<Arc> arcs = ((ArcsSet) sub.getRemainingRegion()).asList();
         for (final Arc a : arcs) {
 
             // find the 2D points
             final Vertex startS = new Vertex(circle.toSpace(new S1Point(a.getInf())));
-            final Vertex endS   = new Vertex(circle.toSpace(new S1Point(a.getSup())));
+            final Vertex endS = new Vertex(circle.toSpace(new S1Point(a.getSup())));
 
             // recover the connectivity information
             final BSPTree<Sphere2D, S2Point, Circle, SubCircle> startN = selectClosest(startS.getLocation(), splitters);
-            final BSPTree<Sphere2D, S2Point, Circle, SubCircle> endN   = selectClosest(endS.getLocation(), splitters);
+            final BSPTree<Sphere2D, S2Point, Circle, SubCircle> endN = selectClosest(endS.getLocation(), splitters);
 
             if (reversed) {
                 edges.add(new EdgeWithNodeInfo(endS, startS, a.getSize(), circle.getReverse(), node, endN, startN));
@@ -102,13 +117,15 @@ class EdgesWithNodeInfoBuilder implements BSPTreeVisitor<Sphere2D, S2Point, Circ
         }
     }
 
-    /** Select the node whose cut sub-hyperplane is closest to specified point.
-     * @param point reference point
+    /**
+     * Select the node whose cut sub-hyperplane is closest to specified point.
+     *
+     * @param point      reference point
      * @param candidates candidate nodes
      * @return node closest to point, or null if no node is closer than tolerance
      */
     private BSPTree<Sphere2D, S2Point, Circle, SubCircle>
-        selectClosest(final S2Point point, final Iterable<BSPTree<Sphere2D, S2Point, Circle, SubCircle>> candidates) {
+    selectClosest(final S2Point point, final Iterable<BSPTree<Sphere2D, S2Point, Circle, SubCircle>> candidates) {
 
         if (point == null) {
             return null;
@@ -121,7 +138,7 @@ class EdgesWithNodeInfoBuilder implements BSPTreeVisitor<Sphere2D, S2Point, Circ
             final double distance = FastMath.abs(node.getCut().getHyperplane().getOffset(point));
             if (distance < min) {
                 selected = node;
-                min      = distance;
+                min = distance;
             }
         }
 
@@ -129,7 +146,9 @@ class EdgesWithNodeInfoBuilder implements BSPTreeVisitor<Sphere2D, S2Point, Circ
 
     }
 
-    /** Get the edges.
+    /**
+     * Get the edges.
+     *
      * @return built edges
      */
     public List<EdgeWithNodeInfo> getEdges() {

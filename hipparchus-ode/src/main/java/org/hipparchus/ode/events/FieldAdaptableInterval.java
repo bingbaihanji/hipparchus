@@ -20,14 +20,27 @@ package org.hipparchus.ode.events;
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.ode.FieldODEStateAndDerivative;
 
-/** This interface represents an event checking interval that depends on state.
-*
-* @see ODEEventDetector
-* @since 3.0
-* @param <T> the type of the field elements
-*/
+/**
+ * This interface represents an event checking interval that depends on state.
+ *
+ * @param <T> the type of the field elements
+ * @see ODEEventDetector
+ * @since 3.0
+ */
 @FunctionalInterface
 public interface FieldAdaptableInterval<T extends CalculusFieldElement<T>> {
+
+    /**
+     * Create a constant interval from the input.
+     *
+     * @param <W>      field type
+     * @param maxCheck maximum check value
+     * @return constant interval
+     * @since 4.0
+     */
+    static <W extends CalculusFieldElement<W>> FieldAdaptableInterval<W> of(final double maxCheck) {
+        return (state, isForward) -> maxCheck;
+    }
 
     /**
      * Get the current value of maximal time interval between events handler checks.
@@ -37,15 +50,4 @@ public interface FieldAdaptableInterval<T extends CalculusFieldElement<T>> {
      * @return current value of maximal time interval between events handler checks (only as a double)
      */
     double currentInterval(FieldODEStateAndDerivative<T> state, boolean isForward);
-
-    /**
-     * Create a constant interval from the input.
-     * @param <W> field type
-     * @param maxCheck maximum check value
-     * @return constant interval
-     * @since 4.0
-     */
-    static <W extends CalculusFieldElement<W>> FieldAdaptableInterval<W> of(final double maxCheck) {
-        return (state, isForward) -> maxCheck;
-    }
 }

@@ -28,9 +28,10 @@ public interface CalculusFieldUnivariateMatrixFunction<T extends CalculusFieldEl
 
     /**
      * Compute the value for the function.
+     *
      * @param x the point for which the function value should be computed
      * @return the value
      */
-     T[][] value(T x);
+    T[][] value(T x);
 
 }

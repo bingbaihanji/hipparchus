@@ -33,7 +33,7 @@ import org.hipparchus.util.MathArrays;
 /**
  * This class implements the Gill fourth order Runge-Kutta
  * integrator for Ordinary Differential Equations .
-
+ *
  * <p>This method is an explicit Runge-Kutta method, its Butcher-array
  * is the following one :</p>
  * <pre>
@@ -46,30 +46,36 @@ import org.hipparchus.util.MathArrays;
  * </pre>
  * <p>where q = sqrt(2)</p>
  *
+ * @param <T> the type of the field elements
  * @see EulerFieldIntegrator
  * @see ClassicalRungeKuttaFieldIntegrator
  * @see MidpointFieldIntegrator
  * @see ThreeEighthesFieldIntegrator
  * @see LutherFieldIntegrator
- * @param <T> the type of the field elements
  */
 
 public class GillFieldIntegrator<T extends CalculusFieldElement<T>>
-    extends FixedStepRungeKuttaFieldIntegrator<T> {
+        extends FixedStepRungeKuttaFieldIntegrator<T> {
 
-    /** Name of integration scheme. */
+    /**
+     * Name of integration scheme.
+     */
     public static final String METHOD_NAME = GillIntegrator.METHOD_NAME;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a fourth-order Gill integrator with the given step.
+     *
      * @param field field to which the time and state vector elements belong
-     * @param step integration step
+     * @param step  integration step
      */
     public GillFieldIntegrator(final Field<T> field, final T step) {
         super(field, METHOD_NAME, step);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[] getC() {
         final T[] c = MathArrays.buildArray(getField(), 3);
@@ -79,11 +85,13 @@ public class GillFieldIntegrator<T extends CalculusFieldElement<T>>
         return c;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[][] getA() {
 
-        final T two     = getField().getZero().add(2);
+        final T two = getField().getZero().add(2);
         final T sqrtTwo = two.sqrt();
 
         final T[][] a = MathArrays.buildArray(getField(), 3, -1);
@@ -99,11 +107,13 @@ public class GillFieldIntegrator<T extends CalculusFieldElement<T>>
         return a;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public T[] getB() {
 
-        final T two     = getField().getZero().add(2);
+        final T two = getField().getZero().add(2);
         final T sqrtTwo = two.sqrt();
 
         final T[] b = MathArrays.buildArray(getField(), 4);
@@ -116,15 +126,17 @@ public class GillFieldIntegrator<T extends CalculusFieldElement<T>>
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected GillFieldStateInterpolator<T>
-        createInterpolator(final boolean forward, T[][] yDotK,
-                           final FieldODEStateAndDerivative<T> globalPreviousState,
-                           final FieldODEStateAndDerivative<T> globalCurrentState,
-                           final FieldEquationsMapper<T> mapper) {
+    createInterpolator(final boolean forward, T[][] yDotK,
+                       final FieldODEStateAndDerivative<T> globalPreviousState,
+                       final FieldODEStateAndDerivative<T> globalCurrentState,
+                       final FieldEquationsMapper<T> mapper) {
         return new GillFieldStateInterpolator<>(getField(), forward, yDotK, globalPreviousState, globalCurrentState,
-                                                globalPreviousState, globalCurrentState, mapper);
+                globalPreviousState, globalCurrentState, mapper);
     }
 
 }

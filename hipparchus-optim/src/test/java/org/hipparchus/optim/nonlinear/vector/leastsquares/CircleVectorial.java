@@ -21,11 +21,11 @@
  */
 package org.hipparchus.optim.nonlinear.vector.leastsquares;
 
-import java.util.ArrayList;
-
 import org.hipparchus.analysis.MultivariateMatrixFunction;
 import org.hipparchus.analysis.MultivariateVectorFunction;
 import org.hipparchus.geometry.euclidean.twod.Vector2D;
+
+import java.util.ArrayList;
 
 /**
  * Class used in the tests.
@@ -34,7 +34,7 @@ class CircleVectorial {
     private ArrayList<Vector2D> points;
 
     public CircleVectorial() {
-        points  = new ArrayList<Vector2D>();
+        points = new ArrayList<Vector2D>();
     }
 
     public void addPoint(double px, double py) {

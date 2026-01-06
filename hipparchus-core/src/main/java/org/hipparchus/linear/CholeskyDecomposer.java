@@ -17,35 +17,44 @@
 
 package org.hipparchus.linear;
 
-/** Matrix decomposer using Cholseky decomposition.
+/**
+ * Matrix decomposer using Cholseky decomposition.
+ *
  * @since 1.3
  */
 public class CholeskyDecomposer implements MatrixDecomposer {
 
-    /** Threshold above which off-diagonal elements are considered too different and matrix not symmetric. */
+    /**
+     * Threshold above which off-diagonal elements are considered too different and matrix not symmetric.
+     */
     private final double relativeSymmetryThreshold;
 
-    /** Threshold below which diagonal elements are considered null and matrix not positive definite. */
+    /**
+     * Threshold below which diagonal elements are considered null and matrix not positive definite.
+     */
     private final double absolutePositivityThreshold;
 
     /**
      * Creates a Cholesky decomposer with specify threshold for several matrices.
-     * @param relativeSymmetryThreshold threshold above which off-diagonal
-     * elements are considered too different and matrix not symmetric
+     *
+     * @param relativeSymmetryThreshold   threshold above which off-diagonal
+     *                                    elements are considered too different and matrix not symmetric
      * @param absolutePositivityThreshold threshold below which diagonal
-     * elements are considered null and matrix not positive definite
+     *                                    elements are considered null and matrix not positive definite
      */
     public CholeskyDecomposer(final double relativeSymmetryThreshold,
                               final double absolutePositivityThreshold) {
-        this.relativeSymmetryThreshold   = relativeSymmetryThreshold;
+        this.relativeSymmetryThreshold = relativeSymmetryThreshold;
         this.absolutePositivityThreshold = absolutePositivityThreshold;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DecompositionSolver decompose(final RealMatrix a) {
         return new CholeskyDecomposition(a, relativeSymmetryThreshold, absolutePositivityThreshold).
-               getSolver();
+                getSolver();
     }
 
 }

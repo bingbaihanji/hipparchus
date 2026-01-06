@@ -22,6 +22,7 @@
  * <a href="https://www.hipparchus.org/hipparchus-core/special.html#Elliptic_functions_and_integrals">user guide</a>
  * for a thorough explanation.
  * </p>
+ *
  * @since 2.0
  */
 package org.hipparchus.special.elliptic.legendre;

@@ -54,13 +54,19 @@ import java.util.List;
  */
 public class KalmanSmoother implements KalmanObserver {
 
-    /** Decomposer to use for gain calculation. */
+    /**
+     * Decomposer to use for gain calculation.
+     */
     private final MatrixDecomposer decomposer;
 
-    /** Storage for smoother gain matrices. */
+    /**
+     * Storage for smoother gain matrices.
+     */
     private final List<SmootherData> smootherData;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param decomposer decomposer to use for the smoother gain calculations
      */
     public KalmanSmoother(final MatrixDecomposer decomposer) {
@@ -101,10 +107,12 @@ public class KalmanSmoother implements KalmanObserver {
         ));
     }
 
-    /** Backwards smooth.
+    /**
+     * Backwards smooth.
      * This is a backward pass over the filtered data, recursively calculating smoothed states, using the
      * Rauch-Tung-Striebel (RTS) formulation.
      * Note that the list result is a `LinkedList`, not an `ArrayList`.
+     *
      * @return list of smoothed states
      */
     public List<ProcessEstimate> backwardsSmooth() {
@@ -145,24 +153,38 @@ public class KalmanSmoother implements KalmanObserver {
         return smootherResults;
     }
 
-    /** Container for smoother data. */
+    /**
+     * Container for smoother data.
+     */
     private static class SmootherData {
-        /** Process time (typically the time or index of a measurement). */
+        /**
+         * Process time (typically the time or index of a measurement).
+         */
         private final double time;
 
-        /** Predicted state vector. */
+        /**
+         * Predicted state vector.
+         */
         private final RealVector predictedState;
 
-        /** Predicted covariance. */
+        /**
+         * Predicted covariance.
+         */
         private final RealMatrix predictedCovariance;
 
-        /** Corrected state vector. */
+        /**
+         * Corrected state vector.
+         */
         private final RealVector correctedState;
 
-        /** Corrected covariance. */
+        /**
+         * Corrected covariance.
+         */
         private final RealMatrix correctedCovariance;
 
-        /** Smoother gain. */
+        /**
+         * Smoother gain.
+         */
         private final RealMatrix smootherGain;
 
         SmootherData(final double time,
@@ -179,7 +201,9 @@ public class KalmanSmoother implements KalmanObserver {
             this.smootherGain = smootherGain;
         }
 
-        /** Get the process time.
+        /**
+         * Get the process time.
+         *
          * @return process time (typically the time or index of a measurement)
          */
         public double getTime() {
@@ -188,6 +212,7 @@ public class KalmanSmoother implements KalmanObserver {
 
         /**
          * Get predicted state
+         *
          * @return predicted state
          */
         public RealVector getPredictedState() {
@@ -196,6 +221,7 @@ public class KalmanSmoother implements KalmanObserver {
 
         /**
          * Get predicted covariance
+         *
          * @return predicted covariance
          */
         public RealMatrix getPredictedCovariance() {
@@ -204,6 +230,7 @@ public class KalmanSmoother implements KalmanObserver {
 
         /**
          * Get corrected state
+         *
          * @return corrected state
          */
         public RealVector getCorrectedState() {
@@ -212,6 +239,7 @@ public class KalmanSmoother implements KalmanObserver {
 
         /**
          * Get corrected covariance
+         *
          * @return corrected covariance
          */
         public RealMatrix getCorrectedCovariance() {
@@ -220,6 +248,7 @@ public class KalmanSmoother implements KalmanObserver {
 
         /**
          * Get smoother gain (for previous time-step)
+         *
          * @return smoother gain
          */
         public RealMatrix getSmootherGain() {

@@ -25,35 +25,39 @@ import org.hipparchus.util.Pair;
 /**
  * Factory that creates Gauss-type quadrature rule using Laguerre polynomials.
  *
- * @see <a href="http://en.wikipedia.org/wiki/Gauss%E2%80%93Laguerre_quadrature">Gauss-Laguerre quadrature (Wikipedia)</a>
  * @param <T> Type of the number used to represent the points and weights of
- * the quadrature rules.
+ *            the quadrature rules.
+ * @see <a href="http://en.wikipedia.org/wiki/Gauss%E2%80%93Laguerre_quadrature">Gauss-Laguerre quadrature (Wikipedia)</a>
  * @since 2.0
  */
 public class FieldLaguerreRuleFactory<T extends CalculusFieldElement<T>> extends FieldAbstractRuleFactory<T> {
 
-    /** Simple constructor
+    /**
+     * Simple constructor
+     *
      * @param field field to which rule coefficients belong
      */
     public FieldLaguerreRuleFactory(final Field<T> field) {
         super(field);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Pair<T[], T[]> computeRule(int numberOfPoints)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
 
         final Field<T> field = getField();
 
         // find nodes as roots of Laguerre polynomial
-        final Laguerre<T> p      =  new Laguerre<>(numberOfPoints);
-        final T[]      points = findRoots(numberOfPoints, p::ratio);
+        final Laguerre<T> p = new Laguerre<>(numberOfPoints);
+        final T[] points = findRoots(numberOfPoints, p::ratio);
 
         // compute weights
         final T[] weights = MathArrays.buildArray(field, numberOfPoints);
-        final int      n1         = numberOfPoints + 1;
-        final long     n1Squared  = n1 * (long) n1;
+        final int n1 = numberOfPoints + 1;
+        final long n1Squared = n1 * (long) n1;
         final Laguerre<T> laguerreN1 = new Laguerre<>(n1);
         for (int i = 0; i < numberOfPoints; i++) {
             final T y = laguerreN1.value(points[i]);
@@ -64,22 +68,30 @@ public class FieldLaguerreRuleFactory<T extends CalculusFieldElement<T>> extends
 
     }
 
-    /** Laguerre polynomial.
+    /**
+     * Laguerre polynomial.
+     *
      * @param <T> Type of the field elements.
      */
     private static class Laguerre<T extends CalculusFieldElement<T>> {
 
-        /** Degree. */
+        /**
+         * Degree.
+         */
         private int degree;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
+         *
          * @param degree polynomial degree
          */
         Laguerre(int degree) {
             this.degree = degree;
         }
 
-        /** Evaluate polynomial.
+        /**
+         * Evaluate polynomial.
+         *
          * @param x point at which polynomial must be evaluated
          * @return value of the polynomial
          */
@@ -87,7 +99,9 @@ public class FieldLaguerreRuleFactory<T extends CalculusFieldElement<T>> extends
             return lNlNm1(x)[0];
         }
 
-        /** Compute ratio L(x)/L'(x).
+        /**
+         * Compute ratio L(x)/L'(x).
+         *
          * @param x point at which ratio must be computed
          * @return ratio L(x)/L'(x)
          */
@@ -96,7 +110,9 @@ public class FieldLaguerreRuleFactory<T extends CalculusFieldElement<T>> extends
             return x.multiply(l[0]).divide(l[0].subtract(l[1]).multiply(degree));
         }
 
-        /** Compute Lₙ(x) and Lₙ₋₁(x).
+        /**
+         * Compute Lₙ(x) and Lₙ₋₁(x).
+         *
          * @param x point at which polynomials are evaluated
          * @return array containing Lₙ(x) at index 0 and Lₙ₋₁(x) at index 1
          */

@@ -29,29 +29,24 @@ import org.hipparchus.exception.MathIllegalArgumentException;
  *
  */
 public class MaxIter implements OptimizationData {
-    /** Allowed number of evalutations. */
+    /**
+     * Allowed number of evalutations.
+     */
     private final int max;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param max Allowed number of iterations.
      * @throws MathIllegalArgumentException if {@code max <= 0}.
      */
     public MaxIter(int max) {
         if (max <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_SMALL_BOUND_EXCLUDED,
-                                                   max, 0);
+                    max, 0);
         }
 
         this.max = max;
-    }
-
-    /**
-     * Gets the maximum number of evaluations.
-     *
-     * @return the allowed number of evaluations.
-     */
-    public int getMaxIter() {
-        return max;
     }
 
     /**
@@ -63,5 +58,14 @@ public class MaxIter implements OptimizationData {
      */
     public static MaxIter unlimited() {
         return new MaxIter(Integer.MAX_VALUE);
+    }
+
+    /**
+     * Gets the maximum number of evaluations.
+     *
+     * @return the allowed number of evaluations.
+     */
+    public int getMaxIter() {
+        return max;
     }
 }

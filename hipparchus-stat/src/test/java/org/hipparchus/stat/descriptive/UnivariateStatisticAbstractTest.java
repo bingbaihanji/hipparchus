@@ -29,9 +29,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link UnivariateStatistic} class.
@@ -62,7 +60,7 @@ public abstract class UnivariateStatisticAbstractTest {
 
 
     protected double weightedMean = 12.366995073891626d;
-    protected double weightedVar =   9.974760968886391d;
+    protected double weightedVar = 9.974760968886391d;
     protected double weightedStd = FastMath.sqrt(weightedVar);
     protected double weightedProduct = 8517647448765288000000d;
     protected double weightedSum = 251.05d;
@@ -70,24 +68,24 @@ public abstract class UnivariateStatisticAbstractTest {
     protected double tolerance = 10E-12;
 
     protected double[] testArray =
-        { 12.5, 12.0, 11.8, 14.2, 14.9, 14.5, 21.0,  8.2, 10.3, 11.3,
-          14.1,  9.9, 12.2, 12.0, 12.1, 11.0, 19.8, 11.0, 10.0,  8.8,
-           9.0, 12.3 };
+            {12.5, 12.0, 11.8, 14.2, 14.9, 14.5, 21.0, 8.2, 10.3, 11.3,
+                    14.1, 9.9, 12.2, 12.0, 12.1, 11.0, 19.8, 11.0, 10.0, 8.8,
+                    9.0, 12.3};
 
     protected double[] testWeightsArray =
-        {  1.5,  0.8,  1.2,  0.4,  0.8,  1.8,  1.2,  1.1,  1.0,  0.7,
-           1.3,  0.6,  0.7,  1.3,  0.7,  1.0,  0.4,  0.1,  1.4,  0.9,
-           1.1,  0.3 };
+            {1.5, 0.8, 1.2, 0.4, 0.8, 1.8, 1.2, 1.1, 1.0, 0.7,
+                    1.3, 0.6, 0.7, 1.3, 0.7, 1.0, 0.4, 0.1, 1.4, 0.9,
+                    1.1, 0.3};
 
     protected double[] identicalWeightsArray =
-        {  0.5,  0.5,  0.5,  0.5,  0.5,  0.5,  0.5,  0.5,  0.5,  0.5,
-           0.5,  0.5,  0.5,  0.5,  0.5,  0.5,  0.5,  0.5,  0.5,  0.5,
-           0.5,  0.5 };
+            {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+                    0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+                    0.5, 0.5};
 
     protected double[] unitWeightsArray =
-        {  1.0,  1.0,  1.0,  1.0,  1.0,  1.0,  1.0,  1.0,  1.0,  1.0,
-           1.0,  1.0,  1.0,  1.0,  1.0,  1.0,  1.0,  1.0,  1.0,  1.0,
-           1.0,  1.0 };
+            {1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+                    1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+                    1.0, 1.0};
 
     public abstract UnivariateStatistic getUnivariateStatistic();
 
@@ -130,19 +128,19 @@ public abstract class UnivariateStatisticAbstractTest {
         System.arraycopy(testArray, 0, arrayZero, 0, 5);
         System.arraycopy(testWeightsArray, 0, weightZero, 0, 5);
         assertEquals(stat.evaluate(arrayZero, weightZero),
-                            stat.evaluate(testArray, testWeightsArray, 0, 5), 0);
+                stat.evaluate(testArray, testWeightsArray, 0, 5), 0);
         final double[] arrayOne = new double[5];
         final double[] weightOne = new double[5];
         System.arraycopy(testArray, 5, arrayOne, 0, 5);
         System.arraycopy(testWeightsArray, 5, weightOne, 0, 5);
         assertEquals(stat.evaluate(arrayOne, weightOne),
-                            stat.evaluate(testArray, testWeightsArray, 5, 5), 0);
+                stat.evaluate(testArray, testWeightsArray, 5, 5), 0);
         final double[] arrayEnd = new double[5];
         final double[] weightEnd = new double[5];
         System.arraycopy(testArray, testArray.length - 5, arrayEnd, 0, 5);
         System.arraycopy(testWeightsArray, testArray.length - 5, weightEnd, 0, 5);
         assertEquals(stat.evaluate(arrayEnd, weightEnd),
-                            stat.evaluate(testArray, testWeightsArray, testArray.length - 5, 5), 0);
+                stat.evaluate(testArray, testWeightsArray, testArray.length - 5, 5), 0);
     }
 
     @Test
@@ -226,12 +224,12 @@ public abstract class UnivariateStatisticAbstractTest {
         // on array of repeated values
         WeightedEvaluation weightedStatistic = (WeightedEvaluation) statistic;
         UnitTestUtils.customAssertRelativelyEquals(statistic.evaluate(repeatedValues),
-                                                   weightedStatistic.evaluate(values, weights, 0, values.length),
-                                                   10E-12);
+                weightedStatistic.evaluate(values, weights, 0, values.length),
+                10E-12);
 
         // Check consistency of weighted evaluation methods
         assertEquals(weightedStatistic.evaluate(values, weights, 0, values.length),
-                            weightedStatistic.evaluate(values, weights), Double.MIN_VALUE);
+                weightedStatistic.evaluate(values, weights), Double.MIN_VALUE);
 
     }
 

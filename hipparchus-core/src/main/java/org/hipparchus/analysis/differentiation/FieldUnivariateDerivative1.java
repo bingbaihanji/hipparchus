@@ -24,7 +24,8 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
 
-/** Class representing both the value and the differentials of a function.
+/**
+ * Class representing both the value and the differentials of a function.
  * <p>This class is a stripped-down version of {@link FieldDerivativeStructure}
  * with only one {@link FieldDerivativeStructure#getFreeParameters() free parameter}
  * and {@link FieldDerivativeStructure#getOrder() derivation order} also limited to one.
@@ -41,6 +42,7 @@ import org.hipparchus.util.MathUtils;
  * to compute the derivatives by themselves and allowing to switch for one
  * derivative implementation to another as they all share the same filed API.</p>
  * <p>Instances of this class are guaranteed to be immutable.</p>
+ *
  * @param <T> the type of the function parameters and value
  * @see DerivativeStructure
  * @see UnivariateDerivative1
@@ -52,16 +54,22 @@ import org.hipparchus.util.MathUtils;
  * @since 1.7
  */
 public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
-    extends FieldUnivariateDerivative<T, FieldUnivariateDerivative1<T>>
+        extends FieldUnivariateDerivative<T, FieldUnivariateDerivative1<T>>
         implements FieldDerivative1<T, FieldUnivariateDerivative1<T>> {
 
-    /** Value of the function. */
+    /**
+     * Value of the function.
+     */
     private final T f0;
 
-    /** First derivative of the function. */
+    /**
+     * First derivative of the function.
+     */
     private final T f1;
 
-    /** Build an instance with values and derivative.
+    /**
+     * Build an instance with values and derivative.
+     *
      * @param f0 value of the function
      * @param f1 first derivative of the function
      */
@@ -70,10 +78,12 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         this.f1 = f1;
     }
 
-    /** Build an instance from a {@link FieldDerivativeStructure}.
+    /**
+     * Build an instance from a {@link FieldDerivativeStructure}.
+     *
      * @param ds derivative structure
-     * @exception MathIllegalArgumentException if either {@code ds} parameters
-     * is not 1 or {@code ds} order is not 1
+     * @throws MathIllegalArgumentException if either {@code ds} parameters
+     *                                      is not 1 or {@code ds} order is not 1
      */
     public FieldUnivariateDerivative1(final FieldDerivativeStructure<T> ds) throws MathIllegalArgumentException {
         MathUtils.checkDimension(ds.getFreeParameters(), 1);
@@ -82,33 +92,60 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         this.f1 = ds.getPartialDerivative(1);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * Compute a<sup>x</sup> where a is a double and x a {@link FieldUnivariateDerivative1}
+     *
+     * @param a   number to exponentiate
+     * @param x   power to apply
+     * @param <T> the type of the function parameters and value
+     * @return a<sup>x</sup>
+     */
+    public static <T extends CalculusFieldElement<T>> FieldUnivariateDerivative1<T> pow(final double a, final FieldUnivariateDerivative1<T> x) {
+        if (a == 0) {
+            return x.getField().getZero();
+        } else {
+            final T aX = FastMath.pow(x.f0.newInstance(a), x.f0);
+            return new FieldUnivariateDerivative1<>(aX, aX.multiply(FastMath.log(a)).multiply(x.f1));
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> newInstance(final double value) {
         final T zero = f0.getField().getZero();
         return new FieldUnivariateDerivative1<>(zero.newInstance(value), zero);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> newInstance(final T value) {
         final T zero = f0.getField().getZero();
         return new FieldUnivariateDerivative1<>(value, zero);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> withValue(final T value) {
         return new FieldUnivariateDerivative1<>(value, f1);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> getAddendum() {
         return new FieldUnivariateDerivative1<>(f0.getField().getZero(), f1);
     }
 
-    /** Get the value part of the univariate derivative.
+    /**
+     * Get the value part of the univariate derivative.
+     *
      * @return value part of the univariate derivative
      */
     @Override
@@ -116,7 +153,9 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return f0;
     }
 
-    /** Get a derivative from the univariate derivative.
+    /**
+     * Get a derivative from the univariate derivative.
+     *
      * @param n derivation order (must be between 0 and {@link #getOrder()}, both inclusive)
      * @return n<sup>th</sup> derivative, or {@code NaN} if n is
      * either negative or strictly larger than {@link #getOrder()}
@@ -124,16 +163,18 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
     @Override
     public T getDerivative(final int n) {
         switch (n) {
-            case 0 :
+            case 0:
                 return f0;
-            case 1 :
+            case 1:
                 return f1;
-            default :
+            default:
                 throw new MathIllegalArgumentException(LocalizedCoreFormats.DERIVATION_ORDER_NOT_ALLOWED, n);
         }
     }
 
-    /** Get the first derivative.
+    /**
+     * Get the first derivative.
+     *
      * @return first derivative
      * @see #getValue()
      */
@@ -141,14 +182,18 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return f1;
     }
 
-    /** Get the {@link Field} the value and parameters of the function belongs to.
+    /**
+     * Get the {@link Field} the value and parameters of the function belongs to.
+     *
      * @return {@link Field} the value and parameters of the function belongs to
      */
     public Field<T> getValueField() {
         return f0.getField();
     }
 
-    /** Convert the instance to a {@link FieldDerivativeStructure}.
+    /**
+     * Convert the instance to a {@link FieldDerivativeStructure}.
+     *
      * @return derivative structure with same value and derivative as the instance
      */
     @Override
@@ -156,31 +201,41 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return getField().getConversionFactory().build(f0, f1);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> add(final double a) {
         return new FieldUnivariateDerivative1<>(f0.add(a), f1);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> add(final FieldUnivariateDerivative1<T> a) {
         return new FieldUnivariateDerivative1<>(f0.add(a.f0), f1.add(a.f1));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> subtract(final double a) {
         return new FieldUnivariateDerivative1<>(f0.subtract(a), f1);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> subtract(final FieldUnivariateDerivative1<T> a) {
         return new FieldUnivariateDerivative1<>(f0.subtract(a.f0), f1.subtract(a.f1));
     }
 
-    /** '&times;' operator.
+    /**
+     * '&times;' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this&times;a
      */
@@ -188,26 +243,34 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return new FieldUnivariateDerivative1<>(f0.multiply(a), f1.multiply(a));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> multiply(final int n) {
         return new FieldUnivariateDerivative1<>(f0.multiply(n), f1.multiply(n));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> multiply(final double a) {
         return new FieldUnivariateDerivative1<>(f0.multiply(a), f1.multiply(a));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> multiply(final FieldUnivariateDerivative1<T> a) {
         return new FieldUnivariateDerivative1<>(f0.multiply(a.f0),
-                                                a.f0.linearCombination(f1, a.f0, f0, a.f1));
+                a.f0.linearCombination(f1, a.f0, f0, a.f1));
     }
 
-    /** '&divide;' operator.
+    /**
+     * '&divide;' operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this&divide;a
      */
@@ -216,23 +279,29 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return new FieldUnivariateDerivative1<>(f0.multiply(inv1), f1.multiply(inv1));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> divide(final double a) {
         final double inv1 = 1.0 / a;
         return new FieldUnivariateDerivative1<>(f0.multiply(inv1), f1.multiply(inv1));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> divide(final FieldUnivariateDerivative1<T> a) {
         final T inv1 = a.f0.reciprocal();
         final T inv2 = inv1.multiply(inv1);
         return new FieldUnivariateDerivative1<>(f0.multiply(inv1),
-                                                a.f0.linearCombination(f1, a.f0, f0.negate(), a.f1).multiply(inv2));
+                a.f0.linearCombination(f1, a.f0, f0.negate(), a.f1).multiply(inv2));
     }
 
-    /** IEEE remainder operator.
+    /**
+     * IEEE remainder operator.
+     *
      * @param a right hand side parameter of the operator
      * @return this - n &times; a where n is the closest integer to this/a
      * (the even integer is chosen for n if this/a is halfway between two integers)
@@ -241,31 +310,39 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return new FieldUnivariateDerivative1<>(FastMath.IEEEremainder(f0, a), f1);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> remainder(final double a) {
         return new FieldUnivariateDerivative1<>(FastMath.IEEEremainder(f0, a), f1);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> remainder(final FieldUnivariateDerivative1<T> a) {
 
         // compute k such that lhs % rhs = lhs - k rhs
         final T rem = FastMath.IEEEremainder(f0, a.f0);
-        final T k   = FastMath.rint(f0.subtract(rem).divide(a.f0));
+        final T k = FastMath.rint(f0.subtract(rem).divide(a.f0));
 
         return new FieldUnivariateDerivative1<>(rem, f1.subtract(k.multiply(a.f1)));
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> negate() {
         return new FieldUnivariateDerivative1<>(f0.negate(), f1.negate());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> abs() {
         if (Double.doubleToLongBits(f0.getReal()) < 0) {
@@ -292,7 +369,9 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> copySign(final FieldUnivariateDerivative1<T> sign) {
         long m = Double.doubleToLongBits(f0.getReal());
@@ -303,7 +382,9 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> copySign(final double sign) {
         long m = Double.doubleToLongBits(f0.getReal());
@@ -314,22 +395,26 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return negate(); // flip sign
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> scalb(final int n) {
         return new FieldUnivariateDerivative1<>(FastMath.scalb(f0, n), FastMath.scalb(f1, n));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> hypot(final FieldUnivariateDerivative1<T> y) {
 
         if (Double.isInfinite(f0.getReal()) || Double.isInfinite(y.f0.getReal())) {
             return new FieldUnivariateDerivative1<>(f0.newInstance(Double.POSITIVE_INFINITY),
-                                                    f0.getField().getZero());
+                    f0.getField().getZero());
         } else if (Double.isNaN(f0.getReal()) || Double.isNaN(y.f0.getReal())) {
             return new FieldUnivariateDerivative1<>(f0.newInstance(Double.NaN),
-                                                    f0.getField().getZero());
+                    f0.getField().getZero());
         } else {
 
             final int expX = getExponent();
@@ -361,7 +446,9 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         }
     }
 
-    /** Compute composition of the instance by a function.
+    /**
+     * Compute composition of the instance by a function.
+     *
      * @param g0 value of the function at the current point (i.e. at {@code g(getValue())})
      * @param g1 first derivative of the function at the current point (i.e. at {@code g'(getValue())})
      * @return g(this)
@@ -371,7 +458,9 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return new FieldUnivariateDerivative1<>(g0, g1.multiply(f1));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> rootN(final int n) {
         if (n == 2) {
@@ -384,28 +473,17 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1Field<T> getField() {
         return FieldUnivariateDerivative1Field.getUnivariateDerivative1Field(f0.getField());
     }
 
-    /** Compute a<sup>x</sup> where a is a double and x a {@link FieldUnivariateDerivative1}
-     * @param a number to exponentiate
-     * @param x power to apply
-     * @param <T> the type of the function parameters and value
-     * @return a<sup>x</sup>
+    /**
+     * {@inheritDoc}
      */
-    public static <T extends CalculusFieldElement<T>> FieldUnivariateDerivative1<T> pow(final double a, final FieldUnivariateDerivative1<T> x) {
-        if (a == 0) {
-            return x.getField().getZero();
-        } else {
-            final T aX = FastMath.pow(x.f0.newInstance(a), x.f0);
-            return new FieldUnivariateDerivative1<>(aX, aX.multiply(FastMath.log(a)).multiply(x.f1));
-        }
-    }
-
-    /** {@inheritDoc} */
     @Override
     public FieldUnivariateDerivative1<T> pow(final double p) {
         if (p == 0) {
@@ -416,7 +494,9 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> pow(final int n) {
         if (n == 0) {
@@ -427,27 +507,35 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> atan2(final FieldUnivariateDerivative1<T> x) {
         final T inv = f0.square().add(x.f0.square()).reciprocal();
         return new FieldUnivariateDerivative1<>(FastMath.atan2(f0, x.f0),
-                                                f0.linearCombination(x.f0, f1, x.f1.negate(), f0).multiply(inv));
+                f0.linearCombination(x.f0, f1, x.f1.negate(), f0).multiply(inv));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> toDegrees() {
         return new FieldUnivariateDerivative1<>(FastMath.toDegrees(f0), FastMath.toDegrees(f1));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> toRadians() {
         return new FieldUnivariateDerivative1<>(FastMath.toRadians(f0), FastMath.toRadians(f1));
     }
 
-    /** Evaluate Taylor expansion of a univariate derivative.
+    /**
+     * Evaluate Taylor expansion of a univariate derivative.
+     *
      * @param delta parameter offset Δx
      * @return value of the Taylor expansion at x + Δx
      */
@@ -455,7 +543,9 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         return f0.add(f1.multiply(delta));
     }
 
-    /** Evaluate Taylor expansion of a univariate derivative.
+    /**
+     * Evaluate Taylor expansion of a univariate derivative.
+     *
      * @param delta parameter offset Δx
      * @return value of the Taylor expansion at x + Δx
      */
@@ -465,6 +555,7 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
 
     /**
      * Compute a linear combination.
+     *
      * @param a Factors.
      * @param b Factors.
      * @return <code>&Sigma;<sub>i</sub> a<sub>i</sub> b<sub>i</sub></code>.
@@ -474,7 +565,7 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
 
         // extract values and first derivatives
         final Field<T> field = b[0].f0.getField();
-        final int      n  = b.length;
+        final int n = b.length;
         final T[] b0 = MathArrays.buildArray(field, n);
         final T[] b1 = MathArrays.buildArray(field, n);
         for (int i = 0; i < n; ++i) {
@@ -483,18 +574,20 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         }
 
         return new FieldUnivariateDerivative1<>(b[0].f0.linearCombination(a, b0),
-                                                b[0].f0.linearCombination(a, b1));
+                b[0].f0.linearCombination(a, b1));
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> linearCombination(final FieldUnivariateDerivative1<T>[] a,
                                                            final FieldUnivariateDerivative1<T>[] b) {
 
         // extract values and first derivatives
         final Field<T> field = a[0].f0.getField();
-        final int n  = a.length;
+        final int n = a.length;
         final T[] a0 = MathArrays.buildArray(field, n);
         final T[] b0 = MathArrays.buildArray(field, n);
         final T[] a1 = MathArrays.buildArray(field, 2 * n);
@@ -502,26 +595,28 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         for (int i = 0; i < n; ++i) {
             final FieldUnivariateDerivative1<T> ai = a[i];
             final FieldUnivariateDerivative1<T> bi = b[i];
-            a0[i]         = ai.f0;
-            b0[i]         = bi.f0;
-            a1[2 * i]     = ai.f0;
+            a0[i] = ai.f0;
+            b0[i] = bi.f0;
+            a1[2 * i] = ai.f0;
             a1[2 * i + 1] = ai.f1;
-            b1[2 * i]     = bi.f1;
+            b1[2 * i] = bi.f1;
             b1[2 * i + 1] = bi.f0;
         }
 
         return new FieldUnivariateDerivative1<>(a[0].f0.linearCombination(a0, b0),
-                                                a[0].f0.linearCombination(a1, b1));
+                a[0].f0.linearCombination(a1, b1));
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> linearCombination(final double[] a, final FieldUnivariateDerivative1<T>[] b) {
 
         // extract values and first derivatives
         final Field<T> field = b[0].f0.getField();
-        final int      n  = b.length;
+        final int n = b.length;
         final T[] b0 = MathArrays.buildArray(field, n);
         final T[] b1 = MathArrays.buildArray(field, n);
         for (int i = 0; i < n; ++i) {
@@ -530,33 +625,39 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         }
 
         return new FieldUnivariateDerivative1<>(b[0].f0.linearCombination(a, b0),
-                                                b[0].f0.linearCombination(a, b1));
+                b[0].f0.linearCombination(a, b1));
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> linearCombination(final FieldUnivariateDerivative1<T> a1, final FieldUnivariateDerivative1<T> b1,
                                                            final FieldUnivariateDerivative1<T> a2, final FieldUnivariateDerivative1<T> b2) {
         return new FieldUnivariateDerivative1<>(a1.f0.linearCombination(a1.f0, b1.f0,
-                                                                        a2.f0, b2.f0),
-                                                a1.f0.linearCombination(a1.f0, b1.f1,
-                                                                        a1.f1, b1.f0,
-                                                                        a2.f0, b2.f1,
-                                                                        a2.f1, b2.f0));
+                a2.f0, b2.f0),
+                a1.f0.linearCombination(a1.f0, b1.f1,
+                        a1.f1, b1.f0,
+                        a2.f0, b2.f1,
+                        a2.f1, b2.f0));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> linearCombination(final double a1, final FieldUnivariateDerivative1<T> b1,
                                                            final double a2, final FieldUnivariateDerivative1<T> b2) {
         return new FieldUnivariateDerivative1<>(b1.f0.linearCombination(a1, b1.f0,
-                                                                        a2, b2.f0),
-                                                b1.f0.linearCombination(a1, b1.f1,
-                                                                        a2, b2.f1));
+                a2, b2.f0),
+                b1.f0.linearCombination(a1, b1.f1,
+                        a2, b2.f1));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> linearCombination(final FieldUnivariateDerivative1<T> a1, final FieldUnivariateDerivative1<T> b1,
                                                            final FieldUnivariateDerivative1<T> a2, final FieldUnivariateDerivative1<T> b2,
@@ -577,13 +678,14 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         b[4] = b3.f1;
         b[5] = b3.f0;
         return new FieldUnivariateDerivative1<>(a1.f0.linearCombination(a1.f0, b1.f0,
-                                                                        a2.f0, b2.f0,
-                                                                        a3.f0, b3.f0),
-                                                a1.f0.linearCombination(a, b));
+                a2.f0, b2.f0,
+                a3.f0, b3.f0),
+                a1.f0.linearCombination(a, b));
     }
 
     /**
      * Compute a linear combination.
+     *
      * @param a1 first factor of the first term
      * @param b1 second factor of the first term
      * @param a2 first factor of the second term
@@ -592,35 +694,39 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
      * @param b3 second factor of the third term
      * @return a<sub>1</sub>&times;b<sub>1</sub> +
      * a<sub>2</sub>&times;b<sub>2</sub> + a<sub>3</sub>&times;b<sub>3</sub>
+     * @throws MathIllegalArgumentException if number of free parameters or orders are inconsistent
      * @see #linearCombination(double, FieldUnivariateDerivative1, double, FieldUnivariateDerivative1)
      * @see #linearCombination(double, FieldUnivariateDerivative1, double, FieldUnivariateDerivative1, double, FieldUnivariateDerivative1, double, FieldUnivariateDerivative1)
-     * @exception MathIllegalArgumentException if number of free parameters or orders are inconsistent
      */
     public FieldUnivariateDerivative1<T> linearCombination(final T a1, final FieldUnivariateDerivative1<T> b1,
                                                            final T a2, final FieldUnivariateDerivative1<T> b2,
                                                            final T a3, final FieldUnivariateDerivative1<T> b3) {
         return new FieldUnivariateDerivative1<>(b1.f0.linearCombination(a1, b1.f0,
-                                                                        a2, b2.f0,
-                                                                        a3, b3.f0),
-                                                b1.f0.linearCombination(a1, b1.f1,
-                                                                        a2, b2.f1,
-                                                                        a3, b3.f1));
+                a2, b2.f0,
+                a3, b3.f0),
+                b1.f0.linearCombination(a1, b1.f1,
+                        a2, b2.f1,
+                        a3, b3.f1));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> linearCombination(final double a1, final FieldUnivariateDerivative1<T> b1,
                                                            final double a2, final FieldUnivariateDerivative1<T> b2,
                                                            final double a3, final FieldUnivariateDerivative1<T> b3) {
         return new FieldUnivariateDerivative1<>(b1.f0.linearCombination(a1, b1.f0,
-                                                                        a2, b2.f0,
-                                                                        a3, b3.f0),
-                                                b1.f0.linearCombination(a1, b1.f1,
-                                                                        a2, b2.f1,
-                                                                        a3, b3.f1));
+                a2, b2.f0,
+                a3, b3.f0),
+                b1.f0.linearCombination(a1, b1.f1,
+                        a2, b2.f1,
+                        a3, b3.f1));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> linearCombination(final FieldUnivariateDerivative1<T> a1, final FieldUnivariateDerivative1<T> b1,
                                                            final FieldUnivariateDerivative1<T> a2, final FieldUnivariateDerivative1<T> b2,
@@ -646,46 +752,54 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         b[6] = b4.f1;
         b[7] = b4.f0;
         return new FieldUnivariateDerivative1<>(a1.f0.linearCombination(a1.f0, b1.f0,
-                                                                        a2.f0, b2.f0,
-                                                                        a3.f0, b3.f0,
-                                                                        a4.f0, b4.f0),
-                                                a1.f0.linearCombination(a, b));
+                a2.f0, b2.f0,
+                a3.f0, b3.f0,
+                a4.f0, b4.f0),
+                a1.f0.linearCombination(a, b));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> linearCombination(final double a1, final FieldUnivariateDerivative1<T> b1,
                                                            final double a2, final FieldUnivariateDerivative1<T> b2,
                                                            final double a3, final FieldUnivariateDerivative1<T> b3,
                                                            final double a4, final FieldUnivariateDerivative1<T> b4) {
         return new FieldUnivariateDerivative1<>(b1.f0.linearCombination(a1, b1.f0,
-                                                                        a2, b2.f0,
-                                                                        a3, b3.f0,
-                                                                        a4, b4.f0),
-                                                b1.f0.linearCombination(a1, b1.f1,
-                                                                        a2, b2.f1,
-                                                                        a3, b3.f1,
-                                                                        a4, b4.f1));
+                a2, b2.f0,
+                a3, b3.f0,
+                a4, b4.f0),
+                b1.f0.linearCombination(a1, b1.f1,
+                        a2, b2.f1,
+                        a3, b3.f1,
+                        a4, b4.f1));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldUnivariateDerivative1<T> getPi() {
         final T zero = getValueField().getZero();
         return new FieldUnivariateDerivative1<>(zero.getPi(), zero);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean isSmall(final FieldUnivariateDerivative1<T> base, final double relativeThreshold) {
         return f0.isSmall(base.f0, relativeThreshold) &&
-               f1.isSmall(base.f1, relativeThreshold);
+                f1.isSmall(base.f1, relativeThreshold);
     }
 
-    /** Test for the equality of two univariate derivatives.
+    /**
+     * Test for the equality of two univariate derivatives.
      * <p>
      * univariate derivatives are considered equal if they have the same derivatives.
      * </p>
+     *
      * @param other Object to test for equality to this
      * @return true if two univariate derivatives are equal
      */
@@ -697,8 +811,7 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
         }
 
         if (other instanceof FieldUnivariateDerivative1) {
-            @SuppressWarnings("unchecked")
-            final FieldUnivariateDerivative1<T> rhs = (FieldUnivariateDerivative1<T>) other;
+            @SuppressWarnings("unchecked") final FieldUnivariateDerivative1<T> rhs = (FieldUnivariateDerivative1<T>) other;
             return f0.equals(rhs.f0) && f1.equals(rhs.f1);
         }
 
@@ -706,7 +819,9 @@ public class FieldUnivariateDerivative1<T extends CalculusFieldElement<T>>
 
     }
 
-    /** Get a hashCode for the univariate derivative.
+    /**
+     * Get a hashCode for the univariate derivative.
+     *
      * @return a hash code value for this object
      */
     @Override

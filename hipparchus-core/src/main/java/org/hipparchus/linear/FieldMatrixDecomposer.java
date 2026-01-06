@@ -20,14 +20,17 @@ package org.hipparchus.linear;
 import org.hipparchus.FieldElement;
 import org.hipparchus.exception.MathIllegalArgumentException;
 
-/** Interface for all algorithms providing matrix decomposition.
- * @since 2.2
+/**
+ * Interface for all algorithms providing matrix decomposition.
+ *
  * @param <T> the type of the field elements
+ * @since 2.2
  */
 public interface FieldMatrixDecomposer<T extends FieldElement<T>> {
 
     /**
      * Get a solver for finding the A &times; X = B solution in least square sense.
+     *
      * @param a coefficient matrix A to decompose
      * @return a solver
      * @throws MathIllegalArgumentException if decomposition fails

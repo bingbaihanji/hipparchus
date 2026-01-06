@@ -24,9 +24,7 @@ package org.hipparchus.optim;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SimpleVectorValueCheckerTest {
     @Test
@@ -46,10 +44,10 @@ class SimpleVectorValueCheckerTest {
     void testIterationCheckDisabled() {
         final SimpleVectorValueChecker checker = new SimpleVectorValueChecker(1e-8, 1e-8);
 
-        final PointVectorValuePair a = new PointVectorValuePair(new double[] { 1d },
-                                                                new double[] { 1d });
-        final PointVectorValuePair b = new PointVectorValuePair(new double[] { 10d },
-                                                                new double[] { 10d });
+        final PointVectorValuePair a = new PointVectorValuePair(new double[]{1d},
+                new double[]{1d});
+        final PointVectorValuePair b = new PointVectorValuePair(new double[]{10d},
+                new double[]{10d});
 
         assertFalse(checker.converged(-1, a, b));
         assertFalse(checker.converged(0, a, b));

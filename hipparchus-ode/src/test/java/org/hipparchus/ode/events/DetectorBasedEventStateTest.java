@@ -23,18 +23,12 @@
 package org.hipparchus.ode.events;
 
 
-import java.lang.reflect.Field;
 import org.hipparchus.analysis.UnivariateFunction;
 import org.hipparchus.analysis.solvers.BracketedUnivariateSolver;
 import org.hipparchus.analysis.solvers.BracketingNthOrderBrentSolver;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.ode.EquationsMapper;
-import org.hipparchus.ode.ExpandableODE;
-import org.hipparchus.ode.ODEState;
-import org.hipparchus.ode.ODEStateAndDerivative;
-import org.hipparchus.ode.OrdinaryDifferentialEquation;
-import org.hipparchus.ode.SecondaryODE;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.nonstiff.DormandPrince853Integrator;
 import org.hipparchus.ode.nonstiff.LutherIntegrator;
 import org.hipparchus.ode.nonstiff.interpolators.ClassicalRungeKuttaStateInterpolator;
@@ -46,11 +40,15 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.lang.reflect.Field;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class DetectorBasedEventStateTest {
+
+    private static ODEStateAndDerivative getStateAndDerivative(final double time) {
+        return new ODEStateAndDerivative(time, new double[]{time}, new double[1]);
+    }
 
     // Unit test reproducing https://gitlab.orekit.org/orekit/orekit/-/issues/1808
     @Test
@@ -63,7 +61,7 @@ class DetectorBasedEventStateTest {
         final ODEStateAndDerivative globalCurrent = new ODEStateAndDerivative(17016.238, new double[2], new double[2]);
         final ODEStateAndDerivative globalPrevious = new ODEStateAndDerivative(17016.237999999998, new double[2], new double[2]);
         final ClassicalRungeKuttaStateInterpolator interpolator = new ClassicalRungeKuttaStateInterpolator(true, new double[2][2], globalPrevious, globalCurrent,
-                                                                                                     globalPrevious, globalCurrent, null);
+                globalPrevious, globalCurrent, null);
         final ODEStateAndDerivative interpolatedState = interpolator.getInterpolatedState(eventTime);
         Assertions.assertEquals(interpolatedState.getTime(), globalCurrent.getTime());
         Assertions.assertNotEquals(interpolatedState.getTime(), globalPrevious.getTime());
@@ -138,8 +136,8 @@ class DetectorBasedEventStateTest {
     @Test
     void closeEvents() throws MathIllegalArgumentException, MathIllegalStateException {
 
-        final double r1  = 90.0;
-        final double r2  = 135.0;
+        final double r1 = 90.0;
+        final double r2 = 135.0;
         final double gap = r2 - r1;
 
         final double tolerance = 0.1;
@@ -149,6 +147,7 @@ class DetectorBasedEventStateTest {
             public int getDimension() {
                 return 0;
             }
+
             @Override
             public double[] computeDerivatives(double t, double[] y) {
                 return new double[0];
@@ -157,29 +156,29 @@ class DetectorBasedEventStateTest {
 
         double[] a = new double[0];
         ODEStateAndDerivative osdLongBefore = new ODEStateAndDerivative(r1 - 1.5 * gap, a, a);
-        ODEStateAndDerivative osBefore      = new ODEStateAndDerivative(r1 - 0.5 * gap, a, a);
-        ODEStateInterpolator interpolatorA  = new DummyStepInterpolator(true,
-                                                                        osdLongBefore, osBefore,
-                                                                        osdLongBefore, osBefore,
-                                                                        mapper);
+        ODEStateAndDerivative osBefore = new ODEStateAndDerivative(r1 - 0.5 * gap, a, a);
+        ODEStateInterpolator interpolatorA = new DummyStepInterpolator(true,
+                osdLongBefore, osBefore,
+                osdLongBefore, osBefore,
+                mapper);
         es.reinitializeBegin(interpolatorA);
         assertFalse(es.evaluateStep(interpolatorA));
 
-        ODEStateAndDerivative osdBetween    = new ODEStateAndDerivative(0.5 * (r1 + r2), a, a);
-        ODEStateInterpolator interpolatorB  = new DummyStepInterpolator(true,
-                                                                        osBefore, osdBetween,
-                                                                        osBefore, osdBetween,
-                                                                        mapper);
+        ODEStateAndDerivative osdBetween = new ODEStateAndDerivative(0.5 * (r1 + r2), a, a);
+        ODEStateInterpolator interpolatorB = new DummyStepInterpolator(true,
+                osBefore, osdBetween,
+                osBefore, osdBetween,
+                mapper);
         assertTrue(es.evaluateStep(interpolatorB));
         assertEquals(r1, es.getEventTime(), tolerance);
-        ODEStateAndDerivative osdAtEvent    = new ODEStateAndDerivative(es.getEventTime(), a, a);
+        ODEStateAndDerivative osdAtEvent = new ODEStateAndDerivative(es.getEventTime(), a, a);
         es.doEvent(osdAtEvent);
 
         ODEStateAndDerivative osdAfterSecond = new ODEStateAndDerivative(r2 + 0.4 * gap, a, a);
-        ODEStateInterpolator interpolatorC  = new DummyStepInterpolator(true,
-                                                                        osdAtEvent, osdAfterSecond,
-                                                                        osdAtEvent, osdAfterSecond,
-                                                                        mapper);
+        ODEStateInterpolator interpolatorC = new DummyStepInterpolator(true,
+                osdAtEvent, osdAfterSecond,
+                osdAtEvent, osdAfterSecond,
+                mapper);
         assertTrue(es.evaluateStep(interpolatorC));
         assertEquals(r2, es.getEventTime(), tolerance);
 
@@ -188,16 +187,17 @@ class DetectorBasedEventStateTest {
     // Jira: MATH-695
     @Test
     void testIssue695()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         OrdinaryDifferentialEquation equation = new OrdinaryDifferentialEquation() {
             @Override
             public int getDimension() {
                 return 1;
             }
+
             @Override
             public double[] computeDerivatives(double t, double[] y) {
-                return new double[] { 1.0 };
+                return new double[]{1.0};
             }
         };
 
@@ -208,7 +208,7 @@ class DetectorBasedEventStateTest {
 
         double target = 30.0;
         ODEStateAndDerivative finalState =
-                        integrator.integrate(equation, new ODEState(0.0, new double[1]), target);
+                integrator.integrate(equation, new ODEState(0.0, new double[1]), target);
         assertEquals(target, finalState.getTime(), 1.0e-10);
         assertEquals(32.0, finalState.getPrimaryState()[0], 1.0e-10);
 
@@ -217,16 +217,17 @@ class DetectorBasedEventStateTest {
     // Jira: MATH-965
     @Test
     void testIssue965()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         ExpandableODE equation = new ExpandableODE(new OrdinaryDifferentialEquation() {
             @Override
             public int getDimension() {
                 return 1;
             }
+
             @Override
             public double[] computeDerivatives(double t, double[] y) {
-                return new double[] { 2.0 };
+                return new double[]{2.0};
             }
         });
         int index = equation.addSecondaryEquations(new SecondaryODE() {
@@ -234,10 +235,11 @@ class DetectorBasedEventStateTest {
             public int getDimension() {
                 return 1;
             }
+
             @Override
             public double[] computeDerivatives(double t, double[] primary,
-                                           double[] primaryDot, double[] secondary) {
-                return new double[] { -3.0 };
+                                               double[] primaryDot, double[] secondary) {
+                return new double[]{-3.0};
             }
         });
         assertEquals(1, index);
@@ -247,11 +249,11 @@ class DetectorBasedEventStateTest {
         integrator.setInitialStepSize(3.0);
 
         ODEState initialState = new ODEState(0.0,
-                                             new double[] { 0.0 },
-                                             new double[][] { { 0.0 } });
+                new double[]{0.0},
+                new double[][]{{0.0}});
         ODEStateAndDerivative finalState = integrator.integrate(equation, initialState, 30.0);
-        assertEquals( 1.0, finalState.getTime(), 1.0e-10);
-        assertEquals( 2.0, finalState.getPrimaryState()[0], 1.0e-10);
+        assertEquals(1.0, finalState.getTime(), 1.0e-10);
+        assertEquals(2.0, finalState.getPrimaryState()[0], 1.0e-10);
         assertEquals(-3.0, finalState.getSecondaryState(index)[0], 1.0e-10);
 
     }
@@ -298,7 +300,7 @@ class DetectorBasedEventStateTest {
 
             @Override
             public double[] computeDerivatives(double t, double[] y) {
-                return new double[] { 1.0 };
+                return new double[]{1.0};
             }
         };
 
@@ -307,26 +309,26 @@ class DetectorBasedEventStateTest {
                 new CloseEventsGenerator(9.0 - 1.0 / 128, 9.0 + 1.0 / 128, 1.0, 0.02, 1000);
         integrator.addEventDetector(eventsGenerator);
         double tEnd = integrator.integrate(equation, new ODEState(0.0, new double[1]), 100.0).getTime();
-        assertEquals( 2, eventsGenerator.getCount());
-        assertEquals( 9.0 + 1.0 / 128, tEnd, 1.0 / 32.0);
+        assertEquals(2, eventsGenerator.getCount());
+        assertEquals(9.0 + 1.0 / 128, tEnd, 1.0 / 32.0);
 
     }
 
     private static class SecondaryStateEvent implements ODEEventDetector {
 
-        private final AdaptableInterval             maxCheck;
-        private final int                           maxIter;
+        private final AdaptableInterval maxCheck;
+        private final int maxIter;
         private final BracketingNthOrderBrentSolver solver;
-        private final int                           index;
-        private final double                        target;
+        private final int index;
+        private final double target;
 
         public SecondaryStateEvent(final int index, final double target,
                                    final double maxCheck, final double threshold, final int maxIter) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
-            this.index     = index;
-            this.target    = target;
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.index = index;
+            this.target = target;
         }
 
         @Override
@@ -344,7 +346,9 @@ class DetectorBasedEventStateTest {
             return solver;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public ODEEventHandler getHandler() {
             return (state, detector, increasing) -> Action.STOP;
@@ -362,18 +366,22 @@ class DetectorBasedEventStateTest {
         public AdaptableInterval getMaxCheckInterval() {
             return (state, isForward) -> 1.0;
         }
+
         @Override
         public int getMaxIterationCount() {
             return 10;
         }
+
         @Override
         public BracketingNthOrderBrentSolver getSolver() {
             return new BracketingNthOrderBrentSolver();
         }
+
         @Override
         public ODEEventHandler getHandler() {
             return (state, detector, increasing) -> Action.CONTINUE;
         }
+
         @Override
         public double g(ODEStateAndDerivative state) {
             return 1.0;
@@ -383,17 +391,17 @@ class DetectorBasedEventStateTest {
     private static class ResettingEvent implements ODEEventDetector {
 
         private static double lastTriggerTime = Double.NEGATIVE_INFINITY;
-        private final AdaptableInterval             maxCheck;
-        private final int                           maxIter;
+        private final AdaptableInterval maxCheck;
+        private final int maxIter;
         private final BracketingNthOrderBrentSolver solver;
-        private final double                        tEvent;
+        private final double tEvent;
 
         public ResettingEvent(final double tEvent,
                               final double maxCheck, final double threshold, final int maxIter) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
-            this.tEvent    = tEvent;
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.tEvent = tEvent;
         }
 
         @Override
@@ -445,21 +453,21 @@ class DetectorBasedEventStateTest {
 
     private static class CloseEventsGenerator implements ODEEventDetector {
 
-        private final AdaptableInterval             maxCheck;
-        private final int                           maxIter;
+        final double r1;
+        final double r2;
+        private final AdaptableInterval maxCheck;
+        private final int maxIter;
         private final BracketingNthOrderBrentSolver solver;
-        final double                                r1;
-        final double                                r2;
-        int                                         count;
+        int count;
 
         public CloseEventsGenerator(final double r1, final double r2,
                                     final double maxCheck, final double threshold, final int maxIter) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
-            this.r1        = r1;
-            this.r2        = r2;
-            this.count     = 0;
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.r1 = r1;
+            this.r2 = r2;
+            this.count = 0;
         }
 
         @Override
@@ -491,10 +499,6 @@ class DetectorBasedEventStateTest {
             return count;
         }
 
-    }
-
-    private static ODEStateAndDerivative getStateAndDerivative(final double time) {
-        return new ODEStateAndDerivative(time, new double[] {time}, new double[1]);
     }
 
     private static class TestDetector implements ODEEventDetector {

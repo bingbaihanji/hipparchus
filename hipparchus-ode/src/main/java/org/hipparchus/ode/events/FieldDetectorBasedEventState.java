@@ -35,7 +35,8 @@ import org.hipparchus.ode.LocalizedODEFormats;
 import org.hipparchus.ode.sampling.FieldODEStateInterpolator;
 import org.hipparchus.util.FastMath;
 
-/** This class handles the state for one {@link FieldODEEventHandler
+/**
+ * This class handles the state for one {@link FieldODEEventHandler
  * event handler} during integration steps.
  *
  * <p>Each time the integrator proposes a step, the event handler
@@ -49,38 +50,58 @@ import org.hipparchus.util.FastMath;
  */
 public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> implements FieldEventState<T> {
 
-    /** Event detector.
+    /**
+     * Event detector.
+     *
      * @since 3.0
      */
     private final FieldODEEventDetector<T> detector;
 
-    /** Event solver.
+    /**
+     * Event solver.
+     *
      * @since 3.0
      */
     private final BracketedRealFieldUnivariateSolver<T> solver;
 
-    /** Event handler. */
+    /**
+     * Event handler.
+     */
     private final FieldODEEventHandler<T> handler;
 
-    /** Time of the previous call to g. */
+    /**
+     * Time of the previous call to g.
+     */
     private T lastT;
 
-    /** Value from the previous call to g. */
+    /**
+     * Value from the previous call to g.
+     */
     private T lastG;
 
-    /** Time at the beginning of the step. */
+    /**
+     * Time at the beginning of the step.
+     */
     private T t0;
 
-    /** Value of the events handler at the beginning of the step. */
+    /**
+     * Value of the events handler at the beginning of the step.
+     */
     private T g0;
 
-    /** Sign of g0. */
+    /**
+     * Sign of g0.
+     */
     private boolean g0Positive;
 
-    /** Indicator of event expected during the step. */
+    /**
+     * Indicator of event expected during the step.
+     */
     private boolean pendingEvent;
 
-    /** Occurrence time of the pending event. */
+    /**
+     * Occurrence time of the pending event.
+     */
     private T pendingEventTime;
 
     /**
@@ -89,47 +110,60 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
      */
     private T stopTime;
 
-    /** Time after the current event. */
+    /**
+     * Time after the current event.
+     */
     private T afterEvent;
 
-    /** Value of the g function after the current event. */
+    /**
+     * Value of the g function after the current event.
+     */
     private T afterG;
 
-    /** The earliest time considered for events. */
+    /**
+     * The earliest time considered for events.
+     */
     private T earliestTimeConsidered;
 
-    /** Integration direction. */
+    /**
+     * Integration direction.
+     */
     private boolean forward;
 
-    /** Variation direction around pending event.
-     *  (this is considered with respect to the integration direction)
+    /**
+     * Variation direction around pending event.
+     * (this is considered with respect to the integration direction)
      */
     private boolean increasing;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param detector event detector
      * @since 3.0
      */
     public FieldDetectorBasedEventState(final FieldODEEventDetector<T> detector) {
 
-        this.detector     = detector;
-        this.solver       = detector.getSolver();
-        this.handler      = detector.getHandler();
+        this.detector = detector;
+        this.solver = detector.getSolver();
+        this.handler = detector.getHandler();
 
         // some dummy values ...
-        t0                = null;
-        g0                = null;
-        g0Positive        = true;
-        pendingEvent      = false;
-        pendingEventTime  = null;
-        increasing        = true;
+        t0 = null;
+        g0 = null;
+        g0Positive = true;
+        pendingEvent = false;
+        pendingEventTime = null;
+        increasing = true;
         earliestTimeConsidered = null;
         afterEvent = null;
         afterG = null;
 
     }
 
-    /** Get the underlying event detector.
+    /**
+     * Get the underlying event detector.
+     *
      * @return underlying event detector
      * @since 3.0
      */
@@ -137,14 +171,16 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
         return detector;
     }
 
-    /** Initialize event handler at the start of an integration.
+    /**
+     * Initialize event handler at the start of an integration.
      * <p>
      * This method is called once at the start of the integration. It
      * may be used by the event handler to initialize some internal data
      * if needed.
      * </p>
+     *
      * @param s0 initial state
-     * @param t target time for the integration
+     * @param t  target time for the integration
      *
      */
     @Override
@@ -154,9 +190,11 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
         lastG = null;
     }
 
-    /** Compute the value of the switching function.
+    /**
+     * Compute the value of the switching function.
      * This function must be continuous (at least in its roots neighborhood),
      * as the integrator will need to find its roots to locate the events.
+     *
      * @param s the current state information: date, kinematics, attitude
      * @return value of the switching function
      */
@@ -168,13 +206,15 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
         return lastG;
     }
 
-    /** Reinitialize the beginning of the step.
+    /**
+     * Reinitialize the beginning of the step.
+     *
      * @param interpolator valid for the current step
-     * @exception MathIllegalStateException if the interpolator throws one because
-     * the number of functions evaluations is exceeded
+     * @throws MathIllegalStateException if the interpolator throws one because
+     *                                   the number of functions evaluations is exceeded
      */
     public void reinitializeBegin(final FieldODEStateInterpolator<T> interpolator)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
 
         forward = interpolator.isForward();
         final FieldODEStateAndDerivative<T> s0 = interpolator.getPreviousState();
@@ -207,17 +247,19 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
 
     }
 
-    /** Evaluate the impact of the proposed step on the event handler.
+    /**
+     * Evaluate the impact of the proposed step on the event handler.
+     *
      * @param interpolator step interpolator for the proposed step
      * @return true if the event handler triggers an event before
      * the end of the proposed step
-     * @exception MathIllegalStateException if the interpolator throws one because
-     * the number of functions evaluations is exceeded
-     * @exception MathIllegalArgumentException if the event cannot be bracketed
+     * @throws MathIllegalStateException    if the interpolator throws one because
+     *                                      the number of functions evaluations is exceeded
+     * @throws MathIllegalArgumentException if the event cannot be bracketed
      */
     @Override
     public boolean evaluateStep(final FieldODEStateInterpolator<T> interpolator)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         forward = interpolator.isForward();
         final FieldODEStateAndDerivative<T> s0 = interpolator.getPreviousState();
@@ -226,14 +268,14 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
         final T dt = t1.subtract(t0);
         if (dt.abs().subtract(solver.getAbsoluteAccuracy()).getReal() < 0) {
             // we cannot do anything on such a small step, don't trigger any events
-            pendingEvent     = false;
+            pendingEvent = false;
             pendingEventTime = null;
             return false;
         }
 
         T ta = t0;
         T ga = g0;
-        for (FieldODEStateAndDerivative<T>sb = nextCheck(s0, s1, interpolator);
+        for (FieldODEStateAndDerivative<T> sb = nextCheck(s0, s1, interpolator);
              sb != null;
              sb = nextCheck(sb, s1, interpolator)) {
 
@@ -256,15 +298,17 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
         }
 
         // no event during the whole step
-        pendingEvent     = false;
+        pendingEvent = false;
         pendingEventTime = null;
         return false;
 
     }
 
-    /** Estimate next state to check.
-     * @param done state already checked
-     * @param target target state towards which we are checking
+    /**
+     * Estimate next state to check.
+     *
+     * @param done         state already checked
+     * @param target       target state towards which we are checking
      * @param interpolator step interpolator for the proposed step
      * @return intermediate state to check, or exactly {@code null}
      * if we already have {@code done == target}
@@ -278,9 +322,9 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
         } else {
             // we have to select some intermediate state
             // attempting to split the remaining time in an integer number of checks
-            final T dt       = target.getTime().subtract(done.getTime());
+            final T dt = target.getTime().subtract(done.getTime());
             final double maxCheck = detector.getMaxCheckInterval().currentInterval(done, dt.getReal() >= 0.);
-            final int    n        = FastMath.max(1, (int) FastMath.ceil(dt.abs().divide(maxCheck).getReal()));
+            final int n = FastMath.max(1, (int) FastMath.ceil(dt.abs().divide(maxCheck).getReal()));
             return n == 1 ? target : interpolator.getInterpolatedState(done.getTime().add(dt.divide(n)));
         }
     }
@@ -356,8 +400,8 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
                 } else {
                     beforeRootT = ta;
                     beforeRootG = newGa;
-                    afterRootT  = nextT;
-                    afterRootG  = nextG;
+                    afterRootT = nextT;
+                    afterRootG = nextG;
                 }
             }
         }
@@ -365,7 +409,7 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
         // loop to skip through "fake" roots, i.e. where g(t) = g'(t) = 0.0
         // executed once if we didn't hit a special case above
         while ((afterRootG.isZero() || afterRootG.getReal() > 0.0 == g0Positive) &&
-               strictlyAfter(afterRootT, tb)) {
+                strictlyAfter(afterRootT, tb)) {
             if (loopG.getReal() == 0.0) {
                 // ga == 0.0 and gb may or may not be 0.0
                 // handle the root at ta first
@@ -378,7 +422,7 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
                 if (forward) {
                     try {
                         final Interval<T> interval =
-                                        solver.solveInterval(maxIterationCount, f, loopT, tb);
+                                solver.solveInterval(maxIterationCount, f, loopT, tb);
                         beforeRootT = interval.getLeftAbscissa();
                         beforeRootG = interval.getLeftValue();
                         afterRootT = interval.getRightAbscissa();
@@ -387,14 +431,14 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
                     } catch (RuntimeException e) { // NOPMD
                         // CHECKSTYLE: resume IllegalCatch check
                         throw new MathIllegalStateException(e, LocalizedODEFormats.FIND_ROOT,
-                                                            detector, loopT.getReal(), loopG.getReal(),
-                                                            tb.getReal(), gb.getReal(),
-                                                            lastT.getReal(), lastG.getReal());
+                                detector, loopT.getReal(), loopG.getReal(),
+                                tb.getReal(), gb.getReal(),
+                                lastT.getReal(), lastG.getReal());
                     }
                 } else {
                     try {
                         final Interval<T> interval =
-                                        solver.solveInterval(maxIterationCount, f, tb, loopT);
+                                solver.solveInterval(maxIterationCount, f, tb, loopT);
                         beforeRootT = interval.getRightAbscissa();
                         beforeRootG = interval.getRightValue();
                         afterRootT = interval.getLeftAbscissa();
@@ -403,9 +447,9 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
                     } catch (RuntimeException e) { // NOPMD
                         // CHECKSTYLE: resume IllegalCatch check
                         throw new MathIllegalStateException(e, LocalizedODEFormats.FIND_ROOT,
-                                                            detector, tb.getReal(), gb.getReal(),
-                                                            loopT.getReal(), loopG.getReal(),
-                                                            lastT.getReal(), lastG.getReal());
+                                detector, tb.getReal(), gb.getReal(),
+                                loopT.getReal(), loopG.getReal(),
+                                lastT.getReal(), lastG.getReal());
                     }
                 }
             }
@@ -417,7 +461,7 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
             }
             // check loop is making some progress
             check((forward && afterRootT.getReal() > beforeRootT.getReal()) ||
-                  (!forward && afterRootT.getReal() < beforeRootT.getReal()));
+                    (!forward && afterRootT.getReal() < beforeRootT.getReal()));
             // setup next iteration
             loopT = afterRootT;
             loopG = afterRootG;
@@ -615,15 +659,17 @@ public class FieldDetectorBasedEventState<T extends CalculusFieldElement<T>> imp
         }
     }
 
-    /** Get the occurrence time of the event triggered in the current step.
+    /**
+     * Get the occurrence time of the event triggered in the current step.
+     *
      * @return occurrence time of the event triggered in the current
      * step or infinity if no events are triggered
      */
     @Override
     public T getEventTime() {
         return pendingEvent ?
-               pendingEventTime :
-               t0.getField().getZero().add(forward ? Double.POSITIVE_INFINITY : Double.NEGATIVE_INFINITY);
+                pendingEventTime :
+                t0.getField().getZero().add(forward ? Double.POSITIVE_INFINITY : Double.NEGATIVE_INFINITY);
     }
 
 }

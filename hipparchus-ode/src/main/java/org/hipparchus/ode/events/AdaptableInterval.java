@@ -19,14 +19,26 @@ package org.hipparchus.ode.events;
 
 import org.hipparchus.ode.ODEStateAndDerivative;
 
-/** This interface represents an event checking interval that depends on state.
-*
-* @see ODEEventDetector
-* @since 3.0
-*
-*/
+/**
+ * This interface represents an event checking interval that depends on state.
+ *
+ * @see ODEEventDetector
+ * @since 3.0
+ *
+ */
 @FunctionalInterface
 public interface AdaptableInterval {
+
+    /**
+     * Create a constant interval from the input.
+     *
+     * @param maxCheck maximum check value
+     * @return constant interval
+     * @since 4.0
+     */
+    static AdaptableInterval of(final double maxCheck) {
+        return (state, isForward) -> maxCheck;
+    }
 
     /**
      * Get the current value of maximal time interval between events handler checks.
@@ -36,14 +48,4 @@ public interface AdaptableInterval {
      * @return current value of maximal time interval between events handler checks
      */
     double currentInterval(ODEStateAndDerivative state, boolean isForward);
-
-    /**
-     * Create a constant interval from the input.
-     * @param maxCheck maximum check value
-     * @return constant interval
-     * @since 4.0
-     */
-    static AdaptableInterval of(final double maxCheck) {
-        return (state, isForward) -> maxCheck;
-    }
 }

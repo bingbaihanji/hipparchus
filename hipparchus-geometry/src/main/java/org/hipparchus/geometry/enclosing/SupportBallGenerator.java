@@ -21,23 +21,27 @@
  */
 package org.hipparchus.geometry.enclosing;
 
-import java.util.List;
-
 import org.hipparchus.geometry.Point;
 import org.hipparchus.geometry.Space;
 
-/** Interface for generating balls based on support points.
+import java.util.List;
+
+/**
+ * Interface for generating balls based on support points.
  * <p>
  * This generator is used in the {@link WelzlEncloser Emo Welzl} algorithm
  * and its derivatives.
  * </p>
+ *
  * @param <S> Space type.
  * @param <P> Point type.
  * @see EnclosingBall
  */
 public interface SupportBallGenerator<S extends Space, P extends Point<S, P>> {
 
-    /** Create a ball whose boundary lies on prescribed support points.
+    /**
+     * Create a ball whose boundary lies on prescribed support points.
+     *
      * @param support support points (may be empty)
      * @return ball whose boundary lies on the prescribed support points
      */

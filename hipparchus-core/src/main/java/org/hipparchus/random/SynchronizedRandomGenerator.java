@@ -30,7 +30,9 @@ package org.hipparchus.random;
  */
 public class SynchronizedRandomGenerator implements RandomGenerator {
 
-    /** Object to which all calls will be delegated. */
+    /**
+     * Object to which all calls will be delegated.
+     */
     private final RandomGenerator wrapped;
 
     /**
@@ -38,15 +40,17 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
      * instance.
      *
      * @param rng Generator whose methods will be called through
-     * their corresponding overridden synchronized version.
-     * To ensure thread-safety, the wrapped generator <em>must</em>
-     * not be used directly.
+     *            their corresponding overridden synchronized version.
+     *            To ensure thread-safety, the wrapped generator <em>must</em>
+     *            not be used directly.
      */
     public SynchronizedRandomGenerator(RandomGenerator rng) {
         wrapped = rng;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void setSeed(int seed) {
         synchronized (wrapped) {
@@ -54,7 +58,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void setSeed(int[] seed) {
         synchronized (wrapped) {
@@ -62,7 +68,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void setSeed(long seed) {
         synchronized (wrapped) {
@@ -70,7 +78,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void nextBytes(byte[] bytes) {
         synchronized (wrapped) {
@@ -78,7 +88,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void nextBytes(byte[] bytes, int offset, int len) {
         synchronized (wrapped) {
@@ -86,7 +98,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int nextInt() {
         synchronized (wrapped) {
@@ -94,7 +108,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int nextInt(int n) {
         synchronized (wrapped) {
@@ -102,7 +118,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public long nextLong() {
         synchronized (wrapped) {
@@ -110,7 +128,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public long nextLong(long n) {
         synchronized (wrapped) {
@@ -118,7 +138,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean nextBoolean() {
         synchronized (wrapped) {
@@ -126,7 +148,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public float nextFloat() {
         synchronized (wrapped) {
@@ -134,7 +158,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double nextDouble() {
         synchronized (wrapped) {
@@ -142,7 +168,9 @@ public class SynchronizedRandomGenerator implements RandomGenerator {
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double nextGaussian() {
         synchronized (wrapped) {

@@ -28,17 +28,20 @@ package org.hipparchus.analysis;
  */
 public class MonitoredFunction implements UnivariateFunction {
 
+    private final UnivariateFunction f;
+    private int callsCount;
+
     public MonitoredFunction(UnivariateFunction f) {
         callsCount = 0;
         this.f = f;
     }
 
-    public void setCallsCount(int callsCount) {
-        this.callsCount = callsCount;
-    }
-
     public int getCallsCount() {
         return callsCount;
+    }
+
+    public void setCallsCount(int callsCount) {
+        this.callsCount = callsCount;
     }
 
     @Override
@@ -46,8 +49,5 @@ public class MonitoredFunction implements UnivariateFunction {
         ++callsCount;
         return f.value(x);
     }
-
-    private int callsCount;
-    private final UnivariateFunction f;
 
 }

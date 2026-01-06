@@ -42,40 +42,44 @@ import org.hipparchus.util.FastMath;
  * In particular, a change of variables aimed at estimating integrals
  * over infinite intervals as proposed
  * <a href="http://en.wikipedia.org/w/index.php?title=Numerical_integration#Integrals_over_infinite_intervals">
- *  here</a> should be avoided when using this class.
+ * here</a> should be avoided when using this class.
  *
  * @param <T> Type of the field elements.
  * @since 2.0
  */
 public class IterativeLegendreFieldGaussIntegrator<T extends CalculusFieldElement<T>>
-    extends BaseAbstractFieldUnivariateIntegrator<T> {
+        extends BaseAbstractFieldUnivariateIntegrator<T> {
 
-    /** Factory that computes the points and weights. */
+    /**
+     * Factory that computes the points and weights.
+     */
     private final FieldGaussIntegratorFactory<T> factory;
 
-    /** Number of integration points (per interval). */
+    /**
+     * Number of integration points (per interval).
+     */
     private final int numberOfPoints;
 
     /**
      * Builds an integrator with given accuracies and iterations counts.
      *
-     * @param field field to which function argument and value belong
-     * @param n Number of integration points.
-     * @param relativeAccuracy Relative accuracy of the result.
-     * @param absoluteAccuracy Absolute accuracy of the result.
+     * @param field                 field to which function argument and value belong
+     * @param n                     Number of integration points.
+     * @param relativeAccuracy      Relative accuracy of the result.
+     * @param absoluteAccuracy      Absolute accuracy of the result.
      * @param minimalIterationCount Minimum number of iterations.
      * @param maximalIterationCount Maximum number of iterations.
      * @throws MathIllegalArgumentException if minimal number of iterations
-     * or number of points are not strictly positive.
+     *                                      or number of points are not strictly positive.
      * @throws MathIllegalArgumentException if maximal number of iterations
-     * is smaller than or equal to the minimal number of iterations.
+     *                                      is smaller than or equal to the minimal number of iterations.
      */
     public IterativeLegendreFieldGaussIntegrator(final Field<T> field, final int n,
                                                  final double relativeAccuracy,
                                                  final double absoluteAccuracy,
                                                  final int minimalIterationCount,
                                                  final int maximalIterationCount)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(field, relativeAccuracy, absoluteAccuracy, minimalIterationCount, maximalIterationCount);
         if (n <= 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_POINTS, n);
@@ -87,8 +91,8 @@ public class IterativeLegendreFieldGaussIntegrator<T extends CalculusFieldElemen
     /**
      * Builds an integrator with given accuracies.
      *
-     * @param field field to which function argument and value belong
-     * @param n Number of integration points.
+     * @param field            field to which function argument and value belong
+     * @param n                Number of integration points.
      * @param relativeAccuracy Relative accuracy of the result.
      * @param absoluteAccuracy Absolute accuracy of the result.
      * @throws MathIllegalArgumentException if {@code n < 1}.
@@ -96,36 +100,38 @@ public class IterativeLegendreFieldGaussIntegrator<T extends CalculusFieldElemen
     public IterativeLegendreFieldGaussIntegrator(final Field<T> field, final int n,
                                                  final double relativeAccuracy,
                                                  final double absoluteAccuracy)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(field, n, relativeAccuracy, absoluteAccuracy,
-             DEFAULT_MIN_ITERATIONS_COUNT, DEFAULT_MAX_ITERATIONS_COUNT);
+                DEFAULT_MIN_ITERATIONS_COUNT, DEFAULT_MAX_ITERATIONS_COUNT);
     }
 
     /**
      * Builds an integrator with given iteration counts.
      *
-     * @param field field to which function argument and value belong
-     * @param n Number of integration points.
+     * @param field                 field to which function argument and value belong
+     * @param n                     Number of integration points.
      * @param minimalIterationCount Minimum number of iterations.
      * @param maximalIterationCount Maximum number of iterations.
      * @throws MathIllegalArgumentException if minimal number of iterations
-     * is not strictly positive.
+     *                                      is not strictly positive.
      * @throws MathIllegalArgumentException if maximal number of iterations
-     * is smaller than or equal to the minimal number of iterations.
+     *                                      is smaller than or equal to the minimal number of iterations.
      * @throws MathIllegalArgumentException if {@code n < 1}.
      */
     public IterativeLegendreFieldGaussIntegrator(final Field<T> field, final int n,
                                                  final int minimalIterationCount,
                                                  final int maximalIterationCount)
-                                                                 throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(field, n, DEFAULT_RELATIVE_ACCURACY, DEFAULT_ABSOLUTE_ACCURACY,
-             minimalIterationCount, maximalIterationCount);
+                minimalIterationCount, maximalIterationCount);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected T doIntegrate()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         // Compute first estimate with a single step.
         T oldt = stage(1);
 
@@ -137,12 +143,12 @@ public class IterativeLegendreFieldGaussIntegrator<T extends CalculusFieldElemen
             // Estimate the error.
             final double delta = FastMath.abs(t.subtract(oldt)).getReal();
             final double limit =
-                FastMath.max(getAbsoluteAccuracy(),
-                             FastMath.abs(oldt).add(FastMath.abs(t)).multiply(0.5 * getRelativeAccuracy()).getReal());
+                    FastMath.max(getAbsoluteAccuracy(),
+                            FastMath.abs(oldt).add(FastMath.abs(t)).multiply(0.5 * getRelativeAccuracy()).getReal());
 
             // check convergence
             if (iterations.getCount() + 1 >= getMinimalIterationCount() &&
-                delta <= limit) {
+                    delta <= limit) {
                 return t;
             }
 
@@ -160,10 +166,10 @@ public class IterativeLegendreFieldGaussIntegrator<T extends CalculusFieldElemen
      * @param n Number of steps.
      * @return the value of n-th stage integral.
      * @throws MathIllegalStateException if the maximum number of evaluations
-     * is exceeded.
+     *                                   is exceeded.
      */
     private T stage(final int n)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
 
         final T min = getMin();
         final T max = getMax();

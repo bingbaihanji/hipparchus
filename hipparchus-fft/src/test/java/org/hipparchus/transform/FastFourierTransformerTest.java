@@ -42,141 +42,13 @@ import static org.junit.jupiter.api.Assertions.fail;
  *
  */
 final class FastFourierTransformerTest {
-    /** The common seed of all random number generators used in this test. */
+    /**
+     * The common seed of all random number generators used in this test.
+     */
     private final static long SEED = 20110111L;
 
     /*
      * Precondition checks.
-     */
-
-    @Test
-    void testTransformComplexSizeNotAPowerOfTwo() {
-        final int n = 127;
-        final Complex[] x = createComplexData(n);
-        final DftNormalization[] norm;
-        norm = DftNormalization.values();
-        final TransformType[] type;
-        type = TransformType.values();
-        for (int i = 0; i < norm.length; i++) {
-            for (int j = 0; j < type.length; j++) {
-                final FastFourierTransformer fft;
-                fft = new FastFourierTransformer(norm[i]);
-                try {
-                    fft.transform(x, type[j]);
-                    fail(norm[i] + ", " + type[j] +
-                        ": MathIllegalArgumentException was expected");
-                } catch (MathIllegalArgumentException e) {
-                    // Expected behaviour
-                }
-            }
-        }
-    }
-
-    @Test
-    void testTransformRealSizeNotAPowerOfTwo() {
-        final int n = 127;
-        final double[] x = createRealData(n);
-        final DftNormalization[] norm;
-        norm = DftNormalization.values();
-        final TransformType[] type;
-        type = TransformType.values();
-        for (int i = 0; i < norm.length; i++) {
-            for (int j = 0; j < type.length; j++) {
-                final FastFourierTransformer fft;
-                fft = new FastFourierTransformer(norm[i]);
-                try {
-                    fft.transform(x, type[j]);
-                    fail(norm[i] + ", " + type[j] +
-                        ": MathIllegalArgumentException was expected");
-                } catch (MathIllegalArgumentException e) {
-                    // Expected behaviour
-                }
-            }
-        }
-    }
-
-    @Test
-    void testTransformFunctionSizeNotAPowerOfTwo() {
-        final int n = 127;
-        final UnivariateFunction f = new Sin();
-        final DftNormalization[] norm;
-        norm = DftNormalization.values();
-        final TransformType[] type;
-        type = TransformType.values();
-        for (int i = 0; i < norm.length; i++) {
-            for (int j = 0; j < type.length; j++) {
-                final FastFourierTransformer fft;
-                fft = new FastFourierTransformer(norm[i]);
-                try {
-                    fft.transform(f, 0.0, Math.PI, n, type[j]);
-                    fail(norm[i] + ", " + type[j] +
-                        ": MathIllegalArgumentException was expected");
-                } catch (MathIllegalArgumentException e) {
-                    // Expected behaviour
-                }
-            }
-        }
-    }
-
-    @Test
-    void testTransformFunctionNotStrictlyPositiveNumberOfSamples() {
-        final int n = -128;
-        final UnivariateFunction f = new Sin();
-        final DftNormalization[] norm;
-        norm = DftNormalization.values();
-        final TransformType[] type;
-        type = TransformType.values();
-        for (int i = 0; i < norm.length; i++) {
-            for (int j = 0; j < type.length; j++) {
-                final FastFourierTransformer fft;
-                fft = new FastFourierTransformer(norm[i]);
-                try {
-                    fft.transform(f, 0.0, Math.PI, n, type[j]);
-                    fft.transform(f, 0.0, Math.PI, n, type[j]);
-                    fail(norm[i] + ", " + type[j] +
-                        ": MathIllegalArgumentException was expected");
-                } catch (MathIllegalArgumentException e) {
-                    // Expected behaviour
-                }
-            }
-        }
-    }
-
-    @Test
-    void testTransformFunctionInvalidBounds() {
-        final int n = 128;
-        final UnivariateFunction f = new Sin();
-        final DftNormalization[] norm;
-        norm = DftNormalization.values();
-        final TransformType[] type;
-        type = TransformType.values();
-        for (int i = 0; i < norm.length; i++) {
-            for (int j = 0; j < type.length; j++) {
-                final FastFourierTransformer fft;
-                fft = new FastFourierTransformer(norm[i]);
-                try {
-                    fft.transform(f, Math.PI, 0.0, n, type[j]);
-                    fail(norm[i] + ", " + type[j] +
-                        ": MathIllegalArgumentException was expected");
-                } catch (MathIllegalArgumentException e) {
-                    // Expected behaviour
-                }
-            }
-        }
-    }
-
-    @Test
-    void testTransformOnePoint() {
-        double[][] data = new double[][] { { 1.0 }, { 2.0} };
-        FastFourierTransformer.transformInPlace(data,
-                                                DftNormalization.STANDARD,
-                                                TransformType.FORWARD);
-        assertEquals(1.0, data[0][0], 1.0e-15);
-        assertEquals(2.0, data[1][0], 1.0e-15);
-    }
-
-    /*
-     * Utility methods for checking (successful) transforms.
      */
 
     private static Complex[] createComplexData(final int n) {
@@ -199,7 +71,9 @@ final class FastFourierTransformerTest {
         return data;
     }
 
-    /** Naive implementation of DFT, for reference. */
+    /**
+     * Naive implementation of DFT, for reference.
+     */
     private static Complex[] dft(final Complex[] x, final int sgn) {
         final int n = x.length;
         final double[] cos = new double[n];
@@ -228,16 +102,16 @@ final class FastFourierTransformerTest {
     }
 
     private static void doTestTransformComplex(final int n, final double tol,
-        final DftNormalization normalization,
-        final TransformType type) {
+                                               final DftNormalization normalization,
+                                               final TransformType type) {
         final FastFourierTransformer fft;
         fft = new FastFourierTransformer(normalization);
         final Complex[] x = createComplexData(n);
         final Complex[] expected;
         final double s;
-        if (type==TransformType.FORWARD) {
+        if (type == TransformType.FORWARD) {
             expected = dft(x, -1);
-            if (normalization == DftNormalization.STANDARD){
+            if (normalization == DftNormalization.STANDARD) {
                 s = 1.0;
             } else {
                 s = 1.0 / FastMath.sqrt(n);
@@ -256,17 +130,17 @@ final class FastFourierTransformerTest {
             msg = String.format("%s, %s, %d, %d", normalization, type, n, i);
             final double re = s * expected[i].getReal();
             assertEquals(re, actual[i].getReal(),
-                tol * FastMath.abs(re),
-                msg);
+                    tol * FastMath.abs(re),
+                    msg);
             final double im = s * expected[i].getImaginary();
             assertEquals(im, actual[i].getImaginary(), tol *
-                FastMath.abs(re), msg);
+                    FastMath.abs(re), msg);
         }
     }
 
     private static void doTestTransformReal(final int n, final double tol,
-        final DftNormalization normalization,
-        final TransformType type) {
+                                            final DftNormalization normalization,
+                                            final TransformType type) {
         final FastFourierTransformer fft;
         fft = new FastFourierTransformer(normalization);
         final double[] x = createRealData(n);
@@ -297,18 +171,18 @@ final class FastFourierTransformerTest {
             msg = String.format("%s, %s, %d, %d", normalization, type, n, i);
             final double re = s * expected[i].getReal();
             assertEquals(re, actual[i].getReal(),
-                tol * FastMath.abs(re),
-                msg);
+                    tol * FastMath.abs(re),
+                    msg);
             final double im = s * expected[i].getImaginary();
             assertEquals(im, actual[i].getImaginary(), tol *
-                FastMath.abs(re), msg);
+                    FastMath.abs(re), msg);
         }
     }
 
     private static void doTestTransformFunction(final UnivariateFunction f,
-        final double min, final double max, int n, final double tol,
-        final DftNormalization normalization,
-        final TransformType type) {
+                                                final double min, final double max, int n, final double tol,
+                                                final DftNormalization normalization,
+                                                final TransformType type) {
         final FastFourierTransformer fft;
         fft = new FastFourierTransformer(normalization);
         final Complex[] x = new Complex[n];
@@ -338,12 +212,142 @@ final class FastFourierTransformerTest {
             final String msg = String.format("%d, %d", n, i);
             final double re = s * expected[i].getReal();
             assertEquals(re, actual[i].getReal(),
-                tol * FastMath.abs(re),
-                msg);
+                    tol * FastMath.abs(re),
+                    msg);
             final double im = s * expected[i].getImaginary();
             assertEquals(im, actual[i].getImaginary(), tol *
-                FastMath.abs(re), msg);
+                    FastMath.abs(re), msg);
         }
+    }
+
+    /*
+     * Utility methods for checking (successful) transforms.
+     */
+
+    @Test
+    void testTransformComplexSizeNotAPowerOfTwo() {
+        final int n = 127;
+        final Complex[] x = createComplexData(n);
+        final DftNormalization[] norm;
+        norm = DftNormalization.values();
+        final TransformType[] type;
+        type = TransformType.values();
+        for (int i = 0; i < norm.length; i++) {
+            for (int j = 0; j < type.length; j++) {
+                final FastFourierTransformer fft;
+                fft = new FastFourierTransformer(norm[i]);
+                try {
+                    fft.transform(x, type[j]);
+                    fail(norm[i] + ", " + type[j] +
+                            ": MathIllegalArgumentException was expected");
+                } catch (MathIllegalArgumentException e) {
+                    // Expected behaviour
+                }
+            }
+        }
+    }
+
+    @Test
+    void testTransformRealSizeNotAPowerOfTwo() {
+        final int n = 127;
+        final double[] x = createRealData(n);
+        final DftNormalization[] norm;
+        norm = DftNormalization.values();
+        final TransformType[] type;
+        type = TransformType.values();
+        for (int i = 0; i < norm.length; i++) {
+            for (int j = 0; j < type.length; j++) {
+                final FastFourierTransformer fft;
+                fft = new FastFourierTransformer(norm[i]);
+                try {
+                    fft.transform(x, type[j]);
+                    fail(norm[i] + ", " + type[j] +
+                            ": MathIllegalArgumentException was expected");
+                } catch (MathIllegalArgumentException e) {
+                    // Expected behaviour
+                }
+            }
+        }
+    }
+
+    @Test
+    void testTransformFunctionSizeNotAPowerOfTwo() {
+        final int n = 127;
+        final UnivariateFunction f = new Sin();
+        final DftNormalization[] norm;
+        norm = DftNormalization.values();
+        final TransformType[] type;
+        type = TransformType.values();
+        for (int i = 0; i < norm.length; i++) {
+            for (int j = 0; j < type.length; j++) {
+                final FastFourierTransformer fft;
+                fft = new FastFourierTransformer(norm[i]);
+                try {
+                    fft.transform(f, 0.0, Math.PI, n, type[j]);
+                    fail(norm[i] + ", " + type[j] +
+                            ": MathIllegalArgumentException was expected");
+                } catch (MathIllegalArgumentException e) {
+                    // Expected behaviour
+                }
+            }
+        }
+    }
+
+    @Test
+    void testTransformFunctionNotStrictlyPositiveNumberOfSamples() {
+        final int n = -128;
+        final UnivariateFunction f = new Sin();
+        final DftNormalization[] norm;
+        norm = DftNormalization.values();
+        final TransformType[] type;
+        type = TransformType.values();
+        for (int i = 0; i < norm.length; i++) {
+            for (int j = 0; j < type.length; j++) {
+                final FastFourierTransformer fft;
+                fft = new FastFourierTransformer(norm[i]);
+                try {
+                    fft.transform(f, 0.0, Math.PI, n, type[j]);
+                    fft.transform(f, 0.0, Math.PI, n, type[j]);
+                    fail(norm[i] + ", " + type[j] +
+                            ": MathIllegalArgumentException was expected");
+                } catch (MathIllegalArgumentException e) {
+                    // Expected behaviour
+                }
+            }
+        }
+    }
+
+    @Test
+    void testTransformFunctionInvalidBounds() {
+        final int n = 128;
+        final UnivariateFunction f = new Sin();
+        final DftNormalization[] norm;
+        norm = DftNormalization.values();
+        final TransformType[] type;
+        type = TransformType.values();
+        for (int i = 0; i < norm.length; i++) {
+            for (int j = 0; j < type.length; j++) {
+                final FastFourierTransformer fft;
+                fft = new FastFourierTransformer(norm[i]);
+                try {
+                    fft.transform(f, Math.PI, 0.0, n, type[j]);
+                    fail(norm[i] + ", " + type[j] +
+                            ": MathIllegalArgumentException was expected");
+                } catch (MathIllegalArgumentException e) {
+                    // Expected behaviour
+                }
+            }
+        }
+    }
+
+    @Test
+    void testTransformOnePoint() {
+        double[][] data = new double[][]{{1.0}, {2.0}};
+        FastFourierTransformer.transformInPlace(data,
+                DftNormalization.STANDARD,
+                TransformType.FORWARD);
+        assertEquals(1.0, data[0][0], 1.0e-15);
+        assertEquals(2.0, data[1][0], 1.0e-15);
     }
 
     /*
@@ -421,18 +425,19 @@ final class FastFourierTransformerTest {
     void testAdHocData() {
         FastFourierTransformer transformer;
         transformer = new FastFourierTransformer(DftNormalization.STANDARD);
-        Complex[] result; double tolerance = 1E-12;
+        Complex[] result;
+        double tolerance = 1E-12;
 
         double[] x = {1.3, 2.4, 1.7, 4.1, 2.9, 1.7, 5.1, 2.7};
         Complex[] y = {
-            new Complex(21.9, 0.0),
-            new Complex(-2.09497474683058, 1.91507575950825),
-            new Complex(-2.6, 2.7),
-            new Complex(-1.10502525316942, -4.88492424049175),
-            new Complex(0.1, 0.0),
-            new Complex(-1.10502525316942, 4.88492424049175),
-            new Complex(-2.6, -2.7),
-            new Complex(-2.09497474683058, -1.91507575950825)};
+                new Complex(21.9, 0.0),
+                new Complex(-2.09497474683058, 1.91507575950825),
+                new Complex(-2.6, 2.7),
+                new Complex(-1.10502525316942, -4.88492424049175),
+                new Complex(0.1, 0.0),
+                new Complex(-1.10502525316942, 4.88492424049175),
+                new Complex(-2.6, -2.7),
+                new Complex(-2.09497474683058, -1.91507575950825)};
 
         result = transformer.transform(x, TransformType.FORWARD);
         for (int i = 0; i < result.length; i++) {
@@ -472,27 +477,30 @@ final class FastFourierTransformerTest {
         UnivariateFunction f = new Sin();
         FastFourierTransformer transformer;
         transformer = new FastFourierTransformer(DftNormalization.STANDARD);
-        Complex[] result; int N = 1 << 8;
+        Complex[] result;
+        int N = 1 << 8;
         double min, max, tolerance = 1E-12;
 
-        min = 0.0; max = 2.0 * FastMath.PI;
+        min = 0.0;
+        max = 2.0 * FastMath.PI;
         result = transformer.transform(f, min, max, N, TransformType.FORWARD);
         assertEquals(0.0, result[1].getReal(), tolerance);
         assertEquals(-(N >> 1), result[1].getImaginary(), tolerance);
-        assertEquals(0.0, result[N-1].getReal(), tolerance);
-        assertEquals(N >> 1, result[N-1].getImaginary(), tolerance);
-        for (int i = 0; i < N-1; i += (i == 0 ? 2 : 1)) {
+        assertEquals(0.0, result[N - 1].getReal(), tolerance);
+        assertEquals(N >> 1, result[N - 1].getImaginary(), tolerance);
+        for (int i = 0; i < N - 1; i += (i == 0 ? 2 : 1)) {
             assertEquals(0.0, result[i].getReal(), tolerance);
             assertEquals(0.0, result[i].getImaginary(), tolerance);
         }
 
-        min = -FastMath.PI; max = FastMath.PI;
+        min = -FastMath.PI;
+        max = FastMath.PI;
         result = transformer.transform(f, min, max, N, TransformType.INVERSE);
         assertEquals(0.0, result[1].getReal(), tolerance);
         assertEquals(-0.5, result[1].getImaginary(), tolerance);
-        assertEquals(0.0, result[N-1].getReal(), tolerance);
-        assertEquals(0.5, result[N-1].getImaginary(), tolerance);
-        for (int i = 0; i < N-1; i += (i == 0 ? 2 : 1)) {
+        assertEquals(0.0, result[N - 1].getReal(), tolerance);
+        assertEquals(0.5, result[N - 1].getImaginary(), tolerance);
+        for (int i = 0; i < N - 1; i += (i == 0 ? 2 : 1)) {
             assertEquals(0.0, result[i].getReal(), tolerance);
             assertEquals(0.0, result[i].getImaginary(), tolerance);
         }

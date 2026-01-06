@@ -112,7 +112,7 @@ class GillFieldIntegratorTest extends RungeKuttaFieldIntegratorAbstractTest {
     @Override
     @Test
     public void testPartialDerivatives() {
-        doTestPartialDerivatives(3.2e-10, new double[] { 2.1e-9, 5.9e-10, 7.0e-11, 7.0e-11, 5.9e-10 });
+        doTestPartialDerivatives(3.2e-10, new double[]{2.1e-9, 5.9e-10, 7.0e-11, 7.0e-11, 5.9e-10});
     }
 
     @Test

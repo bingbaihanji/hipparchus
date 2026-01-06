@@ -29,7 +29,6 @@ public interface LeastSquaresOptimizer {
     /**
      * Solve the non-linear least squares problem.
      *
-     *
      * @param leastSquaresProblem the problem definition, including model function and
      *                            convergence criteria.
      * @return The optimum.
@@ -41,6 +40,20 @@ public interface LeastSquaresOptimizer {
      * some metadata.
      */
     interface Optimum extends LeastSquaresProblem.Evaluation {
+
+        /**
+         * Create a new optimum from an evaluation and the values of the counters.
+         *
+         * @param value       the function value
+         * @param evaluations number of times the function was evaluated
+         * @param iterations  number of iterations of the algorithm
+         * @return a new optimum based on the given data.
+         */
+        static Optimum of(final LeastSquaresProblem.Evaluation value,
+                          final int evaluations,
+                          final int iterations) {
+            return new OptimumImpl(value, evaluations, iterations);
+        }
 
         /**
          * Get the number of times the model was evaluated in order to produce this
@@ -58,20 +71,6 @@ public interface LeastSquaresOptimizer {
          * @return the number of iterations
          */
         int getIterations();
-
-        /**
-         * Create a new optimum from an evaluation and the values of the counters.
-         *
-         * @param value       the function value
-         * @param evaluations number of times the function was evaluated
-         * @param iterations  number of iterations of the algorithm
-         * @return a new optimum based on the given data.
-         */
-        static Optimum of(final LeastSquaresProblem.Evaluation value,
-                          final int evaluations,
-                          final int iterations) {
-            return new OptimumImpl(value, evaluations, iterations);
-        }
 
     }
 

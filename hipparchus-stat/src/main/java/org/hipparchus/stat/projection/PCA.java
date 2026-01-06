@@ -30,6 +30,7 @@ import org.hipparchus.stat.descriptive.moment.StandardDeviation;
  * <a href="https://en.wikipedia.org/wiki/Principal_component_analysis">PCA</a> can be thought of as a
  * projection or scaling of the data to reduce the number of dimensions but done in a way
  * that preserves as much information as possible.
+ *
  * @since 3.0
  */
 public class PCA {
@@ -47,37 +48,32 @@ public class PCA {
      * Whether to correct for bias when standardizing. Ignored when only centering.
      */
     private final boolean biasCorrection;
-
+    /**
+     * Utility class when scaling.
+     */
+    private final StandardDeviation sd;
     /**
      * The by column (feature) averages (means) from the fitted data.
      */
     private double[] center;
-
     /**
      * The by column (feature) standard deviates from the fitted data.
      */
     private double[] std;
-
     /**
      * The eigenValues (variance) of our projection model.
      */
     private double[] eigenValues;
-
     /**
      * The eigenVectors (components) of our projection model.
      */
     private RealMatrix principalComponents;
 
     /**
-     * Utility class when scaling.
-     */
-    private final StandardDeviation sd;
-
-    /**
      * Create a PCA with the ability to adjust scaling parameters.
      *
-     * @param numC the number of components
-     * @param scale whether to also scale (correlation) rather than just center (covariance)
+     * @param numC           the number of components
+     * @param scale          whether to also scale (correlation) rather than just center (covariance)
      * @param biasCorrection whether to adjust for bias when scaling
      */
     public PCA(int numC, boolean scale, boolean biasCorrection) {
@@ -96,28 +92,36 @@ public class PCA {
         this(numC, false, true);
     }
 
-    /** GEt number of components.
+    /**
+     * GEt number of components.
+     *
      * @return the number of components
      */
     public int getNumComponents() {
         return numC;
     }
 
-    /** Check whether scaling (correlation) or no scaling (covariance) is used.
+    /**
+     * Check whether scaling (correlation) or no scaling (covariance) is used.
+     *
      * @return whether scaling (correlation) or no scaling (covariance) is used
      */
     public boolean isScale() {
         return scale;
     }
 
-    /** Check whether scaling (correlation), if in use, adjusts for bias.
+    /**
+     * Check whether scaling (correlation), if in use, adjusts for bias.
+     *
      * @return whether scaling (correlation), if in use, adjusts for bias
      */
     public boolean isBiasCorrection() {
         return biasCorrection;
     }
 
-    /** Get principal component variances.
+    /**
+     * Get principal component variances.
+     *
      * @return the principal component variances, ordered from largest to smallest, which are the eigenvalues of the covariance or correlation matrix of the fitted data
      */
     public double[] getVariance() {
@@ -125,7 +129,9 @@ public class PCA {
         return eigenValues.clone();
     }
 
-    /** Get by column center (or mean) of the fitted data.
+    /**
+     * Get by column center (or mean) of the fitted data.
+     *
      * @return the by column center (or mean) of the fitted data
      */
     public double[] getCenter() {
@@ -182,9 +188,11 @@ public class PCA {
         return this;
     }
 
-    /** Check if the state allows an operation to be performed.
+    /**
+     * Check if the state allows an operation to be performed.
+     *
      * @param from name of the operation
-     * @exception MathIllegalStateException if the state does not allows operation
+     * @throws MathIllegalStateException if the state does not allows operation
      */
     private void validateState(String from) {
         if (center == null) {
@@ -193,10 +201,12 @@ public class PCA {
 
     }
 
-    /** Compute eigenvalues and principal components.
+    /**
+     * Compute eigenvalues and principal components.
      * <p>
      * The results are stored in the instance itself
      * <p>
+     *
      * @param normalizedM normalized matrix
      */
     private void calculatePrincipalComponents(RealMatrix normalizedM) {
@@ -247,10 +257,12 @@ public class PCA {
         return MatrixUtils.createRealMatrix(normalized);
     }
 
-    /** compute normalized parameters.
+    /**
+     * compute normalized parameters.
+     *
      * @param input the input data
-     * @param numS number of data rows
-     * @param f index of the component
+     * @param numS  number of data rows
+     * @param f     index of the component
      */
     private void calculateNormalizeParameters(double[][] input, int numS, int f) {
         double[] column = new double[numS];

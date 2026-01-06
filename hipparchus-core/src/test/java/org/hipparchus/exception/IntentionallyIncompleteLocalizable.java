@@ -20,10 +20,10 @@ import java.util.Locale;
 
 /**
  * Intentionally incomplete localizable, for testing purposes
+ *
  * @author Luc Maisonobe
  */
-enum IntentionallyIncompleteLocalizable implements Localizable
-{
+enum IntentionallyIncompleteLocalizable implements Localizable {
     MESSAGE_WITHOUT_ARGUMENT("message without argument"),
 
     MESSAGE_WITH_ONE_ARGUMENT("message with one argument {0}"),
@@ -31,31 +31,35 @@ enum IntentionallyIncompleteLocalizable implements Localizable
     MESSAGE_WITH_TWO_ARGUMENTS("message with two arguments {0}, {1}");
 
     /**
+     * Source English format.
+     */
+    private final String sourceFormat;
+
+    /**
      * Simple constructor.
+     *
      * @param sourceFormat source English format to use when no
      *                     localized version is available
      */
-    IntentionallyIncompleteLocalizable(final String sourceFormat)
-    {
+    IntentionallyIncompleteLocalizable(final String sourceFormat) {
         this.sourceFormat = sourceFormat;
     }
 
-    /** Source English format. */
-    private final String sourceFormat;
-
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public String getSourceString()
-    {
+    public String getSourceString() {
         return sourceFormat;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public String getLocalizedString(final Locale locale)
-    {
+    public String getLocalizedString(final Locale locale) {
         return getLocalizedString("assets/" + IntentionallyIncompleteLocalizable.class.getName().replaceAll("\\.", "/"),
-                                  name(), locale);
+                name(), locale);
     }
 
 }

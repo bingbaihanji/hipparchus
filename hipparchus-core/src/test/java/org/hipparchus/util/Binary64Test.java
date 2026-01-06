@@ -24,10 +24,7 @@ package org.hipparchus.util;
 import org.hipparchus.CalculusFieldElementAbstractTest;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class Binary64Test extends CalculusFieldElementAbstractTest<Binary64> {
     public static final double X = 1.2345;
@@ -467,7 +464,7 @@ public class Binary64Test extends CalculusFieldElementAbstractTest<Binary64> {
 
     @Test
     void testRootNegative() {
-        final Binary64 neg64      = new Binary64(-64);
+        final Binary64 neg64 = new Binary64(-64);
         final Binary64 root3Neg64 = neg64.rootN(3);
         final Binary64 root2Neg64 = neg64.rootN(2);
         assertEquals(-4.0, root3Neg64.getReal(), 1.0e-15);
@@ -484,12 +481,12 @@ public class Binary64Test extends CalculusFieldElementAbstractTest<Binary64> {
 
     @Test
     void testValues() {
-        assertEquals(1,    new Binary64(1.2).byteValue());
-        assertEquals(1,    new Binary64(1.2).shortValue());
-        assertEquals(1,    new Binary64(1.2).intValue());
-        assertEquals(1l,   new Binary64(1.2).longValue());
-        assertEquals(1.2f, new Binary64(1.2).floatValue(),  0.00001f);
-        assertEquals(1.2 , new Binary64(1.2).doubleValue(), 1.0e-15);
+        assertEquals(1, new Binary64(1.2).byteValue());
+        assertEquals(1, new Binary64(1.2).shortValue());
+        assertEquals(1, new Binary64(1.2).intValue());
+        assertEquals(1l, new Binary64(1.2).longValue());
+        assertEquals(1.2f, new Binary64(1.2).floatValue(), 0.00001f);
+        assertEquals(1.2, new Binary64(1.2).doubleValue(), 1.0e-15);
     }
 
     @SuppressWarnings("unlikely-arg-type")

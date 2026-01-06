@@ -32,9 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class HarmonicCurveFitterTest {
     /**
@@ -119,7 +117,7 @@ class HarmonicCurveFitterTest {
         }
 
         final HarmonicCurveFitter fitter = HarmonicCurveFitter.create()
-            .withStartPoint(new double[] { 0.15, 3.6, 4.5 });
+                .withStartPoint(new double[]{0.15, 3.6, 4.5});
         final double[] fitted = fitter.fit(points.toList());
         assertEquals(a, fitted[0], 1.2e-3);
         assertEquals(w, fitted[1], 3.3e-3);
@@ -172,10 +170,10 @@ class HarmonicCurveFitterTest {
     void testMath844() {
         assertThrows(MathIllegalStateException.class, () -> {
             final double[] y = {0, 1, 2, 3, 2, 1,
-                0, -1, -2, -3, -2, -1,
-                0, 1, 2, 3, 2, 1,
-                0, -1, -2, -3, -2, -1,
-                0, 1, 2, 3, 2, 1, 0};
+                    0, -1, -2, -3, -2, -1,
+                    0, 1, 2, 3, 2, 1,
+                    0, -1, -2, -3, -2, -1,
+                    0, 1, 2, 3, 2, 1, 0};
             final List<WeightedObservedPoint> points = new ArrayList<WeightedObservedPoint>();
             for (int i = 0; i < y.length; i++) {
                 points.add(new WeightedObservedPoint(1, i, y[i]));

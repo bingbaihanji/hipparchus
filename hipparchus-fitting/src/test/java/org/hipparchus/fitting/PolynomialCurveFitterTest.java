@@ -41,7 +41,7 @@ class PolynomialCurveFitterTest {
     void testFit() {
         final RandomDataGenerator randomDataGenerator = new RandomDataGenerator(64925784252L);
 
-        final double[] coeff = { 12.9, -3.4, 2.1 }; // 12.9 - 3.4 x + 2.1 x^2
+        final double[] coeff = {12.9, -3.4, 2.1}; // 12.9 - 3.4 x + 2.1 x^2
         final PolynomialFunction f = new PolynomialFunction(coeff);
 
         // Collect data from a known polynomial.
@@ -53,7 +53,7 @@ class PolynomialCurveFitterTest {
 
         // Start fit from initial guesses that are far from the optimal values.
         final PolynomialCurveFitter fitter
-            = PolynomialCurveFitter.create(0).withStartPoint(new double[] { -1e-20, 3e15, -5e25 });
+                = PolynomialCurveFitter.create(0).withStartPoint(new double[]{-1e-20, 3e15, -5e25});
         final double[] best = fitter.fit(obs.toList());
 
         UnitTestUtils.customAssertEquals("best != coeff", coeff, best, 1e-12);
@@ -75,7 +75,7 @@ class PolynomialCurveFitterTest {
 
             for (double x = -1.0; x < 1.0; x += 0.01) {
                 final double error = FastMath.abs(p.value(x) - fitted.value(x)) /
-                    (1.0 + FastMath.abs(p.value(x)));
+                        (1.0 + FastMath.abs(p.value(x)));
                 assertEquals(0.0, error, 1.0e-6);
             }
         }
@@ -98,7 +98,7 @@ class PolynomialCurveFitterTest {
 
             for (double x = -1.0; x < 1.0; x += 0.01) {
                 final double error = FastMath.abs(p.value(x) - fitted.value(x)) /
-                    (1.0 + FastMath.abs(p.value(x)));
+                        (1.0 + FastMath.abs(p.value(x)));
                 maxError = FastMath.max(maxError, error);
                 assertTrue(FastMath.abs(error) < 0.1);
             }
@@ -129,7 +129,7 @@ class PolynomialCurveFitterTest {
             final PolynomialFunction fitted = new PolynomialFunction(fitter.fit(obs.toList()));
             for (double x = -1.0; x < 1.0; x += 0.01) {
                 final double error = FastMath.abs(p.value(x) - fitted.value(x)) /
-                    (1.0 + FastMath.abs(p.value(x)));
+                        (1.0 + FastMath.abs(p.value(x)));
                 maxError = FastMath.max(maxError, error);
                 assertTrue(FastMath.abs(error) < 0.01);
             }
@@ -155,8 +155,8 @@ class PolynomialCurveFitterTest {
             try {
                 fitter.fit(obs.toList());
                 assertTrue(solvable || (degree == 0));
-            } catch(MathIllegalStateException e) {
-                assertTrue((! solvable) && (degree > 0));
+            } catch (MathIllegalStateException e) {
+                assertTrue((!solvable) && (degree > 0));
             }
         }
     }

@@ -24,19 +24,9 @@ package org.hipparchus.util;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ConcurrentModificationException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -225,7 +215,7 @@ class OpenIntToDoubleHashMapTest {
     @Test
     void testCopy() {
         OpenIntToDoubleHashMap copy =
-            new OpenIntToDoubleHashMap(createFromJavaMap());
+                new OpenIntToDoubleHashMap(createFromJavaMap());
         assertEquals(javaMap.size(), copy.size());
 
         for (Map.Entry<Integer, Double> mapEntry : javaMap.entrySet())
@@ -274,18 +264,18 @@ class OpenIntToDoubleHashMapTest {
     @Test
     void testEquals() {
         OpenIntToDoubleHashMap map1 = new OpenIntToDoubleHashMap();
-        map1.put(2,   2.5);
+        map1.put(2, 2.5);
         map1.put(17, -0.5);
-        map1.put(16,  0.0);
+        map1.put(16, 0.0);
         assertEquals(map1, map1);
         OpenIntToDoubleHashMap map2 = new OpenIntToDoubleHashMap();
         map2.put(17, -0.5);
-        map2.put(2,   2.5);
-        map2.put(16,  0.0);
+        map2.put(2, 2.5);
+        map2.put(16, 0.0);
         assertEquals(map1, map2);
-        map2.put(16,  0.25);
+        map2.put(16, 0.25);
         assertNotEquals(map1, map2);
-        map2.put(16,  0.0);
+        map2.put(16, 0.0);
         assertEquals(map1, map2);
         assertNotEquals("", map1);
         assertNotEquals(null, map1);
@@ -294,9 +284,9 @@ class OpenIntToDoubleHashMapTest {
     @Test
     void testHashcode() {
         OpenIntToDoubleHashMap map = new OpenIntToDoubleHashMap();
-        map.put(2,   2.5);
+        map.put(2, 2.5);
         map.put(17, -0.5);
-        map.put(16,  0.0);
+        map.put(16, 0.0);
         assertEquals(-686630537, map.hashCode());
     }
 

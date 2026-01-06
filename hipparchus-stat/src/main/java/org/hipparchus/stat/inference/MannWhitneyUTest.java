@@ -21,10 +21,6 @@
  */
 package org.hipparchus.stat.inference;
 
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.stream.LongStream;
-
 import org.hipparchus.distribution.continuous.NormalDistribution;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
@@ -36,6 +32,10 @@ import org.hipparchus.stat.ranking.NaturalRanking;
 import org.hipparchus.stat.ranking.TiesStrategy;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
+
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.LongStream;
 
 /**
  * An implementation of the Mann-Whitney U test.
@@ -61,10 +61,14 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
      */
     private static final int SMALL_SAMPLE_SIZE = 50;
 
-    /** Ranking algorithm. */
+    /**
+     * Ranking algorithm.
+     */
     private final NaturalRanking naturalRanking;
 
-    /** Normal distribution */
+    /**
+     * Normal distribution
+     */
     private final NormalDistribution standardNormal;
 
     /**
@@ -73,15 +77,15 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
      */
     public MannWhitneyUTest() {
         naturalRanking = new NaturalRanking(NaNStrategy.FIXED,
-                                            TiesStrategy.AVERAGE);
+                TiesStrategy.AVERAGE);
         standardNormal = new NormalDistribution(0, 1);
     }
 
     /**
      * Create a test instance using the given strategies for NaN's and ties.
      *
-     * @param nanStrategy specifies the strategy that should be used for
-     *        Double.NaN's
+     * @param nanStrategy  specifies the strategy that should be used for
+     *                     Double.NaN's
      * @param tiesStrategy specifies the strategy that should be used for ties
      */
     public MannWhitneyUTest(final NaNStrategy nanStrategy,
@@ -113,13 +117,13 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
      * @param x the first sample
      * @param y the second sample
      * @return Mann-Whitney U statistic (minimum of U<sup>x</sup> and
-     *         U<sup>y</sup>)
-     * @throws NullArgumentException if {@code x} or {@code y} are {@code null}.
+     * U<sup>y</sup>)
+     * @throws NullArgumentException        if {@code x} or {@code y} are {@code null}.
      * @throws MathIllegalArgumentException if {@code x} or {@code y} are
-     *         zero-length.
+     *                                      zero-length.
      */
     public double mannWhitneyU(final double[] x, final double[] y)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
 
         ensureDataConformance(x, y);
 
@@ -193,17 +197,17 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
      * @param x the first sample
      * @param y the second sample
      * @return approximate 2-sized p-value
-     * @throws NullArgumentException if {@code x} or {@code y} are {@code null}.
+     * @throws NullArgumentException        if {@code x} or {@code y} are {@code null}.
      * @throws MathIllegalArgumentException if {@code x} or {@code y} are
-     *         zero-length
+     *                                      zero-length
      */
     public double mannWhitneyUTest(final double[] x, final double[] y)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         ensureDataConformance(x, y);
 
         // If samples are both small and there are no ties, perform exact test
         if (x.length + y.length <= SMALL_SAMPLE_SIZE &&
-            tiesMap(x, y).isEmpty()) {
+                tiesMap(x, y).isEmpty()) {
             return mannWhitneyUTest(x, y, true);
         } else { // Normal approximation
             return mannWhitneyUTest(x, y, false);
@@ -240,19 +244,19 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
      * p-value in the normal approximation is bias-adjusted using the formula in
      * the reference above.
      *
-     * @param x the first sample
-     * @param y the second sample
+     * @param x     the first sample
+     * @param y     the second sample
      * @param exact true means compute the p-value exactly, false means use the
-     *        normal approximation
+     *              normal approximation
      * @return approximate 2-sided p-value
-     * @throws NullArgumentException if {@code x} or {@code y} are {@code null}.
+     * @throws NullArgumentException        if {@code x} or {@code y} are {@code null}.
      * @throws MathIllegalArgumentException if {@code x} or {@code y} are
-     *         zero-length or if {@code exact} is {@code true} and ties are
-     *         present in the data
+     *                                      zero-length or if {@code exact} is {@code true} and ties are
+     *                                      present in the data
      */
     public double mannWhitneyUTest(final double[] x, final double[] y,
                                    final boolean exact)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
         ensureDataConformance(x, y);
         final Map<Double, Integer> tiesMap = tiesMap(x, y);
         final double u = mannWhitneyU(x, y);
@@ -264,7 +268,7 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
         }
 
         return approximateP(u, x.length, y.length,
-                            varU(x.length, y.length, tiesMap));
+                varU(x.length, y.length, tiesMap));
     }
 
     /**
@@ -272,12 +276,12 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
      *
      * @param x first sample
      * @param y second sample
-     * @throws NullArgumentException if {@code x} or {@code y} are {@code null}.
+     * @throws NullArgumentException        if {@code x} or {@code y} are {@code null}.
      * @throws MathIllegalArgumentException if {@code x} or {@code y} are
-     *         zero-length.
+     *                                      zero-length.
      */
     private void ensureDataConformance(final double[] x, final double[] y)
-        throws MathIllegalArgumentException, NullArgumentException {
+            throws MathIllegalArgumentException, NullArgumentException {
 
         if (x == null || y == null) {
             throw new NullArgumentException();
@@ -294,19 +298,19 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
      * The variance passed in is assumed to be corrected for ties. Continuity
      * correction is applied to the normal approximation.
      *
-     * @param u Mann-Whitney U statistic
-     * @param n1 number of subjects in first sample
-     * @param n2 number of subjects in second sample
+     * @param u    Mann-Whitney U statistic
+     * @param n1   number of subjects in first sample
+     * @param n2   number of subjects in second sample
      * @param varU variance of U (corrected for ties if these exist)
      * @return two-sided asymptotic p-value
      * @throws MathIllegalStateException if the p-value can not be computed due
-     *         to a convergence error
+     *                                   to a convergence error
      * @throws MathIllegalStateException if the maximum number of iterations is
-     *         exceeded
+     *                                   exceeded
      */
     private double approximateP(final double u, final int n1, final int n2,
                                 final double varU)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
 
         final double mu = (long) n1 * n2 / 2.0;
 
@@ -368,7 +372,7 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
      * @param m second sample size
      * @param u U-statistic value
      * @return the probability that a U statistic derived from random samples of
-     *         size n and m (containing no ties) equals u
+     * size n and m (containing no ties) equals u
      */
     private double uDensity(final int n, final int m, double u) {
         if (u < 0 || u > m * n) {
@@ -376,7 +380,7 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
         }
         final long[] freq = uFrequencies(n, m);
         return freq[(int) FastMath.round(u + 1)] /
-               (double) LongStream.of(freq).sum();
+                (double) LongStream.of(freq).sum();
     }
 
     /**
@@ -398,7 +402,7 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
         final int max = FastMath.max(m, n);
         if (max > 100) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_TOO_LARGE,
-                                                   max, 100);
+                    max, 100);
         }
         final int min = FastMath.min(m, n);
         final long[] out = new long[n * m + 2];
@@ -432,8 +436,8 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
      * {@code tiesMap} is non-empty, the multiplicity counts in its values set
      * are used to adjust the variance.
      *
-     * @param n first sample size
-     * @param m second sample size
+     * @param n       first sample size
+     * @param m       second sample size
      * @param tiesMap map of <value, multiplicity>
      * @return ties-adjusted variance
      */
@@ -444,9 +448,9 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
             return nm * (n + m + 1) / 12.0;
         }
         final long tSum = tiesMap.entrySet().stream()
-            .mapToLong(e -> e.getValue() * e.getValue() * e.getValue() -
-                            e.getValue())
-            .sum();
+                .mapToLong(e -> e.getValue() * e.getValue() * e.getValue() -
+                        e.getValue())
+                .sum();
         final double totalN = n + m;
         return (nm / 12) * (totalN + 1 - tSum / (totalN * (totalN - 1)));
 
@@ -460,8 +464,8 @@ public class MannWhitneyUTest { // NOPMD - this is not a Junit test class, PMD f
      * @param x first dataset
      * @param y second dataset
      * @return map of <value, number of times it occurs> for values occurring
-     *         more than once or an empty map if there are no ties (the returned
-     *         map is <em>not</em> thread-safe, which is OK in the context of the callers)
+     * more than once or an empty map if there are no ties (the returned
+     * map is <em>not</em> thread-safe, which is OK in the context of the callers)
      */
     private Map<Double, Integer> tiesMap(final double[] x, final double[] y) {
         final Map<Double, Integer> tiesMap = new TreeMap<>(); // NOPMD - no concurrent access in the callers context

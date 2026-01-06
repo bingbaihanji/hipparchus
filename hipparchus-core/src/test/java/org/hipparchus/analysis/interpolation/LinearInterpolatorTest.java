@@ -46,8 +46,8 @@ class LinearInterpolatorTest extends UnivariateInterpolatorAbstractTest {
 
     @Test
     void testInterpolateLinear() {
-        double[] x = { 0.0, 0.5, 1.0 };
-        double[] y = { 0.0, 0.5, 0.0 };
+        double[] x = {0.0, 0.5, 1.0};
+        double[] y = {0.0, 0.5, 0.0};
         UnivariateInterpolator i = buildDoubleInterpolator();
         UnivariateFunction f = i.interpolate(x, y);
         verifyInterpolation(f, x, y);

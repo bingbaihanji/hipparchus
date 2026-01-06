@@ -31,9 +31,11 @@ import org.hipparchus.util.CombinatoricsUtils;
  * {@link RealLinearOperator}.
  */
 public class InverseHilbertMatrix
-    implements RealLinearOperator {
+        implements RealLinearOperator {
 
-    /** The size of the matrix. */
+    /**
+     * The size of the matrix.
+     */
     private final int n;
 
     /**
@@ -45,7 +47,9 @@ public class InverseHilbertMatrix
         this.n = n;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getColumnDimension() {
         return n;
@@ -71,18 +75,22 @@ public class InverseHilbertMatrix
         return ((i + j) & 1) == 0 ? val : -val;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getRowDimension() {
         return n;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealVector operate(final RealVector x) {
         if (x.getDimension() != n) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   x.getDimension(), n);
+                    x.getDimension(), n);
         }
         final double[] y = new double[n];
         for (int i = 0; i < n; i++) {

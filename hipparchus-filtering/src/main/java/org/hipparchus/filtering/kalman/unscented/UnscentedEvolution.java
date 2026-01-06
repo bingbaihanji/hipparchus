@@ -20,35 +20,45 @@ import org.hipparchus.linear.RealVector;
 
 /**
  * Container for {@link UnscentedProcess unscented process} evolution data.
+ *
  * @see UnscentedProcess
  * @since 2.2
  */
 public class UnscentedEvolution {
 
-    /** Current time. */
+    /**
+     * Current time.
+     */
     private final double currentTime;
 
-    /** State vectors at current time. */
+    /**
+     * State vectors at current time.
+     */
     private final RealVector[] currentStates;
 
     /**
      * Constructor.
-     * @param currentTime current time
+     *
+     * @param currentTime   current time
      * @param currentStates state vectors at current time
      */
     public UnscentedEvolution(final double currentTime, final RealVector[] currentStates) {
-        this.currentTime         = currentTime;
-        this.currentStates       = currentStates.clone();
+        this.currentTime = currentTime;
+        this.currentStates = currentStates.clone();
     }
 
-    /** Get current time.
+    /**
+     * Get current time.
+     *
      * @return current time
      */
     public double getCurrentTime() {
         return currentTime;
     }
 
-    /** Get current states.
+    /**
+     * Get current states.
+     *
      * @return current states
      */
     public RealVector[] getCurrentStates() {

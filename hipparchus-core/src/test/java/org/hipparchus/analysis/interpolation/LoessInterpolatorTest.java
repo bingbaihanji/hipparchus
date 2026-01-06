@@ -26,10 +26,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test of the LoessInterpolator class.
@@ -57,12 +54,12 @@ class LoessInterpolatorTest {
 
     @Test
     void testOnStraightLine() {
-        double[] xval = {1,2,3,4,5};
-        double[] yval = {2,4,6,8,10};
+        double[] xval = {1, 2, 3, 4, 5};
+        double[] yval = {2, 4, 6, 8, 10};
         LoessInterpolator li = new LoessInterpolator(0.6, 2, 1e-12);
         double[] res = li.smooth(xval, yval);
         assertEquals(5, res.length);
-        for(int i = 0; i < 5; ++i) {
+        for (int i = 0; i < 5; ++i) {
             assertEquals(yval[i], res[i], 1e-8);
         }
     }
@@ -87,7 +84,7 @@ class LoessInterpolatorTest {
         double noisyResidualSum = 0;
         double fitResidualSum = 0;
 
-        for(int i = 0; i < numPoints; ++i) {
+        for (int i = 0; i < numPoints; ++i) {
             double expected = FastMath.sin(xval[i]);
             double noisy = yval[i];
             double fit = res[i];
@@ -121,12 +118,12 @@ class LoessInterpolatorTest {
             double[] res = li.smooth(xval, yval);
 
             for (int j = 1; j < res.length; ++j) {
-                variances[i] += FastMath.pow(res[j] - res[j-1], 2);
+                variances[i] += FastMath.pow(res[j] - res[j - 1], 2);
             }
         }
 
-        for(int i = 1; i < variances.length; ++i) {
-            assertTrue(variances[i] < variances[i-1]);
+        for (int i = 1; i < variances.length; ++i) {
+            assertTrue(variances[i] < variances[i - 1]);
         }
     }
 
@@ -141,8 +138,8 @@ class LoessInterpolatorTest {
         generateSineData(xval, yval, xnoise, ynoise);
 
         // Introduce a couple of outliers
-        yval[numPoints/3] *= 100;
-        yval[2 * numPoints/3] *= -100;
+        yval[numPoints / 3] *= 100;
+        yval[2 * numPoints / 3] *= -100;
 
         // Check that variance decreases as the number of robustness
         // iterations increases
@@ -154,12 +151,12 @@ class LoessInterpolatorTest {
             double[] res = li.smooth(xval, yval);
 
             for (int j = 1; j < res.length; ++j) {
-                variances[i] += FastMath.abs(res[j] - res[j-1]);
+                variances[i] += FastMath.abs(res[j] - res[j - 1]);
             }
         }
 
-        for(int i = 1; i < variances.length; ++i) {
-            assertTrue(variances[i] < variances[i-1]);
+        for (int i = 1; i < variances.length; ++i) {
+            assertTrue(variances[i] < variances[i - 1]);
         }
     }
 
@@ -186,7 +183,7 @@ class LoessInterpolatorTest {
     @Test
     void testNotAllFiniteReal1() {
         try {
-            new LoessInterpolator().smooth(new double[] {1,2,Double.NaN}, new double[] {3,4,5});
+            new LoessInterpolator().smooth(new double[]{1, 2, Double.NaN}, new double[]{3, 4, 5});
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.NOT_FINITE_NUMBER, e.getSpecifier());
@@ -196,7 +193,7 @@ class LoessInterpolatorTest {
     @Test
     void testNotAllFiniteReal2() {
         try {
-            new LoessInterpolator().smooth(new double[] {1,2,Double.POSITIVE_INFINITY}, new double[] {3,4,5});
+            new LoessInterpolator().smooth(new double[]{1, 2, Double.POSITIVE_INFINITY}, new double[]{3, 4, 5});
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.NOT_FINITE_NUMBER, e.getSpecifier());
         }
@@ -205,7 +202,7 @@ class LoessInterpolatorTest {
     @Test
     void testNotAllFiniteReal3() {
         try {
-            new LoessInterpolator().smooth(new double[] {1,2,Double.NEGATIVE_INFINITY}, new double[] {3,4,5});
+            new LoessInterpolator().smooth(new double[]{1, 2, Double.NEGATIVE_INFINITY}, new double[]{3, 4, 5});
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.NOT_FINITE_NUMBER, e.getSpecifier());
         }
@@ -214,7 +211,7 @@ class LoessInterpolatorTest {
     @Test
     void testNotAllFiniteReal4() {
         try {
-            new LoessInterpolator().smooth(new double[] {3,4,5}, new double[] {1,2,Double.NaN});
+            new LoessInterpolator().smooth(new double[]{3, 4, 5}, new double[]{1, 2, Double.NaN});
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.NOT_FINITE_NUMBER, e.getSpecifier());
         }
@@ -223,7 +220,7 @@ class LoessInterpolatorTest {
     @Test
     void testNotAllFiniteReal5() {
         try {
-            new LoessInterpolator().smooth(new double[] {3,4,5}, new double[] {1,2,Double.POSITIVE_INFINITY});
+            new LoessInterpolator().smooth(new double[]{3, 4, 5}, new double[]{1, 2, Double.POSITIVE_INFINITY});
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.NOT_FINITE_NUMBER, e.getSpecifier());
         }
@@ -232,7 +229,7 @@ class LoessInterpolatorTest {
     @Test
     void testNotAllFiniteReal6() {
         try {
-            new LoessInterpolator().smooth(new double[] {3,4,5}, new double[] {1,2,Double.NEGATIVE_INFINITY});
+            new LoessInterpolator().smooth(new double[]{3, 4, 5}, new double[]{1, 2, Double.NEGATIVE_INFINITY});
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.NOT_FINITE_NUMBER, e.getSpecifier());
         }
@@ -260,7 +257,7 @@ class LoessInterpolatorTest {
     void testMath296withoutWeights() {
         double[] xval = {
                 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0,
-                 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0};
+                1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0};
         double[] yval = {
                 0.47, 0.48, 0.55, 0.56, -0.08, -0.04, -0.07, -0.07,
                 -0.56, -0.46, -0.56, -0.52, -3.03, -3.08, -3.09,
@@ -274,7 +271,7 @@ class LoessInterpolatorTest {
         LoessInterpolator li = new LoessInterpolator(0.3, 4, 1e-12);
         double[] res = li.smooth(xval, yval);
         assertEquals(xval.length, res.length);
-        for(int i = 0; i < res.length; ++i) {
+        for (int i = 0; i < res.length; ++i) {
             assertEquals(yref[i], res[i], 0.02);
         }
     }
@@ -282,7 +279,7 @@ class LoessInterpolatorTest {
     private void generateSineData(double[] xval, double[] yval, double xnoise, double ynoise) {
         double dx = 2 * FastMath.PI / xval.length;
         double x = 0;
-        for(int i = 0; i < xval.length; ++i) {
+        for (int i = 0; i < xval.length; ++i) {
             xval[i] = x;
             yval[i] = FastMath.sin(x) + (2 * FastMath.random() - 1) * ynoise;
             x += dx * (1 + (2 * FastMath.random() - 1) * xnoise);

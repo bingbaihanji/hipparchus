@@ -29,12 +29,12 @@ public class VectorialCovarianceTest {
     private double[][] points;
 
     public VectorialCovarianceTest() {
-        points = new double[][] {
-            { 1.2, 2.3,  4.5},
-            {-0.7, 2.3,  5.0},
-            { 3.1, 0.0, -3.1},
-            { 6.0, 1.2,  4.2},
-            {-0.7, 2.3,  5.0}
+        points = new double[][]{
+                {1.2, 2.3, 4.5},
+                {-0.7, 2.3, 5.0},
+                {3.1, 0.0, -3.1},
+                {6.0, 1.2, 4.2},
+                {-0.7, 2.3, 5.0}
         };
     }
 
@@ -52,12 +52,12 @@ public class VectorialCovarianceTest {
     @Test
     void testSimplistic() {
         VectorialCovariance stat = new VectorialCovariance(2, true);
-        stat.increment(new double[] {-1.0,  1.0});
-        stat.increment(new double[] { 1.0, -1.0});
+        stat.increment(new double[]{-1.0, 1.0});
+        stat.increment(new double[]{1.0, -1.0});
         RealMatrix c = stat.getResult();
-        assertEquals( 2.0, c.getEntry(0, 0), 1.0e-12);
+        assertEquals(2.0, c.getEntry(0, 0), 1.0e-12);
         assertEquals(-2.0, c.getEntry(1, 0), 1.0e-12);
-        assertEquals( 2.0, c.getEntry(1, 1), 1.0e-12);
+        assertEquals(2.0, c.getEntry(1, 1), 1.0e-12);
     }
 
     @Test
@@ -71,10 +71,10 @@ public class VectorialCovarianceTest {
         assertEquals(points.length, stat.getN());
 
         RealMatrix c = stat.getResult();
-        double[][] refC    = new double[][] {
-                { 8.0470, -1.9195, -3.4445},
-                {-1.9195,  1.0470,  3.2795},
-                {-3.4445,  3.2795, 12.2070}
+        double[][] refC = new double[][]{
+                {8.0470, -1.9195, -3.4445},
+                {-1.9195, 1.0470, 3.2795},
+                {-3.4445, 3.2795, 12.2070}
         };
 
         for (int i = 0; i < c.getRowDimension(); ++i) {
@@ -86,7 +86,7 @@ public class VectorialCovarianceTest {
     }
 
     @Test
-    void testSerial(){
+    void testSerial() {
         VectorialCovariance stat = new VectorialCovariance(points[0].length, true);
         assertEquals(stat, UnitTestUtils.serializeAndRecover(stat));
     }

@@ -30,11 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class SymmLQTest {
 
@@ -47,7 +43,7 @@ public class SymmLQTest {
             public RealVector operate(final RealVector x) {
                 if (x.getDimension() != n) {
                     throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                           x.getDimension(), n);
+                            x.getDimension(), n);
                 }
                 final double[] y = new double[n];
                 for (int i = 0; i < n; i++) {
@@ -85,7 +81,7 @@ public class SymmLQTest {
                 public RealVector operate(final RealVector x) {
                     if (x.getDimension() != n) {
                         throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                               x.getDimension(), n);
+                                x.getDimension(), n);
                     }
                     final double[] y = new double[n];
                     for (int i = 0; i < n; i++) {
@@ -121,7 +117,7 @@ public class SymmLQTest {
         final double enorm = x.subtract(xtrue).getNorm() / xtrue.getNorm();
         final double etol = 1E-5;
         assertTrue(enorm <= etol, "enorm=" + enorm + ", " +
-        solver.getIterationManager().getIterations());
+                solver.getIterationManager().getIterations());
     }
 
     @Test
@@ -477,7 +473,7 @@ public class SymmLQTest {
         unprec = new SymmLQ(maxIterations, 1E-15, true);
         final RealVector b = new ArrayRealVector(n);
         final String pattern = "preconditioned SymmLQ (%d iterations) should"
-                               + " have been faster than unpreconditioned (%d iterations)";
+                + " have been faster than unpreconditioned (%d iterations)";
         String msg;
         for (int j = 0; j < 1; j++) {
             b.set(0.);
@@ -509,7 +505,7 @@ public class SymmLQTest {
          * count[2] = number of calls to iterationPerformed
          * count[3] = number of calls to terminationPerformed
          */
-        final int[] count = new int[] {0, 0, 0, 0};
+        final int[] count = new int[]{0, 0, 0, 0};
         final RealVector xFromListener = new ArrayRealVector(n);
         final IterationListener listener = new IterationListener() {
 
@@ -520,15 +516,15 @@ public class SymmLQTest {
             public void iterationPerformed(final IterationEvent e) {
                 ++count[2];
                 assertEquals(count[2],
-                                    e.getIterations() - 1,
-                                    "iteration performed");
+                        e.getIterations() - 1,
+                        "iteration performed");
             }
 
             public void iterationStarted(final IterationEvent e) {
                 ++count[1];
                 assertEquals(count[1],
-                                    e.getIterations() - 1,
-                                    "iteration started");
+                        e.getIterations() - 1,
+                        "iteration started");
             }
 
             public void terminationPerformed(final IterationEvent e) {
@@ -555,7 +551,7 @@ public class SymmLQTest {
              *  iteration has occurred, no further refinement should be
              *  performed.
              */
-            for (int i = 0; i < n; i++){
+            for (int i = 0; i < n; i++) {
                 msg = String.format("row %d, column %d", i, j);
                 final double expected = xFromSolver.getEntry(i);
                 final double actual = xFromListener.getEntry(i);
@@ -569,9 +565,9 @@ public class SymmLQTest {
         assertThrows(MathIllegalArgumentException.class, () -> {
             final RealLinearOperator a;
             a = new Array2DRowRealMatrix(new double[][]{
-                {1., 2., 3.},
-                {2., 4., 5.},
-                {2.999, 5., 6.}
+                    {1., 2., 3.},
+                    {2., 4., 5.},
+                    {2.999, 5., 6.}
             });
             final RealVector b;
             b = new ArrayRealVector(new double[]{1., 1., 1.});
@@ -583,15 +579,15 @@ public class SymmLQTest {
     void testNonSelfAdjointPreconditioner() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             final RealLinearOperator a = new Array2DRowRealMatrix(new double[][]{
-                {1., 2., 3.},
-                {2., 4., 5.},
-                {3., 5., 6.}
+                    {1., 2., 3.},
+                    {2., 4., 5.},
+                    {3., 5., 6.}
             });
             final Array2DRowRealMatrix mMat;
             mMat = new Array2DRowRealMatrix(new double[][]{
-                {1., 0., 1.},
-                {0., 1., 0.},
-                {0., 0., 1.}
+                    {1., 0., 1.},
+                    {0., 1., 0.},
+                    {0., 0., 1.}
             });
             final DecompositionSolver mSolver;
             mSolver = new LUDecomposition(mMat).getSolver();
@@ -613,7 +609,7 @@ public class SymmLQTest {
                 }
             };
             final RealVector b = new ArrayRealVector(new double[]{
-                1., 1., 1.
+                    1., 1., 1.
             });
             new SymmLQ(100, 1., true).solve(a, minv, b);
         });
@@ -635,8 +631,8 @@ public class SymmLQTest {
                 final RealVector r = b.subtract(a.operate(x));
                 final double rnorm = r.getNorm();
                 assertEquals(rnorm, evt.getNormOfResidual(),
-                    FastMath.max(1E-5 * rnorm, 1E-10),
-                    "iteration performed (residual)");
+                        FastMath.max(1E-5 * rnorm, 1E-10),
+                        "iteration performed (residual)");
             }
 
             public void initializationPerformed(final IterationEvent e) {
@@ -683,8 +679,8 @@ public class SymmLQTest {
                 final RealVector r = b.subtract(a.operate(x));
                 final double rnorm = p.operate(r).getNorm();
                 assertEquals(rnorm, evt.getNormOfResidual(),
-                    FastMath.max(1E-5 * rnorm, 1E-10),
-                    "iteration performed (residual)");
+                        FastMath.max(1E-5 * rnorm, 1E-10),
+                        "iteration performed (residual)");
             }
 
             public void initializationPerformed(final IterationEvent e) {

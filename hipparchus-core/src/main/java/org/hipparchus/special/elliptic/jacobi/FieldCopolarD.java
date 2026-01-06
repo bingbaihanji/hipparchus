@@ -18,26 +18,36 @@ package org.hipparchus.special.elliptic.jacobi;
 
 import org.hipparchus.CalculusFieldElement;
 
-/** Copolar trio with pole at point d in Glaisher’s Notation.
+/**
+ * Copolar trio with pole at point d in Glaisher’s Notation.
  * <p>
  * This is a container for the three subsidiary Jacobi elliptic functions
  * {@code nd(u|m)}, {@code sd(u|m)}, and {@code cd(u|m)}.
  * </p>
+ *
  * @param <T> the type of the field elements
  * @since 2.0
  */
 public class FieldCopolarD<T extends CalculusFieldElement<T>> {
 
-    /** Value of the nd function. */
+    /**
+     * Value of the nd function.
+     */
     private final T nd;
 
-    /** Value of the sd function. */
+    /**
+     * Value of the sd function.
+     */
     private final T sd;
 
-    /** Value of the cd function. */
+    /**
+     * Value of the cd function.
+     */
     private final T cd;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param trioN copolar trio with pole at point n in Glaisher’s Notation
      */
     FieldCopolarD(final FieldCopolarN<T> trioN) {
@@ -46,21 +56,27 @@ public class FieldCopolarD<T extends CalculusFieldElement<T>> {
         this.cd = nd.multiply(trioN.cn());
     }
 
-    /** Get the value of the nd function.
+    /**
+     * Get the value of the nd function.
+     *
      * @return nd(u|m)
      */
     public T nd() {
         return nd;
     }
 
-    /** Get the value of the sd function.
+    /**
+     * Get the value of the sd function.
+     *
      * @return sd(u|m)
      */
     public T sd() {
         return sd;
     }
 
-    /** Get the value of the cd function.
+    /**
+     * Get the value of the cd function.
+     *
      * @return cd(u|m)
      */
     public T cd() {

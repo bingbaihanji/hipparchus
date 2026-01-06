@@ -29,10 +29,14 @@ package org.hipparchus.optim;
  *
  */
 public class InitialGuess implements OptimizationData {
-    /** Initial guess. */
+    /**
+     * Initial guess.
+     */
     private final double[] init;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param startPoint Initial guess.
      */
     public InitialGuess(double[] startPoint) {

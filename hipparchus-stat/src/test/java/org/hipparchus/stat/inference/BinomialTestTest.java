@@ -26,30 +26,26 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the BinomialTest class.
  */
 class BinomialTestTest {
 
-    protected BinomialTest testStatistic = new BinomialTest();
-
     private static int successes = 51;
     private static int trials = 235;
     private static double probability = 1.0 / 6.0;
+    protected BinomialTest testStatistic = new BinomialTest();
 
     @Test
     void testBinomialTestPValues() {
         assertEquals(0.04375, testStatistic.binomialTest(
-            trials, successes, probability, AlternativeHypothesis.TWO_SIDED), 1E-4);
+                trials, successes, probability, AlternativeHypothesis.TWO_SIDED), 1E-4);
         assertEquals(0.02654, testStatistic.binomialTest(
-            trials, successes, probability, AlternativeHypothesis.GREATER_THAN), 1E-4);
+                trials, successes, probability, AlternativeHypothesis.GREATER_THAN), 1E-4);
         assertEquals(0.982, testStatistic.binomialTest(
-            trials, successes, probability, AlternativeHypothesis.LESS_THAN), 1E-4);
+                trials, successes, probability, AlternativeHypothesis.LESS_THAN), 1E-4);
     }
 
     @Test
@@ -95,7 +91,7 @@ class BinomialTestTest {
     @Test
     void testAllSuccessesTwoSidedHighP() {
         assertEquals(1d, testStatistic.binomialTest(200, 200, 0.9950429, AlternativeHypothesis.TWO_SIDED),
-                            Double.MIN_VALUE);
+                Double.MIN_VALUE);
     }
 
     /**
@@ -104,9 +100,9 @@ class BinomialTestTest {
     @Test
     void testAllSuccessesTwoSidedEvenP() {
         assertEquals(2 * FastMath.pow(0.5, 5),
-                            testStatistic.binomialTest(5, 5, 0.5,
-                            AlternativeHypothesis.TWO_SIDED),
-                            Double.MIN_VALUE);
+                testStatistic.binomialTest(5, 5, 0.5,
+                        AlternativeHypothesis.TWO_SIDED),
+                Double.MIN_VALUE);
     }
 
     /**
@@ -115,9 +111,9 @@ class BinomialTestTest {
     @Test
     void testNoSuccessesTwoSidedEvenP() {
         assertEquals(2 * FastMath.pow(0.5, 5),
-                            testStatistic.binomialTest(5, 0, 0.5,
-                            AlternativeHypothesis.TWO_SIDED),
-                            Double.MIN_VALUE);
+                testStatistic.binomialTest(5, 0, 0.5,
+                        AlternativeHypothesis.TWO_SIDED),
+                Double.MIN_VALUE);
     }
 
     /**
@@ -127,9 +123,9 @@ class BinomialTestTest {
     void testAllSuccessesTwoSidedLowP() {
         final BinomialDistribution dist = new BinomialDistribution(5, 0.4);
         assertEquals(dist.probability(5),
-                            testStatistic.binomialTest(5, 5, 0.4,
-                            AlternativeHypothesis.TWO_SIDED),
-                            Double.MIN_VALUE);
+                testStatistic.binomialTest(5, 5, 0.4,
+                        AlternativeHypothesis.TWO_SIDED),
+                Double.MIN_VALUE);
     }
 
     /**
@@ -139,29 +135,29 @@ class BinomialTestTest {
     void testNoSuccessesTwoSidedHighP() {
         final BinomialDistribution dist = new BinomialDistribution(5, 0.9);
         assertEquals(dist.probability(0),
-                            testStatistic.binomialTest(5, 0, 0.9,
-                            AlternativeHypothesis.TWO_SIDED),
-                            Double.MIN_VALUE);
+                testStatistic.binomialTest(5, 0, 0.9,
+                        AlternativeHypothesis.TWO_SIDED),
+                Double.MIN_VALUE);
     }
 
 
     /**
      * In this case, the distribution looks like this:
-     *    0: 0.32768
-     *    1: 0.4096
-     *    2: 0.2048
-     *    3: 0.0512
-     *    4: 0.0064
-     *    5: 3.2E-4
-     *  Algorithm picks up 5, 4, 3, 2 and then 0, so result is 1 - mass at 1.
+     * 0: 0.32768
+     * 1: 0.4096
+     * 2: 0.2048
+     * 3: 0.0512
+     * 4: 0.0064
+     * 5: 3.2E-4
+     * Algorithm picks up 5, 4, 3, 2 and then 0, so result is 1 - mass at 1.
      */
     @Test
     void testNoSuccessesTwoSidedLowP() {
         final BinomialDistribution dist = new BinomialDistribution(5, 0.2);
         assertEquals(1 - dist.probability(1),
-                            testStatistic.binomialTest(5, 0, 0.2,
-                            AlternativeHypothesis.TWO_SIDED),
-                            Double.MIN_VALUE);
+                testStatistic.binomialTest(5, 0, 0.2,
+                        AlternativeHypothesis.TWO_SIDED),
+                Double.MIN_VALUE);
     }
 
     /**
@@ -170,8 +166,8 @@ class BinomialTestTest {
     @Test
     void testNoSuccessesTwoSidedVeryLowP() {
         assertEquals(1d,
-                            testStatistic.binomialTest(5, 0,  0.001,
-                            AlternativeHypothesis.TWO_SIDED),
-                            Double.MIN_VALUE);
+                testStatistic.binomialTest(5, 0, 0.001,
+                        AlternativeHypothesis.TWO_SIDED),
+                Double.MIN_VALUE);
     }
 }

@@ -139,7 +139,7 @@ class DormandPrince853FieldIntegratorTest extends EmbeddedRungeKuttaFieldIntegra
     @Override
     @Test
     public void testPartialDerivatives() {
-        doTestPartialDerivatives(2.6e-12, new double[] { 5.9e-11, 3.6e-12, 5.3e-12, 5.3e-12, 3.6e-12 });
+        doTestPartialDerivatives(2.6e-12, new double[]{5.9e-11, 3.6e-12, 5.3e-12, 5.3e-12, 3.6e-12});
     }
 
     @Test

@@ -16,8 +16,6 @@
  */
 package org.hipparchus.analysis.differentiation;
 
-import java.lang.reflect.Array;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.exception.LocalizedCoreFormats;
@@ -28,41 +26,51 @@ import org.hipparchus.linear.MatrixUtils;
 import org.hipparchus.util.MathArrays;
 import org.hipparchus.util.MathUtils;
 
-/** Container for a Taylor map.
+import java.lang.reflect.Array;
+
+/**
+ * Container for a Taylor map.
  * <p>
  * A Taylor map is a set of n {@link DerivativeStructure}
  * \((f_1, f_2, \ldots, f_n)\) depending on m parameters \((p_1, p_2, \ldots, p_m)\),
  * with positive n and m.
  * </p>
+ *
  * @param <T> the type of the function parameters and value
  * @since 2.2
  */
 public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements DifferentialAlgebra {
 
-    /** Evaluation point. */
+    /**
+     * Evaluation point.
+     */
     private final T[] point;
 
-    /** Mapping functions. */
+    /**
+     * Mapping functions.
+     */
     private final FieldDerivativeStructure<T>[] functions;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * <p>
      * The number of number of parameters and derivation orders of all
      * functions must match.
      * </p>
-     * @param point point at which map is evaluated
+     *
+     * @param point     point at which map is evaluated
      * @param functions functions composing the map (must contain at least one element)
      */
     public FieldTaylorMap(final T[] point, final FieldDerivativeStructure<T>[] functions) {
         if (point == null || point.length == 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_ELEMENTS_SHOULD_BE_POSITIVE,
-                                                   point == null ? 0 : point.length);
+                    point == null ? 0 : point.length);
         }
         if (functions == null || functions.length == 0) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.NUMBER_OF_ELEMENTS_SHOULD_BE_POSITIVE,
-                                                   functions == null ? 0 : functions.length);
+                    functions == null ? 0 : functions.length);
         }
-        this.point     = point.clone();
+        this.point = point.clone();
         this.functions = functions.clone();
         final FDSFactory<T> factory0 = functions[0].getFactory();
         MathUtils.checkDimension(point.length, factory0.getCompiler().getFreeParameters());
@@ -71,13 +79,15 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
         }
     }
 
-    /** Constructor for identity map.
+    /**
+     * Constructor for identity map.
      * <p>
      * The identity is considered to be evaluated at origin.
      * </p>
-     * @param valueField field for the function parameters and value
-     * @param parameters number of free parameters
-     * @param order derivation order
+     *
+     * @param valueField  field for the function parameters and value
+     * @param parameters  number of free parameters
+     * @param order       derivation order
      * @param nbFunctions number of functions
      */
     public FieldTaylorMap(final Field<T> valueField, final int parameters, final int order, final int nbFunctions) {
@@ -88,44 +98,56 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
         }
     }
 
-    /** Build an empty map evaluated at origin.
-     * @param valueField field for the function parameters and value
-     * @param parameters number of free parameters
+    /**
+     * Build an empty map evaluated at origin.
+     *
+     * @param valueField  field for the function parameters and value
+     * @param parameters  number of free parameters
      * @param nbFunctions number of functions
      */
     @SuppressWarnings("unchecked")
     private FieldTaylorMap(final Field<T> valueField, final int parameters, final int nbFunctions) {
-        this.point     = MathArrays.buildArray(valueField, parameters);
+        this.point = MathArrays.buildArray(valueField, parameters);
         this.functions = (FieldDerivativeStructure<T>[]) Array.newInstance(FieldDerivativeStructure.class, nbFunctions);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getFreeParameters() {
         return point.length;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getOrder() {
         return functions[0].getOrder();
     }
 
-    /** Get the number of functions of the map.
+    /**
+     * Get the number of functions of the map.
+     *
      * @return number of functions of the map
      */
     public int getNbFunctions() {
         return functions.length;
     }
 
-    /** Get the point at which map is evaluated.
+    /**
+     * Get the point at which map is evaluated.
+     *
      * @return point at which map is evaluated
      */
     public T[] getPoint() {
         return point.clone();
     }
 
-    /** Get a function from the map.
+    /**
+     * Get a function from the map.
+     *
      * @param i index of the function (must be between 0 included and {@link #getNbFunctions()} excluded
      * @return function at index i
      */
@@ -133,20 +155,24 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
         return functions[i];
     }
 
-    /** Subtract two maps.
+    /**
+     * Subtract two maps.
+     *
      * @param map map to subtract from instance
      * @return this - map
      */
     private FieldTaylorMap<T> subtract(final FieldTaylorMap<T> map) {
         final FieldTaylorMap<T> result = new FieldTaylorMap<>(functions[0].getFactory().getValueField(),
-                                                              point.length, functions.length);
+                point.length, functions.length);
         for (int i = 0; i < result.functions.length; ++i) {
             result.functions[i] = functions[i].subtract(map.functions[i]);
         }
         return result;
     }
 
-    /** Evaluate Taylor expansion of the map at some offset.
+    /**
+     * Evaluate Taylor expansion of the map at some offset.
+     *
      * @param deltaP parameters offsets \((\Delta p_1, \Delta p_2, \ldots, \Delta p_n)\)
      * @return value of the Taylor expansion at \((p_1 + \Delta p_1, p_2 + \Delta p_2, \ldots, p_n + \Delta p_n)\)
      */
@@ -158,7 +184,9 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
         return value;
     }
 
-    /** Evaluate Taylor expansion of the map at some offset.
+    /**
+     * Evaluate Taylor expansion of the map at some offset.
+     *
      * @param deltaP parameters offsets \((\Delta p_1, \Delta p_2, \ldots, \Delta p_n)\)
      * @return value of the Taylor expansion at \((p_1 + \Delta p_1, p_2 + \Delta p_2, \ldots, p_n + \Delta p_n)\)
      */
@@ -170,7 +198,9 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
         return value;
     }
 
-    /** Compose the instance with another Taylor map as \(\mathrm{this} \circ \mathrm{other}\).
+    /**
+     * Compose the instance with another Taylor map as \(\mathrm{this} \circ \mathrm{other}\).
+     *
      * @param other map with which instance must be composed
      * @return composed map \(\mathrm{this} \circ \mathrm{other}\)
      */
@@ -179,9 +209,8 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
         // safety check
         MathUtils.checkDimension(getFreeParameters(), other.getNbFunctions());
 
-        @SuppressWarnings("unchecked")
-        final FieldDerivativeStructure<T>[] composed = (FieldDerivativeStructure<T>[]) Array.newInstance(FieldDerivativeStructure.class,
-                                                                                                         functions.length);
+        @SuppressWarnings("unchecked") final FieldDerivativeStructure<T>[] composed = (FieldDerivativeStructure<T>[]) Array.newInstance(FieldDerivativeStructure.class,
+                functions.length);
         for (int i = 0; i < functions.length; ++i) {
             composed[i] = functions[i].rebase(other.functions);
         }
@@ -190,7 +219,8 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
 
     }
 
-    /** Invert the instance.
+    /**
+     * Invert the instance.
      * <p>
      * Consider {@link #value(double[]) Taylor expansion} of the map with
      * small parameters offsets \((\Delta p_1, \Delta p_2, \ldots, \Delta p_n)\)
@@ -202,6 +232,7 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
      * The map must be square to be invertible (i.e. the number of functions and the
      * number of parameters in the functions must match)
      * </p>
+     *
      * @param decomposer matrix decomposer to user for inverting the linear part
      * @return inverted map
      * @see <a href="https://doi.org/10.1016/S1076-5670(08)70228-3">chapter
@@ -210,16 +241,16 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
      */
     public FieldTaylorMap<T> invert(final FieldMatrixDecomposer<T> decomposer) {
 
-        final FDSFactory<T>  factory  = functions[0].getFactory();
-        final Field<T>       field    = factory.getValueField();
-        final DSCompiler     compiler = factory.getCompiler();
-        final int            n        = functions.length;
+        final FDSFactory<T> factory = functions[0].getFactory();
+        final Field<T> field = factory.getValueField();
+        final DSCompiler compiler = factory.getCompiler();
+        final int n = functions.length;
 
         // safety check
         MathUtils.checkDimension(n, functions[0].getFreeParameters());
 
         // set up an indirection array between linear terms and complete derivatives arrays
-        final int[] indirection    = new int[n];
+        final int[] indirection = new int[n];
         int linearIndex = 0;
         for (int k = 1; linearIndex < n; ++k) {
             if (compiler.getPartialDerivativeOrdersSum(k) == 1) {
@@ -228,8 +259,8 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
         }
 
         // separate linear and non-linear terms
-        final FieldMatrix<T> linear      = MatrixUtils.createFieldMatrix(field, n, n);
-        final FieldTaylorMap<T>  nonLinearTM = new FieldTaylorMap<>(field, n, n);
+        final FieldMatrix<T> linear = MatrixUtils.createFieldMatrix(field, n, n);
+        final FieldTaylorMap<T> nonLinearTM = new FieldTaylorMap<>(field, n, n);
         for (int i = 0; i < n; ++i) {
             nonLinearTM.functions[i] = factory.build(functions[i].getAllDerivatives());
             nonLinearTM.functions[i].setDerivativeComponent(0, field.getZero());
@@ -244,7 +275,7 @@ public class FieldTaylorMap<T extends CalculusFieldElement<T>> implements Differ
         final FieldMatrix<T> linearInvert = decomposer.decompose(linear).getInverse();
 
         // convert the invert of linear part back to a Taylor map
-        final FieldTaylorMap<T>  linearInvertTM = new FieldTaylorMap<>(field, n, n);
+        final FieldTaylorMap<T> linearInvertTM = new FieldTaylorMap<>(field, n, n);
         for (int i = 0; i < n; ++i) {
             linearInvertTM.functions[i] = new FieldDerivativeStructure<>(factory);
             for (int j = 0; j < n; ++j) {

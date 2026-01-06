@@ -24,10 +24,12 @@ package org.hipparchus.analysis.differentiation;
 import org.hipparchus.analysis.UnivariateFunction;
 import org.hipparchus.exception.MathIllegalArgumentException;
 
-/** Interface for univariate functions derivatives.
+/**
+ * Interface for univariate functions derivatives.
  * <p>This interface represents a simple function which computes
  * both the value and the first derivative of a mathematical function.
  * The derivative is computed with respect to the input variable.</p>
+ *
  * @see UnivariateDifferentiableFunction
  * @see UnivariateFunctionDifferentiator
  */
@@ -35,12 +37,13 @@ public interface UnivariateDifferentiableFunction extends UnivariateFunction {
 
     /**
      * Compute the value for the function.
-     * @param x the point for which the function value should be computed
+     *
+     * @param x   the point for which the function value should be computed
      * @param <T> the type of the field elements
      * @return the value
-     * @exception MathIllegalArgumentException if {@code x} does not
-     * satisfy the function's constraints (argument out of bound, or unsupported
-     * derivative order for example)
+     * @throws MathIllegalArgumentException if {@code x} does not
+     *                                      satisfy the function's constraints (argument out of bound, or unsupported
+     *                                      derivative order for example)
      */
     <T extends Derivative<T>> T value(T x) throws MathIllegalArgumentException;
 

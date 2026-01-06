@@ -54,29 +54,29 @@ public class SphericalCoordinatesTest {
     void testCoordinatesCtoS() throws MathIllegalArgumentException {
         double piO2 = MathUtils.SEMI_PI;
         SphericalCoordinates sc1 = new SphericalCoordinates(new Vector3D(2, 0, 0));
-        assertEquals(2,           sc1.getR(),     1.0e-10);
-        assertEquals(0,           sc1.getTheta(), 1.0e-10);
-        assertEquals(piO2,        sc1.getPhi(),   1.0e-10);
+        assertEquals(2, sc1.getR(), 1.0e-10);
+        assertEquals(0, sc1.getTheta(), 1.0e-10);
+        assertEquals(piO2, sc1.getPhi(), 1.0e-10);
         SphericalCoordinates sc2 = new SphericalCoordinates(new Vector3D(0, 2, 0));
-        assertEquals(2,           sc2.getR(),     1.0e-10);
-        assertEquals(piO2,        sc2.getTheta(), 1.0e-10);
-        assertEquals(piO2,        sc2.getPhi(),   1.0e-10);
+        assertEquals(2, sc2.getR(), 1.0e-10);
+        assertEquals(piO2, sc2.getTheta(), 1.0e-10);
+        assertEquals(piO2, sc2.getPhi(), 1.0e-10);
         SphericalCoordinates sc3 = new SphericalCoordinates(new Vector3D(-2, 0, 0));
-        assertEquals(2,           sc3.getR(),     1.0e-10);
+        assertEquals(2, sc3.getR(), 1.0e-10);
         assertEquals(FastMath.PI, sc3.getTheta(), 1.0e-10);
-        assertEquals(piO2,        sc3.getPhi(),   1.0e-10);
+        assertEquals(piO2, sc3.getPhi(), 1.0e-10);
         SphericalCoordinates sc4 = new SphericalCoordinates(new Vector3D(0, -2, 0));
-        assertEquals(2,           sc4.getR(),     1.0e-10);
-        assertEquals(-piO2,       sc4.getTheta(), 1.0e-10);
-        assertEquals(piO2,        sc4.getPhi(),   1.0e-10);
+        assertEquals(2, sc4.getR(), 1.0e-10);
+        assertEquals(-piO2, sc4.getTheta(), 1.0e-10);
+        assertEquals(piO2, sc4.getPhi(), 1.0e-10);
         SphericalCoordinates sc5 = new SphericalCoordinates(new Vector3D(0, 0, 2));
-        assertEquals(2,           sc5.getR(),     1.0e-10);
+        assertEquals(2, sc5.getR(), 1.0e-10);
         //  don't check theta on poles, as it is singular
-        assertEquals(0,           sc5.getPhi(),   1.0e-10);
+        assertEquals(0, sc5.getPhi(), 1.0e-10);
         SphericalCoordinates sc6 = new SphericalCoordinates(new Vector3D(0, 0, -2));
-        assertEquals(2,           sc6.getR(),     1.0e-10);
+        assertEquals(2, sc6.getR(), 1.0e-10);
         //  don't check theta on poles, as it is singular
-        assertEquals(FastMath.PI, sc6.getPhi(),   1.0e-10);
+        assertEquals(FastMath.PI, sc6.getPhi(), 1.0e-10);
     }
 
     @Test
@@ -88,20 +88,20 @@ public class SphericalCoordinatesTest {
                     SphericalCoordinates sc = new SphericalCoordinates(r, theta, phi);
 
                     DerivativeStructure svalue = valueSpherical(factory.variable(0, r),
-                                                                factory.variable(1, theta),
-                                                                factory.variable(2, phi));
-                    double[] sGradient = new double[] {
-                        svalue.getPartialDerivative(1, 0, 0),
-                        svalue.getPartialDerivative(0, 1, 0),
-                        svalue.getPartialDerivative(0, 0, 1),
+                            factory.variable(1, theta),
+                            factory.variable(2, phi));
+                    double[] sGradient = new double[]{
+                            svalue.getPartialDerivative(1, 0, 0),
+                            svalue.getPartialDerivative(0, 1, 0),
+                            svalue.getPartialDerivative(0, 0, 1),
                     };
 
                     DerivativeStructure cvalue = valueCartesian(factory.variable(0, sc.getCartesian().getX()),
-                                                                factory.variable(1, sc.getCartesian().getY()),
-                                                                factory.variable(2, sc.getCartesian().getZ()));
+                            factory.variable(1, sc.getCartesian().getY()),
+                            factory.variable(2, sc.getCartesian().getZ()));
                     Vector3D refCGradient = new Vector3D(cvalue.getPartialDerivative(1, 0, 0),
-                                                         cvalue.getPartialDerivative(0, 1, 0),
-                                                         cvalue.getPartialDerivative(0, 0, 1));
+                            cvalue.getPartialDerivative(0, 1, 0),
+                            cvalue.getPartialDerivative(0, 0, 1));
 
                     Vector3D testCGradient = new Vector3D(sc.toCartesianGradient(sGradient));
 
@@ -121,12 +121,12 @@ public class SphericalCoordinatesTest {
                     SphericalCoordinates sc = new SphericalCoordinates(r, theta, phi);
 
                     DerivativeStructure svalue = valueSpherical(factory.variable(0, r),
-                                                                factory.variable(1, theta),
-                                                                factory.variable(2, phi));
-                    double[] sGradient = new double[] {
-                        svalue.getPartialDerivative(1, 0, 0),
-                        svalue.getPartialDerivative(0, 1, 0),
-                        svalue.getPartialDerivative(0, 0, 1),
+                            factory.variable(1, theta),
+                            factory.variable(2, phi));
+                    double[] sGradient = new double[]{
+                            svalue.getPartialDerivative(1, 0, 0),
+                            svalue.getPartialDerivative(0, 1, 0),
+                            svalue.getPartialDerivative(0, 0, 1),
                     };
                     double[][] sHessian = new double[3][3];
                     sHessian[0][0] = svalue.getPartialDerivative(2, 0, 0); // d2F/dR2
@@ -140,8 +140,8 @@ public class SphericalCoordinatesTest {
                     sHessian[2][2] = svalue.getPartialDerivative(0, 0, 2); // d2F/dPhi2
 
                     DerivativeStructure cvalue = valueCartesian(factory.variable(0, sc.getCartesian().getX()),
-                                                                factory.variable(1, sc.getCartesian().getY()),
-                                                                factory.variable(2, sc.getCartesian().getZ()));
+                            factory.variable(1, sc.getCartesian().getY()),
+                            factory.variable(2, sc.getCartesian().getZ()));
                     double[][] refCHessian = new double[3][3];
                     refCHessian[0][0] = cvalue.getPartialDerivative(2, 0, 0); // d2F/dX2
                     refCHessian[1][0] = cvalue.getPartialDerivative(1, 1, 0); // d2F/dXdY
@@ -152,7 +152,7 @@ public class SphericalCoordinatesTest {
                     refCHessian[0][2] = refCHessian[2][0];
                     refCHessian[1][2] = refCHessian[2][1];
                     refCHessian[2][2] = cvalue.getPartialDerivative(0, 0, 2); // d2F/dZ2
-                    double norm =  0;
+                    double norm = 0;
                     for (int i = 0; i < 3; ++i) {
                         for (int j = 0; j < 3; ++j) {
                             norm = FastMath.max(norm, FastMath.abs(refCHessian[i][j]));
@@ -177,8 +177,8 @@ public class SphericalCoordinatesTest {
 
     public DerivativeStructure valueSpherical(DerivativeStructure r, DerivativeStructure theta, DerivativeStructure phi) {
         return valueCartesian(r.multiply(theta.cos()).multiply(phi.sin()),
-                              r.multiply(theta.sin()).multiply(phi.sin()),
-                              r.multiply(phi.cos()));
+                r.multiply(theta.sin()).multiply(phi.sin()),
+                r.multiply(phi.cos()));
     }
 
     @Test
@@ -186,9 +186,9 @@ public class SphericalCoordinatesTest {
         SphericalCoordinates a = new SphericalCoordinates(3, 2, 1);
         SphericalCoordinates b = (SphericalCoordinates) UnitTestUtils.serializeAndRecover(a);
         assertEquals(0, a.getCartesian().distance(b.getCartesian()), 1.0e-10);
-        assertEquals(a.getR(),     b.getR(),     1.0e-10);
+        assertEquals(a.getR(), b.getR(), 1.0e-10);
         assertEquals(a.getTheta(), b.getTheta(), 1.0e-10);
-        assertEquals(a.getPhi(),   b.getPhi(),   1.0e-10);
+        assertEquals(a.getPhi(), b.getPhi(), 1.0e-10);
     }
 
 }

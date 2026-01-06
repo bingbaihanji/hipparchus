@@ -32,11 +32,10 @@ import org.hipparchus.util.Binary64;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
+ *
  */
 class UnivariateSolverUtilsTest {
 
@@ -73,7 +72,7 @@ class UnivariateSolverUtilsTest {
     }
 
     @Test
-    void testSolveAccuracyNull()  {
+    void testSolveAccuracyNull() {
         assertThrows(NullArgumentException.class, () -> {
             double accuracy = 1.0e-6;
             UnivariateSolverUtils.solve(null, 0.0, 4.0, accuracy);
@@ -122,7 +121,7 @@ class UnivariateSolverUtilsTest {
     }
 
     @Test
-    void testBracketHigh(){
+    void testBracketHigh() {
         double initial = -0.5;
         double[] result = UnivariateSolverUtils.bracket(sin, initial, -2.0, 2.0, 0.2, 1.0, 100);
         assertTrue(result[0] > initial);
@@ -132,12 +131,12 @@ class UnivariateSolverUtilsTest {
     }
 
     @Test
-    void testBracketLinear(){
+    void testBracketLinear() {
         assertThrows(MathIllegalArgumentException.class, () -> UnivariateSolverUtils.bracket(x -> 1 - x, 1000, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, 100));
     }
 
     @Test
-    void testBracketExponential(){
+    void testBracketExponential() {
         double[] result = UnivariateSolverUtils.bracket(x -> 1 - x, 1000, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, 1.0, 2.0, 10);
         assertTrue(result[0] <= 1);
         assertTrue(result[1] >= 1);
@@ -188,8 +187,8 @@ class UnivariateSolverUtilsTest {
 
     @Test
     void testFieldBracketSin() {
-        Binary64[] result = UnivariateSolverUtils.bracket(fieldSin,new Binary64(0.0),
-                                                           new Binary64(-2.0),new Binary64(2.0));
+        Binary64[] result = UnivariateSolverUtils.bracket(fieldSin, new Binary64(0.0),
+                new Binary64(-2.0), new Binary64(2.0));
         assertTrue(fieldSin.value(result[0]).getReal() < 0);
         assertTrue(fieldSin.value(result[1]).getReal() > 0);
     }
@@ -198,9 +197,9 @@ class UnivariateSolverUtilsTest {
     void testFieldBracketCentered() {
         Binary64 initial = new Binary64(0.1);
         Binary64[] result = UnivariateSolverUtils.bracket(fieldSin, initial,
-                                                           new Binary64(-2.0), new Binary64(2.0),
-                                                           new Binary64(0.2), new Binary64(1.0),
-                                                           100);
+                new Binary64(-2.0), new Binary64(2.0),
+                new Binary64(0.2), new Binary64(1.0),
+                100);
         assertTrue(result[0].getReal() < initial.getReal());
         assertTrue(result[1].getReal() > initial.getReal());
         assertTrue(fieldSin.value(result[0]).getReal() < 0);
@@ -211,9 +210,9 @@ class UnivariateSolverUtilsTest {
     void testFieldBracketLow() {
         Binary64 initial = new Binary64(0.5);
         Binary64[] result = UnivariateSolverUtils.bracket(fieldSin, initial,
-                                                           new Binary64(-2.0), new Binary64(2.0),
-                                                           new Binary64(0.2), new Binary64(1.0),
-                                                           100);
+                new Binary64(-2.0), new Binary64(2.0),
+                new Binary64(0.2), new Binary64(1.0),
+                100);
         assertTrue(result[0].getReal() < initial.getReal());
         assertTrue(result[1].getReal() < initial.getReal());
         assertTrue(fieldSin.value(result[0]).getReal() < 0);
@@ -221,12 +220,12 @@ class UnivariateSolverUtilsTest {
     }
 
     @Test
-    void testFieldBracketHigh(){
+    void testFieldBracketHigh() {
         Binary64 initial = new Binary64(-0.5);
         Binary64[] result = UnivariateSolverUtils.bracket(fieldSin, initial,
-                                                           new Binary64(-2.0), new Binary64(2.0),
-                                                           new Binary64(0.2), new Binary64(1.0),
-                                                           100);
+                new Binary64(-2.0), new Binary64(2.0),
+                new Binary64(0.2), new Binary64(1.0),
+                100);
         assertTrue(result[0].getReal() > initial.getReal());
         assertTrue(result[1].getReal() > initial.getReal());
         assertTrue(fieldSin.value(result[0]).getReal() < 0);
@@ -234,19 +233,19 @@ class UnivariateSolverUtilsTest {
     }
 
     @Test
-    void testFieldBracketLinear(){
+    void testFieldBracketLinear() {
         assertThrows(MathIllegalArgumentException.class, () -> UnivariateSolverUtils.bracket(x -> x.negate().add(1),
-            new Binary64(1000),
-            new Binary64(Double.NEGATIVE_INFINITY), new Binary64(Double.POSITIVE_INFINITY),
-            new Binary64(1.0), new Binary64(1.0), 100));
+                new Binary64(1000),
+                new Binary64(Double.NEGATIVE_INFINITY), new Binary64(Double.POSITIVE_INFINITY),
+                new Binary64(1.0), new Binary64(1.0), 100));
     }
 
     @Test
-    void testFieldBracketExponential(){
+    void testFieldBracketExponential() {
         Binary64[] result = UnivariateSolverUtils.bracket(x -> x.negate().add(1),
-        new Binary64(1000),
-        new Binary64(Double.NEGATIVE_INFINITY), new Binary64(Double.POSITIVE_INFINITY),
-        new Binary64(1.0), new Binary64(2.0), 10);
+                new Binary64(1000),
+                new Binary64(Double.NEGATIVE_INFINITY), new Binary64(Double.POSITIVE_INFINITY),
+                new Binary64(1.0), new Binary64(2.0), 10);
         assertTrue(result[0].getReal() <= 1);
         assertTrue(result[1].getReal() >= 1);
     }
@@ -254,8 +253,8 @@ class UnivariateSolverUtilsTest {
     @Test
     void testFieldBracketEndpointRoot() {
         Binary64[] result = UnivariateSolverUtils.bracket(fieldSin,
-                                                           new Binary64(1.5), new Binary64(0),
-                                                           new Binary64(2.0), 100);
+                new Binary64(1.5), new Binary64(0),
+                new Binary64(2.0), 100);
         assertEquals(0.0, fieldSin.value(result[0]).getReal(), 1.0e-15);
         assertTrue(fieldSin.value(result[1]).getReal() > 0);
     }
@@ -273,13 +272,13 @@ class UnivariateSolverUtilsTest {
     @Test
     void testFieldBadAdditive() {
         assertThrows(MathIllegalArgumentException.class, () -> UnivariateSolverUtils.bracket(fieldSin, new Binary64(1.0), new Binary64(-2.0), new Binary64(3.0),
-            new Binary64(-1.0), new Binary64(1.0), 100));
+                new Binary64(-1.0), new Binary64(1.0), 100));
     }
 
     @Test
     void testFieldIterationExceeded() {
         assertThrows(MathIllegalArgumentException.class, () -> UnivariateSolverUtils.bracket(fieldSin, new Binary64(1.0), new Binary64(-2.0), new Binary64(3.0),
-            new Binary64(1.0e-5), new Binary64(1.0), 100));
+                new Binary64(1.0e-5), new Binary64(1.0), 100));
     }
 
     @Test
@@ -298,7 +297,9 @@ class UnivariateSolverUtilsTest {
         });
     }
 
-    /** check the search continues when a = lowerBound and b &lt; upperBound. */
+    /**
+     * check the search continues when a = lowerBound and b &lt; upperBound.
+     */
     @Test
     void testBracketLoopConditionForB() {
         double[] result = UnivariateSolverUtils.bracket(sin, -0.9, -1, 1, 0.1, 1, 100);

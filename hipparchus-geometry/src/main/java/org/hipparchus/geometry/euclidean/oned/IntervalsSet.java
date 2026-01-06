@@ -21,50 +21,53 @@
  */
 package org.hipparchus.geometry.euclidean.oned;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.NoSuchElementException;
-
 import org.hipparchus.geometry.partitioning.AbstractRegion;
 import org.hipparchus.geometry.partitioning.BSPTree;
 import org.hipparchus.geometry.partitioning.BoundaryProjection;
 import org.hipparchus.util.Precision;
 
-/** This class represents a 1D region: a set of intervals.
+import java.util.*;
+
+/**
+ * This class represents a 1D region: a set of intervals.
  */
 public class IntervalsSet
-    extends AbstractRegion<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint,
-                           Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint>
-    implements Iterable<double[]> {
+        extends AbstractRegion<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint,
+        Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint>
+        implements Iterable<double[]> {
 
-    /** Build an intervals set representing the whole real line.
+    /**
+     * Build an intervals set representing the whole real line.
+     *
      * @param tolerance tolerance below which points are considered identical.
      */
     public IntervalsSet(final double tolerance) {
         super(tolerance);
     }
 
-    /** Build an intervals set corresponding to a single interval.
-     * @param lower lower bound of the interval, must be lesser or equal
-     * to {@code upper} (may be {@code Double.NEGATIVE_INFINITY})
-     * @param upper upper bound of the interval, must be greater or equal
-     * to {@code lower} (may be {@code Double.POSITIVE_INFINITY})
+    /**
+     * Build an intervals set corresponding to a single interval.
+     *
+     * @param lower     lower bound of the interval, must be lesser or equal
+     *                  to {@code upper} (may be {@code Double.NEGATIVE_INFINITY})
+     * @param upper     upper bound of the interval, must be greater or equal
+     *                  to {@code lower} (may be {@code Double.POSITIVE_INFINITY})
      * @param tolerance tolerance below which points are considered identical.
      */
     public IntervalsSet(final double lower, final double upper, final double tolerance) {
         super(buildTree(lower, upper, tolerance), tolerance);
     }
 
-    /** Build an intervals set from an inside/outside BSP tree.
+    /**
+     * Build an intervals set from an inside/outside BSP tree.
      * <p>The leaf nodes of the BSP tree <em>must</em> have a
      * {@code Boolean} attribute representing the inside status of
      * the corresponding cell (true for inside cells, false for outside
      * cells). In order to avoid building too many small objects, it is
      * recommended to use the predefined constants
      * {@code Boolean.TRUE} and {@code Boolean.FALSE}</p>
-     * @param tree inside/outside BSP tree representing the intervals set
+     *
+     * @param tree      inside/outside BSP tree representing the intervals set
      * @param tolerance tolerance below which points are considered identical.
      */
     public IntervalsSet(final BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> tree,
@@ -72,7 +75,8 @@ public class IntervalsSet
         super(tree, tolerance);
     }
 
-    /** Build an intervals set from a Boundary REPresentation (B-rep).
+    /**
+     * Build an intervals set from a Boundary REPresentation (B-rep).
      * <p>The boundary is provided as a collection of {@link
      * org.hipparchus.geometry.partitioning.SubHyperplane sub-hyperplanes}. Each sub-hyperplane has the
      * interior part of the region on its minus side and the exterior on
@@ -89,23 +93,26 @@ public class IntervalsSet
      * checkPoint} method will not be meaningful anymore.</p>
      * <p>If the boundary is empty, the region will represent the whole
      * space.</p>
-     * @param boundary collection of boundary elements
+     *
+     * @param boundary  collection of boundary elements
      * @param tolerance tolerance below which points are considered identical.
      */
     public IntervalsSet(final Collection<SubOrientedPoint> boundary, final double tolerance) {
         super(boundary, tolerance);
     }
 
-    /** Build an inside/outside tree representing a single interval.
-     * @param lower lower bound of the interval, must be lesser or equal
-     * to {@code upper} (may be {@code Double.NEGATIVE_INFINITY})
-     * @param upper upper bound of the interval, must be greater or equal
-     * to {@code lower} (may be {@code Double.POSITIVE_INFINITY})
+    /**
+     * Build an inside/outside tree representing a single interval.
+     *
+     * @param lower     lower bound of the interval, must be lesser or equal
+     *                  to {@code upper} (may be {@code Double.NEGATIVE_INFINITY})
+     * @param upper     upper bound of the interval, must be greater or equal
+     *                  to {@code lower} (may be {@code Double.POSITIVE_INFINITY})
      * @param tolerance tolerance below which points are considered identical.
      * @return the built tree
      */
     private static BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint>
-        buildTree(final double lower, final double upper, final double tolerance) {
+    buildTree(final double lower, final double upper, final double tolerance) {
         if (Double.isInfinite(lower) && (lower < 0)) {
             if (Double.isInfinite(upper) && (upper > 0)) {
                 // the tree must cover the whole real line
@@ -124,25 +131,29 @@ public class IntervalsSet
         // the tree must be bounded on the two sides
         final SubOrientedPoint upperCut = new OrientedPoint(new Vector1D(upper), true, tolerance).wholeHyperplane();
         return new BSPTree<>(lowerCut,
-                             new BSPTree<>(Boolean.FALSE),
-                             new BSPTree<>(upperCut, new BSPTree<>(Boolean.FALSE), new BSPTree<>(Boolean.TRUE), null),
-                             null);
+                new BSPTree<>(Boolean.FALSE),
+                new BSPTree<>(upperCut, new BSPTree<>(Boolean.FALSE), new BSPTree<>(Boolean.TRUE), null),
+                null);
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public IntervalsSet buildNew(final BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> tree) {
         return new IntervalsSet(tree, getTolerance());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Vector1D getInteriorPoint() {
 
         // look for the midpoint of the longest interval
         // or some finite point if interval extends to ±∞
-        double selectedPoint  = Double.NaN;
+        double selectedPoint = Double.NaN;
         double selectedLength = 0;
         for (final double[] a : this) {
             final double length = a[1] - a[0];
@@ -155,7 +166,7 @@ public class IntervalsSet
                     // interval ends at +∞
                     selectedPoint = a[0] + 1.0e9 * getTolerance();
                 } else {
-                    selectedPoint  = 0.5 * (a[0] + a[1]);
+                    selectedPoint = 0.5 * (a[0] + a[1]);
                 }
                 selectedLength = length;
             }
@@ -165,7 +176,9 @@ public class IntervalsSet
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected void computeGeometricalProperties() {
         if (getTree(false).getCut() == null) {
@@ -176,7 +189,7 @@ public class IntervalsSet
             double sum = 0.0;
             for (final Interval interval : asList()) {
                 size += interval.getSize();
-                sum  += interval.getSize() * interval.getBarycenter();
+                sum += interval.getSize() * interval.getBarycenter();
             }
             setSize(size);
             if (Double.isInfinite(size)) {
@@ -189,7 +202,9 @@ public class IntervalsSet
         }
     }
 
-    /** Get the lowest value belonging to the instance.
+    /**
+     * Get the lowest value belonging to the instance.
+     *
      * @return lowest value belonging to the instance
      * ({@code Double.NEGATIVE_INFINITY} if the instance doesn't
      * have any low bound, {@code Double.POSITIVE_INFINITY} if the
@@ -197,16 +212,18 @@ public class IntervalsSet
      */
     public double getInf() {
         BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node = getTree(false);
-        double  inf  = Double.POSITIVE_INFINITY;
+        double inf = Double.POSITIVE_INFINITY;
         while (node.getCut() != null) {
             final OrientedPoint op = node.getCut().getHyperplane();
-            inf  = op.getLocation().getX();
+            inf = op.getLocation().getX();
             node = op.isDirect() ? node.getMinus() : node.getPlus();
         }
         return ((Boolean) node.getAttribute()) ? Double.NEGATIVE_INFINITY : inf;
     }
 
-    /** Get the highest value belonging to the instance.
+    /**
+     * Get the highest value belonging to the instance.
+     *
      * @return highest value belonging to the instance
      * ({@code Double.POSITIVE_INFINITY} if the instance doesn't
      * have any high bound, {@code Double.NEGATIVE_INFINITY} if the
@@ -214,16 +231,17 @@ public class IntervalsSet
      */
     public double getSup() {
         BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node = getTree(false);
-        double  sup  = Double.NEGATIVE_INFINITY;
+        double sup = Double.NEGATIVE_INFINITY;
         while (node.getCut() != null) {
             final OrientedPoint op = node.getCut().getHyperplane();
-            sup  = op.getLocation().getX();
+            sup = op.getLocation().getX();
             node = op.isDirect() ? node.getPlus() : node.getMinus();
         }
         return ((Boolean) node.getAttribute()) ? Double.POSITIVE_INFINITY : sup;
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      */
     @Override
     public BoundaryProjection<Euclidean1D, Vector1D> projectToBoundary(final Vector1D point) {
@@ -237,7 +255,7 @@ public class IntervalsSet
                 // the test point lies between the previous and the current intervals
                 // offset will be positive
                 final double previousOffset = x - previous;
-                final double currentOffset  = a[0] - x;
+                final double currentOffset = a[0] - x;
                 if (previousOffset < currentOffset) {
                     return new BoundaryProjection<>(point, finiteOrNullPoint(previous), previousOffset);
                 } else {
@@ -262,7 +280,9 @@ public class IntervalsSet
 
     }
 
-    /** Build a finite point.
+    /**
+     * Build a finite point.
+     *
      * @param x abscissa of the point
      * @return a new point for finite abscissa, null otherwise
      */
@@ -270,7 +290,8 @@ public class IntervalsSet
         return Double.isInfinite(x) ? null : new Vector1D(x);
     }
 
-    /** Build an ordered list of intervals representing the instance.
+    /**
+     * Build an ordered list of intervals representing the instance.
      * <p>This method builds this intervals set as an ordered list of
      * {@link Interval Interval} elements. If the intervals set has no
      * lower limit, the first interval will have its low bound equal to
@@ -280,6 +301,7 @@ public class IntervalsSet
      * build an empty list while a tree representing the whole real line
      * will build a one element list with both bounds being
      * infinite.</p>
+     *
      * @return a new ordered list containing {@link Interval Interval}
      * elements
      */
@@ -291,12 +313,14 @@ public class IntervalsSet
         return list;
     }
 
-    /** Get the first leaf node of a tree.
+    /**
+     * Get the first leaf node of a tree.
+     *
      * @param root tree root
      * @return first leaf node
      */
     private BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint>
-        getFirstLeaf(final BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> root) {
+    getFirstLeaf(final BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> root) {
 
         if (root.getCut() == null) {
             return root;
@@ -312,7 +336,9 @@ public class IntervalsSet
 
     }
 
-    /** Get the node corresponding to the first interval boundary.
+    /**
+     * Get the node corresponding to the first interval boundary.
+     *
      * @return smallest internal node,
      * or null if there are no internal nodes (i.e. the set is either empty or covers the real line)
      */
@@ -336,7 +362,9 @@ public class IntervalsSet
 
     }
 
-    /** Check if an internal node corresponds to the start abscissa of an interval.
+    /**
+     * Check if an internal node corresponds to the start abscissa of an interval.
+     *
      * @param node internal node to check
      * @return true if the node corresponds to the start abscissa of an interval
      */
@@ -358,7 +386,9 @@ public class IntervalsSet
 
     }
 
-    /** Check if an internal node corresponds to the end abscissa of an interval.
+    /**
+     * Check if an internal node corresponds to the end abscissa of an interval.
+     *
      * @param node internal node to check
      * @return true if the node corresponds to the end abscissa of an interval
      */
@@ -380,13 +410,15 @@ public class IntervalsSet
 
     }
 
-    /** Get the next internal node.
+    /**
+     * Get the next internal node.
+     *
      * @param node current internal node
      * @return next internal node in ascending order, or null
      * if this is the last internal node
      */
     private BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint>
-        nextInternalNode(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
+    nextInternalNode(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
 
         if (childAfter(node).getCut() != null) {
             // the next node is in the subtree
@@ -401,13 +433,15 @@ public class IntervalsSet
 
     }
 
-    /** Get the previous internal node.
+    /**
+     * Get the previous internal node.
+     *
      * @param node current internal node
      * @return previous internal node in ascending order, or null
      * if this is the first internal node
      */
     private BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint>
-        previousInternalNode(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
+    previousInternalNode(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
 
         if (childBefore(node).getCut() != null) {
             // the next node is in the subtree
@@ -422,12 +456,14 @@ public class IntervalsSet
 
     }
 
-    /** Find the leaf node just before an internal node.
+    /**
+     * Find the leaf node just before an internal node.
+     *
      * @param node internal node at which the subtree starts
      * @return leaf node just before the internal node
      */
     private BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint>
-        leafBefore(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
+    leafBefore(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
 
         node = childBefore(node);
         while (node.getCut() != null) {
@@ -438,12 +474,14 @@ public class IntervalsSet
 
     }
 
-    /** Find the leaf node just after an internal node.
+    /**
+     * Find the leaf node just after an internal node.
+     *
      * @param node internal node at which the subtree starts
      * @return leaf node just after the internal node
      */
     private BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint>
-        leafAfter(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
+    leafAfter(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
 
         node = childAfter(node);
         while (node.getCut() != null) {
@@ -454,7 +492,9 @@ public class IntervalsSet
 
     }
 
-    /** Check if a node is the child before its parent in ascending order.
+    /**
+     * Check if a node is the child before its parent in ascending order.
+     *
      * @param node child node considered
      * @return true is the node has a parent end is before it in ascending order
      */
@@ -467,7 +507,9 @@ public class IntervalsSet
         }
     }
 
-    /** Check if a node is the child after its parent in ascending order.
+    /**
+     * Check if a node is the child after its parent in ascending order.
+     *
      * @param node child node considered
      * @return true is the node has a parent end is after it in ascending order
      */
@@ -480,12 +522,14 @@ public class IntervalsSet
         }
     }
 
-    /** Find the child node just before an internal node.
+    /**
+     * Find the child node just before an internal node.
+     *
      * @param node internal node at which the subtree starts
      * @return child node just before the internal node
      */
     private BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint>
-        childBefore(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
+    childBefore(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
         if (isDirect(node)) {
             // smaller abscissas are on minus side, larger abscissas are on plus side
             return node.getMinus();
@@ -495,12 +539,14 @@ public class IntervalsSet
         }
     }
 
-    /** Find the child node just after an internal node.
+    /**
+     * Find the child node just after an internal node.
+     *
      * @param node internal node at which the subtree starts
      * @return child node just after the internal node
      */
     private BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint>
-        childAfter(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
+    childAfter(BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> node) {
         if (isDirect(node)) {
             // smaller abscissas are on minus side, larger abscissas are on plus side
             return node.getPlus();
@@ -510,7 +556,9 @@ public class IntervalsSet
         }
     }
 
-    /** Check if an internal node has a direct oriented point.
+    /**
+     * Check if an internal node has a direct oriented point.
+     *
      * @param node internal node to check
      * @return true if the oriented point is direct
      */
@@ -518,7 +566,9 @@ public class IntervalsSet
         return node.getCut().getHyperplane().isDirect();
     }
 
-    /** Get the abscissa of an internal node.
+    /**
+     * Get the abscissa of an internal node.
+     *
      * @param node internal node to check
      * @return abscissa
      */
@@ -526,7 +576,8 @@ public class IntervalsSet
         return node.getCut().getHyperplane().getLocation().getX();
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
      * <p>
      * The iterator returns the limit values of sub-intervals in ascending order.
      * </p>
@@ -539,16 +590,23 @@ public class IntervalsSet
         return new SubIntervalsIterator();
     }
 
-    /** Local iterator for sub-intervals. */
+    /**
+     * Local iterator for sub-intervals.
+     */
     private class SubIntervalsIterator implements Iterator<double[]> {
 
-        /** Current node. */
+        /**
+         * Current node.
+         */
         private BSPTree<Euclidean1D, Vector1D, OrientedPoint, SubOrientedPoint> current;
 
-        /** Sub-interval no yet returned. */
+        /**
+         * Sub-interval no yet returned.
+         */
         private double[] pending;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
          */
         SubIntervalsIterator() {
 
@@ -558,8 +616,8 @@ public class IntervalsSet
                 // all the leaf tree nodes share the same inside/outside status
                 if ((Boolean) getFirstLeaf(getTree(false)).getAttribute()) {
                     // it is an inside node, it represents the full real line
-                    pending = new double[] {
-                        Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY
+                    pending = new double[]{
+                            Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY
                     };
                 } else {
                     pending = null;
@@ -567,15 +625,16 @@ public class IntervalsSet
             } else if (isIntervalEnd(current)) {
                 // the first boundary is an interval end,
                 // so the first interval starts at infinity
-                pending = new double[] {
-                    Double.NEGATIVE_INFINITY, getAngle(current)
+                pending = new double[]{
+                        Double.NEGATIVE_INFINITY, getAngle(current)
                 };
             } else {
                 selectPending();
             }
         }
 
-        /** Walk the tree to select the pending sub-interval.
+        /**
+         * Walk the tree to select the pending sub-interval.
          */
         private void selectPending() {
 
@@ -601,8 +660,8 @@ public class IntervalsSet
             if (end != null) {
 
                 // we have identified the interval
-                pending = new double[] {
-                    getAngle(start), getAngle(end)
+                pending = new double[]{
+                        getAngle(start), getAngle(end)
                 };
 
                 // prepare search for next interval
@@ -611,8 +670,8 @@ public class IntervalsSet
             } else {
 
                 // the final interval is open toward infinity
-                pending = new double[] {
-                    getAngle(start), Double.POSITIVE_INFINITY
+                pending = new double[]{
+                        getAngle(start), Double.POSITIVE_INFINITY
                 };
 
                 // there won't be any other intervals
@@ -622,13 +681,17 @@ public class IntervalsSet
 
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public boolean hasNext() {
             return pending != null;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public double[] next() {
             if (pending == null) {
@@ -639,7 +702,9 @@ public class IntervalsSet
             return next;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public void remove() {
             throw new UnsupportedOperationException();

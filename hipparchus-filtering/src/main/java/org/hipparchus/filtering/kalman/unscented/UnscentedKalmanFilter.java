@@ -31,56 +31,70 @@ import org.hipparchus.util.UnscentedTransformProvider;
 
 /**
  * Unscented Kalman filter for {@link UnscentedProcess unscented process}.
- * @param <T> the type of the measurements
  *
+ * @param <T> the type of the measurements
  * @see "Wan, E. A., & Van Der Merwe, R. (2000, October). The unscented Kalman filter for nonlinear estimation.
- *       In Proceedings of the IEEE 2000 Adaptive Systems for Signal Processing, Communications, and Control Symposium
- *       (Cat. No. 00EX373) (pp. 153-158)"
+ * In Proceedings of the IEEE 2000 Adaptive Systems for Signal Processing, Communications, and Control Symposium
+ * (Cat. No. 00EX373) (pp. 153-158)"
  * @since 2.2
  */
 public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilter<T> {
 
-    /** Process to be estimated. */
+    /**
+     * Process to be estimated.
+     */
     private final UnscentedProcess<T> process;
-
-    /** Predicted state. */
-    private ProcessEstimate predicted;
-
-    /** Corrected state. */
-    private ProcessEstimate corrected;
-
-    /** Decompose to use for the correction phase. */
+    /**
+     * Decompose to use for the correction phase.
+     */
     private final MatrixDecomposer decomposer;
-
-    /** Number of estimated parameters. */
+    /**
+     * Number of estimated parameters.
+     */
     private final int n;
-
-    /** Unscented transform provider. */
+    /**
+     * Unscented transform provider.
+     */
     private final UnscentedTransformProvider utProvider;
-
-    /** Prior corrected sigma-points. */
+    /**
+     * Predicted state.
+     */
+    private ProcessEstimate predicted;
+    /**
+     * Corrected state.
+     */
+    private ProcessEstimate corrected;
+    /**
+     * Prior corrected sigma-points.
+     */
     private RealVector[] priorSigmaPoints;
 
-    /** Predicted sigma-points. */
+    /**
+     * Predicted sigma-points.
+     */
     private RealVector[] predictedNoNoiseSigmaPoints;
 
-    /** Observer. */
+    /**
+     * Observer.
+     */
     private KalmanObserver observer;
 
-    /** Simple constructor.
-     * @param decomposer decomposer to use for the correction phase
-     * @param process unscented process to estimate
+    /**
+     * Simple constructor.
+     *
+     * @param decomposer   decomposer to use for the correction phase
+     * @param process      unscented process to estimate
      * @param initialState initial state
-     * @param utProvider unscented transform provider
+     * @param utProvider   unscented transform provider
      */
     public UnscentedKalmanFilter(final MatrixDecomposer decomposer,
                                  final UnscentedProcess<T> process,
                                  final ProcessEstimate initialState,
                                  final UnscentedTransformProvider utProvider) {
         this.decomposer = decomposer;
-        this.process    = process;
-        this.corrected  = initialState;
-        this.n          = corrected.getState().getDimension();
+        this.process = process;
+        this.corrected = initialState;
+        this.n = corrected.getState().getDimension();
         this.utProvider = utProvider;
         this.priorSigmaPoints = null;
         this.predictedNoNoiseSigmaPoints = null;
@@ -93,7 +107,9 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ProcessEstimate estimationStep(final T measurement) throws MathRuntimeException {
 
@@ -106,7 +122,9 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
 
     }
 
-    /** This method perform the prediction and correction steps of the Unscented Kalman Filter.
+    /**
+     * This method perform the prediction and correction steps of the Unscented Kalman Filter.
+     *
      * @param measurement single measurement to handle
      * @param sigmaPoints computed sigma points
      * @return estimated state after measurement has been considered
@@ -116,7 +134,7 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
 
         // Prediction phase
         final UnscentedEvolution evolution = process.getEvolution(getCorrected().getTime(),
-                                                                  sigmaPoints, measurement);
+                sigmaPoints, measurement);
         predictedNoNoiseSigmaPoints = evolution.getCurrentStates();
 
         // Computation of Eq. 17, weighted mean state
@@ -124,21 +142,21 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
 
         // Calculate process noise
         final RealMatrix processNoiseMatrix = process.getProcessNoiseMatrix(getCorrected().getTime(), predictedState,
-                                                                            measurement);
+                measurement);
 
         predict(evolution.getCurrentTime(), evolution.getCurrentStates(), processNoiseMatrix);
 
         // Calculate sigma points from predicted state
         final RealVector[] predictedSigmaPoints = utProvider.unscentedTransform(predicted.getState(),
-                                                                                predicted.getCovariance());
+                predicted.getCovariance());
 
         // Correction phase
         final RealVector[] predictedMeasurements = process.getPredictedMeasurements(predictedSigmaPoints, measurement);
-        final RealVector   predictedMeasurement  = utProvider.getUnscentedMeanState(predictedMeasurements);
-        final RealMatrix   r                     = computeInnovationCovarianceMatrix(predictedMeasurements, predictedMeasurement, measurement.getCovariance());
-        final RealMatrix   crossCovarianceMatrix = computeCrossCovarianceMatrix(predictedSigmaPoints, predicted.getState(),
-                                                                                predictedMeasurements, predictedMeasurement);
-        final RealVector   innovation            = (r == null) ? null : process.getInnovation(measurement, predictedMeasurement, predicted.getState(), r);
+        final RealVector predictedMeasurement = utProvider.getUnscentedMeanState(predictedMeasurements);
+        final RealMatrix r = computeInnovationCovarianceMatrix(predictedMeasurements, predictedMeasurement, measurement.getCovariance());
+        final RealMatrix crossCovarianceMatrix = computeCrossCovarianceMatrix(predictedSigmaPoints, predicted.getState(),
+                predictedMeasurements, predictedMeasurement);
+        final RealVector innovation = (r == null) ? null : process.getInnovation(measurement, predictedMeasurement, predicted.getState(), r);
         correct(measurement, r, crossCovarianceMatrix, innovation);
 
         if (observer != null) {
@@ -148,10 +166,12 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
 
     }
 
-    /** Perform prediction step.
-     * @param time process time
+    /**
+     * Perform prediction step.
+     *
+     * @param time            process time
      * @param predictedStates predicted state vectors
-     * @param noise process noise covariance matrix
+     * @param noise           process noise covariance matrix
      */
     private void predict(final double time, final RealVector[] predictedStates, final RealMatrix noise) {
 
@@ -166,18 +186,20 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
 
     }
 
-    /** Perform correction step.
-     * @param measurement single measurement to handle
+    /**
+     * Perform correction step.
+     *
+     * @param measurement                single measurement to handle
      * @param innovationCovarianceMatrix innovation covariance matrix
-     * (may be null if measurement should be ignored)
-     * @param crossCovarianceMatrix cross covariance matrix
-     * @param innovation innovation
-     * (may be null if measurement should be ignored)
-     * @exception MathIllegalArgumentException if matrix cannot be decomposed
+     *                                   (may be null if measurement should be ignored)
+     * @param crossCovarianceMatrix      cross covariance matrix
+     * @param innovation                 innovation
+     *                                   (may be null if measurement should be ignored)
+     * @throws MathIllegalArgumentException if matrix cannot be decomposed
      */
     private void correct(final T measurement, final RealMatrix innovationCovarianceMatrix,
-                           final RealMatrix crossCovarianceMatrix, final RealVector innovation)
-        throws MathIllegalArgumentException {
+                         final RealMatrix crossCovarianceMatrix, final RealVector innovation)
+            throws MathIllegalArgumentException {
 
         if (innovation == null) {
             // measurement should be ignored
@@ -194,29 +216,33 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
         // (R_pred).k^T = P_cross^T
         // then we can use linear system solving instead of matrix inversion
         final RealMatrix k = decomposer.
-                             decompose(innovationCovarianceMatrix).
-                             solve(crossCovarianceMatrix.transpose()).transpose();
+                decompose(innovationCovarianceMatrix).
+                solve(crossCovarianceMatrix.transpose()).transpose();
 
         // correct state vector
         final RealVector correctedState = predicted.getState().add(k.operate(innovation));
 
         // correct covariance matrix
         final RealMatrix correctedCovariance = predicted.getCovariance().
-                                               subtract(k.multiply(innovationCovarianceMatrix).multiplyTransposed(k));
+                subtract(k.multiply(innovationCovarianceMatrix).multiplyTransposed(k));
 
         corrected = new ProcessEstimate(measurement.getTime(), correctedState, correctedCovariance,
-                                        null, null, innovationCovarianceMatrix, k);
+                null, null, innovationCovarianceMatrix, k);
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void setObserver(final KalmanObserver kalmanObserver) {
         observer = kalmanObserver;
         observer.init(this);
     }
 
-    /** Get the predicted state.
+    /**
+     * Get the predicted state.
+     *
      * @return predicted state
      */
     @Override
@@ -224,7 +250,9 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
         return predicted;
     }
 
-    /** Get the corrected state.
+    /**
+     * Get the corrected state.
+     *
      * @return corrected state
      */
     @Override
@@ -232,7 +260,9 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
         return corrected;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealMatrix getStateCrossCovariance() {
         final RealVector priorState = utProvider.getUnscentedMeanState(priorSigmaPoints);
@@ -241,18 +271,22 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
         return computeCrossCovarianceMatrix(priorSigmaPoints, priorState, predictedNoNoiseSigmaPoints, predictedState);
     }
 
-    /** Get the unscented transform provider.
+    /**
+     * Get the unscented transform provider.
+     *
      * @return unscented transform provider
      */
     public UnscentedTransformProvider getUnscentedTransformProvider() {
         return utProvider;
     }
 
-    /** Computes innovation covariance matrix.
+    /**
+     * Computes innovation covariance matrix.
+     *
      * @param predictedMeasurements predicted measurements (one per sigma point)
-     * @param predictedMeasurement predicted measurements
-     *        (may be null if measurement should be ignored)
-     * @param r measurement covariance
+     * @param predictedMeasurement  predicted measurements
+     *                              (may be null if measurement should be ignored)
+     * @param r                     measurement covariance
      * @return innovation covariance matrix (null if predictedMeasurement is null)
      */
     private RealMatrix computeInnovationCovarianceMatrix(final RealVector[] predictedMeasurements,
@@ -270,10 +304,11 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
 
     /**
      * Computes cross covariance matrix.
-     * @param predictedStates predicted states
-     * @param predictedState predicted state
+     *
+     * @param predictedStates       predicted states
+     * @param predictedState        predicted state
      * @param predictedMeasurements current measurements
-     * @param predictedMeasurement predicted measurements
+     * @param predictedMeasurement  predicted measurements
      * @return cross covariance matrix
      */
     private RealMatrix computeCrossCovarianceMatrix(final RealVector[] predictedStates, final RealVector predictedState,
@@ -281,7 +316,7 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
 
         // Initialize the cross covariance matrix
         RealMatrix crossCovarianceMatrix = MatrixUtils.createRealMatrix(predictedState.getDimension(),
-                                                                        predictedMeasurement.getDimension());
+                predictedMeasurement.getDimension());
 
         // Covariance weights
         final RealVector wc = utProvider.getWc();
@@ -289,7 +324,7 @@ public class UnscentedKalmanFilter<T extends Measurement> implements KalmanFilte
         // Compute the cross covariance matrix
         for (int i = 0; i <= 2 * n; i++) {
             final RealVector stateDiff = predictedStates[i].subtract(predictedState);
-            final RealVector measDiff  = predictedMeasurements[i].subtract(predictedMeasurement);
+            final RealVector measDiff = predictedMeasurements[i].subtract(predictedMeasurement);
             crossCovarianceMatrix = crossCovarianceMatrix.add(stateDiff.outerProduct(measDiff).scalarMultiply(wc.getEntry(i)));
         }
 

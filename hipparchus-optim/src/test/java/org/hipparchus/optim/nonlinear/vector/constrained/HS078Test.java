@@ -17,33 +17,16 @@
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
 import org.hipparchus.linear.ArrayRealVector;
-import org.hipparchus.linear.RealVector;
 import org.hipparchus.linear.RealMatrix;
+import org.hipparchus.linear.RealVector;
 import org.hipparchus.optim.InitialGuess;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
 import org.hipparchus.util.FastMath;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class HS078Test {
-
-    private static class HS078Obj extends TwiceDifferentiableFunction {
-        @Override public int dim() { return 5; }
-        @Override public double value(RealVector x) {
-            return ((((x.getEntry(0) * x.getEntry(1)) * x.getEntry(2)) * x.getEntry(3)) * x.getEntry(4));
-        }
-        @Override public RealVector gradient(RealVector x) { throw new UnsupportedOperationException(); }
-        @Override public RealMatrix hessian(RealVector x) { throw new UnsupportedOperationException(); }
-    }
-
-    private static class HS078Eq extends EqualityConstraint {
-        HS078Eq() { super(new ArrayRealVector(new double[]{ 0.0, 0.0, 0.0 })); }
-        @Override public RealVector value(RealVector x) {
-            return new ArrayRealVector(new double[]{ (((((FastMath.pow(x.getEntry(0), 2) + FastMath.pow(x.getEntry(1), 2)) + FastMath.pow(x.getEntry(2), 2)) + FastMath.pow(x.getEntry(3), 2)) + FastMath.pow(x.getEntry(4), 2))) - (10), (((x.getEntry(1) * x.getEntry(2)) - ((5 * x.getEntry(3)) * x.getEntry(4)))) - (0), ((FastMath.pow(x.getEntry(0), 3) + FastMath.pow(x.getEntry(1), 3))) - ((-1)) });
-        }
-        @Override public RealMatrix jacobian(RealVector x) { throw new UnsupportedOperationException(); }
-        @Override public int dim() { return 5; }
-    }
 
     @Test
     public void testHS078() {
@@ -52,5 +35,48 @@ public class HS078Test {
         double val = -2.91970041;
         LagrangeSolution sol = optimizer.optimize(guess, new ObjectiveFunction(new HS078Obj()), new HS078Eq());
         assertEquals(val, sol.getValue(), 1e-3);
+    }
+
+    private static class HS078Obj extends TwiceDifferentiableFunction {
+        @Override
+        public int dim() {
+            return 5;
+        }
+
+        @Override
+        public double value(RealVector x) {
+            return ((((x.getEntry(0) * x.getEntry(1)) * x.getEntry(2)) * x.getEntry(3)) * x.getEntry(4));
+        }
+
+        @Override
+        public RealVector gradient(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public RealMatrix hessian(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    private static class HS078Eq extends EqualityConstraint {
+        HS078Eq() {
+            super(new ArrayRealVector(new double[]{0.0, 0.0, 0.0}));
+        }
+
+        @Override
+        public RealVector value(RealVector x) {
+            return new ArrayRealVector(new double[]{(((((FastMath.pow(x.getEntry(0), 2) + FastMath.pow(x.getEntry(1), 2)) + FastMath.pow(x.getEntry(2), 2)) + FastMath.pow(x.getEntry(3), 2)) + FastMath.pow(x.getEntry(4), 2))) - (10), (((x.getEntry(1) * x.getEntry(2)) - ((5 * x.getEntry(3)) * x.getEntry(4)))) - (0), ((FastMath.pow(x.getEntry(0), 3) + FastMath.pow(x.getEntry(1), 3))) - ((-1))});
+        }
+
+        @Override
+        public RealMatrix jacobian(RealVector x) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public int dim() {
+            return 5;
+        }
     }
 }

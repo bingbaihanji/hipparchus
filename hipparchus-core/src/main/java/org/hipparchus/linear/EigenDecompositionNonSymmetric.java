@@ -22,9 +22,6 @@
 
 package org.hipparchus.linear;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hipparchus.complex.Complex;
 import org.hipparchus.complex.ComplexField;
 import org.hipparchus.exception.LocalizedCoreFormats;
@@ -32,6 +29,9 @@ import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.exception.MathRuntimeException;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Calculates the eigen decomposition of a non-symmetric real matrix.
@@ -85,40 +85,58 @@ import org.hipparchus.util.Precision;
  * @since 3.0
  */
 public class EigenDecompositionNonSymmetric {
-    /** Default epsilon value to use for internal epsilon **/
+    /**
+     * Default epsilon value to use for internal epsilon
+     **/
     public static final double DEFAULT_EPSILON = 1e-12;
-    /** Internally used epsilon criteria. */
+    /**
+     * Internally used epsilon criteria.
+     */
     private final double epsilon;
-    /** eigenvalues. */
+    /**
+     * eigenvalues.
+     */
     private Complex[] eigenvalues;
-    /** Eigenvectors. */
+    /**
+     * Eigenvectors.
+     */
     private List<FieldVector<Complex>> eigenvectors;
-    /** Cached value of \(V\). */
+    /**
+     * Cached value of \(V\).
+     */
     private RealMatrix cachedV;
-    /** Cached value of \(D\). */
+    /**
+     * Cached value of \(D\).
+     */
     private RealMatrix cachedD;
-    /** Cached value of \(V^{-1}\). */
+    /**
+     * Cached value of \(V^{-1}\).
+     */
     private RealMatrix cachedVInv;
 
-    /** Calculates the eigen decomposition of the given real matrix.
+    /**
+     * Calculates the eigen decomposition of the given real matrix.
+     *
      * @param matrix Matrix to decompose.
      * @throws MathIllegalStateException if the algorithm fails to converge.
-     * @throws MathRuntimeException if the decomposition of a general matrix
-     * results in a matrix with zero norm
+     * @throws MathRuntimeException      if the decomposition of a general matrix
+     *                                   results in a matrix with zero norm
      */
     public EigenDecompositionNonSymmetric(final RealMatrix matrix) {
         this(matrix, DEFAULT_EPSILON);
     }
 
-    /** Calculates the eigen decomposition of the given real matrix.
-     * @param matrix Matrix to decompose.
+    /**
+     * Calculates the eigen decomposition of the given real matrix.
+     *
+     * @param matrix  Matrix to decompose.
      * @param epsilon Epsilon used for internal tests (e.g. is singular, eigenvalue ratio, etc.)
      * @throws MathIllegalStateException if the algorithm fails to converge.
-     * @throws MathRuntimeException if the decomposition of a general matrix
-     * results in a matrix with zero norm
+     * @throws MathRuntimeException      if the decomposition of a general matrix
+     *                                   results in a matrix with zero norm
      */
     public EigenDecompositionNonSymmetric(final RealMatrix matrix, double epsilon)
-        throws MathRuntimeException {
+            throws MathRuntimeException {
         this.epsilon = epsilon;
         findEigenVectorsFromSchur(transformToSchur(matrix));
     }
@@ -211,7 +229,6 @@ public class EigenDecompositionNonSymmetric {
      * Gets a copy of the eigenvalues of the original matrix.
      *
      * @return a copy of the eigenvalues of the original matrix.
-     *
      * @see #getD()
      * @see #getEigenvalue(int)
      */
@@ -224,7 +241,6 @@ public class EigenDecompositionNonSymmetric {
      *
      * @param i index of the eigenvalue (counting from 0)
      * @return i<sup>th</sup> eigenvalue of the original matrix.
-     *
      * @see #getD()
      * @see #getEigenvalues()
      */
@@ -238,6 +254,7 @@ public class EigenDecompositionNonSymmetric {
      * Note that if the the i<sup>th</sup> is complex this method will throw
      * an exception.
      * </p>
+     *
      * @param i Index of the eigenvector (counting from 0).
      * @return a copy of the i<sup>th</sup> eigenvector of the original matrix.
      * @see #getD()
@@ -275,13 +292,13 @@ public class EigenDecompositionNonSymmetric {
         int i = 0;
         while (i < eigenvalues.length) {
             if (i == (eigenvalues.length - 1) ||
-                Precision.equals(matT[i + 1][i], 0.0, norm * epsilon)) {
+                    Precision.equals(matT[i + 1][i], 0.0, norm * epsilon)) {
                 eigenvalues[i] = new Complex(matT[i][i]);
                 i++;
             } else {
-                final double x   = matT[i + 1][i + 1];
-                final double p   = 0.5 * (matT[i][i] - x);
-                final double z   = FastMath.sqrt(FastMath.abs(p * p + matT[i + 1][i] * matT[i][i + 1]));
+                final double x = matT[i + 1][i + 1];
+                final double p = 0.5 * (matT[i][i] - x);
+                final double z = FastMath.sqrt(FastMath.abs(p * p + matT[i + 1][i] * matT[i][i + 1]));
                 eigenvalues[i++] = new Complex(x + p, +z);
                 eigenvalues[i++] = new Complex(x + p, -z);
             }
@@ -310,7 +327,7 @@ public class EigenDecompositionNonSymmetric {
      * @throws MathRuntimeException if the Schur form has a norm of zero
      */
     private void findEigenVectorsFromSchur(final SchurTransformer schur)
-        throws MathRuntimeException {
+            throws MathRuntimeException {
         final double[][] matrixT = schur.getT().getData();
         final double[][] matrixP = schur.getP().getData();
 
@@ -319,14 +336,14 @@ public class EigenDecompositionNonSymmetric {
         // compute matrix norm
         double norm = 0.0;
         for (int i = 0; i < n; i++) {
-           for (int j = FastMath.max(i - 1, 0); j < n; j++) {
-               norm += FastMath.abs(matrixT[i][j]);
-           }
+            for (int j = FastMath.max(i - 1, 0); j < n; j++) {
+                norm += FastMath.abs(matrixT[i][j]);
+            }
         }
 
         // we can not handle a matrix with zero norm
         if (norm == 0.0) {
-           throw new MathRuntimeException(LocalizedCoreFormats.ZERO_NORM);
+            throw new MathRuntimeException(LocalizedCoreFormats.ZERO_NORM);
         }
 
         // Backsubstitute to find vectors of upper triangular form
@@ -365,7 +382,7 @@ public class EigenDecompositionNonSymmetric {
                             double x = matrixT[i][i + 1];
                             double y = matrixT[i + 1][i];
                             q = (eigenvalues[i].getRealPart() - p) * (eigenvalues[i].getRealPart() - p) +
-                                eigenvalues[i].getImaginaryPart() * eigenvalues[i].getImaginaryPart();
+                                    eigenvalues[i].getImaginaryPart() * eigenvalues[i].getImaginaryPart();
                             double t = (x * s - z * r) / q;
                             matrixT[i][idx] = t;
                             if (FastMath.abs(x) > FastMath.abs(z)) {
@@ -391,16 +408,16 @@ public class EigenDecompositionNonSymmetric {
                 // Last vector component imaginary so matrix is triangular
                 if (FastMath.abs(matrixT[idx][idx - 1]) > FastMath.abs(matrixT[idx - 1][idx])) {
                     matrixT[idx - 1][idx - 1] = q / matrixT[idx][idx - 1];
-                    matrixT[idx - 1][idx]     = -(matrixT[idx][idx] - p) / matrixT[idx][idx - 1];
+                    matrixT[idx - 1][idx] = -(matrixT[idx][idx] - p) / matrixT[idx][idx - 1];
                 } else {
                     final Complex result = cdiv(0.0, -matrixT[idx - 1][idx],
-                                                matrixT[idx - 1][idx - 1] - p, q);
+                            matrixT[idx - 1][idx - 1] - p, q);
                     matrixT[idx - 1][idx - 1] = result.getReal();
-                    matrixT[idx - 1][idx]     = result.getImaginary();
+                    matrixT[idx - 1][idx] = result.getImaginary();
                 }
 
                 matrixT[idx][idx - 1] = 0.0;
-                matrixT[idx][idx]     = 1.0;
+                matrixT[idx][idx] = 1.0;
 
                 for (int i = idx - 2; i >= 0; i--) {
                     double ra = 0.0;
@@ -426,34 +443,34 @@ public class EigenDecompositionNonSymmetric {
                             double x = matrixT[i][i + 1];
                             double y = matrixT[i + 1][i];
                             double vr = (eigenvalues[i].getRealPart() - p) * (eigenvalues[i].getRealPart() - p) +
-                                        eigenvalues[i].getImaginaryPart() * eigenvalues[i].getImaginaryPart() - q * q;
+                                    eigenvalues[i].getImaginaryPart() * eigenvalues[i].getImaginaryPart() - q * q;
                             final double vi = (eigenvalues[i].getRealPart() - p) * 2.0 * q;
                             if (Precision.equals(vr, 0.0) && Precision.equals(vi, 0.0)) {
                                 vr = Precision.EPSILON * norm *
-                                     (FastMath.abs(w) + FastMath.abs(q) + FastMath.abs(x) +
-                                      FastMath.abs(y) + FastMath.abs(z));
+                                        (FastMath.abs(w) + FastMath.abs(q) + FastMath.abs(x) +
+                                                FastMath.abs(y) + FastMath.abs(z));
                             }
-                            final Complex c     = cdiv(x * r - z * ra + q * sa,
-                                                       x * s - z * sa - q * ra, vr, vi);
+                            final Complex c = cdiv(x * r - z * ra + q * sa,
+                                    x * s - z * sa - q * ra, vr, vi);
                             matrixT[i][idx - 1] = c.getReal();
-                            matrixT[i][idx]     = c.getImaginary();
+                            matrixT[i][idx] = c.getImaginary();
 
                             if (FastMath.abs(x) > (FastMath.abs(z) + FastMath.abs(q))) {
                                 matrixT[i + 1][idx - 1] = (-ra - w * matrixT[i][idx - 1] +
-                                                           q * matrixT[i][idx]) / x;
-                                matrixT[i + 1][idx]     = (-sa - w * matrixT[i][idx] -
-                                                           q * matrixT[i][idx - 1]) / x;
+                                        q * matrixT[i][idx]) / x;
+                                matrixT[i + 1][idx] = (-sa - w * matrixT[i][idx] -
+                                        q * matrixT[i][idx - 1]) / x;
                             } else {
-                                final Complex c2        = cdiv(-r - y * matrixT[i][idx - 1],
-                                                               -s - y * matrixT[i][idx], z, q);
+                                final Complex c2 = cdiv(-r - y * matrixT[i][idx - 1],
+                                        -s - y * matrixT[i][idx], z, q);
                                 matrixT[i + 1][idx - 1] = c2.getReal();
-                                matrixT[i + 1][idx]     = c2.getImaginary();
+                                matrixT[i + 1][idx] = c2.getImaginary();
                             }
                         }
 
                         // Overflow control
                         double t = FastMath.max(FastMath.abs(matrixT[i][idx - 1]),
-                                                FastMath.abs(matrixT[i][idx]));
+                                FastMath.abs(matrixT[i][idx]));
                         if ((Precision.EPSILON * t) * t > 1) {
                             for (int j = i; j <= idx; j++) {
                                 matrixT[j][idx - 1] /= t;

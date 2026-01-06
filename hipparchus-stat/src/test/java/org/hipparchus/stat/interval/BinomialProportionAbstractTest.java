@@ -32,16 +32,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 public abstract class BinomialProportionAbstractTest {
 
-    @FunctionalInterface
-    public interface BinomialProportionMethod {
-        ConfidenceInterval calculate(int trials, double probability, double confidenceLevel);
-    }
-
-    protected BinomialProportionMethod testMethod;
-
-    private final int trials                  = 500;
+    private final int trials = 500;
     private final double probabilityOfSuccess = 0.1;
-    private final double confidenceLevel      = 0.9;
+    private final double confidenceLevel = 0.9;
+    protected BinomialProportionMethod testMethod;
 
     protected abstract BinomialProportionMethod getBinomialProportionMethod();
 
@@ -53,6 +47,7 @@ public abstract class BinomialProportionAbstractTest {
      *  <li>probabilityOfSuccess: 0.1</li>
      *  <li>confidenceLevel: 0.9</li>
      * </ul>
+     *
      * @return the Confidence Interval for the given values
      */
     protected ConfidenceInterval createStandardTestInterval() {
@@ -87,5 +82,10 @@ public abstract class BinomialProportionAbstractTest {
     @Test
     public void testSuccessesExceedingTrials() {
         assertThrows(MathIllegalArgumentException.class, () -> testMethod.calculate(trials, trials + 1, confidenceLevel));
+    }
+
+    @FunctionalInterface
+    public interface BinomialProportionMethod {
+        ConfidenceInterval calculate(int trials, double probability, double confidenceLevel);
     }
 }

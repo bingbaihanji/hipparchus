@@ -21,19 +21,6 @@
  */
 package org.hipparchus.samples.geometry;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.geom.Point2D;
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComponent;
-import javax.swing.JPanel;
-import javax.swing.JSplitPane;
-
 import org.hipparchus.geometry.enclosing.Encloser;
 import org.hipparchus.geometry.enclosing.EnclosingBall;
 import org.hipparchus.geometry.enclosing.WelzlEncloser;
@@ -59,9 +46,15 @@ import org.piccolo2d.event.PMouseWheelZoomEventHandler;
 import org.piccolo2d.nodes.PPath;
 import org.piccolo2d.nodes.PText;
 
+import javax.swing.*;
+import java.awt.*;
+import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Simple example illustrating some parts of the geometry package.
- *
+ * <p>
  * TODO:
  *  - select tolerance level
  *  - allow editing of the point set
@@ -69,21 +62,27 @@ import org.piccolo2d.nodes.PText;
 //CHECKSTYLE: stop HideUtilityClassConstructor
 public class GeometryExample {
 
-    /** Tooltip. */
+    /**
+     * Tooltip.
+     */
     private static final String TOOLTIP = "tooltip";
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public GeometryExample() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
         // nothing to do
     }
 
-    /** Create a list of random points.
+    /**
+     * Create a list of random points.
+     *
      * @param size number of points
      * @return random points
      */
@@ -101,7 +100,9 @@ public class GeometryExample {
         return points;
     }
 
-    /** Create a circle sprite.
+    /**
+     * Create a circle sprite.
+     *
      * @param samples number of points
      * @return vectors describing the sprite
      */
@@ -118,7 +119,9 @@ public class GeometryExample {
         return points;
     }
 
-    /** Create a cross sprite.
+    /**
+     * Create a cross sprite.
+     *
      * @return vectors describing the sprite
      */
     public static List<Vector2D> createCross() {
@@ -132,7 +135,9 @@ public class GeometryExample {
         return points;
     }
 
-    /** Create a canvas
+    /**
+     * Create a canvas
+     *
      * @return canvas
      */
     public static PCanvas createCanvas() {
@@ -181,6 +186,7 @@ public class GeometryExample {
 
     /**
      * Build the 2D vector corresponding to the given angle.
+     *
      * @param alpha angle
      * @return the corresponding 2D vector
      */
@@ -189,21 +195,38 @@ public class GeometryExample {
         return new Vector2D(sc.cos(), sc.sin());
     }
 
-    /** Main frame for geometry examples.
+    /**
+     * Main entry point.
+     *
+     * @param argv program arguments (unused here)
+     */
+    public static void main(final String[] argv) {
+        ExampleUtils.showExampleFrame(new Display());
+    }
+
+    /**
+     * Main frame for geometry examples.
      */
     @SuppressWarnings("serial")
     public static class Display extends ExampleFrame {
 
-        /** Points to plot. */
+        /**
+         * Points to plot.
+         */
         private List<Vector2D> points;
 
-        /** Canvas for plotting. */
+        /**
+         * Canvas for plotting.
+         */
         private PCanvas canvas;
 
-        /** Container. */
+        /**
+         * Container.
+         */
         private JComponent container;
 
-        /** Simple constructor.
+        /**
+         * Simple constructor.
          */
         public Display() {
             setTitle("Hipparchus: Geometry Examples");
@@ -220,36 +243,36 @@ public class GeometryExample {
 
             //                @Override
             random.addActionListener(e -> {
-                                canvas.getLayer().removeAllChildren();
+                canvas.getLayer().removeAllChildren();
 
-                                points = createRandomPoints(1000);
-                                paintConvexHull();
-                            });
+                points = createRandomPoints(1000);
+                paintConvexHull();
+            });
 
             JButton circle = new JButton("Circle");
             controlPanel.add(circle);
 
             //                @Override
             circle.addActionListener(e -> {
-                                canvas.getLayer().removeAllChildren();
+                canvas.getLayer().removeAllChildren();
 
-                                points = createCircle(100);
-                                paintConvexHull();
-                            });
+                points = createCircle(100);
+                paintConvexHull();
+            });
 
             JButton cross = new JButton("Cross");
             controlPanel.add(cross);
 
             //                @Override
             cross.addActionListener(e -> {
-                                canvas.getLayer().removeAllChildren();
+                canvas.getLayer().removeAllChildren();
 
-                                points = createCross();
-                                paintConvexHull();
-                            });
+                points = createCross();
+                paintConvexHull();
+            });
 
             JSplitPane splitpane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, container,
-                                                  controlPanel);
+                    controlPanel);
             splitpane.setDividerLocation(600);
 
             add(splitpane);
@@ -258,13 +281,16 @@ public class GeometryExample {
             paintConvexHull();
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public Component getMainPanel() {
             return container;
         }
 
-        /** Paint a convex hull.
+        /**
+         * Paint a convex hull.
          */
         public void paintConvexHull() {
             PNode pointSet = new PNode();
@@ -291,7 +317,7 @@ public class GeometryExample {
 
             for (Segment line : hull.getLineSegments()) {
                 final PPath node = PPath.createLine(line.getStart().getX(), line.getStart().getY(),
-                                                    line.getEnd().getX(), line.getEnd().getY());
+                        line.getEnd().getX(), line.getEnd().getY());
                 node.setPickable(false);
                 node.setPaint(Color.red);
                 node.setStrokePaint(Color.red);
@@ -313,18 +339,11 @@ public class GeometryExample {
 
             PPath ballNode =
                     PPath.createEllipse(ball.getCenter().getX() - radius, ball.getCenter().getY() - radius,
-                                        radius * 2, radius * 2);
+                            radius * 2, radius * 2);
             ballNode.setTransparency(1.0f);
             ballNode.setStrokePaint(Color.blue);
             canvas.getLayer().addChild(0, ballNode);
         }
-    }
-
-    /** Main entry point.
-     * @param argv program arguments (unused here)
-     */
-    public static void main(final String[] argv) {
-        ExampleUtils.showExampleFrame(new Display());
     }
 
 }

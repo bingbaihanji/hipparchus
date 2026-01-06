@@ -35,7 +35,7 @@ public class QuinticFunction implements UnivariateDifferentiableFunction {
      */
     @Override
     public double value(double x) {
-        return (x-1)*(x-0.5)*x*(x+0.5)*(x+1);
+        return (x - 1) * (x - 0.5) * x * (x + 0.5) * (x + 1);
     }
 
     @Override

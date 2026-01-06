@@ -23,16 +23,22 @@ import org.hipparchus.linear.RealMatrix;
 import org.hipparchus.linear.RealVector;
 import org.hipparchus.optim.OptimizationData;
 
-/** A set of linear inequality constraints expressed as ub&gt;Ax&gt;lb.
+/**
+ * A set of linear inequality constraints expressed as ub&gt;Ax&gt;lb.
+ *
  * @since 3.1
  */
 public class LinearBoundedConstraint extends BoundedConstraint implements OptimizationData {
 
-    /** The corresponding set of individual linear constraint functions. */
+    /**
+     * The corresponding set of individual linear constraint functions.
+     */
     private final RealMatrix a;
 
-    /** Construct a set of linear inequality constraints from Ax &lt; B
-     * @param a A matrix linear coefficient vectors
+    /**
+     * Construct a set of linear inequality constraints from Ax &lt; B
+     *
+     * @param a     A matrix linear coefficient vectors
      * @param lower lower bound
      * @param upper upper bound
      */
@@ -41,8 +47,10 @@ public class LinearBoundedConstraint extends BoundedConstraint implements Optimi
         this.a = a;
     }
 
-    /** Construct a set of linear inequality constraints from Ax &lt; B
-     * @param a A matrix linear coefficient vectors
+    /**
+     * Construct a set of linear inequality constraints from Ax &lt; B
+     *
+     * @param a     A matrix linear coefficient vectors
      * @param lower lower bound
      * @param upper upper bound
      */
@@ -50,25 +58,33 @@ public class LinearBoundedConstraint extends BoundedConstraint implements Optimi
         this(new Array2DRowRealMatrix(a), new ArrayRealVector(lower), new ArrayRealVector(upper));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double[] value(final double[] x) {
         return this.a.operate(x);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int dim() {
         return a.getColumnDimension();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealVector value(final RealVector x) {
         return a.operate(x);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public RealMatrix jacobian(final RealVector x) {
         return a.copy();

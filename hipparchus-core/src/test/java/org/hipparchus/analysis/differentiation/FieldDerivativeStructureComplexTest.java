@@ -30,9 +30,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for class {@link FieldDerivativeStructure} on {@link Complex}.
@@ -47,13 +45,13 @@ class FieldDerivativeStructureComplexTest extends FieldDerivativeStructureAbstra
     @Override
     @Test
     public void testComposeField() {
-        doTestComposeField(new double[] { 1.0e-100, 5.0e-14, 2.0e-13, 3.0e-13, 2.0e-13, 1.0e-100 });
+        doTestComposeField(new double[]{1.0e-100, 5.0e-14, 2.0e-13, 3.0e-13, 2.0e-13, 1.0e-100});
     }
 
     @Override
     @Test
     public void testComposePrimitive() {
-        doTestComposePrimitive(new double[] { 1.0e-100, 5.0e-14, 2.0e-13, 3.0e-13, 2.0e-13, 1.0e-100 });
+        doTestComposePrimitive(new double[]{1.0e-100, 5.0e-14, 2.0e-13, 3.0e-13, 2.0e-13, 1.0e-100});
     }
 
     @Override
@@ -71,7 +69,7 @@ class FieldDerivativeStructureComplexTest extends FieldDerivativeStructureAbstra
     @Override
     @Test
     public void testAtan2() {
-        double[] epsilon = new double[] { 9.0e-16, 3.0e-15, 2.9e-14, 1.0e-12, 8.0e-11 };
+        double[] epsilon = new double[]{9.0e-16, 3.0e-15, 2.9e-14, 1.0e-12, 8.0e-11};
         for (int maxOrder = 0; maxOrder < 5; ++maxOrder) {
             final FDSFactory<Complex> factory = buildFactory(2, maxOrder);
             for (double x = -1.7; x < 2; x += 0.2) {
@@ -139,15 +137,15 @@ class FieldDerivativeStructureComplexTest extends FieldDerivativeStructureAbstra
             FieldDerivativeStructure<Complex> y = factory.variable(1, 0.2);
             FieldDerivativeStructure<Complex> z = factory.variable(2, 0.3);
             List<FieldDerivativeStructure<Complex>> list = Arrays.asList(x, y, z,
-                                                                           x.add(y).add(z),
-                                                                           x.multiply(y).multiply(z));
+                    x.add(y).add(z),
+                    x.multiply(y).multiply(z));
 
             for (FieldDerivativeStructure<Complex> ds : list) {
                 // the special case a = 0 is included here
-                for (double a : new double[] { 0.0, 0.1, 1.0, 2.0, 5.0 }) {
+                for (double a : new double[]{0.0, 0.1, 1.0, 2.0, 5.0}) {
                     FieldDerivativeStructure<Complex> reference = (a == 0) ?
-                                                    x.getField().getZero() :
-                                                    factory.constant(a).pow(ds);
+                            x.getField().getZero() :
+                            factory.constant(a).pow(ds);
                     FieldDerivativeStructure<Complex> result = FieldDerivativeStructure.pow(a, ds);
                     checkEquals(reference, result, 2.0e-14 * FastMath.abs(reference.getReal()));
                 }
@@ -254,7 +252,7 @@ class FieldDerivativeStructureComplexTest extends FieldDerivativeStructureAbstra
     @Test
     public void testCbrt() {
         for (double x = -0.9; x < 0.9; x += 0.05) {
-            if ( x < 0) {
+            if (x < 0) {
                 // special case for Complex
                 assertTrue(FastMath.cbrt(x) < 0);
                 assertEquals(FastMath.PI / 3, build(x).cbrt().getValue().getArgument(), 1.0e-15);
@@ -285,7 +283,7 @@ class FieldDerivativeStructureComplexTest extends FieldDerivativeStructureAbstra
     public void testPowField() {
         for (double x = -0.9; x < 0.9; x += 0.05) {
             for (double y = 0.1; y < 4; y += 0.2) {
-                if ( x < 0) {
+                if (x < 0) {
                     // special case for Complex
                     assertTrue(Double.isNaN(FastMath.pow(x, y)));
                     assertFalse(build(x).pow(build(y)).isNaN());
@@ -301,7 +299,7 @@ class FieldDerivativeStructureComplexTest extends FieldDerivativeStructureAbstra
     public void testPowDouble() {
         for (double x = -0.9; x < 0.9; x += 0.05) {
             for (double y = 0.1; y < 4; y += 0.2) {
-                if ( x < 0) {
+                if (x < 0) {
                     // special case for Complex
                     assertTrue(Double.isNaN(FastMath.pow(x, y)));
                     assertFalse(build(x).pow(y).isNaN());

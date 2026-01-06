@@ -46,14 +46,30 @@ class BOBYQAOptimizerTest {
 
     static final int DIM = 13;
 
+    private static double[] point(int n, double value) {
+        double[] ds = new double[n];
+        Arrays.fill(ds, value);
+        return ds;
+    }
+
+    private static double[][] boundaries(int dim,
+                                         double lower, double upper) {
+        double[][] boundaries = new double[2][dim];
+        for (int i = 0; i < dim; i++)
+            boundaries[0][i] = lower;
+        for (int i = 0; i < dim; i++)
+            boundaries[1][i] = upper;
+        return boundaries;
+    }
+
     @Test
     void testInitOutOfBounds() {
         assertThrows(MathIllegalArgumentException.class, () -> {
             double[] startPoint = point(DIM, 3);
             double[][] boundaries = boundaries(DIM, -1, 2);
             doTest(new Rosen(), startPoint, boundaries,
-                GoalType.MINIMIZE,
-                1e-13, 1e-6, 2000, null);
+                    GoalType.MINIMIZE,
+                    1e-13, 1e-6, 2000, null);
         });
     }
 
@@ -63,8 +79,8 @@ class BOBYQAOptimizerTest {
             double[] startPoint = point(DIM, 0.5);
             double[][] boundaries = boundaries(DIM + 1, -1, 2);
             doTest(new Rosen(), startPoint, boundaries,
-                GoalType.MINIMIZE,
-                1e-13, 1e-6, 2000, null);
+                    GoalType.MINIMIZE,
+                    1e-13, 1e-6, 2000, null);
         });
     }
 
@@ -73,8 +89,8 @@ class BOBYQAOptimizerTest {
         assertThrows(MathIllegalArgumentException.class, () -> {
             double[] startPoint = point(1, 0.5);
             doTest(new Rosen(), startPoint, null,
-                GoalType.MINIMIZE,
-                1e-13, 1e-6, 2000, null);
+                    GoalType.MINIMIZE,
+                    1e-13, 1e-6, 2000, null);
         });
     }
 
@@ -85,31 +101,31 @@ class BOBYQAOptimizerTest {
             double[] startPoint = point(DIM, 0.1);
             double[][] boundaries = null;
             doTest(new Rosen(), startPoint, boundaries,
-                GoalType.MINIMIZE,
-                1e-13, 1e-6, lowMaxEval, null);
+                    GoalType.MINIMIZE,
+                    1e-13, 1e-6, lowMaxEval, null);
         });
     }
 
     @Test
     void testRosen() {
-        double[] startPoint = point(DIM,0.1);
+        double[] startPoint = point(DIM, 0.1);
         double[][] boundaries = null;
-        PointValuePair expected = new PointValuePair(point(DIM,1.0),0.0);
+        PointValuePair expected = new PointValuePair(point(DIM, 1.0), 0.0);
         doTest(new Rosen(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-13, 1e-6, 2000, expected);
-     }
+    }
 
     @Test
     void testMaximize() {
-        double[] startPoint = point(DIM,1.0);
+        double[] startPoint = point(DIM, 1.0);
         double[][] boundaries = null;
-        PointValuePair expected = new PointValuePair(point(DIM,0.0),1.0);
+        PointValuePair expected = new PointValuePair(point(DIM, 0.0), 1.0);
         doTest(new MinusElli(), startPoint, boundaries,
                 GoalType.MAXIMIZE,
                 2e-10, 5e-6, 1000, expected);
-        boundaries = boundaries(DIM,-0.3,0.3);
-        startPoint = point(DIM,0.1);
+        boundaries = boundaries(DIM, -0.3, 0.3);
+        startPoint = point(DIM, 0.1);
         doTest(new MinusElli(), startPoint, boundaries,
                 GoalType.MAXIMIZE,
                 2e-10, 5e-6, 1000, expected);
@@ -117,21 +133,21 @@ class BOBYQAOptimizerTest {
 
     @Test
     void testEllipse() {
-        double[] startPoint = point(DIM,1.0);
+        double[] startPoint = point(DIM, 1.0);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Elli(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-13, 1e-6, 1000, expected);
-     }
+    }
 
     @Test
     void testElliRotated() {
-        double[] startPoint = point(DIM,1.0);
+        double[] startPoint = point(DIM, 1.0);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new ElliRotated(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-12, 1e-6, 10000, expected);
@@ -139,10 +155,10 @@ class BOBYQAOptimizerTest {
 
     @Test
     void testCigar() {
-        double[] startPoint = point(DIM,1.0);
+        double[] startPoint = point(DIM, 1.0);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Cigar(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-13, 1e-6, 100, expected);
@@ -150,32 +166,32 @@ class BOBYQAOptimizerTest {
 
     @Test
     void testTwoAxes() {
-        double[] startPoint = point(DIM,1.0);
+        double[] startPoint = point(DIM, 1.0);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new TwoAxes(), startPoint, boundaries,
-                GoalType.MINIMIZE, 2*
-                1e-13, 1e-6, 100, expected);
-     }
+                GoalType.MINIMIZE, 2 *
+                        1e-13, 1e-6, 100, expected);
+    }
 
     @Test
     void testCigTab() {
-        double[] startPoint = point(DIM,1.0);
+        double[] startPoint = point(DIM, 1.0);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new CigTab(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-13, 5e-5, 100, expected);
-     }
+    }
 
     @Test
     void testSphere() {
-        double[] startPoint = point(DIM,1.0);
+        double[] startPoint = point(DIM, 1.0);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Sphere(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-13, 1e-6, 100, expected);
@@ -183,10 +199,10 @@ class BOBYQAOptimizerTest {
 
     @Test
     void testTablet() {
-        double[] startPoint = point(DIM,1.0);
+        double[] startPoint = point(DIM, 1.0);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Tablet(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-13, 1e-6, 100, expected);
@@ -194,10 +210,10 @@ class BOBYQAOptimizerTest {
 
     @Test
     void testDiffPow() {
-        double[] startPoint = point(DIM/2,1.0);
+        double[] startPoint = point(DIM / 2, 1.0);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM/2,0.0),0.0);
+                new PointValuePair(point(DIM / 2, 0.0), 0.0);
         doTest(new DiffPow(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-8, 1e-1, 21000, expected);
@@ -205,10 +221,10 @@ class BOBYQAOptimizerTest {
 
     @Test
     void testSsDiffPow() {
-        double[] startPoint = point(DIM/2,1.0);
+        double[] startPoint = point(DIM / 2, 1.0);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM/2,0.0),0.0);
+                new PointValuePair(point(DIM / 2, 0.0), 0.0);
         doTest(new SsDiffPow(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-2, 1.3e-1, 50000, expected);
@@ -216,10 +232,10 @@ class BOBYQAOptimizerTest {
 
     @Test
     void testAckley() {
-        double[] startPoint = point(DIM,0.1);
+        double[] startPoint = point(DIM, 0.1);
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Ackley(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-7, 1e-5, 1000, expected);
@@ -227,11 +243,11 @@ class BOBYQAOptimizerTest {
 
     @Test
     void testRastrigin() {
-        double[] startPoint = point(DIM,1.0);
+        double[] startPoint = point(DIM, 1.0);
 
         double[][] boundaries = null;
         PointValuePair expected =
-            new PointValuePair(point(DIM,0.0),0.0);
+                new PointValuePair(point(DIM, 0.0), 0.0);
         doTest(new Rastrigin(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-13, 1e-6, 1000, expected);
@@ -239,25 +255,25 @@ class BOBYQAOptimizerTest {
 
     @Test
     void testConstrainedRosen() {
-        double[] startPoint = point(DIM,0.1);
+        double[] startPoint = point(DIM, 0.1);
 
-        double[][] boundaries = boundaries(DIM,-1,2);
+        double[][] boundaries = boundaries(DIM, -1, 2);
         PointValuePair expected =
-            new PointValuePair(point(DIM,1.0),0.0);
+                new PointValuePair(point(DIM, 1.0), 0.0);
         doTest(new Rosen(), startPoint, boundaries,
                 GoalType.MINIMIZE,
                 1e-13, 1e-6, 2000, expected);
     }
 
     /**
-     * @param func Function to optimize.
-     * @param startPoint Starting point.
-     * @param boundaries Upper / lower point limit.
-     * @param goal Minimization or maximization.
-     * @param fTol Tolerance relative error on the objective function.
-     * @param pointTol Tolerance for checking that the optimum is correct.
+     * @param func           Function to optimize.
+     * @param startPoint     Starting point.
+     * @param boundaries     Upper / lower point limit.
+     * @param goal           Minimization or maximization.
+     * @param fTol           Tolerance relative error on the objective function.
+     * @param pointTol       Tolerance for checking that the optimum is correct.
      * @param maxEvaluations Maximum number of evaluations.
-     * @param expected Expected point / value.
+     * @param expected       Expected point / value.
      */
     private void doTest(MultivariateFunction func,
                         double[] startPoint,
@@ -268,28 +284,28 @@ class BOBYQAOptimizerTest {
                         int maxEvaluations,
                         PointValuePair expected) {
         doTest(func,
-               startPoint,
-               boundaries,
-               goal,
-               fTol,
-               pointTol,
-               maxEvaluations,
-               0,
-               expected,
-               "");
+                startPoint,
+                boundaries,
+                goal,
+                fTol,
+                pointTol,
+                maxEvaluations,
+                0,
+                expected,
+                "");
     }
 
     /**
-     * @param func Function to optimize.
-     * @param startPoint Starting point.
-     * @param boundaries Upper / lower point limit.
-     * @param goal Minimization or maximization.
-     * @param fTol Tolerance relative error on the objective function.
-     * @param pointTol Tolerance for checking that the optimum is correct.
-     * @param maxEvaluations Maximum number of evaluations.
+     * @param func                          Function to optimize.
+     * @param startPoint                    Starting point.
+     * @param boundaries                    Upper / lower point limit.
+     * @param goal                          Minimization or maximization.
+     * @param fTol                          Tolerance relative error on the objective function.
+     * @param pointTol                      Tolerance for checking that the optimum is correct.
+     * @param maxEvaluations                Maximum number of evaluations.
      * @param additionalInterpolationPoints Number of interpolation to used
-     * in addition to the default (2 * dim + 1).
-     * @param expected Expected point / value.
+     *                                      in addition to the default (2 * dim + 1).
+     * @param expected                      Expected point / value.
      */
     private void doTest(MultivariateFunction func,
                         double[] startPoint,
@@ -308,17 +324,17 @@ class BOBYQAOptimizerTest {
         final int numIterpolationPoints = 2 * dim + 1 + additionalInterpolationPoints;
         BOBYQAOptimizer optim = new BOBYQAOptimizer(numIterpolationPoints);
         PointValuePair result = boundaries == null ?
-            optim.optimize(new MaxEval(maxEvaluations),
-                           new ObjectiveFunction(func),
-                           goal,
-                           SimpleBounds.unbounded(dim),
-                           new InitialGuess(startPoint)) :
-            optim.optimize(new MaxEval(maxEvaluations),
-                           new ObjectiveFunction(func),
-                           goal,
-                           new InitialGuess(startPoint),
-                           new SimpleBounds(boundaries[0],
-                                            boundaries[1]));
+                optim.optimize(new MaxEval(maxEvaluations),
+                        new ObjectiveFunction(func),
+                        goal,
+                        SimpleBounds.unbounded(dim),
+                        new InitialGuess(startPoint)) :
+                optim.optimize(new MaxEval(maxEvaluations),
+                        new ObjectiveFunction(func),
+                        goal,
+                        new InitialGuess(startPoint),
+                        new SimpleBounds(boundaries[0],
+                                boundaries[1]));
 //        System.out.println(func.getClass().getName() + " = "
 //              + optim.getEvaluations() + " f(");
 //        for (double x: result.getPoint())  System.out.print(x + " ");
@@ -326,26 +342,10 @@ class BOBYQAOptimizerTest {
         assertEquals(expected.getValue(), result.getValue(), fTol, assertMsg);
         for (int i = 0; i < dim; i++) {
             assertEquals(expected.getPoint()[i],
-                                result.getPoint()[i], pointTol);
+                    result.getPoint()[i], pointTol);
         }
 
 //         System.out.println(func.getClass().getName() + " END"); // XXX
-    }
-
-    private static double[] point(int n, double value) {
-        double[] ds = new double[n];
-        Arrays.fill(ds, value);
-        return ds;
-    }
-
-    private static double[][] boundaries(int dim,
-            double lower, double upper) {
-        double[][] boundaries = new double[2][dim];
-        for (int i = 0; i < dim; i++)
-            boundaries[0][i] = lower;
-        for (int i = 0; i < dim; i++)
-            boundaries[1][i] = upper;
-        return boundaries;
     }
 
     private static class Sphere implements MultivariateFunction {
@@ -479,13 +479,14 @@ class BOBYQAOptimizerTest {
 
     private static class MinusElli implements MultivariateFunction {
         private final Elli elli = new Elli();
+
         public double value(double[] x) {
             return 1.0 - elli.value(x);
         }
     }
 
     private static class DiffPow implements MultivariateFunction {
-//        private int fcount = 0;
+        //        private int fcount = 0;
         public double value(double[] x) {
             double f = 0;
             for (int i = 0; i < x.length; ++i)
@@ -513,7 +514,7 @@ class BOBYQAOptimizerTest {
             double f = 0;
             for (int i = 0; i < x.length - 1; ++i)
                 f += 1e2 * (x[i] * x[i] - x[i + 1]) * (x[i] * x[i] - x[i + 1])
-                + (x[i] - 1.) * (x[i] - 1.);
+                        + (x[i] - 1.) * (x[i] - 1.);
             return f;
         }
     }
@@ -566,7 +567,7 @@ class BOBYQAOptimizerTest {
                 if (i == 0 && x[i] < 0)
                     fac *= 1.;
                 f += fac * fac * x[i] * x[i] + amplitude
-                * (1. - FastMath.cos(2. * FastMath.PI * fac * x[i]));
+                        * (1. - FastMath.cos(2. * FastMath.PI * fac * x[i]));
             }
             return f;
         }

@@ -19,11 +19,7 @@ package org.hipparchus.ode.events;
 import org.hipparchus.Field;
 import org.hipparchus.analysis.solvers.BracketedRealFieldUnivariateSolver;
 import org.hipparchus.analysis.solvers.FieldBracketingNthOrderBrentSolver;
-import org.hipparchus.ode.FieldExpandableODE;
-import org.hipparchus.ode.FieldODEIntegrator;
-import org.hipparchus.ode.FieldODEState;
-import org.hipparchus.ode.FieldODEStateAndDerivative;
-import org.hipparchus.ode.FieldOrdinaryDifferentialEquation;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.nonstiff.DormandPrince853FieldIntegrator;
 import org.hipparchus.ode.nonstiff.LutherFieldIntegrator;
 import org.hipparchus.ode.sampling.FieldODEStateInterpolator;
@@ -37,11 +33,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Check events are detected correctly when the event times are close.
@@ -50,12 +42,14 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class FieldCloseEventsTest {
 
-    /** type of field. */
+    /**
+     * type of field.
+     */
     private static final Field<Binary64> field = Binary64Field.getInstance();
     private static final Binary64 zero = field.getZero();
-    private static final Binary64 one = field.getOne();
     private static final FieldODEState<Binary64> initialState =
             new FieldODEState<>(zero, new Binary64[]{zero, zero});
+    private static final Binary64 one = field.getOne();
 
     @Test
     void testEventAtFinalTime() {
@@ -162,9 +156,9 @@ class FieldCloseEventsTest {
             @Override
             public FieldODEEventHandler<Binary64> getHandler() {
                 return (state, detector, increasing) -> {
-                firstEventOccurred[0] = true;
-                super.getHandler().eventOccurred(state, detector, increasing);
-                return Action.RESET_STATE;
+                    firstEventOccurred[0] = true;
+                    super.getHandler().eventOccurred(state, detector, increasing);
+                    return Action.RESET_STATE;
                 };
             }
         };
@@ -263,7 +257,9 @@ class FieldCloseEventsTest {
         assertTrue(events1.get(0).isIncreasing());
     }
 
-    /** "A Tricky Problem" from bug #239. */
+    /**
+     * "A Tricky Problem" from bug #239.
+     */
     @Test
     void testTrickyCaseLower() {
         // setup
@@ -337,7 +333,9 @@ class FieldCloseEventsTest {
         assertTrue(events.get(1).isIncreasing());
     }
 
-    /** check when g(t < root) < 0,  g(root + convergence) < 0. */
+    /**
+     * check when g(t < root) < 0,  g(root + convergence) < 0.
+     */
     @Test
     void testRootPlusToleranceHasWrongSign() {
         // setup
@@ -375,7 +373,9 @@ class FieldCloseEventsTest {
         }
     }
 
-    /** check when g(t < root) < 0,  g(root + convergence) < 0. */
+    /**
+     * check when g(t < root) < 0,  g(root + convergence) < 0.
+     */
     @Test
     void testRootPlusToleranceHasWrongSignAndLessThanTb() {
         // setup
@@ -468,7 +468,9 @@ class FieldCloseEventsTest {
         assertTrue(detectorB.g(state(t1 + 1e-6)).getReal() > 0);
     }
 
-    /** check root finding when zero at both ends. */
+    /**
+     * check root finding when zero at both ends.
+     */
     @Test
     void testZeroAtBeginningAndEndOfInterval() {
         // setup
@@ -495,7 +497,9 @@ class FieldCloseEventsTest {
         assertSame(detectorA, events.get(1).getDetector());
     }
 
-    /** check root finding when zero at both ends. */
+    /**
+     * check root finding when zero at both ends.
+     */
     @Test
     void testZeroAtBeginningAndEndOfIntervalOppositeSign() {
         // setup
@@ -522,7 +526,9 @@ class FieldCloseEventsTest {
         assertSame(detectorA, events.get(1).getDetector());
     }
 
-    /** Test where an event detector has to back up multiple times. */
+    /**
+     * Test where an event detector has to back up multiple times.
+     */
     @Test
     void testMultipleBackups() {
         // setup
@@ -574,7 +580,9 @@ class FieldCloseEventsTest {
         assertEquals(detectorB, events.get(4).getDetector());
     }
 
-    /** Test a reset event triggering another event at the same time. */
+    /**
+     * Test a reset event triggering another event at the same time.
+     */
     @Test
     void testEventCausedByStateReset() {
         // setup
@@ -610,7 +618,9 @@ class FieldCloseEventsTest {
         assertEquals(detectorB, events.get(2).getDetector());
     }
 
-    /** check when t + tolerance == t. */
+    /**
+     * check when t + tolerance == t.
+     */
     @Test
     void testConvergenceTooTight() {
         // setup
@@ -634,7 +644,9 @@ class FieldCloseEventsTest {
         assertSame(detectorA, events.get(0).getDetector());
     }
 
-    /** check when root finding tolerance > event finding tolerance. */
+    /**
+     * check when root finding tolerance > event finding tolerance.
+     */
     @Test
     void testToleranceMismatch() {
         // setup
@@ -732,15 +744,15 @@ class FieldCloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public FieldODEEventHandler<Binary64> getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public FieldODEEventHandler<Binary64> getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
 
@@ -785,15 +797,15 @@ class FieldCloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public FieldODEEventHandler<Binary64> getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public FieldODEEventHandler<Binary64> getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         final TimeDetector detectorD = new ContinuousDetector(maxCheck, tolerance, 100, events, t3);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
@@ -842,15 +854,15 @@ class FieldCloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public FieldODEEventHandler<Binary64> getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public FieldODEEventHandler<Binary64> getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         final TimeDetector detectorD = new ContinuousDetector(maxCheck, tolerance, 100, events, t3);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
@@ -883,7 +895,9 @@ class FieldCloseEventsTest {
         assertSame(detectorC, events.get(1).getDetector());
     }
 
-    /** check when root finding tolerance > event finding tolerance. */
+    /**
+     * check when root finding tolerance > event finding tolerance.
+     */
     @Test
     void testToleranceStop() {
         // setup
@@ -997,7 +1011,9 @@ class FieldCloseEventsTest {
         assertSame(detectorA, events.get(2).getDetector());
     }
 
-    /** Check that steps are restricted correctly with a continue event. */
+    /**
+     * Check that steps are restricted correctly with a continue event.
+     */
     @Test
     void testEventStepHandler() {
         // setup
@@ -1032,7 +1048,9 @@ class FieldCloseEventsTest {
         assertEquals(2, stepHandler.interpolators.size());
     }
 
-    /** Test resetState(...) returns {@code null}. */
+    /**
+     * Test resetState(...) returns {@code null}.
+     */
     @Test
     void testEventCausedByDerivativesReset() {
         // setup
@@ -1046,9 +1064,10 @@ class FieldCloseEventsTest {
                                                 boolean increasing) {
                         return Action.RESET_STATE;
                     }
+
                     @Override
                     public FieldODEState<Binary64> resetState(FieldODEEventDetector<Binary64> detector,
-                                                               FieldODEStateAndDerivative<Binary64> state) {
+                                                              FieldODEStateAndDerivative<Binary64> state) {
                         return null;
                     }
                 };
@@ -1070,8 +1089,13 @@ class FieldCloseEventsTest {
     @Test
     void testResetChangesSign() {
         FieldOrdinaryDifferentialEquation<Binary64> equation = new FieldOrdinaryDifferentialEquation<Binary64>() {
-            public int getDimension() { return 1; }
-            public Binary64[] computeDerivatives(Binary64 t, Binary64[] y) { return new Binary64[] { new Binary64(1.0) }; }
+            public int getDimension() {
+                return 1;
+            }
+
+            public Binary64[] computeDerivatives(Binary64 t, Binary64[] y) {
+                return new Binary64[]{new Binary64(1.0)};
+            }
         };
 
         LutherFieldIntegrator<Binary64> integrator = new LutherFieldIntegrator<>(Binary64Field.getInstance(), new Binary64(20.0));
@@ -1080,11 +1104,11 @@ class FieldCloseEventsTest {
         integrator.addEventDetector(eventsGenerator);
         final FieldODEStateAndDerivative<Binary64> end = integrator.integrate(new FieldExpandableODE<>(equation),
                 new FieldODEState<>(new Binary64(0.0),
-                        new Binary64[] { new Binary64(0.0) }),
+                        new Binary64[]{new Binary64(0.0)}),
                 new Binary64(100.0));
-        assertEquals(2,                 eventsGenerator.getCount());
-        assertEquals(9.0,               end.getCompleteState()[0].getReal(), 1.0e-12);
-        assertEquals(9.0 + 0.5 * small, end.getTime().getReal(),             1.0e-12);
+        assertEquals(2, eventsGenerator.getCount());
+        assertEquals(9.0, end.getCompleteState()[0].getReal(), 1.0e-12);
+        assertEquals(9.0 + 0.5 * small, end.getTime().getReal(), 1.0e-12);
     }
 
     /* The following tests are copies of the above tests, except that they propagate in
@@ -1291,7 +1315,9 @@ class FieldCloseEventsTest {
         assertTrue(events1.get(0).isIncreasing());
     }
 
-    /** "A Tricky Problem" from bug #239. */
+    /**
+     * "A Tricky Problem" from bug #239.
+     */
     @Test
     void testTrickyCaseLowerReverse() {
         // setup
@@ -1365,7 +1391,9 @@ class FieldCloseEventsTest {
         assertTrue(events.get(1).isIncreasing());
     }
 
-    /** check when g(t < root) < 0,  g(root + convergence) < 0. */
+    /**
+     * check when g(t < root) < 0,  g(root + convergence) < 0.
+     */
     @Test
     void testRootPlusToleranceHasWrongSignReverse() {
         // setup
@@ -1402,7 +1430,9 @@ class FieldCloseEventsTest {
         assertTrue(events.get(1).getT() >= events.get(2).getT());
     }
 
-    /** check when g(t < root) < 0,  g(root + convergence) < 0. */
+    /**
+     * check when g(t < root) < 0,  g(root + convergence) < 0.
+     */
     @Test
     void testRootPlusToleranceHasWrongSignAndLessThanTbReverse() {
         // setup
@@ -1495,7 +1525,9 @@ class FieldCloseEventsTest {
         assertTrue(detectorB.g(state(t1 - 1e-6)).getReal() > 0);
     }
 
-    /** check root finding when zero at both ends. */
+    /**
+     * check root finding when zero at both ends.
+     */
     @Test
     void testZeroAtBeginningAndEndOfIntervalReverse() {
         // setup
@@ -1522,7 +1554,9 @@ class FieldCloseEventsTest {
         assertSame(detectorA, events.get(1).getDetector());
     }
 
-    /** check root finding when zero at both ends. */
+    /**
+     * check root finding when zero at both ends.
+     */
     @Test
     void testZeroAtBeginningAndEndOfIntervalOppositeSignReverse() {
         // setup
@@ -1549,7 +1583,9 @@ class FieldCloseEventsTest {
         assertSame(detectorA, events.get(1).getDetector());
     }
 
-    /** Test where an event detector has to back up multiple times. */
+    /**
+     * Test where an event detector has to back up multiple times.
+     */
     @Test
     void testMultipleBackupsReverse() {
         // setup
@@ -1601,7 +1637,9 @@ class FieldCloseEventsTest {
         assertEquals(detectorB, events.get(4).getDetector());
     }
 
-    /** Test a reset event triggering another event at the same time. */
+    /**
+     * Test a reset event triggering another event at the same time.
+     */
     @Test
     void testEventCausedByStateResetReverse() {
         // setup
@@ -1637,7 +1675,9 @@ class FieldCloseEventsTest {
         assertEquals(detectorB, events.get(2).getDetector());
     }
 
-    /** check when t + tolerance == t. */
+    /**
+     * check when t + tolerance == t.
+     */
     @Test
     void testConvergenceTooTightReverse() {
         // setup
@@ -1661,7 +1701,9 @@ class FieldCloseEventsTest {
         assertSame(detectorA, events.get(0).getDetector());
     }
 
-    /** check when root finding tolerance > event finding tolerance. */
+    /**
+     * check when root finding tolerance > event finding tolerance.
+     */
     @Test
     void testToleranceMismatchReverse() {
         // setup
@@ -1759,15 +1801,15 @@ class FieldCloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public FieldODEEventHandler<Binary64> getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public FieldODEEventHandler<Binary64> getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
 
@@ -1813,15 +1855,15 @@ class FieldCloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public FieldODEEventHandler<Binary64> getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public FieldODEEventHandler<Binary64> getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         final TimeDetector detectorD = new ContinuousDetector(maxCheck, tolerance, 100, events, t3);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
@@ -1870,15 +1912,15 @@ class FieldCloseEventsTest {
         // mutable boolean
         boolean[] swap = new boolean[1];
         final TimeDetector detectorA =
-                        new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
-            @Override
-            public FieldODEEventHandler<Binary64> getHandler() {
-                return (state, detector, increasing) -> {
-                    swap[0] = true;
-                    return super.getHandler().eventOccurred(state, detector, increasing);
+                new ContinuousDetector(maxCheck, tolerance, 100, Action.RESET_EVENTS, events, t1) {
+                    @Override
+                    public FieldODEEventHandler<Binary64> getHandler() {
+                        return (state, detector, increasing) -> {
+                            swap[0] = true;
+                            return super.getHandler().eventOccurred(state, detector, increasing);
+                        };
+                    }
                 };
-            }
-        };
         final TimeDetector detectorB = new ContinuousDetector(maxCheck, tolerance, 100, events, t2);
         final TimeDetector detectorD = new ContinuousDetector(maxCheck, tolerance, 100, events, t3);
         BaseDetector detectorC = new BaseDetector(maxCheck, tolerance, 100, Action.CONTINUE, events) {
@@ -1911,7 +1953,9 @@ class FieldCloseEventsTest {
         assertSame(detectorC, events.get(1).getDetector());
     }
 
-    /** check when root finding tolerance > event finding tolerance. */
+    /**
+     * check when root finding tolerance > event finding tolerance.
+     */
     @Test
     void testToleranceStopReverse() {
         // setup
@@ -2025,7 +2069,9 @@ class FieldCloseEventsTest {
         assertSame(detectorA, events.get(2).getDetector());
     }
 
-    /** Check that steps are restricted correctly with a continue event. */
+    /**
+     * Check that steps are restricted correctly with a continue event.
+     */
     @Test
     void testEventStepHandlerReverse() {
         // setup
@@ -2060,7 +2106,9 @@ class FieldCloseEventsTest {
         assertEquals(2, stepHandler.interpolators.size());
     }
 
-    /** Test resetState(...) returns {@code null}. */
+    /**
+     * Test resetState(...) returns {@code null}.
+     */
     @Test
     void testEventCausedByDerivativesResetReverse() {
         // setup
@@ -2074,9 +2122,10 @@ class FieldCloseEventsTest {
                                                 boolean increasing) {
                         return Action.RESET_STATE;
                     }
+
                     @Override
                     public FieldODEState<Binary64> resetState(FieldODEEventDetector<Binary64> detector,
-                                                               FieldODEStateAndDerivative<Binary64> state) {
+                                                              FieldODEStateAndDerivative<Binary64> state) {
                         return null;
                     }
                 };
@@ -2098,8 +2147,13 @@ class FieldCloseEventsTest {
     @Test
     void testResetChangesSignReverse() {
         FieldOrdinaryDifferentialEquation<Binary64> equation = new FieldOrdinaryDifferentialEquation<Binary64>() {
-            public int getDimension() { return 1; }
-            public Binary64[] computeDerivatives(Binary64 t, Binary64[] y) { return new Binary64[] { new Binary64(1.0) }; }
+            public int getDimension() {
+                return 1;
+            }
+
+            public Binary64[] computeDerivatives(Binary64 t, Binary64[] y) {
+                return new Binary64[]{new Binary64(1.0)};
+            }
         };
 
         LutherFieldIntegrator<Binary64> integrator = new LutherFieldIntegrator<>(Binary64Field.getInstance(), new Binary64(20.0));
@@ -2107,12 +2161,12 @@ class FieldCloseEventsTest {
         ResetChangesSignGenerator eventsGenerator = new ResetChangesSignGenerator(-6.0, -9.0, +0.5 * small, 8.0, small, 1000);
         integrator.addEventDetector(eventsGenerator);
         final FieldODEStateAndDerivative<Binary64> end = integrator.integrate(new FieldExpandableODE<>(equation),
-                                                                               new FieldODEState<>(new Binary64(0.0),
-                                                                                                   new Binary64[] { new Binary64(0.0) }),
-                                                                               new Binary64(-100.0));
-        assertEquals(2,                  eventsGenerator.getCount());
-        assertEquals(-9.0,               end.getCompleteState()[0].getReal(), 1.0e-12);
-        assertEquals(-9.0 - 0.5 * small, end.getTime().getReal(),             1.0e-12);
+                new FieldODEState<>(new Binary64(0.0),
+                        new Binary64[]{new Binary64(0.0)}),
+                new Binary64(-100.0));
+        assertEquals(2, eventsGenerator.getCount());
+        assertEquals(-9.0, end.getCompleteState()[0].getReal(), 1.0e-12);
+        assertEquals(-9.0 - 0.5 * small, end.getTime().getReal(), 1.0e-12);
     }
 
     /* utility classes and methods */
@@ -2128,27 +2182,30 @@ class FieldCloseEventsTest {
                 zero.add(t), new Binary64[0], new Binary64[0]);
     }
 
-    /** Base class to record events that occurred. */
+    /**
+     * Base class to record events that occurred.
+     */
     private static abstract class BaseDetector implements FieldODEEventDetector<Binary64> {
 
-        private final FieldAdaptableInterval<Binary64>             maxCheck;
-        private final int                                          maxIter;
+        protected final Action action;
+        private final FieldAdaptableInterval<Binary64> maxCheck;
+        private final int maxIter;
         private final BracketedRealFieldUnivariateSolver<Binary64> solver;
-        protected final Action                                     action;
-
-        /** times the event was actually triggered. */
+        /**
+         * times the event was actually triggered.
+         */
         private final List<Event> events;
 
         public BaseDetector(final double maxCheck, final double threshold, final int maxIter,
                             Action action, List<Event> events) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new FieldBracketingNthOrderBrentSolver<>(new Binary64(0),
-                                                                      new Binary64(threshold),
-                                                                      new Binary64(0),
-                                                                      5);
-            this.action    = action;
-            this.events    = events;
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new FieldBracketingNthOrderBrentSolver<>(new Binary64(0),
+                    new Binary64(threshold),
+                    new Binary64(0),
+                    5);
+            this.action = action;
+            this.events = events;
         }
 
         public FieldAdaptableInterval<Binary64> getMaxCheckInterval() {
@@ -2182,13 +2239,19 @@ class FieldCloseEventsTest {
 
     }
 
-    /** Trigger an event at a given time interval. */
+    /**
+     * Trigger an event at a given time interval.
+     */
     private static class IntervalDetector extends BaseDetector {
 
-        /** Interval start. */
+        /**
+         * Interval start.
+         */
         protected final double start;
 
-        /** Interval end. */
+        /**
+         * Interval end.
+         */
         protected final double end;
 
         public IntervalDetector(final double maxCheck, final double threshold, final int maxIter,
@@ -2206,10 +2269,14 @@ class FieldCloseEventsTest {
 
     }
 
-    /** Trigger an event at a particular time. */
+    /**
+     * Trigger an event at a particular time.
+     */
     private static class TimeDetector extends BaseDetector {
 
-        /** time of the event to trigger. */
+        /**
+         * time of the event to trigger.
+         */
         protected final double[] eventTs;
 
         /**
@@ -2317,7 +2384,9 @@ class FieldCloseEventsTest {
 
     }
 
-    /** Linear on both ends, parabolic in the middle. */
+    /**
+     * Linear on both ends, parabolic in the middle.
+     */
     private static class ContinuousDetector extends TimeDetector {
 
         public ContinuousDetector(final double maxCheck, final double threshold, final int maxIter,
@@ -2350,7 +2419,9 @@ class FieldCloseEventsTest {
         }
     }
 
-    /** Reset the state at a particular time. */
+    /**
+     * Reset the state at a particular time.
+     */
     private static class ResetDetector extends TimeDetector {
 
         private final FieldODEState<Binary64> resetState;
@@ -2369,9 +2440,10 @@ class FieldCloseEventsTest {
                                             FieldODEEventDetector<Binary64> detector, boolean increasing) {
                     return ResetDetector.super.getHandler().eventOccurred(state, detector, increasing);
                 }
+
                 @Override
                 public FieldODEState<Binary64> resetState(FieldODEEventDetector<Binary64> detector,
-                                                           FieldODEStateAndDerivative<Binary64> state) {
+                                                          FieldODEStateAndDerivative<Binary64> state) {
                     assertEquals(eventTs[0], state.getTime().getReal(), 0);
                     return resetState;
                 }
@@ -2380,7 +2452,9 @@ class FieldCloseEventsTest {
 
     }
 
-    /** Switching function based on the first primary state. */
+    /**
+     * Switching function based on the first primary state.
+     */
     private static class StateDetector extends BaseDetector {
 
         private final double triggerState;
@@ -2397,14 +2471,18 @@ class FieldCloseEventsTest {
         }
     }
 
-    /** Some basic equations to integrate. */
+    /**
+     * Some basic equations to integrate.
+     */
     public static class Equation extends FieldExpandableODE<Binary64> {
         public Equation() {
             super(new EquationODE());
         }
     }
 
-    /** Some basic equations to integrate. */
+    /**
+     * Some basic equations to integrate.
+     */
     public static class EquationODE implements FieldOrdinaryDifferentialEquation<Binary64> {
 
         public int getDimension() {
@@ -2445,26 +2523,26 @@ class FieldCloseEventsTest {
 
     private class ResetChangesSignGenerator implements FieldODEEventDetector<Binary64> {
 
-        private final FieldAdaptableInterval<Binary64>             maxCheck;
-        private final int                                          maxIter;
+        final double y1;
+        final double y2;
+        final double change;
+        private final FieldAdaptableInterval<Binary64> maxCheck;
+        private final int maxIter;
         private final BracketedRealFieldUnivariateSolver<Binary64> solver;
-        final double                                               y1;
-        final double                                               y2;
-        final double                                               change;
-        int                                                        count;
+        int count;
 
         public ResetChangesSignGenerator(final double y1, final double y2, final double change,
                                          final double maxCheck, final double threshold, final int maxIter) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new FieldBracketingNthOrderBrentSolver<>(new Binary64(0),
-                            new Binary64(threshold),
-                            new Binary64(0),
-                            5);
-            this.y1        = y1;
-            this.y2        = y2;
-            this.change    = change;
-            this.count     = 0;
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new FieldBracketingNthOrderBrentSolver<>(new Binary64(0),
+                    new Binary64(threshold),
+                    new Binary64(0),
+                    5);
+            this.y1 = y1;
+            this.y2 = y2;
+            this.change = change;
+            this.count = 0;
         }
 
         public FieldAdaptableInterval<Binary64> getMaxCheckInterval() {
@@ -2488,8 +2566,8 @@ class FieldCloseEventsTest {
                 }
 
                 public FieldODEState<Binary64> resetState(FieldODEEventDetector<Binary64> detector,
-                                                           FieldODEStateAndDerivative<Binary64> s) {
-                    return new FieldODEState<>(s.getTime(), new Binary64[] { s.getCompleteState()[0].add(change) });
+                                                          FieldODEStateAndDerivative<Binary64> s) {
+                    return new FieldODEState<>(s.getTime(), new Binary64[]{s.getCompleteState()[0].add(change)});
                 }
             };
         }

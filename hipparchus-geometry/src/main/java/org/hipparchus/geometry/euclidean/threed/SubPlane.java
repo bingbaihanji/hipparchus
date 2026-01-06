@@ -30,13 +30,16 @@ import org.hipparchus.geometry.partitioning.AbstractSubHyperplane;
 import org.hipparchus.geometry.partitioning.BSPTree;
 import org.hipparchus.geometry.partitioning.Region;
 
-/** This class represents a sub-hyperplane for {@link Plane}.
+/**
+ * This class represents a sub-hyperplane for {@link Plane}.
  */
 public class SubPlane extends AbstractSubHyperplane<Euclidean3D, Vector3D, Plane, SubPlane,
-                                                    Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> {
+        Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> {
 
-    /** Simple constructor.
-     * @param hyperplane underlying hyperplane
+    /**
+     * Simple constructor.
+     *
+     * @param hyperplane      underlying hyperplane
      * @param remainingRegion remaining region of the hyperplane
      */
     public SubPlane(final Plane hyperplane,
@@ -44,20 +47,26 @@ public class SubPlane extends AbstractSubHyperplane<Euclidean3D, Vector3D, Plane
         super(hyperplane, remainingRegion);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected SubPlane buildNew(final Plane hyperplane,
                                 final Region<Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> remainingRegion) {
         return new SubPlane(hyperplane, remainingRegion);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Vector3D getInteriorPoint() {
         return isEmpty() ? null : getHyperplane().toSpace(getRemainingRegion().getInteriorPoint());
     }
 
-    /** Split the instance in two parts by an hyperplane.
+    /**
+     * Split the instance in two parts by an hyperplane.
+     *
      * @param hyperplane splitting hyperplane
      * @return an object containing both the part of the instance
      * on the plus side of the instance and the part of the
@@ -66,7 +75,7 @@ public class SubPlane extends AbstractSubHyperplane<Euclidean3D, Vector3D, Plane
     @Override
     public SplitSubHyperplane<Euclidean3D, Vector3D, Plane, SubPlane> split(Plane hyperplane) {
 
-        final Line  inter      = hyperplane.intersection(getHyperplane());
+        final Line inter = hyperplane.intersection(getHyperplane());
         final double tolerance = getHyperplane().getTolerance();
 
         if (inter == null) {
@@ -87,26 +96,26 @@ public class SubPlane extends AbstractSubHyperplane<Euclidean3D, Vector3D, Plane
         Vector3D crossP = Vector3D.crossProduct(inter.getDirection(), getHyperplane().getNormal());
         if (crossP.dotProduct(hyperplane.getNormal()) < 0) {
             final Vector2D tmp = p;
-            p           = q;
-            q           = tmp;
+            p = q;
+            q = tmp;
         }
         final SubLine l2DMinus = new org.hipparchus.geometry.euclidean.twod.Line(p, q, tolerance).wholeHyperplane();
-        final SubLine l2DPlus  = new org.hipparchus.geometry.euclidean.twod.Line(q, p, tolerance).wholeHyperplane();
+        final SubLine l2DPlus = new org.hipparchus.geometry.euclidean.twod.Line(q, p, tolerance).wholeHyperplane();
 
         final BSPTree<Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> splitTree =
                 getRemainingRegion().getTree(false).split(l2DMinus);
-        final BSPTree<Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> plusTree  =
+        final BSPTree<Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> plusTree =
                 getRemainingRegion().isEmpty(splitTree.getPlus()) ?
-                                             new BSPTree<>(Boolean.FALSE) :
-                                             new BSPTree<>(l2DPlus, new BSPTree<>(Boolean.FALSE), splitTree.getPlus(), null);
+                        new BSPTree<>(Boolean.FALSE) :
+                        new BSPTree<>(l2DPlus, new BSPTree<>(Boolean.FALSE), splitTree.getPlus(), null);
 
         final BSPTree<Euclidean2D, Vector2D, org.hipparchus.geometry.euclidean.twod.Line, SubLine> minusTree =
                 getRemainingRegion().isEmpty(splitTree.getMinus()) ?
-                                             new BSPTree<>(Boolean.FALSE) :
-                                             new BSPTree<>(l2DMinus, new BSPTree<>(Boolean.FALSE), splitTree.getMinus(), null);
+                        new BSPTree<>(Boolean.FALSE) :
+                        new BSPTree<>(l2DMinus, new BSPTree<>(Boolean.FALSE), splitTree.getMinus(), null);
 
         return new SplitSubHyperplane<>(new SubPlane(getHyperplane().copySelf(), new PolygonsSet(plusTree, tolerance)),
-                                        new SubPlane(getHyperplane().copySelf(), new PolygonsSet(minusTree, tolerance)));
+                new SubPlane(getHyperplane().copySelf(), new PolygonsSet(minusTree, tolerance)));
 
     }
 

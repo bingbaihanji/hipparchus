@@ -26,32 +26,25 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathRuntimeException;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for the {@link CombinatoricsUtils} class.
  */
 class CombinatoricsUtilsTest {
 
-    /** cached binomial coefficients */
+    /**
+     * cached binomial coefficients
+     */
     private static final List<Map<Integer, Long>> binomialCache = new ArrayList<Map<Integer, Long>>();
 
-    /** Verify that b(0,0) = 1 */
+    /**
+     * Verify that b(0,0) = 1
+     */
     @Test
     void test0Choose0() {
         assertEquals(1d, CombinatoricsUtils.binomialCoefficientDouble(0, 0), 0);
@@ -62,20 +55,20 @@ class CombinatoricsUtilsTest {
     @Test
     void testBinomialCoefficient() {
         long[] bcoef5 = {
-            1,
-            5,
-            10,
-            10,
-            5,
-            1 };
+                1,
+                5,
+                10,
+                10,
+                5,
+                1};
         long[] bcoef6 = {
-            1,
-            6,
-            15,
-            20,
-            15,
-            6,
-            1 };
+                1,
+                6,
+                15,
+                20,
+                15,
+                6,
+                1};
         for (int i = 0; i < 6; i++) {
             assertEquals(bcoef5[i], CombinatoricsUtils.binomialCoefficient(5, i), "5 choose " + i);
         }
@@ -91,17 +84,17 @@ class CombinatoricsUtilsTest {
             }
         }
 
-        int[] n = { 34, 66, 100, 1500, 1500 };
-        int[] k = { 17, 33, 10, 1500 - 4, 4 };
+        int[] n = {34, 66, 100, 1500, 1500};
+        int[] k = {17, 33, 10, 1500 - 4, 4};
         for (int i = 0; i < n.length; i++) {
             long expected = binomialCoefficient(n[i], k[i]);
             assertEquals(expected,
-                CombinatoricsUtils.binomialCoefficient(n[i], k[i]),
-                n[i] + " choose " + k[i]);
+                    CombinatoricsUtils.binomialCoefficient(n[i], k[i]),
+                    n[i] + " choose " + k[i]);
             assertEquals(expected,
-                CombinatoricsUtils.binomialCoefficientDouble(n[i], k[i]), 0.0, n[i] + " choose " + k[i]);
+                    CombinatoricsUtils.binomialCoefficientDouble(n[i], k[i]), 0.0, n[i] + " choose " + k[i]);
             assertEquals(FastMath.log(expected),
-                CombinatoricsUtils.binomialCoefficientLog(n[i], k[i]), 0.0, "log(" + n[i] + " choose " + k[i] + ")");
+                    CombinatoricsUtils.binomialCoefficientLog(n[i], k[i]), 0.0, "log(" + n[i] + " choose " + k[i] + ")");
         }
     }
 
@@ -161,7 +154,7 @@ class CombinatoricsUtilsTest {
         }
         double x = CombinatoricsUtils.binomialCoefficientDouble(1030, 515);
         assertTrue(Double
-            .isInfinite(x), "expecting infinite binomial coefficient");
+                .isInfinite(x), "expecting infinite binomial coefficient");
     }
 
     /**
@@ -193,9 +186,9 @@ class CombinatoricsUtilsTest {
 
                 if (!shouldThrow && exactResult > 1) {
                     assertEquals(1.,
-                        CombinatoricsUtils.binomialCoefficientDouble(n, k) / exactResult, 1e-10, n + " choose " + k);
+                            CombinatoricsUtils.binomialCoefficientDouble(n, k) / exactResult, 1e-10, n + " choose " + k);
                     assertEquals(1,
-                        CombinatoricsUtils.binomialCoefficientLog(n, k) / FastMath.log(exactResult), 1e-10, n + " choose " + k);
+                            CombinatoricsUtils.binomialCoefficientLog(n, k) / FastMath.log(exactResult), 1e-10, n + " choose " + k);
                 }
             }
         }
@@ -278,34 +271,34 @@ class CombinatoricsUtilsTest {
             if (n > 2) {
                 assertEquals((1l << (n - 1)) - 1l, CombinatoricsUtils.stirlingS2(n, 2));
                 assertEquals(CombinatoricsUtils.binomialCoefficient(n, 2),
-                                    CombinatoricsUtils.stirlingS2(n, n - 1));
+                        CombinatoricsUtils.stirlingS2(n, n - 1));
             }
             assertEquals(1, CombinatoricsUtils.stirlingS2(n, n));
         }
         assertEquals(536870911l, CombinatoricsUtils.stirlingS2(30, 2));
         assertEquals(576460752303423487l, CombinatoricsUtils.stirlingS2(60, 2));
 
-        assertEquals(   25, CombinatoricsUtils.stirlingS2( 5, 3));
-        assertEquals(   90, CombinatoricsUtils.stirlingS2( 6, 3));
-        assertEquals(   65, CombinatoricsUtils.stirlingS2( 6, 4));
-        assertEquals(  301, CombinatoricsUtils.stirlingS2( 7, 3));
-        assertEquals(  350, CombinatoricsUtils.stirlingS2( 7, 4));
-        assertEquals(  140, CombinatoricsUtils.stirlingS2( 7, 5));
-        assertEquals(  966, CombinatoricsUtils.stirlingS2( 8, 3));
-        assertEquals( 1701, CombinatoricsUtils.stirlingS2( 8, 4));
-        assertEquals( 1050, CombinatoricsUtils.stirlingS2( 8, 5));
-        assertEquals(  266, CombinatoricsUtils.stirlingS2( 8, 6));
-        assertEquals( 3025, CombinatoricsUtils.stirlingS2( 9, 3));
-        assertEquals( 7770, CombinatoricsUtils.stirlingS2( 9, 4));
-        assertEquals( 6951, CombinatoricsUtils.stirlingS2( 9, 5));
-        assertEquals( 2646, CombinatoricsUtils.stirlingS2( 9, 6));
-        assertEquals(  462, CombinatoricsUtils.stirlingS2( 9, 7));
-        assertEquals( 9330, CombinatoricsUtils.stirlingS2(10, 3));
+        assertEquals(25, CombinatoricsUtils.stirlingS2(5, 3));
+        assertEquals(90, CombinatoricsUtils.stirlingS2(6, 3));
+        assertEquals(65, CombinatoricsUtils.stirlingS2(6, 4));
+        assertEquals(301, CombinatoricsUtils.stirlingS2(7, 3));
+        assertEquals(350, CombinatoricsUtils.stirlingS2(7, 4));
+        assertEquals(140, CombinatoricsUtils.stirlingS2(7, 5));
+        assertEquals(966, CombinatoricsUtils.stirlingS2(8, 3));
+        assertEquals(1701, CombinatoricsUtils.stirlingS2(8, 4));
+        assertEquals(1050, CombinatoricsUtils.stirlingS2(8, 5));
+        assertEquals(266, CombinatoricsUtils.stirlingS2(8, 6));
+        assertEquals(3025, CombinatoricsUtils.stirlingS2(9, 3));
+        assertEquals(7770, CombinatoricsUtils.stirlingS2(9, 4));
+        assertEquals(6951, CombinatoricsUtils.stirlingS2(9, 5));
+        assertEquals(2646, CombinatoricsUtils.stirlingS2(9, 6));
+        assertEquals(462, CombinatoricsUtils.stirlingS2(9, 7));
+        assertEquals(9330, CombinatoricsUtils.stirlingS2(10, 3));
         assertEquals(34105, CombinatoricsUtils.stirlingS2(10, 4));
         assertEquals(42525, CombinatoricsUtils.stirlingS2(10, 5));
         assertEquals(22827, CombinatoricsUtils.stirlingS2(10, 6));
-        assertEquals( 5880, CombinatoricsUtils.stirlingS2(10, 7));
-        assertEquals(  750, CombinatoricsUtils.stirlingS2(10, 8));
+        assertEquals(5880, CombinatoricsUtils.stirlingS2(10, 7));
+        assertEquals(750, CombinatoricsUtils.stirlingS2(10, 8));
 
     }
 
@@ -349,26 +342,26 @@ class CombinatoricsUtilsTest {
     @Test
     void testBellNumber() {
         // OEIS A000110: http://oeis.org/A000110
-        assertEquals(             1l, CombinatoricsUtils.bellNumber( 0));
-        assertEquals(             1l, CombinatoricsUtils.bellNumber( 1));
-        assertEquals(             2l, CombinatoricsUtils.bellNumber( 2));
-        assertEquals(             5l, CombinatoricsUtils.bellNumber( 3));
-        assertEquals(            15l, CombinatoricsUtils.bellNumber( 4));
-        assertEquals(            52l, CombinatoricsUtils.bellNumber( 5));
-        assertEquals(           203l, CombinatoricsUtils.bellNumber( 6));
-        assertEquals(           877l, CombinatoricsUtils.bellNumber( 7));
-        assertEquals(          4140l, CombinatoricsUtils.bellNumber( 8));
-        assertEquals(         21147l, CombinatoricsUtils.bellNumber( 9));
-        assertEquals(        115975l, CombinatoricsUtils.bellNumber(10));
-        assertEquals(        678570l, CombinatoricsUtils.bellNumber(11));
-        assertEquals(       4213597l, CombinatoricsUtils.bellNumber(12));
-        assertEquals(      27644437l, CombinatoricsUtils.bellNumber(13));
-        assertEquals(     190899322l, CombinatoricsUtils.bellNumber(14));
-        assertEquals(    1382958545l, CombinatoricsUtils.bellNumber(15));
-        assertEquals(   10480142147l, CombinatoricsUtils.bellNumber(16));
-        assertEquals(   82864869804l, CombinatoricsUtils.bellNumber(17));
-        assertEquals(  682076806159l, CombinatoricsUtils.bellNumber(18));
-        assertEquals( 5832742205057l, CombinatoricsUtils.bellNumber(19));
+        assertEquals(1l, CombinatoricsUtils.bellNumber(0));
+        assertEquals(1l, CombinatoricsUtils.bellNumber(1));
+        assertEquals(2l, CombinatoricsUtils.bellNumber(2));
+        assertEquals(5l, CombinatoricsUtils.bellNumber(3));
+        assertEquals(15l, CombinatoricsUtils.bellNumber(4));
+        assertEquals(52l, CombinatoricsUtils.bellNumber(5));
+        assertEquals(203l, CombinatoricsUtils.bellNumber(6));
+        assertEquals(877l, CombinatoricsUtils.bellNumber(7));
+        assertEquals(4140l, CombinatoricsUtils.bellNumber(8));
+        assertEquals(21147l, CombinatoricsUtils.bellNumber(9));
+        assertEquals(115975l, CombinatoricsUtils.bellNumber(10));
+        assertEquals(678570l, CombinatoricsUtils.bellNumber(11));
+        assertEquals(4213597l, CombinatoricsUtils.bellNumber(12));
+        assertEquals(27644437l, CombinatoricsUtils.bellNumber(13));
+        assertEquals(190899322l, CombinatoricsUtils.bellNumber(14));
+        assertEquals(1382958545l, CombinatoricsUtils.bellNumber(15));
+        assertEquals(10480142147l, CombinatoricsUtils.bellNumber(16));
+        assertEquals(82864869804l, CombinatoricsUtils.bellNumber(17));
+        assertEquals(682076806159l, CombinatoricsUtils.bellNumber(18));
+        assertEquals(5832742205057l, CombinatoricsUtils.bellNumber(19));
         assertEquals(51724158235372l, CombinatoricsUtils.bellNumber(20));
     }
 
@@ -380,7 +373,7 @@ class CombinatoricsUtilsTest {
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedCoreFormats.NUMBER_TOO_SMALL, miae.getSpecifier());
             assertEquals(-1, ((Integer) miae.getParts()[0]).intValue());
-            assertEquals( 0, ((Integer) miae.getParts()[1]).intValue());
+            assertEquals(0, ((Integer) miae.getParts()[1]).intValue());
         }
     }
 
@@ -400,7 +393,7 @@ class CombinatoricsUtilsTest {
     void testPartitions0() {
         List<Integer> emptyList = Collections.emptyList();
         final List<List<Integer>[]> partitions = CombinatoricsUtils.partitions(emptyList).
-                                                 collect(Collectors.toList());
+                collect(Collectors.toList());
         assertEquals(1, partitions.size());
         assertEquals(1, partitions.get(0).length);
         assertEquals(0, partitions.get(0)[0].size());
@@ -409,7 +402,7 @@ class CombinatoricsUtilsTest {
     @Test
     void testPartitions1() {
         final List<List<Integer>[]> partitions = CombinatoricsUtils.partitions(Arrays.asList(1)).
-                                                 collect(Collectors.toList());
+                collect(Collectors.toList());
         assertEquals(1, partitions.size());
         assertEquals(1, partitions.get(0).length);
         assertEquals(1, partitions.get(0)[0].size());
@@ -418,112 +411,112 @@ class CombinatoricsUtilsTest {
     @Test
     void testPartitions4() {
         final List<List<Integer>[]> partitions = CombinatoricsUtils.partitions(Arrays.asList(1, 2, 3, 4)).
-                                                 collect(Collectors.toList());
+                collect(Collectors.toList());
         assertEquals(15, partitions.size());
 
         assertEquals(1, partitions.get(0).length);
-        assertArrayEquals(new Integer[] { 1, 2, 3, 4}, partitions.get(0)[0].toArray());
+        assertArrayEquals(new Integer[]{1, 2, 3, 4}, partitions.get(0)[0].toArray());
 
         assertEquals(2, partitions.get(1).length);
-        assertArrayEquals(new Integer[] { 1, 2, 3 }, partitions.get(1)[0].toArray());
-        assertArrayEquals(new Integer[] { 4 },       partitions.get(1)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 2, 3}, partitions.get(1)[0].toArray());
+        assertArrayEquals(new Integer[]{4}, partitions.get(1)[1].toArray());
 
         assertEquals(2, partitions.get(2).length);
-        assertArrayEquals(new Integer[] { 1, 2, 4 }, partitions.get(2)[0].toArray());
-        assertArrayEquals(new Integer[] { 3 },       partitions.get(2)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 2, 4}, partitions.get(2)[0].toArray());
+        assertArrayEquals(new Integer[]{3}, partitions.get(2)[1].toArray());
 
         assertEquals(2, partitions.get(3).length);
-        assertArrayEquals(new Integer[] { 1, 2 },    partitions.get(3)[0].toArray());
-        assertArrayEquals(new Integer[] { 3, 4 },    partitions.get(3)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 2}, partitions.get(3)[0].toArray());
+        assertArrayEquals(new Integer[]{3, 4}, partitions.get(3)[1].toArray());
 
         assertEquals(3, partitions.get(4).length);
-        assertArrayEquals(new Integer[] { 1, 2 },    partitions.get(4)[0].toArray());
-        assertArrayEquals(new Integer[] { 3 },       partitions.get(4)[1].toArray());
-        assertArrayEquals(new Integer[] { 4 },       partitions.get(4)[2].toArray());
+        assertArrayEquals(new Integer[]{1, 2}, partitions.get(4)[0].toArray());
+        assertArrayEquals(new Integer[]{3}, partitions.get(4)[1].toArray());
+        assertArrayEquals(new Integer[]{4}, partitions.get(4)[2].toArray());
 
         assertEquals(2, partitions.get(5).length);
-        assertArrayEquals(new Integer[] { 1, 3, 4 }, partitions.get(5)[0].toArray());
-        assertArrayEquals(new Integer[] { 2 },       partitions.get(5)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 3, 4}, partitions.get(5)[0].toArray());
+        assertArrayEquals(new Integer[]{2}, partitions.get(5)[1].toArray());
 
         assertEquals(2, partitions.get(6).length);
-        assertArrayEquals(new Integer[] { 1, 3 },    partitions.get(6)[0].toArray());
-        assertArrayEquals(new Integer[] { 2, 4 },    partitions.get(6)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 3}, partitions.get(6)[0].toArray());
+        assertArrayEquals(new Integer[]{2, 4}, partitions.get(6)[1].toArray());
 
         assertEquals(3, partitions.get(7).length);
-        assertArrayEquals(new Integer[] { 1, 3 },    partitions.get(7)[0].toArray());
-        assertArrayEquals(new Integer[] { 2 },       partitions.get(7)[1].toArray());
-        assertArrayEquals(new Integer[] { 4 },       partitions.get(7)[2].toArray());
+        assertArrayEquals(new Integer[]{1, 3}, partitions.get(7)[0].toArray());
+        assertArrayEquals(new Integer[]{2}, partitions.get(7)[1].toArray());
+        assertArrayEquals(new Integer[]{4}, partitions.get(7)[2].toArray());
 
         assertEquals(2, partitions.get(8).length);
-        assertArrayEquals(new Integer[] { 1, 4 },    partitions.get(8)[0].toArray());
-        assertArrayEquals(new Integer[] { 2, 3 },    partitions.get(8)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 4}, partitions.get(8)[0].toArray());
+        assertArrayEquals(new Integer[]{2, 3}, partitions.get(8)[1].toArray());
 
         assertEquals(2, partitions.get(9).length);
-        assertArrayEquals(new Integer[] { 1 },       partitions.get(9)[0].toArray());
-        assertArrayEquals(new Integer[] { 2, 3, 4 }, partitions.get(9)[1].toArray());
+        assertArrayEquals(new Integer[]{1}, partitions.get(9)[0].toArray());
+        assertArrayEquals(new Integer[]{2, 3, 4}, partitions.get(9)[1].toArray());
 
         assertEquals(3, partitions.get(10).length);
-        assertArrayEquals(new Integer[] { 1 },       partitions.get(10)[0].toArray());
-        assertArrayEquals(new Integer[] { 2, 3 },    partitions.get(10)[1].toArray());
-        assertArrayEquals(new Integer[] { 4 },       partitions.get(10)[2].toArray());
+        assertArrayEquals(new Integer[]{1}, partitions.get(10)[0].toArray());
+        assertArrayEquals(new Integer[]{2, 3}, partitions.get(10)[1].toArray());
+        assertArrayEquals(new Integer[]{4}, partitions.get(10)[2].toArray());
 
         assertEquals(3, partitions.get(11).length);
-        assertArrayEquals(new Integer[] { 1, 4 },    partitions.get(11)[0].toArray());
-        assertArrayEquals(new Integer[] { 2 },       partitions.get(11)[1].toArray());
-        assertArrayEquals(new Integer[] { 3 },       partitions.get(11)[2].toArray());
+        assertArrayEquals(new Integer[]{1, 4}, partitions.get(11)[0].toArray());
+        assertArrayEquals(new Integer[]{2}, partitions.get(11)[1].toArray());
+        assertArrayEquals(new Integer[]{3}, partitions.get(11)[2].toArray());
 
         assertEquals(3, partitions.get(12).length);
-        assertArrayEquals(new Integer[] { 1 },       partitions.get(12)[0].toArray());
-        assertArrayEquals(new Integer[] { 2, 4 },    partitions.get(12)[1].toArray());
-        assertArrayEquals(new Integer[] { 3 },       partitions.get(12)[2].toArray());
+        assertArrayEquals(new Integer[]{1}, partitions.get(12)[0].toArray());
+        assertArrayEquals(new Integer[]{2, 4}, partitions.get(12)[1].toArray());
+        assertArrayEquals(new Integer[]{3}, partitions.get(12)[2].toArray());
 
         assertEquals(3, partitions.get(13).length);
-        assertArrayEquals(new Integer[] { 1 },       partitions.get(13)[0].toArray());
-        assertArrayEquals(new Integer[] { 2 },       partitions.get(13)[1].toArray());
-        assertArrayEquals(new Integer[] { 3, 4},     partitions.get(13)[2].toArray());
+        assertArrayEquals(new Integer[]{1}, partitions.get(13)[0].toArray());
+        assertArrayEquals(new Integer[]{2}, partitions.get(13)[1].toArray());
+        assertArrayEquals(new Integer[]{3, 4}, partitions.get(13)[2].toArray());
 
         assertEquals(4, partitions.get(14).length);
-        assertArrayEquals(new Integer[] { 1 },       partitions.get(14)[0].toArray());
-        assertArrayEquals(new Integer[] { 2 },       partitions.get(14)[1].toArray());
-        assertArrayEquals(new Integer[] { 3 },       partitions.get(14)[2].toArray());
-        assertArrayEquals(new Integer[] { 4 },       partitions.get(14)[3].toArray());
+        assertArrayEquals(new Integer[]{1}, partitions.get(14)[0].toArray());
+        assertArrayEquals(new Integer[]{2}, partitions.get(14)[1].toArray());
+        assertArrayEquals(new Integer[]{3}, partitions.get(14)[2].toArray());
+        assertArrayEquals(new Integer[]{4}, partitions.get(14)[3].toArray());
 
     }
 
     @Test
     void testPartitions42() {
         final List<List<Integer>[]> partitions = CombinatoricsUtils.partitions(Arrays.asList(1, 2, 3, 4)).
-                                                 filter(a -> a.length == 2).
-                                                 collect(Collectors.toList());
+                filter(a -> a.length == 2).
+                collect(Collectors.toList());
         assertEquals(7, partitions.size());
 
         assertEquals(2, partitions.get(0).length);
-        assertArrayEquals(new Integer[] { 1, 2, 3 }, partitions.get(0)[0].toArray());
-        assertArrayEquals(new Integer[] { 4 },       partitions.get(0)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 2, 3}, partitions.get(0)[0].toArray());
+        assertArrayEquals(new Integer[]{4}, partitions.get(0)[1].toArray());
 
         assertEquals(2, partitions.get(1).length);
-        assertArrayEquals(new Integer[] { 1, 2, 4 }, partitions.get(1)[0].toArray());
-        assertArrayEquals(new Integer[] { 3 },       partitions.get(1)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 2, 4}, partitions.get(1)[0].toArray());
+        assertArrayEquals(new Integer[]{3}, partitions.get(1)[1].toArray());
 
         assertEquals(2, partitions.get(2).length);
-        assertArrayEquals(new Integer[] { 1, 2 },    partitions.get(2)[0].toArray());
-        assertArrayEquals(new Integer[] { 3, 4 },    partitions.get(2)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 2}, partitions.get(2)[0].toArray());
+        assertArrayEquals(new Integer[]{3, 4}, partitions.get(2)[1].toArray());
 
         assertEquals(2, partitions.get(3).length);
-        assertArrayEquals(new Integer[] { 1, 3, 4 }, partitions.get(3)[0].toArray());
-        assertArrayEquals(new Integer[] { 2 },       partitions.get(3)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 3, 4}, partitions.get(3)[0].toArray());
+        assertArrayEquals(new Integer[]{2}, partitions.get(3)[1].toArray());
 
         assertEquals(2, partitions.get(4).length);
-        assertArrayEquals(new Integer[] { 1, 3 },    partitions.get(4)[0].toArray());
-        assertArrayEquals(new Integer[] { 2, 4 },    partitions.get(4)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 3}, partitions.get(4)[0].toArray());
+        assertArrayEquals(new Integer[]{2, 4}, partitions.get(4)[1].toArray());
 
         assertEquals(2, partitions.get(5).length);
-        assertArrayEquals(new Integer[] { 1, 4 },    partitions.get(5)[0].toArray());
-        assertArrayEquals(new Integer[] { 2, 3 },    partitions.get(5)[1].toArray());
+        assertArrayEquals(new Integer[]{1, 4}, partitions.get(5)[0].toArray());
+        assertArrayEquals(new Integer[]{2, 3}, partitions.get(5)[1].toArray());
 
         assertEquals(2, partitions.get(6).length);
-        assertArrayEquals(new Integer[] { 1 },       partitions.get(6)[0].toArray());
-        assertArrayEquals(new Integer[] { 2, 3, 4 }, partitions.get(6)[1].toArray());
+        assertArrayEquals(new Integer[]{1}, partitions.get(6)[0].toArray());
+        assertArrayEquals(new Integer[]{2, 3, 4}, partitions.get(6)[1].toArray());
 
     }
 
@@ -565,7 +558,7 @@ class CombinatoricsUtilsTest {
     void testPermutations0() {
         List<Integer> emptyList = Collections.emptyList();
         final List<List<Integer>> permutations = CombinatoricsUtils.permutations(emptyList).
-                                                 collect(Collectors.toList());
+                collect(Collectors.toList());
         assertEquals(1, permutations.size());
         assertEquals(0, permutations.get(0).size());
     }
@@ -573,7 +566,7 @@ class CombinatoricsUtilsTest {
     @Test
     void testPermutations1() {
         final List<List<Integer>> permutations = CombinatoricsUtils.permutations(Arrays.asList(1)).
-                                                 collect(Collectors.toList());
+                collect(Collectors.toList());
         assertEquals(1, permutations.size());
         assertEquals(1, permutations.get(0).size());
     }
@@ -581,14 +574,14 @@ class CombinatoricsUtilsTest {
     @Test
     void testPermutations3() {
         final List<List<Integer>> permutations = CombinatoricsUtils.permutations(Arrays.asList(1, 2, 3)).
-                                                 collect(Collectors.toList());
+                collect(Collectors.toList());
         assertEquals(6, permutations.size());
-        assertArrayEquals(new Integer[] { 1, 2, 3 }, permutations.get(0).toArray(new Integer[0]));
-        assertArrayEquals(new Integer[] { 1, 3, 2 }, permutations.get(1).toArray(new Integer[0]));
-        assertArrayEquals(new Integer[] { 3, 1, 2 }, permutations.get(2).toArray(new Integer[0]));
-        assertArrayEquals(new Integer[] { 3, 2, 1 }, permutations.get(3).toArray(new Integer[0]));
-        assertArrayEquals(new Integer[] { 2, 3, 1 }, permutations.get(4).toArray(new Integer[0]));
-        assertArrayEquals(new Integer[] { 2, 1, 3 }, permutations.get(5).toArray(new Integer[0]));
+        assertArrayEquals(new Integer[]{1, 2, 3}, permutations.get(0).toArray(new Integer[0]));
+        assertArrayEquals(new Integer[]{1, 3, 2}, permutations.get(1).toArray(new Integer[0]));
+        assertArrayEquals(new Integer[]{3, 1, 2}, permutations.get(2).toArray(new Integer[0]));
+        assertArrayEquals(new Integer[]{3, 2, 1}, permutations.get(3).toArray(new Integer[0]));
+        assertArrayEquals(new Integer[]{2, 3, 1}, permutations.get(4).toArray(new Integer[0]));
+        assertArrayEquals(new Integer[]{2, 1, 3}, permutations.get(5).toArray(new Integer[0]));
     }
 
     @Test
@@ -651,7 +644,7 @@ class CombinatoricsUtilsTest {
                 binomialCoefficient(n - 100, k - 100);
             }
             result = ArithmeticUtils.addAndCheck(binomialCoefficient(n - 1, k - 1),
-                binomialCoefficient(n - 1, k));
+                    binomialCoefficient(n - 1, k));
         }
         if (result == -1) {
             throw new MathRuntimeException(LocalizedCoreFormats.ARITHMETIC_EXCEPTION);

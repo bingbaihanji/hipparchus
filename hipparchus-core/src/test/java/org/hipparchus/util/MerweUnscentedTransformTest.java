@@ -27,13 +27,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class MerweUnscentedTransformTest {
 
-    /** test state dimension equal to 0 */
+    private static void checkSigmaPoint(final RealVector sigma, final double ref1, final double ref2) {
+        assertEquals(ref1, sigma.getEntry(0), Double.MIN_VALUE);
+        assertEquals(ref2, sigma.getEntry(1), Double.MIN_VALUE);
+    }
+
+    /**
+     * test state dimension equal to 0
+     */
     @Test
     void testWrongStateDimension() {
         assertThrows(MathIllegalArgumentException.class, () -> new MerweUnscentedTransform(0));
     }
 
-    /** test weight computation */
+    /**
+     * test weight computation
+     */
     @Test
     void testWeights() {
 
@@ -44,26 +53,28 @@ class MerweUnscentedTransformTest {
         final RealVector wm = merwe.getWm();
 
         // Verify
-        assertEquals(5,     wc.getDimension());
-        assertEquals(5,     wm.getDimension());
+        assertEquals(5, wc.getDimension());
+        assertEquals(5, wm.getDimension());
         assertEquals(-0.25, wc.getEntry(0), Double.MIN_VALUE);
-        assertEquals(-3.0,  wm.getEntry(0), Double.MIN_VALUE);
-        assertEquals(1.0,   wc.getEntry(1), Double.MIN_VALUE);
-        assertEquals(1.0,   wm.getEntry(1), Double.MIN_VALUE);
-        assertEquals(1.0,   wc.getEntry(2), Double.MIN_VALUE);
-        assertEquals(1.0,   wm.getEntry(2), Double.MIN_VALUE);
+        assertEquals(-3.0, wm.getEntry(0), Double.MIN_VALUE);
+        assertEquals(1.0, wc.getEntry(1), Double.MIN_VALUE);
+        assertEquals(1.0, wm.getEntry(1), Double.MIN_VALUE);
+        assertEquals(1.0, wc.getEntry(2), Double.MIN_VALUE);
+        assertEquals(1.0, wm.getEntry(2), Double.MIN_VALUE);
 
     }
 
-    /** test unscented transform */
+    /**
+     * test unscented transform
+     */
     @Test
     void testUnscentedTransform() {
 
         // Initialize
         final int stateDim = 2;
         final MerweUnscentedTransform merwe = new MerweUnscentedTransform(stateDim, 0.5, 2.0, 0.0);
-        final RealVector state = MatrixUtils.createRealVector(new double[] {1.0, 1.0});
-        final RealMatrix covariance = MatrixUtils.createRealDiagonalMatrix(new double[] {0.5, 0.5});
+        final RealVector state = MatrixUtils.createRealVector(new double[]{1.0, 1.0});
+        final RealMatrix covariance = MatrixUtils.createRealDiagonalMatrix(new double[]{0.5, 0.5});
 
         // Action
         final RealVector[] sigma = merwe.unscentedTransform(state, covariance);
@@ -77,39 +88,36 @@ class MerweUnscentedTransformTest {
         checkSigmaPoint(sigma[4], 1.0, 0.5);
     }
 
-    /** Test inverse unscented transform */
+    /**
+     * Test inverse unscented transform
+     */
     @Test
     void testInverseUnscentedTransform() {
-        
+
         // Initialize
         final int stateDim = 2;
         final MerweUnscentedTransform merwe = new MerweUnscentedTransform(stateDim, 0.5, 2.0, 0.0);
-        final RealVector[] sigmaPoints = new RealVector[] {MatrixUtils.createRealVector(new double[] {1.0, 1.0}),
-                                                           MatrixUtils.createRealVector(new double[] {1.5, 1.0}),
-                                                           MatrixUtils.createRealVector(new double[] {1.0, 1.5}),
-                                                           MatrixUtils.createRealVector(new double[] {0.5, 1.0}),
-                                                           MatrixUtils.createRealVector(new double[] {1.0, 0.5})};
+        final RealVector[] sigmaPoints = new RealVector[]{MatrixUtils.createRealVector(new double[]{1.0, 1.0}),
+                MatrixUtils.createRealVector(new double[]{1.5, 1.0}),
+                MatrixUtils.createRealVector(new double[]{1.0, 1.5}),
+                MatrixUtils.createRealVector(new double[]{0.5, 1.0}),
+                MatrixUtils.createRealVector(new double[]{1.0, 0.5})};
         // Action
         final Pair<RealVector, RealMatrix> inverse = merwe.inverseUnscentedTransform(sigmaPoints);
         final RealVector state = inverse.getFirst();
         final RealMatrix covariance = inverse.getSecond();
-        
+
         // Verify
         assertEquals(2, state.getDimension());
         assertEquals(1.0, state.getEntry(0), 0.);
         assertEquals(1.0, state.getEntry(1), 0.);
-        
+
         assertEquals(2, covariance.getColumnDimension());
         assertEquals(2, covariance.getRowDimension());
         assertEquals(0.5, covariance.getEntry(0, 0), 0.);
         assertEquals(0.0, covariance.getEntry(0, 1), 0.);
         assertEquals(0.0, covariance.getEntry(1, 0), 0.);
         assertEquals(0.5, covariance.getEntry(1, 1), 0.);
-    }
-
-    private static void checkSigmaPoint(final RealVector sigma, final double ref1, final double ref2) {
-        assertEquals(ref1,  sigma.getEntry(0), Double.MIN_VALUE);
-        assertEquals(ref2,  sigma.getEntry(1), Double.MIN_VALUE);
     }
 
 }

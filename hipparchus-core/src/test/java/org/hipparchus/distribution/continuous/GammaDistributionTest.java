@@ -34,11 +34,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for GammaDistribution.
@@ -47,30 +43,74 @@ public class GammaDistributionTest extends RealDistributionAbstractTest {
 
     //-------------- Implementations for abstract methods -----------------------
 
-    /** Creates the default continuous distribution instance to use in tests. */
+    private static final double HALF_LOG_2_PI = 0.5 * FastMath.log(2.0 * FastMath.PI);
+
+    public static double logGamma(double x) {
+        /*
+         * This is a copy of
+         * double Gamma.logGamma(double)
+         * prior to MATH-849
+         */
+        double ret;
+
+        if (Double.isNaN(x) || (x <= 0.0)) {
+            ret = Double.NaN;
+        } else {
+            double sum = Gamma.lanczos(x);
+            double tmp = x + Gamma.LANCZOS_G + .5;
+            ret = ((x + .5) * FastMath.log(tmp)) - tmp +
+                    HALF_LOG_2_PI + FastMath.log(sum / x);
+        }
+
+        return ret;
+    }
+
+    public static double density(final double x, final double shape,
+                                 final double scale) {
+        /*
+         * This is a copy of
+         * double GammaDistribution.density(double)
+         * prior to MATH-753.
+         */
+        if (x < 0) {
+            return 0;
+        }
+        return FastMath.pow(x / scale, shape - 1) / scale *
+                FastMath.exp(-x / scale) / FastMath.exp(logGamma(shape));
+    }
+
+    /**
+     * Creates the default continuous distribution instance to use in tests.
+     */
     @Override
     public GammaDistribution makeDistribution() {
         return new GammaDistribution(4d, 2d);
     }
 
-    /** Creates the default cumulative probability distribution test input values */
+    /**
+     * Creates the default cumulative probability distribution test input values
+     */
     @Override
     public double[] makeCumulativeTestPoints() {
         // quantiles computed using R version 2.9.2
-        return new double[] {0.857104827257, 1.64649737269, 2.17973074725, 2.7326367935, 3.48953912565,
+        return new double[]{0.857104827257, 1.64649737269, 2.17973074725, 2.7326367935, 3.48953912565,
                 26.1244815584, 20.0902350297, 17.5345461395, 15.5073130559, 13.3615661365};
     }
 
-    /** Creates the default cumulative probability density test expected values */
+    /**
+     * Creates the default cumulative probability density test expected values
+     */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] {0.001, 0.01, 0.025, 0.05, 0.1, 0.999, 0.990, 0.975, 0.950, 0.900};
+        return new double[]{0.001, 0.01, 0.025, 0.05, 0.1, 0.999, 0.990, 0.975, 0.950, 0.900};
     }
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     @Override
     public double[] makeDensityTestValues() {
-        return new double[] {0.00427280075546, 0.0204117166709, 0.0362756163658, 0.0542113174239, 0.0773195272491,
+        return new double[]{0.00427280075546, 0.0204117166709, 0.0362756163658, 0.0542113174239, 0.0773195272491,
                 0.000394468852816, 0.00366559696761, 0.00874649473311, 0.0166712508128, 0.0311798227954};
     }
 
@@ -124,13 +164,13 @@ public class GammaDistributionTest extends RealDistributionAbstractTest {
     }
 
     private void testProbability(double x, double a, double b, double expected) {
-        GammaDistribution distribution = new GammaDistribution( a, b );
+        GammaDistribution distribution = new GammaDistribution(a, b);
         double actual = distribution.cumulativeProbability(x);
         assertEquals(expected, actual, 10e-4, "probability for " + x);
     }
 
     private void testValue(double expected, double a, double b, double p) {
-        GammaDistribution distribution = new GammaDistribution( a, b );
+        GammaDistribution distribution = new GammaDistribution(a, b);
         double actual = distribution.inverseCumulativeProbability(p);
         assertEquals(expected, actual, 10e-4, "critical value for " + p);
     }
@@ -165,8 +205,8 @@ public class GammaDistributionTest extends RealDistributionAbstractTest {
 
     @Test
     void testInverseCumulativeProbabilityExtremes() {
-        setInverseCumulativeTestPoints(new double[] {0, 1});
-        setInverseCumulativeTestValues(new double[] {0, Double.POSITIVE_INFINITY});
+        setInverseCumulativeTestPoints(new double[]{0, 1});
+        setInverseCumulativeTestValues(new double[]{0, Double.POSITIVE_INFINITY});
         verifyInverseCumulativeProbabilities();
     }
 
@@ -184,42 +224,6 @@ public class GammaDistributionTest extends RealDistributionAbstractTest {
         assertEquals(dist.getNumericalVariance(), 1.1d * 4.2d * 4.2d, tol);
     }
 
-    private static final double HALF_LOG_2_PI = 0.5 * FastMath.log(2.0 * FastMath.PI);
-
-    public static double logGamma(double x) {
-        /*
-         * This is a copy of
-         * double Gamma.logGamma(double)
-         * prior to MATH-849
-         */
-        double ret;
-
-        if (Double.isNaN(x) || (x <= 0.0)) {
-            ret = Double.NaN;
-        } else {
-            double sum = Gamma.lanczos(x);
-            double tmp = x + Gamma.LANCZOS_G + .5;
-            ret = ((x + .5) * FastMath.log(tmp)) - tmp +
-                HALF_LOG_2_PI + FastMath.log(sum / x);
-        }
-
-        return ret;
-    }
-
-    public static double density(final double x, final double shape,
-                                 final double scale) {
-        /*
-         * This is a copy of
-         * double GammaDistribution.density(double)
-         * prior to MATH-753.
-         */
-        if (x < 0) {
-            return 0;
-        }
-        return FastMath.pow(x / scale, shape - 1) / scale *
-               FastMath.exp(-x / scale) / FastMath.exp(logGamma(shape));
-    }
-
     /*
      * MATH-753: large values of x or shape parameter cause density(double) to
      * overflow. Reference data is generated with the Maxima script
@@ -228,9 +232,9 @@ public class GammaDistributionTest extends RealDistributionAbstractTest {
      */
 
     private void doTestMath753(final double shape,
-        final double meanNoOF, final double sdNoOF,
-        final double meanOF, final double sdOF,
-        final String resourceName) throws IOException {
+                               final double meanNoOF, final double sdNoOF,
+                               final double meanOF, final double sdOF,
+                               final String resourceName) throws IOException {
         final GammaDistribution distribution = new GammaDistribution(shape, 1.0);
         final UnitTestUtils.SimpleStatistics statOld = new UnitTestUtils.SimpleStatistics();
         final UnitTestUtils.SimpleStatistics statNewNoOF = new UnitTestUtils.SimpleStatistics();
@@ -239,7 +243,7 @@ public class GammaDistributionTest extends RealDistributionAbstractTest {
         final InputStream resourceAsStream;
         resourceAsStream = this.getClass().getResourceAsStream(resourceName);
         assertNotNull(resourceAsStream,
-                             "Could not find resource " + resourceName);
+                "Could not find resource " + resourceName);
         final BufferedReader in;
         in = new BufferedReader(new InputStreamReader(resourceAsStream));
 
@@ -252,7 +256,7 @@ public class GammaDistributionTest extends RealDistributionAbstractTest {
                 assertEquals(2, tokens.length, "expected two floating-point values");
                 final double x = Double.parseDouble(tokens[0]);
                 final String msg = "x = " + x + ", shape = " + shape +
-                                   ", scale = 1.0";
+                        ", scale = 1.0";
                 final double expected = Double.parseDouble(tokens[1]);
                 final double ulp = FastMath.ulp(expected);
                 final double actualOld = density(x, shape, 1.0);

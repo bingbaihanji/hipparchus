@@ -95,40 +95,40 @@ class RootsOfUnityTest {
             Assertions.fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.OUT_OF_RANGE_ROOT_OF_UNITY_INDEX,
-                         e.getSpecifier());
+                    e.getSpecifier());
             assertEquals(-2, e.getParts()[0]);
-            assertEquals( 0, e.getParts()[1]);
-            assertEquals( 4, e.getParts()[2]);
+            assertEquals(0, e.getParts()[1]);
+            assertEquals(4, e.getParts()[2]);
         }
         try {
             roots.getImaginary(-2);
             Assertions.fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.OUT_OF_RANGE_ROOT_OF_UNITY_INDEX,
-                         e.getSpecifier());
+                    e.getSpecifier());
             assertEquals(-2, e.getParts()[0]);
-            assertEquals( 0, e.getParts()[1]);
-            assertEquals( 4, e.getParts()[2]);
+            assertEquals(0, e.getParts()[1]);
+            assertEquals(4, e.getParts()[2]);
         }
         try {
             roots.getReal(5);
             Assertions.fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.OUT_OF_RANGE_ROOT_OF_UNITY_INDEX,
-                         e.getSpecifier());
-            assertEquals( 5, e.getParts()[0]);
-            assertEquals( 0, e.getParts()[1]);
-            assertEquals( 4, e.getParts()[2]);
+                    e.getSpecifier());
+            assertEquals(5, e.getParts()[0]);
+            assertEquals(0, e.getParts()[1]);
+            assertEquals(4, e.getParts()[2]);
         }
         try {
             roots.getImaginary(5);
             Assertions.fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException e) {
             assertEquals(LocalizedCoreFormats.OUT_OF_RANGE_ROOT_OF_UNITY_INDEX,
-                         e.getSpecifier());
-            assertEquals( 5, e.getParts()[0]);
-            assertEquals( 0, e.getParts()[1]);
-            assertEquals( 4, e.getParts()[2]);
+                    e.getSpecifier());
+            assertEquals(5, e.getParts()[0]);
+            assertEquals(0, e.getParts()[1]);
+            assertEquals(4, e.getParts()[2]);
         }
     }
 
@@ -151,7 +151,7 @@ class RootsOfUnityTest {
 
     private void doTestComputeRoots(final RootsOfUnity roots) {
         final int n = roots.isCounterClockWise() ? roots.getNumberOfRoots() :
-            -roots.getNumberOfRoots();
+                -roots.getNumberOfRoots();
         final double tol = 10 * Math.ulp(1.0);
         for (int k = 0; k < n; k++) {
             final double t = 2.0 * FastMath.PI * k / n;

@@ -27,21 +27,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public abstract class AbstractConstrainedOptimizerTest {
 
-    /** Build the optimizer.
+    /**
+     * Build the optimizer.
+     *
      * @return built optimizer
      */
     protected abstract ConstraintOptimizer buildOptimizer();
 
-    /** Test one problem.
-     * @param expectedSolution expected solution
-     * @param solutionTolerance tolerance on solution (L₁ norm)
-     * @param expectedMultipliers expected multipliers
+    /**
+     * Test one problem.
+     *
+     * @param expectedSolution     expected solution
+     * @param solutionTolerance    tolerance on solution (L₁ norm)
+     * @param expectedMultipliers  expected multipliers
      * @param multipliersTolerance tolerance on multipliers  (L₁ norm)
-     * @param expectedValue expected objective function value
-     * @param valueTolerance tolerance on objective function value
-     * @param objectiveFunction objective function
-     * @param initialGuess initial guess (may be null)
-     * @param constraints contraints
+     * @param expectedValue        expected objective function value
+     * @param valueTolerance       tolerance on objective function value
+     * @param objectiveFunction    objective function
+     * @param initialGuess         initial guess (may be null)
+     * @param constraints          contraints
      */
     protected void doTestProblem(final double[] expectedSolution,
                                  final double solutionTolerance,
@@ -62,15 +66,15 @@ public abstract class AbstractConstrainedOptimizerTest {
         if (initialGuess != null) {
             data[data.length - 1] = new InitialGuess(initialGuess);
         }
-        final LagrangeSolution    solution  = optimizer.optimize(data);
+        final LagrangeSolution solution = optimizer.optimize(data);
 
         // check result
         assertEquals(0.0,
-                     MatrixUtils.createRealVector(expectedSolution).subtract(solution.getX()).getL1Norm(),
-                     solutionTolerance);
+                MatrixUtils.createRealVector(expectedSolution).subtract(solution.getX()).getL1Norm(),
+                solutionTolerance);
         assertEquals(0.0,
-                     MatrixUtils.createRealVector(expectedMultipliers).subtract(solution.getLambda()).getL1Norm(),
-                     multipliersTolerance);
+                MatrixUtils.createRealVector(expectedMultipliers).subtract(solution.getLambda()).getL1Norm(),
+                multipliersTolerance);
         assertEquals(expectedValue, solution.getValue(), valueTolerance);
 
         // check neighboring points either violate constraints or have worst objective function
@@ -87,7 +91,7 @@ public abstract class AbstractConstrainedOptimizerTest {
                 // so it must have worst objective function than the expected optimum
                 assertTrue(objectiveFunction.getObjectiveFunction().value(plusShift.toArray()) > expectedValue);
             }
-            
+
             final RealVector minusShift = MatrixUtils.createRealVector(expectedSolution);
             minusShift.addToEntry(i, -2 * solutionTolerance);
             boolean minusIsFeasible = true;
@@ -99,7 +103,7 @@ public abstract class AbstractConstrainedOptimizerTest {
                 // so it must have worst objective function than the expected optimum
                 assertTrue(objectiveFunction.getObjectiveFunction().value(minusShift.toArray()) > expectedValue);
             }
-            
+
         }
 
     }

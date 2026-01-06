@@ -36,50 +36,47 @@ public class HockSchittkowskiFunction72 extends TwiceDifferentiableFunction {
         double x4 = x.getEntry(3);
 
         //min 1 + x[1] + x[2] + x[3] + x[4]
-        return 1+x1+x2+x3+x4;
+        return 1 + x1 + x2 + x3 + x4;
     }
 
     @Override
     public RealVector gradient(RealVector x) {
-        RealVector grad=new ArrayRealVector(x.getDimension());
+        RealVector grad = new ArrayRealVector(x.getDimension());
 
-        grad.setEntry(0,1.0);
-        grad.setEntry(1,1.0);
-        grad.setEntry(2,1.0);
-         grad.setEntry(3,1.0);
+        grad.setEntry(0, 1.0);
+        grad.setEntry(1, 1.0);
+        grad.setEntry(2, 1.0);
+        grad.setEntry(3, 1.0);
 
         return grad;
     }
 
     @Override
     public RealMatrix hessian(RealVector x) {
-        RealMatrix h=new Array2DRowRealMatrix(x.getDimension(),x.getDimension());
+        RealMatrix h = new Array2DRowRealMatrix(x.getDimension(), x.getDimension());
 
-        h.setEntry(0,0, 0);
-        h.setEntry(0,1, 0);
-        h.setEntry(0,2, 0);
-        h.setEntry(0,3, 0);
-
-
-        h.setEntry(1,0, 0);
-        h.setEntry(1,1, 0);
-        h.setEntry(1,2, 0);
-        h.setEntry(1,3, 0);
+        h.setEntry(0, 0, 0);
+        h.setEntry(0, 1, 0);
+        h.setEntry(0, 2, 0);
+        h.setEntry(0, 3, 0);
 
 
-        h.setEntry(2,0, 0);
-        h.setEntry(2,1, 0);
-        h.setEntry(2,2,0);
-        h.setEntry(2,3, 0);
+        h.setEntry(1, 0, 0);
+        h.setEntry(1, 1, 0);
+        h.setEntry(1, 2, 0);
+        h.setEntry(1, 3, 0);
 
 
-        h.setEntry(3,0, 0);
-        h.setEntry(3,1, 0);
-        h.setEntry(3,2, 0.0);
-        h.setEntry(3,3, 0);
+        h.setEntry(2, 0, 0);
+        h.setEntry(2, 1, 0);
+        h.setEntry(2, 2, 0);
+        h.setEntry(2, 3, 0);
 
 
-
+        h.setEntry(3, 0, 0);
+        h.setEntry(3, 1, 0);
+        h.setEntry(3, 2, 0.0);
+        h.setEntry(3, 3, 0);
 
 
         return h;

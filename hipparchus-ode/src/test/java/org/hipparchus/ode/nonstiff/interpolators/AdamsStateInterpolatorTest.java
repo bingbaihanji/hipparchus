@@ -29,33 +29,33 @@ class AdamsStateInterpolatorTest extends ODEStateInterpolatorAbstractTest {
 
     @Override
     protected AbstractODEStateInterpolator
-        setUpInterpolator(ReferenceODE eqn, double t0, double[] y0, double t1) {
-        final int        nSteps   = 12;
-        final double     h        = (t1 - t0) / (nSteps - 1);
-        final int        nbPoints = (nSteps + 3) / 2;
-        final double[]   t        = new double[nbPoints];
-        final double[][] y        = new double[nbPoints][];
-        final double[][] yDot     = new double[nbPoints][];
+    setUpInterpolator(ReferenceODE eqn, double t0, double[] y0, double t1) {
+        final int nSteps = 12;
+        final double h = (t1 - t0) / (nSteps - 1);
+        final int nbPoints = (nSteps + 3) / 2;
+        final double[] t = new double[nbPoints];
+        final double[][] y = new double[nbPoints][];
+        final double[][] yDot = new double[nbPoints][];
         for (int i = 0; i < nbPoints; ++i) {
-            t[i]    = t0 + i * h;
-            y[i]    = eqn.theoreticalState(t[i]);
+            t[i] = t0 + i * h;
+            y[i] = eqn.theoreticalState(t[i]);
             yDot[i] = eqn.computeDerivatives(t[i], y[i]);
         }
         AdamsNordsieckTransformer transformer = AdamsNordsieckTransformer.getInstance(nSteps);
-        Array2DRowRealMatrix      nordsieck   = transformer.initializeHighOrderDerivatives(h, t, y, yDot);
+        Array2DRowRealMatrix nordsieck = transformer.initializeHighOrderDerivatives(h, t, y, yDot);
 
         double[] scaled = new double[eqn.getDimension()];
         for (int i = 0; i < scaled.length; ++i) {
             scaled[i] = h * yDot[0][i];
         }
-        double   tCurrent    = t1;
-        double[] yCurrent    = eqn.theoreticalState(tCurrent);
+        double tCurrent = t1;
+        double[] yCurrent = eqn.theoreticalState(tCurrent);
         double[] yDotCurrent = eqn.computeDerivatives(tCurrent, yCurrent);
 
         ODEStateAndDerivative previous = new ODEStateAndDerivative(t[0], y[0], yDot[0]);
-        ODEStateAndDerivative current  = new ODEStateAndDerivative(tCurrent, yCurrent, yDotCurrent);
+        ODEStateAndDerivative current = new ODEStateAndDerivative(tCurrent, yCurrent, yDotCurrent);
         return new AdamsStateInterpolator(h, previous, scaled, nordsieck, t1 >= t0,
-                                          previous, current, new ExpandableODE(eqn).getMapper());
+                previous, current, new ExpandableODE(eqn).getMapper());
 
     }
 

@@ -35,25 +35,25 @@ final class FieldBilinearInterpolatingFunctionTest {
 
         double xMin = 0.0;
         double xMax = 7.0;
-        int    nx   = 15;
+        int nx = 15;
         UnivariateDerivative1[] xVal = createLinearGrid(xMin, xMax, nx, 1.0);
 
         double yMin = -5.0;
-        double yMax =  5.0;
-        int    ny   = 11;
+        double yMax = 5.0;
+        int ny = 11;
         UnivariateDerivative1[] yVal = createLinearGrid(yMin, yMax, ny, 2.0);
 
-        CalculusFieldBivariateFunction<UnivariateDerivative1>     f  = (x, y) -> new UnivariateDerivative1(3.5, 1.0);
+        CalculusFieldBivariateFunction<UnivariateDerivative1> f = (x, y) -> new UnivariateDerivative1(3.5, 1.0);
         FieldBilinearInterpolatingFunction<UnivariateDerivative1> bif = createInterpolatingFunction(xVal, yVal, f);
 
-        assertEquals(xMin, bif.getXInf().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(xMax, bif.getXSup().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMin, bif.getYInf().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMax, bif.getYSup().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMin, bif.getXInf().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMax, bif.getXSup().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMin, bif.getYInf().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMax, bif.getYSup().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYSup().getFirstDerivative(), 1.0e-15);
 
         checkInterpolationAtNodes(xVal, yVal, bif, f, 1.0e-15, 1.0e-15);
         checkInterpolationRandom(new SobolSequenceGenerator(2), xMin, xMax, yMin, yMax, bif, f, 1.0e-15, 1.0e-15);
@@ -64,26 +64,26 @@ final class FieldBilinearInterpolatingFunctionTest {
     void testLinear() {
 
         double xMin = -5.0;
-        double xMax =  5.0;
-        int    nx   = 11;
+        double xMax = 5.0;
+        int nx = 11;
         UnivariateDerivative1[] xVal = createLinearGrid(xMin, xMax, nx, 1.0);
 
         double yMin = 0.0;
         double yMax = 7.0;
-        int    ny   = 15;
+        int ny = 15;
         UnivariateDerivative1[] yVal = createLinearGrid(yMin, yMax, ny, 2.0);
 
         CalculusFieldBivariateFunction<UnivariateDerivative1> f = (x, y) -> x.twice().subtract(y);
         FieldBilinearInterpolatingFunction<UnivariateDerivative1> bif = createInterpolatingFunction(xVal, yVal, f);
 
-        assertEquals(xMin, bif.getXInf().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(xMax, bif.getXSup().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMin, bif.getYInf().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMax, bif.getYSup().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMin, bif.getXInf().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMax, bif.getXSup().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMin, bif.getYInf().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMax, bif.getYSup().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYSup().getFirstDerivative(), 1.0e-15);
 
         checkInterpolationAtNodes(xVal, yVal, bif, f, 1.0e-15, 1.0e-15);
         checkInterpolationRandom(new SobolSequenceGenerator(2), xMin, xMax, yMin, yMax, bif, f, 1.0e-15, 1.0e-15);
@@ -94,26 +94,26 @@ final class FieldBilinearInterpolatingFunctionTest {
     void testQuadratic() {
 
         double xMin = -5.0;
-        double xMax =  5.0;
-        int    nx   = 11;
+        double xMax = 5.0;
+        int nx = 11;
         UnivariateDerivative1[] xVal = createLinearGrid(xMin, xMax, nx, 1.0);
 
         double yMin = 0.0;
         double yMax = 7.0;
-        int    ny   = 15;
+        int ny = 15;
         UnivariateDerivative1[] yVal = createLinearGrid(yMin, yMax, ny, 2.0);
 
         CalculusFieldBivariateFunction<UnivariateDerivative1> f = (x, y) -> x.multiply(3).subtract(2).multiply(y.multiply(-0.5).add(6));
         FieldBilinearInterpolatingFunction<UnivariateDerivative1> bif = createInterpolatingFunction(xVal, yVal, f);
 
-        assertEquals(xMin, bif.getXInf().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(xMax, bif.getXSup().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMin, bif.getYInf().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMax, bif.getYSup().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMin, bif.getXInf().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMax, bif.getXSup().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMin, bif.getYInf().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMax, bif.getYSup().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYSup().getFirstDerivative(), 1.0e-15);
 
         checkInterpolationAtNodes(xVal, yVal, bif, f, 1.0e-15, 1.0e-15);
         checkInterpolationRandom(new SobolSequenceGenerator(2), xMin, xMax, yMin, yMax, bif, f, 1.0e-15, 1.0e-15);
@@ -122,14 +122,14 @@ final class FieldBilinearInterpolatingFunctionTest {
 
     @Test
     void testSinCos() {
-        doTestSinCos(  10,   10, 1.8e-2, 8.3e-2);
-        doTestSinCos( 100,  100, 1.5e-4, 7.6e-3);
+        doTestSinCos(10, 10, 1.8e-2, 8.3e-2);
+        doTestSinCos(100, 100, 1.5e-4, 7.6e-3);
         doTestSinCos(1000, 1000, 1.4e-6, 7.6e-4);
     }
 
     private void doTestSinCos(final int nx, final int ny, final double tol0, final double tol1) {
         double xMin = -1.0;
-        double xMax =  2.0;
+        double xMax = 2.0;
         UnivariateDerivative1[] xVal = createLinearGrid(xMin, xMax, nx, 1.0);
 
         double yMin = 0.0;
@@ -139,14 +139,14 @@ final class FieldBilinearInterpolatingFunctionTest {
         CalculusFieldBivariateFunction<UnivariateDerivative1> f = (x, y) -> FastMath.sin(x).multiply(FastMath.cos(y));
         FieldBilinearInterpolatingFunction<UnivariateDerivative1> bif = createInterpolatingFunction(xVal, yVal, f);
 
-        assertEquals(xMin, bif.getXInf().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(xMax, bif.getXSup().getValue(),           1.0e-15);
-        assertEquals(1.0,  bif.getXSup().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMin, bif.getYInf().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYInf().getFirstDerivative(), 1.0e-15);
-        assertEquals(yMax, bif.getYSup().getValue(),           1.0e-15);
-        assertEquals(2.0,  bif.getYSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMin, bif.getXInf().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(xMax, bif.getXSup().getValue(), 1.0e-15);
+        assertEquals(1.0, bif.getXSup().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMin, bif.getYInf().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYInf().getFirstDerivative(), 1.0e-15);
+        assertEquals(yMax, bif.getYSup().getValue(), 1.0e-15);
+        assertEquals(2.0, bif.getYSup().getFirstDerivative(), 1.0e-15);
 
         checkInterpolationAtNodes(xVal, yVal, bif, f, 1.0e-15, 1.0e-15);
         checkInterpolationRandom(new SobolSequenceGenerator(2), xMin, xMax, yMin, yMax, bif, f, tol0, tol1);

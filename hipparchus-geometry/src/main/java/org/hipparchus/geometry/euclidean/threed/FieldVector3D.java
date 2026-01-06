@@ -22,9 +22,6 @@
 
 package org.hipparchus.geometry.euclidean.threed;
 
-import java.io.Serializable;
-import java.text.NumberFormat;
-
 import org.hipparchus.CalculusFieldElement;
 import org.hipparchus.Field;
 import org.hipparchus.analysis.polynomials.SmoothStepFactory;
@@ -37,27 +34,41 @@ import org.hipparchus.util.FieldBlendable;
 import org.hipparchus.util.FieldSinCos;
 import org.hipparchus.util.MathArrays;
 
+import java.io.Serializable;
+import java.text.NumberFormat;
+
 /**
  * This class is a re-implementation of {@link Vector3D} using {@link CalculusFieldElement}.
  * <p>Instance of this class are guaranteed to be immutable.</p>
+ *
  * @param <T> the type of the field elements
  */
 public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBlendable<FieldVector3D<T>, T>, Serializable {
 
-    /** Serializable version identifier. */
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = 20130224L;
 
-    /** Abscissa. */
+    /**
+     * Abscissa.
+     */
     private final T x;
 
-    /** Ordinate. */
+    /**
+     * Ordinate.
+     */
     private final T y;
 
-    /** Height. */
+    /**
+     * Height.
+     */
     private final T z;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a vector from its coordinates
+     *
      * @param x abscissa
      * @param y ordinate
      * @param z height
@@ -71,24 +82,28 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = z;
     }
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a vector from its coordinates
+     *
      * @param v coordinates array
-     * @exception MathIllegalArgumentException if array does not have 3 elements
+     * @throws MathIllegalArgumentException if array does not have 3 elements
      * @see #toArray()
      */
     public FieldVector3D(final T[] v) throws MathIllegalArgumentException {
         if (v.length != 3) {
             throw new MathIllegalArgumentException(LocalizedCoreFormats.DIMENSIONS_MISMATCH,
-                                                   v.length, 3);
+                    v.length, 3);
         }
         this.x = v[0];
         this.y = v[1];
         this.z = v[2];
     }
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * Build a vector from its azimuthal coordinates
+     *
      * @param alpha azimuth (&alpha;) around Z
      *              (0 is +X, &pi;/2 is +Y, &pi; is -X and 3&pi;/2 is -Y)
      * @param delta elevation (&delta;) above (XY) plane, from -&pi;/2 to +&pi;/2
@@ -103,21 +118,25 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = sinCosDelta.sin();
     }
 
-    /** Multiplicative constructor.
+    /**
+     * Multiplicative constructor.
      * Build a vector from another one and a scale factor.
      * The vector built will be a * u
+     *
      * @param a scale factor
      * @param u base (unscaled) vector
      */
-    public FieldVector3D(final T a, final FieldVector3D<T>u) {
+    public FieldVector3D(final T a, final FieldVector3D<T> u) {
         this.x = a.multiply(u.x);
         this.y = a.multiply(u.y);
         this.z = a.multiply(u.z);
     }
 
-    /** Multiplicative constructor.
+    /**
+     * Multiplicative constructor.
      * Build a vector from another one and a scale factor.
      * The vector built will be a * u
+     *
      * @param a scale factor
      * @param u base (unscaled) vector
      */
@@ -127,9 +146,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = a.multiply(u.getZ());
     }
 
-    /** Multiplicative constructor.
+    /**
+     * Multiplicative constructor.
      * Build a vector from another one and a scale factor.
      * The vector built will be a * u
+     *
      * @param a scale factor
      * @param u base (unscaled) vector
      */
@@ -139,9 +160,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = u.z.multiply(a);
     }
 
-    /** Linear constructor.
+    /**
+     * Linear constructor.
      * Build a vector from two other ones and corresponding scale factors.
      * The vector built will be a1 * u1 + a2 * u2
+     *
      * @param a1 first scale factor
      * @param u1 first base (unscaled) vector
      * @param a2 second scale factor
@@ -155,9 +178,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = prototype.linearCombination(a1, u1.getZ(), a2, u2.getZ());
     }
 
-    /** Linear constructor.
+    /**
+     * Linear constructor.
      * Build a vector from two other ones and corresponding scale factors.
      * The vector built will be a1 * u1 + a2 * u2
+     *
      * @param a1 first scale factor
      * @param u1 first base (unscaled) vector
      * @param a2 second scale factor
@@ -171,9 +196,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = prototype.linearCombination(u1.getZ(), a1, u2.getZ(), a2);
     }
 
-    /** Linear constructor.
+    /**
+     * Linear constructor.
      * Build a vector from two other ones and corresponding scale factors.
      * The vector built will be a1 * u1 + a2 * u2
+     *
      * @param a1 first scale factor
      * @param u1 first base (unscaled) vector
      * @param a2 second scale factor
@@ -187,9 +214,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = prototype.linearCombination(a1, u1.getZ(), a2, u2.getZ());
     }
 
-    /** Linear constructor.
+    /**
+     * Linear constructor.
      * Build a vector from three other ones and corresponding scale factors.
      * The vector built will be a1 * u1 + a2 * u2 + a3 * u3
+     *
      * @param a1 first scale factor
      * @param u1 first base (unscaled) vector
      * @param a2 second scale factor
@@ -206,9 +235,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = prototype.linearCombination(a1, u1.getZ(), a2, u2.getZ(), a3, u3.getZ());
     }
 
-    /** Linear constructor.
+    /**
+     * Linear constructor.
      * Build a vector from three other ones and corresponding scale factors.
      * The vector built will be a1 * u1 + a2 * u2 + a3 * u3
+     *
      * @param a1 first scale factor
      * @param u1 first base (unscaled) vector
      * @param a2 second scale factor
@@ -225,9 +256,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = prototype.linearCombination(u1.getZ(), a1, u2.getZ(), a2, u3.getZ(), a3);
     }
 
-    /** Linear constructor.
+    /**
+     * Linear constructor.
      * Build a vector from three other ones and corresponding scale factors.
      * The vector built will be a1 * u1 + a2 * u2 + a3 * u3
+     *
      * @param a1 first scale factor
      * @param u1 first base (unscaled) vector
      * @param a2 second scale factor
@@ -244,9 +277,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = prototype.linearCombination(a1, u1.getZ(), a2, u2.getZ(), a3, u3.getZ());
     }
 
-    /** Linear constructor.
+    /**
+     * Linear constructor.
      * Build a vector from four other ones and corresponding scale factors.
      * The vector built will be a1 * u1 + a2 * u2 + a3 * u3 + a4 * u4
+     *
      * @param a1 first scale factor
      * @param u1 first base (unscaled) vector
      * @param a2 second scale factor
@@ -266,9 +301,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = prototype.linearCombination(a1, u1.getZ(), a2, u2.getZ(), a3, u3.getZ(), a4, u4.getZ());
     }
 
-    /** Linear constructor.
+    /**
+     * Linear constructor.
      * Build a vector from four other ones and corresponding scale factors.
      * The vector built will be a1 * u1 + a2 * u2 + a3 * u3 + a4 * u4
+     *
      * @param a1 first scale factor
      * @param u1 first base (unscaled) vector
      * @param a2 second scale factor
@@ -288,9 +325,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = prototype.linearCombination(u1.getZ(), a1, u2.getZ(), a2, u3.getZ(), a3, u4.getZ(), a4);
     }
 
-    /** Linear constructor.
+    /**
+     * Linear constructor.
      * Build a vector from four other ones and corresponding scale factors.
      * The vector built will be a1 * u1 + a2 * u2 + a3 * u3 + a4 * u4
+     *
      * @param a1 first scale factor
      * @param u1 first base (unscaled) vector
      * @param a2 second scale factor
@@ -310,9 +349,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = prototype.linearCombination(a1, u1.getZ(), a2, u2.getZ(), a3, u3.getZ(), a4, u4.getZ());
     }
 
-    /** Build a {@link FieldVector3D} from a {@link Vector3D}.
+    /**
+     * Build a {@link FieldVector3D} from a {@link Vector3D}.
+     *
      * @param field field for the components
-     * @param v vector to convert
+     * @param v     vector to convert
      */
     public FieldVector3D(final Field<T> field, final Vector3D v) {
         this.x = field.getZero().add(v.getX());
@@ -320,97 +361,486 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         this.z = field.getZero().add(v.getZ());
     }
 
-    /** Get null vector (coordinates: 0, 0, 0).
+    /**
+     * Get null vector (coordinates: 0, 0, 0).
+     *
      * @param field field for the components
+     * @param <T>   the type of the field elements
      * @return a new vector
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldVector3D<T> getZero(final Field<T> field) {
         return new FieldVector3D<>(field, Vector3D.ZERO);
     }
 
-    /** Get first canonical vector (coordinates: 1, 0, 0).
+    /**
+     * Get first canonical vector (coordinates: 1, 0, 0).
+     *
      * @param field field for the components
+     * @param <T>   the type of the field elements
      * @return a new vector
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldVector3D<T> getPlusI(final Field<T> field) {
         return new FieldVector3D<>(field, Vector3D.PLUS_I);
     }
 
-    /** Get opposite of the first canonical vector (coordinates: -1, 0, 0).
+    /**
+     * Get opposite of the first canonical vector (coordinates: -1, 0, 0).
+     *
      * @param field field for the components
+     * @param <T>   the type of the field elements
      * @return a new vector
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldVector3D<T> getMinusI(final Field<T> field) {
         return new FieldVector3D<>(field, Vector3D.MINUS_I);
     }
 
-    /** Get second canonical vector (coordinates: 0, 1, 0).
+    /**
+     * Get second canonical vector (coordinates: 0, 1, 0).
+     *
      * @param field field for the components
+     * @param <T>   the type of the field elements
      * @return a new vector
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldVector3D<T> getPlusJ(final Field<T> field) {
         return new FieldVector3D<>(field, Vector3D.PLUS_J);
     }
 
-    /** Get opposite of the second canonical vector (coordinates: 0, -1, 0).
+    /**
+     * Get opposite of the second canonical vector (coordinates: 0, -1, 0).
+     *
      * @param field field for the components
+     * @param <T>   the type of the field elements
      * @return a new vector
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldVector3D<T> getMinusJ(final Field<T> field) {
         return new FieldVector3D<>(field, Vector3D.MINUS_J);
     }
 
-    /** Get third canonical vector (coordinates: 0, 0, 1).
+    /**
+     * Get third canonical vector (coordinates: 0, 0, 1).
+     *
      * @param field field for the components
+     * @param <T>   the type of the field elements
      * @return a new vector
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldVector3D<T> getPlusK(final Field<T> field) {
         return new FieldVector3D<>(field, Vector3D.PLUS_K);
     }
 
-    /** Get opposite of the third canonical vector (coordinates: 0, 0, -1).
+    /**
+     * Get opposite of the third canonical vector (coordinates: 0, 0, -1).
+     *
      * @param field field for the components
+     * @param <T>   the type of the field elements
      * @return a new vector
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldVector3D<T> getMinusK(final Field<T> field) {
         return new FieldVector3D<>(field, Vector3D.MINUS_K);
     }
 
-    /** Get a vector with all coordinates set to NaN.
+    /**
+     * Get a vector with all coordinates set to NaN.
+     *
      * @param field field for the components
+     * @param <T>   the type of the field elements
      * @return a new vector
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldVector3D<T> getNaN(final Field<T> field) {
         return new FieldVector3D<>(field, Vector3D.NaN);
     }
 
-    /** Get a vector with all coordinates set to positive infinity.
+    /**
+     * Get a vector with all coordinates set to positive infinity.
+     *
      * @param field field for the components
+     * @param <T>   the type of the field elements
      * @return a new vector
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldVector3D<T> getPositiveInfinity(final Field<T> field) {
         return new FieldVector3D<>(field, Vector3D.POSITIVE_INFINITY);
     }
 
-    /** Get a vector with all coordinates set to negative infinity.
+    /**
+     * Get a vector with all coordinates set to negative infinity.
+     *
      * @param field field for the components
+     * @param <T>   the type of the field elements
      * @return a new vector
-     * @param <T> the type of the field elements
      */
     public static <T extends CalculusFieldElement<T>> FieldVector3D<T> getNegativeInfinity(final Field<T> field) {
         return new FieldVector3D<>(field, Vector3D.NEGATIVE_INFINITY);
     }
 
-    /** Get the abscissa of the vector.
+    /**
+     * Compute the angular separation between two vectors.
+     * <p>This method computes the angular separation between two
+     * vectors using the dot product for well separated vectors and the
+     * cross product for almost aligned vectors. This allows to have a
+     * good accuracy in all cases, even for vectors very close to each
+     * other.</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return angular separation between v1 and v2
+     * @throws MathRuntimeException if either vector has a null norm
+     */
+    public static <T extends CalculusFieldElement<T>> T angle(final FieldVector3D<T> v1, final FieldVector3D<T> v2)
+            throws MathRuntimeException {
+
+        final T normProduct = v1.getNorm().multiply(v2.getNorm());
+        if (normProduct.getReal() == 0) {
+            throw new MathRuntimeException(LocalizedCoreFormats.ZERO_NORM);
+        }
+
+        final T dot = dotProduct(v1, v2);
+        final double threshold = normProduct.getReal() * 0.9999;
+        if ((dot.getReal() < -threshold) || (dot.getReal() > threshold)) {
+            // the vectors are almost aligned, compute using the sine
+            FieldVector3D<T> v3 = crossProduct(v1, v2);
+            if (dot.getReal() >= 0) {
+                return v3.getNorm().divide(normProduct).asin();
+            }
+            return v3.getNorm().divide(normProduct).asin().subtract(dot.getPi()).negate();
+        }
+
+        // the vectors are sufficiently separated to use the cosine
+        return dot.divide(normProduct).acos();
+
+    }
+
+    /**
+     * Compute the angular separation between two vectors.
+     * <p>This method computes the angular separation between two
+     * vectors using the dot product for well separated vectors and the
+     * cross product for almost aligned vectors. This allows to have a
+     * good accuracy in all cases, even for vectors very close to each
+     * other.</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return angular separation between v1 and v2
+     * @throws MathRuntimeException if either vector has a null norm
+     */
+    public static <T extends CalculusFieldElement<T>> T angle(final FieldVector3D<T> v1, final Vector3D v2)
+            throws MathRuntimeException {
+
+        final T normProduct = v1.getNorm().multiply(v2.getNorm());
+        if (normProduct.getReal() == 0) {
+            throw new MathRuntimeException(LocalizedCoreFormats.ZERO_NORM);
+        }
+
+        final T dot = dotProduct(v1, v2);
+        final double threshold = normProduct.getReal() * 0.9999;
+        if ((dot.getReal() < -threshold) || (dot.getReal() > threshold)) {
+            // the vectors are almost aligned, compute using the sine
+            FieldVector3D<T> v3 = crossProduct(v1, v2);
+            if (dot.getReal() >= 0) {
+                return v3.getNorm().divide(normProduct).asin();
+            }
+            return v3.getNorm().divide(normProduct).asin().subtract(dot.getPi()).negate();
+        }
+
+        // the vectors are sufficiently separated to use the cosine
+        return dot.divide(normProduct).acos();
+
+    }
+
+    /**
+     * Compute the angular separation between two vectors.
+     * <p>This method computes the angular separation between two
+     * vectors using the dot product for well separated vectors and the
+     * cross product for almost aligned vectors. This allows to have a
+     * good accuracy in all cases, even for vectors very close to each
+     * other.</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return angular separation between v1 and v2
+     * @throws MathRuntimeException if either vector has a null norm
+     */
+    public static <T extends CalculusFieldElement<T>> T angle(final Vector3D v1, final FieldVector3D<T> v2)
+            throws MathRuntimeException {
+        return angle(v2, v1);
+    }
+
+    /**
+     * Compute the dot-product of two vectors.
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the dot product v1.v2
+     */
+    public static <T extends CalculusFieldElement<T>> T dotProduct(final FieldVector3D<T> v1,
+                                                                   final FieldVector3D<T> v2) {
+        return v1.dotProduct(v2);
+    }
+
+    /**
+     * Compute the dot-product of two vectors.
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the dot product v1.v2
+     */
+    public static <T extends CalculusFieldElement<T>> T dotProduct(final FieldVector3D<T> v1,
+                                                                   final Vector3D v2) {
+        return v1.dotProduct(v2);
+    }
+
+    /**
+     * Compute the dot-product of two vectors.
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the dot product v1.v2
+     */
+    public static <T extends CalculusFieldElement<T>> T dotProduct(final Vector3D v1,
+                                                                   final FieldVector3D<T> v2) {
+        return v2.dotProduct(v1);
+    }
+
+    /**
+     * Compute the cross-product of two vectors.
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the cross product v1 ^ v2 as a new Vector
+     */
+    public static <T extends CalculusFieldElement<T>> FieldVector3D<T> crossProduct(final FieldVector3D<T> v1,
+                                                                                    final FieldVector3D<T> v2) {
+        return v1.crossProduct(v2);
+    }
+
+    /**
+     * Compute the cross-product of two vectors.
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the cross product v1 ^ v2 as a new Vector
+     */
+    public static <T extends CalculusFieldElement<T>> FieldVector3D<T> crossProduct(final FieldVector3D<T> v1,
+                                                                                    final Vector3D v2) {
+        return v1.crossProduct(v2);
+    }
+
+    /**
+     * Compute the cross-product of two vectors.
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the cross product v1 ^ v2 as a new Vector
+     */
+    public static <T extends CalculusFieldElement<T>> FieldVector3D<T> crossProduct(final Vector3D v1,
+                                                                                    final FieldVector3D<T> v2) {
+        return new FieldVector3D<>(v2.x.linearCombination(v1.getY(), v2.z, -v1.getZ(), v2.y),
+                v2.y.linearCombination(v1.getZ(), v2.x, -v1.getX(), v2.z),
+                v2.z.linearCombination(v1.getX(), v2.y, -v1.getY(), v2.x));
+    }
+
+    /**
+     * Compute the distance between two vectors according to the L<sub>1</sub> norm.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNorm1()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the distance between v1 and v2 according to the L<sub>1</sub> norm
+     */
+    public static <T extends CalculusFieldElement<T>> T distance1(final FieldVector3D<T> v1,
+                                                                  final FieldVector3D<T> v2) {
+        return v1.distance1(v2);
+    }
+
+    /**
+     * Compute the distance between two vectors according to the L<sub>1</sub> norm.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNorm1()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the distance between v1 and v2 according to the L<sub>1</sub> norm
+     */
+    public static <T extends CalculusFieldElement<T>> T distance1(final FieldVector3D<T> v1,
+                                                                  final Vector3D v2) {
+        return v1.distance1(v2);
+    }
+
+    /**
+     * Compute the distance between two vectors according to the L<sub>1</sub> norm.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNorm1()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the distance between v1 and v2 according to the L<sub>1</sub> norm
+     */
+    public static <T extends CalculusFieldElement<T>> T distance1(final Vector3D v1,
+                                                                  final FieldVector3D<T> v2) {
+        return v2.distance1(v1);
+    }
+
+    /**
+     * Compute the distance between two vectors according to the L<sub>2</sub> norm.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNorm()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the distance between v1 and v2 according to the L<sub>2</sub> norm
+     */
+    public static <T extends CalculusFieldElement<T>> T distance(final FieldVector3D<T> v1,
+                                                                 final FieldVector3D<T> v2) {
+        return v1.distance(v2);
+    }
+
+    /**
+     * Compute the distance between two vectors according to the L<sub>2</sub> norm.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNorm()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the distance between v1 and v2 according to the L<sub>2</sub> norm
+     */
+    public static <T extends CalculusFieldElement<T>> T distance(final FieldVector3D<T> v1,
+                                                                 final Vector3D v2) {
+        return v1.distance(v2);
+    }
+
+    /**
+     * Compute the distance between two vectors according to the L<sub>2</sub> norm.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNorm()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the distance between v1 and v2 according to the L<sub>2</sub> norm
+     */
+    public static <T extends CalculusFieldElement<T>> T distance(final Vector3D v1,
+                                                                 final FieldVector3D<T> v2) {
+        return v2.distance(v1);
+    }
+
+    /**
+     * Compute the distance between two vectors according to the L<sub>&infin;</sub> norm.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNormInf()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the distance between v1 and v2 according to the L<sub>&infin;</sub> norm
+     */
+    public static <T extends CalculusFieldElement<T>> T distanceInf(final FieldVector3D<T> v1,
+                                                                    final FieldVector3D<T> v2) {
+        return v1.distanceInf(v2);
+    }
+
+    /**
+     * Compute the distance between two vectors according to the L<sub>&infin;</sub> norm.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNormInf()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the distance between v1 and v2 according to the L<sub>&infin;</sub> norm
+     */
+    public static <T extends CalculusFieldElement<T>> T distanceInf(final FieldVector3D<T> v1,
+                                                                    final Vector3D v2) {
+        return v1.distanceInf(v2);
+    }
+
+    /**
+     * Compute the distance between two vectors according to the L<sub>&infin;</sub> norm.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNormInf()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the distance between v1 and v2 according to the L<sub>&infin;</sub> norm
+     */
+    public static <T extends CalculusFieldElement<T>> T distanceInf(final Vector3D v1,
+                                                                    final FieldVector3D<T> v2) {
+        return v2.distanceInf(v1);
+    }
+
+    /**
+     * Compute the square of the distance between two vectors.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNorm2Sq()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the square of the distance between v1 and v2
+     */
+    public static <T extends CalculusFieldElement<T>> T distanceSq(final FieldVector3D<T> v1,
+                                                                   final FieldVector3D<T> v2) {
+        return v1.distanceSq(v2);
+    }
+
+    /**
+     * Compute the square of the distance between two vectors.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNorm2Sq()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the square of the distance between v1 and v2
+     */
+    public static <T extends CalculusFieldElement<T>> T distanceSq(final FieldVector3D<T> v1,
+                                                                   final Vector3D v2) {
+        return v1.distanceSq(v2);
+    }
+
+    /**
+     * Compute the square of the distance between two vectors.
+     * <p>Calling this method is equivalent to calling:
+     * <code>v1.subtract(v2).getNorm2Sq()</code> except that no intermediate
+     * vector is built</p>
+     *
+     * @param v1  first vector
+     * @param v2  second vector
+     * @param <T> the type of the field elements
+     * @return the square of the distance between v1 and v2
+     */
+    public static <T extends CalculusFieldElement<T>> T distanceSq(final Vector3D v1,
+                                                                   final FieldVector3D<T> v2) {
+        return v2.distanceSq(v1);
+    }
+
+    /**
+     * Get the abscissa of the vector.
+     *
      * @return abscissa of the vector
      * @see #FieldVector3D(CalculusFieldElement, CalculusFieldElement, CalculusFieldElement)
      */
@@ -418,7 +848,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return x;
     }
 
-    /** Get the ordinate of the vector.
+    /**
+     * Get the ordinate of the vector.
+     *
      * @return ordinate of the vector
      * @see #FieldVector3D(CalculusFieldElement, CalculusFieldElement, CalculusFieldElement)
      */
@@ -426,7 +858,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return y;
     }
 
-    /** Get the height of the vector.
+    /**
+     * Get the height of the vector.
+     *
      * @return height of the vector
      * @see #FieldVector3D(CalculusFieldElement, CalculusFieldElement, CalculusFieldElement)
      */
@@ -434,7 +868,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return z;
     }
 
-    /** Get the vector coordinates as a dimension 3 array.
+    /**
+     * Get the vector coordinates as a dimension 3 array.
+     *
      * @return vector coordinates
      * @see #FieldVector3D(CalculusFieldElement[])
      */
@@ -446,21 +882,27 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return array;
     }
 
-    /** Convert to a constant vector without extra field parts.
+    /**
+     * Convert to a constant vector without extra field parts.
+     *
      * @return a constant vector
      */
     public Vector3D toVector3D() {
         return new Vector3D(x.getReal(), y.getReal(), z.getReal());
     }
 
-    /** Get the L<sub>1</sub> norm for the vector.
+    /**
+     * Get the L<sub>1</sub> norm for the vector.
+     *
      * @return L<sub>1</sub> norm for the vector
      */
     public T getNorm1() {
         return x.abs().add(y.abs()).add(z.abs());
     }
 
-    /** Get the L<sub>2</sub> norm for the vector.
+    /**
+     * Get the L<sub>2</sub> norm for the vector.
+     *
      * @return Euclidean norm for the vector
      * @since 4.1
      */
@@ -469,14 +911,18 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return x.square().add(y.square()).add(z.square()).sqrt();
     }
 
-    /** Get the most common norm for the vector, by default the Euclidean one.
+    /**
+     * Get the most common norm for the vector, by default the Euclidean one.
+     *
      * @return norm for the vector
      */
     public T getNorm() {
         return getNorm2();
     }
 
-    /** Get the square of the norm for the vector.
+    /**
+     * Get the square of the norm for the vector.
+     *
      * @return square of the norm for the vector
      * @deprecated since 4.1, use getNorm2Sq
      */
@@ -486,7 +932,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return getNorm2Sq();
     }
 
-    /** Get the square of the 2-norm for the vector.
+    /**
+     * Get the square of the 2-norm for the vector.
+     *
      * @return square of the Euclidean norm for the vector
      * @since 4.1
      */
@@ -495,14 +943,18 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return x.square().add(y.square()).add(z.square());
     }
 
-    /** Get the L<sub>&infin;</sub> norm for the vector.
+    /**
+     * Get the L<sub>&infin;</sub> norm for the vector.
+     *
      * @return L<sub>&infin;</sub> norm for the vector
      */
     public T getNormInf() {
         return FastMath.max(FastMath.abs(x), FastMath.max(FastMath.abs(y), FastMath.abs(z)));
     }
 
-    /** Get the azimuth of the vector.
+    /**
+     * Get the azimuth of the vector.
+     *
      * @return azimuth (&alpha;) of the vector, between -&pi; and +&pi;
      * @see #FieldVector3D(CalculusFieldElement, CalculusFieldElement)
      */
@@ -510,7 +962,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return y.atan2(x);
     }
 
-    /** Get the elevation of the vector.
+    /**
+     * Get the elevation of the vector.
+     *
      * @return elevation (&delta;) of the vector, between -&pi;/2 and +&pi;/2
      * @see #FieldVector3D(CalculusFieldElement, CalculusFieldElement)
      */
@@ -518,7 +972,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return z.divide(getNorm()).asin();
     }
 
-    /** Add a vector to the instance.
+    /**
+     * Add a vector to the instance.
+     *
      * @param v vector to add
      * @return a new vector
      */
@@ -526,7 +982,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return new FieldVector3D<>(x.add(v.x), y.add(v.y), z.add(v.z));
     }
 
-    /** Add a vector to the instance.
+    /**
+     * Add a vector to the instance.
+     *
      * @param v vector to add
      * @return a new vector
      */
@@ -534,18 +992,22 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return new FieldVector3D<>(x.add(v.getX()), y.add(v.getY()), z.add(v.getZ()));
     }
 
-    /** Add a scaled vector to the instance.
+    /**
+     * Add a scaled vector to the instance.
+     *
      * @param factor scale factor to apply to v before adding it
-     * @param v vector to add
+     * @param v      vector to add
      * @return a new vector
      */
     public FieldVector3D<T> add(final T factor, final FieldVector3D<T> v) {
         return new FieldVector3D<>(x.getField().getOne(), this, factor, v);
     }
 
-    /** Add a scaled vector to the instance.
+    /**
+     * Add a scaled vector to the instance.
+     *
      * @param factor scale factor to apply to v before adding it
-     * @param v vector to add
+     * @param v      vector to add
      * @return a new vector
      */
     public FieldVector3D<T> add(final T factor, final Vector3D v) {
@@ -554,18 +1016,22 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
                 z.add(factor.multiply(v.getZ())));
     }
 
-    /** Add a scaled vector to the instance.
+    /**
+     * Add a scaled vector to the instance.
+     *
      * @param factor scale factor to apply to v before adding it
-     * @param v vector to add
+     * @param v      vector to add
      * @return a new vector
      */
     public FieldVector3D<T> add(final double factor, final FieldVector3D<T> v) {
         return new FieldVector3D<>(1.0, this, factor, v);
     }
 
-    /** Add a scaled vector to the instance.
+    /**
+     * Add a scaled vector to the instance.
+     *
      * @param factor scale factor to apply to v before adding it
-     * @param v vector to add
+     * @param v      vector to add
      * @return a new vector
      */
     public FieldVector3D<T> add(final double factor, final Vector3D v) {
@@ -574,7 +1040,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
                 z.add(factor * v.getZ()));
     }
 
-    /** Subtract a vector from the instance.
+    /**
+     * Subtract a vector from the instance.
+     *
      * @param v vector to subtract
      * @return a new vector
      */
@@ -582,7 +1050,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return new FieldVector3D<>(x.subtract(v.x), y.subtract(v.y), z.subtract(v.z));
     }
 
-    /** Subtract a vector from the instance.
+    /**
+     * Subtract a vector from the instance.
+     *
      * @param v vector to subtract
      * @return a new vector
      */
@@ -590,18 +1060,22 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return new FieldVector3D<>(x.subtract(v.getX()), y.subtract(v.getY()), z.subtract(v.getZ()));
     }
 
-    /** Subtract a scaled vector from the instance.
+    /**
+     * Subtract a scaled vector from the instance.
+     *
      * @param factor scale factor to apply to v before subtracting it
-     * @param v vector to subtract
+     * @param v      vector to subtract
      * @return a new vector
      */
     public FieldVector3D<T> subtract(final T factor, final FieldVector3D<T> v) {
         return new FieldVector3D<>(x.getField().getOne(), this, factor.negate(), v);
     }
 
-    /** Subtract a scaled vector from the instance.
+    /**
+     * Subtract a scaled vector from the instance.
+     *
      * @param factor scale factor to apply to v before subtracting it
-     * @param v vector to subtract
+     * @param v      vector to subtract
      * @return a new vector
      */
     public FieldVector3D<T> subtract(final T factor, final Vector3D v) {
@@ -610,18 +1084,22 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
                 z.subtract(factor.multiply(v.getZ())));
     }
 
-    /** Subtract a scaled vector from the instance.
+    /**
+     * Subtract a scaled vector from the instance.
+     *
      * @param factor scale factor to apply to v before subtracting it
-     * @param v vector to subtract
+     * @param v      vector to subtract
      * @return a new vector
      */
     public FieldVector3D<T> subtract(final double factor, final FieldVector3D<T> v) {
         return new FieldVector3D<>(1.0, this, -factor, v);
     }
 
-    /** Subtract a scaled vector from the instance.
+    /**
+     * Subtract a scaled vector from the instance.
+     *
      * @param factor scale factor to apply to v before subtracting it
-     * @param v vector to subtract
+     * @param v      vector to subtract
      * @return a new vector
      */
     public FieldVector3D<T> subtract(final double factor, final Vector3D v) {
@@ -630,9 +1108,11 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
                 z.subtract(factor * v.getZ()));
     }
 
-    /** Get a normalized vector aligned with the instance.
+    /**
+     * Get a normalized vector aligned with the instance.
+     *
      * @return a new normalized vector
-     * @exception MathRuntimeException if the norm is zero
+     * @throws MathRuntimeException if the norm is zero
      */
     public FieldVector3D<T> normalize() throws MathRuntimeException {
         final T s = getNorm();
@@ -642,7 +1122,8 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return scalarMultiply(s.reciprocal());
     }
 
-    /** Get a vector orthogonal to the instance.
+    /**
+     * Get a vector orthogonal to the instance.
      * <p>There are an infinite number of normalized vectors orthogonal
      * to the instance. This method picks up one of them almost
      * arbitrarily. It is useful when one needs to compute a reference
@@ -655,8 +1136,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
      *   Vector3D i = k.orthogonal();
      *   Vector3D j = Vector3D.crossProduct(k, i);
      * </code></pre>
+     *
      * @return a new normalized vector orthogonal to the instance
-     * @exception MathRuntimeException if the norm of the instance is null
+     * @throws MathRuntimeException if the norm of the instance is null
      */
     public FieldVector3D<T> orthogonal() throws MathRuntimeException {
 
@@ -666,115 +1148,30 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         }
 
         if (FastMath.abs(x.getReal()) <= threshold) {
-            final T inverse  = y.square().add(z.square()).sqrt().reciprocal();
+            final T inverse = y.square().add(z.square()).sqrt().reciprocal();
             return new FieldVector3D<>(inverse.getField().getZero(), inverse.multiply(z), inverse.multiply(y).negate());
         } else if (FastMath.abs(y.getReal()) <= threshold) {
-            final T inverse  = x.square().add(z.square()).sqrt().reciprocal();
+            final T inverse = x.square().add(z.square()).sqrt().reciprocal();
             return new FieldVector3D<>(inverse.multiply(z).negate(), inverse.getField().getZero(), inverse.multiply(x));
         } else {
-            final T inverse  = x.square().add(y.square()).sqrt().reciprocal();
+            final T inverse = x.square().add(y.square()).sqrt().reciprocal();
             return new FieldVector3D<>(inverse.multiply(y), inverse.multiply(x).negate(), inverse.getField().getZero());
         }
 
     }
 
-    /** Compute the angular separation between two vectors.
-     * <p>This method computes the angular separation between two
-     * vectors using the dot product for well separated vectors and the
-     * cross product for almost aligned vectors. This allows to have a
-     * good accuracy in all cases, even for vectors very close to each
-     * other.</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return angular separation between v1 and v2
-     * @exception MathRuntimeException if either vector has a null norm
-     */
-    public static <T extends CalculusFieldElement<T>> T angle(final FieldVector3D<T> v1, final FieldVector3D<T> v2)
-        throws MathRuntimeException {
-
-        final T normProduct = v1.getNorm().multiply(v2.getNorm());
-        if (normProduct.getReal() == 0) {
-            throw new MathRuntimeException(LocalizedCoreFormats.ZERO_NORM);
-        }
-
-        final T dot = dotProduct(v1, v2);
-        final double threshold = normProduct.getReal() * 0.9999;
-        if ((dot.getReal() < -threshold) || (dot.getReal() > threshold)) {
-            // the vectors are almost aligned, compute using the sine
-            FieldVector3D<T> v3 = crossProduct(v1, v2);
-            if (dot.getReal() >= 0) {
-                return v3.getNorm().divide(normProduct).asin();
-            }
-            return v3.getNorm().divide(normProduct).asin().subtract(dot.getPi()).negate();
-        }
-
-        // the vectors are sufficiently separated to use the cosine
-        return dot.divide(normProduct).acos();
-
-    }
-
-    /** Compute the angular separation between two vectors.
-     * <p>This method computes the angular separation between two
-     * vectors using the dot product for well separated vectors and the
-     * cross product for almost aligned vectors. This allows to have a
-     * good accuracy in all cases, even for vectors very close to each
-     * other.</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return angular separation between v1 and v2
-     * @exception MathRuntimeException if either vector has a null norm
-     */
-    public static <T extends CalculusFieldElement<T>> T angle(final FieldVector3D<T> v1, final Vector3D v2)
-        throws MathRuntimeException {
-
-        final T normProduct = v1.getNorm().multiply(v2.getNorm());
-        if (normProduct.getReal() == 0) {
-            throw new MathRuntimeException(LocalizedCoreFormats.ZERO_NORM);
-        }
-
-        final T dot = dotProduct(v1, v2);
-        final double threshold = normProduct.getReal() * 0.9999;
-        if ((dot.getReal() < -threshold) || (dot.getReal() > threshold)) {
-            // the vectors are almost aligned, compute using the sine
-            FieldVector3D<T> v3 = crossProduct(v1, v2);
-            if (dot.getReal() >= 0) {
-                return v3.getNorm().divide(normProduct).asin();
-            }
-            return v3.getNorm().divide(normProduct).asin().subtract(dot.getPi()).negate();
-        }
-
-        // the vectors are sufficiently separated to use the cosine
-        return dot.divide(normProduct).acos();
-
-    }
-
-    /** Compute the angular separation between two vectors.
-     * <p>This method computes the angular separation between two
-     * vectors using the dot product for well separated vectors and the
-     * cross product for almost aligned vectors. This allows to have a
-     * good accuracy in all cases, even for vectors very close to each
-     * other.</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return angular separation between v1 and v2
-     * @exception MathRuntimeException if either vector has a null norm
-     */
-    public static <T extends CalculusFieldElement<T>> T angle(final Vector3D v1, final FieldVector3D<T> v2)
-        throws MathRuntimeException {
-        return angle(v2, v1);
-    }
-
-    /** Get the opposite of the instance.
+    /**
+     * Get the opposite of the instance.
+     *
      * @return a new vector which is opposite to the instance
      */
     public FieldVector3D<T> negate() {
         return new FieldVector3D<>(x.negate(), y.negate(), z.negate());
     }
 
-    /** Multiply the instance by a scalar.
+    /**
+     * Multiply the instance by a scalar.
+     *
      * @param a scalar
      * @return a new vector
      */
@@ -782,7 +1179,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return new FieldVector3D<>(x.multiply(a), y.multiply(a), z.multiply(a));
     }
 
-    /** Multiply the instance by a scalar.
+    /**
+     * Multiply the instance by a scalar.
+     *
      * @param a scalar
      * @return a new vector
      */
@@ -792,7 +1191,8 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
 
     /**
      * Returns true if any coordinate of this vector is NaN; false otherwise
-     * @return  true if any coordinate of this vector is NaN; false otherwise
+     *
+     * @return true if any coordinate of this vector is NaN; false otherwise
      */
     public boolean isNaN() {
         return Double.isNaN(x.getReal()) || Double.isNaN(y.getReal()) || Double.isNaN(z.getReal());
@@ -801,7 +1201,8 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
     /**
      * Returns true if any coordinate of this vector is infinite and none are NaN;
      * false otherwise
-     * @return  true if any coordinate of this vector is infinite and none are NaN;
+     *
+     * @return true if any coordinate of this vector is infinite and none are NaN;
      * false otherwise
      */
     public boolean isInfinite() {
@@ -823,8 +1224,8 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
      *
      * @param other Object to test for equality to this
      * @return true if two 3D vector objects are equal, false if
-     *         object is null, not an instance of FieldVector3D, or
-     *         not equal to this FieldVector3D instance
+     * object is null, not an instance of FieldVector3D, or
+     * not equal to this FieldVector3D instance
      *
      */
     @Override
@@ -835,8 +1236,7 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         }
 
         if (other instanceof FieldVector3D) {
-            @SuppressWarnings("unchecked")
-            final FieldVector3D<T> rhs = (FieldVector3D<T>) other;
+            @SuppressWarnings("unchecked") final FieldVector3D<T> rhs = (FieldVector3D<T>) other;
             if (rhs.isNaN()) {
                 return this.isNaN();
             }
@@ -859,38 +1259,44 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         if (isNaN()) {
             return 409;
         }
-        return 311 * (107 * x.hashCode() + 83 * y.hashCode() +  z.hashCode());
+        return 311 * (107 * x.hashCode() + 83 * y.hashCode() + z.hashCode());
     }
 
-    /** Compute the dot-product of the instance and another vector.
+    /**
+     * Compute the dot-product of the instance and another vector.
      * <p>
      * The implementation uses specific multiplication and addition
      * algorithms to preserve accuracy and reduce cancellation effects.
      * It should be very accurate even for nearly orthogonal vectors.
      * </p>
-     * @see MathArrays#linearCombination(double, double, double, double, double, double)
+     *
      * @param v second vector
      * @return the dot product this.v
+     * @see MathArrays#linearCombination(double, double, double, double, double, double)
      */
     public T dotProduct(final FieldVector3D<T> v) {
         return x.linearCombination(x, v.x, y, v.y, z, v.z);
     }
 
-    /** Compute the dot-product of the instance and another vector.
+    /**
+     * Compute the dot-product of the instance and another vector.
      * <p>
      * The implementation uses specific multiplication and addition
      * algorithms to preserve accuracy and reduce cancellation effects.
      * It should be very accurate even for nearly orthogonal vectors.
      * </p>
-     * @see MathArrays#linearCombination(double, double, double, double, double, double)
+     *
      * @param v second vector
      * @return the dot product this.v
+     * @see MathArrays#linearCombination(double, double, double, double, double, double)
      */
     public T dotProduct(final Vector3D v) {
         return x.linearCombination(v.getX(), x, v.getY(), y, v.getZ(), z);
     }
 
-    /** Compute the cross-product of the instance with another vector.
+    /**
+     * Compute the cross-product of the instance with another vector.
+     *
      * @param v other vector
      * @return the cross product this ^ v as a new Vector3D
      */
@@ -900,7 +1306,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
                 z.linearCombination(x, v.y, y.negate(), v.x));
     }
 
-    /** Compute the cross-product of the instance with another vector.
+    /**
+     * Compute the cross-product of the instance with another vector.
+     *
      * @param v other vector
      * @return the cross product this ^ v as a new Vector3D
      */
@@ -910,10 +1318,12 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
                 z.linearCombination(v.getY(), x, -v.getX(), y));
     }
 
-    /** Compute the distance between the instance and another vector according to the L<sub>1</sub> norm.
+    /**
+     * Compute the distance between the instance and another vector according to the L<sub>1</sub> norm.
      * <p>Calling this method is equivalent to calling:
      * <code>q.subtract(p).getNorm1()</code> except that no intermediate
      * vector is built</p>
+     *
      * @param v second vector
      * @return the distance between the instance and p according to the L<sub>1</sub> norm
      */
@@ -924,10 +1334,12 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return dx.add(dy).add(dz);
     }
 
-    /** Compute the distance between the instance and another vector according to the L<sub>1</sub> norm.
+    /**
+     * Compute the distance between the instance and another vector according to the L<sub>1</sub> norm.
      * <p>Calling this method is equivalent to calling:
      * <code>q.subtract(p).getNorm1()</code> except that no intermediate
      * vector is built</p>
+     *
      * @param v second vector
      * @return the distance between the instance and p according to the L<sub>1</sub> norm
      */
@@ -938,10 +1350,12 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return dx.add(dy).add(dz);
     }
 
-    /** Compute the distance between the instance and another vector according to the L<sub>2</sub> norm.
+    /**
+     * Compute the distance between the instance and another vector according to the L<sub>2</sub> norm.
      * <p>Calling this method is equivalent to calling:
      * <code>q.subtract(p).getNorm()</code> except that no intermediate
      * vector is built</p>
+     *
      * @param v second vector
      * @return the distance between the instance and p according to the L<sub>2</sub> norm
      */
@@ -952,10 +1366,12 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return dx.square().add(dy.square()).add(dz.square()).sqrt();
     }
 
-    /** Compute the distance between the instance and another vector according to the L<sub>2</sub> norm.
+    /**
+     * Compute the distance between the instance and another vector according to the L<sub>2</sub> norm.
      * <p>Calling this method is equivalent to calling:
      * <code>q.subtract(p).getNorm()</code> except that no intermediate
      * vector is built</p>
+     *
      * @param v second vector
      * @return the distance between the instance and p according to the L<sub>2</sub> norm
      */
@@ -966,10 +1382,12 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return dx.square().add(dy.square()).add(dz.square()).sqrt();
     }
 
-    /** Compute the distance between the instance and another vector according to the L<sub>&infin;</sub> norm.
+    /**
+     * Compute the distance between the instance and another vector according to the L<sub>&infin;</sub> norm.
      * <p>Calling this method is equivalent to calling:
      * <code>q.subtract(p).getNormInf()</code> except that no intermediate
      * vector is built</p>
+     *
      * @param v second vector
      * @return the distance between the instance and p according to the L<sub>&infin;</sub> norm
      */
@@ -992,10 +1410,12 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         }
     }
 
-    /** Compute the distance between the instance and another vector according to the L<sub>&infin;</sub> norm.
+    /**
+     * Compute the distance between the instance and another vector according to the L<sub>&infin;</sub> norm.
      * <p>Calling this method is equivalent to calling:
      * <code>q.subtract(p).getNormInf()</code> except that no intermediate
      * vector is built</p>
+     *
      * @param v second vector
      * @return the distance between the instance and p according to the L<sub>&infin;</sub> norm
      */
@@ -1018,10 +1438,12 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         }
     }
 
-    /** Compute the square of the distance between the instance and another vector.
+    /**
+     * Compute the square of the distance between the instance and another vector.
      * <p>Calling this method is equivalent to calling:
      * <code>q.subtract(p).getNorm2Sq()</code> except that no intermediate
      * vector is built</p>
+     *
      * @param v second vector
      * @return the square of the distance between the instance and p
      */
@@ -1032,10 +1454,12 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return dx.square().add(dy.square()).add(dz.square());
     }
 
-    /** Compute the square of the distance between the instance and another vector.
+    /**
+     * Compute the square of the distance between the instance and another vector.
      * <p>Calling this method is equivalent to calling:
      * <code>q.subtract(p).getNorm2Sq()</code> except that no intermediate
      * vector is built</p>
+     *
      * @param v second vector
      * @return the square of the distance between the instance and p
      */
@@ -1046,243 +1470,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return dx.square().add(dy.square()).add(dz.square());
     }
 
-    /** Compute the dot-product of two vectors.
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the dot product v1.v2
-     */
-    public static <T extends CalculusFieldElement<T>> T dotProduct(final FieldVector3D<T> v1,
-                                                                   final FieldVector3D<T> v2) {
-        return v1.dotProduct(v2);
-    }
-
-    /** Compute the dot-product of two vectors.
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the dot product v1.v2
-     */
-    public static <T extends CalculusFieldElement<T>> T dotProduct(final FieldVector3D<T> v1,
-                                                                   final Vector3D v2) {
-        return v1.dotProduct(v2);
-    }
-
-    /** Compute the dot-product of two vectors.
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the dot product v1.v2
-     */
-    public static <T extends CalculusFieldElement<T>> T dotProduct(final Vector3D v1,
-                                                                   final FieldVector3D<T> v2) {
-        return v2.dotProduct(v1);
-    }
-
-    /** Compute the cross-product of two vectors.
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the cross product v1 ^ v2 as a new Vector
-     */
-    public static <T extends CalculusFieldElement<T>> FieldVector3D<T> crossProduct(final FieldVector3D<T> v1,
-                                                                                    final FieldVector3D<T> v2) {
-        return v1.crossProduct(v2);
-    }
-
-    /** Compute the cross-product of two vectors.
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the cross product v1 ^ v2 as a new Vector
-     */
-    public static <T extends CalculusFieldElement<T>> FieldVector3D<T> crossProduct(final FieldVector3D<T> v1,
-                                                                                    final Vector3D v2) {
-        return v1.crossProduct(v2);
-    }
-
-    /** Compute the cross-product of two vectors.
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the cross product v1 ^ v2 as a new Vector
-     */
-    public static <T extends CalculusFieldElement<T>> FieldVector3D<T> crossProduct(final Vector3D v1,
-                                                                                    final FieldVector3D<T> v2) {
-        return new FieldVector3D<>(v2.x.linearCombination(v1.getY(), v2.z, -v1.getZ(), v2.y),
-                v2.y.linearCombination(v1.getZ(), v2.x, -v1.getX(), v2.z),
-                v2.z.linearCombination(v1.getX(), v2.y, -v1.getY(), v2.x));
-    }
-
-    /** Compute the distance between two vectors according to the L<sub>1</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNorm1()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the distance between v1 and v2 according to the L<sub>1</sub> norm
-     */
-    public static <T extends CalculusFieldElement<T>> T distance1(final FieldVector3D<T> v1,
-                                                                  final FieldVector3D<T> v2) {
-        return v1.distance1(v2);
-    }
-
-    /** Compute the distance between two vectors according to the L<sub>1</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNorm1()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the distance between v1 and v2 according to the L<sub>1</sub> norm
-     */
-    public static <T extends CalculusFieldElement<T>> T distance1(final FieldVector3D<T> v1,
-                                                                  final Vector3D v2) {
-        return v1.distance1(v2);
-    }
-
-    /** Compute the distance between two vectors according to the L<sub>1</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNorm1()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the distance between v1 and v2 according to the L<sub>1</sub> norm
-     */
-    public static <T extends CalculusFieldElement<T>> T distance1(final Vector3D v1,
-                                                                  final FieldVector3D<T> v2) {
-        return v2.distance1(v1);
-    }
-
-    /** Compute the distance between two vectors according to the L<sub>2</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNorm()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the distance between v1 and v2 according to the L<sub>2</sub> norm
-     */
-    public static <T extends CalculusFieldElement<T>> T distance(final FieldVector3D<T> v1,
-                                                                 final FieldVector3D<T> v2) {
-        return v1.distance(v2);
-    }
-
-    /** Compute the distance between two vectors according to the L<sub>2</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNorm()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the distance between v1 and v2 according to the L<sub>2</sub> norm
-     */
-    public static <T extends CalculusFieldElement<T>> T distance(final FieldVector3D<T> v1,
-                                                                 final Vector3D v2) {
-        return v1.distance(v2);
-    }
-
-    /** Compute the distance between two vectors according to the L<sub>2</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNorm()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the distance between v1 and v2 according to the L<sub>2</sub> norm
-     */
-    public static <T extends CalculusFieldElement<T>> T distance(final Vector3D v1,
-                                                                 final FieldVector3D<T> v2) {
-        return v2.distance(v1);
-    }
-
-    /** Compute the distance between two vectors according to the L<sub>&infin;</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNormInf()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the distance between v1 and v2 according to the L<sub>&infin;</sub> norm
-     */
-    public static <T extends CalculusFieldElement<T>> T distanceInf(final FieldVector3D<T> v1,
-                                                                    final FieldVector3D<T> v2) {
-        return v1.distanceInf(v2);
-    }
-
-    /** Compute the distance between two vectors according to the L<sub>&infin;</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNormInf()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the distance between v1 and v2 according to the L<sub>&infin;</sub> norm
-     */
-    public static <T extends CalculusFieldElement<T>> T distanceInf(final FieldVector3D<T> v1,
-                                                                    final Vector3D v2) {
-        return v1.distanceInf(v2);
-    }
-
-    /** Compute the distance between two vectors according to the L<sub>&infin;</sub> norm.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNormInf()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the distance between v1 and v2 according to the L<sub>&infin;</sub> norm
-     */
-    public static <T extends CalculusFieldElement<T>> T distanceInf(final Vector3D v1,
-                                                                    final FieldVector3D<T> v2) {
-        return v2.distanceInf(v1);
-    }
-
-    /** Compute the square of the distance between two vectors.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNorm2Sq()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the square of the distance between v1 and v2
-     */
-    public static <T extends CalculusFieldElement<T>> T distanceSq(final FieldVector3D<T> v1,
-                                                                   final FieldVector3D<T> v2) {
-        return v1.distanceSq(v2);
-    }
-
-    /** Compute the square of the distance between two vectors.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNorm2Sq()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the square of the distance between v1 and v2
-     */
-    public static <T extends CalculusFieldElement<T>> T distanceSq(final FieldVector3D<T> v1,
-                                                                   final Vector3D v2) {
-        return v1.distanceSq(v2);
-    }
-
-    /** Compute the square of the distance between two vectors.
-     * <p>Calling this method is equivalent to calling:
-     * <code>v1.subtract(v2).getNorm2Sq()</code> except that no intermediate
-     * vector is built</p>
-     * @param v1 first vector
-     * @param v2 second vector
-     * @param <T> the type of the field elements
-     * @return the square of the distance between v1 and v2
-     */
-    public static <T extends CalculusFieldElement<T>> T distanceSq(final Vector3D v1,
-                                                                   final FieldVector3D<T> v2) {
-        return v2.distanceSq(v1);
-    }
-
-    /** Get a string representation of this vector.
+    /**
+     * Get a string representation of this vector.
+     *
      * @return a string representation of this vector
      */
     @Override
@@ -1290,7 +1480,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return Vector3DFormat.getVector3DFormat().format(toVector3D());
     }
 
-    /** Get a string representation of this vector.
+    /**
+     * Get a string representation of this vector.
+     *
      * @param format the custom format for components
      * @return a string representation of this vector
      */
@@ -1298,7 +1490,9 @@ public class FieldVector3D<T extends CalculusFieldElement<T>> implements FieldBl
         return new Vector3DFormat(format).format(toVector3D());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldVector3D<T> blendArithmeticallyWith(final FieldVector3D<T> other, final T blendingValue)
             throws MathIllegalArgumentException {

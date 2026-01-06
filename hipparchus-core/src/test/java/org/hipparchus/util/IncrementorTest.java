@@ -17,12 +17,7 @@ import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for {@link Incrementor}.
@@ -116,9 +111,9 @@ class IncrementorTest {
     void testAlternateException() {
         assertThrows(IllegalStateException.class, () -> {
             final Incrementor.MaxCountExceededCallback cb =
-                (int max) -> {
-                    throw new IllegalStateException();
-                };
+                    (int max) -> {
+                        throw new IllegalStateException();
+                    };
 
             final Incrementor i = new Incrementor(0, cb);
             i.increment();
@@ -159,8 +154,7 @@ class IncrementorTest {
     }
 
     @Test
-    void testWithMaximalValue()
-    {
+    void testWithMaximalValue() {
         final Incrementor i = new Incrementor(3);
 
         assertEquals(3, i.getMaximalCount());
@@ -174,7 +168,7 @@ class IncrementorTest {
 
     @Test
     void testMaxInt() {
-       final Incrementor i = new Incrementor().withCount(Integer.MAX_VALUE - 2);
+        final Incrementor i = new Incrementor().withCount(Integer.MAX_VALUE - 2);
         i.increment();
         assertEquals(Integer.MAX_VALUE - 1, i.getCount());
         i.increment();

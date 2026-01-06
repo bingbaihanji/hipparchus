@@ -139,7 +139,7 @@ class HighamHall54FieldIntegratorTest extends EmbeddedRungeKuttaFieldIntegratorA
     @Override
     @Test
     public void testPartialDerivatives() {
-        doTestPartialDerivatives(1.2e-11, new double[] { 8.0e-11, 1.8e-11, 2.6e-12, 2.6e-12, 1.8e-11 });
+        doTestPartialDerivatives(1.2e-11, new double[]{8.0e-11, 1.8e-11, 2.6e-12, 2.6e-12, 1.8e-11});
     }
 
     @Test

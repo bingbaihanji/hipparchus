@@ -17,12 +17,13 @@
 
 package org.hipparchus.ode;
 
-import java.io.Serializable;
-
 import org.hipparchus.complex.Complex;
 
-/** Container for time, main and secondary state vectors.
+import java.io.Serializable;
 
+/**
+ * Container for time, main and secondary state vectors.
+ *
  * @see ComplexOrdinaryDifferentialEquation
  * @see SecondaryODE
  * @see ODEIntegrator
@@ -32,41 +33,55 @@ import org.hipparchus.complex.Complex;
 
 public class ComplexODEState implements Serializable {
 
-    /** Serializable UID. */
+    /**
+     * Serializable UID.
+     */
     private static final long serialVersionUID = 20180902;
 
-    /** Time. */
+    /**
+     * Time.
+     */
     private final double time;
 
-    /** Primary state at time. */
+    /**
+     * Primary state at time.
+     */
     private final Complex[] primaryState;
 
-    /** Secondary state at time. */
+    /**
+     * Secondary state at time.
+     */
     private final Complex[][] secondaryState;
 
-    /** Complete dimension. */
+    /**
+     * Complete dimension.
+     */
     private final int completeDimension;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      * <p>Calling this constructor is equivalent to call {@link
      * #ComplexODEState(double, Complex[], Complex[][])
      * ComplexODEState(time, state, null)}.</p>
-     * @param time time
+     *
+     * @param time         time
      * @param primaryState primary state at time
      */
     public ComplexODEState(double time, Complex[] primaryState) {
         this(time, primaryState, null);
     }
 
-    /** Simple constructor.
-     * @param time time
-     * @param primaryState state at time
+    /**
+     * Simple constructor.
+     *
+     * @param time           time
+     * @param primaryState   state at time
      * @param secondaryState primary state at time (may be null)
      */
     public ComplexODEState(double time, Complex[] primaryState, Complex[][] secondaryState) {
 
-        this.time           = time;
-        this.primaryState   = primaryState.clone();
+        this.time = time;
+        this.primaryState = primaryState.clone();
         this.secondaryState = copy(secondaryState);
 
         // compute once and for all the complete dimension
@@ -80,7 +95,9 @@ public class ComplexODEState implements Serializable {
 
     }
 
-    /** Copy a two-dimensions array.
+    /**
+     * Copy a two-dimensions array.
+     *
      * @param original original array (may be null)
      * @return copied array or null if original array was null
      */
@@ -103,14 +120,18 @@ public class ComplexODEState implements Serializable {
 
     }
 
-    /** Get time.
+    /**
+     * Get time.
+     *
      * @return time
      */
     public double getTime() {
         return time;
     }
 
-    /** Get primary state dimension.
+    /**
+     * Get primary state dimension.
+     *
      * @return primary state dimension
      * @see #getSecondaryStateDimension(int)
      * @see #getCompleteStateDimension()
@@ -119,7 +140,9 @@ public class ComplexODEState implements Serializable {
         return primaryState.length;
     }
 
-    /** Get primary state at time.
+    /**
+     * Get primary state at time.
+     *
      * @return primary state at time
      * @see #getSecondaryState(int)
      * @see #getCompleteState()
@@ -128,17 +151,21 @@ public class ComplexODEState implements Serializable {
         return primaryState.clone();
     }
 
-    /** Get the number of secondary states.
+    /**
+     * Get the number of secondary states.
+     *
      * @return number of secondary states.
      */
     public int getNumberOfSecondaryStates() {
         return secondaryState == null ? 0 : secondaryState.length;
     }
 
-    /** Get secondary state dimension.
+    /**
+     * Get secondary state dimension.
+     *
      * @param index index of the secondary set as returned
-     * by {@link ExpandableODE#addSecondaryEquations(SecondaryODE)}
-     * (beware index 0 corresponds to primary state, secondary states start at 1)
+     *              by {@link ExpandableODE#addSecondaryEquations(SecondaryODE)}
+     *              (beware index 0 corresponds to primary state, secondary states start at 1)
      * @return secondary state dimension
      * @see #getPrimaryStateDimension()
      * @see #getCompleteStateDimension()
@@ -147,10 +174,12 @@ public class ComplexODEState implements Serializable {
         return index == 0 ? primaryState.length : secondaryState[index - 1].length;
     }
 
-    /** Get secondary state at time.
+    /**
+     * Get secondary state at time.
+     *
      * @param index index of the secondary set as returned
-     * by {@link ExpandableODE#addSecondaryEquations(SecondaryODE)}
-     * (beware index 0 corresponds to primary state, secondary states start at 1)
+     *              by {@link ExpandableODE#addSecondaryEquations(SecondaryODE)}
+     *              (beware index 0 corresponds to primary state, secondary states start at 1)
      * @return secondary state at time
      * @see #getPrimaryState()
      * @see #getCompleteState()
@@ -159,10 +188,12 @@ public class ComplexODEState implements Serializable {
         return index == 0 ? primaryState.clone() : secondaryState[index - 1].clone();
     }
 
-    /** Return the dimension of the complete set of equations.
+    /**
+     * Return the dimension of the complete set of equations.
      * <p>
      * The complete set of equations correspond to the primary set plus all secondary sets.
      * </p>
+     *
      * @return dimension of the complete set of equations
      * @see #getPrimaryStateDimension()
      * @see #getSecondaryStateDimension(int)
@@ -171,7 +202,9 @@ public class ComplexODEState implements Serializable {
         return completeDimension;
     }
 
-    /** Get complete state at time.
+    /**
+     * Get complete state at time.
+     *
      * @return complete state at time, starting with
      * {@link #getPrimaryState() primary state}, followed
      * by all {@link #getSecondaryState(int) secondary states} in

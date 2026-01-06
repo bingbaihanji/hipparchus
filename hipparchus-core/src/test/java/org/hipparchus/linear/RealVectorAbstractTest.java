@@ -23,29 +23,7 @@ package org.hipparchus.linear;
 
 import org.hipparchus.UnitTestUtils;
 import org.hipparchus.analysis.UnivariateFunction;
-import org.hipparchus.analysis.function.Abs;
-import org.hipparchus.analysis.function.Acos;
-import org.hipparchus.analysis.function.Asin;
-import org.hipparchus.analysis.function.Atan;
-import org.hipparchus.analysis.function.Cbrt;
-import org.hipparchus.analysis.function.Ceil;
-import org.hipparchus.analysis.function.Cos;
-import org.hipparchus.analysis.function.Cosh;
-import org.hipparchus.analysis.function.Exp;
-import org.hipparchus.analysis.function.Expm1;
-import org.hipparchus.analysis.function.Floor;
-import org.hipparchus.analysis.function.Inverse;
-import org.hipparchus.analysis.function.Log;
-import org.hipparchus.analysis.function.Log10;
-import org.hipparchus.analysis.function.Log1p;
-import org.hipparchus.analysis.function.Power;
-import org.hipparchus.analysis.function.Rint;
-import org.hipparchus.analysis.function.Sin;
-import org.hipparchus.analysis.function.Sinh;
-import org.hipparchus.analysis.function.Sqrt;
-import org.hipparchus.analysis.function.Tan;
-import org.hipparchus.analysis.function.Tanh;
-import org.hipparchus.analysis.function.Ulp;
+import org.hipparchus.analysis.function.*;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathRuntimeException;
 import org.hipparchus.util.FastMath;
@@ -56,20 +34,9 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class RealVectorAbstractTest {
-
-    protected enum BinaryOperation {
-        ADD, SUB, MUL, DIV
-    }
 
     /**
      * <p>
@@ -132,6 +99,23 @@ public abstract class RealVectorAbstractTest {
      */
     private final double[] values;
 
+    public RealVectorAbstractTest() {
+        /*
+         * Make sure that x, y, z are three different values. Also, x is the
+         * preferred value (e.g. the value which is not stored in sparse
+         * implementations).
+         */
+        final double x = getPreferredEntryValue();
+        final double y = x + 1d;
+        final double z = y + 1d;
+
+        values =
+                new double[]{
+                        Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY,
+                        0d, -0d, x, y, z, 2 * x, -x, 1 / x, x * x, x + y, x - y, y - x
+                };
+    }
+
     /**
      * Creates a new instance of {@link RealVector}, with specified entries.
      * The returned vector must be of the type currently tested. It should be
@@ -154,7 +138,7 @@ public abstract class RealVectorAbstractTest {
      * @param data the entries of the vector to be created
      * @return a new {@link RealVector} of an alien type
      */
-    public RealVector createAlien(double[] data){
+    public RealVector createAlien(double[] data) {
         return new RealVectorTestImpl(data);
     }
 
@@ -171,23 +155,6 @@ public abstract class RealVectorAbstractTest {
      */
     public double getPreferredEntryValue() {
         return 0.0;
-    }
-
-    public RealVectorAbstractTest() {
-        /*
-         * Make sure that x, y, z are three different values. Also, x is the
-         * preferred value (e.g. the value which is not stored in sparse
-         * implementations).
-         */
-        final double x = getPreferredEntryValue();
-        final double y = x + 1d;
-        final double z = y + 1d;
-
-        values =
-            new double[] {
-                Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY,
-                0d, -0d, x, y, z, 2 * x, -x, 1 / x, x * x, x + y, x - y, y - x
-            };
     }
 
     @Test
@@ -236,7 +203,7 @@ public abstract class RealVectorAbstractTest {
             expected[i] = newValue;
             actual.setEntry(i, newValue);
             UnitTestUtils.customAssertEquals("while setting entry #" + i, expected,
-                actual, 0d);
+                    actual, 0d);
             expected[i] = oldValue;
             actual.setEntry(i, oldValue);
         }
@@ -250,7 +217,7 @@ public abstract class RealVectorAbstractTest {
             expected[i] = newValue;
             actual.setEntry(i, newValue);
             UnitTestUtils.customAssertEquals("while setting entry #" + i, expected,
-                actual, 0d);
+                    actual, 0d);
             expected[i] = oldValue;
             actual.setEntry(i, oldValue);
         }
@@ -283,7 +250,7 @@ public abstract class RealVectorAbstractTest {
             expected[i] += increment;
             actual.addToEntry(i, increment);
             UnitTestUtils.customAssertEquals("while incrementing entry #" + i, expected,
-                actual, 0d);
+                    actual, 0d);
             expected[i] = oldValue;
             actual.setEntry(i, oldValue);
         }
@@ -297,7 +264,7 @@ public abstract class RealVectorAbstractTest {
             expected[i] = x;
             actual.addToEntry(i, increment);
             UnitTestUtils.customAssertEquals("while incrementing entry #" + i, expected,
-                actual, 0d);
+                    actual, 0d);
             expected[i] = oldValue;
             actual.setEntry(i, oldValue);
         }
@@ -314,7 +281,7 @@ public abstract class RealVectorAbstractTest {
     }
 
     private void doTestAppendVector(final String message, final RealVector v1,
-        final RealVector v2, final double delta) {
+                                    final RealVector v2, final double delta) {
 
         final int n1 = v1.getDimension();
         final int n2 = v2.getDimension();
@@ -333,15 +300,15 @@ public abstract class RealVectorAbstractTest {
     @Test
     public void testAppendVector() {
         final double x = getPreferredEntryValue();
-        final double[] data1 =  {x, 1d, 2d, x, x};
-        final double[] data2 =  {x, x, 3d, x, 4d, x};
+        final double[] data1 = {x, 1d, 2d, x, x};
+        final double[] data2 = {x, x, 3d, x, 4d, x};
 
         doTestAppendVector("same type", create(data1), create(data2), 0d);
         doTestAppendVector("mixed types", create(data1), createAlien(data2), 0d);
     }
 
     private void doTestAppendScalar(final String message, final RealVector v,
-        final double d, final double delta) {
+                                    final double d, final double delta) {
 
         final int n = v.getDimension();
         final RealVector w = v.append(d);
@@ -357,7 +324,7 @@ public abstract class RealVectorAbstractTest {
     @Test
     public void testAppendScalar() {
         final double x = getPreferredEntryValue();
-        final double[] data = new double[] {x, 1d, 2d, x, x};
+        final double[] data = new double[]{x, 1d, 2d, x, x};
 
         doTestAppendScalar("", create(data), 1d, 0d);
         doTestAppendScalar("", create(data), x, 0d);
@@ -416,7 +383,7 @@ public abstract class RealVectorAbstractTest {
         final int index = 2;
         actual.setSubVector(index, create(sub));
 
-        for (int i = 0; i < sub.length; i++){
+        for (int i = 0; i < sub.length; i++) {
             expected[index + i] = sub[i];
         }
         UnitTestUtils.customAssertEquals("", expected, actual, 0d);
@@ -431,7 +398,7 @@ public abstract class RealVectorAbstractTest {
         final int index = 2;
         actual.setSubVector(index, createAlien(sub));
 
-        for (int i = 0; i < sub.length; i++){
+        for (int i = 0; i < sub.length; i++) {
             expected[index + i] = sub[i];
         }
         UnitTestUtils.customAssertEquals("", expected, actual, 0d);
@@ -454,7 +421,7 @@ public abstract class RealVectorAbstractTest {
 
     @Test
     public void testIsNaN() {
-        final RealVector v = create(new double[] {0, 1, 2});
+        final RealVector v = create(new double[]{0, 1, 2});
 
         assertFalse(v.isNaN());
         v.setEntry(1, Double.NaN);
@@ -463,7 +430,7 @@ public abstract class RealVectorAbstractTest {
 
     @Test
     public void testIsInfinite() {
-        final RealVector v = create(new double[] { 0, 1, 2 });
+        final RealVector v = create(new double[]{0, 1, 2});
 
         assertFalse(v.isInfinite());
         v.setEntry(0, Double.POSITIVE_INFINITY);
@@ -524,7 +491,7 @@ public abstract class RealVectorAbstractTest {
         for (int i = 0; i < expected.length; i++) {
             boolean isSpecial = Double.isNaN(expected[i]) || Double.isInfinite(expected[i]);
             if (!(isSpecial && ignoreSpecial)) {
-                final String msg = "entry #"+i+", left = "+data1[i]+", right = " + data2[i];
+                final String msg = "entry #" + i + ", left = " + data1[i] + ", right = " + data2[i];
                 assertEquals(expected[i], actual.getEntry(i), 0.0, msg);
             }
         }
@@ -600,7 +567,7 @@ public abstract class RealVectorAbstractTest {
         doTestEbeBinaryOperation(BinaryOperation.DIV, false, false);
     }
 
-   @Test
+    @Test
     public void testEbeDivideMixedTypes() {
         doTestEbeBinaryOperation(BinaryOperation.DIV, true, false);
     }
@@ -612,8 +579,8 @@ public abstract class RealVectorAbstractTest {
 
     private void doTestGetDistance(final boolean mixed) {
         final double x = getPreferredEntryValue();
-        final double[] data1 = new double[] { x, x, 1d, x, 2d, x, x, 3d, x };
-        final double[] data2 = new double[] { 4d, x, x, 5d, 6d, 7d, x, x, 8d };
+        final double[] data1 = new double[]{x, x, 1d, x, 2d, x, x, 3d, x};
+        final double[] data2 = new double[]{4d, x, x, 5d, 6d, 7d, x, x, 8d};
         final RealVector v1 = create(data1);
         final RealVector v2;
         if (mixed) {
@@ -649,7 +616,7 @@ public abstract class RealVectorAbstractTest {
     @Test
     public void testGetNorm() {
         final double x = getPreferredEntryValue();
-        final double[] data = new double[] { x, x, 1d, x, 2d, x, x, 3d, x };
+        final double[] data = new double[]{x, x, 1d, x, 2d, x, x, 3d, x};
         final RealVector v = create(data);
         final double actual = v.getNorm();
         double expected = 0d;
@@ -662,8 +629,8 @@ public abstract class RealVectorAbstractTest {
 
     private void doTestGetL1Distance(final boolean mixed) {
         final double x = getPreferredEntryValue();
-        final double[] data1 = new double[] { x, x, 1d, x, 2d, x, x, 3d, x };
-        final double[] data2 = new double[] { 4d, x, x, 5d, 6d, 7d, x, x, 8d };
+        final double[] data1 = new double[]{x, x, 1d, x, 2d, x, x, 3d, x};
+        final double[] data2 = new double[]{4d, x, x, 5d, 6d, 7d, x, x, 8d};
         final RealVector v1 = create(data1);
         final RealVector v2;
         if (mixed) {
@@ -698,7 +665,7 @@ public abstract class RealVectorAbstractTest {
     @Test
     public void testGetL1Norm() {
         final double x = getPreferredEntryValue();
-        final double[] data = new double[] { x, x, 1d, x, 2d, x, x, 3d, x };
+        final double[] data = new double[]{x, x, 1d, x, 2d, x, x, 3d, x};
         final RealVector v = create(data);
         final double actual = v.getL1Norm();
         double expected = 0d;
@@ -711,8 +678,8 @@ public abstract class RealVectorAbstractTest {
 
     private void doTestGetLInfDistance(final boolean mixed) {
         final double x = getPreferredEntryValue();
-        final double[] data1 = new double[] { x, x, 1d, x, 2d, x, x, 3d, x };
-        final double[] data2 = new double[] { 4d, x, x, 5d, 6d, 7d, x, x, 8d };
+        final double[] data1 = new double[]{x, x, 1d, x, 2d, x, x, 3d, x};
+        final double[] data2 = new double[]{4d, x, x, 5d, 6d, 7d, x, x, 8d};
         final RealVector v1 = create(data1);
         final RealVector v2;
         if (mixed) {
@@ -747,7 +714,7 @@ public abstract class RealVectorAbstractTest {
     @Test
     public void testGetLInfNorm() {
         final double x = getPreferredEntryValue();
-        final double[] data = new double[] { x, x, 1d, x, 2d, x, x, 3d, x };
+        final double[] data = new double[]{x, x, 1d, x, 2d, x, x, 3d, x};
         final RealVector v = create(data);
         final double actual = v.getLInfNorm();
         double expected = 0d;
@@ -862,7 +829,7 @@ public abstract class RealVectorAbstractTest {
     }
 
     private void doTestMapFunction(final UnivariateFunction f,
-        final boolean inPlace) {
+                                   final boolean inPlace) {
         final double[] data = new double[values.length + 6];
         System.arraycopy(values, 0, data, 0, values.length);
         data[values.length + 0] = 0.5 * FastMath.PI;
@@ -887,12 +854,12 @@ public abstract class RealVectorAbstractTest {
     }
 
     protected UnivariateFunction[] createFunctions() {
-        return new UnivariateFunction[] {
-            new Power(2.0), new Exp(), new Expm1(), new Log(), new Log10(),
-            new Log1p(), new Cosh(), new Sinh(), new Tanh(), new Cos(),
-            new Sin(), new Tan(), new Acos(), new Asin(), new Atan(),
-            new Inverse(), new Abs(), new Sqrt(), new Cbrt(), new Ceil(),
-            new Floor(), new Rint(), new Ulp()
+        return new UnivariateFunction[]{
+                new Power(2.0), new Exp(), new Expm1(), new Log(), new Log10(),
+                new Log1p(), new Cosh(), new Sinh(), new Tanh(), new Cos(),
+                new Sin(), new Tan(), new Acos(), new Asin(), new Atan(),
+                new Inverse(), new Abs(), new Sqrt(), new Cbrt(), new Ceil(),
+                new Floor(), new Rint(), new Ulp()
         };
     }
 
@@ -928,9 +895,9 @@ public abstract class RealVectorAbstractTest {
         }
         final RealMatrix uv = u.outerProduct(v);
         assertEquals(dataU.length, uv
-            .getRowDimension(), "number of rows");
+                .getRowDimension(), "number of rows");
         assertEquals(dataV.length, uv
-            .getColumnDimension(), "number of columns");
+                .getColumnDimension(), "number of columns");
         for (int i = 0; i < dataU.length; i++) {
             for (int j = 0; j < dataV.length; j++) {
                 final double expected = dataU[i] * dataV[j];
@@ -953,14 +920,14 @@ public abstract class RealVectorAbstractTest {
     private void doTestProjection(final boolean mixed) {
         final double x = getPreferredEntryValue();
         final double[] data1 = {
-            x, 1d, x, x, 2d, x, x, x, 3d, x, x, x, x
+                x, 1d, x, x, 2d, x, x, x, 3d, x, x, x, x
         };
         final double[] data2 = {
-            5d, -6d, 7d, x, x, -8d, -9d, 10d, 11d, x, 12d, 13d, -15d
+                5d, -6d, 7d, x, x, -8d, -9d, 10d, 11d, x, 12d, 13d, -15d
         };
         double dotProduct = 0d;
         double norm2 = 0d;
-        for (int i = 0; i < data1.length; i++){
+        for (int i = 0; i < data1.length; i++) {
             dotProduct += data1[i] * data2[i];
             norm2 += data2[i] * data2[i];
         }
@@ -1029,7 +996,7 @@ public abstract class RealVectorAbstractTest {
     private void doTestUnitVector(final boolean inPlace) {
         final double x = getPreferredEntryValue();
         final double[] data = {
-            x, 1d, x, x, 2d, x, x, x, 3d, x, x, x, x
+                x, 1d, x, x, 2d, x, x, x, 3d, x, x, x, x
         };
         double norm = 0d;
         for (int i = 0; i < data.length; i++) {
@@ -1064,7 +1031,7 @@ public abstract class RealVectorAbstractTest {
 
     private void doTestUnitVectorNullVector(final boolean inPlace) {
         final double[] data = {
-            0d, 0d, 0d, 0d, 0d
+                0d, 0d, 0d, 0d, 0d
         };
         if (inPlace) {
             create(data).unitize();
@@ -1138,7 +1105,7 @@ public abstract class RealVectorAbstractTest {
                     actual = v1.combine(a1, a2, v2);
                 }
                 UnitTestUtils.customAssertEquals("a1 = " + a1 + ", a2 = " + a2, expected,
-                    actual, 0.);
+                        actual, 0.);
             }
         }
     }
@@ -1209,13 +1176,13 @@ public abstract class RealVectorAbstractTest {
     private void doTestDotProductRegularValues(final boolean mixed) {
         final double x = getPreferredEntryValue();
         final double[] data1 = {
-            x, 1d, x, x, 2d, x, x, x, 3d, x, x, x, x
+                x, 1d, x, x, 2d, x, x, x, 3d, x, x, x, x
         };
         final double[] data2 = {
-            5d, -6d, 7d, x, x, -8d, -9d, 10d, 11d, x, 12d, 13d, -15d
+                5d, -6d, 7d, x, x, -8d, -9d, 10d, 11d, x, 12d, 13d, -15d
         };
         double expected = 0d;
-        for (int i = 0; i < data1.length; i++){
+        for (int i = 0; i < data1.length; i++) {
             expected += data1[i] * data2[i];
         }
         final RealVector v1 = create(data1);
@@ -1232,12 +1199,12 @@ public abstract class RealVectorAbstractTest {
     private void doTestDotProductSpecialValues(final boolean mixed) {
         for (int i = 0; i < values.length; i++) {
             final double[] data1 = {
-                values[i]
+                    values[i]
             };
             final RealVector v1 = create(data1);
             for (int j = 0; j < values.length; j++) {
                 final double[] data2 = {
-                    values[j]
+                        values[j]
                 };
                 final RealVector v2;
                 if (mixed) {
@@ -1248,7 +1215,7 @@ public abstract class RealVectorAbstractTest {
                 final double expected = data1[0] * data2[0];
                 final double actual = v1.dotProduct(v2);
                 assertEquals(expected,
-                    actual, 0d, data1[0] + " * " + data2[0]);
+                        actual, 0d, data1[0] + " * " + data2[0]);
             }
         }
     }
@@ -1291,15 +1258,15 @@ public abstract class RealVectorAbstractTest {
     private void doTestCosine(final boolean mixed) {
         final double x = getPreferredEntryValue();
         final double[] data1 = {
-            x, 1d, x, x, 2d, x, x, x, 3d, x, x, x, x
+                x, 1d, x, x, 2d, x, x, x, 3d, x, x, x, x
         };
         final double[] data2 = {
-            5d, -6d, 7d, x, x, -8d, -9d, 10d, 11d, x, 12d, 13d, -15d
+                5d, -6d, 7d, x, x, -8d, -9d, 10d, 11d, x, 12d, 13d, -15d
         };
         double norm1 = 0d;
         double norm2 = 0d;
         double dotProduct = 0d;
-        for (int i = 0; i < data1.length; i++){
+        for (int i = 0; i < data1.length; i++) {
             norm1 += data1[i] * data1[i];
             norm2 += data2[i] * data2[i];
             dotProduct += data1[i] * data2[i];
@@ -1358,7 +1325,7 @@ public abstract class RealVectorAbstractTest {
 
     @Test
     public void testEquals() {
-        final RealVector v = create(new double[] { 0, 1, 2 });
+        final RealVector v = create(new double[]{0, 1, 2});
 
         assertEquals(v, v);
         assertEquals(v, v.copy());
@@ -1368,24 +1335,24 @@ public abstract class RealVectorAbstractTest {
     }
 
     @Test
-    public void testSerial()  {
-        RealVector v = create(new double[] { 0, 1, 2 });
-        assertEquals(v,UnitTestUtils.serializeAndRecover(v));
+    public void testSerial() {
+        RealVector v = create(new double[]{0, 1, 2});
+        assertEquals(v, UnitTestUtils.serializeAndRecover(v));
     }
 
     @Test
     public void testMinMax() {
-        final RealVector v1 = create(new double[] {0, -6, 4, 12, 7});
+        final RealVector v1 = create(new double[]{0, -6, 4, 12, 7});
         assertEquals(1, v1.getMinIndex());
         assertEquals(-6, v1.getMinValue(), 1.0e-12);
         assertEquals(3, v1.getMaxIndex());
         assertEquals(12, v1.getMaxValue(), 1.0e-12);
-        final RealVector v2 = create(new double[] {Double.NaN, 3, Double.NaN, -2});
+        final RealVector v2 = create(new double[]{Double.NaN, 3, Double.NaN, -2});
         assertEquals(3, v2.getMinIndex());
         assertEquals(-2, v2.getMinValue(), 1.0e-12);
         assertEquals(1, v2.getMaxIndex());
         assertEquals(3, v2.getMaxValue(), 1.0e-12);
-        final RealVector v3 = create(new double[] {Double.NaN, Double.NaN});
+        final RealVector v3 = create(new double[]{Double.NaN, Double.NaN});
         assertEquals(-1, v3.getMinIndex());
         assertTrue(Double.isNaN(v3.getMinValue()));
         assertEquals(-1, v3.getMaxIndex());
@@ -1397,15 +1364,13 @@ public abstract class RealVectorAbstractTest {
         assertTrue(Double.isNaN(v4.getMaxValue()));
     }
 
-    /*
-     * TESTS OF THE VISITOR PATTERN
+    /**
+     * The whole vector is visited.
      */
-
-    /** The whole vector is visited. */
     @Test
     public void testWalkInDefaultOrderPreservingVisitor1() {
-        final double[] data = new double[] {
-            0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
+        final double[] data = new double[]{
+                0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
         };
         final RealVector v = create(data);
         final RealVectorPreservingVisitor visitor;
@@ -1437,7 +1402,13 @@ public abstract class RealVectorAbstractTest {
         v.walkInDefaultOrder(visitor);
     }
 
-    /** Visiting an invalid subvector. */
+    /*
+     * TESTS OF THE VISITOR PATTERN
+     */
+
+    /**
+     * Visiting an invalid subvector.
+     */
     @Test
     public void testWalkInDefaultOrderPreservingVisitor2() {
         final RealVector v = create(new double[5]);
@@ -1491,11 +1462,13 @@ public abstract class RealVectorAbstractTest {
         }
     }
 
-    /** Visiting a valid subvector. */
+    /**
+     * Visiting a valid subvector.
+     */
     @Test
     public void testWalkInDefaultOrderPreservingVisitor3() {
-        final double[] data = new double[] {
-            0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
+        final double[] data = new double[]{
+                0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
         };
         final int expectedStart = 2;
         final int expectedEnd = 7;
@@ -1529,11 +1502,13 @@ public abstract class RealVectorAbstractTest {
         v.walkInDefaultOrder(visitor, expectedStart, expectedEnd);
     }
 
-    /** The whole vector is visited. */
+    /**
+     * The whole vector is visited.
+     */
     @Test
     public void testWalkInOptimizedOrderPreservingVisitor1() {
-        final double[] data = new double[] {
-            0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
+        final double[] data = new double[]{
+                0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
         };
         final RealVector v = create(data);
         final RealVectorPreservingVisitor visitor;
@@ -1559,7 +1534,7 @@ public abstract class RealVectorAbstractTest {
             public double end() {
                 for (int i = 0; i < data.length; i++) {
                     assertTrue(visited[i],
-                                      "entry " + i + "has not been visited");
+                            "entry " + i + "has not been visited");
                 }
                 return 0.0;
             }
@@ -1567,7 +1542,9 @@ public abstract class RealVectorAbstractTest {
         v.walkInOptimizedOrder(visitor);
     }
 
-    /** Visiting an invalid subvector. */
+    /**
+     * Visiting an invalid subvector.
+     */
     @Test
     public void testWalkInOptimizedOrderPreservingVisitor2() {
         final RealVector v = create(new double[5]);
@@ -1621,11 +1598,13 @@ public abstract class RealVectorAbstractTest {
         }
     }
 
-    /** Visiting a valid subvector. */
+    /**
+     * Visiting a valid subvector.
+     */
     @Test
     public void testWalkInOptimizedOrderPreservingVisitor3() {
-        final double[] data = new double[] {
-            0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
+        final double[] data = new double[]{
+                0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
         };
         final int expectedStart = 2;
         final int expectedEnd = 7;
@@ -1653,7 +1632,7 @@ public abstract class RealVectorAbstractTest {
             public double end() {
                 for (int i = expectedStart; i <= expectedEnd; i++) {
                     assertTrue(visited[i],
-                                      "entry " + i + "has not been visited");
+                            "entry " + i + "has not been visited");
                 }
                 return 0.0;
             }
@@ -1661,11 +1640,13 @@ public abstract class RealVectorAbstractTest {
         v.walkInOptimizedOrder(visitor, expectedStart, expectedEnd);
     }
 
-    /** The whole vector is visited. */
+    /**
+     * The whole vector is visited.
+     */
     @Test
     public void testWalkInDefaultOrderChangingVisitor1() {
-        final double[] data = new double[] {
-            0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
+        final double[] data = new double[]{
+                0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
         };
         final RealVector v = create(data);
         final RealVectorChangingVisitor visitor;
@@ -1701,7 +1682,9 @@ public abstract class RealVectorAbstractTest {
         }
     }
 
-    /** Visiting an invalid subvector. */
+    /**
+     * Visiting an invalid subvector.
+     */
     @Test
     public void testWalkInDefaultOrderChangingVisitor2() {
         final RealVector v = create(new double[5]);
@@ -1755,11 +1738,13 @@ public abstract class RealVectorAbstractTest {
         }
     }
 
-    /** Visiting a valid subvector. */
+    /**
+     * Visiting a valid subvector.
+     */
     @Test
     public void testWalkInDefaultOrderChangingVisitor3() {
-        final double[] data = new double[] {
-            0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
+        final double[] data = new double[]{
+                0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
         };
         final int expectedStart = 2;
         final int expectedEnd = 7;
@@ -1797,11 +1782,13 @@ public abstract class RealVectorAbstractTest {
         }
     }
 
-    /** The whole vector is visited. */
+    /**
+     * The whole vector is visited.
+     */
     @Test
     public void testWalkInOptimizedOrderChangingVisitor1() {
-        final double[] data = new double[] {
-            0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
+        final double[] data = new double[]{
+                0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
         };
         final RealVector v = create(data);
         final RealVectorChangingVisitor visitor;
@@ -1828,7 +1815,7 @@ public abstract class RealVectorAbstractTest {
             public double end() {
                 for (int i = 0; i < data.length; i++) {
                     assertTrue(visited[i],
-                                      "entry " + i + "has not been visited");
+                            "entry " + i + "has not been visited");
                 }
                 return 0.0;
             }
@@ -1839,7 +1826,9 @@ public abstract class RealVectorAbstractTest {
         }
     }
 
-    /** Visiting an invalid subvector. */
+    /**
+     * Visiting an invalid subvector.
+     */
     @Test
     public void testWalkInOptimizedOrderChangingVisitor2() {
         final RealVector v = create(new double[5]);
@@ -1893,11 +1882,13 @@ public abstract class RealVectorAbstractTest {
         }
     }
 
-    /** Visiting a valid subvector. */
+    /**
+     * Visiting a valid subvector.
+     */
     @Test
     public void testWalkInOptimizedOrderChangingVisitor3() {
-        final double[] data = new double[] {
-            0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
+        final double[] data = new double[]{
+                0d, 1d, 0d, 0d, 2d, 0d, 0d, 0d, 3d
         };
         final int expectedStart = 2;
         final int expectedEnd = 7;
@@ -1926,7 +1917,7 @@ public abstract class RealVectorAbstractTest {
             public double end() {
                 for (int i = expectedStart; i <= expectedEnd; i++) {
                     assertTrue(visited[i],
-                                      "entry " + i + "has not been visited");
+                            "entry " + i + "has not been visited");
                 }
                 return 0.0;
             }
@@ -1937,17 +1928,25 @@ public abstract class RealVectorAbstractTest {
         }
     }
 
+    protected enum BinaryOperation {
+        ADD, SUB, MUL, DIV
+    }
+
     /**
      * Minimal implementation of the {@link RealVector} abstract class, for
      * mixed types unit tests.
      */
     public static class RealVectorTestImpl extends RealVector
-        implements Serializable {
+            implements Serializable {
 
-        /** Serializable version identifier. */
+        /**
+         * Serializable version identifier.
+         */
         private static final long serialVersionUID = 20120706L;
 
-        /** Entries of the vector. */
+        /**
+         * Entries of the vector.
+         */
         protected double[] data;
 
         public RealVectorTestImpl(double[] d) {

@@ -68,8 +68,8 @@ class StepFunctionTest {
 
     @Test
     void testSomeValues() {
-        final double[] x = { -2, -0.5, 0, 1.9, 7.4, 21.3 };
-        final double[] y = { 4, -1, -5.5, 0.4, 5.8, 51.2 };
+        final double[] x = {-2, -0.5, 0, 1.9, 7.4, 21.3};
+        final double[] y = {4, -1, -5.5, 0.4, 5.8, 51.2};
 
         final UnivariateFunction f = new StepFunction(x, y);
 
@@ -95,19 +95,19 @@ class StepFunctionTest {
         assertEquals(f.value(0), fp.value(0), EPS);
         assertEquals(f.value(0.5), fp.value(0.5), EPS);
         for (int i = 0; i < x.length; i++) {
-           assertEquals(y[i], f.value(x[i]), EPS);
-           if (i > 0) {
-               assertEquals(y[i - 1], f.value(x[i] - 0.5), EPS);
-           } else {
-               assertEquals(y[0], f.value(x[i] - 0.5), EPS);
-           }
+            assertEquals(y[i], f.value(x[i]), EPS);
+            if (i > 0) {
+                assertEquals(y[i - 1], f.value(x[i] - 0.5), EPS);
+            } else {
+                assertEquals(y[0], f.value(x[i] - 0.5), EPS);
+            }
         }
     }
 
     @Test
     void testHeaviside() {
-        final UnivariateFunction h = new StepFunction(new double[] {-1, 0},
-                                                          new double[] {0, 1});
+        final UnivariateFunction h = new StepFunction(new double[]{-1, 0},
+                new double[]{0, 1});
 
         assertEquals(0, h.value(Double.NEGATIVE_INFINITY), 0);
         assertEquals(0, h.value(-Double.MAX_VALUE), 0);

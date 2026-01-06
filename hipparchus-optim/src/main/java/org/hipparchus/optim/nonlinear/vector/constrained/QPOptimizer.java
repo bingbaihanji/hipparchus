@@ -16,7 +16,9 @@
  */
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
-/** Quadratic programming Optimizater.
+/**
+ * Quadratic programming Optimizater.
+ *
  * @since 3.1
  */
 public class QPOptimizer extends ConstraintOptimizer {

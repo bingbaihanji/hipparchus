@@ -103,9 +103,9 @@ class LogisticTest {
             final DerivativeStructure x = factory.variable(0, min + i * delta);
             for (int order = 0; order <= x.getOrder(); ++order) {
                 assertEquals(g.value(x).getPartialDerivative(order),
-                                    f.value(x).getPartialDerivative(order),
-                                    3.0e-15,
-                                    "x=" + x.getValue());
+                        f.value(x).getPartialDerivative(order),
+                        3.0e-15,
+                        "x=" + x.getValue());
             }
         }
     }
@@ -168,8 +168,8 @@ class LogisticTest {
         final Sigmoid.Parametric g = new Sigmoid.Parametric();
 
         final double x = 0.12345;
-        final double[] gf = f.gradient(x, new double[] {k, 0, 1, 1, a, 1});
-        final double[] gg = g.gradient(x, new double[] {a, k});
+        final double[] gf = f.gradient(x, new double[]{k, 0, 1, 1, a, 1});
+        final double[] gg = g.gradient(x, new double[]{a, k});
 
         assertEquals(gg[0], gf[4], EPS);
         assertEquals(gg[1], gf[0], EPS);
@@ -189,10 +189,10 @@ class LogisticTest {
         final double x = m - 1;
         final double qExp1 = 2;
 
-        final double[] gf = f.gradient(x, new double[] {k, m, b, q, a, n});
+        final double[] gf = f.gradient(x, new double[]{k, m, b, q, a, n});
 
         assertEquals((k - a) * FastMath.log(qExp1) / (n * n * FastMath.pow(qExp1, 1 / n)),
-                            gf[5], EPS);
+                gf[5], EPS);
     }
 
     @Test
@@ -209,7 +209,7 @@ class LogisticTest {
         final double x = 0;
         final double qExp1 = 2;
 
-        final double[] gf = f.gradient(x, new double[] {k, m, b, q, a, n});
+        final double[] gf = f.gradient(x, new double[]{k, m, b, q, a, n});
 
         final double factor = (a - k) / (n * FastMath.pow(qExp1, 1 / n + 1));
         assertEquals(factor * b, gf[1], EPS);

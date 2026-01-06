@@ -17,13 +17,7 @@
 package org.hipparchus.ode.sampling;
 
 import org.hipparchus.CalculusFieldElement;
-import org.hipparchus.ode.FieldExpandableODE;
-import org.hipparchus.ode.FieldODEIntegrator;
-import org.hipparchus.ode.FieldODEState;
-import org.hipparchus.ode.FieldODEStateAndDerivative;
-import org.hipparchus.ode.FieldOrdinaryDifferentialEquation;
-import org.hipparchus.ode.TestFieldProblem3;
-import org.hipparchus.ode.TestFieldProblemAbstract;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.nonstiff.DormandPrince54FieldIntegrator;
 import org.hipparchus.util.Binary64;
 import org.hipparchus.util.Binary64Field;
@@ -41,8 +35,8 @@ class FieldStepNormalizerTest {
         final Binary64 range = pb.getFinalTime().subtract(pb.getInitialTime());
         final Binary64 stepSize = range.divide(5.5);
         doTestBoundaries(pb, null, stepSize,
-                         pb.getInitialTime(),
-                         pb.getInitialTime().add(FastMath.floor(range.divide(stepSize)).multiply(stepSize)));
+                pb.getInitialTime(),
+                pb.getInitialTime().add(FastMath.floor(range.divide(stepSize)).multiply(stepSize)));
     }
 
     @Test
@@ -51,8 +45,8 @@ class FieldStepNormalizerTest {
         final Binary64 range = pb.getFinalTime().subtract(pb.getInitialTime());
         final Binary64 stepSize = range.divide(5.5);
         doTestBoundaries(pb, StepNormalizerBounds.NEITHER, stepSize,
-                         pb.getInitialTime().add(stepSize),
-                         pb.getInitialTime().add(FastMath.floor(range.divide(stepSize)).multiply(stepSize)));
+                pb.getInitialTime().add(stepSize),
+                pb.getInitialTime().add(FastMath.floor(range.divide(stepSize)).multiply(stepSize)));
     }
 
     @Test
@@ -61,8 +55,8 @@ class FieldStepNormalizerTest {
         final Binary64 range = pb.getFinalTime().subtract(pb.getInitialTime());
         final Binary64 stepSize = range.divide(5.5);
         doTestBoundaries(pb, StepNormalizerBounds.FIRST, stepSize,
-                         pb.getInitialTime(),
-                         pb.getInitialTime().add(FastMath.floor(range.divide(stepSize)).multiply(stepSize)));
+                pb.getInitialTime(),
+                pb.getInitialTime().add(FastMath.floor(range.divide(stepSize)).multiply(stepSize)));
     }
 
     @Test
@@ -71,8 +65,8 @@ class FieldStepNormalizerTest {
         final Binary64 range = pb.getFinalTime().subtract(pb.getInitialTime());
         final Binary64 stepSize = range.divide(5.5);
         doTestBoundaries(pb, StepNormalizerBounds.LAST, stepSize,
-                         pb.getInitialTime().add(stepSize),
-                         pb.getFinalTime());
+                pb.getInitialTime().add(stepSize),
+                pb.getFinalTime());
     }
 
     @Test
@@ -81,8 +75,8 @@ class FieldStepNormalizerTest {
         final Binary64 range = pb.getFinalTime().subtract(pb.getInitialTime());
         final Binary64 stepSize = range.divide(5.5);
         doTestBoundaries(pb, StepNormalizerBounds.BOTH, stepSize,
-                         pb.getInitialTime(),
-                         pb.getFinalTime());
+                pb.getInitialTime(),
+                pb.getFinalTime());
     }
 
     @Test
@@ -91,8 +85,8 @@ class FieldStepNormalizerTest {
         final Binary64 range = pb.getFinalTime().subtract(pb.getInitialTime());
         final Binary64 stepSize = range.divide(10.5);
         doTestBoundaries(pb, null, stepSize,
-                         pb.getInitialTime(),
-                         pb.getFinalTime().subtract(range.divide(21.0)));
+                pb.getInitialTime(),
+                pb.getFinalTime().subtract(range.divide(21.0)));
     }
 
     @Test
@@ -116,24 +110,24 @@ class FieldStepNormalizerTest {
     }
 
     private <T extends CalculusFieldElement<T>> void doTestBoundaries(final TestFieldProblemAbstract<T> pb,
-                                                                  final StepNormalizerBounds bounds,
-                                                                  final T stepSize,
-                                                                  final T expectedFirst,
-                                                                  final T expectedLast) {
+                                                                      final StepNormalizerBounds bounds,
+                                                                      final T stepSize,
+                                                                      final T expectedFirst,
+                                                                      final T expectedLast) {
         double minStep = 0;
         double maxStep = pb.getFinalTime().getReal() - pb.getInitialTime().getReal();
         FieldODEIntegrator<T> integ =
-                        new DormandPrince54FieldIntegrator<>(stepSize.getField(),
-                                                             minStep, maxStep, 10.e-8, 1.0e-8);
+                new DormandPrince54FieldIntegrator<>(stepSize.getField(),
+                        minStep, maxStep, 10.e-8, 1.0e-8);
         final Checker<T> checker = new Checker<>();
-        if (bounds == null) {            
+        if (bounds == null) {
             integ.addStepHandler(new FieldStepNormalizer<>(stepSize.getReal(), checker));
         } else {
             integ.addStepHandler(new FieldStepNormalizer<>(stepSize.getReal(), checker, bounds));
         }
         integ.integrate(new FieldExpandableODE<>(pb), pb.getInitialState(), pb.getFinalTime());
         assertEquals(expectedFirst.getReal(), checker.firstTime.getReal(), 1.0e-10);
-        assertEquals(expectedLast.getReal(),  checker.lastTime.getReal(),  1.0e-10);
+        assertEquals(expectedLast.getReal(), checker.lastTime.getReal(), 1.0e-10);
     }
 
     private void doTestStepsAtIntegerTimes(final StepNormalizerMode mode,
@@ -145,16 +139,21 @@ class FieldStepNormalizerTest {
         double minStep = 0;
         double maxStep = pb.getFinalTime().getReal() - pb.getInitialTime().getReal();
         FieldODEIntegrator<Binary64> integ =
-                        new DormandPrince54FieldIntegrator<>(Binary64Field.getInstance(),
-                                                             minStep, maxStep, 10.e-8, 1.0e-8);
+                new DormandPrince54FieldIntegrator<>(Binary64Field.getInstance(),
+                        minStep, maxStep, 10.e-8, 1.0e-8);
         final Checker<Binary64> checker = new Checker<>();
         integ.addStepHandler(new FieldStepNormalizer<Binary64>(stepSize, checker, mode));
         integ.integrate(new FieldExpandableODE<>(new FieldOrdinaryDifferentialEquation<Binary64>() {
-            public int getDimension() { return 1; }
-            public Binary64[] computeDerivatives(Binary64 t, Binary64[] y) { return y; }
-        }), new FieldODEState<>(new Binary64(t0), new Binary64[] { new Binary64(0) }), new Binary64(t1));
+            public int getDimension() {
+                return 1;
+            }
+
+            public Binary64[] computeDerivatives(Binary64 t, Binary64[] y) {
+                return y;
+            }
+        }), new FieldODEState<>(new Binary64(t0), new Binary64[]{new Binary64(0)}), new Binary64(t1));
         assertEquals(expectedFirst, checker.firstTime.getReal(), 1.0e-10);
-        assertEquals(expectedLast, checker.lastTime.getReal(),  1.0e-10);
+        assertEquals(expectedLast, checker.lastTime.getReal(), 1.0e-10);
     }
 
     private static class Checker<T extends CalculusFieldElement<T>> implements FieldODEFixedStepHandler<T> {

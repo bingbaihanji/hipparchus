@@ -37,35 +37,52 @@ import org.hipparchus.optim.nonlinear.vector.leastsquares.LeastSquaresProblem.Ev
  */
 public class LeastSquaresBuilder {
 
-    /** max evaluations */
+    /**
+     * max evaluations
+     */
     private int maxEvaluations;
-    /** max iterations */
+    /**
+     * max iterations
+     */
     private int maxIterations;
-    /** convergence checker */
+    /**
+     * convergence checker
+     */
     private ConvergenceChecker<Evaluation> checker;
-    /** model function */
+    /**
+     * model function
+     */
     private MultivariateJacobianFunction model;
-    /** observed values */
+    /**
+     * observed values
+     */
     private RealVector target;
-    /** initial guess */
+    /**
+     * initial guess
+     */
     private RealVector start;
-    /** weight matrix */
+    /**
+     * weight matrix
+     */
     private RealMatrix weight;
     /**
      * Lazy evaluation.
      *
      */
     private boolean lazyEvaluation;
-    /** Validator.
+    /**
+     * Validator.
      *
      */
     private ParameterValidator paramValidator;
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public LeastSquaresBuilder() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
@@ -79,14 +96,14 @@ public class LeastSquaresBuilder {
      */
     public LeastSquaresProblem build() {
         return LeastSquaresFactory.create(model,
-                                          target,
-                                          start,
-                                          weight,
-                                          checker,
-                                          maxEvaluations,
-                                          maxIterations,
-                                          lazyEvaluation,
-                                          paramValidator);
+                target,
+                start,
+                weight,
+                checker,
+                maxEvaluations,
+                maxIterations,
+                lazyEvaluation,
+                paramValidator);
     }
 
     /**
@@ -138,7 +155,7 @@ public class LeastSquaresBuilder {
     /**
      * Configure the model function.
      *
-     * @param value the model function value
+     * @param value    the model function value
      * @param jacobian the Jacobian of {@code value}
      * @return this
      */

@@ -39,13 +39,12 @@ import java.util.Collection;
  *
  */
 public class FieldHermiteParametricTest extends FieldGaussianQuadratureAbstractTest {
-    private static final double SQRT_PI = FastMath.sqrt(Math.PI);
-    private static final FieldGaussIntegratorFactory<Binary64> factory = new FieldGaussIntegratorFactory<>(Binary64Field.getInstance());
-
     /**
      * The highest order quadrature rule to be tested.
      */
     public static final int MAX_NUM_POINTS = 30;
+    private static final double SQRT_PI = FastMath.sqrt(Math.PI);
+    private static final FieldGaussIntegratorFactory<Binary64> factory = new FieldGaussIntegratorFactory<>(Binary64Field.getInstance());
 
     /**
      * Returns the collection of parameters to be passed to the constructor of
@@ -57,16 +56,16 @@ public class FieldHermiteParametricTest extends FieldGaussianQuadratureAbstractT
      */
     public static Collection<Object[]> getParameters() {
         final ArrayList<Object[]> parameters = new ArrayList<Object[]>();
-        final int [] numUlps = {
-            10,  10,  10,  10,  20,
-            20,  30,  30,  30,  40,
-            40,  60, 150, 150, 150,
-           150, 150, 150, 150, 200,
-           250, 250, 300, 300, 300,
-           300, 300, 300, 350, 350
-       };
+        final int[] numUlps = {
+                10, 10, 10, 10, 20,
+                20, 30, 30, 30, 40,
+                40, 60, 150, 150, 150,
+                150, 150, 150, 150, 200,
+                250, 250, 300, 300, 300,
+                300, 300, 300, 350, 350
+        };
         for (int k = 1; k <= MAX_NUM_POINTS; k++) {
-            parameters.add(new Object[] { k, 2 * k - 1, Math.ulp(1d), numUlps[k - 1] });
+            parameters.add(new Object[]{k, 2 * k - 1, Math.ulp(1d), numUlps[k - 1]});
         }
         return parameters;
     }
@@ -91,8 +90,8 @@ public class FieldHermiteParametricTest extends FieldGaussianQuadratureAbstractT
     @ParameterizedTest
     @MethodSource("getParameters")
     void testAllMonomials(int numberOfPoints, int maxDegree, double eps,
-        double numUlps) {
+                          double numUlps) {
         super.testAllMonomials(factory.hermite(numberOfPoints), maxDegree, eps,
-                               numUlps);
+                numUlps);
     }
 }

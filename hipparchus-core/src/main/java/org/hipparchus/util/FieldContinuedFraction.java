@@ -32,7 +32,9 @@ import org.hipparchus.exception.MathIllegalStateException;
  *
  */
 public abstract class FieldContinuedFraction {
-    /** Maximum allowed numerical error. */
+    /**
+     * Maximum allowed numerical error.
+     */
     private static final double DEFAULT_EPSILON = 10e-9;
 
     /**
@@ -45,8 +47,9 @@ public abstract class FieldContinuedFraction {
     /**
      * Access the n-th a coefficient of the continued fraction.  Since a can be
      * a function of the evaluation point, x, that is passed in as well.
-     * @param n the coefficient index to retrieve.
-     * @param x the evaluation point.
+     *
+     * @param n   the coefficient index to retrieve.
+     * @param x   the evaluation point.
      * @param <T> type of the field elements.
      * @return the n-th a coefficient.
      */
@@ -55,8 +58,9 @@ public abstract class FieldContinuedFraction {
     /**
      * Access the n-th b coefficient of the continued fraction.  Since b can be
      * a function of the evaluation point, x, that is passed in as well.
-     * @param n the coefficient index to retrieve.
-     * @param x the evaluation point.
+     *
+     * @param n   the coefficient index to retrieve.
+     * @param x   the evaluation point.
      * @param <T> type of the field elements.
      * @return the n-th b coefficient.
      */
@@ -64,7 +68,8 @@ public abstract class FieldContinuedFraction {
 
     /**
      * Evaluates the continued fraction at the value x.
-     * @param x the evaluation point.
+     *
+     * @param x   the evaluation point.
      * @param <T> type of the field elements.
      * @return the value of the continued fraction evaluated at x.
      * @throws MathIllegalStateException if the algorithm fails to converge.
@@ -75,9 +80,10 @@ public abstract class FieldContinuedFraction {
 
     /**
      * Evaluates the continued fraction at the value x.
-     * @param x the evaluation point.
+     *
+     * @param x       the evaluation point.
      * @param epsilon maximum error allowed.
-     * @param <T> type of the field elements.
+     * @param <T>     type of the field elements.
      * @return the value of the continued fraction evaluated at x.
      * @throws MathIllegalStateException if the algorithm fails to converge.
      */
@@ -87,15 +93,16 @@ public abstract class FieldContinuedFraction {
 
     /**
      * Evaluates the continued fraction at the value x.
-     * @param x the evaluation point.
+     *
+     * @param x             the evaluation point.
      * @param maxIterations maximum number of convergents
-     * @param <T> type of the field elements.
+     * @param <T>           type of the field elements.
      * @return the value of the continued fraction evaluated at x.
      * @throws MathIllegalStateException if the algorithm fails to converge.
      * @throws MathIllegalStateException if maximal number of iterations is reached
      */
     public <T extends CalculusFieldElement<T>> T evaluate(T x, int maxIterations)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
         return evaluate(x, DEFAULT_EPSILON, maxIterations);
     }
 
@@ -117,21 +124,21 @@ public abstract class FieldContinuedFraction {
      * <a href="http://mathworld.wolfram.com/ContinuedFraction.html">Continued Fraction @ MathWorld</a>.
      * </p>
      *
-     * @param x the evaluation point.
-     * @param epsilon maximum error allowed.
+     * @param x             the evaluation point.
+     * @param epsilon       maximum error allowed.
      * @param maxIterations maximum number of convergents
-     * @param <T> type of the field elements.
+     * @param <T>           type of the field elements.
      * @return the value of the continued fraction evaluated at x.
      * @throws MathIllegalStateException if the algorithm fails to converge.
      * @throws MathIllegalStateException if maximal number of iterations is reached
      */
     public <T extends CalculusFieldElement<T>> T evaluate(T x, double epsilon, int maxIterations)
-        throws MathIllegalStateException {
+            throws MathIllegalStateException {
         final T zero = x.getField().getZero();
-        final T one  = x.getField().getOne();
+        final T one = x.getField().getOne();
 
-        final double small      = 1e-50;
-        final T      smallField = one.multiply(small);
+        final double small = 1e-50;
+        final T smallField = one.multiply(small);
 
         T hPrev = getA(0, x);
 
@@ -140,10 +147,10 @@ public abstract class FieldContinuedFraction {
             hPrev = one.multiply(small);
         }
 
-        int n     = 1;
-        T   dPrev = zero;
-        T   cPrev = hPrev;
-        T   hN    = hPrev;
+        int n = 1;
+        T dPrev = zero;
+        T cPrev = hPrev;
+        T hN = hPrev;
 
         while (n < maxIterations) {
             final T a = getA(n, x);
@@ -181,7 +188,7 @@ public abstract class FieldContinuedFraction {
 
         if (n >= maxIterations) {
             throw new MathIllegalStateException(LocalizedCoreFormats.NON_CONVERGENT_CONTINUED_FRACTION,
-                                                maxIterations, x);
+                    maxIterations, x);
         }
 
         return hN;

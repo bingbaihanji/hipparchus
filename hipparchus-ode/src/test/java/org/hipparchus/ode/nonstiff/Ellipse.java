@@ -31,8 +31,8 @@ public class Ellipse<T extends CalculusFieldElement<T>> implements FieldOrdinary
     private final T omega;
 
     Ellipse(final T a, final T b, final T omega) {
-        this.a     = a;
-        this.b     = b;
+        this.a = a;
+        this.b = b;
         this.omega = omega;
     }
 

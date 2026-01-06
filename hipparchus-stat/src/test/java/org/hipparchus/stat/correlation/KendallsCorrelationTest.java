@@ -55,7 +55,7 @@ class KendallsCorrelationTest extends PearsonsCorrelationTest {
         RealMatrix matrix = createRealMatrix(longleyData, 16, 7);
         KendallsCorrelation corrInstance = new KendallsCorrelation(matrix);
         RealMatrix correlationMatrix = corrInstance.getCorrelationMatrix();
-        double[] rData = new double[] {
+        double[] rData = new double[]{
                 1, 0.9166666666666666, 0.9333333333333332, 0.3666666666666666, 0.05, 0.8999999999999999,
                 0.8999999999999999, 0.9166666666666666, 1, 0.9833333333333333, 0.45, 0.03333333333333333,
                 0.9833333333333333, 0.9833333333333333, 0.9333333333333332, 0.9833333333333333, 1,
@@ -76,7 +76,7 @@ class KendallsCorrelationTest extends PearsonsCorrelationTest {
         RealMatrix matrix = createRealMatrix(swissData, 47, 5);
         KendallsCorrelation corrInstance = new KendallsCorrelation(matrix);
         RealMatrix correlationMatrix = corrInstance.getCorrelationMatrix();
-        double[] rData = new double[] {
+        double[] rData = new double[]{
                 1, 0.1795465254708308, -0.4762437404200669, -0.3306111613580587, 0.2453703703703704,
                 0.1795465254708308, 1, -0.4505221560842292, -0.4761645631778491, 0.2054604569820847,
                 -0.4762437404200669, -0.4505221560842292, 1, 0.528943683925829, -0.3212755391722673,
@@ -137,8 +137,8 @@ class KendallsCorrelationTest extends PearsonsCorrelationTest {
     @Test
     void testSimpleJumble() {
         //                                     A    B    C    D
-        final double[] xArray = new double[] {1.0, 2.0, 3.0, 4.0};
-        final double[] yArray = new double[] {1.0, 3.0, 2.0, 4.0};
+        final double[] xArray = new double[]{1.0, 2.0, 3.0, 4.0};
+        final double[] yArray = new double[]{1.0, 3.0, 2.0, 4.0};
 
         // 6 pairs: (A,B) (A,C) (A,D) (B,C) (B,D) (C,D)
         // (B,C) is discordant, the other 5 are concordant
@@ -151,8 +151,8 @@ class KendallsCorrelationTest extends PearsonsCorrelationTest {
     @Test
     void testBalancedJumble() {
         //                                     A    B    C    D
-        final double[] xArray = new double[] {1.0, 2.0, 3.0, 4.0};
-        final double[] yArray = new double[] {1.0, 4.0, 3.0, 2.0};
+        final double[] xArray = new double[]{1.0, 2.0, 3.0, 4.0};
+        final double[] yArray = new double[]{1.0, 4.0, 3.0, 2.0};
 
         // 6 pairs: (A,B) (A,C) (A,D) (B,C) (B,D) (C,D)
         // (A,B) (A,C), (A,D) are concordant, the other 3 are discordant
@@ -218,23 +218,23 @@ class KendallsCorrelationTest extends PearsonsCorrelationTest {
 
     @Test
     void testTwoElements() {
-        final double[] xArray = new double[] {2.0, 1.0};
-        final double[] yArray = new double[] {1.0, 2.0};
+        final double[] xArray = new double[]{2.0, 1.0};
+        final double[] yArray = new double[]{1.0, 2.0};
         assertEquals(-1.0, correlation.correlation(xArray, yArray), Double.MIN_VALUE);
     }
 
     @Test
     void test2dDoubleArray() {
-        final double[][] input = new double[][] {
-                new double[] {2.0, 1.0, 2.0},
-                new double[] {1.0, 2.0, 1.0},
-                new double[] {0.0, 0.0, 0.0}
+        final double[][] input = new double[][]{
+                new double[]{2.0, 1.0, 2.0},
+                new double[]{1.0, 2.0, 1.0},
+                new double[]{0.0, 0.0, 0.0}
         };
 
-        final double[][] expected = new double[][] {
-                new double[] {1.0, 1.0 / 3.0, 1.0},
-                new double[] {1.0 / 3.0, 1.0, 1.0 / 3.0},
-                new double[] {1.0, 1.0 / 3.0, 1.0}};
+        final double[][] expected = new double[][]{
+                new double[]{1.0, 1.0 / 3.0, 1.0},
+                new double[]{1.0 / 3.0, 1.0, 1.0 / 3.0},
+                new double[]{1.0, 1.0 / 3.0, 1.0}};
 
         assertEquals(correlation.computeCorrelationMatrix(input),
                 new BlockRealMatrix(expected));
@@ -243,16 +243,16 @@ class KendallsCorrelationTest extends PearsonsCorrelationTest {
 
     @Test
     void testBlockMatrix() {
-        final double[][] input = new double[][] {
-                new double[] {2.0, 1.0, 2.0},
-                new double[] {1.0, 2.0, 1.0},
-                new double[] {0.0, 0.0, 0.0}
+        final double[][] input = new double[][]{
+                new double[]{2.0, 1.0, 2.0},
+                new double[]{1.0, 2.0, 1.0},
+                new double[]{0.0, 0.0, 0.0}
         };
 
-        final double[][] expected = new double[][] {
-                new double[] {1.0, 1.0 / 3.0, 1.0},
-                new double[] {1.0 / 3.0, 1.0, 1.0 / 3.0},
-                new double[] {1.0, 1.0 / 3.0, 1.0}};
+        final double[][] expected = new double[][]{
+                new double[]{1.0, 1.0 / 3.0, 1.0},
+                new double[]{1.0 / 3.0, 1.0, 1.0 / 3.0},
+                new double[]{1.0, 1.0 / 3.0, 1.0}};
 
         assertEquals(
                 correlation.computeCorrelationMatrix(new BlockRealMatrix(input)),
@@ -276,10 +276,10 @@ class KendallsCorrelationTest extends PearsonsCorrelationTest {
         double[] xArray = new double[120000];
         double[] yArray = new double[120000];
         for (int i = 0; i < xArray.length; ++i) {
-            xArray[i] =  rng.nextDouble();
+            xArray[i] = rng.nextDouble();
         }
         for (int i = 0; i < yArray.length; ++i) {
-            yArray[i] =  rng.nextDouble();
+            yArray[i] = rng.nextDouble();
         }
         double coefficient = correlation.correlation(xArray, yArray);
         assertTrue(1.0 >= coefficient && -1.0 <= coefficient);

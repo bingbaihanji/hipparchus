@@ -38,51 +38,60 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Tests for overlapping state events. Also tests an event function that does
+/**
+ * Tests for overlapping state events. Also tests an event function that does
  * not converge to zero, but does have values of opposite sign around its root.
  */
 public class OverlappingEventsTest implements OrdinaryDifferentialEquation {
 
-    /** Expected event times for first event. */
+    /**
+     * Expected event times for first event.
+     */
     private static final double[] EVENT_TIMES1 = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0,
-                                                  7.0, 8.0, 9.0};
+            7.0, 8.0, 9.0};
 
-    /** Expected event times for second event. */
+    /**
+     * Expected event times for second event.
+     */
     private static final double[] EVENT_TIMES2 = {0.5, 1.0, 1.5, 2.0, 2.5, 3.0,
-                                                  3.5, 4.0, 4.5, 5.0, 5.5, 6.0,
-                                                  6.5, 7.0, 7.5, 8.0, 8.5, 9.0,
-                                                  9.5};
+            3.5, 4.0, 4.5, 5.0, 5.5, 6.0,
+            6.5, 7.0, 7.5, 8.0, 8.5, 9.0,
+            9.5};
 
-    /** Test for events that occur at the exact same time, but due to numerical
+    /**
+     * Test for events that occur at the exact same time, but due to numerical
      * calculations occur very close together instead. Uses event type 0. See
      * {@link org.hipparchus.ode.events.ODEEventDetector#g(org.hipparchus.ode.ODEStateAndDerivative)}
      * ODEEventDetector.g(stateAndDerivative)}.
      */
     @Test
     void testOverlappingEvents0()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         test(0);
     }
 
-    /** Test for events that occur at the exact same time, but due to numerical
+    /**
+     * Test for events that occur at the exact same time, but due to numerical
      * calculations occur very close together instead. Uses event type 1. See
      * {@link org.hipparchus.ode.events.ODEEventDetector#g(org.hipparchus.ode.ODEStateAndDerivative)}
-     *      * ODEEventDetector.g(stateAndDerivative)}.
+     * * ODEEventDetector.g(stateAndDerivative)}.
      */
     @Test
     void testOverlappingEvents1()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         test(1);
     }
 
-    /** Test for events that occur at the exact same time, but due to numerical
+    /**
+     * Test for events that occur at the exact same time, but due to numerical
      * calculations occur very close together instead.
+     *
      * @param eventType the type of events to use. See
-     * {@link org.hipparchus.ode.events.ODEEventDetector#g(org.hipparchus.ode.ODEStateAndDerivative)}
-      ODEEventDetector.g(stateAndDerivative)}.
+     *                  {@link org.hipparchus.ode.events.ODEEventDetector#g(org.hipparchus.ode.ODEStateAndDerivative)}
+     *                  ODEEventDetector.g(stateAndDerivative)}.
      */
     public void test(int eventType)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         double e = 1e-15;
         ODEIntegrator integrator = new DormandPrince853Integrator(e, 100.0, 1e-7, 1e-7);
         ODEEventDetector evt1 = new Event(0.1, e, 999, 0, eventType);
@@ -96,7 +105,7 @@ public class OverlappingEventsTest implements OrdinaryDifferentialEquation {
         List<Double> events2 = new ArrayList<Double>();
         while (t < tEnd) {
             final ODEStateAndDerivative finalState =
-                            integrator.integrate(this, new ODEState(t, y), tEnd);
+                    integrator.integrate(this, new ODEState(t, y), tEnd);
             t = finalState.getTime();
             y = finalState.getPrimaryState();
             //System.out.println("t=" + t + ",\t\ty=[" + y[0] + "," + y[1] + "]");
@@ -113,47 +122,55 @@ public class OverlappingEventsTest implements OrdinaryDifferentialEquation {
         }
         assertEquals(EVENT_TIMES1.length, events1.size());
         assertEquals(EVENT_TIMES2.length, events2.size());
-        for(int i = 0; i < EVENT_TIMES1.length; i++) {
+        for (int i = 0; i < EVENT_TIMES1.length; i++) {
             assertEquals(EVENT_TIMES1[i], events1.get(i), 1e-7);
         }
-        for(int i = 0; i < EVENT_TIMES2.length; i++) {
+        for (int i = 0; i < EVENT_TIMES2.length; i++) {
             assertEquals(EVENT_TIMES2[i], events2.get(i), 1e-7);
         }
         //System.out.println();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     public int getDimension() {
         return 2;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     public double[] computeDerivatives(double t, double[] y) {
-        return new double[] { 1.0, 2.0 };
+        return new double[]{1.0, 2.0};
     }
 
-    /** State events for this unit test. */
+    /**
+     * State events for this unit test.
+     */
     private class Event implements ODEEventDetector {
 
-        private final AdaptableInterval             maxCheck;
-        private final int                           maxIter;
+        private final AdaptableInterval maxCheck;
+        private final int maxIter;
         private final BracketingNthOrderBrentSolver solver;
-        private final int                           idx;
-        private final int                           eventType;
+        private final int idx;
+        private final int eventType;
 
-        /** Constructor for the {@link Event} class.
-         * @param maxCheck maximum checking interval, must be strictly positive (s)
+        /**
+         * Constructor for the {@link Event} class.
+         *
+         * @param maxCheck  maximum checking interval, must be strictly positive (s)
          * @param threshold convergence threshold (s)
-         * @param maxIter maximum number of iterations in the event time search
-         * @param idx the index of the continuous variable to use
+         * @param maxIter   maximum number of iterations in the event time search
+         * @param idx       the index of the continuous variable to use
          * @param eventType the type of event to use. See {@link #g}
          */
         public Event(final double maxCheck, final double threshold, final int maxIter,
                      final int idx, final int eventType) {
-            this.maxCheck  = (s, isForward) -> maxCheck;
-            this.maxIter   = maxIter;
-            this.solver    = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
-            this.idx       = idx;
+            this.maxCheck = (s, isForward) -> maxCheck;
+            this.maxIter = maxIter;
+            this.solver = new BracketingNthOrderBrentSolver(0, threshold, 0, 5);
+            this.idx = idx;
             this.eventType = eventType;
         }
 
@@ -173,10 +190,12 @@ public class OverlappingEventsTest implements OrdinaryDifferentialEquation {
             return (state, detector, increasing) -> Action.STOP;
         }
 
-        /** {@inheritDoc} */
+        /**
+         * {@inheritDoc}
+         */
         public double g(ODEStateAndDerivative s) {
             return (eventType == 0) ? s.getPrimaryState()[idx] >= 1.0 ? 1.0 : -1.0
-                                    : s.getPrimaryState()[idx] - 1.0;
+                    : s.getPrimaryState()[idx] - 1.0;
         }
 
     }

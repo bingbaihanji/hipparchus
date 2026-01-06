@@ -17,24 +17,31 @@
 
 package org.hipparchus.linear;
 
-/** Matrix decomposer using LU-decomposition.
+/**
+ * Matrix decomposer using LU-decomposition.
+ *
  * @since 1.3
  */
 public class LUDecomposer implements MatrixDecomposer {
 
-    /** Threshold under which a matrix is considered singular. */
+    /**
+     * Threshold under which a matrix is considered singular.
+     */
     private final double singularityThreshold;
 
     /**
      * Creates a LU decomposer with specify threshold for several matrices.
+     *
      * @param singularityThreshold threshold (based on partial row norm)
-     * under which a matrix is considered singular
+     *                             under which a matrix is considered singular
      */
     public LUDecomposer(final double singularityThreshold) {
         this.singularityThreshold = singularityThreshold;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DecompositionSolver decompose(final RealMatrix a) {
         return new LUDecomposition(a, singularityThreshold).getSolver();

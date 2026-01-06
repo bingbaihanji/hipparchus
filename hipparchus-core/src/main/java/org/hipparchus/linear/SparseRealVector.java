@@ -24,21 +24,23 @@ package org.hipparchus.linear;
 /**
  * Marker class for RealVectors that require sparse backing storage
  * <p>
- *  Caveat: Implementation are allowed to assume that, for any {@code x},
- *  the equality {@code x * 0d == 0d} holds. But it is is not true for
- *  {@code NaN}. Moreover, zero entries will lose their sign.
- *  Some operations (that involve {@code NaN} and/or infinities) may
- *  thus give incorrect results, like multiplications, divisions or
- *  functions mapping.
+ * Caveat: Implementation are allowed to assume that, for any {@code x},
+ * the equality {@code x * 0d == 0d} holds. But it is is not true for
+ * {@code NaN}. Moreover, zero entries will lose their sign.
+ * Some operations (that involve {@code NaN} and/or infinities) may
+ * thus give incorrect results, like multiplications, divisions or
+ * functions mapping.
  * </p>
  */
 public abstract class SparseRealVector extends RealVector {
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     protected SparseRealVector() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy

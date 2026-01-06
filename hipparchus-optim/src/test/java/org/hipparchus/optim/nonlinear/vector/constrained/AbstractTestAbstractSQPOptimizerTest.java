@@ -23,26 +23,26 @@ public abstract class AbstractTestAbstractSQPOptimizerTest extends AbstractConst
 
     @Test
     public void test1() {
-        QuadraticFunction q = new QuadraticFunction(new double[][] { { 4.0, -2.0 }, { -2.0, 4.0 } },
-                                                    new double[] { 6.0, 0.0 },
-                                                    0.0);
+        QuadraticFunction q = new QuadraticFunction(new double[][]{{4.0, -2.0}, {-2.0, 4.0}},
+                new double[]{6.0, 0.0},
+                0.0);
 
         // y = 1
-        LinearEqualityConstraint eqc = new LinearEqualityConstraint(new double[][] { { 0.0, 1.0 } },
-                                                                    new double[] { 1.0 });
+        LinearEqualityConstraint eqc = new LinearEqualityConstraint(new double[][]{{0.0, 1.0}},
+                new double[]{1.0});
 
 
         // x > 0, y > 0, x + y > 2
-        LinearInequalityConstraint ineqc = new LinearInequalityConstraint(new double[][] { { 1.0, 0.0 }, { 0.0, 1.0 }, { 1.0, 1.0 } },
-                                                                          new double[] { 0.0, 0.0, 2.0 });
+        LinearInequalityConstraint ineqc = new LinearInequalityConstraint(new double[][]{{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}},
+                new double[]{0.0, 0.0, 2.0});
 
 
-        doTestProblem(new double[] {  1, 1 },       2.5e-5,
-                      new double[] { -6, 0, 0, 8 }, 2.6e-4,
-                      8, 2.0e-4,
-                      new ObjectiveFunction(q),
-                      new double[] { 3.5, 3.5 },
-                      eqc, ineqc);
+        doTestProblem(new double[]{1, 1}, 2.5e-5,
+                new double[]{-6, 0, 0, 8}, 2.6e-4,
+                8, 2.0e-4,
+                new ObjectiveFunction(q),
+                new double[]{3.5, 3.5},
+                eqc, ineqc);
 
     }
 

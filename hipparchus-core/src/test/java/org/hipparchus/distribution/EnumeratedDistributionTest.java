@@ -24,43 +24,41 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class EnumeratedDistributionTest {
 
     @Test
     void testCheckAndNormalizeBadArguments() {
-        double[] bad = new double[] {-1, 0, 1, 1};
+        double[] bad = new double[]{-1, 0, 1, 1};
         try {
             EnumeratedDistribution.checkAndNormalize(bad);
             fail("Expecting IAE - negative probability");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
-        bad = new double[] {0, Double.NaN, 1, 1};
+        bad = new double[]{0, Double.NaN, 1, 1};
         try {
             EnumeratedDistribution.checkAndNormalize(bad);
             fail("Expecting IAE - NaN probability");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
-        bad = new double[] {0, Double.POSITIVE_INFINITY, 1, 1};
+        bad = new double[]{0, Double.POSITIVE_INFINITY, 1, 1};
         try {
             EnumeratedDistribution.checkAndNormalize(bad);
             fail("Expecting IAE - infinite probability");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
-        bad = new double[] {0, 0, 0, 0};
+        bad = new double[]{0, 0, 0, 0};
         try {
             EnumeratedDistribution.checkAndNormalize(bad);
             fail("Expecting IAE - no positive probabilities");
         } catch (MathIllegalArgumentException ex) {
             // expected
         }
-        bad = new double[] {};
+        bad = new double[]{};
         try {
             EnumeratedDistribution.checkAndNormalize(bad);
             fail("Expecting IAE - empty probability array");
@@ -78,13 +76,13 @@ class EnumeratedDistributionTest {
 
     @Test
     void testCheckAndNormalize() {
-        double[] p = new double[] {0, 2, 2, 1};
+        double[] p = new double[]{0, 2, 2, 1};
         double[] normP = EnumeratedDistribution.checkAndNormalize(p);
         assertEquals(0, normP[0], 0);
         assertEquals(0.4, normP[1], 0);
         assertEquals(0.4, normP[2], 0);
         assertEquals(0.2, normP[3], 0);
-        p = new double[] {0.2, 0.2, 0.4, 0.2};
+        p = new double[]{0.2, 0.2, 0.4, 0.2};
         assertTrue(MathArrays.equals(p, EnumeratedDistribution.checkAndNormalize(p)));
     }
 

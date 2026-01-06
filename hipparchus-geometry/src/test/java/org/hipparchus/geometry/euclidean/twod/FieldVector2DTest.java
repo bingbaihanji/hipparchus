@@ -23,21 +23,13 @@ import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathRuntimeException;
 import org.hipparchus.geometry.LocalizedGeometryFormats;
-import org.hipparchus.util.Binary64Field;
-import org.hipparchus.util.FastMath;
-import org.hipparchus.util.MathArrays;
-import org.hipparchus.util.MathUtils;
-import org.hipparchus.util.SinCos;
+import org.hipparchus.util.*;
 import org.junit.jupiter.api.Test;
 
 import java.text.NumberFormat;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FieldVector2DTest {
 
@@ -127,9 +119,9 @@ class FieldVector2DTest {
     }
 
     private <T extends CalculusFieldElement<T>> void doTestConstructors(final Field<T> field) {
-        final T p40 = field.getZero().add( 4.0);
-        final T p20 = field.getZero().add( 2.0);
-        final T p25 = field.getZero().add( 2.5);
+        final T p40 = field.getZero().add(4.0);
+        final T p20 = field.getZero().add(2.0);
+        final T p25 = field.getZero().add(2.5);
         final T p10 = field.getOne();
         final T m05 = field.getZero().add(-0.5);
         final T m30 = field.getZero().add(-3.0);
@@ -150,37 +142,37 @@ class FieldVector2DTest {
         check(new FieldVector2D<>(p20, new Vector2D(2.5, -0.5)), 5.0, -1.0, 1.0e-15);
         check(new FieldVector2D<>(2, new FieldVector2D<>(p25, m05)), 5.0, -1.0, 1.0e-15);
         check(new FieldVector2D<>(p20, new FieldVector2D<>(p25, m05), m30, new FieldVector2D<>(m05, p40)),
-              6.5, -13.0, 1.0e-15);
+                6.5, -13.0, 1.0e-15);
         check(new FieldVector2D<>(p20, new Vector2D(2.5, -0.5), m30, new Vector2D(-0.5, 4.0)),
-              6.5, -13.0, 1.0e-15);
+                6.5, -13.0, 1.0e-15);
         check(new FieldVector2D<>(2.0, new FieldVector2D<>(p25, m05), -3.0, new FieldVector2D<>(m05, p40)),
-              6.5, -13.0, 1.0e-15);
+                6.5, -13.0, 1.0e-15);
         check(new FieldVector2D<>(p20, new FieldVector2D<>(p25, m05), m30, new FieldVector2D<>(m05, p40),
-                                  p40, new FieldVector2D<>(p25, m30)),
-              16.5, -25.0, 1.0e-15);
+                        p40, new FieldVector2D<>(p25, m30)),
+                16.5, -25.0, 1.0e-15);
         check(new FieldVector2D<>(p20, new Vector2D(2.5, -0.5), m30, new Vector2D(-0.5, 4.0),
-                                  p40, new Vector2D(2.5, -3.0)),
-              16.5, -25.0, 1.0e-15);
+                        p40, new Vector2D(2.5, -3.0)),
+                16.5, -25.0, 1.0e-15);
         check(new FieldVector2D<>(2.0, new FieldVector2D<>(p25, m05), -3.0, new FieldVector2D<>(m05, p40),
-                                  4.0, new FieldVector2D<>(p25, m30)),
-              16.5, -25.0, 1.0e-15);
+                        4.0, new FieldVector2D<>(p25, m30)),
+                16.5, -25.0, 1.0e-15);
         check(new FieldVector2D<>(p20, new FieldVector2D<>(p25, m05), m30, new FieldVector2D<>(m05, p40),
-                                  p40, new FieldVector2D<>(p25, m30), p10, new FieldVector2D<>(p10, p10)),
-              17.5, -24.0, 1.0e-15);
+                        p40, new FieldVector2D<>(p25, m30), p10, new FieldVector2D<>(p10, p10)),
+                17.5, -24.0, 1.0e-15);
         check(new FieldVector2D<>(p20, new Vector2D(2.5, -0.5), m30, new Vector2D(-0.5, 4.0),
-                                  p40, new Vector2D(2.5, -3.0), p10, new Vector2D(1.0, 1.0)),
-              17.5, -24.0, 1.0e-15);
+                        p40, new Vector2D(2.5, -3.0), p10, new Vector2D(1.0, 1.0)),
+                17.5, -24.0, 1.0e-15);
         check(new FieldVector2D<>(2.0, new FieldVector2D<>(p25, m05), -3.0, new FieldVector2D<>(m05, p40),
-                                  4.0, new FieldVector2D<>(p25, m30),  1.0, new FieldVector2D<>(p10, p10)),
-              17.5, -24.0, 1.0e-15);
+                        4.0, new FieldVector2D<>(p25, m30), 1.0, new FieldVector2D<>(p10, p10)),
+                17.5, -24.0, 1.0e-15);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestConstants(final Field<T> field) {
-        check(FieldVector2D.getZero(field),    0.0,  0.0, 1.0e-15);
-        check(FieldVector2D.getPlusI(field),   1.0,  0.0, 1.0e-15);
-        check(FieldVector2D.getMinusI(field), -1.0,  0.0, 1.0e-15);
-        check(FieldVector2D.getPlusJ(field),   0.0,  1.0, 1.0e-15);
-        check(FieldVector2D.getMinusJ(field),  0.0, -1.0, 1.0e-15);
+        check(FieldVector2D.getZero(field), 0.0, 0.0, 1.0e-15);
+        check(FieldVector2D.getPlusI(field), 1.0, 0.0, 1.0e-15);
+        check(FieldVector2D.getMinusI(field), -1.0, 0.0, 1.0e-15);
+        check(FieldVector2D.getPlusJ(field), 0.0, 1.0, 1.0e-15);
+        check(FieldVector2D.getMinusJ(field), 0.0, -1.0, 1.0e-15);
         check(FieldVector2D.getPositiveInfinity(field), Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, 1.0e-15);
         check(FieldVector2D.getNegativeInfinity(field), Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, 1.0e-15);
         assertTrue(Double.isNaN(FieldVector2D.getNaN(field).getX().getReal()));
@@ -189,8 +181,8 @@ class FieldVector2DTest {
 
     private <T extends CalculusFieldElement<T>> void doTestToMethods(final Field<T> field) {
         final FieldVector2D<T> v = new FieldVector2D<>(field, new Vector2D(2.5, -0.5));
-        assertEquals( 2,   v.toArray().length);
-        assertEquals( 2.5, v.toArray()[0].getReal(), 1.0e-15);
+        assertEquals(2, v.toArray().length);
+        assertEquals(2.5, v.toArray()[0].getReal(), 1.0e-15);
         assertEquals(-0.5, v.toArray()[1].getReal(), 1.0e-15);
         assertEquals(new Vector2D(2.5, -0.5), v.toVector2D());
         assertEquals("{2.5; -0.5}", v.toString().replaceAll(",", "."));
@@ -199,10 +191,10 @@ class FieldVector2DTest {
 
     private <T extends CalculusFieldElement<T>> void doTestNorms(final Field<T> field) {
         final FieldVector2D<T> v = new FieldVector2D<>(field, new Vector2D(3.0, -4.0));
-        assertEquals( 7.0, v.getNorm1().getReal(),   1.0e-15);
-        assertEquals( 5.0, v.getNorm().getReal(),    1.0e-15);
-        assertEquals(25.0, v.getNorm2Sq().getReal(),  1.0e-15);
-        assertEquals( 4.0, v.getNormInf().getReal(), 1.0e-15);
+        assertEquals(7.0, v.getNorm1().getReal(), 1.0e-15);
+        assertEquals(5.0, v.getNorm().getReal(), 1.0e-15);
+        assertEquals(25.0, v.getNorm2Sq().getReal(), 1.0e-15);
+        assertEquals(4.0, v.getNormInf().getReal(), 1.0e-15);
     }
 
     @Deprecated
@@ -213,25 +205,25 @@ class FieldVector2DTest {
     }
 
     private <T extends CalculusFieldElement<T>> void doTestDistances(final Field<T> field) {
-        final FieldVector2D<T> u = new FieldVector2D<>(field, new Vector2D( 2.0, -2.0));
-        final FieldVector2D<T> v = new FieldVector2D<>(field, new Vector2D(-1.0,  2.0));
-        assertEquals( 7.0, FieldVector2D.distance1(u, v).getReal(),   1.0e-15);
-        assertEquals( 5.0, FieldVector2D.distance(u, v).getReal(),    1.0e-15);
-        assertEquals(25.0, FieldVector2D.distanceSq(u, v).getReal(),  1.0e-15);
-        assertEquals( 4.0, FieldVector2D.distanceInf(u, v).getReal(), 1.0e-15);
-        assertEquals( 7.0, FieldVector2D.distance1(u, v.toVector2D()).getReal(),   1.0e-15);
-        assertEquals( 5.0, FieldVector2D.distance(u, v.toVector2D()).getReal(),    1.0e-15);
-        assertEquals(25.0, FieldVector2D.distanceSq(u, v.toVector2D()).getReal(),  1.0e-15);
-        assertEquals( 4.0, FieldVector2D.distanceInf(u, v.toVector2D()).getReal(), 1.0e-15);
-        assertEquals( 7.0, FieldVector2D.distance1(u.toVector2D(), v).getReal(),   1.0e-15);
-        assertEquals( 5.0, FieldVector2D.distance(u.toVector2D(), v).getReal(),    1.0e-15);
-        assertEquals(25.0, FieldVector2D.distanceSq(u.toVector2D(), v).getReal(),  1.0e-15);
-        assertEquals( 4.0, FieldVector2D.distanceInf(u.toVector2D(), v).getReal(), 1.0e-15);
+        final FieldVector2D<T> u = new FieldVector2D<>(field, new Vector2D(2.0, -2.0));
+        final FieldVector2D<T> v = new FieldVector2D<>(field, new Vector2D(-1.0, 2.0));
+        assertEquals(7.0, FieldVector2D.distance1(u, v).getReal(), 1.0e-15);
+        assertEquals(5.0, FieldVector2D.distance(u, v).getReal(), 1.0e-15);
+        assertEquals(25.0, FieldVector2D.distanceSq(u, v).getReal(), 1.0e-15);
+        assertEquals(4.0, FieldVector2D.distanceInf(u, v).getReal(), 1.0e-15);
+        assertEquals(7.0, FieldVector2D.distance1(u, v.toVector2D()).getReal(), 1.0e-15);
+        assertEquals(5.0, FieldVector2D.distance(u, v.toVector2D()).getReal(), 1.0e-15);
+        assertEquals(25.0, FieldVector2D.distanceSq(u, v.toVector2D()).getReal(), 1.0e-15);
+        assertEquals(4.0, FieldVector2D.distanceInf(u, v.toVector2D()).getReal(), 1.0e-15);
+        assertEquals(7.0, FieldVector2D.distance1(u.toVector2D(), v).getReal(), 1.0e-15);
+        assertEquals(5.0, FieldVector2D.distance(u.toVector2D(), v).getReal(), 1.0e-15);
+        assertEquals(25.0, FieldVector2D.distanceSq(u.toVector2D(), v).getReal(), 1.0e-15);
+        assertEquals(4.0, FieldVector2D.distanceInf(u.toVector2D(), v).getReal(), 1.0e-15);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestAdd(final Field<T> field) {
-        final FieldVector2D<T> u = new FieldVector2D<>(field, new Vector2D( 2.0, -2.0));
-        final FieldVector2D<T> v = new FieldVector2D<>(field, new Vector2D(-1.0,  2.0));
+        final FieldVector2D<T> u = new FieldVector2D<>(field, new Vector2D(2.0, -2.0));
+        final FieldVector2D<T> v = new FieldVector2D<>(field, new Vector2D(-1.0, 2.0));
         check(u.add(v), 1.0, 0.0, 1.0e-15);
         check(u.add(v.toVector2D()), 1.0, 0.0, 1.0e-15);
         check(u.add(field.getZero().add(5), v), -3.0, 8.0, 1.0e-15);
@@ -241,8 +233,8 @@ class FieldVector2DTest {
     }
 
     private <T extends CalculusFieldElement<T>> void doTestSubtract(final Field<T> field) {
-        final FieldVector2D<T> u = new FieldVector2D<>(field, new Vector2D( 2.0, -2.0));
-        final FieldVector2D<T> v = new FieldVector2D<>(field, new Vector2D( 1.0, -2.0));
+        final FieldVector2D<T> u = new FieldVector2D<>(field, new Vector2D(2.0, -2.0));
+        final FieldVector2D<T> v = new FieldVector2D<>(field, new Vector2D(1.0, -2.0));
         check(u.subtract(v), 1.0, 0.0, 1.0e-15);
         check(u.subtract(v.toVector2D()), 1.0, 0.0, 1.0e-15);
         check(u.subtract(field.getZero().add(5), v), -3.0, 8.0, 1.0e-15);
@@ -271,21 +263,21 @@ class FieldVector2DTest {
         final double alpha = 0.01;
         final SinCos sc = FastMath.sinCos(alpha);
         assertEquals(alpha,
-                     FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(sc.cos(), sc.sin())),
-                                         FieldVector2D.getPlusI(field)).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(sc.cos(), sc.sin())),
+                        FieldVector2D.getPlusI(field)).getReal(),
+                1.0e-15);
         assertEquals(FastMath.PI - alpha,
-                     FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(-sc.cos(), sc.sin())),
-                                         FieldVector2D.getPlusI(field)).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(-sc.cos(), sc.sin())),
+                        FieldVector2D.getPlusI(field)).getReal(),
+                1.0e-15);
         assertEquals(MathUtils.SEMI_PI - alpha,
-                     FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(sc.sin(), sc.cos())),
-                                         FieldVector2D.getPlusI(field)).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(sc.sin(), sc.cos())),
+                        FieldVector2D.getPlusI(field)).getReal(),
+                1.0e-15);
         assertEquals(MathUtils.SEMI_PI + alpha,
-                     FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(-sc.sin(), sc.cos())),
-                                         FieldVector2D.getPlusI(field)).getReal(),
-                            1.0e-15);
+                FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(-sc.sin(), sc.cos())),
+                        FieldVector2D.getPlusI(field)).getReal(),
+                1.0e-15);
         try {
             FieldVector2D.angle(FieldVector2D.getZero(field), Vector2D.PLUS_I);
             fail("an exception should habe been thrown");
@@ -293,21 +285,21 @@ class FieldVector2DTest {
             assertEquals(LocalizedCoreFormats.ZERO_NORM, mre.getSpecifier());
         }
         assertEquals(alpha,
-                     FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(sc.cos(), sc.sin())),
-                                         Vector2D.PLUS_I).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(sc.cos(), sc.sin())),
+                        Vector2D.PLUS_I).getReal(),
+                1.0e-15);
         assertEquals(FastMath.PI - alpha,
-                     FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(-sc.cos(), sc.sin())),
-                                         Vector2D.PLUS_I).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(-sc.cos(), sc.sin())),
+                        Vector2D.PLUS_I).getReal(),
+                1.0e-15);
         assertEquals(MathUtils.SEMI_PI - alpha,
-                     FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(sc.sin(), sc.cos())),
-                                         Vector2D.PLUS_I).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(sc.sin(), sc.cos())),
+                        Vector2D.PLUS_I).getReal(),
+                1.0e-15);
         assertEquals(MathUtils.SEMI_PI + alpha,
-                     FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(-sc.sin(), sc.cos())),
-                                         Vector2D.PLUS_I).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new FieldVector2D<>(field, new Vector2D(-sc.sin(), sc.cos())),
+                        Vector2D.PLUS_I).getReal(),
+                1.0e-15);
         try {
             FieldVector2D.angle(Vector2D.ZERO, FieldVector2D.getPlusI(field));
             fail("an exception should habe been thrown");
@@ -315,21 +307,21 @@ class FieldVector2DTest {
             assertEquals(LocalizedCoreFormats.ZERO_NORM, mre.getSpecifier());
         }
         assertEquals(alpha,
-                     FieldVector2D.angle(new Vector2D(sc.cos(), sc.sin()),
-                                         FieldVector2D.getPlusI(field)).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new Vector2D(sc.cos(), sc.sin()),
+                        FieldVector2D.getPlusI(field)).getReal(),
+                1.0e-15);
         assertEquals(FastMath.PI - alpha,
-                     FieldVector2D.angle(new Vector2D(-sc.cos(), sc.sin()),
-                                         FieldVector2D.getPlusI(field)).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new Vector2D(-sc.cos(), sc.sin()),
+                        FieldVector2D.getPlusI(field)).getReal(),
+                1.0e-15);
         assertEquals(MathUtils.SEMI_PI - alpha,
-                     FieldVector2D.angle(new Vector2D(sc.sin(), sc.cos()),
-                                         FieldVector2D.getPlusI(field)).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new Vector2D(sc.sin(), sc.cos()),
+                        FieldVector2D.getPlusI(field)).getReal(),
+                1.0e-15);
         assertEquals(MathUtils.SEMI_PI + alpha,
-                     FieldVector2D.angle(new Vector2D(-sc.sin(), sc.cos()),
-                                         FieldVector2D.getPlusI(field)).getReal(),
-                     1.0e-15);
+                FieldVector2D.angle(new Vector2D(-sc.sin(), sc.cos()),
+                        FieldVector2D.getPlusI(field)).getReal(),
+                1.0e-15);
     }
 
 
@@ -403,25 +395,25 @@ class FieldVector2DTest {
 
     private <T extends CalculusFieldElement<T>> void doTestOrientation(final Field<T> field) {
         assertTrue(FieldVector2D.orientation(new FieldVector2D<>(field, new Vector2D(0, 0)),
-                                                    new FieldVector2D<>(field, new Vector2D(1, 0)),
-                                                    new FieldVector2D<>(field, new Vector2D(1, 1))).getReal() > 0);
+                new FieldVector2D<>(field, new Vector2D(1, 0)),
+                new FieldVector2D<>(field, new Vector2D(1, 1))).getReal() > 0);
         assertTrue(FieldVector2D.orientation(new FieldVector2D<>(field, new Vector2D(1, 0)),
-                                                    new FieldVector2D<>(field, new Vector2D(0, 0)),
-                                                    new FieldVector2D<>(field, new Vector2D(1, 1))).getReal() < 0);
+                new FieldVector2D<>(field, new Vector2D(0, 0)),
+                new FieldVector2D<>(field, new Vector2D(1, 1))).getReal() < 0);
         assertEquals(0.0,
-                            FieldVector2D.orientation(new FieldVector2D<>(field, new Vector2D(0, 0)),
-                                                      new FieldVector2D<>(field, new Vector2D(1, 0)),
-                                                      new FieldVector2D<>(field, new Vector2D(1, 0))).getReal(),
-                            1.0e-15);
+                FieldVector2D.orientation(new FieldVector2D<>(field, new Vector2D(0, 0)),
+                        new FieldVector2D<>(field, new Vector2D(1, 0)),
+                        new FieldVector2D<>(field, new Vector2D(1, 0))).getReal(),
+                1.0e-15);
         assertEquals(0.0,
-                            FieldVector2D.orientation(new FieldVector2D<>(field, new Vector2D(0, 0)),
-                                                      new FieldVector2D<>(field, new Vector2D(1, 0)),
-                                                      new FieldVector2D<>(field, new Vector2D(2, 0))).getReal(),
-                            1.0e-15);
+                FieldVector2D.orientation(new FieldVector2D<>(field, new Vector2D(0, 0)),
+                        new FieldVector2D<>(field, new Vector2D(1, 0)),
+                        new FieldVector2D<>(field, new Vector2D(2, 0))).getReal(),
+                1.0e-15);
     }
 
     private <T extends CalculusFieldElement<T>> void check(final FieldVector2D<T> v,
-                                                       final double x, final double y, final double tol) {
+                                                           final double x, final double y, final double tol) {
         assertEquals(x, v.getX().getReal(), tol);
         assertEquals(y, v.getY().getReal(), tol);
     }

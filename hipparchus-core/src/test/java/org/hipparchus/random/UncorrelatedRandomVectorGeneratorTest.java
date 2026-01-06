@@ -30,13 +30,13 @@ public class UncorrelatedRandomVectorGeneratorTest {
     private UncorrelatedRandomVectorGenerator generator;
 
     public UncorrelatedRandomVectorGeneratorTest() {
-        mean              = new double[] {0.0, 1.0, -3.0, 2.3};
-        standardDeviation = new double[] {1.0, 2.0, 10.0, 0.1};
+        mean = new double[]{0.0, 1.0, -3.0, 2.3};
+        standardDeviation = new double[]{1.0, 2.0, 10.0, 0.1};
         RandomGenerator rg = new JDKRandomGenerator();
         rg.setSeed(17399225432l);
         generator =
-            new UncorrelatedRandomVectorGenerator(mean, standardDeviation,
-                    new GaussianRandomGenerator(rg));
+                new UncorrelatedRandomVectorGenerator(mean, standardDeviation,
+                        new GaussianRandomGenerator(rg));
     }
 
     @Test

@@ -29,7 +29,9 @@ import org.junit.jupiter.api.Test;
  *
  */
 final class IllinoisSolverTest extends BaseSecantSolverAbstractTest {
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected UnivariateSolver getSolver() {
         UnivariateSolver solver = new IllinoisSolver();
@@ -37,10 +39,12 @@ final class IllinoisSolverTest extends BaseSecantSolverAbstractTest {
         return solver;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected int[] getQuinticEvalCounts() {
-        return new int[] {3, 7, 9, 10, 10, 10, 12, 12, 14, 15, 20};
+        return new int[]{3, 7, 9, 10, 10, 10, 12, 12, 14, 15, 20};
     }
 
     @Test

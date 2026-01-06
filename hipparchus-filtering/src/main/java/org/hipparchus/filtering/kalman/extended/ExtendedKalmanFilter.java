@@ -27,17 +27,22 @@ import org.hipparchus.linear.RealVector;
 
 /**
  * Kalman filter for {@link NonLinearProcess non-linear process}.
+ *
  * @param <T> the type of the measurements
  * @since 1.3
  */
 public class ExtendedKalmanFilter<T extends Measurement> extends AbstractKalmanFilter<T> {
 
-    /** Process to be estimated. */
+    /**
+     * Process to be estimated.
+     */
     private final NonLinearProcess<T> process;
 
-    /** Simple constructor.
-     * @param decomposer decomposer to use for the correction phase
-     * @param process non-linear process to estimate
+    /**
+     * Simple constructor.
+     *
+     * @param decomposer   decomposer to use for the correction phase
+     * @param process      non-linear process to estimate
      * @param initialState initial state
      */
     public ExtendedKalmanFilter(final MatrixDecomposer decomposer,
@@ -47,23 +52,25 @@ public class ExtendedKalmanFilter<T extends Measurement> extends AbstractKalmanF
         this.process = process;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ProcessEstimate estimationStep(final T measurement)
-        throws MathRuntimeException {
+            throws MathRuntimeException {
 
         // prediction phase
         final NonLinearEvolution evolution = process.getEvolution(getCorrected().getTime(),
-                                                                  getCorrected().getState(),
-                                                                  measurement);
+                getCorrected().getState(),
+                measurement);
 
         final RealMatrix stm = evolution.getStateTransitionMatrix();
         predict(evolution.getCurrentTime(), evolution.getCurrentState(),
                 stm, evolution.getProcessNoiseMatrix());
 
         // correction phase
-        final RealMatrix h          = evolution.getMeasurementJacobian();
-        final RealMatrix s          = computeInnovationCovarianceMatrix(measurement.getCovariance(), h);
+        final RealMatrix h = evolution.getMeasurementJacobian();
+        final RealMatrix s = computeInnovationCovarianceMatrix(measurement.getCovariance(), h);
         final RealVector innovation = (h == null) ? null : process.getInnovation(measurement, evolution, s);
         correct(measurement, stm, innovation, h, s);
 

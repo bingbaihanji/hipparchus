@@ -24,7 +24,7 @@ import org.hipparchus.util.FastMath;
 
 /**
  * This class is used in the junit tests for the ODE integrators.
-
+ *
  * <p>This specific problem correspond to torque-free motion of a solid body
  * with moments of inertia I₁, I₂, and I₃ with respect to body axes x, y, and z.
  * We use here the notations from Landau and Lifchitz Course of Theoretical Physics,
@@ -59,29 +59,38 @@ import org.hipparchus.util.FastMath;
  * This problem solves only solves the rotation rate part, whereas {@code TestProblem8}
  * solves the full motion (rotation rate and rotation).
  * </p>
-
  */
 public class TestProblem7 extends TestProblemAbstract {
 
-    /** Moments of inertia. */
+    /**
+     * Moments of inertia.
+     */
     final double i1;
     final double i2;
     final double i3;
 
-    /** Twice the angular kinetic energy. */
+    /**
+     * Twice the angular kinetic energy.
+     */
     final double twoE;
 
     final double m2;
 
-    /** Time scaling factor. */
+    /**
+     * Time scaling factor.
+     */
     final double tScale;
 
-    /** State scaling factors. */
+    /**
+     * State scaling factors.
+     */
     final double o1Scale;
     final double o2Scale;
     final double o3Scale;
 
-    /** Jacobi elliptic function. */
+    /**
+     * Jacobi elliptic function.
+     */
     final JacobiElliptic jacobi;
 
     /**
@@ -89,7 +98,7 @@ public class TestProblem7 extends TestProblemAbstract {
      */
     public TestProblem7() {
 
-        super(0.0, new double[] { 5.0, 0.0, 4.0 }, 4.0, new double[] { 1.0, 1.0, 1.0 });
+        super(0.0, new double[]{5.0, 0.0, 4.0}, 4.0, new double[]{1.0, 1.0, 1.0});
         i1 = 3.0 / 8.0;
         i2 = 1.0 / 2.0;
         i3 = 5.0 / 8.0;
@@ -98,9 +107,9 @@ public class TestProblem7 extends TestProblemAbstract {
         final double o12 = s0[0] * s0[0];
         final double o22 = s0[1] * s0[1];
         final double o32 = s0[2] * s0[2];
-        twoE    =  i1 * o12 + i2 * o22 + i3 * o32;
-        m2      =  i1 * i1 * o12 + i2 * i2 * o22 + i3 * i3 * o32;
-        tScale  = FastMath.sqrt((i3 - i2) * (m2 - twoE * i1) / (i1 * i2 * i3));
+        twoE = i1 * o12 + i2 * o22 + i3 * o32;
+        m2 = i1 * i1 * o12 + i2 * i2 * o22 + i3 * i3 * o32;
+        tScale = FastMath.sqrt((i3 - i2) * (m2 - twoE * i1) / (i1 * i2 * i3));
         o1Scale = FastMath.sqrt((twoE * i3 - m2) / (i1 * (i3 - i1)));
         o2Scale = FastMath.sqrt((twoE * i3 - m2) / (i2 * (i3 - i2)));
         o3Scale = FastMath.sqrt((m2 - twoE * i1) / (i3 * (i3 - i1)));
@@ -113,7 +122,7 @@ public class TestProblem7 extends TestProblemAbstract {
     @Override
     public double[] doComputeDerivatives(double t, double[] y) {
 
-        final  double[] yDot = new double[getDimension()];
+        final double[] yDot = new double[getDimension()];
 
         // compute the derivatives using Euler equations
         yDot[0] = y[1] * y[2] * (i2 - i3) / i1;
@@ -127,10 +136,10 @@ public class TestProblem7 extends TestProblemAbstract {
     @Override
     public double[] computeTheoreticalState(double t) {
         final CopolarN valuesN = jacobi.valuesN(t * tScale);
-        return new double[] {
-            o1Scale * valuesN.cn(),
-            o2Scale * valuesN.sn(),
-            o3Scale * valuesN.dn()
+        return new double[]{
+                o1Scale * valuesN.cn(),
+                o2Scale * valuesN.sn(),
+                o3Scale * valuesN.dn()
         };
     }
 

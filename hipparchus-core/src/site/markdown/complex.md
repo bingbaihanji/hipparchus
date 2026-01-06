@@ -14,7 +14,9 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 -->
+
 # Complex Numbers
+
 ## Overview
 
 The complex packages provides a complex number type as well as complex
@@ -30,9 +32,9 @@ the complex functionality found in Hipparchus.
 Complex functions and arithmetic operations are implemented in
 Hipparchus by applying standard computational formulas and
 following the rules for `java.lang.Double` arithmetic in
-handling infinite and `NaN` values.  No attempt is made
+handling infinite and `NaN` values. No attempt is made
 to comply with ANSII/IEC C99x Annex G or any other standard for
-Complex arithmetic.  See the class and method javadocs for the
+Complex arithmetic. See the class and method javadocs for the
 [Complex](../apidocs/org/hipparchus/complex/Complex.html)
 and
 [ComplexUtils](../apidocs/org/hipparchus/complex/ComplexUtils.html)
@@ -47,7 +49,7 @@ Complex numbers may also be created from polar representations
 using the `polar2Complex` method in `ComplexUtils`.
 
 The `Complex` class provides basic unary and binary
-complex number operations.  These operations provide the means to add,
+complex number operations. These operations provide the means to add,
 subtract, multiply and divide complex numbers along with other
 complex number functions similar to the real number functions found in
 `java.math.BigDecimal`:
@@ -59,7 +61,6 @@ complex number functions similar to the real number functions found in
             answer = lhs.subtract(rhs);  // subtract two complex numbers
             answer = lhs.abs();          // absolute value
             answer = lhs.conjugate(rhs); // complex conjugate
-
 
 ## Complex Transcendental Functions
 
@@ -76,7 +77,6 @@ and other complex values :
             answer = first.cos();        // cosine
             answer = first.pow(second);  // first raised to the power of second
 
-
 ## Complex Formatting and Parsing
 
 `Complex` instances can be converted to and from strings using the
@@ -90,7 +90,7 @@ like other formatting objects (e.g. `java.text.SimpleDateFormat`):
 
 To customize the formatting output, one or two
 `java.text.NumberFormat` instances can be used to construct
-a `ComplexFormat`.  These number formats control the
+a `ComplexFormat`. These number formats control the
 formatting of the real and imaginary values of the complex number:
 
     NumberFormat nf = NumberFormat.getInstance();
@@ -113,11 +113,11 @@ formatting of the real and imaginary values of the complex number:
     s = format.format(c); // s contains "1.110 + 2.2i"
 
 Another formatting customization provided by `ComplexFormat` is the text
-used for the imaginary designation.  By default, the imaginary notation is "i" but,
+used for the imaginary designation. By default, the imaginary notation is "i" but,
 it can be manipulated using the `setImaginaryCharacter` method.
 
 Formatting inverse operation, parsing, can also be performed by
-`ComplexFormat`.  Parse a complex number from a string,
+`ComplexFormat`. Parse a complex number from a string,
 simply call the `parse` method:
 
     ComplexFormat cf = new ComplexFormat();

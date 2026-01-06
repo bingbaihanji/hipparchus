@@ -16,8 +16,8 @@
  */
 package org.hipparchus.analysis;
 
-import org.hipparchus.Field;
 import org.hipparchus.CalculusFieldElement;
+import org.hipparchus.Field;
 
 /**
  * An interface representing a univariate matrix function for any field type.
@@ -26,8 +26,10 @@ import org.hipparchus.CalculusFieldElement;
  */
 public interface FieldUnivariateMatrixFunction {
 
-    /** Convert to a {@link CalculusFieldUnivariateMatrixFunction} with a specific type.
-     * @param <T> the type of the field elements
+    /**
+     * Convert to a {@link CalculusFieldUnivariateMatrixFunction} with a specific type.
+     *
+     * @param <T>   the type of the field elements
      * @param field field for the argument and value
      * @return converted function
      */
@@ -37,8 +39,9 @@ public interface FieldUnivariateMatrixFunction {
 
     /**
      * Compute the value for the function.
+     *
      * @param <T> the type of the field elements
-     * @param x the point for which the function value should be computed
+     * @param x   the point for which the function value should be computed
      * @return the value
      */
     <T extends CalculusFieldElement<T>> T[][] value(T x);

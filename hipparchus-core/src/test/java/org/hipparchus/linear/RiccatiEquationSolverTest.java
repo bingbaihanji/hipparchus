@@ -27,12 +27,12 @@ class RiccatiEquationSolverTest {
         // AA = [-3 2;1 1];
         // BB = [0;1];
 
-        RealMatrix A = MatrixUtils.createRealMatrix(new double[][] {
-            { -3, 2 }, { 1, 1 }
+        RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{
+                {-3, 2}, {1, 1}
         });
 
-        RealMatrix B = MatrixUtils.createRealMatrix(new double[][] {
-            { 0 }, { 1 }
+        RealMatrix B = MatrixUtils.createRealMatrix(new double[][]{
+                {0}, {1}
         });
 
         RealMatrix R = MatrixUtils.createRealIdentityMatrix(1);
@@ -40,8 +40,8 @@ class RiccatiEquationSolverTest {
 
         RiccatiEquationSolver a = new RiccatiEquationSolverImpl(A, B, Q, R);
 
-        RealMatrix P_expected = MatrixUtils.createRealMatrix(new double[][] {
-            { 0.3221, 0.7407 }, { 0.7407, 3.2277 }
+        RealMatrix P_expected = MatrixUtils.createRealMatrix(new double[][]{
+                {0.3221, 0.7407}, {0.7407, 3.2277}
         });
 
         checkEquals(P_expected, a.getP(), 1.0e-4);
@@ -58,12 +58,12 @@ class RiccatiEquationSolverTest {
         // AA = [3 -2;4 -1];
         // BB = [0;1];
 
-        RealMatrix A = MatrixUtils.createRealMatrix(new double[][] {
-            { 3, -2 }, { 4, -1 }
+        RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{
+                {3, -2}, {4, -1}
         });
 
-        RealMatrix B = MatrixUtils.createRealMatrix(new double[][] {
-            { 0 }, { 1 }
+        RealMatrix B = MatrixUtils.createRealMatrix(new double[][]{
+                {0}, {1}
         });
 
         RealMatrix R = MatrixUtils.createRealIdentityMatrix(1);
@@ -71,8 +71,8 @@ class RiccatiEquationSolverTest {
 
         RiccatiEquationSolver a = new RiccatiEquationSolverImpl(A, B, Q, R);
 
-        RealMatrix P_expected = MatrixUtils.createRealMatrix(new double[][] {
-            { 19.7598, -7.6430 }, { -7.6430, 4.7072 }
+        RealMatrix P_expected = MatrixUtils.createRealMatrix(new double[][]{
+                {19.7598, -7.6430}, {-7.6430, 4.7072}
         });
 
         checkEquals(P_expected, a.getP(), 1.0e-4);
@@ -89,15 +89,15 @@ class RiccatiEquationSolverTest {
     @Test
     void test_imaginary_6_6() {
 
-        RealMatrix A = MatrixUtils.createRealMatrix(new double[][] {
-            { 1, 0, 0, 1, 0, 0 }, { 1, 0, 0, 0, 1, 0 },
-            { 1, 0, 0, 0, 0, 1 }, { 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }
+        RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{
+                {1, 0, 0, 1, 0, 0}, {1, 0, 0, 0, 1, 0},
+                {1, 0, 0, 0, 0, 1}, {0, 0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}
         });
 
-        RealMatrix B = MatrixUtils.createRealMatrix(new double[][] {
-            { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { -0.0032, 0, 0 },
-            { 0, -0.0028, 0 }, { 0, 0, -0.0019 }
+        RealMatrix B = MatrixUtils.createRealMatrix(new double[][]{
+                {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {-0.0032, 0, 0},
+                {0, -0.0028, 0}, {0, 0, -0.0019}
         });
 
         RealMatrix R = MatrixUtils.createRealIdentityMatrix(3);
@@ -105,13 +105,13 @@ class RiccatiEquationSolverTest {
 
         RiccatiEquationSolver a = new RiccatiEquationSolverImpl(A, B, Q, R);
 
-        RealMatrix P_expected = MatrixUtils.createRealMatrix(new double[][] {
-            { 2.2791, 0.0036, 0.0045, 2.1121, 0.0628, 0.0982 },
-            { 0.0036, 0.0002, -0.0000, 0.0017, 0.0029, -0.0011 },
-            { 0.0045, -0.0000, 0.0003, 0.0022, -0.0011, 0.0034 },
-            { 2.1121, 0.0017, 0.0022, 2.0307, 0.0305, 0.0479 },
-            { 0.0628, 0.0029, -0.0011, 0.0305, 0.0746, -0.0387 },
-            { 0.0982, -0.0011, 0.0034, 0.0479, -0.0387, 0.0967 } });
+        RealMatrix P_expected = MatrixUtils.createRealMatrix(new double[][]{
+                {2.2791, 0.0036, 0.0045, 2.1121, 0.0628, 0.0982},
+                {0.0036, 0.0002, -0.0000, 0.0017, 0.0029, -0.0011},
+                {0.0045, -0.0000, 0.0003, 0.0022, -0.0011, 0.0034},
+                {2.1121, 0.0017, 0.0022, 2.0307, 0.0305, 0.0479},
+                {0.0628, 0.0029, -0.0011, 0.0305, 0.0746, -0.0387},
+                {0.0982, -0.0011, 0.0034, 0.0479, -0.0387, 0.0967}});
 
         checkEquals(P_expected, a.getP().scalarMultiply(1e-05), 1.0e-4);
 
@@ -133,28 +133,28 @@ class RiccatiEquationSolverTest {
         // Q = [1 0 0 0 0 0; 0 1 0 0 0 0; 0 0 1 0 0 0; 0 0 0 1 0 0; 0 0 0 0 1 0;
         // 0 0 0 0 0 1];
 
-        RealMatrix A = MatrixUtils.createRealMatrix(new double[][] {
-            { 0, 0, 0, 1, 0, 0 }, { 0, 0, 0, 0, 1, 0 },
-            { 0, 0, 0, 0, 0, 1 }, { 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }
+        RealMatrix A = MatrixUtils.createRealMatrix(new double[][]{
+                {0, 0, 0, 1, 0, 0}, {0, 0, 0, 0, 1, 0},
+                {0, 0, 0, 0, 0, 1}, {0, 0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}
         });
 
-        RealMatrix B = MatrixUtils.createRealMatrix(new double[][] {
-            { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { -0.0032, 0, 0 },
-            { 0, -0.0028, 0 }, { 0, 0, -0.0019 }
+        RealMatrix B = MatrixUtils.createRealMatrix(new double[][]{
+                {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {-0.0032, 0, 0},
+                {0, -0.0028, 0}, {0, 0, -0.0019}
         });
 
         RealMatrix R = MatrixUtils.createRealIdentityMatrix(3);
         RealMatrix Q = MatrixUtils.createRealIdentityMatrix(6);
         RiccatiEquationSolver a = new RiccatiEquationSolverImpl(A, B, Q, R);
 
-        RealMatrix P_expected = MatrixUtils.createRealMatrix(new double[][] {
-            { 25.02, 0.0, -0.0, 312.5, -0.0, -0.0 },
-            { -0.0, 26.7448, -0.0, -0.0, 357.1429, -0.0 },
-            { -0.0, -0.0, 32.4597, 0.0, -0.0, 526.3158 },
-            { 312.5, 0.0, 0.0, 7818.7475, 0.0, 0.0 },
-            { -0.0, 357.1429, -0.0, 0.0, 9551.7235, -0.0 },
-            { -0.0, -0.0, 526.3158, 0.0, -0.0, 17084.0482 }
+        RealMatrix P_expected = MatrixUtils.createRealMatrix(new double[][]{
+                {25.02, 0.0, -0.0, 312.5, -0.0, -0.0},
+                {-0.0, 26.7448, -0.0, -0.0, 357.1429, -0.0},
+                {-0.0, -0.0, 32.4597, 0.0, -0.0, 526.3158},
+                {312.5, 0.0, 0.0, 7818.7475, 0.0, 0.0},
+                {-0.0, 357.1429, -0.0, 0.0, 9551.7235, -0.0},
+                {-0.0, -0.0, 526.3158, 0.0, -0.0, 17084.0482}
         });
 
         checkEquals(P_expected, a.getP(), 1.0e-4);

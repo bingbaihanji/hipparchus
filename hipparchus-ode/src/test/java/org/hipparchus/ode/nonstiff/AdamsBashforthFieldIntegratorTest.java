@@ -32,14 +32,14 @@ class AdamsBashforthFieldIntegratorTest extends AdamsFieldIntegratorAbstractTest
     createIntegrator(Field<T> field, final int nSteps, final double minStep, final double maxStep,
                      final double scalAbsoluteTolerance, final double scalRelativeTolerance) {
         return new AdamsBashforthFieldIntegrator<T>(field, nSteps, minStep, maxStep,
-                        scalAbsoluteTolerance, scalRelativeTolerance);
+                scalAbsoluteTolerance, scalRelativeTolerance);
     }
 
     protected <T extends CalculusFieldElement<T>> AdamsFieldIntegrator<T>
     createIntegrator(Field<T> field, final int nSteps, final double minStep, final double maxStep,
                      final double[] vecAbsoluteTolerance, final double[] vecRelativeTolerance) {
         return new AdamsBashforthFieldIntegrator<T>(field, nSteps, minStep, maxStep,
-                        vecAbsoluteTolerance, vecRelativeTolerance);
+                vecAbsoluteTolerance, vecRelativeTolerance);
     }
 
     @Test

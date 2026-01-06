@@ -21,33 +21,40 @@
  */
 package org.hipparchus.geometry.partitioning;
 
+import org.hipparchus.geometry.Point;
+import org.hipparchus.geometry.Space;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import org.hipparchus.geometry.Point;
-import org.hipparchus.geometry.Space;
-
-/** Set of {@link BSPTree BSP tree} nodes.
- * @see BoundaryAttribute
+/**
+ * Set of {@link BSPTree BSP tree} nodes.
+ *
  * @param <S> Type of the space.
  * @param <P> Type of the points in space.
  * @param <H> Type of the hyperplane.
  * @param <I> Type of the sub-hyperplane.
+ * @see BoundaryAttribute
  */
 public class NodesSet<S extends Space, P extends Point<S, P>, H extends Hyperplane<S, P, H, I>, I extends SubHyperplane<S, P, H, I>>
-    implements Iterable<BSPTree<S, P, H, I>> {
+        implements Iterable<BSPTree<S, P, H, I>> {
 
-    /** List of sub-hyperplanes. */
+    /**
+     * List of sub-hyperplanes.
+     */
     private final List<BSPTree<S, P, H, I>> list;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      */
     public NodesSet() {
         list = new ArrayList<>();
     }
 
-    /** Add a node if not already known.
+    /**
+     * Add a node if not already known.
+     *
      * @param node node to add
      */
     public void add(final BSPTree<S, P, H, I> node) {
@@ -64,7 +71,9 @@ public class NodesSet<S extends Space, P extends Point<S, P>, H extends Hyperpla
 
     }
 
-    /** Add nodes if they are not already known.
+    /**
+     * Add nodes if they are not already known.
+     *
      * @param iterator nodes iterator
      */
     public void addAll(final Iterable<BSPTree<S, P, H, I>> iterator) {
@@ -73,7 +82,9 @@ public class NodesSet<S extends Space, P extends Point<S, P>, H extends Hyperpla
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Iterator<BSPTree<S, P, H, I>> iterator() {
         return list.iterator();

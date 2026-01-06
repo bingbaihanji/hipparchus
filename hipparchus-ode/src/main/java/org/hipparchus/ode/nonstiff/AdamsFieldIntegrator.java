@@ -22,87 +22,90 @@
 
 package org.hipparchus.ode.nonstiff;
 
-import org.hipparchus.Field;
 import org.hipparchus.CalculusFieldElement;
+import org.hipparchus.Field;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.linear.Array2DRowFieldMatrix;
 import org.hipparchus.linear.FieldMatrix;
-import org.hipparchus.ode.FieldEquationsMapper;
-import org.hipparchus.ode.FieldExpandableODE;
-import org.hipparchus.ode.FieldODEState;
-import org.hipparchus.ode.FieldODEStateAndDerivative;
-import org.hipparchus.ode.LocalizedODEFormats;
-import org.hipparchus.ode.MultistepFieldIntegrator;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.nonstiff.interpolators.AdamsFieldStateInterpolator;
 import org.hipparchus.util.MathArrays;
 
 
-/** Base class for {@link AdamsBashforthFieldIntegrator Adams-Bashforth} and
+/**
+ * Base class for {@link AdamsBashforthFieldIntegrator Adams-Bashforth} and
  * {@link AdamsMoultonFieldIntegrator Adams-Moulton} integrators.
+ *
  * @param <T> the type of the field elements
  */
 public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> extends MultistepFieldIntegrator<T> {
 
-    /** Transformer. */
+    /**
+     * Transformer.
+     */
     private final AdamsNordsieckFieldTransformer<T> transformer;
 
     /**
      * Build an Adams integrator with the given order and step control parameters.
-     * @param field field to which the time and state vector elements belong
-     * @param name name of the method
-     * @param nSteps number of steps of the method excluding the one being computed
-     * @param order order of the method
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param field                 field to which the time and state vector elements belong
+     * @param name                  name of the method
+     * @param nSteps                number of steps of the method excluding the one being computed
+     * @param order                 order of the method
+     * @param minStep               minimal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
+     * @param maxStep               maximal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
      * @param scalAbsoluteTolerance allowed absolute error
      * @param scalRelativeTolerance allowed relative error
-     * @exception MathIllegalArgumentException if order is 1 or less
+     * @throws MathIllegalArgumentException if order is 1 or less
      */
     protected AdamsFieldIntegrator(final Field<T> field, final String name, final int nSteps, final int order,
                                    final double minStep, final double maxStep, final double scalAbsoluteTolerance,
                                    final double scalRelativeTolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(field, name, nSteps, order, minStep, maxStep,
-              scalAbsoluteTolerance, scalRelativeTolerance);
+                scalAbsoluteTolerance, scalRelativeTolerance);
         transformer = AdamsNordsieckFieldTransformer.getInstance(field, nSteps);
     }
 
     /**
      * Build an Adams integrator with the given order and step control parameters.
-     * @param field field to which the time and state vector elements belong
-     * @param name name of the method
-     * @param nSteps number of steps of the method excluding the one being computed
-     * @param order order of the method
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param field                field to which the time and state vector elements belong
+     * @param name                 name of the method
+     * @param nSteps               number of steps of the method excluding the one being computed
+     * @param order                order of the method
+     * @param minStep              minimal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
+     * @param maxStep              maximal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
      * @param vecAbsoluteTolerance allowed absolute error
      * @param vecRelativeTolerance allowed relative error
-     * @exception IllegalArgumentException if order is 1 or less
+     * @throws IllegalArgumentException if order is 1 or less
      */
     protected AdamsFieldIntegrator(final Field<T> field, final String name, final int nSteps, final int order,
                                    final double minStep, final double maxStep, final double[] vecAbsoluteTolerance,
                                    final double[] vecRelativeTolerance)
-        throws IllegalArgumentException {
+            throws IllegalArgumentException {
         super(field, name, nSteps, order, minStep, maxStep,
-              vecAbsoluteTolerance, vecRelativeTolerance);
+                vecAbsoluteTolerance, vecRelativeTolerance);
         transformer = AdamsNordsieckFieldTransformer.getInstance(field, nSteps);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public FieldODEStateAndDerivative<T> integrate(final FieldExpandableODE<T> equations,
                                                    final FieldODEState<T> initialState,
                                                    final T finalTime)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         sanityChecks(initialState, finalTime);
         setStepStart(initIntegration(equations, initialState, finalTime));
@@ -113,10 +116,10 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
 
         // reuse the step that was chosen by the starter integrator
         FieldODEStateAndDerivative<T> stepStart = getStepStart();
-        FieldODEStateAndDerivative<T> stepEnd   =
-                        AdamsFieldStateInterpolator.taylor(equations.getMapper(), stepStart,
-                                                           stepStart.getTime().add(getStepSize()),
-                                                           getStepSize(), scaled, nordsieck);
+        FieldODEStateAndDerivative<T> stepEnd =
+                AdamsFieldStateInterpolator.taylor(equations.getMapper(), stepStart,
+                        stepStart.getTime().add(getStepSize()),
+                        getStepSize(), scaled, nordsieck);
 
         // main integration loop
         setIsLastStep(false);
@@ -146,7 +149,7 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
                 error = errorEstimation(y, stepEnd.getTime(), predictedY, predictedScaled, predictedNordsieck);
                 if (Double.isNaN(error)) {
                     throw new MathIllegalStateException(LocalizedODEFormats.NAN_APPEARING_DURING_INTEGRATION,
-                                                        stepEnd.getTime().getReal());
+                            stepEnd.getTime().getReal());
                 }
 
                 if (error >= 1.0) {
@@ -154,21 +157,21 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
                     final double factor = computeStepGrowShrinkFactor(error);
                     rescale(getStepSizeHelper().filterStep(getStepSize().multiply(factor), forward, false));
                     stepEnd = AdamsFieldStateInterpolator.taylor(equations.getMapper(), getStepStart(),
-                                                                 getStepStart().getTime().add(getStepSize()),
-                                                                 getStepSize(),
-                                                                 scaled,
-                                                                 nordsieck);
+                            getStepStart().getTime().add(getStepSize()),
+                            getStepSize(),
+                            scaled,
+                            nordsieck);
 
                 }
             }
 
             final AdamsFieldStateInterpolator<T> interpolator =
-                            finalizeStep(getStepSize(), predictedY, predictedScaled, predictedNordsieck,
-                                         forward, getStepStart(), stepEnd, equations.getMapper());
+                    finalizeStep(getStepSize(), predictedY, predictedScaled, predictedNordsieck,
+                            forward, getStepStart(), stepEnd, equations.getMapper());
 
             // discrete events handling
             setStepStart(acceptStep(interpolator, finalTime));
-            scaled    = interpolator.getScaled();
+            scaled = interpolator.getScaled();
             nordsieck = interpolator.getNordsieck();
 
             if (!isLastStep()) {
@@ -179,10 +182,10 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
                     // invalidate the derivatives, we need to restart from scratch
                     start(equations, getStepStart(), finalTime);
 
-                    final T  nextT      = getStepStart().getTime().add(getStepSize());
+                    final T nextT = getStepStart().getTime().add(getStepSize());
                     final boolean nextIsLast = forward ?
-                                               nextT.subtract(finalTime).getReal() >= 0 :
-                                               nextT.subtract(finalTime).getReal() <= 0;
+                            nextT.subtract(finalTime).getReal() >= 0 :
+                            nextT.subtract(finalTime).getReal() <= 0;
                     final T hNew = nextIsLast ? finalTime.subtract(getStepStart().getTime()) : getStepSize();
 
                     rescale(hNew);
@@ -191,18 +194,18 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
                 } else {
 
                     // stepsize control for next step
-                    final double  factor     = computeStepGrowShrinkFactor(error);
-                    final T       scaledH    = getStepSize().multiply(factor);
-                    final T       nextT      = getStepStart().getTime().add(scaledH);
+                    final double factor = computeStepGrowShrinkFactor(error);
+                    final T scaledH = getStepSize().multiply(factor);
+                    final T nextT = getStepStart().getTime().add(scaledH);
                     final boolean nextIsLast = forward ?
-                                               nextT.subtract(finalTime).getReal() >= 0 :
-                                               nextT.subtract(finalTime).getReal() <= 0;
+                            nextT.subtract(finalTime).getReal() >= 0 :
+                            nextT.subtract(finalTime).getReal() <= 0;
                     T hNew = getStepSizeHelper().filterStep(scaledH, forward, nextIsLast);
 
-                    final T       filteredNextT      = getStepStart().getTime().add(hNew);
+                    final T filteredNextT = getStepStart().getTime().add(hNew);
                     final boolean filteredNextIsLast = forward ?
-                                                       filteredNextT.subtract(finalTime).getReal() >= 0 :
-                                                       filteredNextT.subtract(finalTime).getReal() <= 0;
+                            filteredNextT.subtract(finalTime).getReal() >= 0 :
+                            filteredNextT.subtract(finalTime).getReal() <= 0;
                     if (filteredNextIsLast) {
                         hNew = finalTime.subtract(getStepStart().getTime());
                     }
@@ -213,8 +216,8 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
                 }
 
                 stepEnd = AdamsFieldStateInterpolator.taylor(equations.getMapper(), getStepStart(),
-                                                             getStepStart().getTime().add(getStepSize()),
-                                                             getStepSize(), scaled, nordsieck);
+                        getStepStart().getTime().add(getStepSize()),
+                        getStepSize(), scaled, nordsieck);
 
             }
 
@@ -227,7 +230,9 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected Array2DRowFieldMatrix<T> initializeHighOrderDerivatives(final T h, final T[] t,
                                                                       final T[][] y,
@@ -235,14 +240,16 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
         return transformer.initializeHighOrderDerivatives(h, t, y, yDot);
     }
 
-    /** Update the high order scaled derivatives for Adams integrators (phase 1).
+    /**
+     * Update the high order scaled derivatives for Adams integrators (phase 1).
      * <p>The complete update of high order derivatives has a form similar to:
      * \[
      * r_{n+1} = (s_1(n) - s_1(n+1)) P^{-1} u + P^{-1} A P r_n
      * \]
      * this method computes the P<sup>-1</sup> A P r<sub>n</sub> part.</p>
+     *
      * @param highOrder high order scaled derivatives
-     * (h<sup>2</sup>/2 y'', ... h<sup>k</sup>/k! y(k))
+     *                  (h<sup>2</sup>/2 y'', ... h<sup>k</sup>/k! y(k))
      * @return updated high order derivatives
      * @see #updateHighOrderDerivativesPhase2(CalculusFieldElement[], CalculusFieldElement[], Array2DRowFieldMatrix)
      */
@@ -250,17 +257,19 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
         return transformer.updateHighOrderDerivativesPhase1(highOrder);
     }
 
-    /** Update the high order scaled derivatives Adams integrators (phase 2).
+    /**
+     * Update the high order scaled derivatives Adams integrators (phase 2).
      * <p>The complete update of high order derivatives has a form similar to:
      * \[
      * r_{n+1} = (s_1(n) - s_1(n+1)) P^{-1} u + P^{-1} A P r_n
      * \]
      * this method computes the (s<sub>1</sub>(n) - s<sub>1</sub>(n+1)) P<sup>-1</sup> u part.</p>
      * <p>Phase 1 of the update must already have been performed.</p>
-     * @param start first order scaled derivatives at step start
-     * @param end first order scaled derivatives at step end
+     *
+     * @param start     first order scaled derivatives at step start
+     * @param end       first order scaled derivatives at step end
      * @param highOrder high order scaled derivatives, will be modified
-     * (h<sup>2</sup>/2 y'', ... h<sup>k</sup>/k! y(k))
+     *                  (h<sup>2</sup>/2 y'', ... h<sup>k</sup>/k! y(k))
      * @see #updateHighOrderDerivativesPhase1(Array2DRowFieldMatrix)
      */
     public void updateHighOrderDerivativesPhase2(final T[] start, final T[] end,
@@ -268,11 +277,13 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
         transformer.updateHighOrderDerivativesPhase2(start, end, highOrder);
     }
 
-    /** Estimate error.
-     * @param previousState state vector at step start
-     * @param predictedTime time at step end
-     * @param predictedState predicted state vector at step end
-     * @param predictedScaled predicted value of the scaled derivatives at step end
+    /**
+     * Estimate error.
+     *
+     * @param previousState      state vector at step start
+     * @param predictedTime      time at step end
+     * @param predictedState     predicted state vector at step end
+     * @param predictedScaled    predicted value of the scaled derivatives at step end
      * @param predictedNordsieck predicted value of the Nordsieck vector at step end
      * @return estimated normalized local discretization error
      * @since 2.0
@@ -281,15 +292,17 @@ public abstract class AdamsFieldIntegrator<T extends CalculusFieldElement<T>> ex
                                               T[] predictedState, T[] predictedScaled,
                                               FieldMatrix<T> predictedNordsieck);
 
-    /** Finalize the step.
-     * @param stepSize step size used in the scaled and Nordsieck arrays
-     * @param predictedState predicted state at end of step
-     * @param predictedScaled predicted first scaled derivative
-     * @param predictedNordsieck predicted Nordsieck vector
-     * @param isForward integration direction indicator
+    /**
+     * Finalize the step.
+     *
+     * @param stepSize            step size used in the scaled and Nordsieck arrays
+     * @param predictedState      predicted state at end of step
+     * @param predictedScaled     predicted first scaled derivative
+     * @param predictedNordsieck  predicted Nordsieck vector
+     * @param isForward           integration direction indicator
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param equationsMapper mapper for ODE equations primary and secondary components
+     * @param globalCurrentState  end of the global step
+     * @param equationsMapper     mapper for ODE equations primary and secondary components
      * @return step interpolator
      * @since 2.0
      */

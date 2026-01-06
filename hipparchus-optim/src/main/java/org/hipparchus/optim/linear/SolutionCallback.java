@@ -30,14 +30,18 @@ import org.hipparchus.optim.PointValuePair;
  *
  */
 public class SolutionCallback implements OptimizationData {
-    /** The SimplexTableau used by the SimplexSolver. */
+    /**
+     * The SimplexTableau used by the SimplexSolver.
+     */
     private SimplexTableau tableau;
 
-    /** Empty constructor.
+    /**
+     * Empty constructor.
      * <p>
      * This constructor is not strictly necessary, but it prevents spurious
      * javadoc warnings with JDK 18 and later.
      * </p>
+     *
      * @since 3.0
      */
     public SolutionCallback() { // NOPMD - unnecessary constructor added intentionally to make javadoc happy
@@ -69,6 +73,7 @@ public class SolutionCallback implements OptimizationData {
 
     /**
      * Returns if the found solution is optimal.
+     *
      * @return {@code true} if the solution is optimal, {@code false} otherwise
      */
     public boolean isSolutionOptimal() {

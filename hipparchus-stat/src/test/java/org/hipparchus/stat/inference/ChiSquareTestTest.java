@@ -24,10 +24,7 @@ package org.hipparchus.stat.inference;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -49,12 +46,12 @@ class ChiSquareTestTest {
 
         long[] observed = {10, 9, 11};
         double[] expected = {10, 10, 10};
-        assertEquals(0.2,  testStatistic.chiSquare(expected, observed), 10E-12, "chi-square statistic");
+        assertEquals(0.2, testStatistic.chiSquare(expected, observed), 10E-12, "chi-square statistic");
         assertEquals(0.904837418036, testStatistic.chiSquareTest(expected, observed), 1E-10, "chi-square p-value");
 
-        long[] observed1 = { 500, 623, 72, 70, 31 };
-        double[] expected1 = { 485, 541, 82, 61, 37 };
-        assertEquals( 9.023307936427388, testStatistic.chiSquare(expected1, observed1), 1E-10, "chi-square test statistic");
+        long[] observed1 = {500, 623, 72, 70, 31};
+        double[] expected1 = {485, 541, 82, 61, 37};
+        assertEquals(9.023307936427388, testStatistic.chiSquare(expected1, observed1), 1E-10, "chi-square test statistic");
         assertEquals(0.06051952647453607, testStatistic.chiSquareTest(expected1, observed1), 1E-9, "chi-square p-value");
         assertTrue(testStatistic.chiSquareTest(expected1, observed1, 0.08), "chi-square test reject");
         assertFalse(testStatistic.chiSquareTest(expected1, observed1, 0.05), "chi-square test accept");
@@ -66,8 +63,8 @@ class ChiSquareTestTest {
             // expected
         }
 
-        long[] tooShortObs = { 0 };
-        double[] tooShortEx = { 1 };
+        long[] tooShortObs = {0};
+        double[] tooShortEx = {1};
         try {
             testStatistic.chiSquare(tooShortEx, tooShortObs);
             fail("arguments too short, MathIllegalArgumentException expected");
@@ -76,8 +73,8 @@ class ChiSquareTestTest {
         }
 
         // unmatched arrays
-        long[] unMatchedObs = { 0, 1, 2, 3 };
-        double[] unMatchedEx = { 1, 1, 2 };
+        long[] unMatchedObs = {0, 1, 2, 3};
+        double[] unMatchedEx = {1, 1, 2};
         try {
             testStatistic.chiSquare(unMatchedEx, unMatchedObs);
             fail("arrays have different lengths, MathIllegalArgumentException expected");
@@ -111,19 +108,19 @@ class ChiSquareTestTest {
 
         // Target values computed using R version 1.8.1
 
-        long[][] counts = { {40, 22, 43}, {91, 21, 28}, {60, 10, 22}};
-        assertEquals( 22.709027688, testStatistic.chiSquare(counts), 1E-9, "chi-square test statistic");
+        long[][] counts = {{40, 22, 43}, {91, 21, 28}, {60, 10, 22}};
+        assertEquals(22.709027688, testStatistic.chiSquare(counts), 1E-9, "chi-square test statistic");
         assertEquals(0.000144751460134, testStatistic.chiSquareTest(counts), 1E-9, "chi-square p-value");
         assertTrue(testStatistic.chiSquareTest(counts, 0.0002), "chi-square test reject");
         assertFalse(testStatistic.chiSquareTest(counts, 0.0001), "chi-square test accept");
 
-        long[][] counts2 = {{10, 15}, {30, 40}, {60, 90} };
-        assertEquals( 0.168965517241, testStatistic.chiSquare(counts2), 1E-9, "chi-square test statistic");
+        long[][] counts2 = {{10, 15}, {30, 40}, {60, 90}};
+        assertEquals(0.168965517241, testStatistic.chiSquare(counts2), 1E-9, "chi-square test statistic");
         assertEquals(0.918987499852, testStatistic.chiSquareTest(counts2), 1E-9, "chi-square p-value");
         assertFalse(testStatistic.chiSquareTest(counts2, 0.1), "chi-square test accept");
 
         // ragged input array
-        long[][] counts3 = { {40, 22, 43}, {91, 21, 28}, {60, 10}};
+        long[][] counts3 = {{40, 22, 43}, {91, 21, 28}, {60, 10}};
         try {
             testStatistic.chiSquare(counts3);
             fail("Expecting MathIllegalArgumentException");
@@ -148,7 +145,7 @@ class ChiSquareTestTest {
         }
 
         // negative counts
-        long[][] counts6 = {{10, -2}, {30, 40}, {60, 90} };
+        long[][] counts6 = {{10, -2}, {30, 40}, {60, 90}};
         try {
             testStatistic.chiSquare(counts6);
             fail("Expecting MathIllegalArgumentException");
@@ -167,72 +164,75 @@ class ChiSquareTestTest {
 
     @Test
     void testChiSquareLargeTestStatistic() {
-        double[] exp = new double[] {
-            3389119.5, 649136.6, 285745.4, 25357364.76, 11291189.78, 543628.0,
-            232921.0, 437665.75
+        double[] exp = new double[]{
+                3389119.5, 649136.6, 285745.4, 25357364.76, 11291189.78, 543628.0,
+                232921.0, 437665.75
         };
 
-        long[] obs = new long[] {
-            2372383, 584222, 257170, 17750155, 7903832, 489265, 209628, 393899
+        long[] obs = new long[]{
+                2372383, 584222, 257170, 17750155, 7903832, 489265, 209628, 393899
         };
         org.hipparchus.stat.inference.ChiSquareTest csti =
-            new org.hipparchus.stat.inference.ChiSquareTest();
+                new org.hipparchus.stat.inference.ChiSquareTest();
         double cst = csti.chiSquareTest(exp, obs);
         assertEquals(0.0, cst, 1E-3, "chi-square p-value");
-        assertEquals( 114875.90421929007, testStatistic.chiSquare(exp, obs), 1E-9, "chi-square test statistic");
+        assertEquals(114875.90421929007, testStatistic.chiSquare(exp, obs), 1E-9, "chi-square test statistic");
     }
 
-    /** Contingency table containing zeros - PR # 32531 */
+    /**
+     * Contingency table containing zeros - PR # 32531
+     */
     @Test
     void testChiSquareZeroCount() {
         // Target values computed using R version 1.8.1
-        long[][] counts = { {40, 0, 4}, {91, 1, 2}, {60, 2, 0}};
-        assertEquals( 9.67444662263,
+        long[][] counts = {{40, 0, 4}, {91, 1, 2}, {60, 2, 0}};
+        assertEquals(9.67444662263,
                 testStatistic.chiSquare(counts), 1E-9, "chi-square test statistic");
         assertEquals(0.0462835770603,
                 testStatistic.chiSquareTest(counts), 1E-9, "chi-square p-value");
     }
 
-    /** Target values verified using DATAPLOT version 2006.3 */
+    /**
+     * Target values verified using DATAPLOT version 2006.3
+     */
     @Test
-    void testChiSquareDataSetsComparisonEqualCounts()
-        {
+    void testChiSquareDataSetsComparisonEqualCounts() {
         long[] observed1 = {10, 12, 12, 10};
         long[] observed2 = {5, 15, 14, 10};
         assertEquals(0.541096,
                 testStatistic.chiSquareTestDataSetsComparison(
-                observed1, observed2), 1E-6, "chi-square p value");
+                        observed1, observed2), 1E-6, "chi-square p value");
         assertEquals(2.153846,
                 testStatistic.chiSquareDataSetsComparison(
-                observed1, observed2), 1E-6, "chi-square test statistic");
+                        observed1, observed2), 1E-6, "chi-square test statistic");
         assertFalse(testStatistic.chiSquareTestDataSetsComparison(
-                observed1, observed2, 0.4),
+                        observed1, observed2, 0.4),
                 "chi-square test result");
     }
 
-    /** Target values verified using DATAPLOT version 2006.3 */
+    /**
+     * Target values verified using DATAPLOT version 2006.3
+     */
     @Test
-    void testChiSquareDataSetsComparisonUnEqualCounts()
-        {
+    void testChiSquareDataSetsComparisonUnEqualCounts() {
         long[] observed1 = {10, 12, 12, 10, 15};
         long[] observed2 = {15, 10, 10, 15, 5};
         assertEquals(0.124115,
                 testStatistic.chiSquareTestDataSetsComparison(
-                observed1, observed2), 1E-6, "chi-square p value");
+                        observed1, observed2), 1E-6, "chi-square p value");
         assertEquals(7.232189,
                 testStatistic.chiSquareDataSetsComparison(
-                observed1, observed2), 1E-6, "chi-square test statistic");
+                        observed1, observed2), 1E-6, "chi-square test statistic");
         assertTrue(testStatistic.chiSquareTestDataSetsComparison(
-                observed1, observed2, 0.13),
+                        observed1, observed2, 0.13),
                 "chi-square test result");
         assertFalse(testStatistic.chiSquareTestDataSetsComparison(
-                observed1, observed2, 0.12),
+                        observed1, observed2, 0.12),
                 "chi-square test result");
     }
 
     @Test
-    void testChiSquareDataSetsComparisonBadCounts()
-        {
+    void testChiSquareDataSetsComparisonBadCounts() {
         long[] observed1 = {10, -1, 12, 10, 15};
         long[] observed2 = {15, 10, 10, 15, 5};
         try {

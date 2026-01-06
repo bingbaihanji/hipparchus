@@ -18,21 +18,29 @@ package org.hipparchus.optim.nonlinear.vector.constrained;
 
 import org.hipparchus.linear.RealVector;
 
-/** Internal Solution for ADMM QP Optimizer.
+/**
+ * Internal Solution for ADMM QP Optimizer.
+ *
  * @since 3.1
  */
 public class ADMMQPSolution extends LagrangeSolution {
 
-    /** V-tilde auxiliary variable. */
+    /**
+     * V-tilde auxiliary variable.
+     */
     private final RealVector v;
 
-    /** Z auxiliary variable. */
+    /**
+     * Z auxiliary variable.
+     */
     private final RealVector z;
 
-    /** Simple constructor.
-     * @param x solution
+    /**
+     * Simple constructor.
+     *
+     * @param x      solution
      * @param lambda Lagrange multipliers
-     * @param value objective function value
+     * @param value  objective function value
      */
     public ADMMQPSolution(RealVector x, RealVector lambda, Double value) {
         super(x, lambda, value);
@@ -40,7 +48,9 @@ public class ADMMQPSolution extends LagrangeSolution {
         this.z = null;
     }
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param x solution
      * @param v V-tilde auxiliary variable
      */
@@ -50,7 +60,9 @@ public class ADMMQPSolution extends LagrangeSolution {
         this.z = null;
     }
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param x solution
      * @param v V-tilde auxiliary variable
      * @param y Lagrange multipliers
@@ -62,11 +74,13 @@ public class ADMMQPSolution extends LagrangeSolution {
         this.z = z;
     }
 
-    /** Simple constructor.
-     * @param x solution
-     * @param v V-tilde auxiliary variable
-     * @param y Lagrange multipliers
-     * @param z Z auxiliary variable
+    /**
+     * Simple constructor.
+     *
+     * @param x     solution
+     * @param v     V-tilde auxiliary variable
+     * @param y     Lagrange multipliers
+     * @param z     Z auxiliary variable
      * @param value objective function value
      */
     public ADMMQPSolution(final RealVector x, final RealVector v, final RealVector y, final RealVector z, double value) {

@@ -29,20 +29,12 @@ import java.text.NumberFormat;
 import java.text.ParsePosition;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class RealMatrixFormatAbstractTest {
 
     RealMatrixFormat realMatrixFormat = null;
     RealMatrixFormat realMatrixFormatOctave = null;
-
-    protected abstract Locale getLocale();
-
-    protected abstract char getDecimalCharacter();
 
     public RealMatrixFormatAbstractTest() {
         realMatrixFormat = RealMatrixFormat.getRealMatrixFormat(getLocale());
@@ -51,9 +43,13 @@ public abstract class RealMatrixFormatAbstractTest {
         realMatrixFormatOctave = new RealMatrixFormat("[", "]", "", "", "; ", ", ", nf);
     }
 
+    protected abstract Locale getLocale();
+
+    protected abstract char getDecimalCharacter();
+
     @Test
     public void testSimpleNoDecimals() {
-        RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {{1, 1, 1}, {1, 1, 1}});
+        RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{{1, 1, 1}, {1, 1, 1}});
         String expected = "{{1,1,1},{1,1,1}}";
         String actual = realMatrixFormat.format(m);
         assertEquals(expected, actual);
@@ -61,86 +57,86 @@ public abstract class RealMatrixFormatAbstractTest {
 
     @Test
     public void testSimpleWithDecimals() {
-        RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {{1.23, 1.43, 1.63}, {2.46, 2.46, 2.66}});
+        RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{{1.23, 1.43, 1.63}, {2.46, 2.46, 2.66}});
         String expected =
-            "{{1"    + getDecimalCharacter() +
-            "23,1" + getDecimalCharacter() +
-            "43,1" + getDecimalCharacter() +
-            "63},{2" + getDecimalCharacter() +
-            "46,2" + getDecimalCharacter() +
-            "46,2" + getDecimalCharacter() +
-            "66}}";
+                "{{1" + getDecimalCharacter() +
+                        "23,1" + getDecimalCharacter() +
+                        "43,1" + getDecimalCharacter() +
+                        "63},{2" + getDecimalCharacter() +
+                        "46,2" + getDecimalCharacter() +
+                        "46,2" + getDecimalCharacter() +
+                        "66}}";
         String actual = realMatrixFormat.format(m);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testSimpleWithDecimalsTrunc() {
-        RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {{1.232323232323, 1.43, 1.63},
-                                                                    {2.46, 2.46, 2.666666666666}});
+        RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{{1.232323232323, 1.43, 1.63},
+                {2.46, 2.46, 2.666666666666}});
         String expected =
-                "{{1"    + getDecimalCharacter() +
-                "2323232323,1" + getDecimalCharacter() +
-                "43,1" + getDecimalCharacter() +
-                "63},{2" + getDecimalCharacter() +
-                "46,2" + getDecimalCharacter() +
-                "46,2" + getDecimalCharacter() +
-                "6666666667}}";
+                "{{1" + getDecimalCharacter() +
+                        "2323232323,1" + getDecimalCharacter() +
+                        "43,1" + getDecimalCharacter() +
+                        "63},{2" + getDecimalCharacter() +
+                        "46,2" + getDecimalCharacter() +
+                        "46,2" + getDecimalCharacter() +
+                        "6666666667}}";
         String actual = realMatrixFormat.format(m);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testNegativeComponent() {
-        RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {{-1.232323232323, 1.43, 1.63},
-                                                                    {2.46, 2.46, 2.66}});
+        RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{{-1.232323232323, 1.43, 1.63},
+                {2.46, 2.46, 2.66}});
         String expected =
-                "{{-1"    + getDecimalCharacter() +
-                "2323232323,1" + getDecimalCharacter() +
-                "43,1" + getDecimalCharacter() +
-                "63},{2" + getDecimalCharacter() +
-                "46,2" + getDecimalCharacter() +
-                "46,2" + getDecimalCharacter() +
-                "66}}";
+                "{{-1" + getDecimalCharacter() +
+                        "2323232323,1" + getDecimalCharacter() +
+                        "43,1" + getDecimalCharacter() +
+                        "63},{2" + getDecimalCharacter() +
+                        "46,2" + getDecimalCharacter() +
+                        "46,2" + getDecimalCharacter() +
+                        "66}}";
         String actual = realMatrixFormat.format(m);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testNegativeComponent2() {
-        RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {{1.23, -1.434343434343, 1.63},
-                                                                    {2.46, 2.46, 2.66}});
+        RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{{1.23, -1.434343434343, 1.63},
+                {2.46, 2.46, 2.66}});
         String expected =
-                "{{1"    + getDecimalCharacter() +
-                "23,-1" + getDecimalCharacter() +
-                "4343434343,1" + getDecimalCharacter() +
-                "63},{2" + getDecimalCharacter() +
-                "46,2" + getDecimalCharacter() +
-                "46,2" + getDecimalCharacter() +
-                "66}}";
+                "{{1" + getDecimalCharacter() +
+                        "23,-1" + getDecimalCharacter() +
+                        "4343434343,1" + getDecimalCharacter() +
+                        "63},{2" + getDecimalCharacter() +
+                        "46,2" + getDecimalCharacter() +
+                        "46,2" + getDecimalCharacter() +
+                        "66}}";
         String actual = realMatrixFormat.format(m);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testNegativeSecondRow() {
-        RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {{1.23, 1.43, 1.63},
-                                                                    {-2.66666666666, 2.46, 2.66}});
+        RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{{1.23, 1.43, 1.63},
+                {-2.66666666666, 2.46, 2.66}});
         String expected =
-                "{{1"    + getDecimalCharacter() +
-                "23,1" + getDecimalCharacter() +
-                "43,1" + getDecimalCharacter() +
-                "63},{-2" + getDecimalCharacter() +
-                "6666666667,2" + getDecimalCharacter() +
-                "46,2" + getDecimalCharacter() +
-                "66}}";
+                "{{1" + getDecimalCharacter() +
+                        "23,1" + getDecimalCharacter() +
+                        "43,1" + getDecimalCharacter() +
+                        "63},{-2" + getDecimalCharacter() +
+                        "6666666667,2" + getDecimalCharacter() +
+                        "46,2" + getDecimalCharacter() +
+                        "66}}";
         String actual = realMatrixFormat.format(m);
         assertEquals(expected, actual);
     }
 
     @Test
     public void testNonDefaultSetting() {
-        RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {{1, 1, 1}, {1, 1, 1}});
+        RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{{1, 1, 1}, {1, 1, 1}});
         String expected = "[1, 1, 1; 1, 1, 1]";
         String actual = realMatrixFormatOctave.format(m);
         assertEquals(expected, actual);
@@ -151,12 +147,12 @@ public abstract class RealMatrixFormatAbstractTest {
         Locale defaultLocale = Locale.getDefault();
         Locale.setDefault(getLocale());
 
-        RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {{232.2222222222, -342.33333333333, 432.44444444444}});
+        RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{{232.2222222222, -342.33333333333, 432.44444444444}});
         String expected =
-            "{{232"    + getDecimalCharacter() +
-            "2222222222,-342" + getDecimalCharacter() +
-            "3333333333,432" + getDecimalCharacter() +
-            "4444444444}}";
+                "{{232" + getDecimalCharacter() +
+                        "2222222222,-342" + getDecimalCharacter() +
+                        "3333333333,432" + getDecimalCharacter() +
+                        "4444444444}}";
         String actual = (new RealMatrixFormat()).format(m);
         assertEquals(expected, actual);
 
@@ -165,7 +161,7 @@ public abstract class RealMatrixFormatAbstractTest {
 
     @Test
     public void testNan() {
-        RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {{Double.NaN, Double.NaN, Double.NaN}});
+        RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{{Double.NaN, Double.NaN, Double.NaN}});
         String expected = "{{(NaN),(NaN),(NaN)}}";
         String actual = realMatrixFormat.format(m);
         assertEquals(expected, actual);
@@ -174,7 +170,7 @@ public abstract class RealMatrixFormatAbstractTest {
     @Test
     public void testPositiveInfinity() {
         RealMatrix m = MatrixUtils.createRealMatrix(
-                new double[][] {{Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY}});
+                new double[][]{{Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY}});
         String expected = "{{(Infinity),(Infinity),(Infinity)}}";
         String actual = realMatrixFormat.format(m);
         assertEquals(expected, actual);
@@ -183,7 +179,7 @@ public abstract class RealMatrixFormatAbstractTest {
     @Test
     public void tesNegativeInfinity() {
         RealMatrix m = MatrixUtils.createRealMatrix(
-                new double[][] {{Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY}});
+                new double[][]{{Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY}});
         String expected = "{{(-Infinity),(-Infinity),(-Infinity)}}";
         String actual = realMatrixFormat.format(m);
         assertEquals(expected, actual);
@@ -192,7 +188,7 @@ public abstract class RealMatrixFormatAbstractTest {
     @Test
     public void testParseSimpleNoDecimals() {
         String source = "{{1, 1, 1}, {1, 1, 1}}";
-        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][] {{1, 1, 1}, {1, 1, 1}});
+        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][]{{1, 1, 1}, {1, 1, 1}});
         RealMatrix actual = realMatrixFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -205,7 +201,7 @@ public abstract class RealMatrixFormatAbstractTest {
 
     @Test
     public void testParseIgnoredWhitespace() {
-        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][] {{1, 1, 1}, {1, 1, 1}});
+        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][]{{1, 1, 1}, {1, 1, 1}});
         ParsePosition pos1 = new ParsePosition(0);
         String source1 = "{{1,1,1},{1,1,1}}";
         assertEquals(expected, realMatrixFormat.parse(source1, pos1));
@@ -219,11 +215,11 @@ public abstract class RealMatrixFormatAbstractTest {
     @Test
     public void testParseSimpleWithDecimals() {
         String source =
-            "{{1" + getDecimalCharacter() +
-            "23,1" + getDecimalCharacter() +
-            "43,1" + getDecimalCharacter() +
-            "63}}";
-        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][] {{1.23, 1.43, 1.63}});
+                "{{1" + getDecimalCharacter() +
+                        "23,1" + getDecimalCharacter() +
+                        "43,1" + getDecimalCharacter() +
+                        "63}}";
+        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][]{{1.23, 1.43, 1.63}});
         RealMatrix actual = realMatrixFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -231,11 +227,11 @@ public abstract class RealMatrixFormatAbstractTest {
     @Test
     public void testParseSimpleWithDecimalsTrunc() {
         String source =
-            "{{1" + getDecimalCharacter() +
-            "2323,1" + getDecimalCharacter() +
-            "4343,1" + getDecimalCharacter() +
-            "6333}}";
-        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][] {{1.2323, 1.4343, 1.6333}});
+                "{{1" + getDecimalCharacter() +
+                        "2323,1" + getDecimalCharacter() +
+                        "4343,1" + getDecimalCharacter() +
+                        "6333}}";
+        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][]{{1.2323, 1.4343, 1.6333}});
         RealMatrix actual = realMatrixFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -243,11 +239,11 @@ public abstract class RealMatrixFormatAbstractTest {
     @Test
     public void testParseNegativeComponent() {
         String source =
-            "{{-1" + getDecimalCharacter() +
-            "2323,1" + getDecimalCharacter() +
-            "4343,1" + getDecimalCharacter() +
-            "6333}}";
-        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][] {{-1.2323, 1.4343, 1.6333}});
+                "{{-1" + getDecimalCharacter() +
+                        "2323,1" + getDecimalCharacter() +
+                        "4343,1" + getDecimalCharacter() +
+                        "6333}}";
+        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][]{{-1.2323, 1.4343, 1.6333}});
         RealMatrix actual = realMatrixFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -255,11 +251,11 @@ public abstract class RealMatrixFormatAbstractTest {
     @Test
     public void testParseNegativeAll() {
         String source =
-            "{{-1" + getDecimalCharacter() +
-            "2323,-1" + getDecimalCharacter() +
-            "4343,-1" + getDecimalCharacter() +
-            "6333}}";
-        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][] {{-1.2323, -1.4343, -1.6333}});
+                "{{-1" + getDecimalCharacter() +
+                        "2323,-1" + getDecimalCharacter() +
+                        "4343,-1" + getDecimalCharacter() +
+                        "6333}}";
+        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][]{{-1.2323, -1.4343, -1.6333}});
         RealMatrix actual = realMatrixFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -267,11 +263,11 @@ public abstract class RealMatrixFormatAbstractTest {
     @Test
     public void testParseZeroComponent() {
         String source =
-            "{{0" + getDecimalCharacter() +
-            "0,-1" + getDecimalCharacter() +
-            "4343,1" + getDecimalCharacter() +
-            "6333}}";
-        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][] {{0.0, -1.4343, 1.6333}});
+                "{{0" + getDecimalCharacter() +
+                        "0,-1" + getDecimalCharacter() +
+                        "4343,1" + getDecimalCharacter() +
+                        "6333}}";
+        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][]{{0.0, -1.4343, 1.6333}});
         RealMatrix actual = realMatrixFormat.parse(source);
         assertEquals(expected, actual);
     }
@@ -279,11 +275,11 @@ public abstract class RealMatrixFormatAbstractTest {
     @Test
     public void testParseNonDefaultSetting() {
         String source =
-            "[1" + getDecimalCharacter() +
-            "2323, 1" + getDecimalCharacter() +
-            "4343, 1" + getDecimalCharacter() +
-            "6333]";
-        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][] {{1.2323, 1.4343, 1.6333}});
+                "[1" + getDecimalCharacter() +
+                        "2323, 1" + getDecimalCharacter() +
+                        "4343, 1" + getDecimalCharacter() +
+                        "6333]";
+        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][]{{1.2323, 1.4343, 1.6333}});
         RealMatrix actual = realMatrixFormatOctave.parse(source);
         assertEquals(expected, actual);
     }
@@ -292,7 +288,7 @@ public abstract class RealMatrixFormatAbstractTest {
     public void testParseNan() {
         String source = "{{(NaN), (NaN), (NaN)}}";
         RealMatrix actual = realMatrixFormat.parse(source);
-        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][] {{Double.NaN, Double.NaN, Double.NaN}});
+        RealMatrix expected = MatrixUtils.createRealMatrix(new double[][]{{Double.NaN, Double.NaN, Double.NaN}});
         for (int i = 0; i < expected.getRowDimension(); i++) {
             for (int j = 0; j < expected.getColumnDimension(); j++) {
                 assertTrue(Double.isNaN(actual.getEntry(i, j)));
@@ -305,7 +301,7 @@ public abstract class RealMatrixFormatAbstractTest {
         String source = "{{(Infinity), (Infinity), (Infinity)}}";
         RealMatrix actual = realMatrixFormat.parse(source);
         RealMatrix expected = MatrixUtils.createRealMatrix(
-                new double[][] {{Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY}});
+                new double[][]{{Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY}});
         assertEquals(expected, actual);
     }
 
@@ -314,7 +310,7 @@ public abstract class RealMatrixFormatAbstractTest {
         String source = "{{(-Infinity), (-Infinity), (-Infinity)}}";
         RealMatrix actual = realMatrixFormat.parse(source);
         RealMatrix expected = MatrixUtils.createRealMatrix(
-                new double[][] {{Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY}});
+                new double[][]{{Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY}});
         assertEquals(expected, actual);
     }
 
@@ -346,7 +342,7 @@ public abstract class RealMatrixFormatAbstractTest {
     public void testForgottenPrefix() {
         ParsePosition pos = new ParsePosition(0);
         final String source = "1; 1; 1]";
-        assertNull(realMatrixFormat.parse(source, pos), "Should not parse <"+source+">");
+        assertNull(realMatrixFormat.parse(source, pos), "Should not parse <" + source + ">");
         assertEquals(0, pos.getErrorIndex());
     }
 
@@ -354,7 +350,7 @@ public abstract class RealMatrixFormatAbstractTest {
     public void testForgottenSeparator() {
         ParsePosition pos = new ParsePosition(0);
         final String source = "{{1, 1 1}}";
-        assertNull(realMatrixFormat.parse(source, pos), "Should not parse <"+source+">");
+        assertNull(realMatrixFormat.parse(source, pos), "Should not parse <" + source + ">");
         assertEquals(7, pos.getErrorIndex());
     }
 
@@ -362,7 +358,7 @@ public abstract class RealMatrixFormatAbstractTest {
     public void testForgottenSuffix() {
         ParsePosition pos = new ParsePosition(0);
         final String source = "{{1, 1, 1 ";
-        assertNull(realMatrixFormat.parse(source, pos), "Should not parse <"+source+">");
+        assertNull(realMatrixFormat.parse(source, pos), "Should not parse <" + source + ">");
         assertEquals(9, pos.getErrorIndex());
     }
 }

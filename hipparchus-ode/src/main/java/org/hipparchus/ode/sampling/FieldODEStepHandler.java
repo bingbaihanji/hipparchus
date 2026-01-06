@@ -38,14 +38,15 @@ import org.hipparchus.ode.FieldODEStateAndDerivative;
  * last one, store the points in an ephemeris, or forward them to
  * specialized processing or output methods.</p>
  *
+ * @param <T> the type of the field elements
  * @see org.hipparchus.ode.FieldODEIntegrator
  * @see FieldODEStateInterpolator
- * @param <T> the type of the field elements
  */
 
 public interface FieldODEStepHandler<T extends CalculusFieldElement<T>> {
 
-    /** Initialize step handler at the start of an ODE integration.
+    /**
+     * Initialize step handler at the start of an ODE integration.
      * <p>
      * This method is called once at the start of the integration. It
      * may be used by the step handler to initialize some internal data
@@ -54,8 +55,9 @@ public interface FieldODEStepHandler<T extends CalculusFieldElement<T>> {
      * <p>
      * The default implementation does nothing.
      * </p>
+     *
      * @param initialState initial time, state vector and derivative
-     * @param finalTime target time for the integration
+     * @param finalTime    target time for the integration
      */
     default void init(FieldODEStateAndDerivative<T> initialState, T finalTime) {
         // nothing by default
@@ -63,12 +65,14 @@ public interface FieldODEStepHandler<T extends CalculusFieldElement<T>> {
 
     /**
      * Handle the last accepted step.
+     *
      * @param interpolator interpolator for the last accepted step
      */
     void handleStep(FieldODEStateInterpolator<T> interpolator);
 
     /**
      * Finalize integration.
+     *
      * @param finalState state at integration end
      * @since 2.0
      */

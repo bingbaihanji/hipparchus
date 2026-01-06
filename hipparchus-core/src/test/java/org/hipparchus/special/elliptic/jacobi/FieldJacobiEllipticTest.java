@@ -102,7 +102,7 @@ class FieldJacobiEllipticTest {
     void testHighAccuracy() {
         final DfpField field = new DfpField(60);
         FieldJacobiElliptic<Dfp> je = JacobiEllipticBuilder.build(field.newDfp("0.75"));
-        Dfp sn        = je.valuesN(field.newDfp("1.3")).sn();
+        Dfp sn = je.valuesN(field.newDfp("1.3")).sn();
         // this value was computed using Wolfram Alpha
         Dfp reference = field.newDfp("0.8929235150418389265984488063926925504375953835259703680383");
         assertTrue(sn.subtract(reference).abs().getReal() < 5.0e-58);
@@ -131,9 +131,9 @@ class FieldJacobiEllipticTest {
     @Test
     void testDerivatives() {
 
-        final double m  = 0.75;
+        final double m = 0.75;
         final double m1 = 1 - m;
-        final double u  = 1.3;
+        final double u = 1.3;
 
         JacobiElliptic jeD = JacobiEllipticBuilder.build(m);
         CopolarN valuesND = jeD.valuesN(u);
@@ -148,44 +148,44 @@ class FieldJacobiEllipticTest {
         FieldCopolarD<UnivariateDerivative1> valuesDU = jeU.valuesD(new UnivariateDerivative1(u, 1.0));
 
         // see Abramowitz and Stegun section 16.16
-        assertEquals(      valuesND.cn() * valuesND.dn(), valuesNU.sn().getFirstDerivative(), 2.0e-15);
-        assertEquals(-1  * valuesND.sn() * valuesND.dn(), valuesNU.cn().getFirstDerivative(), 2.0e-15);
-        assertEquals(-m  * valuesND.sn() * valuesND.cn(), valuesNU.dn().getFirstDerivative(), 2.0e-15);
+        assertEquals(valuesND.cn() * valuesND.dn(), valuesNU.sn().getFirstDerivative(), 2.0e-15);
+        assertEquals(-1 * valuesND.sn() * valuesND.dn(), valuesNU.cn().getFirstDerivative(), 2.0e-15);
+        assertEquals(-m * valuesND.sn() * valuesND.cn(), valuesNU.dn().getFirstDerivative(), 2.0e-15);
 
         assertEquals(-m1 * valuesDD.sd() * valuesDD.nd(), valuesDU.cd().getFirstDerivative(), 2.0e-15);
-        assertEquals(      valuesDD.cd() * valuesDD.nd(), valuesDU.sd().getFirstDerivative(), 2.0e-15);
-        assertEquals( m  * valuesDD.sd() * valuesDD.cd(), valuesDU.nd().getFirstDerivative(), 2.0e-15);
+        assertEquals(valuesDD.cd() * valuesDD.nd(), valuesDU.sd().getFirstDerivative(), 2.0e-15);
+        assertEquals(m * valuesDD.sd() * valuesDD.cd(), valuesDU.nd().getFirstDerivative(), 2.0e-15);
 
-        assertEquals( m1 * valuesCD.sc() * valuesCD.nc(), valuesCU.dc().getFirstDerivative(), 2.0e-15);
-        assertEquals(      valuesCD.sc() * valuesCD.dc(), valuesCU.nc().getFirstDerivative(), 2.0e-15);
-        assertEquals(      valuesCD.dc() * valuesCD.nc(), valuesCU.sc().getFirstDerivative(), 2.0e-15);
+        assertEquals(m1 * valuesCD.sc() * valuesCD.nc(), valuesCU.dc().getFirstDerivative(), 2.0e-15);
+        assertEquals(valuesCD.sc() * valuesCD.dc(), valuesCU.nc().getFirstDerivative(), 2.0e-15);
+        assertEquals(valuesCD.dc() * valuesCD.nc(), valuesCU.sc().getFirstDerivative(), 2.0e-15);
 
-        assertEquals(-1  * valuesSD.ds() * valuesSD.cs(), valuesSU.ns().getFirstDerivative(), 2.0e-15);
-        assertEquals(-1  * valuesSD.cs() * valuesSD.ns(), valuesSU.ds().getFirstDerivative(), 2.0e-15);
-        assertEquals(-1  * valuesSD.ns() * valuesSD.ds(), valuesSU.cs().getFirstDerivative(), 2.0e-15);
+        assertEquals(-1 * valuesSD.ds() * valuesSD.cs(), valuesSU.ns().getFirstDerivative(), 2.0e-15);
+        assertEquals(-1 * valuesSD.cs() * valuesSD.ns(), valuesSU.ds().getFirstDerivative(), 2.0e-15);
+        assertEquals(-1 * valuesSD.ns() * valuesSD.ds(), valuesSU.cs().getFirstDerivative(), 2.0e-15);
 
     }
 
     private <T extends CalculusFieldElement<T>> void doTestCircular(final Field<T> field) {
-        for (double m : new double[] { -1.0e-10, 0.0, 1.0e-10 }) {
-         final double eps = 3 * FastMath.max(1.0e-14, FastMath.abs(m));
+        for (double m : new double[]{-1.0e-10, 0.0, 1.0e-10}) {
+            final double eps = 3 * FastMath.max(1.0e-14, FastMath.abs(m));
             final FieldJacobiElliptic<T> je = build(field, m);
             for (double t = -10; t < 10; t += 0.01) {
                 final FieldCopolarN<T> n = je.valuesN(t);
                 assertEquals(FastMath.sin(t), n.sn().getReal(), eps);
                 assertEquals(FastMath.cos(t), n.cn().getReal(), eps);
-                assertEquals(1.0,             n.dn().getReal(), eps);
+                assertEquals(1.0, n.dn().getReal(), eps);
             }
         }
     }
 
     private <T extends CalculusFieldElement<T>> void doTestHyperbolic(final Field<T> field) {
-        for (double m1 : new double[] { -1.0e-12, 0.0, 1.0e-12 }) {
+        for (double m1 : new double[]{-1.0e-12, 0.0, 1.0e-12}) {
             final double eps = 3 * FastMath.max(1.0e-14, FastMath.abs(m1));
             final FieldJacobiElliptic<T> je = build(field, 1.0 - m1);
             for (double t = -3; t < 3; t += 0.01) {
                 final FieldCopolarN<T> n = je.valuesN(t);
-                assertEquals(FastMath.tanh(t),       n.sn().getReal(), eps);
+                assertEquals(FastMath.tanh(t), n.sn().getReal(), eps);
                 assertEquals(1.0 / FastMath.cosh(t), n.cn().getReal(), eps);
                 assertEquals(1.0 / FastMath.cosh(t), n.dn().getReal(), eps);
             }
@@ -244,22 +244,22 @@ class FieldJacobiEllipticTest {
         final double u = 1.4;
         final double m = 0.7;
         final double[] reference = {
-              0.92516138673582827365, 0.37957398289798418747, 0.63312991237590996850,
-              0.41027866958131945027, 0.68434537093007175683, 1.08089249544689572795,
-              1.66800134071905681841, 2.63453251554589286796, 2.43736775548306830513,
-              1.57945467502452678756, 1.46125047743207819361, 0.59951990180590090343
+                0.92516138673582827365, 0.37957398289798418747, 0.63312991237590996850,
+                0.41027866958131945027, 0.68434537093007175683, 1.08089249544689572795,
+                1.66800134071905681841, 2.63453251554589286796, 2.43736775548306830513,
+                1.57945467502452678756, 1.46125047743207819361, 0.59951990180590090343
         };
         final FieldJacobiElliptic<T> je = build(field, m);
-        assertEquals(reference[ 0], je.valuesN(u).sn().getReal(), 4 * FastMath.ulp(reference[ 0]));
-        assertEquals(reference[ 1], je.valuesN(u).cn().getReal(), 4 * FastMath.ulp(reference[ 1]));
-        assertEquals(reference[ 2], je.valuesN(u).dn().getReal(), 4 * FastMath.ulp(reference[ 2]));
-        assertEquals(reference[ 3], je.valuesS(u).cs().getReal(), 4 * FastMath.ulp(reference[ 3]));
-        assertEquals(reference[ 4], je.valuesS(u).ds().getReal(), 4 * FastMath.ulp(reference[ 4]));
-        assertEquals(reference[ 5], je.valuesS(u).ns().getReal(), 4 * FastMath.ulp(reference[ 5]));
-        assertEquals(reference[ 6], je.valuesC(u).dc().getReal(), 4 * FastMath.ulp(reference[ 6]));
-        assertEquals(reference[ 7], je.valuesC(u).nc().getReal(), 4 * FastMath.ulp(reference[ 7]));
-        assertEquals(reference[ 8], je.valuesC(u).sc().getReal(), 4 * FastMath.ulp(reference[ 8]));
-        assertEquals(reference[ 9], je.valuesD(u).nd().getReal(), 4 * FastMath.ulp(reference[ 9]));
+        assertEquals(reference[0], je.valuesN(u).sn().getReal(), 4 * FastMath.ulp(reference[0]));
+        assertEquals(reference[1], je.valuesN(u).cn().getReal(), 4 * FastMath.ulp(reference[1]));
+        assertEquals(reference[2], je.valuesN(u).dn().getReal(), 4 * FastMath.ulp(reference[2]));
+        assertEquals(reference[3], je.valuesS(u).cs().getReal(), 4 * FastMath.ulp(reference[3]));
+        assertEquals(reference[4], je.valuesS(u).ds().getReal(), 4 * FastMath.ulp(reference[4]));
+        assertEquals(reference[5], je.valuesS(u).ns().getReal(), 4 * FastMath.ulp(reference[5]));
+        assertEquals(reference[6], je.valuesC(u).dc().getReal(), 4 * FastMath.ulp(reference[6]));
+        assertEquals(reference[7], je.valuesC(u).nc().getReal(), 4 * FastMath.ulp(reference[7]));
+        assertEquals(reference[8], je.valuesC(u).sc().getReal(), 4 * FastMath.ulp(reference[8]));
+        assertEquals(reference[9], je.valuesD(u).nd().getReal(), 4 * FastMath.ulp(reference[9]));
         assertEquals(reference[10], je.valuesD(u).sd().getReal(), 4 * FastMath.ulp(reference[10]));
         assertEquals(reference[11], je.valuesD(u).cd().getReal(), 4 * FastMath.ulp(reference[11]));
     }
@@ -271,37 +271,37 @@ class FieldJacobiEllipticTest {
     private <T extends CalculusFieldElement<T>> void doTestInverseCopolarN(final Field<T> field) {
         final double m = 0.7;
         final FieldJacobiElliptic<T> je = build(field, m);
-        doTestInverse(-0.80,  0.80, 100, field, u -> je.valuesN(u).sn(), je::arcsn, je::arcsn, 1.0e-14);
-        doTestInverse(-1.00,  1.00, 100, field, u -> je.valuesN(u).cn(), je::arccn, je::arccn, 1.0e-14);
-        doTestInverse( 0.55,  1.00, 100, field, u -> je.valuesN(u).dn(), je::arcdn, je::arcdn, 1.0e-14);
+        doTestInverse(-0.80, 0.80, 100, field, u -> je.valuesN(u).sn(), je::arcsn, je::arcsn, 1.0e-14);
+        doTestInverse(-1.00, 1.00, 100, field, u -> je.valuesN(u).cn(), je::arccn, je::arccn, 1.0e-14);
+        doTestInverse(0.55, 1.00, 100, field, u -> je.valuesN(u).dn(), je::arcdn, je::arcdn, 1.0e-14);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestInverseCopolarS(final Field<T> field) {
         final double m = 0.7;
         final FieldJacobiElliptic<T> je = build(field, m);
-        doTestInverse(-2.00,  2.00, 100, field, u -> je.valuesS(u).cs(), je::arccs, je::arccs, 1.0e-14);
-        doTestInverse( 0.55,  2.00, 100, field, u -> je.valuesS(u).ds(), je::arcds, je::arcds, 1.0e-14);
+        doTestInverse(-2.00, 2.00, 100, field, u -> je.valuesS(u).cs(), je::arccs, je::arccs, 1.0e-14);
+        doTestInverse(0.55, 2.00, 100, field, u -> je.valuesS(u).ds(), je::arcds, je::arcds, 1.0e-14);
         doTestInverse(-2.00, -0.55, 100, field, u -> je.valuesS(u).ds(), je::arcds, je::arcds, 1.0e-14);
-        doTestInverse( 1.00,  2.00, 100, field, u -> je.valuesS(u).ns(), je::arcns, je::arcns, 1.0e-11);
+        doTestInverse(1.00, 2.00, 100, field, u -> je.valuesS(u).ns(), je::arcns, je::arcns, 1.0e-11);
         doTestInverse(-2.00, -1.00, 100, field, u -> je.valuesS(u).ns(), je::arcns, je::arcns, 1.0e-11);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestInverseCopolarC(final Field<T> field) {
         final double m = 0.7;
         final FieldJacobiElliptic<T> je = build(field, m);
-        doTestInverse( 1.00,  2.00, 100, field, u -> je.valuesC(u).dc(), je::arcdc, je::arcdc, 1.0e-14);
+        doTestInverse(1.00, 2.00, 100, field, u -> je.valuesC(u).dc(), je::arcdc, je::arcdc, 1.0e-14);
         doTestInverse(-2.00, -1.00, 100, field, u -> je.valuesC(u).dc(), je::arcdc, je::arcdc, 1.0e-14);
-        doTestInverse( 1.00,  2.00, 100, field, u -> je.valuesC(u).nc(), je::arcnc, je::arcnc, 1.0e-14);
+        doTestInverse(1.00, 2.00, 100, field, u -> je.valuesC(u).nc(), je::arcnc, je::arcnc, 1.0e-14);
         doTestInverse(-2.00, -1.00, 100, field, u -> je.valuesC(u).nc(), je::arcnc, je::arcnc, 1.0e-14);
-        doTestInverse(-2.00,  2.00, 100, field, u -> je.valuesC(u).sc(), je::arcsc, je::arcsc, 1.0e-14);
+        doTestInverse(-2.00, 2.00, 100, field, u -> je.valuesC(u).sc(), je::arcsc, je::arcsc, 1.0e-14);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestInverseCopolarD(final Field<T> field) {
         final double m = 0.7;
         final FieldJacobiElliptic<T> je = build(field, m);
-        doTestInverse( 1.00,  1.80, 100, field, u -> je.valuesD(u).nd(), je::arcnd, je::arcnd, 1.0e-14);
-        doTestInverse(-1.80,  1.80, 100, field, u -> je.valuesD(u).sd(), je::arcsd, je::arcsd, 1.0e-14);
-        doTestInverse(-1.00,  1.00, 100, field, u -> je.valuesD(u).cd(), je::arccd, je::arccd, 1.0e-14);
+        doTestInverse(1.00, 1.80, 100, field, u -> je.valuesD(u).nd(), je::arcnd, je::arcnd, 1.0e-14);
+        doTestInverse(-1.80, 1.80, 100, field, u -> je.valuesD(u).sd(), je::arcsd, je::arcsd, 1.0e-14);
+        doTestInverse(-1.00, 1.00, 100, field, u -> je.valuesD(u).cd(), je::arccd, je::arccd, 1.0e-14);
     }
 
     private <T extends CalculusFieldElement<T>> void doTestInverse(final double xMin, final double xMax, final int n,
@@ -311,7 +311,7 @@ class FieldJacobiEllipticTest {
                                                                    final DoubleFunction<T> inverseDouble,
                                                                    final double tolerance) {
         for (int i = 0; i < n; ++i) {
-            final T x             = field.getZero().newInstance(xMin + i * (xMax - xMin) / (n - 1));
+            final T x = field.getZero().newInstance(xMin + i * (xMax - xMin) / (n - 1));
             final T xFieldRebuilt = direct.apply(inverseField.apply(x));
             assertEquals(x.getReal(), xFieldRebuilt.getReal(), tolerance);
             final T xDoubleRebuilt = direct.apply(inverseDouble.apply(x.getReal()));

@@ -17,6 +17,7 @@
 
 /**
  * Filtering algorithms, including Kalman filtering).
+ *
  * @since 1.3
  */
 package org.hipparchus.filtering;

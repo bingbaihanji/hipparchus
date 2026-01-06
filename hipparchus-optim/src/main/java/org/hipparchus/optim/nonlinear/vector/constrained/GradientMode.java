@@ -16,18 +16,26 @@
  */
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
-/** Enumerate for gradient mode.
+/**
+ * Enumerate for gradient mode.
+ *
  * @since 4.1
  */
 public enum GradientMode {
 
-    /** Compute gradients from the objective and constraints functions themselves. */
+    /**
+     * Compute gradients from the objective and constraints functions themselves.
+     */
     EXTERNAL,
 
-    /** Compute gradients using forward difference. */
+    /**
+     * Compute gradients using forward difference.
+     */
     FORWARD,
 
-    /** Compute gradients using central differences. */
+    /**
+     * Compute gradients using central differences.
+     */
     CENTRAL
 
 }

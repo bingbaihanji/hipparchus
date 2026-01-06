@@ -34,10 +34,7 @@ import org.hipparchus.random.Well1024a;
 import org.hipparchus.util.FastMath;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test for class {@link Logit}.
@@ -93,9 +90,9 @@ class LogitTest {
         final Logit f = new Logit(1, 2);
 
         DSFactory factory = new DSFactory(1, 1);
-        for (double arg : new double[] {
-            Double.NEGATIVE_INFINITY, -Double.MAX_VALUE, -1e155, 1e155, Double.MAX_VALUE, Double.POSITIVE_INFINITY
-            }) {
+        for (double arg : new double[]{
+                Double.NEGATIVE_INFINITY, -Double.MAX_VALUE, -1e155, 1e155, Double.MAX_VALUE, Double.POSITIVE_INFINITY
+        }) {
             try {
                 f.value(factory.variable(0, arg));
                 fail("an exception should have been thrown");
@@ -111,11 +108,11 @@ class LogitTest {
     void testDerivativesHighOrder() {
         DerivativeStructure l = new Logit(1, 3).value(new DSFactory(1, 5).variable(0, 1.2));
         assertEquals(-2.1972245773362193828, l.getPartialDerivative(0), 1.0e-16);
-        assertEquals(5.5555555555555555555,  l.getPartialDerivative(1), 9.0e-16);
+        assertEquals(5.5555555555555555555, l.getPartialDerivative(1), 9.0e-16);
         assertEquals(-24.691358024691358025, l.getPartialDerivative(2), 2.0e-14);
-        assertEquals(250.34293552812071331,  l.getPartialDerivative(3), 2.0e-13);
+        assertEquals(250.34293552812071331, l.getPartialDerivative(3), 2.0e-13);
         assertEquals(-3749.4284407864654778, l.getPartialDerivative(4), 4.0e-12);
-        assertEquals(75001.270131585632282,  l.getPartialDerivative(5), 8.0e-11);
+        assertEquals(75001.270131585632282, l.getPartialDerivative(5), 8.0e-11);
     }
 
     @Test
@@ -173,9 +170,9 @@ class LogitTest {
         final Logit f = new Logit(lo, hi);
 
         final Logit.Parametric g = new Logit.Parametric();
-        assertEquals(f.value(2), g.value(2, new double[] {lo, hi}), 0);
-        assertEquals(f.value(2.34567), g.value(2.34567, new double[] {lo, hi}), 0);
-        assertEquals(f.value(3), g.value(3, new double[] {lo, hi}), 0);
+        assertEquals(f.value(2), g.value(2, new double[]{lo, hi}), 0);
+        assertEquals(f.value(2.34567), g.value(2.34567, new double[]{lo, hi}), 0);
+        assertEquals(f.value(3), g.value(3, new double[]{lo, hi}), 0);
     }
 
     @Test
@@ -186,7 +183,7 @@ class LogitTest {
         final Sigmoid g = new Sigmoid(lo, hi);
         RandomGenerator random = new Well1024a(0x49914cdd9f0b8db5l);
         final UnivariateDifferentiableFunction id = FunctionUtils.compose((UnivariateDifferentiableFunction) g,
-                                                                (UnivariateDifferentiableFunction) f);
+                (UnivariateDifferentiableFunction) f);
 
         DSFactory factory = new DSFactory(1, 1);
         for (int i = 0; i < 10; i++) {
@@ -200,7 +197,7 @@ class LogitTest {
 
     @Test
     void testDerivativesWithInverseFunction() {
-        double[] epsilon = new double[] { 1.0e-20, 4.0e-16, 3.0e-15, 2.0e-11, 3.0e-9, 1.0e-6 };
+        double[] epsilon = new double[]{1.0e-20, 4.0e-16, 3.0e-15, 2.0e-11, 3.0e-9, 1.0e-6};
         final double lo = 2;
         final double hi = 3;
         final Logit f = new Logit(lo, hi);
@@ -215,10 +212,10 @@ class LogitTest {
                 final double x = lo + random.nextDouble() * (hi - lo);
                 final DerivativeStructure dsX = factory.variable(0, x);
                 max = FastMath.max(max, FastMath.abs(dsX.getPartialDerivative(maxOrder) -
-                                                     id.value(dsX).getPartialDerivative(maxOrder)));
+                        id.value(dsX).getPartialDerivative(maxOrder)));
                 assertEquals(dsX.getPartialDerivative(maxOrder),
-                                    id.value(dsX).getPartialDerivative(maxOrder),
-                                    epsilon[maxOrder]);
+                        id.value(dsX).getPartialDerivative(maxOrder),
+                        epsilon[maxOrder]);
             }
 
             // each function evaluates correctly near boundaries,

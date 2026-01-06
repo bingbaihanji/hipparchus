@@ -21,13 +21,6 @@
  */
 package org.hipparchus.geometry.spherical.twod;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.function.IntPredicate;
-
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
@@ -35,93 +28,95 @@ import org.hipparchus.geometry.LocalizedGeometryFormats;
 import org.hipparchus.geometry.Point;
 import org.hipparchus.geometry.enclosing.EnclosingBall;
 import org.hipparchus.geometry.enclosing.WelzlEncloser;
-import org.hipparchus.geometry.euclidean.threed.Euclidean3D;
-import org.hipparchus.geometry.euclidean.threed.Rotation;
-import org.hipparchus.geometry.euclidean.threed.RotationConvention;
-import org.hipparchus.geometry.euclidean.threed.SphereGenerator;
-import org.hipparchus.geometry.euclidean.threed.Vector3D;
-import org.hipparchus.geometry.partitioning.AbstractRegion;
-import org.hipparchus.geometry.partitioning.BSPTree;
-import org.hipparchus.geometry.partitioning.BoundaryProjection;
-import org.hipparchus.geometry.partitioning.InteriorPointFinder;
-import org.hipparchus.geometry.partitioning.RegionFactory;
-import org.hipparchus.geometry.partitioning.SubHyperplane;
-import org.hipparchus.geometry.spherical.oned.Arc;
-import org.hipparchus.geometry.spherical.oned.LimitAngle;
-import org.hipparchus.geometry.spherical.oned.S1Point;
-import org.hipparchus.geometry.spherical.oned.Sphere1D;
-import org.hipparchus.geometry.spherical.oned.SubLimitAngle;
+import org.hipparchus.geometry.euclidean.threed.*;
+import org.hipparchus.geometry.partitioning.*;
+import org.hipparchus.geometry.spherical.oned.*;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathUtils;
 import org.hipparchus.util.Precision;
 
-/** This class represents a region on the 2-sphere: a set of spherical polygons.
+import java.util.*;
+import java.util.function.IntPredicate;
+
+/**
+ * This class represents a region on the 2-sphere: a set of spherical polygons.
  */
 public class SphericalPolygonsSet
-    extends AbstractRegion<Sphere2D, S2Point, Circle, SubCircle,
-                           Sphere1D, S1Point, LimitAngle, SubLimitAngle> {
+        extends AbstractRegion<Sphere2D, S2Point, Circle, SubCircle,
+        Sphere1D, S1Point, LimitAngle, SubLimitAngle> {
 
-    /** Boundary defined as an array of closed loops start vertices. */
+    /**
+     * Boundary defined as an array of closed loops start vertices.
+     */
     private List<Vertex> loops;
 
-    /** Build a polygons set representing the whole real 2-sphere.
+    /**
+     * Build a polygons set representing the whole real 2-sphere.
+     *
      * @param tolerance below which points are consider to be identical
-     * @exception MathIllegalArgumentException if tolerance is smaller than {@link
-     * Sphere2D#SMALLEST_TOLERANCE}
+     * @throws MathIllegalArgumentException if tolerance is smaller than {@link
+     *                                      Sphere2D#SMALLEST_TOLERANCE}
      */
     public SphericalPolygonsSet(final double tolerance) throws MathIllegalArgumentException {
         super(tolerance);
         Sphere2D.checkTolerance(tolerance);
     }
 
-    /** Build a polygons set representing a hemisphere.
-     * @param pole pole of the hemisphere (the pole is in the inside half)
+    /**
+     * Build a polygons set representing a hemisphere.
+     *
+     * @param pole      pole of the hemisphere (the pole is in the inside half)
      * @param tolerance below which points are consider to be identical
-     * @exception MathIllegalArgumentException if tolerance is smaller than {@link Sphere2D#SMALLEST_TOLERANCE}
+     * @throws MathIllegalArgumentException if tolerance is smaller than {@link Sphere2D#SMALLEST_TOLERANCE}
      */
     public SphericalPolygonsSet(final Vector3D pole, final double tolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(new BSPTree<>(new Circle(pole, tolerance).wholeHyperplane(),
-                            new BSPTree<>(Boolean.FALSE),
-                            new BSPTree<>(Boolean.TRUE),
-                            null),
-              tolerance);
+                        new BSPTree<>(Boolean.FALSE),
+                        new BSPTree<>(Boolean.TRUE),
+                        null),
+                tolerance);
         Sphere2D.checkTolerance(tolerance);
     }
 
-    /** Build a polygons set representing a regular polygon.
-     * @param center center of the polygon (the center is in the inside half)
-     * @param meridian point defining the reference meridian for first polygon vertex
+    /**
+     * Build a polygons set representing a regular polygon.
+     *
+     * @param center        center of the polygon (the center is in the inside half)
+     * @param meridian      point defining the reference meridian for first polygon vertex
      * @param outsideRadius distance of the vertices to the center
-     * @param n number of sides of the polygon
-     * @param tolerance below which points are consider to be identical
-     * @exception MathIllegalArgumentException if tolerance is smaller than {@link Sphere2D#SMALLEST_TOLERANCE}
+     * @param n             number of sides of the polygon
+     * @param tolerance     below which points are consider to be identical
+     * @throws MathIllegalArgumentException if tolerance is smaller than {@link Sphere2D#SMALLEST_TOLERANCE}
      */
     public SphericalPolygonsSet(final Vector3D center, final Vector3D meridian,
                                 final double outsideRadius, final int n,
                                 final double tolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(tolerance, createRegularPolygonVertices(center, meridian, outsideRadius, n));
     }
 
-    /** Build a polygons set from a BSP tree.
+    /**
+     * Build a polygons set from a BSP tree.
      * <p>The leaf nodes of the BSP tree <em>must</em> have a
      * {@code Boolean} attribute representing the inside status of
      * the corresponding cell (true for inside cells, false for outside
      * cells). In order to avoid building too many small objects, it is
      * recommended to use the predefined constants
      * {@code Boolean.TRUE} and {@code Boolean.FALSE}</p>
-     * @param tree inside/outside BSP tree representing the region
+     *
+     * @param tree      inside/outside BSP tree representing the region
      * @param tolerance below which points are consider to be identical
-     * @exception MathIllegalArgumentException if tolerance is smaller than {@link Sphere2D#SMALLEST_TOLERANCE}
+     * @throws MathIllegalArgumentException if tolerance is smaller than {@link Sphere2D#SMALLEST_TOLERANCE}
      */
     public SphericalPolygonsSet(final BSPTree<Sphere2D, S2Point, Circle, SubCircle> tree, final double tolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(tree, tolerance);
         Sphere2D.checkTolerance(tolerance);
     }
 
-    /** Build a polygons set from a Boundary REPresentation (B-rep).
+    /**
+     * Build a polygons set from a Boundary REPresentation (B-rep).
      * <p>The boundary is provided as a collection of {@link
      * SubHyperplane sub-hyperplanes}. Each sub-hyperplane has the
      * interior part of the region on its minus side and the exterior on
@@ -138,18 +133,20 @@ public class SphericalPolygonsSet
      * checkPoint} method will not be meaningful anymore.</p>
      * <p>If the boundary is empty, the region will represent the whole
      * space.</p>
-     * @param boundary collection of boundary elements, as a
-     * collection of {@link SubHyperplane SubHyperplane} objects
+     *
+     * @param boundary  collection of boundary elements, as a
+     *                  collection of {@link SubHyperplane SubHyperplane} objects
      * @param tolerance below which points are consider to be identical
-     * @exception MathIllegalArgumentException if tolerance is smaller than {@link Sphere2D#SMALLEST_TOLERANCE}
+     * @throws MathIllegalArgumentException if tolerance is smaller than {@link Sphere2D#SMALLEST_TOLERANCE}
      */
     public SphericalPolygonsSet(final Collection<SubCircle> boundary, final double tolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super(boundary, tolerance);
         Sphere2D.checkTolerance(tolerance);
     }
 
-    /** Build a polygon from a simple list of vertices.
+    /**
+     * Build a polygon from a simple list of vertices.
      * <p>The boundary is provided as a list of points considering to
      * represent the vertices of a simple loop. The interior part of the
      * region is on the left side of this path and the exterior is on its
@@ -185,32 +182,35 @@ public class SphericalPolygonsSet
      * most accurate detail needed is a good value for the {@code hyperplaneThickness}
      * parameter.
      * </p>
+     *
      * @param hyperplaneThickness tolerance below which points are considered to
-     * belong to the hyperplane (which is therefore more a slab). Should be greater than
-     * {@code FastMath.ulp(4 * FastMath.PI)} for meaningful results.
-     * @param vertices vertices of the simple loop boundary
-     * @exception MathIllegalArgumentException if tolerance is smaller than {@link Sphere1D#SMALLEST_TOLERANCE}
-     * @exception org.hipparchus.exception.MathRuntimeException if {@code vertices}
-     * contains only a single vertex or repeated vertices.
+     *                            belong to the hyperplane (which is therefore more a slab). Should be greater than
+     *                            {@code FastMath.ulp(4 * FastMath.PI)} for meaningful results.
+     * @param vertices            vertices of the simple loop boundary
+     * @throws MathIllegalArgumentException                  if tolerance is smaller than {@link Sphere1D#SMALLEST_TOLERANCE}
+     * @throws org.hipparchus.exception.MathRuntimeException if {@code vertices}
+     *                                                       contains only a single vertex or repeated vertices.
      */
-    public SphericalPolygonsSet(final double hyperplaneThickness, final S2Point ... vertices)
-        throws MathIllegalArgumentException {
+    public SphericalPolygonsSet(final double hyperplaneThickness, final S2Point... vertices)
+            throws MathIllegalArgumentException {
         super(verticesToTree(hyperplaneThickness, vertices), hyperplaneThickness);
         Sphere2D.checkTolerance(hyperplaneThickness);
     }
 
-    /** Build the vertices representing a regular polygon.
-     * @param center center of the polygon (the center is in the inside half)
-     * @param meridian point defining the reference meridian for first polygon vertex
+    /**
+     * Build the vertices representing a regular polygon.
+     *
+     * @param center        center of the polygon (the center is in the inside half)
+     * @param meridian      point defining the reference meridian for first polygon vertex
      * @param outsideRadius distance of the vertices to the center
-     * @param n number of sides of the polygon
+     * @param n             number of sides of the polygon
      * @return vertices array
      */
     private static S2Point[] createRegularPolygonVertices(final Vector3D center, final Vector3D meridian,
                                                           final double outsideRadius, final int n) {
         final S2Point[] array = new S2Point[n];
         final Rotation r0 = new Rotation(Vector3D.crossProduct(center, meridian),
-                                         outsideRadius, RotationConvention.VECTOR_OPERATOR);
+                outsideRadius, RotationConvention.VECTOR_OPERATOR);
         array[0] = new S2Point(r0.applyTo(center));
 
         final Rotation r = new Rotation(center, MathUtils.TWO_PI / n, RotationConvention.VECTOR_OPERATOR);
@@ -221,7 +221,8 @@ public class SphericalPolygonsSet
         return array;
     }
 
-    /** Build the BSP tree of a polygons set from a simple list of vertices.
+    /**
+     * Build the BSP tree of a polygons set from a simple list of vertices.
      * <p>The boundary is provided as a list of points considering to
      * represent the vertices of a simple loop. The interior part of the
      * region is on the left side of this path and the exterior is on its
@@ -234,13 +235,14 @@ public class SphericalPolygonsSet
      * <p>For cases where this simple constructor applies, it is expected to
      * be numerically more robust than the {@link #SphericalPolygonsSet(Collection, double) general
      * constructor} using {@link SubHyperplane subhyperplanes}.</p>
+     *
      * @param hyperplaneThickness tolerance below which points are consider to
-     * belong to the hyperplane (which is therefore more a slab)
-     * @param vertices vertices of the simple loop boundary
+     *                            belong to the hyperplane (which is therefore more a slab)
+     * @param vertices            vertices of the simple loop boundary
      * @return the BSP tree of the input vertices
      */
     private static BSPTree<Sphere2D, S2Point, Circle, SubCircle>
-        verticesToTree(final double hyperplaneThickness, S2Point ... vertices) {
+    verticesToTree(final double hyperplaneThickness, S2Point... vertices) {
         // thin vertices to those that define distinct circles
         vertices = reduce(hyperplaneThickness, vertices).toArray(new S2Point[0]);
         final int n = vertices.length;
@@ -269,9 +271,9 @@ public class SphericalPolygonsSet
 
             // create the edge and store it
             edges.add(new Edge(start, end,
-                               Vector3D.angle(start.getLocation().getVector(),
-                                              end.getLocation().getVector()),
-                               circle));
+                    Vector3D.angle(start.getLocation().getVector(),
+                            end.getLocation().getVector()),
+                    circle));
 
         }
 
@@ -438,6 +440,7 @@ public class SphericalPolygonsSet
 
     /**
      * Recursively build a tree by inserting cut sub-hyperplanes.
+     *
      * @param node  current tree node (it is a leaf node at the beginning
      *              of the call)
      * @param edges list of edges to insert in the cell defined by this node
@@ -470,7 +473,7 @@ public class SphericalPolygonsSet
         // we have split the node by inserting an edge as a cut sub-hyperplane
         // distribute the remaining edges in the two sub-trees
         final List<Edge> outsideList = new ArrayList<>();
-        final List<Edge> insideList  = new ArrayList<>();
+        final List<Edge> insideList = new ArrayList<>();
         for (final Edge edge : edges) {
             if (edge != inserted) {
                 edge.split(inserted.getCircle(), outsideList, insideList);
@@ -491,13 +494,17 @@ public class SphericalPolygonsSet
 
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public SphericalPolygonsSet buildNew(final BSPTree<Sphere2D, S2Point, Circle, SubCircle> tree) {
         return new SphericalPolygonsSet(tree, getTolerance());
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public S2Point getInteriorPoint() {
 
@@ -506,14 +513,12 @@ public class SphericalPolygonsSet
         if (tree.getCut() == null) {
             // full sphere or empty region
             return ((Boolean) tree.getAttribute()) ? S2Point.PLUS_K : null;
-        }
-        else if (tree.getPlus().getCut() == null && tree.getMinus().getCut() == null) {
+        } else if (tree.getPlus().getCut() == null && tree.getMinus().getCut() == null) {
             // half sphere
-            final Vector3D pole     = tree.getCut().getHyperplane().getPole();
+            final Vector3D pole = tree.getCut().getHyperplane().getPole();
             final Vector3D interior = ((Boolean) tree.getMinus().getAttribute()) ? pole : pole.negate();
             return new S2Point(interior);
-        }
-        else {
+        } else {
             // regular case
             final InteriorPointFinder<Sphere2D, S2Point, Circle, SubCircle> finder =
                     new InteriorPointFinder<>(S2Point.PLUS_I);
@@ -524,9 +529,11 @@ public class SphericalPolygonsSet
 
     }
 
-    /** {@inheritDoc}
-     * @exception MathIllegalStateException if the tolerance setting does not allow to build
-     * a clean non-ambiguous boundary
+    /**
+     * {@inheritDoc}
+     *
+     * @throws MathIllegalStateException if the tolerance setting does not allow to build
+     *                                   a clean non-ambiguous boundary
      */
     @Override
     protected void computeGeometricalProperties() throws MathIllegalStateException {
@@ -558,7 +565,8 @@ public class SphericalPolygonsSet
 
     }
 
-    /** Get the boundary loops of the polygon.
+    /**
+     * Get the boundary loops of the polygon.
      * <p>The polygon boundary can be represented as a list of closed loops,
      * each loop being given by exactly one of its vertices. From each loop
      * start vertex, one can follow the loop by finding the outgoing edge,
@@ -575,9 +583,10 @@ public class SphericalPolygonsSet
      * right side (i.e. away from their pole) when moving in the underlying
      * circle direction. This means that the closed loops obey the direct
      * trigonometric orientation.</p>
+     *
      * @return boundary of the polygon, organized as an unmodifiable list of loops start vertices.
-     * @exception MathIllegalStateException if the tolerance setting does not allow to build
-     * a clean non-ambiguous boundary
+     * @throws MathIllegalStateException if the tolerance setting does not allow to build
+     *                                   a clean non-ambiguous boundary
      * @see Vertex
      * @see Edge
      */
@@ -623,7 +632,9 @@ public class SphericalPolygonsSet
 
     }
 
-    /** Connect the edges using only natural follower information.
+    /**
+     * Connect the edges using only natural follower information.
+     *
      * @param edges edges complete edges list
      * @return number of connections performed
      */
@@ -644,7 +655,9 @@ public class SphericalPolygonsSet
         return connected;
     }
 
-    /** Connect the edges resulting from a circle splitting a circular edge.
+    /**
+     * Connect the edges resulting from a circle splitting a circular edge.
+     *
      * @param edges edges complete edges list
      * @return number of connections performed
      */
@@ -665,11 +678,13 @@ public class SphericalPolygonsSet
         return connected;
     }
 
-    /** Connect the edges using spherical distance.
+    /**
+     * Connect the edges using spherical distance.
      * <p>
      * This connection heuristic should be used last, as it relies
      * only on a fuzzy distance criterion.
      * </p>
+     *
      * @param edges edges complete edges list
      * @return number of connections performed
      */
@@ -685,7 +700,7 @@ public class SphericalPolygonsSet
                         final double distance = Vector3D.distance(end, candidateNext.getStart().getLocation().getVector());
                         if (distance < min) {
                             selectedNext = candidateNext;
-                            min          = distance;
+                            min = distance;
                         }
                     }
                 }
@@ -699,7 +714,9 @@ public class SphericalPolygonsSet
         return connected;
     }
 
-    /** Get first unprocessed edge from a list.
+    /**
+     * Get first unprocessed edge from a list.
+     *
      * @param edges edges list
      * @return first edge that has not been processed yet
      * or null if all edges have been processed
@@ -713,10 +730,12 @@ public class SphericalPolygonsSet
         return null;
     }
 
-    /** Build the loop containing a edge.
+    /**
+     * Build the loop containing a edge.
      * <p>
      * All edges put in the loop will be marked as processed.
      * </p>
+     *
      * @param defining edge used to define the loop
      */
     private void followLoop(final EdgeWithNodeInfo defining) {
@@ -725,7 +744,7 @@ public class SphericalPolygonsSet
 
         // process edges in connection order
         EdgeWithNodeInfo previous = defining;
-        EdgeWithNodeInfo next     = (EdgeWithNodeInfo) defining.getEnd().getOutgoing();
+        EdgeWithNodeInfo next = (EdgeWithNodeInfo) defining.getEnd().getOutgoing();
         while (next != defining) {
             next.setProcessed(true);
 
@@ -738,13 +757,14 @@ public class SphericalPolygonsSet
             }
 
             previous = next;
-            next     = (EdgeWithNodeInfo) next.getEnd().getOutgoing();
+            next = (EdgeWithNodeInfo) next.getEnd().getOutgoing();
 
         }
 
     }
 
-    /** Get a spherical cap enclosing the polygon.
+    /**
+     * Get a spherical cap enclosing the polygon.
      * <p>
      * This method is intended as a first test to quickly identify points
      * that are guaranteed to be outside of the region, hence performing a full
@@ -789,6 +809,7 @@ public class SphericalPolygonsSet
      * <p>
      * This method is <em>not</em> guaranteed to return the smallest enclosing cap.
      * </p>
+     *
      * @return a spherical cap enclosing the polygon
      */
     public EnclosingBall<Sphere2D, S2Point> getEnclosingCap() {
@@ -847,8 +868,8 @@ public class SphericalPolygonsSet
                 final BoundaryProjection<Sphere2D, S2Point> projection = projectToBoundary(outsideS2);
                 if (FastMath.PI - projection.getOffset() < enclosingS2.getRadius()) {
                     enclosingS2 = new EnclosingBall<>(outsideS2.negate(),
-                                                      FastMath.PI - projection.getOffset(),
-                                                      projection.getProjected());
+                            FastMath.PI - projection.getOffset(),
+                            projection.getProjected());
                 }
             }
             return enclosingS2;
@@ -859,13 +880,15 @@ public class SphericalPolygonsSet
         }
 
         return new EnclosingBall<>(new S2Point(enclosing3D.getCenter()),
-                                   FastMath.acos((1 + h * h - r * r) / (2 * h)),
-                                   support);
+                FastMath.acos((1 + h * h - r * r) / (2 * h)),
+                support);
 
 
     }
 
-    /** Gather some inside points.
+    /**
+     * Gather some inside points.
+     *
      * @return list of points known to be strictly in all inside convex cells
      */
     private List<Vector3D> getInsidePoints() {
@@ -874,7 +897,9 @@ public class SphericalPolygonsSet
         return pc.getConvexCellsInsidePoints();
     }
 
-    /** Gather some outside points.
+    /**
+     * Gather some outside points.
+     *
      * @return list of points known to be strictly in all outside convex cells
      */
     private List<Vector3D> getOutsidePoints() {

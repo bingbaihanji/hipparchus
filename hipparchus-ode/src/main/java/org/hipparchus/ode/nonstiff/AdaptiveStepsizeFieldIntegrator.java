@@ -70,21 +70,25 @@ import org.hipparchus.util.MathArrays;
  */
 
 public abstract class AdaptiveStepsizeFieldIntegrator<T extends CalculusFieldElement<T>>
-    extends AbstractFieldIntegrator<T> {
+        extends AbstractFieldIntegrator<T> {
 
-    /** Helper for step size control. */
+    /**
+     * Helper for step size control.
+     */
     private StepsizeHelper stepsizeHelper;
 
-    /** Build an integrator with the given stepsize bounds.
+    /**
+     * Build an integrator with the given stepsize bounds.
      * The default step handler does nothing.
-     * @param field field to which the time and state vector elements belong
-     * @param name name of the method
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param field                 field to which the time and state vector elements belong
+     * @param name                  name of the method
+     * @param minStep               minimal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
+     * @param maxStep               maximal step (sign is irrelevant, regardless of
+     *                              integration direction, forward or backward), the last step can
+     *                              be smaller than this
      * @param scalAbsoluteTolerance allowed absolute error
      * @param scalRelativeTolerance allowed relative error
      */
@@ -97,16 +101,18 @@ public abstract class AdaptiveStepsizeFieldIntegrator<T extends CalculusFieldEle
         resetInternalState();
     }
 
-    /** Build an integrator with the given stepsize bounds.
+    /**
+     * Build an integrator with the given stepsize bounds.
      * The default step handler does nothing.
-     * @param field field to which the time and state vector elements belong
-     * @param name name of the method
-     * @param minStep minimal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
-     * @param maxStep maximal step (sign is irrelevant, regardless of
-     * integration direction, forward or backward), the last step can
-     * be smaller than this
+     *
+     * @param field                field to which the time and state vector elements belong
+     * @param name                 name of the method
+     * @param minStep              minimal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
+     * @param maxStep              maximal step (sign is irrelevant, regardless of
+     *                             integration direction, forward or backward), the last step can
+     *                             be smaller than this
      * @param vecAbsoluteTolerance allowed absolute error
      * @param vecRelativeTolerance allowed relative error
      */
@@ -119,17 +125,19 @@ public abstract class AdaptiveStepsizeFieldIntegrator<T extends CalculusFieldEle
         resetInternalState();
     }
 
-    /** Set the adaptive step size control parameters.
+    /**
+     * Set the adaptive step size control parameters.
      * <p>
      * A side effect of this method is to also reset the initial
      * step so it will be automatically computed by the integrator
      * if {@link #setInitialStepSize(double) setInitialStepSize}
      * is not called by the user.
      * </p>
-     * @param minimalStep minimal step (must be positive even for backward
-     * integration), the last step can be smaller than this
-     * @param maximalStep maximal step (must be positive even for backward
-     * integration)
+     *
+     * @param minimalStep       minimal step (must be positive even for backward
+     *                          integration), the last step can be smaller than this
+     * @param maximalStep       maximal step (must be positive even for backward
+     *                          integration)
      * @param absoluteTolerance allowed absolute error
      * @param relativeTolerance allowed relative error
      */
@@ -138,17 +146,19 @@ public abstract class AdaptiveStepsizeFieldIntegrator<T extends CalculusFieldEle
         stepsizeHelper = new StepsizeHelper(minimalStep, maximalStep, absoluteTolerance, relativeTolerance);
     }
 
-    /** Set the adaptive step size control parameters.
+    /**
+     * Set the adaptive step size control parameters.
      * <p>
      * A side effect of this method is to also reset the initial
      * step so it will be automatically computed by the integrator
      * if {@link #setInitialStepSize(double) setInitialStepSize}
      * is not called by the user.
      * </p>
-     * @param minimalStep minimal step (must be positive even for backward
-     * integration), the last step can be smaller than this
-     * @param maximalStep maximal step (must be positive even for backward
-     * integration)
+     *
+     * @param minimalStep       minimal step (must be positive even for backward
+     *                          integration), the last step can be smaller than this
+     * @param maximalStep       maximal step (must be positive even for backward
+     *                          integration)
      * @param absoluteTolerance allowed absolute error
      * @param relativeTolerance allowed relative error
      */
@@ -158,7 +168,9 @@ public abstract class AdaptiveStepsizeFieldIntegrator<T extends CalculusFieldEle
         stepsizeHelper = new StepsizeHelper(minimalStep, maximalStep, absoluteTolerance, relativeTolerance);
     }
 
-    /** Get the stepsize helper.
+    /**
+     * Get the stepsize helper.
+     *
      * @return stepsize helper
      * @since 2.0
      */
@@ -166,41 +178,47 @@ public abstract class AdaptiveStepsizeFieldIntegrator<T extends CalculusFieldEle
         return stepsizeHelper;
     }
 
-    /** Set the initial step size.
+    /**
+     * Set the initial step size.
      * <p>This method allows the user to specify an initial positive
      * step size instead of letting the integrator guess it by
      * itself. If this method is not called before integration is
      * started, the initial step size will be estimated by the
      * integrator.</p>
+     *
      * @param initialStepSize initial step size to use (must be positive even
-     * for backward integration ; providing a negative value or a value
-     * outside of the min/max step interval will lead the integrator to
-     * ignore the value and compute the initial step size by itself)
+     *                        for backward integration ; providing a negative value or a value
+     *                        outside of the min/max step interval will lead the integrator to
+     *                        ignore the value and compute the initial step size by itself)
      */
     public void setInitialStepSize(final double initialStepSize) {
         stepsizeHelper.setInitialStepSize(initialStepSize);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected void sanityChecks(final FieldODEState<T> initialState, final T t)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         super.sanityChecks(initialState, t);
         stepsizeHelper.setMainSetDimension(initialState.getPrimaryStateDimension());
     }
 
-    /** Initialize the integration step.
+    /**
+     * Initialize the integration step.
+     *
      * @param forward forward integration indicator
-     * @param order order of the method
-     * @param scale scaling vector for the state vector (can be shorter than state vector)
-     * @param state0 state at integration start time
+     * @param order   order of the method
+     * @param scale   scaling vector for the state vector (can be shorter than state vector)
+     * @param state0  state at integration start time
      * @return first integration step
-     * @exception MathIllegalStateException if the number of functions evaluations is exceeded
-     * @exception MathIllegalArgumentException if arrays dimensions do not match equations settings
+     * @throws MathIllegalStateException    if the number of functions evaluations is exceeded
+     * @throws MathIllegalArgumentException if arrays dimensions do not match equations settings
      */
     public double initializeStep(final boolean forward, final int order, final T[] scale,
                                  final FieldODEStateAndDerivative<T> state0)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         if (stepsizeHelper.getInitialStep() > 0) {
             // use the user provided value
@@ -209,23 +227,23 @@ public abstract class AdaptiveStepsizeFieldIntegrator<T extends CalculusFieldEle
 
         // very rough first guess : h = 0.01 * ||y/scale|| / ||y'/scale||
         // this guess will be used to perform an Euler step
-        final T[] y0    = state0.getCompleteState();
+        final T[] y0 = state0.getCompleteState();
         final T[] yDot0 = state0.getCompleteDerivative();
-        double yOnScale2     = 0;
-        double yDotOnScale2  = 0;
+        double yOnScale2 = 0;
+        double yDotOnScale2 = 0;
         for (int j = 0; j < scale.length; ++j) {
-            final double ratio    = y0[j].getReal() / scale[j].getReal();
-            yOnScale2            += ratio * ratio;
+            final double ratio = y0[j].getReal() / scale[j].getReal();
+            yOnScale2 += ratio * ratio;
             final double ratioDot = yDot0[j].getReal() / scale[j].getReal();
-            yDotOnScale2         += ratioDot * ratioDot;
+            yDotOnScale2 += ratioDot * ratioDot;
         }
 
         double h = ((yOnScale2 < 1.0e-10) || (yDotOnScale2 < 1.0e-10)) ?
-                   1.0e-6 : (0.01 * FastMath.sqrt(yOnScale2 / yDotOnScale2));
+                1.0e-6 : (0.01 * FastMath.sqrt(yOnScale2 / yDotOnScale2));
         if (h > getMaxStep()) {
             h = getMaxStep();
         }
-        if (! forward) {
+        if (!forward) {
             h = -h;
         }
 
@@ -248,8 +266,8 @@ public abstract class AdaptiveStepsizeFieldIntegrator<T extends CalculusFieldEle
         // h^order * max (||y'/tol||, ||y''/tol||) = 0.01
         final double maxInv2 = FastMath.max(FastMath.sqrt(yDotOnScale2), yDDotOnScale);
         final double h1 = (maxInv2 < 1.0e-15) ?
-                          FastMath.max(1.0e-6, 0.001 * FastMath.abs(h)) :
-                          FastMath.pow(0.01 / maxInv2, 1.0 / order);
+                FastMath.max(1.0e-6, 0.001 * FastMath.abs(h)) :
+                FastMath.pow(0.01 / maxInv2, 1.0 / order);
         h = FastMath.min(100.0 * FastMath.abs(h), h1);
         h = FastMath.max(h, 1.0e-12 * FastMath.abs(state0.getTime().getReal()));  // avoids cancellation when computing t1 - t0
         if (h < getMinStep()) {
@@ -259,7 +277,7 @@ public abstract class AdaptiveStepsizeFieldIntegrator<T extends CalculusFieldEle
             h = getMaxStep();
         }
 
-        if (! forward) {
+        if (!forward) {
             h = -h;
         }
 
@@ -267,20 +285,26 @@ public abstract class AdaptiveStepsizeFieldIntegrator<T extends CalculusFieldEle
 
     }
 
-    /** Reset internal state to dummy values. */
+    /**
+     * Reset internal state to dummy values.
+     */
     protected void resetInternalState() {
         setStepStart(null);
         setStepSize(getField().getZero().add(stepsizeHelper.getDummyStepsize()));
     }
 
-    /** Get the minimal step.
+    /**
+     * Get the minimal step.
+     *
      * @return minimal step
      */
     public double getMinStep() {
         return stepsizeHelper.getMinStep();
     }
 
-    /** Get the maximal step.
+    /**
+     * Get the maximal step.
+     *
      * @return maximal step
      */
     public double getMaxStep() {

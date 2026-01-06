@@ -41,56 +41,56 @@ class LutherFieldIntegratorTest extends RungeKuttaFieldIntegratorAbstractTest {
     @Override
     @Test
     public void testMissedEndEvent()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         doTestMissedEndEvent(Binary64Field.getInstance(), 1.0e-15, 1.0e-15);
     }
 
     @Override
     @Test
     public void testSanityChecks()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         doTestSanityChecks(Binary64Field.getInstance());
     }
 
     @Override
     @Test
     public void testDecreasingSteps()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         doTestDecreasingSteps(Binary64Field.getInstance(), 3.6, 1.0, 1.0e-10);
     }
 
     @Override
     @Test
     public void testSmallStep()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         doTestSmallStep(Binary64Field.getInstance(), 8.7e-17, 3.6e-15, 1.0e-12, "Luther");
     }
 
     @Override
     @Test
     public void testBigStep()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         doTestBigStep(Binary64Field.getInstance(), 2.7e-5, 1.7e-3, 1.0e-12, "Luther");
     }
 
     @Override
     @Test
     public void testBackward()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         doTestBackward(Binary64Field.getInstance(), 2.4e-13, 4.3e-13, 1.0e-12, "Luther");
     }
 
     @Override
     @Test
     public void testKepler()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         doTestKepler(Binary64Field.getInstance(), 2.18e-7, 4.0e-10);
     }
 
     @Override
     @Test
     public void testStepSize()
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         doTestStepSize(Binary64Field.getInstance(), 1.0e-22);
     }
 
@@ -121,7 +121,7 @@ class LutherFieldIntegratorTest extends RungeKuttaFieldIntegratorAbstractTest {
     @Override
     @Test
     public void testPartialDerivatives() {
-        doTestPartialDerivatives(4.4e-13, new double[] { 2.3e-12, 5.6e-13, 9.5e-14, 9.5e-14, 5.6e-13 });
+        doTestPartialDerivatives(4.4e-13, new double[]{2.3e-12, 5.6e-13, 9.5e-14, 9.5e-14, 5.6e-13});
     }
 
     @Test

@@ -15,114 +15,114 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 -->
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
-  <modelVersion>4.0.0</modelVersion>
+    <modelVersion>4.0.0</modelVersion>
 
-  <parent>
-    <groupId>org.hipparchus</groupId>
-    <artifactId>hipparchus</artifactId>
-    <version>4.1-SNAPSHOT</version>
-    <relativePath>../hipparchus-parent</relativePath>
-  </parent>
+    <parent>
+        <groupId>org.hipparchus</groupId>
+        <artifactId>hipparchus</artifactId>
+        <version>4.1-SNAPSHOT</version>
+        <relativePath>../hipparchus-parent</relativePath>
+    </parent>
 
-  <artifactId>hipparchus-coverage</artifactId>
-  <packaging>pom</packaging>
-  <name>Hipparchus::Coverage</name>
-  <description>Dummy module for aggregating coverage reports</description>
+    <artifactId>hipparchus-coverage</artifactId>
+    <packaging>pom</packaging>
+    <name>Hipparchus::Coverage</name>
+    <description>Dummy module for aggregating coverage reports</description>
 
-  <scm>
-    <!-- override the value from the parent pom with the *same*
-         to avoid maven adding the module name at the end of the URL -->
-    <connection>${project.parent.scm.connection}</connection>
-    <developerConnection>${project.parent.scm.developerConnection}</developerConnection>
-  </scm>
+    <scm>
+        <!-- override the value from the parent pom with the *same*
+             to avoid maven adding the module name at the end of the URL -->
+        <connection>${project.parent.scm.connection}</connection>
+        <developerConnection>${project.parent.scm.developerConnection}</developerConnection>
+    </scm>
 
-  <dependencies>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-clustering</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-core</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-fft</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-filtering</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-fitting</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-geometry</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-ode</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-optim</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.hipparchus</groupId>
-      <artifactId>hipparchus-stat</artifactId>
-    </dependency>
-  </dependencies>
+    <dependencies>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-clustering</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-fft</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-filtering</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-fitting</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-geometry</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-ode</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-optim</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hipparchus</groupId>
+            <artifactId>hipparchus-stat</artifactId>
+        </dependency>
+    </dependencies>
 
-  <properties>
-    <hipparchusParentDir>${basedir}/..</hipparchusParentDir>
-  </properties>
+    <properties>
+        <hipparchusParentDir>${basedir}/..</hipparchusParentDir>
+    </properties>
 
-  <build>
-    <plugins>
-        <plugin>
-          <groupId>org.jacoco</groupId>
-          <artifactId>jacoco-maven-plugin</artifactId>
-          <executions>
-            <execution>
-              <id>report-aggregate</id>
-              <goals>
-                <goal>report-aggregate</goal>
-              </goals>
-            </execution>
-          </executions>
-        </plugin>
-    </plugins>
-  </build>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>report-aggregate</id>
+                        <goals>
+                            <goal>report-aggregate</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 
-  <reporting>
-    <plugins>
-      <plugin>
-        <groupId>org.jacoco</groupId>
-        <artifactId>jacoco-maven-plugin</artifactId>
-        <reportSets>
-          <reportSet>
-            <reports>
-              <!-- only aggregate report in this module -->
-              <report>report-aggregate</report>
-            </reports>
-          </reportSet>
-        </reportSets>
-      </plugin>
-    </plugins>
-  </reporting>
+    <reporting>
+        <plugins>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <reportSets>
+                    <reportSet>
+                        <reports>
+                            <!-- only aggregate report in this module -->
+                            <report>report-aggregate</report>
+                        </reports>
+                    </reportSet>
+                </reportSets>
+            </plugin>
+        </plugins>
+    </reporting>
 
-  <profiles>
-    <profile>
-      <id>release</id>
-    </profile>
-    <profile>
-      <id>eclipse</id>
-    </profile>
-  </profiles>
+    <profiles>
+        <profile>
+            <id>release</id>
+        </profile>
+        <profile>
+            <id>eclipse</id>
+        </profile>
+    </profiles>
 
 </project>

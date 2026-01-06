@@ -22,25 +22,7 @@
 package org.hipparchus.linear;
 
 import org.hipparchus.analysis.UnivariateFunction;
-import org.hipparchus.analysis.function.Abs;
-import org.hipparchus.analysis.function.Acos;
-import org.hipparchus.analysis.function.Asin;
-import org.hipparchus.analysis.function.Atan;
-import org.hipparchus.analysis.function.Cbrt;
-import org.hipparchus.analysis.function.Ceil;
-import org.hipparchus.analysis.function.Cos;
-import org.hipparchus.analysis.function.Cosh;
-import org.hipparchus.analysis.function.Exp;
-import org.hipparchus.analysis.function.Expm1;
-import org.hipparchus.analysis.function.Floor;
-import org.hipparchus.analysis.function.Log1p;
-import org.hipparchus.analysis.function.Power;
-import org.hipparchus.analysis.function.Rint;
-import org.hipparchus.analysis.function.Sin;
-import org.hipparchus.analysis.function.Sinh;
-import org.hipparchus.analysis.function.Sqrt;
-import org.hipparchus.analysis.function.Tan;
-import org.hipparchus.analysis.function.Tanh;
+import org.hipparchus.analysis.function.*;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -79,7 +61,7 @@ public class SparseRealVectorTest extends RealVectorAbstractTest {
         //    new SparseRealVector(vec4, 8, 3);
         //    Assertions.fail("MathIllegalArgumentException expected");
         //} catch (MathIllegalArgumentException ex) {
-            // expected behavior
+        // expected behavior
         //}
 
         RealVector v5_i = new OpenMapRealVector(dvec1);
@@ -143,12 +125,12 @@ public class SparseRealVectorTest extends RealVectorAbstractTest {
 
     @Override
     protected UnivariateFunction[] createFunctions() {
-        return new UnivariateFunction[] {
-            new Power(2.0), new Exp(), new Expm1(),
-            new Log1p(), new Cosh(), new Sinh(), new Tanh(), new Cos(),
-            new Sin(), new Tan(), new Acos(), new Asin(), new Atan(),
-            new Abs(), new Sqrt(), new Cbrt(), new Ceil(),
-            new Floor(), new Rint()
+        return new UnivariateFunction[]{
+                new Power(2.0), new Exp(), new Expm1(),
+                new Log1p(), new Cosh(), new Sinh(), new Tanh(), new Cos(),
+                new Sin(), new Tan(), new Acos(), new Asin(), new Atan(),
+                new Abs(), new Sqrt(), new Cbrt(), new Ceil(),
+                new Floor(), new Rint()
         };
     }
 

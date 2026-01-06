@@ -35,18 +35,22 @@ import org.hipparchus.exception.MathIllegalStateException;
  * thanks to the {@link FieldExpandableODE#addSecondaryEquations(FieldSecondaryODE)}
  * method.
  * </p>
+ *
+ * @param <T> the type of the field elements
  * @see FieldOrdinaryDifferentialEquation
  * @see FieldExpandableODE
- * @param <T> the type of the field elements
  */
 public interface FieldSecondaryODE<T extends CalculusFieldElement<T>> {
 
-    /** Get the dimension of the secondary state parameters.
+    /**
+     * Get the dimension of the secondary state parameters.
+     *
      * @return dimension of the secondary state parameters
      */
     int getDimension();
 
-    /** Initialize equations at the start of an ODE integration.
+    /**
+     * Initialize equations at the start of an ODE integration.
      * <p>
      * This method is called once at the start of the integration. It
      * may be used by the equations to initialize some internal data
@@ -55,16 +59,18 @@ public interface FieldSecondaryODE<T extends CalculusFieldElement<T>> {
      * <p>
      * The default implementation does nothing.
      * </p>
-     * @param t0 value of the independent <I>time</I> variable at integration start
-     * @param primary0 array containing the value of the primary state vector at integration start
+     *
+     * @param t0         value of the independent <I>time</I> variable at integration start
+     * @param primary0   array containing the value of the primary state vector at integration start
      * @param secondary0 array containing the value of the secondary state vector at integration start
-     * @param finalTime target time for the integration
+     * @param finalTime  target time for the integration
      */
     default void init(T t0, T[] primary0, T[] secondary0, T finalTime) {
         // nothing by default
     }
 
-    /** Compute the derivatives related to the secondary state parameters.
+    /**
+     * Compute the derivatives related to the secondary state parameters.
      * <p>
      * In some cases, additional equations can require to change the derivatives
      * of the primary state (i.e. the content of the {@code primaryDot} array).
@@ -78,17 +84,18 @@ public interface FieldSecondaryODE<T extends CalculusFieldElement<T>> {
      * all secondary equations have computed their derivatives, hence allowing this
      * side effect.
      * </p>
-     * @param t current value of the independent <I>time</I> variable
-     * @param primary array containing the current value of the primary state vector
+     *
+     * @param t          current value of the independent <I>time</I> variable
+     * @param primary    array containing the current value of the primary state vector
      * @param primaryDot array containing the derivative of the primary state vector
-     * (the method is allowed to change the derivatives here, when the additional
-     * equations do have an effect on the primary equations)
-     * @param secondary array containing the current value of the secondary state vector
+     *                   (the method is allowed to change the derivatives here, when the additional
+     *                   equations do have an effect on the primary equations)
+     * @param secondary  array containing the current value of the secondary state vector
      * @return derivative of the secondary state vector
-     * @exception MathIllegalStateException if the number of functions evaluations is exceeded
-     * @exception MathIllegalArgumentException if arrays dimensions do not match equations settings
+     * @throws MathIllegalStateException    if the number of functions evaluations is exceeded
+     * @throws MathIllegalArgumentException if arrays dimensions do not match equations settings
      */
     T[] computeDerivatives(T t, T[] primary, T[] primaryDot, T[] secondary)
-        throws MathIllegalArgumentException, MathIllegalStateException;
+            throws MathIllegalArgumentException, MathIllegalStateException;
 
 }

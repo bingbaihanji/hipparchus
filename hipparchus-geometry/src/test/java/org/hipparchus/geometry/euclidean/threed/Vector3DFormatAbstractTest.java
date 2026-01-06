@@ -32,20 +32,12 @@ import java.text.NumberFormat;
 import java.text.ParsePosition;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class Vector3DFormatAbstractTest {
 
     Vector3DFormat vector3DFormat = null;
     Vector3DFormat vector3DFormatSquare = null;
-
-    protected abstract Locale getLocale();
-
-    protected abstract char getDecimalCharacter();
 
     protected Vector3DFormatAbstractTest() {
         vector3DFormat = Vector3DFormat.getVector3DFormat(getLocale());
@@ -54,6 +46,10 @@ public abstract class Vector3DFormatAbstractTest {
         vector3DFormatSquare = new Vector3DFormat("[", "]", " : ", nf);
     }
 
+    protected abstract Locale getLocale();
+
+    protected abstract char getDecimalCharacter();
+
     @Test
     public void testDefaults() {
         VectorFormat<Euclidean3D, Vector3D> vFormat = new VectorFormat<Euclidean3D, Vector3D>() {
@@ -61,9 +57,11 @@ public abstract class Vector3DFormatAbstractTest {
                                        StringBuffer toAppendTo, FieldPosition pos) {
                 return null;
             }
+
             public Vector<Euclidean3D, Vector3D> parse(String source, ParsePosition parsePosition) {
                 return null;
             }
+
             public Vector<Euclidean3D, Vector3D> parse(String source) {
                 return null;
             }
@@ -82,9 +80,11 @@ public abstract class Vector3DFormatAbstractTest {
                                        StringBuffer toAppendTo, FieldPosition pos) {
                 return null;
             }
+
             public Vector<Euclidean3D, Vector3D> parse(String source, ParsePosition parsePosition) {
                 return null;
             }
+
             public Vector<Euclidean3D, Vector3D> parse(String source) {
                 return null;
             }
@@ -102,9 +102,11 @@ public abstract class Vector3DFormatAbstractTest {
                                        StringBuffer toAppendTo, FieldPosition pos) {
                 return null;
             }
+
             public Vector<Euclidean3D, Vector3D> parse(String source, ParsePosition parsePosition) {
                 return null;
             }
+
             public Vector<Euclidean3D, Vector3D> parse(String source) {
                 return null;
             }
@@ -126,10 +128,10 @@ public abstract class Vector3DFormatAbstractTest {
     public void testSimpleWithDecimals() {
         Vector3D c = new Vector3D(1.23, 1.43, 1.63);
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "23; 1" + getDecimalCharacter() +
-            "43; 1" + getDecimalCharacter() +
-            "63}";
+                "{1" + getDecimalCharacter() +
+                        "23; 1" + getDecimalCharacter() +
+                        "43; 1" + getDecimalCharacter() +
+                        "63}";
         String actual = vector3DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -138,10 +140,10 @@ public abstract class Vector3DFormatAbstractTest {
     public void testSimpleWithDecimalsTrunc() {
         Vector3D c = new Vector3D(1.232323232323, 1.434343434343, 1.633333333333);
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "2323232323; 1" + getDecimalCharacter() +
-            "4343434343; 1" + getDecimalCharacter() +
-            "6333333333}";
+                "{1" + getDecimalCharacter() +
+                        "2323232323; 1" + getDecimalCharacter() +
+                        "4343434343; 1" + getDecimalCharacter() +
+                        "6333333333}";
         String actual = vector3DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -150,10 +152,10 @@ public abstract class Vector3DFormatAbstractTest {
     public void testNegativeX() {
         Vector3D c = new Vector3D(-1.232323232323, 1.43, 1.63);
         String expected =
-            "{-1"    + getDecimalCharacter() +
-            "2323232323; 1" + getDecimalCharacter() +
-            "43; 1" + getDecimalCharacter() +
-            "63}";
+                "{-1" + getDecimalCharacter() +
+                        "2323232323; 1" + getDecimalCharacter() +
+                        "43; 1" + getDecimalCharacter() +
+                        "63}";
         String actual = vector3DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -162,10 +164,10 @@ public abstract class Vector3DFormatAbstractTest {
     public void testNegativeY() {
         Vector3D c = new Vector3D(1.23, -1.434343434343, 1.63);
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "23; -1" + getDecimalCharacter() +
-            "4343434343; 1" + getDecimalCharacter() +
-            "63}";
+                "{1" + getDecimalCharacter() +
+                        "23; -1" + getDecimalCharacter() +
+                        "4343434343; 1" + getDecimalCharacter() +
+                        "63}";
         String actual = vector3DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -174,10 +176,10 @@ public abstract class Vector3DFormatAbstractTest {
     public void testNegativeZ() {
         Vector3D c = new Vector3D(1.23, 1.43, -1.633333333333);
         String expected =
-            "{1"    + getDecimalCharacter() +
-            "23; 1" + getDecimalCharacter() +
-            "43; -1" + getDecimalCharacter() +
-            "6333333333}";
+                "{1" + getDecimalCharacter() +
+                        "23; 1" + getDecimalCharacter() +
+                        "43; -1" + getDecimalCharacter() +
+                        "6333333333}";
         String actual = vector3DFormat.format(c);
         assertEquals(expected, actual);
     }
@@ -197,10 +199,10 @@ public abstract class Vector3DFormatAbstractTest {
 
         Vector3D c = new Vector3D(232.22222222222, -342.3333333333, 432.44444444444);
         String expected =
-            "{232"    + getDecimalCharacter() +
-            "2222222222; -342" + getDecimalCharacter() +
-            "3333333333; 432" + getDecimalCharacter() +
-            "4444444444}";
+                "{232" + getDecimalCharacter() +
+                        "2222222222; -342" + getDecimalCharacter() +
+                        "3333333333; 432" + getDecimalCharacter() +
+                        "4444444444}";
         String actual = (new Vector3DFormat()).format(c);
         assertEquals(expected, actual);
 
@@ -255,10 +257,10 @@ public abstract class Vector3DFormatAbstractTest {
     @Test
     public void testParseSimpleWithDecimals() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "23; 1" + getDecimalCharacter() +
-            "43; 1" + getDecimalCharacter() +
-            "63}";
+                "{1" + getDecimalCharacter() +
+                        "23; 1" + getDecimalCharacter() +
+                        "43; 1" + getDecimalCharacter() +
+                        "63}";
         Vector3D expected = new Vector3D(1.23, 1.43, 1.63);
         Vector3D actual = vector3DFormat.parse(source);
         assertEquals(expected, actual);
@@ -267,10 +269,10 @@ public abstract class Vector3DFormatAbstractTest {
     @Test
     public void testParseSimpleWithDecimalsTrunc() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323; 1" + getDecimalCharacter() +
-            "4343; 1" + getDecimalCharacter() +
-            "6333}";
+                "{1" + getDecimalCharacter() +
+                        "2323; 1" + getDecimalCharacter() +
+                        "4343; 1" + getDecimalCharacter() +
+                        "6333}";
         Vector3D expected = new Vector3D(1.2323, 1.4343, 1.6333);
         Vector3D actual = vector3DFormat.parse(source);
         assertEquals(expected, actual);
@@ -279,10 +281,10 @@ public abstract class Vector3DFormatAbstractTest {
     @Test
     public void testParseNegativeX() throws MathIllegalStateException {
         String source =
-            "{-1" + getDecimalCharacter() +
-            "2323; 1" + getDecimalCharacter() +
-            "4343; 1" + getDecimalCharacter() +
-            "6333}";
+                "{-1" + getDecimalCharacter() +
+                        "2323; 1" + getDecimalCharacter() +
+                        "4343; 1" + getDecimalCharacter() +
+                        "6333}";
         Vector3D expected = new Vector3D(-1.2323, 1.4343, 1.6333);
         Vector3D actual = vector3DFormat.parse(source);
         assertEquals(expected, actual);
@@ -291,10 +293,10 @@ public abstract class Vector3DFormatAbstractTest {
     @Test
     public void testParseNegativeY() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323; -1" + getDecimalCharacter() +
-            "4343; 1" + getDecimalCharacter() +
-            "6333}";
+                "{1" + getDecimalCharacter() +
+                        "2323; -1" + getDecimalCharacter() +
+                        "4343; 1" + getDecimalCharacter() +
+                        "6333}";
         Vector3D expected = new Vector3D(1.2323, -1.4343, 1.6333);
         Vector3D actual = vector3DFormat.parse(source);
         assertEquals(expected, actual);
@@ -303,10 +305,10 @@ public abstract class Vector3DFormatAbstractTest {
     @Test
     public void testParseNegativeZ() throws MathIllegalStateException {
         String source =
-            "{1" + getDecimalCharacter() +
-            "2323; 1" + getDecimalCharacter() +
-            "4343; -1" + getDecimalCharacter() +
-            "6333}";
+                "{1" + getDecimalCharacter() +
+                        "2323; 1" + getDecimalCharacter() +
+                        "4343; -1" + getDecimalCharacter() +
+                        "6333}";
         Vector3D expected = new Vector3D(1.2323, 1.4343, -1.6333);
         Vector3D actual = vector3DFormat.parse(source);
         assertEquals(expected, actual);
@@ -315,10 +317,10 @@ public abstract class Vector3DFormatAbstractTest {
     @Test
     public void testParseNegativeAll() throws MathIllegalStateException {
         String source =
-            "{-1" + getDecimalCharacter() +
-            "2323; -1" + getDecimalCharacter() +
-            "4343; -1" + getDecimalCharacter() +
-            "6333}";
+                "{-1" + getDecimalCharacter() +
+                        "2323; -1" + getDecimalCharacter() +
+                        "4343; -1" + getDecimalCharacter() +
+                        "6333}";
         Vector3D expected = new Vector3D(-1.2323, -1.4343, -1.6333);
         Vector3D actual = vector3DFormat.parse(source);
         assertEquals(expected, actual);
@@ -327,10 +329,10 @@ public abstract class Vector3DFormatAbstractTest {
     @Test
     public void testParseZeroX() throws MathIllegalStateException {
         String source =
-            "{0" + getDecimalCharacter() +
-            "0; -1" + getDecimalCharacter() +
-            "4343; 1" + getDecimalCharacter() +
-            "6333}";
+                "{0" + getDecimalCharacter() +
+                        "0; -1" + getDecimalCharacter() +
+                        "4343; 1" + getDecimalCharacter() +
+                        "6333}";
         Vector3D expected = new Vector3D(0.0, -1.4343, 1.6333);
         Vector3D actual = vector3DFormat.parse(source);
         assertEquals(expected, actual);
@@ -339,10 +341,10 @@ public abstract class Vector3DFormatAbstractTest {
     @Test
     public void testParseNonDefaultSetting() throws MathIllegalStateException {
         String source =
-            "[1" + getDecimalCharacter() +
-            "2323 : 1" + getDecimalCharacter() +
-            "4343 : 1" + getDecimalCharacter() +
-            "6333]";
+                "[1" + getDecimalCharacter() +
+                        "2323 : 1" + getDecimalCharacter() +
+                        "4343 : 1" + getDecimalCharacter() +
+                        "6333]";
         Vector3D expected = new Vector3D(1.2323, 1.4343, 1.6333);
         Vector3D actual = vector3DFormatSquare.parse(source);
         assertEquals(expected, actual);

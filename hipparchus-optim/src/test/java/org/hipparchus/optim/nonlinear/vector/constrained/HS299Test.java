@@ -16,14 +16,43 @@
  */
 package org.hipparchus.optim.nonlinear.vector.constrained;
 
-import org.hipparchus.linear.RealVector;
 import org.hipparchus.linear.RealMatrix;
+import org.hipparchus.linear.RealVector;
 import org.hipparchus.optim.InitialGuess;
 import org.hipparchus.optim.nonlinear.scalar.ObjectiveFunction;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class HS299Test {
+
+    @Test
+    public void testHS299() {
+        SQPOption sqpOption = new SQPOption();
+        sqpOption.setMaxLineSearchIteration(20);
+        sqpOption.setB(0.5);
+        sqpOption.setMu(1.0e-4);
+        sqpOption.setEps(1e-11);
+
+        // Punto iniziale come da TP299: x(i) = -1.2, ma x(2i) = 1.0
+        double[] start = new double[100];
+        for (int i = 0; i < 100; i++) {
+            start[i] = -1.2;
+        }
+        for (int i = 1; i < 100; i += 2) {
+            start[i] = 1.0;
+        }
+
+        InitialGuess guess = new InitialGuess(start);
+        SQPOptimizerS2 optimizer = new SQPOptimizerS2();
+        optimizer.setDebugPrinter(s -> {
+        });
+
+        double val = 0.0;
+        LagrangeSolution sol = optimizer.optimize(sqpOption, guess, new ObjectiveFunction(new HS299Obj()));
+
+        assertEquals(val, sol.getValue(), 1e-6);
+    }
 
     private static class HS299Obj extends TwiceDifferentiableFunction {
 
@@ -55,32 +84,5 @@ public class HS299Test {
         public RealMatrix hessian(RealVector x) {
             return null;
         }
-    }
-
-    @Test
-    public void testHS299() {
-        SQPOption sqpOption = new SQPOption();
-        sqpOption.setMaxLineSearchIteration(20);
-        sqpOption.setB(0.5);
-        sqpOption.setMu(1.0e-4);
-        sqpOption.setEps(1e-11);
-
-        // Punto iniziale come da TP299: x(i) = -1.2, ma x(2i) = 1.0
-        double[] start = new double[100];
-        for (int i = 0; i < 100; i++) {
-            start[i] = -1.2;
-        }
-        for (int i = 1; i < 100; i += 2) {
-            start[i] = 1.0;
-        }
-
-        InitialGuess guess = new InitialGuess(start);
-        SQPOptimizerS2 optimizer = new SQPOptimizerS2();
-        optimizer.setDebugPrinter(s -> {});
-
-        double val = 0.0;
-        LagrangeSolution sol = optimizer.optimize(sqpOption, guess, new ObjectiveFunction(new HS299Obj()));
-
-        assertEquals(val, sol.getValue(), 1e-6);
     }
 }

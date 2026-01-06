@@ -30,28 +30,28 @@ public class RosenbrockFunction extends TwiceDifferentiableFunction {
 
     @Override
     public double value(RealVector x) {
-        return (1.0-x.getEntry(0))*(1.0-x.getEntry(0))+100.0*(x.getEntry(1)-x.getEntry(0)*x.getEntry(0))*(x.getEntry(1)-x.getEntry(0)*x.getEntry(0));
+        return (1.0 - x.getEntry(0)) * (1.0 - x.getEntry(0)) + 100.0 * (x.getEntry(1) - x.getEntry(0) * x.getEntry(0)) * (x.getEntry(1) - x.getEntry(0) * x.getEntry(0));
     }
 
     @Override
     public RealVector gradient(RealVector x) {
-        RealVector grad=new ArrayRealVector(x.getDimension());
-        grad.setEntry(0,-2.0*(1.0-x.getEntry(0))-400.0*(x.getEntry(1)-x.getEntry(0)*x.getEntry(0))*x.getEntry(0));
-        grad.setEntry(1,200.0*(x.getEntry(1)-x.getEntry(0)*x.getEntry(0)));
+        RealVector grad = new ArrayRealVector(x.getDimension());
+        grad.setEntry(0, -2.0 * (1.0 - x.getEntry(0)) - 400.0 * (x.getEntry(1) - x.getEntry(0) * x.getEntry(0)) * x.getEntry(0));
+        grad.setEntry(1, 200.0 * (x.getEntry(1) - x.getEntry(0) * x.getEntry(0)));
         return grad;
     }
 
     @Override
     public RealMatrix hessian(RealVector x) {
-        RealMatrix h=new Array2DRowRealMatrix(2,2);
-        double a00=800.0*x.getEntry(0)*x.getEntry(0)-400.0*(x.getEntry(1)-x.getEntry(0)*x.getEntry(0))+2;
-        double a01=-400.0*x.getEntry(0);
-        double a10=-400*x.getEntry(0);
-        double a11=200;
-        h.setEntry(0,0, a00);
-        h.setEntry(0,1, a01);
-        h.setEntry(1,0, a10);
-        h.setEntry(1,1, a11);
+        RealMatrix h = new Array2DRowRealMatrix(2, 2);
+        double a00 = 800.0 * x.getEntry(0) * x.getEntry(0) - 400.0 * (x.getEntry(1) - x.getEntry(0) * x.getEntry(0)) + 2;
+        double a01 = -400.0 * x.getEntry(0);
+        double a10 = -400 * x.getEntry(0);
+        double a11 = 200;
+        h.setEntry(0, 0, a00);
+        h.setEntry(0, 1, a01);
+        h.setEntry(1, 0, a10);
+        h.setEntry(1, 1, a11);
         return h;
     }
 

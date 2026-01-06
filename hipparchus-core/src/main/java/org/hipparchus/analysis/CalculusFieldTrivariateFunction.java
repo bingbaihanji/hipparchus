@@ -20,6 +20,7 @@ import org.hipparchus.CalculusFieldElement;
 
 /**
  * An interface representing a trivariate field function.
+ *
  * @param <T> type of the field elements
  * @since 4.1
  */
@@ -34,6 +35,6 @@ public interface CalculusFieldTrivariateFunction<T extends CalculusFieldElement<
      * @param z z-coordinate of the interpolation point.
      * @return the value.
      */
-     T value(T x, T y, T z);
+    T value(T x, T y, T z);
 
 }

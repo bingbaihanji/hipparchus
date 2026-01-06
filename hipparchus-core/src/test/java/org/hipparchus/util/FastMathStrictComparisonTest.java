@@ -48,32 +48,32 @@ public class FastMathStrictComparisonTest {
 
     // Values which often need special handling
     private static final Double[] DOUBLE_SPECIAL_VALUES = {
-        -0.0, +0.0,                                         // 1,2
-        Double.NaN,                                         // 3
-        Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, // 4,5
-        -Double.MAX_VALUE, Double.MAX_VALUE,                // 6,7
-        // decreasing order of absolute value to help catch first failure
-        -Precision.EPSILON, Precision.EPSILON,              // 8,9
-        -Precision.SAFE_MIN, Precision.SAFE_MIN,            // 10,11
-        -Double.MIN_VALUE, Double.MIN_VALUE,                // 12,13
+            -0.0, +0.0,                                         // 1,2
+            Double.NaN,                                         // 3
+            Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, // 4,5
+            -Double.MAX_VALUE, Double.MAX_VALUE,                // 6,7
+            // decreasing order of absolute value to help catch first failure
+            -Precision.EPSILON, Precision.EPSILON,              // 8,9
+            -Precision.SAFE_MIN, Precision.SAFE_MIN,            // 10,11
+            -Double.MIN_VALUE, Double.MIN_VALUE,                // 12,13
     };
 
-    private static final Float [] FLOAT_SPECIAL_VALUES = {
-        -0.0f, +0.0f,                                       // 1,2
-        Float.NaN,                                          // 3
-        Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY,   // 4,5
-        Float.MIN_VALUE, Float.MAX_VALUE,                   // 6,7
-        -Float.MIN_VALUE, -Float.MAX_VALUE,                 // 8,9
+    private static final Float[] FLOAT_SPECIAL_VALUES = {
+            -0.0f, +0.0f,                                       // 1,2
+            Float.NaN,                                          // 3
+            Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY,   // 4,5
+            Float.MIN_VALUE, Float.MAX_VALUE,                   // 6,7
+            -Float.MIN_VALUE, -Float.MAX_VALUE,                 // 8,9
     };
 
-    private static final Object [] LONG_SPECIAL_VALUES = {
-        -1,0,1,                                             // 1,2,3
-        Long.MIN_VALUE, Long.MAX_VALUE,                     // 4,5
+    private static final Object[] LONG_SPECIAL_VALUES = {
+            -1, 0, 1,                                             // 1,2,3
+            Long.MIN_VALUE, Long.MAX_VALUE,                     // 4,5
     };
 
     private static final Object[] INT_SPECIAL_VALUES = {
-        -1,0,1,                                             // 1,2,3
-        Integer.MIN_VALUE, Integer.MAX_VALUE,               // 4,5
+            -1, 0, 1,                                             // 1,2,3
+            Integer.MIN_VALUE, Integer.MAX_VALUE,               // 4,5
     };
 
     private Method mathMethod;
@@ -81,19 +81,6 @@ public class FastMathStrictComparisonTest {
     private Type[] types;
     private Object[][] valueArrays;
 
-    public void initFastMathStrictComparisonTest(Method m, Method f, Type[] types, Object[][] data) throws Exception {
-        this.mathMethod=m;
-        this.fastMethod=f;
-        this.types=types;
-        this.valueArrays=data;
-    }
-
-    @MethodSource("data")
-    @ParameterizedTest
-    void test1(Method m, Method f, Type[] types, Object[][] data) throws Exception {
-        initFastMathStrictComparisonTest(m, f, types, data);
-        setupMethodCall(mathMethod, fastMethod, types, valueArrays);
-    }
     private static boolean isNumber(Double d) {
         return !(d.isInfinite() || d.isNaN());
     }
@@ -102,18 +89,18 @@ public class FastMathStrictComparisonTest {
         return !(f.isInfinite() || f.isNaN());
     }
 
-    private static void reportFailedResults(Method mathMethod, Object[] params, Object expected, Object actual, int[] entries){
+    private static void reportFailedResults(Method mathMethod, Object[] params, Object expected, Object actual, int[] entries) {
         final String methodName = mathMethod.getName();
         String format = null;
-        long actL=0;
-        long expL=0;
+        long actL = 0;
+        long expL = 0;
         if (expected instanceof Double) {
             Double exp = (Double) expected;
             Double act = (Double) actual;
             if (isNumber(exp) && isNumber(act) && exp != 0) { // show difference as hex
                 actL = Double.doubleToLongBits(act);
                 expL = Double.doubleToLongBits(exp);
-                if (Math.abs(actL-expL)==1) {
+                if (Math.abs(actL - expL) == 1) {
                     // Not 100% sure off-by-one errors are allowed everywhere, so only allow for these methods
                     if (methodName.equals("toRadians") || methodName.equals("atan2")) {
                         return;
@@ -121,7 +108,7 @@ public class FastMathStrictComparisonTest {
                 }
                 format = "%016x";
             }
-        } else if (expected instanceof Float ){
+        } else if (expected instanceof Float) {
             Float exp = (Float) expected;
             Float act = (Float) actual;
             if (isNumber(exp) && isNumber(act) && exp != 0) { // show difference as hex
@@ -136,19 +123,19 @@ public class FastMathStrictComparisonTest {
         sb.append(methodName);
         sb.append("(");
         String sep = "";
-        for(Object o : params){
+        for (Object o : params) {
             sb.append(sep);
             sb.append(o);
-            sep=", ";
+            sep = ", ";
         }
         sb.append(") expected ");
-        if (format != null){
+        if (format != null) {
             sb.append(String.format(format, expL));
         } else {
             sb.append(expected);
         }
         sb.append(" actual ");
-        if (format != null){
+        if (format != null) {
             sb.append(String.format(format, actL));
         } else {
             sb.append(actual);
@@ -165,7 +152,7 @@ public class FastMathStrictComparisonTest {
     }
 
     private static void callMethods(Method mathMethod, Method fastMethod,
-            Object[] params, int[] entries) throws IllegalAccessException {
+                                    Object[] params, int[] entries) throws IllegalAccessException {
         try {
             Object expected;
             try {
@@ -181,7 +168,7 @@ public class FastMathStrictComparisonTest {
             }
             if (expected instanceof ArithmeticException) {
                 assertEquals(MathRuntimeException.class, actual.getClass());
-            } else  if (!expected.equals(actual)) {
+            } else if (!expected.equals(actual)) {
                 reportFailedResults(mathMethod, params, expected, actual, entries);
             }
         } catch (IllegalArgumentException e) {
@@ -198,7 +185,7 @@ public class FastMathStrictComparisonTest {
             }
             System.out.println();
             e.printStackTrace();
-            fail(mathMethod+" "+e);
+            fail(mathMethod + " " + e);
         }
     }
 
@@ -219,11 +206,11 @@ public class FastMathStrictComparisonTest {
     public static List<Object[]> data() throws Exception {
         String singleMethod = System.getProperty("testMethod");
         List<Object[]> list = new ArrayList<Object[]>();
-        for(Method mathMethod : StrictMath.class.getDeclaredMethods()) {
+        for (Method mathMethod : StrictMath.class.getDeclaredMethods()) {
             method:
-            if (Modifier.isPublic(mathMethod.getModifiers())){// Only test public methods
-                Type []types = mathMethod.getGenericParameterTypes();
-                if (types.length >=1) { // Only check methods with at least one parameter
+            if (Modifier.isPublic(mathMethod.getModifiers())) {// Only test public methods
+                Type[] types = mathMethod.getGenericParameterTypes();
+                if (types.length >= 1) { // Only check methods with at least one parameter
                     try {
                         // Get the corresponding FastMath method
                         Method fastMethod = FastMath.class.getDeclaredMethod(mathMethod.getName(), (Class[]) types);
@@ -231,19 +218,19 @@ public class FastMathStrictComparisonTest {
                             if (singleMethod != null && !fastMethod.getName().equals(singleMethod)) {
                                 break method;
                             }
-                            Object [][] values = new Object[types.length][];
+                            Object[][] values = new Object[types.length][];
                             int index = 0;
-                            for(Type t : types) {
-                                if (t.equals(double.class)){
-                                    values[index]=DOUBLE_SPECIAL_VALUES;
+                            for (Type t : types) {
+                                if (t.equals(double.class)) {
+                                    values[index] = DOUBLE_SPECIAL_VALUES;
                                 } else if (t.equals(float.class)) {
-                                    values[index]=FLOAT_SPECIAL_VALUES;
+                                    values[index] = FLOAT_SPECIAL_VALUES;
                                 } else if (t.equals(long.class)) {
-                                    values[index]=LONG_SPECIAL_VALUES;
+                                    values[index] = LONG_SPECIAL_VALUES;
                                 } else if (t.equals(int.class)) {
-                                    values[index]=INT_SPECIAL_VALUES;
+                                    values[index] = INT_SPECIAL_VALUES;
                                 } else {
-                                    System.out.println("Cannot handle class "+t+" for "+mathMethod);
+                                    System.out.println("Cannot handle class " + t + " for " + mathMethod);
                                     break method;
                                 }
                                 index++;
@@ -256,14 +243,28 @@ public class FastMathStrictComparisonTest {
                             list.add(new Object[]{mathMethod, fastMethod, types, values});
 //                            setupMethodCall(mathMethod, fastMethod, params, data);
                         } else {
-                            System.out.println("Cannot find public FastMath method corresponding to: "+mathMethod);
+                            System.out.println("Cannot find public FastMath method corresponding to: " + mathMethod);
                         }
                     } catch (NoSuchMethodException e) {
-                        System.out.println("Cannot find FastMath method corresponding to: "+mathMethod);
+                        System.out.println("Cannot find FastMath method corresponding to: " + mathMethod);
                     }
                 }
             }
         }
         return list;
+    }
+
+    public void initFastMathStrictComparisonTest(Method m, Method f, Type[] types, Object[][] data) throws Exception {
+        this.mathMethod = m;
+        this.fastMethod = f;
+        this.types = types;
+        this.valueArrays = data;
+    }
+
+    @MethodSource("data")
+    @ParameterizedTest
+    void test1(Method m, Method f, Type[] types, Object[][] data) throws Exception {
+        initFastMathStrictComparisonTest(m, f, types, data);
+        setupMethodCall(mathMethod, fastMethod, types, valueArrays);
     }
 }

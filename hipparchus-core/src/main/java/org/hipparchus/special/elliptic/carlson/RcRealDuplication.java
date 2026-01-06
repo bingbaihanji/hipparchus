@@ -19,36 +19,56 @@ package org.hipparchus.special.elliptic.carlson;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathArrays;
 
-/** Duplication algorithm for Carlson R<sub>C</sub> elliptic integral.
+/**
+ * Duplication algorithm for Carlson R<sub>C</sub> elliptic integral.
+ *
  * @since 2.0
  */
 class RcRealDuplication extends RealDuplication {
 
-    /** Constant term in R<sub>C</sub> polynomial. */
+    /**
+     * Constant term in R<sub>C</sub> polynomial.
+     */
     static final double S0 = 80080;
 
-    /** Coefficient of s² in R<sub>C</sub> polynomial. */
+    /**
+     * Coefficient of s² in R<sub>C</sub> polynomial.
+     */
     static final double S2 = 24024;
 
-    /** Coefficient of s³ in R<sub>C</sub> polynomial. */
+    /**
+     * Coefficient of s³ in R<sub>C</sub> polynomial.
+     */
     static final double S3 = 11440;
 
-    /** Coefficient of s⁴ in R<sub>C</sub> polynomial. */
+    /**
+     * Coefficient of s⁴ in R<sub>C</sub> polynomial.
+     */
     static final double S4 = 30030;
 
-    /** Coefficient of s⁵ in R<sub>C</sub> polynomial. */
+    /**
+     * Coefficient of s⁵ in R<sub>C</sub> polynomial.
+     */
     static final double S5 = 32760;
 
-    /** Coefficient of s⁶ in R<sub>C</sub> polynomial. */
+    /**
+     * Coefficient of s⁶ in R<sub>C</sub> polynomial.
+     */
     static final double S6 = 61215;
 
-    /** Coefficient of s⁷ in R<sub>C</sub> polynomial. */
+    /**
+     * Coefficient of s⁷ in R<sub>C</sub> polynomial.
+     */
     static final double S7 = 90090;
 
-    /** Denominator in R<sub>C</sub> polynomial. */
+    /**
+     * Denominator in R<sub>C</sub> polynomial.
+     */
     static final double DENOMINATOR = 80080;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param x first symmetric variable of the integral
      * @param y second symmetric variable of the integral
      */
@@ -56,21 +76,27 @@ class RcRealDuplication extends RealDuplication {
         super(x, y);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected void initialMeanPoint(final double[] va) {
-        va[2] =  (va[0] + va[1] * 2) / 3.0;
+        va[2] = (va[0] + va[1] * 2) / 3.0;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected double convergenceCriterion(final double r, final double max) {
         return max / FastMath.sqrt(FastMath.sqrt(FastMath.sqrt(r * 3.0)));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    protected void update(final int m, final double[] vaM, final double[] sqrtM, final  double fourM) {
+    protected void update(final int m, final double[] vaM, final double[] sqrtM, final double fourM) {
         final double lambdaA = sqrtM[0] * sqrtM[1] * 2;
         final double lambdaB = vaM[1];
         vaM[0] = MathArrays.linearCombination(0.25, vaM[0], 0.25, lambdaA, 0.25, lambdaB); // xₘ
@@ -78,9 +104,11 @@ class RcRealDuplication extends RealDuplication {
         vaM[2] = MathArrays.linearCombination(0.25, vaM[2], 0.25, lambdaA, 0.25, lambdaB); // aₘ
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    protected double evaluate(final double[] va0, final double aM, final  double fourM) {
+    protected double evaluate(final double[] va0, final double aM, final double fourM) {
 
         // compute the single polynomial independent variable
         final double s = (va0[1] - va0[2]) / (aM * fourM);

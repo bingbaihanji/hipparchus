@@ -26,9 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * <p>Some of the unit tests are re-implementations of the MINPACK <a
@@ -39,9 +37,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  *
  */
 public class SequentialGaussNewtonOptimizerWithQRNormalTest
-    extends AbstractSequentialLeastSquaresOptimizerAbstractTest {
-    
-    
+        extends AbstractSequentialLeastSquaresOptimizerAbstractTest {
+
 
     @Override
     public int getMaxIterations() {
@@ -51,9 +48,9 @@ public class SequentialGaussNewtonOptimizerWithQRNormalTest
     @Override
     public void defineOptimizer(Evaluation evaluation) {
         this.optimizer = new SequentialGaussNewtonOptimizer().
-                         withDecomposer(new QRDecomposer(1e-11)).
-                         withFormNormalEquations(true).
-                         withEvaluation(evaluation);
+                withDecomposer(new QRDecomposer(1e-11)).
+                withFormNormalEquations(true).
+                withEvaluation(evaluation);
     }
 
     @Override
@@ -71,25 +68,25 @@ public class SequentialGaussNewtonOptimizerWithQRNormalTest
 
     @Test
     void testMaxEvaluations() throws Exception {
-        try{
-        CircleVectorial circle = new CircleVectorial();
-        circle.addPoint( 30.0,  68.0);
-        circle.addPoint( 50.0,  -6.0);
-        circle.addPoint(110.0, -20.0);
-        circle.addPoint( 35.0,  15.0);
-        circle.addPoint( 45.0,  97.0);
+        try {
+            CircleVectorial circle = new CircleVectorial();
+            circle.addPoint(30.0, 68.0);
+            circle.addPoint(50.0, -6.0);
+            circle.addPoint(110.0, -20.0);
+            circle.addPoint(35.0, 15.0);
+            circle.addPoint(45.0, 97.0);
 
-        LeastSquaresProblem lsp = builder(circle)
-                .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
-                .maxIterations(Integer.MAX_VALUE)
-                .start(new double[]{98.680, 47.345})
-                .build();
+            LeastSquaresProblem lsp = builder(circle)
+                    .checkerPair(new SimpleVectorValueChecker(1e-30, 1e-30))
+                    .maxIterations(Integer.MAX_VALUE)
+                    .start(new double[]{98.680, 47.345})
+                    .build();
 
-        defineOptimizer(null);
-        optimizer.optimize(lsp);
+            defineOptimizer(null);
+            optimizer.optimize(lsp);
 
             customFail(optimizer);
-        }catch (MathIllegalStateException e){
+        } catch (MathIllegalStateException e) {
             //expected
         }
     }

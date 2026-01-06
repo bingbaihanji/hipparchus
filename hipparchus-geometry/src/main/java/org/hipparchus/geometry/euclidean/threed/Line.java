@@ -30,8 +30,9 @@ import org.hipparchus.geometry.partitioning.Embedding;
 import org.hipparchus.util.FastMath;
 import org.hipparchus.util.Precision;
 
-/** The class represent lines in a three dimensional space.
-
+/**
+ * The class represent lines in a three dimensional space.
+ *
  * <p>Each oriented line is intrinsically associated with an abscissa
  * which is a coordinate on the line. The point at abscissa 0 is the
  * orthogonal projection of the origin on the line, another equivalent
@@ -44,37 +45,45 @@ import org.hipparchus.util.Precision;
  */
 public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vector1D> {
 
-    /** Line direction. */
+    /**
+     * Tolerance below which points are considered identical.
+     */
+    private final double tolerance;
+    /**
+     * Line direction.
+     */
     private Vector3D direction;
-
-    /** Line point closest to the origin. */
+    /**
+     * Line point closest to the origin.
+     */
     private Vector3D zero;
 
-    /** Tolerance below which points are considered identical. */
-    private final double tolerance;
-
-    /** Build a line from two points.
-     * @param p1 first point belonging to the line (this can be any point)
-     * @param p2 second point belonging to the line (this can be any point, different from p1)
+    /**
+     * Build a line from two points.
+     *
+     * @param p1        first point belonging to the line (this can be any point)
+     * @param p2        second point belonging to the line (this can be any point, different from p1)
      * @param tolerance tolerance below which points are considered identical
-     * @exception MathIllegalArgumentException if the points are equal
+     * @throws MathIllegalArgumentException if the points are equal
      * @see #fromDirection(Vector3D, Vector3D, double)
      */
     public Line(final Vector3D p1, final Vector3D p2, final double tolerance)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         this(tolerance);
         reset(p1, p2);
     }
 
-    /** Copy constructor.
+    /**
+     * Copy constructor.
      * <p>The created instance is completely independent from the
      * original instance, it is a deep copy.</p>
+     *
      * @param line line to copy
      */
     public Line(final Line line) {
         this(line.tolerance);
         this.direction = line.direction;
-        this.zero      = line.zero;
+        this.zero = line.zero;
     }
 
     /**
@@ -105,10 +114,12 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         return line;
     }
 
-    /** Reset the instance as if built from two points.
+    /**
+     * Reset the instance as if built from two points.
+     *
      * @param p1 first point belonging to the line (this can be any point)
      * @param p2 second point belonging to the line (this can be any point, different from p1)
-     * @exception MathIllegalArgumentException if the points are equal
+     * @throws MathIllegalArgumentException if the points are equal
      */
     public void reset(final Vector3D p1, final Vector3D p2) throws MathIllegalArgumentException {
         resetWithDirection(p1, p2.subtract(p1));
@@ -130,14 +141,18 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         zero = new Vector3D(1.0, p1, -p1.dotProduct(delta) / norm2, delta);
     }
 
-    /** Get the tolerance below which points are considered identical.
+    /**
+     * Get the tolerance below which points are considered identical.
+     *
      * @return tolerance below which points are considered identical
      */
     public double getTolerance() {
         return tolerance;
     }
 
-    /** Get a line with reversed direction.
+    /**
+     * Get a line with reversed direction.
+     *
      * @return a new instance, with reversed direction
      */
     public Line revert() {
@@ -146,24 +161,30 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         return reverted;
     }
 
-    /** Get the normalized direction vector.
+    /**
+     * Get the normalized direction vector.
+     *
      * @return normalized direction vector
      */
     public Vector3D getDirection() {
         return direction;
     }
 
-    /** Get the line point closest to the origin.
+    /**
+     * Get the line point closest to the origin.
+     *
      * @return line point closest to the origin
      */
     public Vector3D getOrigin() {
         return zero;
     }
 
-    /** Get the abscissa of a point with respect to the line.
+    /**
+     * Get the abscissa of a point with respect to the line.
      * <p>The abscissa is 0 if the projection of the point and the
      * projection of the frame origin on the line are the same
      * point.</p>
+     *
      * @param point point to check
      * @return abscissa of the point
      */
@@ -171,7 +192,9 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         return point.subtract(zero).dotProduct(direction);
     }
 
-    /** Get one point from the line.
+    /**
+     * Get one point from the line.
+     *
      * @param abscissa desired abscissa for the point
      * @return one point belonging to the line, at specified abscissa
      */
@@ -179,7 +202,9 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         return new Vector3D(1.0, zero, abscissa, direction);
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @see #getAbscissa(Vector3D)
      */
     @Override
@@ -187,7 +212,9 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         return new Vector1D(getAbscissa(point));
     }
 
-    /** {@inheritDoc}
+    /**
+     * {@inheritDoc}
+     *
      * @see #pointAt(double)
      */
     @Override
@@ -195,10 +222,12 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         return pointAt(point.getX());
     }
 
-    /** Check if the instance is similar to another line.
+    /**
+     * Check if the instance is similar to another line.
      * <p>Lines are considered similar if they contain the same
      * points. This does not mean they are equal since they can have
      * opposite directions.</p>
+     *
      * @param line line to which instance should be compared
      * @return true if the lines are similar
      */
@@ -207,7 +236,9 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         return ((angle < tolerance) || (angle > (FastMath.PI - tolerance))) && contains(line.zero);
     }
 
-    /** Check if the instance contains a point.
+    /**
+     * Check if the instance contains a point.
+     *
      * @param p point to check
      * @return true if p belongs to the line
      */
@@ -215,7 +246,9 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         return distance(p) < tolerance;
     }
 
-    /** Compute the distance between the instance and a point.
+    /**
+     * Compute the distance between the instance and a point.
+     *
      * @param p to check
      * @return distance between the instance and the point
      */
@@ -225,7 +258,9 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         return n.getNorm();
     }
 
-    /** Compute the shortest distance between the instance and another line.
+    /**
+     * Compute the shortest distance between the instance and another line.
+     *
      * @param line line to check against the instance
      * @return shortest distance between the instance and the line
      */
@@ -245,7 +280,9 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
 
     }
 
-    /** Compute the point of the instance closest to another line.
+    /**
+     * Compute the point of the instance closest to another line.
+     *
      * @param line line to check against the instance
      * @return point of the instance closest to another line
      */
@@ -259,14 +296,16 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         }
 
         final Vector3D delta0 = line.zero.subtract(zero);
-        final double a        = delta0.dotProduct(direction);
-        final double b        = delta0.dotProduct(line.direction);
+        final double a = delta0.dotProduct(direction);
+        final double b = delta0.dotProduct(line.direction);
 
         return new Vector3D(1, zero, (a - b * cos) / n, direction);
 
     }
 
-    /** Get the intersection point of the instance and another line.
+    /**
+     * Get the intersection point of the instance and another line.
+     *
      * @param line other line
      * @return intersection point of the instance and the other line
      * or null if there are no intersection points
@@ -276,7 +315,9 @@ public class Line implements Embedding<Euclidean3D, Vector3D, Euclidean1D, Vecto
         return line.contains(closest) ? closest : null;
     }
 
-    /** Build a sub-line covering the whole line.
+    /**
+     * Build a sub-line covering the whole line.
+     *
      * @return a sub-line covering the whole line
      */
     public SubLine wholeLine() {

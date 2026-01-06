@@ -29,21 +29,7 @@ import org.hipparchus.complex.ComplexField;
 import org.hipparchus.exception.LocalizedCoreFormats;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.ode.FieldExpandableODE;
-import org.hipparchus.ode.FieldODEIntegrator;
-import org.hipparchus.ode.FieldODEState;
-import org.hipparchus.ode.FieldODEStateAndDerivative;
-import org.hipparchus.ode.FieldOrdinaryDifferentialEquation;
-import org.hipparchus.ode.FieldSecondaryODE;
-import org.hipparchus.ode.LocalizedODEFormats;
-import org.hipparchus.ode.TestFieldProblem1;
-import org.hipparchus.ode.TestFieldProblem2;
-import org.hipparchus.ode.TestFieldProblem3;
-import org.hipparchus.ode.TestFieldProblem4;
-import org.hipparchus.ode.TestFieldProblem5;
-import org.hipparchus.ode.TestFieldProblem6;
-import org.hipparchus.ode.TestFieldProblemAbstract;
-import org.hipparchus.ode.TestFieldProblemHandler;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.events.Action;
 import org.hipparchus.ode.events.FieldAdaptableInterval;
 import org.hipparchus.ode.events.FieldODEEventDetector;
@@ -59,16 +45,12 @@ import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class RungeKuttaFieldIntegratorAbstractTest {
 
     protected abstract <T extends CalculusFieldElement<T>> FixedStepRungeKuttaFieldIntegrator<T>
-        createIntegrator(Field<T> field, T step);
+    createIntegrator(Field<T> field, T step);
 
     @Test
     public abstract void testNonFieldIntegratorConsistency();
@@ -79,21 +61,21 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
             // get the Butcher arrays from the field integrator
             FixedStepRungeKuttaFieldIntegrator<T> fieldIntegrator = createIntegrator(field, field.getZero().add(1));
             T[][] fieldA = fieldIntegrator.getA();
-            T[]   fieldB = fieldIntegrator.getB();
-            T[]   fieldC = fieldIntegrator.getC();
+            T[] fieldB = fieldIntegrator.getB();
+            T[] fieldC = fieldIntegrator.getC();
 
-            String fieldName   = fieldIntegrator.getClass().getName();
+            String fieldName = fieldIntegrator.getClass().getName();
             String regularName = fieldName.replaceAll("Field", "");
 
             // get the Butcher arrays from the regular integrator
             @SuppressWarnings("unchecked")
             Constructor<FixedStepRungeKuttaIntegrator> constructor =
-                (Constructor<FixedStepRungeKuttaIntegrator>) Class.forName(regularName).getConstructor(Double.TYPE);
+                    (Constructor<FixedStepRungeKuttaIntegrator>) Class.forName(regularName).getConstructor(Double.TYPE);
             final FixedStepRungeKuttaIntegrator regularIntegrator =
-                            constructor.newInstance(1.0);
+                    constructor.newInstance(1.0);
             double[][] regularA = regularIntegrator.getA();
-            double[]   regularB = regularIntegrator.getB();
-            double[]   regularC = regularIntegrator.getC();
+            double[] regularB = regularIntegrator.getB();
+            double[] regularC = regularIntegrator.getC();
 
             assertEquals(regularA.length, fieldA.length);
             for (int i = 0; i < regularA.length; ++i) {
@@ -102,8 +84,8 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
             checkArray(regularB, fieldB);
             checkArray(regularC, fieldC);
 
-        } catch (ClassNotFoundException | IllegalAccessException | IllegalArgumentException  |
-                 SecurityException      | NoSuchMethodException  | InvocationTargetException |
+        } catch (ClassNotFoundException | IllegalAccessException | IllegalArgumentException |
+                 SecurityException | NoSuchMethodException | InvocationTargetException |
                  InstantiationException e) {
             fail(e.getLocalizedMessage());
         }
@@ -125,10 +107,10 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
 
     protected <T extends CalculusFieldElement<T>> void doTestMissedEndEvent(final Field<T> field,
                                                                             final double epsilonT, final double epsilonY)
-        throws MathIllegalArgumentException, MathIllegalStateException {
-        final T   t0     = field.getZero().add(1878250320.0000029);
-        final T   tEvent = field.getZero().add(1878250379.9999986);
-        final T[] k      = MathArrays.buildArray(field, 3);
+            throws MathIllegalArgumentException, MathIllegalStateException {
+        final T t0 = field.getZero().add(1878250320.0000029);
+        final T tEvent = field.getZero().add(1878250379.9999986);
+        final T[] k = MathArrays.buildArray(field, 3);
         k[0] = field.getZero().add(1.0e-4);
         k[1] = field.getZero().add(1.0e-5);
         k[2] = field.getZero().add(1.0e-6);
@@ -149,38 +131,42 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
 
         FixedStepRungeKuttaFieldIntegrator<T> integrator = createIntegrator(field, field.getZero().add(60.0));
 
-        T[] y0   = MathArrays.buildArray(field, k.length);
+        T[] y0 = MathArrays.buildArray(field, k.length);
         for (int i = 0; i < y0.length; ++i) {
             y0[i] = field.getOne().add(i);
         }
 
         FieldODEStateAndDerivative<T> result = integrator.integrate(new FieldExpandableODE<T>(ode),
-                                                                    new FieldODEState<T>(t0, y0),
-                                                                    tEvent);
+                new FieldODEState<T>(t0, y0),
+                tEvent);
         assertEquals(tEvent.getReal(), result.getTime().getReal(), epsilonT);
         T[] y = result.getPrimaryState();
         for (int i = 0; i < y.length; ++i) {
             assertEquals(y0[i].multiply(k[i].multiply(result.getTime().subtract(t0)).exp()).getReal(),
-                                y[i].getReal(),
-                                epsilonY);
+                    y[i].getReal(),
+                    epsilonY);
         }
 
         integrator.addEventDetector(new FieldODEEventDetector<T>() {
             public FieldAdaptableInterval<T> getMaxCheckInterval() {
                 return (s, isForward) -> Double.POSITIVE_INFINITY;
             }
+
             public int getMaxIterationCount() {
                 return 100;
             }
+
             public BracketedRealFieldUnivariateSolver<T> getSolver() {
                 return new FieldBracketingNthOrderBrentSolver<T>(field.getZero(),
-                                                                 field.getZero().newInstance(1.0e-20),
-                                                                 field.getZero(),
-                                                                 5);
+                        field.getZero().newInstance(1.0e-20),
+                        field.getZero(),
+                        5);
             }
+
             public T g(FieldODEStateAndDerivative<T> state) {
                 return state.getTime().subtract(tEvent);
             }
+
             public FieldODEEventHandler<T> getHandler() {
                 return (state, detector, increasing) -> {
                     assertEquals(tEvent.getReal(), state.getTime().getReal(), epsilonT);
@@ -189,14 +175,14 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
             }
         });
         result = integrator.integrate(new FieldExpandableODE<T>(ode),
-                                      new FieldODEState<T>(t0, y0),
-                                      tEvent.add(120));
+                new FieldODEState<T>(t0, y0),
+                tEvent.add(120));
         assertEquals(tEvent.add(120).getReal(), result.getTime().getReal(), epsilonT);
         y = result.getPrimaryState();
         for (int i = 0; i < y.length; ++i) {
             assertEquals(y0[i].multiply(k[i].multiply(result.getTime().subtract(t0)).exp()).getReal(),
-                                y[i].getReal(),
-                                epsilonY);
+                    y[i].getReal(),
+                    epsilonY);
         }
 
     }
@@ -205,24 +191,24 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
     public abstract void testSanityChecks();
 
     protected <T extends CalculusFieldElement<T>> void doTestSanityChecks(Field<T> field)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         FixedStepRungeKuttaFieldIntegrator<T> integrator = createIntegrator(field, field.getZero().add(0.01));
-        try  {
+        try {
             TestFieldProblem1<T> pb = new TestFieldProblem1<T>(field);
             integrator.integrate(new FieldExpandableODE<T>(pb),
-                                 new FieldODEState<T>(field.getZero(), MathArrays.buildArray(field, pb.getDimension() + 10)),
-                                 field.getOne());
+                    new FieldODEState<T>(field.getZero(), MathArrays.buildArray(field, pb.getDimension() + 10)),
+                    field.getOne());
             fail("an exception should have been thrown");
-        } catch(MathIllegalArgumentException ie) {
+        } catch (MathIllegalArgumentException ie) {
             assertEquals(LocalizedCoreFormats.DIMENSIONS_MISMATCH, ie.getSpecifier());
         }
-        try  {
+        try {
             TestFieldProblem1<T> pb = new TestFieldProblem1<T>(field);
             integrator.integrate(new FieldExpandableODE<T>(pb),
-                                 new FieldODEState<T>(field.getZero(), MathArrays.buildArray(field, pb.getDimension())),
-                                 field.getZero());
+                    new FieldODEState<T>(field.getZero(), MathArrays.buildArray(field, pb.getDimension())),
+                    field.getZero());
             fail("an exception should have been thrown");
-        } catch(MathIllegalArgumentException ie) {
+        } catch (MathIllegalArgumentException ie) {
             assertEquals(LocalizedODEFormats.TOO_SMALL_INTEGRATION_INTERVAL, ie.getSpecifier());
         }
     }
@@ -231,24 +217,24 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
     public abstract void testDecreasingSteps();
 
     protected <T extends CalculusFieldElement<T>> void doTestDecreasingSteps(Field<T> field,
-                                                                         final double safetyValueFactor,
-                                                                         final double safetyTimeFactor,
-                                                                         final double epsilonT)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+                                                                             final double safetyValueFactor,
+                                                                             final double safetyTimeFactor,
+                                                                             final double epsilonT)
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         @SuppressWarnings("unchecked")
         TestFieldProblemAbstract<T>[] allProblems =
-                        (TestFieldProblemAbstract<T>[]) Array.newInstance(TestFieldProblemAbstract.class, 6);
+                (TestFieldProblemAbstract<T>[]) Array.newInstance(TestFieldProblemAbstract.class, 6);
         allProblems[0] = new TestFieldProblem1<T>(field);
         allProblems[1] = new TestFieldProblem2<T>(field);
         allProblems[2] = new TestFieldProblem3<T>(field);
         allProblems[3] = new TestFieldProblem4<T>(field);
         allProblems[4] = new TestFieldProblem5<T>(field);
         allProblems[5] = new TestFieldProblem6<T>(field);
-        for (TestFieldProblemAbstract<T> pb :  allProblems) {
+        for (TestFieldProblemAbstract<T> pb : allProblems) {
 
             T previousValueError = null;
-            T previousTimeError  = null;
+            T previousTimeError = null;
             for (int i = 4; i < 10; ++i) {
 
                 T step = pb.getFinalTime().subtract(pb.getInitialState().getTime()).multiply(FastMath.pow(2.0, -i));
@@ -264,8 +250,8 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
                 }
                 assertEquals(functions.length, integ.getEventDetectors().size());
                 FieldODEStateAndDerivative<T> stop = integ.integrate(new FieldExpandableODE<T>(pb),
-                                                                     pb.getInitialState(),
-                                                                     pb.getFinalTime());
+                        pb.getInitialState(),
+                        pb.getFinalTime());
                 if (functions.length == 0) {
                     assertEquals(pb.getFinalTime().getReal(), stop.getTime().getReal(), epsilonT);
                 }
@@ -307,11 +293,11 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
     public abstract void testSmallStep();
 
     protected <T extends CalculusFieldElement<T>> void doTestSmallStep(Field<T> field,
-                                                                   final double epsilonLast,
-                                                                   final double epsilonMaxValue,
-                                                                   final double epsilonMaxTime,
-                                                                   final String name)
-         throws MathIllegalArgumentException, MathIllegalStateException {
+                                                                       final double epsilonLast,
+                                                                       final double epsilonMaxValue,
+                                                                       final double epsilonMaxTime,
+                                                                       final String name)
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         TestFieldProblem1<T> pb = new TestFieldProblem1<T>(field);
         T step = pb.getFinalTime().subtract(pb.getInitialState().getTime()).multiply(0.001);
@@ -321,9 +307,9 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
         integ.addStepHandler(handler);
         integ.integrate(new FieldExpandableODE<T>(pb), pb.getInitialState(), pb.getFinalTime());
 
-        assertEquals(0, handler.getLastError().getReal(),         epsilonLast);
+        assertEquals(0, handler.getLastError().getReal(), epsilonLast);
         assertEquals(0, handler.getMaximalValueError().getReal(), epsilonMaxValue);
-        assertEquals(0, handler.getMaximalTimeError().getReal(),  epsilonMaxTime);
+        assertEquals(0, handler.getMaximalTimeError().getReal(), epsilonMaxTime);
         assertEquals(name, integ.getName());
 
     }
@@ -332,11 +318,11 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
     public abstract void testBigStep();
 
     protected <T extends CalculusFieldElement<T>> void doTestBigStep(Field<T> field,
-                                                                 final double belowLast,
-                                                                 final double belowMaxValue,
-                                                                 final double epsilonMaxTime,
-                                                                 final String name)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+                                                                     final double belowLast,
+                                                                     final double belowMaxValue,
+                                                                     final double epsilonMaxTime,
+                                                                     final String name)
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         TestFieldProblem1<T> pb = new TestFieldProblem1<T>(field);
         T step = pb.getFinalTime().subtract(pb.getInitialState().getTime()).multiply(0.2);
@@ -346,9 +332,9 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
         integ.addStepHandler(handler);
         integ.integrate(new FieldExpandableODE<T>(pb), pb.getInitialState(), pb.getFinalTime());
 
-        assertTrue(handler.getLastError().getReal()         > belowLast);
+        assertTrue(handler.getLastError().getReal() > belowLast);
         assertTrue(handler.getMaximalValueError().getReal() > belowMaxValue);
-        assertEquals(0, handler.getMaximalTimeError().getReal(),  epsilonMaxTime);
+        assertEquals(0, handler.getMaximalTimeError().getReal(), epsilonMaxTime);
         assertEquals(name, integ.getName());
 
     }
@@ -357,11 +343,11 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
     public abstract void testBackward();
 
     protected <T extends CalculusFieldElement<T>> void doTestBackward(Field<T> field,
-                                                                  final double epsilonLast,
-                                                                  final double epsilonMaxValue,
-                                                                  final double epsilonMaxTime,
-                                                                  final String name)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+                                                                      final double epsilonLast,
+                                                                      final double epsilonMaxValue,
+                                                                      final double epsilonMaxTime,
+                                                                      final String name)
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
         TestFieldProblem5<T> pb = new TestFieldProblem5<T>(field);
         T step = pb.getFinalTime().subtract(pb.getInitialState().getTime()).multiply(0.001).abs();
@@ -371,9 +357,9 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
         integ.addStepHandler(handler);
         integ.integrate(new FieldExpandableODE<T>(pb), pb.getInitialState(), pb.getFinalTime());
 
-        assertEquals(0, handler.getLastError().getReal(),         epsilonLast);
+        assertEquals(0, handler.getLastError().getReal(), epsilonLast);
         assertEquals(0, handler.getMaximalValueError().getReal(), epsilonMaxValue);
-        assertEquals(0, handler.getMaximalTimeError().getReal(),  epsilonMaxTime);
+        assertEquals(0, handler.getMaximalTimeError().getReal(), epsilonMaxTime);
         assertEquals(name, integ.getName());
 
     }
@@ -382,9 +368,9 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
     public abstract void testKepler();
 
     protected <T extends CalculusFieldElement<T>> void doTestKepler(Field<T> field, double expectedMaxError, double epsilon)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
 
-        final TestFieldProblem3<T> pb  = new TestFieldProblem3<T>(field.getZero().add(0.9));
+        final TestFieldProblem3<T> pb = new TestFieldProblem3<T>(field.getZero().add(0.9));
         T step = pb.getFinalTime().subtract(pb.getInitialState().getTime()).multiply(0.0003);
 
         FixedStepRungeKuttaFieldIntegrator<T> integ = createIntegrator(field, step);
@@ -394,49 +380,19 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
         integ.integrate(expandable, pb.getInitialState(), pb.getFinalTime());
     }
 
-    private static class KeplerHandler<T extends CalculusFieldElement<T>> implements FieldODEStepHandler<T> {
-        private T maxError;
-        private final TestFieldProblem3<T> pb;
-        private final double expectedMaxError;
-        private final double epsilon;
-        public KeplerHandler(TestFieldProblem3<T> pb, double expectedMaxError, double epsilon) {
-            this.pb               = pb;
-            this.expectedMaxError = expectedMaxError;
-            this.epsilon          = epsilon;
-            maxError = pb.getField().getZero();
-        }
-        public void init(FieldODEStateAndDerivative<T> state0, T t) {
-            maxError = pb.getField().getZero();
-        }
-        public void handleStep(FieldODEStateInterpolator<T> interpolator) {
-
-            FieldODEStateAndDerivative<T> current = interpolator.getCurrentState();
-            T[] theoreticalY  = pb.computeTheoreticalState(current.getTime());
-            T dx = current.getPrimaryState()[0].subtract(theoreticalY[0]);
-            T dy = current.getPrimaryState()[1].subtract(theoreticalY[1]);
-            T error = dx.square().add(dy.square());
-            if (error.subtract(maxError).getReal() > 0) {
-                maxError = error;
-            }
-        }
-        public void finish(FieldODEStateAndDerivative<T> finalState) {
-            assertEquals(expectedMaxError, maxError.getReal(), epsilon);
-        }
-    }
-
     @Test
     public abstract void testStepSize();
 
     protected <T extends CalculusFieldElement<T>> void doTestStepSize(final Field<T> field, final double epsilon)
-        throws MathIllegalArgumentException, MathIllegalStateException {
+            throws MathIllegalArgumentException, MathIllegalStateException {
         final T finalTime = field.getZero().add(5.0);
         final T step = field.getZero().add(1.23456);
         FixedStepRungeKuttaFieldIntegrator<T> integ = createIntegrator(field, step);
         integ.addStepHandler(interpolator -> {
             if (interpolator.getCurrentState().getTime().subtract(finalTime).getReal() < -0.001) {
                 assertEquals(step.getReal(),
-                                    interpolator.getCurrentState().getTime().subtract(interpolator.getPreviousState().getTime()).getReal(),
-                                    epsilon);
+                        interpolator.getCurrentState().getTime().subtract(interpolator.getPreviousState().getTime()).getReal(),
+                        epsilon);
             }
         });
         integ.integrate(new FieldExpandableODE<T>(new FieldOrdinaryDifferentialEquation<T>() {
@@ -445,6 +401,7 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
                 dot[0] = t.getField().getOne();
                 return dot;
             }
+
             public int getDimension() {
                 return 1;
             }
@@ -456,11 +413,11 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
 
     protected <T extends CalculusFieldElement<T>> void doTestSingleStep(final Field<T> field, final double epsilon) {
 
-        final TestFieldProblem3<T> pb  = new TestFieldProblem3<T>(field.getZero().add(0.9));
+        final TestFieldProblem3<T> pb = new TestFieldProblem3<T>(field.getZero().add(0.9));
         T h = pb.getFinalTime().subtract(pb.getInitialState().getTime()).multiply(0.0003);
 
         FixedStepRungeKuttaFieldIntegrator<T> integ = createIntegrator(field, field.getZero().add(Double.NaN));
-        T   t = pb.getInitialState().getTime();
+        T t = pb.getInitialState().getTime();
         T[] y = pb.getInitialState().getPrimaryState();
         for (int i = 0; i < 100; ++i) {
             y = integ.singleStep(pb, t, y, t.add(h));
@@ -482,7 +439,7 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
         final T t0 = field.getZero();
         final T[] y0 = MathArrays.buildArray(field, 1);
         y0[0] = field.getOne();
-        final T t   = field.getZero().add(0.001);
+        final T t = field.getZero().add(0.001);
         FieldOrdinaryDifferentialEquation<T> equations = new FieldOrdinaryDifferentialEquation<T>() {
 
             public int getDimension() {
@@ -491,7 +448,7 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
 
             public T[] computeDerivatives(T t, T[] y) {
                 assertTrue(t.getReal() >= FastMath.nextAfter(t0.getReal(), Double.NEGATIVE_INFINITY));
-                assertTrue(t.getReal() <= FastMath.nextAfter(t.getReal(),   Double.POSITIVE_INFINITY));
+                assertTrue(t.getReal() <= FastMath.nextAfter(t.getReal(), Double.POSITIVE_INFINITY));
                 T[] yDot = MathArrays.buildArray(field, 1);
                 yDot[0] = y[0].multiply(-100.0);
                 return yDot;
@@ -507,26 +464,26 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
     public abstract void testUnstableDerivative();
 
     protected <T extends CalculusFieldElement<T>> void doTestUnstableDerivative(Field<T> field, double epsilon) {
-      final StepFieldProblem<T> stepProblem = new StepFieldProblem<T>(field,
-                                                                      (s, isForward) -> 999.0,
-                                                                      field.getZero().newInstance(1.0e+12),
-                                                                      1000000,
-                                                                      field.getZero().newInstance(0.0),
-                                                                      field.getZero().newInstance(1.0),
-                                                                      field.getZero().newInstance(2.0)).
-                                              withMaxCheck(field.getZero().newInstance(1.0)).
-                                              withMaxIter(1000).
-                                              withThreshold(field.getZero().newInstance(1.0e-12));
-      assertEquals(1.0,     stepProblem.getMaxCheckInterval().currentInterval(null, true), 1.0e-15);
-      assertEquals(1000,    stepProblem.getMaxIterationCount());
-      assertEquals(1.0e-12, stepProblem.getSolver().getAbsoluteAccuracy().getReal(), 1.0e-25);
-      assertNotNull(stepProblem.getHandler());
-      FixedStepRungeKuttaFieldIntegrator<T> integ = createIntegrator(field, field.getZero().add(0.3));
-      integ.addEventDetector(stepProblem);
-      FieldODEStateAndDerivative<T> result = integ.integrate(new FieldExpandableODE<T>(stepProblem),
-                                                             new FieldODEState<T>(field.getZero(), MathArrays.buildArray(field, 1)),
-                                                             field.getZero().add(10.0));
-      assertEquals(8.0, result.getPrimaryState()[0].getReal(), epsilon);
+        final StepFieldProblem<T> stepProblem = new StepFieldProblem<T>(field,
+                (s, isForward) -> 999.0,
+                field.getZero().newInstance(1.0e+12),
+                1000000,
+                field.getZero().newInstance(0.0),
+                field.getZero().newInstance(1.0),
+                field.getZero().newInstance(2.0)).
+                withMaxCheck(field.getZero().newInstance(1.0)).
+                withMaxIter(1000).
+                withThreshold(field.getZero().newInstance(1.0e-12));
+        assertEquals(1.0, stepProblem.getMaxCheckInterval().currentInterval(null, true), 1.0e-15);
+        assertEquals(1000, stepProblem.getMaxIterationCount());
+        assertEquals(1.0e-12, stepProblem.getSolver().getAbsoluteAccuracy().getReal(), 1.0e-25);
+        assertNotNull(stepProblem.getHandler());
+        FixedStepRungeKuttaFieldIntegrator<T> integ = createIntegrator(field, field.getZero().add(0.3));
+        integ.addEventDetector(stepProblem);
+        FieldODEStateAndDerivative<T> result = integ.integrate(new FieldExpandableODE<T>(stepProblem),
+                new FieldODEState<T>(field.getZero(), MathArrays.buildArray(field, 1)),
+                field.getZero().add(10.0));
+        assertEquals(8.0, result.getPrimaryState()[0].getReal(), epsilon);
     }
 
     @Test
@@ -547,27 +504,27 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
 
         // parameters indices
         final DSFactory factory = new DSFactory(5, 1);
-        final int parOmega   = 0;
-        final int parTO      = 1;
-        final int parY00     = 2;
-        final int parY01     = 3;
-        final int parT       = 4;
+        final int parOmega = 0;
+        final int parTO = 1;
+        final int parY00 = 2;
+        final int parY01 = 3;
+        final int parT = 4;
 
         DerivativeStructure omega = factory.variable(parOmega, 1.3);
-        DerivativeStructure t0    = factory.variable(parTO, 1.3);
-        DerivativeStructure[] y0  = new DerivativeStructure[] {
-            factory.variable(parY00, 3.0),
-            factory.variable(parY01, 4.0)
+        DerivativeStructure t0 = factory.variable(parTO, 1.3);
+        DerivativeStructure[] y0 = new DerivativeStructure[]{
+                factory.variable(parY00, 3.0),
+                factory.variable(parY01, 4.0)
         };
-        DerivativeStructure t     = factory.variable(parT, 6.0);
+        DerivativeStructure t = factory.variable(parT, 6.0);
         SinCos sinCos = new SinCos(omega);
 
         FixedStepRungeKuttaFieldIntegrator<DerivativeStructure> integrator =
-                        createIntegrator(omega.getField(), t.subtract(t0).multiply(0.001));
+                createIntegrator(omega.getField(), t.subtract(t0).multiply(0.001));
         FieldODEStateAndDerivative<DerivativeStructure> result =
-                        integrator.integrate(new FieldExpandableODE<DerivativeStructure>(sinCos),
-                                             new FieldODEState<DerivativeStructure>(t0, y0),
-                                             t);
+                integrator.integrate(new FieldExpandableODE<DerivativeStructure>(sinCos),
+                        new FieldODEState<DerivativeStructure>(t0, y0),
+                        t);
 
         // check values
         for (int i = 0; i < sinCos.getDimension(); ++i) {
@@ -579,8 +536,8 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
         for (int i = 0; i < sinCos.getDimension(); ++i) {
             for (int parameter = 0; parameter < factory.getCompiler().getFreeParameters(); ++parameter) {
                 assertEquals(derivatives[i][parameter],
-                                    dYdP(result.getPrimaryState()[i], parameter),
-                                    epsilonPartials[parameter]);
+                        dYdP(result.getPrimaryState()[i], parameter),
+                        epsilonPartials[parameter]);
             }
         }
 
@@ -607,7 +564,7 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
                 // it is not the proper way, but it is intended to check
                 // additional equations *can* change main equation
                 T[] yDot = y.clone();
-                yDot[0] = y[1].multiply( 0.5);
+                yDot[0] = y[1].multiply(0.5);
                 yDot[1] = y[0].multiply(-0.5);
                 return yDot;
             }
@@ -646,7 +603,7 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
             for (int i = 0; i <= 10; ++i) {
                 T tPrev = interpolator.getPreviousState().getTime();
                 T tCurr = interpolator.getCurrentState().getTime();
-                T t     = tPrev.multiply(10 - i).add(tCurr.multiply(i)).divide(10);
+                T t = tPrev.multiply(10 - i).add(tCurr.multiply(i)).divide(10);
                 FieldODEStateAndDerivative<T> state = interpolator.getInterpolatedState(t);
                 assertEquals(2, state.getPrimaryStateDimension());
                 assertEquals(1, state.getNumberOfSecondaryStates());
@@ -654,11 +611,11 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
                 assertEquals(1, state.getSecondaryStateDimension(1));
                 assertEquals(3, state.getCompleteStateDimension());
                 max[0] = FastMath.max(max[0],
-                                      t.sin().subtract(state.getPrimaryState()[0]).norm());
+                        t.sin().subtract(state.getPrimaryState()[0]).norm());
                 max[0] = FastMath.max(max[0],
-                                      t.cos().subtract(state.getPrimaryState()[1]).norm());
+                        t.cos().subtract(state.getPrimaryState()[1]).norm());
                 max[1] = FastMath.max(max[1],
-                                      field.getOne().subtract(t).subtract(state.getSecondaryState(1)[0]).norm());
+                        field.getOne().subtract(t).subtract(state.getSecondaryState(1)[0]).norm());
             }
         });
 
@@ -670,7 +627,7 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
         FieldODEState<T> initialState = new FieldODEState<T>(field.getZero(), primary0, secondary0);
 
         FieldODEStateAndDerivative<T> finalState =
-                        integrator.integrate(expandable, initialState, field.getZero().add(10.0));
+                integrator.integrate(expandable, initialState, field.getZero().add(10.0));
         assertEquals(10.0, finalState.getTime().getReal(), 1.0e-12);
         assertEquals(0, max[0], epsilonSinCos);
         assertEquals(0, max[1], epsilonLinear);
@@ -681,92 +638,6 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
         int[] orders = new int[y.getFreeParameters()];
         orders[parameter] = 1;
         return y.getPartialDerivative(orders);
-    }
-
-    private static class SinCos implements FieldOrdinaryDifferentialEquation<DerivativeStructure> {
-
-        private final DerivativeStructure omega;
-        private       DerivativeStructure r;
-        private       DerivativeStructure alpha;
-
-        private double dRdY00;
-        private double dRdY01;
-        private double dAlphadOmega;
-        private double dAlphadT0;
-        private double dAlphadY00;
-        private double dAlphadY01;
-
-        protected SinCos(final DerivativeStructure omega) {
-            this.omega = omega;
-        }
-
-        public int getDimension() {
-            return 2;
-        }
-
-        public void init(final DerivativeStructure t0, final DerivativeStructure[] y0,
-                         final DerivativeStructure finalTime) {
-
-            // theoretical solution is y(t) = { r * sin(omega * t + alpha), r * cos(omega * t + alpha) }
-            // so we retrieve alpha by identification from the initial state
-            final DerivativeStructure r2 = y0[0].multiply(y0[0]).add(y0[1].multiply(y0[1]));
-
-            this.r            = r2.sqrt();
-            this.dRdY00       = y0[0].divide(r).getReal();
-            this.dRdY01       = y0[1].divide(r).getReal();
-
-            this.alpha        = y0[0].atan2(y0[1]).subtract(t0.multiply(omega));
-            this.dAlphadOmega = -t0.getReal();
-            this.dAlphadT0    = -omega.getReal();
-            this.dAlphadY00   = y0[1].divide(r2).getReal();
-            this.dAlphadY01   = y0[0].negate().divide(r2).getReal();
-
-        }
-
-        public DerivativeStructure[] computeDerivatives(final DerivativeStructure t, final DerivativeStructure[] y) {
-            return new DerivativeStructure[] {
-                omega.multiply(y[1]),
-                omega.multiply(y[0]).negate()
-            };
-        }
-
-        public double[] theoreticalY(final double t) {
-            final double theta = omega.getReal() * t + alpha.getReal();
-            return new double[] {
-                r.getReal() * FastMath.sin(theta), r.getReal() * FastMath.cos(theta)
-            };
-        }
-
-        public double[][] getDerivatives(final double t) {
-
-            // intermediate angle and state
-            final double theta        = omega.getReal() * t + alpha.getReal();
-            final double sin          = FastMath.sin(theta);
-            final double cos          = FastMath.cos(theta);
-            final double y0           = r.getReal() * sin;
-            final double y1           = r.getReal() * cos;
-
-            // partial derivatives of the state first component
-            final double dY0dOmega    =                y1 * (t + dAlphadOmega);
-            final double dY0dT0       =                y1 * dAlphadT0;
-            final double dY0dY00      = dRdY00 * sin + y1 * dAlphadY00;
-            final double dY0dY01      = dRdY01 * sin + y1 * dAlphadY01;
-            final double dY0dT        =                y1 * omega.getReal();
-
-            // partial derivatives of the state second component
-            final double dY1dOmega    =              - y0 * (t + dAlphadOmega);
-            final double dY1dT0       =              - y0 * dAlphadT0;
-            final double dY1dY00      = dRdY00 * cos - y0 * dAlphadY00;
-            final double dY1dY01      = dRdY01 * cos - y0 * dAlphadY01;
-            final double dY1dT        =              - y0 * omega.getReal();
-
-            return new double[][] {
-                { dY0dOmega, dY0dT0, dY0dY00, dY0dY01, dY0dT },
-                { dY1dOmega, dY1dT0, dY1dY00, dY1dY01, dY1dT }
-            };
-
-        }
-
     }
 
     @Test
@@ -798,6 +669,126 @@ public abstract class RungeKuttaFieldIntegratorAbstractTest {
         for (int i = 0; i < size; i++) {
             assertEquals(terminalState1.getCompleteState()[i], terminalState2.getCompleteState()[i]);
         }
+    }
+
+    private static class KeplerHandler<T extends CalculusFieldElement<T>> implements FieldODEStepHandler<T> {
+        private final TestFieldProblem3<T> pb;
+        private final double expectedMaxError;
+        private final double epsilon;
+        private T maxError;
+
+        public KeplerHandler(TestFieldProblem3<T> pb, double expectedMaxError, double epsilon) {
+            this.pb = pb;
+            this.expectedMaxError = expectedMaxError;
+            this.epsilon = epsilon;
+            maxError = pb.getField().getZero();
+        }
+
+        public void init(FieldODEStateAndDerivative<T> state0, T t) {
+            maxError = pb.getField().getZero();
+        }
+
+        public void handleStep(FieldODEStateInterpolator<T> interpolator) {
+
+            FieldODEStateAndDerivative<T> current = interpolator.getCurrentState();
+            T[] theoreticalY = pb.computeTheoreticalState(current.getTime());
+            T dx = current.getPrimaryState()[0].subtract(theoreticalY[0]);
+            T dy = current.getPrimaryState()[1].subtract(theoreticalY[1]);
+            T error = dx.square().add(dy.square());
+            if (error.subtract(maxError).getReal() > 0) {
+                maxError = error;
+            }
+        }
+
+        public void finish(FieldODEStateAndDerivative<T> finalState) {
+            assertEquals(expectedMaxError, maxError.getReal(), epsilon);
+        }
+    }
+
+    private static class SinCos implements FieldOrdinaryDifferentialEquation<DerivativeStructure> {
+
+        private final DerivativeStructure omega;
+        private DerivativeStructure r;
+        private DerivativeStructure alpha;
+
+        private double dRdY00;
+        private double dRdY01;
+        private double dAlphadOmega;
+        private double dAlphadT0;
+        private double dAlphadY00;
+        private double dAlphadY01;
+
+        protected SinCos(final DerivativeStructure omega) {
+            this.omega = omega;
+        }
+
+        public int getDimension() {
+            return 2;
+        }
+
+        public void init(final DerivativeStructure t0, final DerivativeStructure[] y0,
+                         final DerivativeStructure finalTime) {
+
+            // theoretical solution is y(t) = { r * sin(omega * t + alpha), r * cos(omega * t + alpha) }
+            // so we retrieve alpha by identification from the initial state
+            final DerivativeStructure r2 = y0[0].multiply(y0[0]).add(y0[1].multiply(y0[1]));
+
+            this.r = r2.sqrt();
+            this.dRdY00 = y0[0].divide(r).getReal();
+            this.dRdY01 = y0[1].divide(r).getReal();
+
+            this.alpha = y0[0].atan2(y0[1]).subtract(t0.multiply(omega));
+            this.dAlphadOmega = -t0.getReal();
+            this.dAlphadT0 = -omega.getReal();
+            this.dAlphadY00 = y0[1].divide(r2).getReal();
+            this.dAlphadY01 = y0[0].negate().divide(r2).getReal();
+
+        }
+
+        public DerivativeStructure[] computeDerivatives(final DerivativeStructure t, final DerivativeStructure[] y) {
+            return new DerivativeStructure[]{
+                    omega.multiply(y[1]),
+                    omega.multiply(y[0]).negate()
+            };
+        }
+
+        public double[] theoreticalY(final double t) {
+            final double theta = omega.getReal() * t + alpha.getReal();
+            return new double[]{
+                    r.getReal() * FastMath.sin(theta), r.getReal() * FastMath.cos(theta)
+            };
+        }
+
+        public double[][] getDerivatives(final double t) {
+
+            // intermediate angle and state
+            final double theta = omega.getReal() * t + alpha.getReal();
+            final double sin = FastMath.sin(theta);
+            final double cos = FastMath.cos(theta);
+            final double y0 = r.getReal() * sin;
+            final double y1 = r.getReal() * cos;
+
+            // partial derivatives of the state first component
+            final double dY0dOmega = y1 * (t + dAlphadOmega);
+            final double dY0dT0 = y1 * dAlphadT0;
+            final double dY0dY00 = dRdY00 * sin + y1 * dAlphadY00;
+            final double dY0dY01 = dRdY01 * sin + y1 * dAlphadY01;
+            final double dY0dT = y1 * omega.getReal();
+
+            // partial derivatives of the state second component
+            final double dY1dOmega = -y0 * (t + dAlphadOmega);
+            final double dY1dT0 = -y0 * dAlphadT0;
+            final double dY1dY00 = dRdY00 * cos - y0 * dAlphadY00;
+            final double dY1dY01 = dRdY01 * cos - y0 * dAlphadY01;
+            final double dY1dT = -y0 * omega.getReal();
+
+            return new double[][]{
+                    {dY0dOmega, dY0dT0, dY0dY00, dY0dY01, dY0dT},
+                    {dY1dOmega, dY1dT0, dY1dY00, dY1dY01, dY1dT}
+            };
+
+        }
+
     }
 
 }

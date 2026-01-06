@@ -28,7 +28,7 @@ class VectorDifferentiableFunctionTest {
     @Test
     void testValue() {
         // GIVEN
-        final double[] x = new double[] { 2. };
+        final double[] x = new double[]{2.};
         final TestVectorDifferentiableFunction function = new TestVectorDifferentiableFunction();
         // WHEN
         final double[] actualValue = function.value(x);
@@ -40,7 +40,7 @@ class VectorDifferentiableFunctionTest {
     @Test
     void testGradient() {
         // GIVEN
-        final double[] x = new double[] { 2. };
+        final double[] x = new double[]{2.};
         final TestVectorDifferentiableFunction function = new TestVectorDifferentiableFunction();
         // WHEN
         final RealMatrix actualGradient = function.gradient(x);

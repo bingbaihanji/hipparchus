@@ -24,14 +24,18 @@ package org.hipparchus.geometry.enclosing;
 import org.hipparchus.geometry.Point;
 import org.hipparchus.geometry.Space;
 
-/** Interface for algorithms computing enclosing balls.
+/**
+ * Interface for algorithms computing enclosing balls.
+ *
  * @param <S> Space type.
  * @param <P> Point type.
  * @see EnclosingBall
  */
 public interface Encloser<S extends Space, P extends Point<S, P>> {
 
-    /** Find a ball enclosing a list of points.
+    /**
+     * Find a ball enclosing a list of points.
+     *
      * @param points points to enclose
      * @return enclosing ball
      */

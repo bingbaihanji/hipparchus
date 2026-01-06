@@ -44,17 +44,21 @@ import org.hipparchus.ode.nonstiff.EulerIntegrator;
 
 public class EulerStateInterpolator extends RungeKuttaStateInterpolator {
 
-    /** Serializable version identifier. */
+    /**
+     * Serializable version identifier.
+     */
     private static final long serialVersionUID = 20160328L;
 
-    /** Simple constructor.
-     * @param forward integration direction indicator
-     * @param yDotK slopes at the intermediate points
+    /**
+     * Simple constructor.
+     *
+     * @param forward             integration direction indicator
+     * @param yDotK               slopes at the intermediate points
      * @param globalPreviousState start of the global step
-     * @param globalCurrentState end of the global step
-     * @param softPreviousState start of the restricted step
-     * @param softCurrentState end of the restricted step
-     * @param mapper equations mapper for the all equations
+     * @param globalCurrentState  end of the global step
+     * @param softPreviousState   start of the restricted step
+     * @param softCurrentState    end of the restricted step
+     * @param mapper              equations mapper for the all equations
      */
     public EulerStateInterpolator(final boolean forward,
                                   final double[][] yDotK,
@@ -66,7 +70,9 @@ public class EulerStateInterpolator extends RungeKuttaStateInterpolator {
         super(forward, yDotK, globalPreviousState, globalCurrentState, softPreviousState, softCurrentState, mapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected EulerStateInterpolator create(final boolean newForward, final double[][] newYDotK,
                                             final ODEStateAndDerivative newGlobalPreviousState,
@@ -75,21 +81,23 @@ public class EulerStateInterpolator extends RungeKuttaStateInterpolator {
                                             final ODEStateAndDerivative newSoftCurrentState,
                                             final EquationsMapper newMapper) {
         return new EulerStateInterpolator(newForward, newYDotK,
-                                          newGlobalPreviousState, newGlobalCurrentState,
-                                          newSoftPreviousState, newSoftCurrentState,
-                                          newMapper);
+                newGlobalPreviousState, newGlobalCurrentState,
+                newSoftPreviousState, newSoftCurrentState,
+                newMapper);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected ODEStateAndDerivative computeInterpolatedStateAndDerivatives(final EquationsMapper mapper,
                                                                            final double time, final double theta,
                                                                            final double thetaH, final double oneMinusThetaH) {
         final double[] interpolatedState;
         if (getGlobalPreviousState() != null && theta <= 0.5) {
-            interpolatedState       = previousStateLinearCombination(thetaH);
+            interpolatedState = previousStateLinearCombination(thetaH);
         } else {
-            interpolatedState       = currentStateLinearCombination(-oneMinusThetaH);
+            interpolatedState = currentStateLinearCombination(-oneMinusThetaH);
         }
         final double[] interpolatedDerivatives = derivativeLinearCombination(1.0);
 

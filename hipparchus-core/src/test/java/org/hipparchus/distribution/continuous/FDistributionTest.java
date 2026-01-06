@@ -25,10 +25,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for FDistribution.
@@ -37,30 +34,38 @@ public class FDistributionTest extends RealDistributionAbstractTest {
 
     //-------------- Implementations for abstract methods -----------------------
 
-    /** Creates the default continuous distribution instance to use in tests. */
+    /**
+     * Creates the default continuous distribution instance to use in tests.
+     */
     @Override
     public FDistribution makeDistribution() {
         return new FDistribution(5.0, 6.0);
     }
 
-    /** Creates the default cumulative probability distribution test input values */
+    /**
+     * Creates the default cumulative probability distribution test input values
+     */
     @Override
     public double[] makeCumulativeTestPoints() {
         // quantiles computed using R version 2.9.2
-        return new double[] {0.0346808448626, 0.0937009113303, 0.143313661184, 0.202008445998, 0.293728320107,
+        return new double[]{0.0346808448626, 0.0937009113303, 0.143313661184, 0.202008445998, 0.293728320107,
                 20.8026639595, 8.74589525602, 5.98756512605, 4.38737418741, 3.10751166664};
     }
 
-    /** Creates the default cumulative probability density test expected values */
+    /**
+     * Creates the default cumulative probability density test expected values
+     */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] {0.001, 0.01, 0.025, 0.05, 0.1, 0.999, 0.990, 0.975, 0.950, 0.900};
+        return new double[]{0.001, 0.01, 0.025, 0.05, 0.1, 0.999, 0.990, 0.975, 0.950, 0.900};
     }
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     @Override
     public double[] makeDensityTestValues() {
-        return new double[] {0.0689156576706, 0.236735653193, 0.364074131941, 0.481570789649, 0.595880479994,
+        return new double[]{0.0689156576706, 0.236735653193, 0.364074131941, 0.481570789649, 0.595880479994,
                 0.000133443915657, 0.00286681303403, 0.00969192007502, 0.0242883861471, 0.0605491314658};
     }
 
@@ -76,15 +81,15 @@ public class FDistributionTest extends RealDistributionAbstractTest {
 
     @Test
     void testCumulativeProbabilityExtremes() {
-        setCumulativeTestPoints(new double[] {-2, 0});
-        setCumulativeTestValues(new double[] {0, 0});
+        setCumulativeTestPoints(new double[]{-2, 0});
+        setCumulativeTestValues(new double[]{0, 0});
         verifyCumulativeProbabilities();
     }
 
     @Test
     void testInverseCumulativeProbabilityExtremes() {
-        setInverseCumulativeTestPoints(new double[] {0, 1});
-        setInverseCumulativeTestValues(new double[] {0, Double.POSITIVE_INFINITY});
+        setInverseCumulativeTestPoints(new double[]{0, 1});
+        setInverseCumulativeTestValues(new double[]{0, Double.POSITIVE_INFINITY});
         verifyInverseCumulativeProbabilities();
     }
 

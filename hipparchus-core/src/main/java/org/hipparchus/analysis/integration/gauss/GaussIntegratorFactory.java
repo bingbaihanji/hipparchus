@@ -31,32 +31,45 @@ import org.hipparchus.util.Pair;
  */
 public class GaussIntegratorFactory {
 
-    /** Number of digits for Legendre high precision. */
+    /**
+     * Number of digits for Legendre high precision.
+     */
     public static final int DEFAULT_DECIMAL_DIGITS = 40;
 
-    /** Generator of Gauss-Legendre integrators. */
+    /**
+     * Generator of Gauss-Legendre integrators.
+     */
     private final RuleFactory legendre;
-    /** Generator of Gauss-Legendre integrators. */
+    /**
+     * Generator of Gauss-Legendre integrators.
+     */
     private final RuleFactory legendreHighPrecision;
-    /** Generator of Gauss-Hermite integrators. */
+    /**
+     * Generator of Gauss-Hermite integrators.
+     */
     private final RuleFactory hermite;
-    /** Generator of Gauss-Laguerre integrators. */
+    /**
+     * Generator of Gauss-Laguerre integrators.
+     */
     private final RuleFactory laguerre;
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
      */
     public GaussIntegratorFactory() {
         this(DEFAULT_DECIMAL_DIGITS);
     }
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param decimalDigits minimum number of decimal digits for {@link #legendreHighPrecision(int)}
      */
     public GaussIntegratorFactory(final int decimalDigits) {
-        legendre              = new LegendreRuleFactory();
+        legendre = new LegendreRuleFactory();
         legendreHighPrecision = new ConvertingRuleFactory<>(new FieldLegendreRuleFactory<>(new DfpField(decimalDigits)));
-        hermite               = new HermiteRuleFactory();
-        laguerre              = new LaguerreRuleFactory();
+        hermite = new HermiteRuleFactory();
+        laguerre = new LaguerreRuleFactory();
     }
 
     /**
@@ -98,17 +111,17 @@ public class GaussIntegratorFactory {
      * integrate} method will perform an integration on the given interval.
      *
      * @param numberOfPoints Order of the integration rule.
-     * @param lowerBound Lower bound of the integration interval.
-     * @param upperBound Upper bound of the integration interval.
+     * @param lowerBound     Lower bound of the integration interval.
+     * @param upperBound     Upper bound of the integration interval.
      * @return a Gauss-Legendre integrator.
      * @throws MathIllegalArgumentException if number of points is not positive
      */
     public GaussIntegrator legendre(int numberOfPoints,
                                     double lowerBound,
                                     double upperBound)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return new GaussIntegrator(transform(legendre.getRule(numberOfPoints),
-                                             lowerBound, upperBound));
+                lowerBound, upperBound));
     }
 
     /**
@@ -123,7 +136,7 @@ public class GaussIntegratorFactory {
      * @throws MathIllegalArgumentException if number of points is not positive
      */
     public GaussIntegrator legendreHighPrecision(int numberOfPoints)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return new GaussIntegrator(legendreHighPrecision.getRule(numberOfPoints));
     }
 
@@ -133,17 +146,17 @@ public class GaussIntegratorFactory {
      * integrate} method will perform an integration on the given interval.
      *
      * @param numberOfPoints Order of the integration rule.
-     * @param lowerBound Lower bound of the integration interval.
-     * @param upperBound Upper bound of the integration interval.
+     * @param lowerBound     Lower bound of the integration interval.
+     * @param upperBound     Upper bound of the integration interval.
      * @return a Gauss-Legendre integrator.
      * @throws MathIllegalArgumentException if number of points is not positive
      */
     public GaussIntegrator legendreHighPrecision(int numberOfPoints,
                                                  double lowerBound,
                                                  double upperBound)
-        throws MathIllegalArgumentException {
+            throws MathIllegalArgumentException {
         return new GaussIntegrator(transform(legendreHighPrecision.getRule(numberOfPoints),
-                                             lowerBound, upperBound));
+                lowerBound, upperBound));
     }
 
     /**
@@ -170,8 +183,8 @@ public class GaussIntegratorFactory {
      * It is assumed that the natural interval is {@code [-1, 1]}.
      *
      * @param rule Original points and weights.
-     * @param a Lower bound of the integration interval.
-     * @param b Lower bound of the integration interval.
+     * @param a    Lower bound of the integration interval.
+     * @param b    Lower bound of the integration interval.
      * @return the points and weights adapted to the new interval.
      */
     private Pair<double[], double[]> transform(Pair<double[], double[]> rule, double a, double b) {

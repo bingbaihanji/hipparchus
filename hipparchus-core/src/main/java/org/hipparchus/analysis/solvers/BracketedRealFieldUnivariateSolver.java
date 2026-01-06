@@ -28,7 +28,8 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
 import org.hipparchus.exception.MathRuntimeException;
 
-/** Interface for {@link UnivariateSolver (univariate real) root-finding
+/**
+ * Interface for {@link UnivariateSolver (univariate real) root-finding
  * algorithms} that maintain a bracketed solution. There are several advantages
  * to having such root-finding algorithms:
  * <ul>
@@ -48,8 +49,8 @@ import org.hipparchus.exception.MathRuntimeException;
  * {@link AllowedSolution#ANY_SIDE ANY_SIDE} as default for the allowed
  * solutions.</p>
  *
- * @see AllowedSolution
  * @param <T> the type of the field elements
+ * @see AllowedSolution
  */
 public interface BracketedRealFieldUnivariateSolver<T extends CalculusFieldElement<T>> {
 
@@ -109,17 +110,16 @@ public interface BracketedRealFieldUnivariateSolver<T extends CalculusFieldEleme
      * Solvers that do require bracketing should be able to handle the case
      * where one of the endpoints is itself a root.
      *
-     * @param maxEval Maximum number of evaluations.
-     * @param f Function to solve.
-     * @param min Lower bound for the interval.
-     * @param max Upper bound for the interval.
+     * @param maxEval         Maximum number of evaluations.
+     * @param f               Function to solve.
+     * @param min             Lower bound for the interval.
+     * @param max             Upper bound for the interval.
      * @param allowedSolution The kind of solutions that the root-finding algorithm may
-     * accept as solutions.
+     *                        accept as solutions.
      * @return A value where the function is zero.
-     * @throws org.hipparchus.exception.MathIllegalArgumentException
-     * if the arguments do not satisfy the requirements specified by the solver.
-     * @throws org.hipparchus.exception.MathIllegalStateException if
-     * the allowed number of evaluations is exceeded.
+     * @throws org.hipparchus.exception.MathIllegalArgumentException if the arguments do not satisfy the requirements specified by the solver.
+     * @throws org.hipparchus.exception.MathIllegalStateException    if
+     *                                                               the allowed number of evaluations is exceeded.
      */
     T solve(int maxEval, CalculusFieldUnivariateFunction<T> f, T min, T max,
             AllowedSolution allowedSolution);
@@ -130,18 +130,17 @@ public interface BracketedRealFieldUnivariateSolver<T extends CalculusFieldEleme
      * Solvers that do require bracketing should be able to handle the case
      * where one of the endpoints is itself a root.
      *
-     * @param maxEval Maximum number of evaluations.
-     * @param f Function to solve.
-     * @param min Lower bound for the interval.
-     * @param max Upper bound for the interval.
-     * @param startValue Start value to use.
+     * @param maxEval         Maximum number of evaluations.
+     * @param f               Function to solve.
+     * @param min             Lower bound for the interval.
+     * @param max             Upper bound for the interval.
+     * @param startValue      Start value to use.
      * @param allowedSolution The kind of solutions that the root-finding algorithm may
-     * accept as solutions.
+     *                        accept as solutions.
      * @return A value where the function is zero.
-     * @throws org.hipparchus.exception.MathIllegalArgumentException
-     * if the arguments do not satisfy the requirements specified by the solver.
-     * @throws org.hipparchus.exception.MathIllegalStateException if
-     * the allowed number of evaluations is exceeded.
+     * @throws org.hipparchus.exception.MathIllegalArgumentException if the arguments do not satisfy the requirements specified by the solver.
+     * @throws org.hipparchus.exception.MathIllegalStateException    if
+     *                                                               the allowed number of evaluations is exceeded.
      */
     T solve(int maxEval, CalculusFieldUnivariateFunction<T> f, T min, T max, T startValue,
             AllowedSolution allowedSolution);
@@ -212,19 +211,27 @@ public interface BracketedRealFieldUnivariateSolver<T extends CalculusFieldEleme
      * <p>
      * Contains two end points and the value of the function at the two end points.
      *
+     * @param <T> the element type
      * @see #solveInterval(int, CalculusFieldUnivariateFunction, CalculusFieldElement,
      * CalculusFieldElement)
-     * @param <T> the element type
      */
     class Interval<T extends CalculusFieldElement<T>> {
 
-        /** Abscissa on the left end of the interval. */
+        /**
+         * Abscissa on the left end of the interval.
+         */
         private final T leftAbscissa;
-        /** Function value at {@link #leftAbscissa}. */
+        /**
+         * Function value at {@link #leftAbscissa}.
+         */
         private final T leftValue;
-        /** Abscissa on the right end of the interval, >= {@link #leftAbscissa}. */
+        /**
+         * Abscissa on the right end of the interval, >= {@link #leftAbscissa}.
+         */
         private final T rightAbscissa;
-        /** Function value at {@link #rightAbscissa}. */
+        /**
+         * Function value at {@link #rightAbscissa}.
+         */
         private final T rightValue;
 
         /**

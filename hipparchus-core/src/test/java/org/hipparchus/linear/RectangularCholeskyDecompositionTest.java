@@ -32,10 +32,10 @@ class RectangularCholeskyDecompositionTest {
     @Test
     void testDecomposition3x3() {
 
-        RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {
-            { 1,   9,   9 },
-            { 9, 225, 225 },
-            { 9, 225, 625 }
+        RealMatrix m = MatrixUtils.createRealMatrix(new double[][]{
+                {1, 9, 9},
+                {9, 225, 225},
+                {9, 225, 625}
         });
 
         RectangularCholeskyDecomposition d =
@@ -44,9 +44,9 @@ class RectangularCholeskyDecompositionTest {
         // as this decomposition permutes lines and columns, the root is NOT triangular
         // (in fact here it is the lower right part of the matrix which is zero and
         //  the upper left non-zero)
-        assertEquals(0.8,  d.getRootMatrix().getEntry(0, 2), 1.0e-15);
+        assertEquals(0.8, d.getRootMatrix().getEntry(0, 2), 1.0e-15);
         assertEquals(25.0, d.getRootMatrix().getEntry(2, 0), 1.0e-15);
-        assertEquals(0.0,  d.getRootMatrix().getEntry(2, 2), 1.0e-15);
+        assertEquals(0.0, d.getRootMatrix().getEntry(2, 2), 1.0e-15);
 
         RealMatrix root = d.getRootMatrix();
         RealMatrix rebuiltM = root.multiplyTransposed(root);
@@ -57,11 +57,11 @@ class RectangularCholeskyDecompositionTest {
     @Test
     void testFullRank() {
 
-        RealMatrix base = MatrixUtils.createRealMatrix(new double[][] {
-            { 0.1159548705,      0.,           0.,           0.      },
-            { 0.0896442724, 0.1223540781,      0.,           0.      },
-            { 0.0852155322, 4.558668e-3,  0.1083577299,      0.      },
-            { 0.0905486674, 0.0213768077, 0.0128878333, 0.1014155693 }
+        RealMatrix base = MatrixUtils.createRealMatrix(new double[][]{
+                {0.1159548705, 0., 0., 0.},
+                {0.0896442724, 0.1223540781, 0., 0.},
+                {0.0852155322, 4.558668e-3, 0.1083577299, 0.},
+                {0.0905486674, 0.0213768077, 0.0128878333, 0.1014155693}
         });
 
         RealMatrix m = base.multiplyTransposed(base);
@@ -83,28 +83,28 @@ class RectangularCholeskyDecompositionTest {
     void testMath789() {
 
         final RealMatrix m1 = MatrixUtils.createRealMatrix(new double[][]{
-            {0.013445532, 0.010394690, 0.009881156, 0.010499559},
-            {0.010394690, 0.023006616, 0.008196856, 0.010732709},
-            {0.009881156, 0.008196856, 0.019023866, 0.009210099},
-            {0.010499559, 0.010732709, 0.009210099, 0.019107243}
+                {0.013445532, 0.010394690, 0.009881156, 0.010499559},
+                {0.010394690, 0.023006616, 0.008196856, 0.010732709},
+                {0.009881156, 0.008196856, 0.019023866, 0.009210099},
+                {0.010499559, 0.010732709, 0.009210099, 0.019107243}
         });
         composeAndTest(m1, 4);
 
         final RealMatrix m2 = MatrixUtils.createRealMatrix(new double[][]{
-            {0.0, 0.0, 0.0, 0.0, 0.0},
-            {0.0, 0.013445532, 0.010394690, 0.009881156, 0.010499559},
-            {0.0, 0.010394690, 0.023006616, 0.008196856, 0.010732709},
-            {0.0, 0.009881156, 0.008196856, 0.019023866, 0.009210099},
-            {0.0, 0.010499559, 0.010732709, 0.009210099, 0.019107243}
+                {0.0, 0.0, 0.0, 0.0, 0.0},
+                {0.0, 0.013445532, 0.010394690, 0.009881156, 0.010499559},
+                {0.0, 0.010394690, 0.023006616, 0.008196856, 0.010732709},
+                {0.0, 0.009881156, 0.008196856, 0.019023866, 0.009210099},
+                {0.0, 0.010499559, 0.010732709, 0.009210099, 0.019107243}
         });
         composeAndTest(m2, 4);
 
         final RealMatrix m3 = MatrixUtils.createRealMatrix(new double[][]{
-            {0.013445532, 0.010394690, 0.0, 0.009881156, 0.010499559},
-            {0.010394690, 0.023006616, 0.0, 0.008196856, 0.010732709},
-            {0.0, 0.0, 0.0, 0.0, 0.0},
-            {0.009881156, 0.008196856, 0.0, 0.019023866, 0.009210099},
-            {0.010499559, 0.010732709, 0.0, 0.009210099, 0.019107243}
+                {0.013445532, 0.010394690, 0.0, 0.009881156, 0.010499559},
+                {0.010394690, 0.023006616, 0.0, 0.008196856, 0.010732709},
+                {0.0, 0.0, 0.0, 0.0, 0.0},
+                {0.009881156, 0.008196856, 0.0, 0.019023866, 0.009210099},
+                {0.010499559, 0.010732709, 0.0, 0.009210099, 0.019107243}
         });
         composeAndTest(m3, 4);
 

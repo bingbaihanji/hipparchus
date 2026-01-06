@@ -24,8 +24,8 @@ class RealMatrixTest {
 
     @Test
     void testDefaultMultiplyTransposed() {
-        RealMatrix a = MatrixUtils.createRealMatrix(new double[][] { {1d,2d,3d}, {2d,5d,3d}, {1d,0d,8d} });
-        RealMatrix b = MatrixUtils.createRealMatrix(new double[][] { {4d, -5d, 6d} });
+        RealMatrix a = MatrixUtils.createRealMatrix(new double[][]{{1d, 2d, 3d}, {2d, 5d, 3d}, {1d, 0d, 8d}});
+        RealMatrix b = MatrixUtils.createRealMatrix(new double[][]{{4d, -5d, 6d}});
         RealMatrix abTRef = a.multiplyTransposed(b);
         DefaultMatrix dma = new DefaultMatrix(a);
         DefaultMatrix dmb = new DefaultMatrix(b);
@@ -35,8 +35,8 @@ class RealMatrixTest {
 
     @Test
     void testDefaultTransposeMultiply() {
-        RealMatrix a = MatrixUtils.createRealMatrix(new double[][] { {1d,2d,3d}, {2d,5d,3d}, {1d,0d,8d} });
-        RealMatrix b = MatrixUtils.createRealMatrix(new double[][] { {4d}, {-5d}, {6d} });
+        RealMatrix a = MatrixUtils.createRealMatrix(new double[][]{{1d, 2d, 3d}, {2d, 5d, 3d}, {1d, 0d, 8d}});
+        RealMatrix b = MatrixUtils.createRealMatrix(new double[][]{{4d}, {-5d}, {6d}});
         RealMatrix aTbRef = a.transposeMultiply(b);
         DefaultMatrix dma = new DefaultMatrix(a);
         DefaultMatrix dmb = new DefaultMatrix(b);
@@ -46,7 +46,7 @@ class RealMatrixTest {
 
     @Test
     void testDefaultMap() {
-        RealMatrix a = MatrixUtils.createRealMatrix(new double[][] { {1d,2d,3d}, {2d,5d,3d}, {1d,0d,8d} });
+        RealMatrix a = MatrixUtils.createRealMatrix(new double[][]{{1d, 2d, 3d}, {2d, 5d, 3d}, {1d, 0d, 8d}});
         assertEquals(0.0, a.add(a.map(x -> -x)).getNorm1(), 1.0e-10);
     }
 
@@ -55,6 +55,7 @@ class RealMatrixTest {
     private class DefaultMatrix extends AbstractRealMatrix {
 
         RealMatrix m;
+
         public DefaultMatrix(RealMatrix m) {
             this.m = m;
         }

@@ -15,138 +15,142 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 -->
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
-  <modelVersion>4.0.0</modelVersion>
+    <modelVersion>4.0.0</modelVersion>
 
-  <parent>
-    <groupId>org.hipparchus</groupId>
-    <artifactId>hipparchus</artifactId>
-    <version>4.1-SNAPSHOT</version>
-    <relativePath>../hipparchus-parent</relativePath>
-  </parent>
+    <parent>
+        <groupId>org.hipparchus</groupId>
+        <artifactId>hipparchus</artifactId>
+        <version>4.1-SNAPSHOT</version>
+        <relativePath>../hipparchus-parent</relativePath>
+    </parent>
 
-  <artifactId>hipparchus-core</artifactId>
-  <packaging>jar</packaging>
-  <name>Hipparchus::Core</name>
-  <description>The Hipparchus core module</description>
+    <artifactId>hipparchus-core</artifactId>
+    <packaging>jar</packaging>
+    <name>Hipparchus::Core</name>
+    <description>The Hipparchus core module</description>
 
-  <scm>
-    <!-- override the value from the parent pom with the *same*
-         to avoid maven adding the module name at the end of the URL -->
-    <connection>${project.parent.scm.connection}</connection>
-    <developerConnection>${project.parent.scm.developerConnection}</developerConnection>
-  </scm>
+    <scm>
+        <!-- override the value from the parent pom with the *same*
+             to avoid maven adding the module name at the end of the URL -->
+        <connection>${project.parent.scm.connection}</connection>
+        <developerConnection>${project.parent.scm.developerConnection}</developerConnection>
+    </scm>
 
-  <properties>
-    <hipparchusParentDir>${basedir}/..</hipparchusParentDir>
-  </properties>
+    <properties>
+        <hipparchusParentDir>${basedir}/..</hipparchusParentDir>
+    </properties>
 
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jar-plugin</artifactId>
-        <executions>
-          <execution>
-            <goals>
-              <goal>test-jar</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
-      <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-checkstyle-plugin</artifactId>
-          <dependencies>
-            <!-- dependencies are not inherited from parent pom so we have to repeat them here -->
-            <dependency>
-              <groupId>com.puppycrawl.tools</groupId>
-              <artifactId>checkstyle</artifactId>
-              <version>${hipparchus.checkstyle.version}</version>
-            </dependency>
-          </dependencies>
-      </plugin>
-    </plugins>
-    <resources>
-      <resource>
-        <directory>src/main/resources</directory>
-        <filtering>true</filtering>
-      </resource>
-    </resources>
-  </build>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>test-jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <dependencies>
+                    <!-- dependencies are not inherited from parent pom so we have to repeat them here -->
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>${hipparchus.checkstyle.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+    </build>
 
-  <reporting>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jxr-plugin</artifactId>
-        <version>${hipparchus.maven-jxr-plugin.version}</version>
-      </plugin>
-      <plugin>
-        <groupId>com.github.spotbugs</groupId>
-        <artifactId>spotbugs-maven-plugin</artifactId>
-        <version>${hipparchus.spotbugs-maven-plugin.version}</version>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-javadoc-plugin</artifactId>
-        <version>${hipparchus.maven-javadoc-plugin.version}</version>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-checkstyle-plugin</artifactId>
-        <version>${hipparchus.maven-checkstyle-plugin.version}</version>
-        <reportSets>
-          <reportSet>
-            <reports>
-              <report>checkstyle</report>
-            </reports>
-          </reportSet>
-        </reportSets>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-surefire-report-plugin</artifactId>
-        <version>${hipparchus.maven-surefire-report-plugin.version}</version>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.rat</groupId>
-        <artifactId>apache-rat-plugin</artifactId>
-        <version>${hipparchus.apache-rat-plugin.version}</version>
-        <configuration>
-          <excludes>
+    <reporting>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jxr-plugin</artifactId>
+                <version>${hipparchus.maven-jxr-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>${hipparchus.spotbugs-maven-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${hipparchus.maven-javadoc-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>${hipparchus.maven-checkstyle-plugin.version}</version>
+                <reportSets>
+                    <reportSet>
+                        <reports>
+                            <report>checkstyle</report>
+                        </reports>
+                    </reportSet>
+                </reportSets>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-report-plugin</artifactId>
+                <version>${hipparchus.maven-surefire-report-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.rat</groupId>
+                <artifactId>apache-rat-plugin</artifactId>
+                <version>${hipparchus.apache-rat-plugin.version}</version>
+                <configuration>
+                    <excludes>
 
-            <!-- MANIFEST files cannot have any comments, so we can't put
-              license header -->
-            <exclude>src/test/maxima/special/RealFunctionValidation/MANIFEST.txt</exclude>
+                        <!-- MANIFEST files cannot have any comments, so we can't put
+                          license header -->
+                        <exclude>src/test/maxima/special/RealFunctionValidation/MANIFEST.txt</exclude>
 
-            <!-- the following are test files with specific syntax that cannot include Apache header -->
-            <exclude>src/test/resources/assets/org/hipparchus/exception/IntentionallyIncompleteLocalizable_en.utf8</exclude>
-            <exclude>src/test/resources/assets/org/hipparchus/exception/IntentionallyIncompleteLocalizable_fr.utf8</exclude>
-            <exclude>src/test/resources/org/hipparchus/random/emptyFile.txt</exclude>
+                        <!-- the following are test files with specific syntax that cannot include Apache header -->
+                        <exclude>
+                            src/test/resources/assets/org/hipparchus/exception/IntentionallyIncompleteLocalizable_en.utf8
+                        </exclude>
+                        <exclude>
+                            src/test/resources/assets/org/hipparchus/exception/IntentionallyIncompleteLocalizable_fr.utf8
+                        </exclude>
+                        <exclude>src/test/resources/org/hipparchus/random/emptyFile.txt</exclude>
 
-            <!-- direction numbers for Sobol generation from Frances Y. Kuo
-              and Stephen Joe, available under a BSD-style license (see LICENSE.txt) -->
-            <exclude>src/main/resources/assets/org/hipparchus/random/new-joe-kuo-6.21201</exclude>
+                        <!-- direction numbers for Sobol generation from Frances Y. Kuo
+                          and Stephen Joe, available under a BSD-style license (see LICENSE.txt) -->
+                        <exclude>src/main/resources/assets/org/hipparchus/random/new-joe-kuo-6.21201</exclude>
 
-            <!-- properties file without header -->
-            <exclude>src/main/resources/assets/org/hipparchus/hipparchus.properties</exclude>
+                        <!-- properties file without header -->
+                        <exclude>src/main/resources/assets/org/hipparchus/hipparchus.properties</exclude>
 
-          </excludes>
-        </configuration>
-      </plugin>
-    </plugins>
-  </reporting>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </reporting>
 
-  <profiles>
-    <profile>
-      <id>release</id>
-    </profile>
-    <profile>
-      <id>eclipse</id>
-    </profile>
-  </profiles>
+    <profiles>
+        <profile>
+            <id>release</id>
+        </profile>
+        <profile>
+            <id>eclipse</id>
+        </profile>
+    </profiles>
 
 </project>

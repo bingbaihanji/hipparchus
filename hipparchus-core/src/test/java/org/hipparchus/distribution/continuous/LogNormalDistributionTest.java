@@ -26,9 +26,7 @@ import org.hipparchus.exception.MathIllegalArgumentException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test cases for {@link LogNormalDistribution}.
@@ -37,37 +35,45 @@ public class LogNormalDistributionTest extends RealDistributionAbstractTest {
 
     //-------------- Implementations for abstract methods -----------------------
 
-    /** Creates the default real distribution instance to use in tests. */
+    /**
+     * Creates the default real distribution instance to use in tests.
+     */
     @Override
     public LogNormalDistribution makeDistribution() {
         return new LogNormalDistribution(2.1, 1.4);
     }
 
-    /** Creates the default cumulative probability distribution test input values */
+    /**
+     * Creates the default cumulative probability distribution test input values
+     */
     @Override
     public double[] makeCumulativeTestPoints() {
         // quantiles computed using R
-        return new double[] { -2.226325228634938, -1.156887023657177,
-                              -0.643949578356075, -0.2027950777320613,
-                              0.305827808237559, 6.42632522863494,
-                              5.35688702365718, 4.843949578356074,
-                              4.40279507773206, 3.89417219176244 };
+        return new double[]{-2.226325228634938, -1.156887023657177,
+                -0.643949578356075, -0.2027950777320613,
+                0.305827808237559, 6.42632522863494,
+                5.35688702365718, 4.843949578356074,
+                4.40279507773206, 3.89417219176244};
     }
 
-    /** Creates the default cumulative probability density test expected values */
+    /**
+     * Creates the default cumulative probability density test expected values
+     */
     @Override
     public double[] makeCumulativeTestValues() {
-        return new double[] { 0, 0, 0, 0, 0.00948199951485, 0.432056525076,
-                              0.381648158697, 0.354555726206, 0.329513316888,
-                              0.298422824228 };
+        return new double[]{0, 0, 0, 0, 0.00948199951485, 0.432056525076,
+                0.381648158697, 0.354555726206, 0.329513316888,
+                0.298422824228};
     }
 
-    /** Creates the default probability density test expected values */
+    /**
+     * Creates the default probability density test expected values
+     */
     @Override
     public double[] makeDensityTestValues() {
-        return new double[] { 0, 0, 0, 0, 0.0594218160072, 0.0436977691036,
-                              0.0508364857798, 0.054873528325, 0.0587182664085,
-                              0.0636229042785 };
+        return new double[]{0, 0, 0, 0, 0.0594218160072, 0.0436977691036,
+                0.0508364857798, 0.054873528325, 0.0587182664085,
+                0.0636229042785};
     }
 
     /**
@@ -113,70 +119,70 @@ public class LogNormalDistributionTest extends RealDistributionAbstractTest {
     //---------------------------- Additional test cases -------------------------
 
     private void verifyQuantiles() {
-        LogNormalDistribution distribution = (LogNormalDistribution)getDistribution();
+        LogNormalDistribution distribution = (LogNormalDistribution) getDistribution();
         double mu = distribution.getLocation();
         double sigma = distribution.getShape();
-        setCumulativeTestPoints( new double[] { mu - 2 *sigma, mu - sigma,
-                                                mu, mu + sigma, mu + 2 * sigma,
-                                                mu + 3 * sigma,mu + 4 * sigma,
-                                                mu + 5 * sigma });
+        setCumulativeTestPoints(new double[]{mu - 2 * sigma, mu - sigma,
+                mu, mu + sigma, mu + 2 * sigma,
+                mu + 3 * sigma, mu + 4 * sigma,
+                mu + 5 * sigma});
         verifyCumulativeProbabilities();
     }
 
     @Test
     void testQuantiles() {
-        setCumulativeTestValues(new double[] {0, 0.0396495152787,
-                                              0.16601209243, 0.272533253269,
-                                              0.357618409638, 0.426488363093,
-                                              0.483255136841, 0.530823013877});
-        setDensityTestValues(new double[] {0, 0.0873055825147, 0.0847676303432,
-                                           0.0677935186237, 0.0544105523058,
-                                           0.0444614628804, 0.0369750288945,
-                                           0.0312206409653});
+        setCumulativeTestValues(new double[]{0, 0.0396495152787,
+                0.16601209243, 0.272533253269,
+                0.357618409638, 0.426488363093,
+                0.483255136841, 0.530823013877});
+        setDensityTestValues(new double[]{0, 0.0873055825147, 0.0847676303432,
+                0.0677935186237, 0.0544105523058,
+                0.0444614628804, 0.0369750288945,
+                0.0312206409653});
         verifyQuantiles();
         verifyDensities();
 
         setDistribution(new LogNormalDistribution(0, 1));
-        setCumulativeTestValues(new double[] {0, 0, 0, 0.5, 0.755891404214,
-                                              0.864031392359, 0.917171480998,
-                                              0.946239689548});
-        setDensityTestValues(new double[] {0, 0, 0, 0.398942280401,
-                                           0.156874019279, 0.07272825614,
-                                           0.0381534565119, 0.0218507148303});
+        setCumulativeTestValues(new double[]{0, 0, 0, 0.5, 0.755891404214,
+                0.864031392359, 0.917171480998,
+                0.946239689548});
+        setDensityTestValues(new double[]{0, 0, 0, 0.398942280401,
+                0.156874019279, 0.07272825614,
+                0.0381534565119, 0.0218507148303});
         verifyQuantiles();
         verifyDensities();
 
         setDistribution(new LogNormalDistribution(0, 0.1));
-        setCumulativeTestValues(new double[] {0, 0, 0, 1.28417563064e-117,
-                                              1.39679883412e-58,
-                                              1.09839325447e-33,
-                                              2.52587961726e-20,
-                                              2.0824223487e-12});
-        setDensityTestValues(new double[] {0, 0, 0, 2.96247992535e-114,
-                                           1.1283370232e-55, 4.43812313223e-31,
-                                           5.85346445002e-18,
-                                           2.9446618076e-10});
+        setCumulativeTestValues(new double[]{0, 0, 0, 1.28417563064e-117,
+                1.39679883412e-58,
+                1.09839325447e-33,
+                2.52587961726e-20,
+                2.0824223487e-12});
+        setDensityTestValues(new double[]{0, 0, 0, 2.96247992535e-114,
+                1.1283370232e-55, 4.43812313223e-31,
+                5.85346445002e-18,
+                2.9446618076e-10});
         verifyQuantiles();
         verifyDensities();
     }
 
     @Test
     void testInverseCumulativeProbabilityExtremes() {
-        setInverseCumulativeTestPoints(new double[] {0, 1});
+        setInverseCumulativeTestPoints(new double[]{0, 1});
         setInverseCumulativeTestValues(
-                new double[] {0, Double.POSITIVE_INFINITY});
+                new double[]{0, Double.POSITIVE_INFINITY});
         verifyInverseCumulativeProbabilities();
     }
 
     @Test
     void testGetLocation() {
-        LogNormalDistribution distribution = (LogNormalDistribution)getDistribution();
+        LogNormalDistribution distribution = (LogNormalDistribution) getDistribution();
         assertEquals(2.1, distribution.getLocation(), 0);
     }
 
     @Test
     void testGetShape() {
-        LogNormalDistribution distribution = (LogNormalDistribution)getDistribution();
+        LogNormalDistribution distribution = (LogNormalDistribution) getDistribution();
         assertEquals(1.4, distribution.getShape(), 0);
     }
 
@@ -187,19 +193,19 @@ public class LogNormalDistributionTest extends RealDistributionAbstractTest {
 
     @Test
     void testDensity() {
-        double [] x = new double[]{-2, -1, 0, 1, 2};
+        double[] x = new double[]{-2, -1, 0, 1, 2};
         // R 2.13: print(dlnorm(c(-2,-1,0,1,2)), digits=10)
-        checkDensity(0, 1, x, new double[] { 0.0000000000, 0.0000000000,
-                                             0.0000000000, 0.3989422804,
-                                             0.1568740193 });
+        checkDensity(0, 1, x, new double[]{0.0000000000, 0.0000000000,
+                0.0000000000, 0.3989422804,
+                0.1568740193});
         // R 2.13: print(dlnorm(c(-2,-1,0,1,2), mean=1.1), digits=10)
-        checkDensity(1.1, 1, x, new double[] { 0.0000000000, 0.0000000000,
-                                               0.0000000000, 0.2178521770,
-                                               0.1836267118});
+        checkDensity(1.1, 1, x, new double[]{0.0000000000, 0.0000000000,
+                0.0000000000, 0.2178521770,
+                0.1836267118});
     }
 
     private void checkDensity(double scale, double shape, double[] x,
-        double[] expected) {
+                              double[] expected) {
         LogNormalDistribution d = new LogNormalDistribution(scale, shape);
         for (int i = 0; i < x.length; i++) {
             assertEquals(expected[i], d.density(x[i]), 1e-9);
@@ -217,8 +223,7 @@ public class LogNormalDistributionTest extends RealDistributionAbstractTest {
             double upperTail = d.cumulativeProbability(i);
             if (i <= 72) { // make sure not top-coded
                 assertTrue(upperTail < 1.0d);
-            }
-            else { // make sure top coding not reversed
+            } else { // make sure top coding not reversed
                 assertTrue(upperTail > 0.99999);
             }
         }
@@ -237,12 +242,12 @@ public class LogNormalDistributionTest extends RealDistributionAbstractTest {
         dist = new LogNormalDistribution(0, 1);
         assertEquals(1.6487212707001282, dist.getNumericalMean(), tol);
         assertEquals(
-            4.670774270471604, dist.getNumericalVariance(), tol);
+                4.670774270471604, dist.getNumericalVariance(), tol);
 
         dist = new LogNormalDistribution(2.2, 1.4);
         assertEquals(24.046753552064498, dist.getNumericalMean(), tol);
         assertEquals(
-            3526.913651880464, dist.getNumericalVariance(), tol);
+                3526.913651880464, dist.getNumericalVariance(), tol);
 
         dist = new LogNormalDistribution(-2000.9, 10.4);
         assertEquals(0.0, dist.getNumericalMean(), tol);

@@ -26,20 +26,7 @@ import org.hipparchus.analysis.solvers.BracketedRealFieldUnivariateSolver;
 import org.hipparchus.analysis.solvers.FieldBracketingNthOrderBrentSolver;
 import org.hipparchus.exception.MathIllegalArgumentException;
 import org.hipparchus.exception.MathIllegalStateException;
-import org.hipparchus.ode.AbstractFieldIntegrator;
-import org.hipparchus.ode.FieldExpandableODE;
-import org.hipparchus.ode.FieldODEIntegrator;
-import org.hipparchus.ode.FieldODEState;
-import org.hipparchus.ode.FieldODEStateAndDerivative;
-import org.hipparchus.ode.FieldOrdinaryDifferentialEquation;
-import org.hipparchus.ode.FieldSecondaryODE;
-import org.hipparchus.ode.LocalizedODEFormats;
-import org.hipparchus.ode.MultistepFieldIntegrator;
-import org.hipparchus.ode.TestFieldProblem1;
-import org.hipparchus.ode.TestFieldProblem5;
-import org.hipparchus.ode.TestFieldProblem6;
-import org.hipparchus.ode.TestFieldProblemAbstract;
-import org.hipparchus.ode.TestFieldProblemHandler;
+import org.hipparchus.ode.*;
 import org.hipparchus.ode.events.Action;
 import org.hipparchus.ode.events.FieldAdaptableInterval;
 import org.hipparchus.ode.events.FieldODEEventDetector;
@@ -51,10 +38,7 @@ import org.hipparchus.util.FastMath;
 import org.hipparchus.util.MathArrays;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class AdamsFieldIntegratorAbstractTest {
 
@@ -74,12 +58,12 @@ public abstract class AdamsFieldIntegratorAbstractTest {
 
         double minStep = pb.getFinalTime().subtract(pb.getInitialState().getTime()).multiply(0.1).getReal();
         double maxStep = pb.getFinalTime().subtract(pb.getInitialState().getTime()).getReal();
-        double[] vecAbsoluteTolerance = { 1.0e-15, 1.0e-16 };
-        double[] vecRelativeTolerance = { 1.0e-15, 1.0e-16 };
+        double[] vecAbsoluteTolerance = {1.0e-15, 1.0e-16};
+        double[] vecRelativeTolerance = {1.0e-15, 1.0e-16};
 
         FieldODEIntegrator<T> integ = createIntegrator(field, 4, minStep, maxStep,
-                                                              vecAbsoluteTolerance,
-                                                              vecRelativeTolerance);
+                vecAbsoluteTolerance,
+                vecRelativeTolerance);
         TestFieldProblemHandler<T> handler = new TestFieldProblemHandler<T>(pb, integ);
         integ.addStepHandler(handler);
         integ.integrate(new FieldExpandableODE<T>(pb), pb.getInitialState(), pb.getFinalTime());
@@ -92,17 +76,17 @@ public abstract class AdamsFieldIntegratorAbstractTest {
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedODEFormats.INTEGRATION_METHOD_NEEDS_AT_LEAST_TWO_PREVIOUS_POINTS,
-                                miae.getSpecifier());
+                    miae.getSpecifier());
         }
         try {
-            double[] vecAbsoluteTolerance = { 1.0e-15, 1.0e-16 };
-            double[] vecRelativeTolerance = { 1.0e-15, 1.0e-16 };
+            double[] vecAbsoluteTolerance = {1.0e-15, 1.0e-16};
+            double[] vecRelativeTolerance = {1.0e-15, 1.0e-16};
             createIntegrator(Binary64Field.getInstance(),
-                             1, 1.0e-3, 1.0e+3, vecAbsoluteTolerance, vecRelativeTolerance);
+                    1, 1.0e-3, 1.0e+3, vecAbsoluteTolerance, vecRelativeTolerance);
             fail("an exception should have been thrown");
         } catch (MathIllegalArgumentException miae) {
             assertEquals(LocalizedODEFormats.INTEGRATION_METHOD_NEEDS_AT_LEAST_TWO_PREVIOUS_POINTS,
-                                miae.getSpecifier());
+                    miae.getSpecifier());
         }
     }
 
@@ -110,7 +94,7 @@ public abstract class AdamsFieldIntegratorAbstractTest {
     public abstract void testIncreasingTolerance();
 
     protected <T extends CalculusFieldElement<T>> void doTestIncreasingTolerance(final Field<T> field,
-                                                                             double ratioMin, double ratioMax) {
+                                                                                 double ratioMin, double ratioMax) {
 
         int previousCalls = Integer.MAX_VALUE;
         for (int i = -12; i < -2; ++i) {
@@ -121,8 +105,8 @@ public abstract class AdamsFieldIntegratorAbstractTest {
             double scalRelativeTolerance = 0.01 * scalAbsoluteTolerance;
 
             MultistepFieldIntegrator<T> integ = createIntegrator(field, 4, minStep, maxStep,
-                                                                 scalAbsoluteTolerance,
-                                                                 scalRelativeTolerance);
+                    scalAbsoluteTolerance,
+                    scalRelativeTolerance);
             int orderCorrection = integ instanceof AdamsBashforthFieldIntegrator ? 0 : 1;
             assertEquals(FastMath.pow(2.0, 1.0 / (4 + orderCorrection)), integ.getMaxGrowth(), 1.0e-10);
             assertEquals(0.2, integ.getMinReduction(), 1.0e-10);
@@ -150,7 +134,7 @@ public abstract class AdamsFieldIntegratorAbstractTest {
 
     protected <T extends CalculusFieldElement<T>> void doExceedMaxEvaluations(final Field<T> field, final int max) {
 
-        TestFieldProblem1<T> pb  = new TestFieldProblem1<T>(field);
+        TestFieldProblem1<T> pb = new TestFieldProblem1<T>(field);
         double range = pb.getFinalTime().subtract(pb.getInitialState().getTime()).getReal();
 
         FieldODEIntegrator<T> integ = createIntegrator(field, 2, 0, range, 1.0e-12, 1.0e-12);
@@ -197,15 +181,16 @@ public abstract class AdamsFieldIntegratorAbstractTest {
             @Override
             public BracketedRealFieldUnivariateSolver<T> getSolver() {
                 return new FieldBracketingNthOrderBrentSolver<T>(field.getZero(),
-                                                                 field.getZero().newInstance(1.0e-6 * range),
-                                                                 field.getZero(),
-                                                                 5);
+                        field.getZero().newInstance(1.0e-6 * range),
+                        field.getZero(),
+                        5);
             }
 
             @Override
             public FieldODEEventHandler<T> getHandler() {
                 return (state, detector, increasing) -> Action.RESET_STATE;
             }
+
             @Override
             public T g(FieldODEStateAndDerivative<T> state) {
                 return state.getTime().subtract(resetTime);
@@ -227,9 +212,9 @@ public abstract class AdamsFieldIntegratorAbstractTest {
     public abstract void polynomial();
 
     protected <T extends CalculusFieldElement<T>> void doPolynomial(final Field<T> field,
-                                                                final int nLimit,
-                                                                final double epsilonBad,
-                                                                final double epsilonGood) {
+                                                                    final int nLimit,
+                                                                    final double epsilonBad,
+                                                                    final double epsilonGood) {
         final TestFieldProblem6<T> pb = new TestFieldProblem6<T>(field);
         final double range = pb.getFinalTime().subtract(pb.getInitialState().getTime()).norm();
 
@@ -250,9 +235,9 @@ public abstract class AdamsFieldIntegratorAbstractTest {
                 @Override
                 public BracketedRealFieldUnivariateSolver<T> getSolver() {
                     return new FieldBracketingNthOrderBrentSolver<T>(field.getZero(),
-                                                                     field.getZero().newInstance(1.0e-6 * range),
-                                                                     field.getZero(),
-                                                                     5);
+                            field.getZero().newInstance(1.0e-6 * range),
+                            field.getZero(),
+                            5);
                 }
 
                 @Override
@@ -293,6 +278,7 @@ public abstract class AdamsFieldIntegratorAbstractTest {
                 public int getDimension() {
                     return 1;
                 }
+
                 public T[] computeDerivatives(T t, T[] y) {
                     T[] yDot = MathArrays.buildArray(t.getField(), getDimension());
                     yDot[0] = FastMath.log(t);
@@ -315,8 +301,8 @@ public abstract class AdamsFieldIntegratorAbstractTest {
     public abstract void testSecondaryEquations();
 
     protected <T extends CalculusFieldElement<T>> void doTestSecondaryEquations(final Field<T> field,
-                                                                            final double epsilonSinCos,
-                                                                            final double epsilonLinear) {
+                                                                                final double epsilonSinCos,
+                                                                                final double epsilonLinear) {
         FieldOrdinaryDifferentialEquation<T> sinCos = new FieldOrdinaryDifferentialEquation<T>() {
 
             @Override
@@ -359,7 +345,7 @@ public abstract class AdamsFieldIntegratorAbstractTest {
             for (int i = 0; i <= 10; ++i) {
                 T tPrev = interpolator.getPreviousState().getTime();
                 T tCurr = interpolator.getCurrentState().getTime();
-                T t     = tPrev.multiply(10 - i).add(tCurr.multiply(i)).divide(10);
+                T t = tPrev.multiply(10 - i).add(tCurr.multiply(i)).divide(10);
                 FieldODEStateAndDerivative<T> state = interpolator.getInterpolatedState(t);
                 assertEquals(2, state.getPrimaryStateDimension());
                 assertEquals(1, state.getNumberOfSecondaryStates());
@@ -367,11 +353,11 @@ public abstract class AdamsFieldIntegratorAbstractTest {
                 assertEquals(1, state.getSecondaryStateDimension(1));
                 assertEquals(3, state.getCompleteStateDimension());
                 max[0] = FastMath.max(max[0],
-                                      t.sin().subtract(state.getPrimaryState()[0]).norm());
+                        t.sin().subtract(state.getPrimaryState()[0]).norm());
                 max[0] = FastMath.max(max[0],
-                                      t.cos().subtract(state.getPrimaryState()[1]).norm());
+                        t.cos().subtract(state.getPrimaryState()[1]).norm());
                 max[1] = FastMath.max(max[1],
-                                      field.getOne().subtract(t).subtract(state.getSecondaryState(1)[0]).norm());
+                        field.getOne().subtract(t).subtract(state.getSecondaryState(1)[0]).norm());
             }
         });
 
@@ -383,7 +369,7 @@ public abstract class AdamsFieldIntegratorAbstractTest {
         FieldODEState<T> initialState = new FieldODEState<T>(field.getZero(), primary0, secondary0);
 
         FieldODEStateAndDerivative<T> finalState =
-                        integrator.integrate(expandable, initialState, field.getZero().add(10.0));
+                integrator.integrate(expandable, initialState, field.getZero().add(10.0));
         assertEquals(10.0, finalState.getTime().getReal(), 1.0e-12);
         assertEquals(0, max[0], epsilonSinCos);
         assertEquals(0, max[1], epsilonLinear);
@@ -393,16 +379,16 @@ public abstract class AdamsFieldIntegratorAbstractTest {
     @Test
     public abstract void testStartFailure();
 
-        protected <T extends CalculusFieldElement<T>> void doTestStartFailure(final Field<T> field) {
-            TestFieldProblem1<T> pb = new TestFieldProblem1<T>(field);
+    protected <T extends CalculusFieldElement<T>> void doTestStartFailure(final Field<T> field) {
+        TestFieldProblem1<T> pb = new TestFieldProblem1<T>(field);
         double minStep = pb.getFinalTime().subtract(pb.getInitialState().getTime()).multiply(0.0001).getReal();
         double maxStep = pb.getFinalTime().subtract(pb.getInitialState().getTime()).getReal();
         double scalAbsoluteTolerance = 1.0e-6;
         double scalRelativeTolerance = 1.0e-7;
 
         MultistepFieldIntegrator<T> integ = createIntegrator(field, 6, minStep, maxStep,
-                                                             scalAbsoluteTolerance,
-                                                             scalRelativeTolerance);
+                scalAbsoluteTolerance,
+                scalRelativeTolerance);
         integ.setStarterIntegrator(new DormandPrince853FieldIntegrator<T>(field, maxStep * 0.5, maxStep, 0.1, 0.1));
         TestFieldProblemHandler<T> handler = new TestFieldProblemHandler<T>(pb, integ);
         integ.addStepHandler(handler);
@@ -417,11 +403,11 @@ public abstract class AdamsFieldIntegratorAbstractTest {
         final DSFactory factory = new DSFactory(3, 3);
 
         // initial state
-        final double a     = 2.0;
-        final double b     = 1.0;
+        final double a = 2.0;
+        final double b = 1.0;
         final double omega = 0.5;
         final Ellipse<DerivativeStructure> ellipse =
-                        new Ellipse<>(factory.variable(0, a), factory.variable(1, b), factory.variable(2, omega));
+                new Ellipse<>(factory.variable(0, a), factory.variable(1, b), factory.variable(2, omega));
         final DerivativeStructure[] initState = ellipse.computeTheoreticalState(factory.constant(0.0));
 
         // integration over one period
@@ -431,20 +417,20 @@ public abstract class AdamsFieldIntegratorAbstractTest {
         // ODEs and integrator
         final FieldExpandableODE<DerivativeStructure> ode = new FieldExpandableODE<>(ellipse);
         MultistepFieldIntegrator<DerivativeStructure> integrator =
-                        createIntegrator(factory.getDerivativeField(), 6, 1e-3, 1e3, 1e-12, 1e-12);
+                createIntegrator(factory.getDerivativeField(), 6, 1e-3, 1e3, 1e-12, 1e-12);
 
         integrator.addStepHandler((interpolator) -> {
-            DerivativeStructure   tK         = interpolator.getCurrentState().getTime();
+            DerivativeStructure tK = interpolator.getCurrentState().getTime();
             DerivativeStructure[] integrated = interpolator.getCurrentState().getPrimaryState();
-            DerivativeStructure[] thK        = ellipse.computeTheoreticalState(tK);
-            DerivativeStructure[] tkKtrunc   = ellipse.computeTheoreticalState(factory.constant(tK.getReal()));
-            for (int i = 0 ; i < integrated.length; ++i) {
-                final double[] integratedI  = integrated[i].getAllDerivatives();
+            DerivativeStructure[] thK = ellipse.computeTheoreticalState(tK);
+            DerivativeStructure[] tkKtrunc = ellipse.computeTheoreticalState(factory.constant(tK.getReal()));
+            for (int i = 0; i < integrated.length; ++i) {
+                final double[] integratedI = integrated[i].getAllDerivatives();
                 final double[] theoreticalI = thK[i].getAllDerivatives();
-                final double[] truncatedI   = tkKtrunc[i].getAllDerivatives();
+                final double[] truncatedI = tkKtrunc[i].getAllDerivatives();
                 for (int k = 0; k < factory.getCompiler().getSize(); ++k) {
                     assertEquals(truncatedI[k], theoreticalI[k], 1e-15);
-                    assertEquals(truncatedI[k], integratedI[k],  3e-6);
+                    assertEquals(truncatedI[k], integratedI[k], 3e-6);
                 }
             }
         });
@@ -461,7 +447,7 @@ public abstract class AdamsFieldIntegratorAbstractTest {
         public PerfectStarter(final TestFieldProblemAbstract<T> problem, final int nbSteps) {
             super(problem.getField(), "perfect-starter");
             this.interpolator = new PerfectInterpolator<T>(problem);
-            this.nbSteps      = nbSteps;
+            this.nbSteps = nbSteps;
         }
 
         public FieldODEStateAndDerivative<T> integrate(FieldExpandableODE<T> equations,
@@ -498,12 +484,12 @@ public abstract class AdamsFieldIntegratorAbstractTest {
             this.previousTime = previousTime;
         }
 
-        public void setCurrentTime(T currentTime) {
-            this.currentTime = currentTime;
-        }
-
         public T getCurrentTime() {
             return currentTime;
+        }
+
+        public void setCurrentTime(T currentTime) {
+            this.currentTime = currentTime;
         }
 
         public boolean isForward() {
@@ -529,7 +515,7 @@ public abstract class AdamsFieldIntegratorAbstractTest {
         }
 
         public FieldODEStateAndDerivative<T> getInterpolatedState(T time) {
-            T[] y    = problem.computeTheoreticalState(time);
+            T[] y = problem.computeTheoreticalState(time);
             T[] yDot = problem.computeDerivatives(time, y);
             return new FieldODEStateAndDerivative<T>(time, y, yDot);
         }

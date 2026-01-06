@@ -49,17 +49,17 @@ class SplineInterpolatorTest extends UnivariateInterpolatorAbstractTest {
         double sineCoefficientTolerance = 1e-6;
         double sineInterpolationTolerance = 0.0043;
         double[] x =
-            {
-                0.0,
-                FastMath.PI / 6d,
-                FastMath.PI / 2d,
-                5d * FastMath.PI / 6d,
-                FastMath.PI,
-                7d * FastMath.PI / 6d,
-                3d * FastMath.PI / 2d,
-                11d * FastMath.PI / 6d,
-                2.d * FastMath.PI };
-        double[] y = { 0d, 0.5d, 1d, 0.5d, 0d, -0.5d, -1d, -0.5d, 0d };
+                {
+                        0.0,
+                        FastMath.PI / 6d,
+                        FastMath.PI / 2d,
+                        5d * FastMath.PI / 6d,
+                        FastMath.PI,
+                        7d * FastMath.PI / 6d,
+                        3d * FastMath.PI / 2d,
+                        11d * FastMath.PI / 6d,
+                        2.d * FastMath.PI};
+        double[] y = {0d, 0.5d, 1d, 0.5d, 0d, -0.5d, -1d, -0.5d, 0d};
         UnivariateInterpolator i = buildDoubleInterpolator();
         UnivariateFunction f = i.interpolate(x, y);
         verifyInterpolation(f, x, y);
@@ -79,7 +79,7 @@ class SplineInterpolatorTest extends UnivariateInterpolatorAbstractTest {
         UnitTestUtils.customAssertEquals(polynomials[0].getCoefficients(), target, sineCoefficientTolerance);
         target = new double[]{y[1], 8.594367e-01, -2.735672e-01, -0.08707914};
         UnitTestUtils.customAssertEquals(polynomials[1].getCoefficients(), target, sineCoefficientTolerance);
-        target = new double[]{y[2], 1.471804e-17,-5.471344e-01, 0.08707914};
+        target = new double[]{y[2], 1.471804e-17, -5.471344e-01, 0.08707914};
         UnitTestUtils.customAssertEquals(polynomials[2].getCoefficients(), target, sineCoefficientTolerance);
         target = new double[]{y[3], -8.594367e-01, -2.735672e-01, 0.17415829};
         UnitTestUtils.customAssertEquals(polynomials[3].getCoefficients(), target, sineCoefficientTolerance);
@@ -93,24 +93,23 @@ class SplineInterpolatorTest extends UnivariateInterpolatorAbstractTest {
         UnitTestUtils.customAssertEquals(polynomials[7].getCoefficients(), target, sineCoefficientTolerance);
 
         //Check interpolation
-        assertEquals(FastMath.sqrt(2d) / 2d,f.value(FastMath.PI/4d),sineInterpolationTolerance);
-        assertEquals(FastMath.sqrt(2d) / 2d,f.value(3d*FastMath.PI/4d),sineInterpolationTolerance);
+        assertEquals(FastMath.sqrt(2d) / 2d, f.value(FastMath.PI / 4d), sineInterpolationTolerance);
+        assertEquals(FastMath.sqrt(2d) / 2d, f.value(3d * FastMath.PI / 4d), sineInterpolationTolerance);
     }
 
     /**
      * Verifies that interpolating polynomials satisfy consistency requirement:
-     *    adjacent polynomials must agree through two derivatives at knot points
+     * adjacent polynomials must agree through two derivatives at knot points
      */
-    protected void verifyConsistency(PolynomialSplineFunction f, double[] x)
-        {
+    protected void verifyConsistency(PolynomialSplineFunction f, double[] x) {
         PolynomialFunction[] polynomials = f.getPolynomials();
         for (int i = 1; i < x.length - 2; i++) {
             // evaluate polynomials and derivatives at x[i + 1]
-            assertEquals(polynomials[i].value(x[i +1] - x[i]), polynomials[i + 1].value(0), 0.1);
-            assertEquals(polynomials[i].polynomialDerivative().value(x[i +1] - x[i]),
-                                polynomials[i + 1].polynomialDerivative().value(0), 0.5);
-            assertEquals(polynomials[i].polynomialDerivative().polynomialDerivative().value(x[i +1] - x[i]),
-                                polynomials[i + 1].polynomialDerivative().polynomialDerivative().value(0), 0.5);
+            assertEquals(polynomials[i].value(x[i + 1] - x[i]), polynomials[i + 1].value(0), 0.1);
+            assertEquals(polynomials[i].polynomialDerivative().value(x[i + 1] - x[i]),
+                    polynomials[i + 1].polynomialDerivative().value(0), 0.5);
+            assertEquals(polynomials[i].polynomialDerivative().polynomialDerivative().value(x[i + 1] - x[i]),
+                    polynomials[i + 1].polynomialDerivative().polynomialDerivative().value(0), 0.5);
         }
     }
 

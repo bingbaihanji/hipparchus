@@ -22,12 +22,12 @@
 
 package org.hipparchus.clustering.evaluation;
 
-import java.util.List;
-
 import org.hipparchus.clustering.Cluster;
 import org.hipparchus.clustering.Clusterable;
 import org.hipparchus.clustering.distance.DistanceMeasure;
 import org.hipparchus.stat.descriptive.moment.Variance;
+
+import java.util.List;
 
 /**
  * Computes the sum of intra-cluster distance variances according to the formula:
@@ -39,14 +39,18 @@ import org.hipparchus.stat.descriptive.moment.Variance;
  */
 public class SumOfClusterVariances<T extends Clusterable> extends ClusterEvaluator<T> {
 
-    /** Simple constructor.
+    /**
+     * Simple constructor.
+     *
      * @param measure the distance measure to use
      */
     public SumOfClusterVariances(final DistanceMeasure measure) {
         super(measure);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double score(final List<? extends Cluster<T>> clusters) {
         double varianceSum = 0.0;
